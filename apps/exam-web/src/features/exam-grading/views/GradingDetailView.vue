@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { useId } from 'vue'
-import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  BackButton,
+  DataTable,
+  DataTableEmpty,
+  SelectFilter,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -9,20 +13,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import BlankBonusDialog from '../components/BlankBonusDialog.vue'
 import GradeItemDialog from '../components/GradeItemDialog.vue'
 import GradingDetailSummary from '../components/GradingDetailSummary.vue'
 import { useGradingDetail } from '../composables/useGradingDetail'
 
-const filterFieldId = useId()
+const FILTER_OPTIONS = [
+  { value: 'ALL', label: 'Semua soal' },
+  { value: 'WAITING', label: 'Perlu dinilai' },
+]
+
 const {
   router,
   sessionId,
@@ -119,25 +119,11 @@ const {
             @row-click="(item) => (openId = item.questionId)"
           >
             <template #filters>
-              <FloatingLabelField
+              <SelectFilter
+                v-model="filter"
                 label="Tampilkan"
-                :for="filterFieldId"
-                class="w-fit min-w-28"
-                floating
-              >
-                <Select v-model="filter">
-                  <SelectTrigger
-                    :id="filterFieldId"
-                    class="w-full"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ALL">Semua soal</SelectItem>
-                    <SelectItem value="WAITING">Perlu dinilai</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FloatingLabelField>
+                :options="FILTER_OPTIONS"
+              />
             </template>
             <template #empty>
               <DataTableEmpty message="Tidak ada soal yang perlu dinilai." />

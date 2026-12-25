@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, SelectFilter } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -10,14 +10,6 @@ import {
   CardTitle,
   CardFooter,
 } from '@mts241alikhlash/ui/card'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import { Plus } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
@@ -28,6 +20,11 @@ import { EVENT_STATUSES, eventStatusLabel } from '../types'
 import type { ExamEvent } from '../types'
 
 const { hasPermission } = useAuthSession()
+
+const statusOptions = [
+  { value: 'ALL', label: 'Semua' },
+  ...EVENT_STATUSES.map((value) => ({ value, label: eventStatusLabel(value) })),
+]
 
 const status = ref('ALL')
 const semesterId = ref('')
@@ -127,31 +124,11 @@ onMounted(refresh)
         >
           <template #filters>
             <AcademicPeriodFilter v-model:semester-id="semesterId" />
-            <FloatingLabelField
+            <SelectFilter
+              v-model="status"
               label="Status"
-              :for="'event-status'"
-              class="w-fit min-w-28"
-              floating
-            >
-              <Select v-model="status">
-                <SelectTrigger
-                  id="event-status"
-                  class="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Semua</SelectItem>
-                  <SelectItem
-                    v-for="option in EVENT_STATUSES"
-                    :key="option"
-                    :value="option"
-                  >
-                    {{ eventStatusLabel(option) }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
+              :options="statusOptions"
+            />
           </template>
           <template #empty>
             <DataTableEmpty

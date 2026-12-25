@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  BackButton,
+  DataTable,
+  DataTableEmpty,
+  SelectFilter,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -11,19 +16,19 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import { sessionStatusLabel } from '@/features/exam-schedule/types'
 import { buildGradingSessionColumns } from '../components/gradingColumns'
 import { useSortedGradingSessions } from '../composables/useGradingLists'
+
+const STATUS_OPTIONS = [
+  { value: 'ALL', label: 'Semua' },
+  ...(['SUBMITTED', 'EXPIRED', 'GRADED'] as const).map((value) => ({
+    value,
+    label: sessionStatusLabel(value),
+  })),
+]
 
 const route = useRoute()
 const router = useRouter()
@@ -57,7 +62,6 @@ const examTitle = computed(() =>
 const status = ref('ALL')
 const page = ref(1)
 const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
-const statusFieldId = useId()
 
 useBreadcrumbs(() => [
   { title: 'Penilaian Ujian', href: gradingBaseHref.value },
@@ -139,35 +143,11 @@ function changePageSize(size: number) {
           @update:page-size="changePageSize"
         >
           <template #filters>
-            <FloatingLabelField
+            <SelectFilter
+              v-model="status"
               label="Status"
-              :for="statusFieldId"
-              class="w-fit min-w-28"
-              floating
-            >
-              <Select v-model="status">
-                <SelectTrigger
-                  :id="statusFieldId"
-                  class="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Semua</SelectItem>
-                  <SelectItem
-                    v-for="option in [
-                      'SUBMITTED',
-                      'EXPIRED',
-                      'GRADED',
-                    ] as const"
-                    :key="option"
-                    :value="option"
-                  >
-                    {{ sessionStatusLabel(option) }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
+              :options="STATUS_OPTIONS"
+            />
           </template>
           <template #empty>
             <DataTableEmpty
