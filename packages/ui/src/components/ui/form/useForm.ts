@@ -1,11 +1,12 @@
 import { computed, getCurrentInstance, provide, reactive, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { FORM_CONTEXT_KEY } from './injectionKeys'
-import type { ProvidedFormContext } from './injectionKeys'
+import type { FormValue, ProvidedFormContext } from './injectionKeys'
 import { parseFormSchema } from './toTypedSchema'
 import type { FormSchema } from './toTypedSchema'
 
 type PathToken = string | number
+type FormRecord = Record<string, FormValue>
 
 function parsePath(path: string): PathToken[] {
   const tokens: PathToken[] = []
@@ -16,9 +17,9 @@ function parsePath(path: string): PathToken[] {
   return tokens
 }
 
-function getByPath(source: Record<string, unknown>, path: string): unknown {
+function getByPath(source: FormRecord, path: string): FormValue {
   if (!path.includes('.') && !path.includes('[')) return source[path]
-  let current: unknown = source
+  let current: FormValue = source
   for (const token of parsePath(path)) {
     if (
       current === null ||
@@ -26,22 +27,18 @@ function getByPath(source: Record<string, unknown>, path: string): unknown {
       typeof current !== 'object'
     )
       return undefined
-    current = (current as Record<PathToken, unknown>)[token]
+    current = (current as Record<PathToken, FormValue>)[token]
   }
   return current
 }
 
-function setByPath(
-  target: Record<string, unknown>,
-  path: string,
-  value: unknown,
-): void {
+function setByPath(target: FormRecord, path: string, value: FormValue): void {
   if (!path.includes('.') && !path.includes('[')) {
     target[path] = value
     return
   }
   const tokens = parsePath(path)
-  let current: Record<PathToken, unknown> = target
+  let current: Record<PathToken, FormValue> = target
   for (let i = 0; i < tokens.length - 1; i += 1) {
     const token = tokens[i]
     const nextToken = tokens[i + 1]
@@ -53,25 +50,25 @@ function setByPath(
     ) {
       current[token] = typeof nextToken === 'number' ? [] : {}
     }
-    current = current[token] as Record<PathToken, unknown>
+    current = current[token] as Record<PathToken, FormValue>
   }
   const leaf = tokens[tokens.length - 1]
   if (leaf !== undefined) current[leaf] = value
 }
 
-function cloneRecord<T extends Record<string, unknown>>(source: T): T {
-  const result: Record<string, unknown> = {}
+function cloneRecord<T extends FormRecord>(source: T): T {
+  const result: FormRecord = {}
   for (const [key, value] of Object.entries(source)) {
     if (Array.isArray(value)) {
-      result[key] = value.map((item) =>
+      result[key] = value.map((item: FormValue) =>
         item && typeof item === 'object'
-          ? cloneRecord(item as Record<string, unknown>)
+          ? cloneRecord(item as FormRecord)
           : item,
       )
     } else if (value instanceof Date) {
       result[key] = new Date(value.getTime())
     } else if (value && typeof value === 'object') {
-      result[key] = cloneRecord(value as Record<string, unknown>)
+      result[key] = cloneRecord(value as FormRecord)
     } else {
       result[key] = value
     }
@@ -79,10 +76,7 @@ function cloneRecord<T extends Record<string, unknown>>(source: T): T {
   return result as T
 }
 
-function replaceRecord(
-  target: Record<string, unknown>,
-  next: Record<string, unknown>,
-): void {
+function replaceRecord(target: FormRecord, next: FormRecord): void {
   for (const key of Object.keys(target)) {
     if (!(key in next)) delete target[key]
   }
@@ -91,10 +85,7 @@ function replaceRecord(
   }
 }
 
-export interface UseFormOptions<
-  TValues extends Record<string, unknown>,
-  TOutput = TValues,
-> {
+export interface UseFormOptions<TValues extends FormRecord, TOutput = TValues> {
   validationSchema?: FormSchema<TValues, TOutput>
   initialValues?: Partial<TValues>
   keepValuesOnUnmount?: boolean
@@ -107,7 +98,7 @@ export interface FormValidationResult<TOutput> {
 }
 
 export interface FormContext<
-  TValues extends Record<string, unknown> = Record<string, unknown>,
+  TValues extends FormRecord = FormRecord,
   TOutput = TValues,
 > {
   values: TValues
@@ -117,7 +108,7 @@ export interface FormContext<
   setValues: (partial: Partial<TValues>, shouldValidate?: boolean) => void
   setFieldValue: (
     name: string,
-    value: unknown,
+    value: FormValue,
     shouldValidate?: boolean,
   ) => void
   resetForm: (state?: { values?: Partial<TValues> }) => void
@@ -130,15 +121,13 @@ export interface FormContext<
 }
 
 export function useForm<
-  TValues extends Record<string, unknown> = Record<string, unknown>,
+  TValues extends FormRecord = FormRecord,
   TOutput = TValues,
 >(
   options: UseFormOptions<TValues, TOutput> = {},
 ): FormContext<TValues, TOutput> {
-  let baseline = cloneRecord(
-    (options.initialValues ?? {}) as Record<string, unknown>,
-  )
-  const values = reactive(cloneRecord(baseline)) as Record<string, unknown>
+  let baseline = cloneRecord((options.initialValues ?? {}) as FormRecord)
+  const values = reactive(cloneRecord(baseline)) as FormRecord
   const errorMap = ref<Record<string, string>>({})
   const touchedMap = ref<Record<string, boolean>>({})
   const submitCount = ref(0)
@@ -146,7 +135,7 @@ export function useForm<
 
   async function runSchema(): Promise<FormValidationResult<TOutput>> {
     if (!options.validationSchema) {
-      return { valid: true, errors: {}, values: values as unknown as TOutput }
+      return { valid: true, errors: {} }
     }
     const parsed = await parseFormSchema(options.validationSchema, values)
     const nextErrors: Record<string, string> = {}
@@ -183,7 +172,7 @@ export function useForm<
 
   function setFieldValue(
     name: string,
-    value: unknown,
+    value: FormValue,
     shouldValidate?: boolean,
   ): void {
     setByPath(values, name, value)
@@ -204,7 +193,7 @@ export function useForm<
 
   function resetForm(state?: { values?: Partial<TValues> }): void {
     baseline = cloneRecord(
-      (state?.values ?? options.initialValues ?? {}) as Record<string, unknown>,
+      (state?.values ?? options.initialValues ?? {}) as FormRecord,
     )
     replaceRecord(values, cloneRecord(baseline))
     errorMap.value = {}

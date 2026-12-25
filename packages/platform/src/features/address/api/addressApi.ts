@@ -1,43 +1,54 @@
-import type {
-  ApiSingleResponse,
-  ApiPaginatedResponse,
-} from '@mts241alikhlash/web-shared/types/api'
-import api from '@mts241alikhlash/web-shared/utils/api'
-import type { AddressSavePayload, AddressRecord, RegionNode } from '../types'
+import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import { identityClient } from '../../../clients/identity'
+import type { AddressSavePayload } from '../types'
 
 export const addressApi = {
-  getProvinces: () =>
-    api.get<ApiSingleResponse<RegionNode[]>>('/regions/provinces'),
+  getProvinces: () => unwrap(identityClient.GET('/regions/provinces')),
+
   getRegionChildren: (code: string) =>
-    api.get<ApiSingleResponse<RegionNode[]>>(
-      `/regions/${encodeURIComponent(code)}/children`,
+    unwrap(
+      identityClient.GET('/regions/{code}/children', {
+        params: { path: { code } },
+      }),
     ),
-  getAddressesByUserId: (userId: string) => {
-    return api.get<ApiSingleResponse<AddressRecord>>(
-      `/profiles/${userId}/addresses`,
-    )
-  },
-  getMyAddresses: () => {
-    return api.get<ApiPaginatedResponse<AddressRecord>>(
-      '/profiles/me/addresses',
-    )
-  },
-  createMyAddress: (payload: AddressSavePayload) => {
-    return api.post<ApiSingleResponse<AddressRecord>>(
-      '/profiles/me/addresses',
-      payload,
-    )
-  },
-  createAddressForUser: (userId: string, payload: AddressSavePayload) => {
-    return api.post<ApiSingleResponse<AddressRecord>>(
-      `/profiles/${userId}/addresses`,
-      payload,
-    )
-  },
-  updateMyAddress: (addressId: string, payload: AddressSavePayload) => {
-    return api.patch<ApiSingleResponse<AddressRecord>>(
-      `/profiles/me/addresses/${addressId}`,
-      payload,
-    )
-  },
+
+  getMyAddresses: () => unwrap(identityClient.GET('/profiles/me/addresses')),
+
+  getAddressesByUserId: (userId: string) =>
+    unwrap(
+      identityClient.GET('/profiles/{userId}/addresses', {
+        params: { path: { userId } },
+      }),
+    ),
+
+  createMyAddress: (body: AddressSavePayload) =>
+    unwrap(identityClient.POST('/profiles/me/addresses', { body })),
+
+  createAddressForUser: (userId: string, body: AddressSavePayload) =>
+    unwrap(
+      identityClient.POST('/profiles/{userId}/addresses', {
+        params: { path: { userId } },
+        body,
+      }),
+    ),
+
+  updateMyAddress: (addressId: string, body: AddressSavePayload) =>
+    unwrap(
+      identityClient.PATCH('/profiles/me/addresses/{addressId}', {
+        params: { path: { addressId } },
+        body,
+      }),
+    ),
+
+  updateAddressForUser: (
+    userId: string,
+    addressId: string,
+    body: AddressSavePayload,
+  ) =>
+    unwrap(
+      identityClient.PATCH('/profiles/{userId}/addresses/{addressId}', {
+        params: { path: { userId, addressId } },
+        body,
+      }),
+    ),
 }

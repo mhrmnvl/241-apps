@@ -27,7 +27,9 @@ const selected = computed({
     return model.value || (hasEmptyOption ? EMPTY_OPTION : '')
   },
   set: (value: string) => {
-    model.value = (value === EMPTY_OPTION ? '' : value)
+    const chosen = value === EMPTY_OPTION ? '' : value
+    const option = props.options.find((item) => item.value === chosen)
+    if (option) model.value = option.value
   },
 })
 </script>

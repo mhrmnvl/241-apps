@@ -57,14 +57,7 @@ const ROLE_LABELS: Record<string, string> = {
   STUDENT: 'Siswa',
 }
 
-const displayName = computed(() => {
-  const currentUser = user.value
-  return (
-    currentUser?.profile?.name?.trim() ??
-    currentUser?.name?.trim() ??
-    'Pengguna'
-  )
-})
+const displayName = computed(() => user.value?.name?.trim() ?? 'Pengguna')
 
 const displayRole = computed(() => {
   const roles = user.value?.roles ?? []
@@ -75,7 +68,7 @@ const displayRole = computed(() => {
 const userData = computed(() => ({
   name: displayName.value,
   email: displayRole.value,
-  avatar: user.value?.profile?.avatar ?? '',
+  avatar: user.value?.avatarUrl ?? '',
 }))
 
 function openPasswordDialog() {

@@ -6,15 +6,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { createPinia } from 'pinia'
 import AppLayout from './AppLayout.vue'
 
-const { changePassword, legacyChangePassword } = vi.hoisted(() => ({
+const { changePassword } = vi.hoisted(() => ({
   changePassword: vi.fn().mockResolvedValue({}),
-  legacyChangePassword: vi.fn(),
 }))
 vi.mock('../auth', () => ({
   useAuthSession: () => ({
     user: ref({ id: 'user-1', name: 'Admin', roles: ['ADMIN'] }),
     logoutUser: vi.fn(),
-    changePassword: legacyChangePassword,
   }),
   authApi: { changePassword },
 }))
@@ -129,7 +127,6 @@ describe('header controls', () => {
         newPassword: 'new-password',
       }),
     )
-    expect(legacyChangePassword).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 })

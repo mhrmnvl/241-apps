@@ -30,7 +30,6 @@ export interface TypedSchema<Input = unknown, Output = Input> {
   parse: (
     values: unknown,
   ) => Promise<{ value?: Output; errors: TypedSchemaError[] }>
-  cast: (values: unknown) => Input
 }
 
 export type FormSchema<Input = unknown, Output = Input> =
@@ -71,11 +70,6 @@ export function toTypedSchema<Input, Output>(
         errors.set(path, entry)
       }
       return { errors: [...errors.values()] }
-    },
-    cast(values) {
-      const result = validate(values)
-      if (result instanceof Promise || result.issues) return values as Input
-      return result.value as unknown as Input
     },
   }
 }

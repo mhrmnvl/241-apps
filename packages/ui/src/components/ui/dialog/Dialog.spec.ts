@@ -5,16 +5,21 @@ import { defineComponent, nextTick, ref } from 'vue'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '.'
 
 const Host = defineComponent({
-  components: { Dialog, DialogContent, DialogDescription, DialogTitle },
+  components: {
+    DialogRoot: Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+  },
   props: { busy: Boolean },
   setup: () => ({ open: ref(true) }),
   template: `
-    <Dialog v-model:open="open" :busy="busy">
+    <DialogRoot v-model:open="open" :busy="busy">
       <DialogContent>
         <DialogTitle>Terima transfer</DialogTitle>
         <DialogDescription>Kuitansi diterbitkan.</DialogDescription>
       </DialogContent>
-    </Dialog>
+    </DialogRoot>
   `,
 })
 

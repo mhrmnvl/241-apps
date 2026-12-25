@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="TData extends RowData, TValue = unknown">
+<script setup lang="ts" generic="TData extends RowData">
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import type {
   Cell,
@@ -11,12 +11,12 @@ import type {
   SortFn,
   SortingState,
 } from '@tanstack/vue-table'
-import type { ColumnMetaAlign } from '@mts241alikhlash/web-shared/types/vue-table'
 import { FlexRender, useTable } from '@tanstack/vue-table'
 import { computed, getCurrentInstance, ref, watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { dataTableFeatures } from './dataTableFeatures'
 import type { DataTableFeatures } from './dataTableFeatures'
+import type { TableColumnMeta } from './tableColumn'
 
 import {
   Select,
@@ -59,7 +59,7 @@ import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 
 const props = withDefaults(
   defineProps<{
-    columns: ColumnDef<DataTableFeatures, TData, TValue>[]
+    columns: ColumnDef<DataTableFeatures, TData, unknown>[]
     data: TData[]
     totalItems?: number
     page?: number
@@ -125,8 +125,7 @@ const holdsEveryRow = computed(
 )
 
 function canSort(column: Column<DataTableFeatures, TData, unknown>): boolean {
-  const sortable = (column.columnDef.meta as ColumnMetaAlign | undefined)
-    ?.sortable
+  const sortable = metaOf(column.columnDef).sortable
   if (sortable === false || ['no', 'select', 'actions'].includes(column.id)) {
     return false
   }
@@ -240,14 +239,15 @@ function compareSortText(left: string, right: string): number {
   return sortCollator.compare(left, right)
 }
 
+function metaOf(
+  column: Pick<ColumnDef<DataTableFeatures, TData, unknown>, 'meta'>,
+): TableColumnMeta<TData> {
+  return column.meta ?? {}
+}
+
 function sortValueOf(column: ColumnDef<DataTableFeatures, TData, unknown>) {
-  const meta = column.meta as
-    | {
-        sortValue?: (row: never) => string | number | null | undefined
-        mobileValue?: (row: never) => string | number | null | undefined
-      }
-    | undefined
-  return meta?.sortValue ?? meta?.mobileValue
+  const meta = metaOf(column)
+  return meta.sortValue ?? meta.mobileValue
 }
 
 const gradeSortingFn: SortFn<DataTableFeatures, TData> = (
@@ -291,8 +291,7 @@ const tableColumns = computed<ColumnDef<DataTableFeatures, TData, unknown>[]>(
         ) {
           return column
         }
-        const grade =
-          (column.meta as ColumnMetaAlign | undefined)?.sortKind === 'grade'
+        const grade = metaOf(column).sortKind === 'grade'
         if ('accessorKey' in column || 'accessorFn' in column) {
           return grade
             ? ({ ...column, sortFn: gradeSortingFn } as ColumnDef<
@@ -306,7 +305,7 @@ const tableColumns = computed<ColumnDef<DataTableFeatures, TData, unknown>[]>(
         if (!read) return column
         return {
           ...column,
-          accessorFn: (row: TData) => read(row as never) ?? '',
+          accessorFn: (row: TData) => read(row) ?? '',
           sortFn: grade ? gradeSortingFn : textSortingFn,
         } as ColumnDef<DataTableFeatures, TData, unknown>
       },
@@ -416,8 +415,7 @@ function pinClass(
 function pinStyle(column: Column<DataTableFeatures, TData, unknown>) {
   const side = column.getIsPinned()
   if (!side) {
-    if (!(column.columnDef.meta as ColumnMetaAlign | undefined)?.fixed)
-      return undefined
+    if (!metaOf(column.columnDef).fixed) return undefined
     const width = `${column.getSize()}px`
     return { width, minWidth: width, maxWidth: width }
   }
@@ -511,28 +509,18 @@ watch(
   },
 )
 
-interface MobileMeta {
-  mobile?: 'hide' | 'title'
-  mobileLabel?: string
-  mobileValue?: (row: never) => string | number | null | undefined
-  strong?: boolean
-}
-
 const MOBILE_SKIPPED = new Set(['select', 'no', 'actions'])
-
-function mobileMeta(cell: Cell<DataTableFeatures, TData, unknown>) {
-  return (cell.column.columnDef.meta ?? {}) as MobileMeta
-}
 
 function cardParts(row: Row<DataTableFeatures, TData>) {
   const cells = row.getVisibleCells()
   const usable = cells.filter(
     (cell) =>
-      !MOBILE_SKIPPED.has(cell.column.id) && mobileMeta(cell).mobile !== 'hide',
+      !MOBILE_SKIPPED.has(cell.column.id) &&
+      metaOf(cell.column.columnDef).mobile !== 'hide',
   )
   const title =
-    usable.find((cell) => mobileMeta(cell).mobile === 'title') ??
-    usable.find((cell) => mobileMeta(cell).strong) ??
+    usable.find((cell) => metaOf(cell.column.columnDef).mobile === 'title') ??
+    usable.find((cell) => metaOf(cell.column.columnDef).strong) ??
     usable[0]
   const rest = usable.filter((cell) => cell !== title)
   return {
@@ -544,13 +532,11 @@ function cardParts(row: Row<DataTableFeatures, TData>) {
 }
 
 function truncateTitle(cell: Cell<DataTableFeatures, TData, unknown>) {
-  const meta = cell.column.columnDef.meta as ColumnMetaAlign | undefined
-  if (meta?.title) return meta.title(cell.row.original as never) ?? undefined
-  return undefined
+  return metaOf(cell.column.columnDef).title?.(cell.row.original) ?? undefined
 }
 
 function cellLabel(cell: Cell<DataTableFeatures, TData, unknown>) {
-  const label = mobileMeta(cell).mobileLabel
+  const label = metaOf(cell.column.columnDef).mobileLabel
   if (label) return label
   const header = cell.column.columnDef.header
   return typeof header === 'string' ? header : cell.column.id
@@ -559,7 +545,7 @@ function cellLabel(cell: Cell<DataTableFeatures, TData, unknown>) {
 function cellText(
   cell: Cell<DataTableFeatures, TData, unknown>,
 ): string | null {
-  const read = mobileMeta(cell).mobileValue
+  const read = metaOf(cell.column.columnDef).mobileValue
   if (!read) return null
   const value = (read as (row: TData) => string | number | null | undefined)(
     cell.row.original,
@@ -743,21 +729,17 @@ defineExpose({ table })
                 {
                   'w-[1%] whitespace-nowrap text-center':
                     header.column.id === 'actions',
-                  'w-full max-w-0 overflow-hidden': (
-                    header.column.columnDef.meta as ColumnMetaAlign
-                  )?.truncate,
+                  'w-full max-w-0 overflow-hidden': metaOf(
+                    header.column.columnDef,
+                  ).truncate,
                   'w-[50px] px-4 text-center': ['no', 'select'].includes(
                     header.column.id,
                   ),
                   'text-center':
-                    (header.column.columnDef.meta as ColumnMetaAlign)?.align ===
-                    'center',
+                    metaOf(header.column.columnDef).align === 'center',
                   'text-right':
-                    (header.column.columnDef.meta as ColumnMetaAlign)?.align ===
-                    'right',
-                  'text-left':
-                    (header.column.columnDef.meta as ColumnMetaAlign)?.align ===
-                    'left',
+                    metaOf(header.column.columnDef).align === 'right',
+                  'text-left': metaOf(header.column.columnDef).align === 'left',
                 },
               ]"
             >
@@ -771,16 +753,12 @@ defineExpose({ table })
                   class="min-w-0 flex-1"
                   :class="{
                     'text-center':
-                      (header.column.columnDef.meta as ColumnMetaAlign)
-                        ?.align === 'center',
+                      metaOf(header.column.columnDef).align === 'center',
                     'text-right':
-                      (header.column.columnDef.meta as ColumnMetaAlign)
-                        ?.align === 'right',
+                      metaOf(header.column.columnDef).align === 'right',
                     'text-left':
-                      !(header.column.columnDef.meta as ColumnMetaAlign)
-                        ?.align ||
-                      (header.column.columnDef.meta as ColumnMetaAlign)
-                        ?.align === 'left',
+                      !metaOf(header.column.columnDef).align ||
+                      metaOf(header.column.columnDef).align === 'left',
                   }"
                 >
                   <FlexRender
@@ -849,24 +827,19 @@ defineExpose({ table })
                     {
                       'w-[1%] whitespace-nowrap text-center':
                         cell.column.id === 'actions',
-                      'w-full max-w-0 overflow-hidden': (
-                        cell.column.columnDef.meta as ColumnMetaAlign
-                      )?.truncate,
+                      'w-full max-w-0 overflow-hidden': metaOf(
+                        cell.column.columnDef,
+                      ).truncate,
                       'w-[50px] px-4 text-center': ['no', 'select'].includes(
                         cell.column.id,
                       ),
                       'text-center':
-                        (cell.column.columnDef.meta as ColumnMetaAlign)
-                          ?.align === 'center',
+                        metaOf(cell.column.columnDef).align === 'center',
                       'text-right':
-                        (cell.column.columnDef.meta as ColumnMetaAlign)
-                          ?.align === 'right',
+                        metaOf(cell.column.columnDef).align === 'right',
                       'text-left':
-                        (cell.column.columnDef.meta as ColumnMetaAlign)
-                          ?.align === 'left',
-                      'font-medium': (
-                        cell.column.columnDef.meta as { strong?: boolean }
-                      )?.strong,
+                        metaOf(cell.column.columnDef).align === 'left',
+                      'font-medium': metaOf(cell.column.columnDef).strong,
                     },
                   ]"
                   @click="
@@ -877,8 +850,7 @@ defineExpose({ table })
                   <div
                     :class="[
                       'w-full min-w-0',
-                      (cell.column.columnDef.meta as ColumnMetaAlign)
-                        ?.truncate && 'truncate',
+                      metaOf(cell.column.columnDef).truncate && 'truncate',
                     ]"
                     :title="truncateTitle(cell)"
                   >

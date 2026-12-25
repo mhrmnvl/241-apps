@@ -9,8 +9,8 @@ export function useSsoApps() {
   function load(): Promise<void> {
     loading ??= ssoApi
       .apps()
-      .then((res) => {
-        apps.value = res.data?.data ?? []
+      .then((rows) => {
+        apps.value = rows
       })
       .catch(() => {
         loading = null

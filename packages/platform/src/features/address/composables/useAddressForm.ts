@@ -1,25 +1,58 @@
-import { computed, watch } from 'vue'
-import { toTypedSchema } from '@mts241alikhlash/ui/form'
-import { useForm } from '@mts241alikhlash/ui/form'
+import { computed, ref, watch } from 'vue'
+import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { optionalField } from '@mts241alikhlash/web-shared/utils/fields'
+import { toast } from 'vue-sonner'
 import * as z from 'zod'
-import type { AddressSavePayload, UseAddressFormOptions } from '../types'
-import type { RegionCodes, RegionNames } from '../types'
+import { addressApi } from '../api/addressApi'
 import { EMPTY_REGION_CODES } from '../types'
+import type {
+  AddressRecord,
+  AddressSavePayload,
+  RegionCodes,
+  RegionNames,
+} from '../types'
 
-export function useAddressForm({
-  props,
-  emit,
-  saveAddress,
-}: UseAddressFormOptions) {
-  const open = computed({
-    get: () => props.open,
-    set: (value: boolean) => {
-      emit('update:open', value)
-    },
-  })
+export interface AddressFormProps {
+  open: boolean
+  address: AddressRecord | null
+  userId?: string
+}
 
-  const existingAddress = computed(() => props.profileData?.address)
+const EMPTY_ADDRESS = {
+  street: '',
+  rt: '',
+  rw: '',
+  village: '',
+  district: '',
+  city: '',
+  province: '',
+  postalCode: '',
+  country: 'Indonesia',
+  ...EMPTY_REGION_CODES,
+}
+
+function valuesOf(address: AddressRecord | null) {
+  if (!address) return EMPTY_ADDRESS
+  return {
+    street: address.street,
+    rt: address.rt,
+    rw: address.rw,
+    village: address.village,
+    district: address.district,
+    city: address.city,
+    province: address.province,
+    postalCode: address.postalCode,
+    country: address.country,
+    provinceCode: address.provinceCode ?? '',
+    regencyCode: address.regencyCode ?? '',
+    districtCode: address.districtCode ?? '',
+    villageCode: address.villageCode ?? '',
+  }
+}
+
+export function useAddressForm(props: AddressFormProps, onSaved: () => void) {
+  const isSaving = ref(false)
 
   const formSchema = toTypedSchema(
     z.object({
@@ -27,8 +60,8 @@ export function useAddressForm({
         .string()
         .min(1, 'Jalan / Dusun wajib diisi')
         .max(255, 'Maksimal 255 karakter'),
-      rt: z.string().max(5, 'Maksimal 5 karakter').optional().or(z.literal('')),
-      rw: z.string().max(5, 'Maksimal 5 karakter').optional().or(z.literal('')),
+      rt: z.string().max(5, 'Maksimal 5 karakter'),
+      rw: z.string().max(5, 'Maksimal 5 karakter'),
       village: z.string().max(100, 'Maksimal 100 karakter'),
       district: z.string().max(100, 'Maksimal 100 karakter'),
       city: z.string().max(100, 'Maksimal 100 karakter'),
@@ -37,10 +70,7 @@ export function useAddressForm({
       regencyCode: z.string().min(1, 'Kabupaten / Kota wajib dipilih'),
       districtCode: z.string().min(1, 'Kecamatan wajib dipilih'),
       villageCode: z.string().min(1, 'Desa / Kelurahan wajib dipilih'),
-      postalCode: optionalField(
-        'postalCode',
-        () => existingAddress.value?.postalCode,
-      ),
+      postalCode: optionalField('postalCode', () => props.address?.postalCode),
       country: z
         .string()
         .min(1, 'Negara wajib diisi')
@@ -50,92 +80,47 @@ export function useAddressForm({
 
   const form = useForm({
     validationSchema: formSchema,
-    initialValues: {
-      street: '',
-      rt: '',
-      rw: '',
-      village: '',
-      district: '',
-      city: '',
-      province: '',
-      postalCode: '',
-      country: 'Indonesia',
-      ...EMPTY_REGION_CODES,
-    },
+    initialValues: EMPTY_ADDRESS,
   })
 
   watch(
-    () => [props.open, existingAddress.value],
-    () => {
-      if (props.open) {
-        const addr = existingAddress.value
-        if (addr) {
-          form.resetForm({
-            values: {
-              street: addr.street ?? '',
-              rt: addr.rt ?? '',
-              rw: addr.rw ?? '',
-              village: addr.village ?? '',
-              district: addr.district ?? '',
-              city: addr.city ?? '',
-              province: addr.province ?? '',
-              provinceCode: addr.provinceCode ?? '',
-              regencyCode: addr.regencyCode ?? '',
-              districtCode: addr.districtCode ?? '',
-              villageCode: addr.villageCode ?? '',
-              postalCode: addr.postalCode ?? '',
-              country: addr.country ?? 'Indonesia',
-            },
-          })
-        } else {
-          form.resetForm({
-            values: {
-              street: '',
-              rt: '',
-              rw: '',
-              village: '',
-              district: '',
-              city: '',
-              province: '',
-              postalCode: '',
-              country: 'Indonesia',
-              ...EMPTY_REGION_CODES,
-            },
-          })
-        }
-      }
+    () => [props.open, props.address] as const,
+    ([open, address]) => {
+      if (open) form.resetForm({ values: valuesOf(address) })
     },
     { immediate: true },
   )
 
+  async function save(body: AddressSavePayload) {
+    const { address, userId } = props
+    if (!address) {
+      const first = { ...body, isPrimary: true }
+      return userId
+        ? addressApi.createAddressForUser(userId, first)
+        : addressApi.createMyAddress(first)
+    }
+    return userId
+      ? addressApi.updateAddressForUser(userId, address.id, body)
+      : addressApi.updateMyAddress(address.id, body)
+  }
+
   const onSubmit = form.handleSubmit(async (values) => {
-    const payload: AddressSavePayload = {
-      street: values.street,
-      rt: values.rt ?? null,
-      rw: values.rw ?? null,
-      village: values.village,
-      district: values.district,
-      city: values.city,
-      province: values.province,
-      provinceCode: values.provinceCode,
-      regencyCode: values.regencyCode,
-      districtCode: values.districtCode,
-      villageCode: values.villageCode,
-      postalCode: values.postalCode ?? null,
-      country: values.country,
-    }
-
-    if (!existingAddress.value) {
-      payload.isPrimary = true
-    }
-
-    const isCreate = !existingAddress.value
-    const addressId = isCreate ? undefined : existingAddress.value?.id
-
-    const { success } = await saveAddress(payload, isCreate, addressId)
-    if (success) {
-      open.value = false
-      emit('reload')
+    isSaving.value = true
+    try {
+      await save({ ...values, postalCode: values.postalCode ?? '' })
+      toast.success('Berhasil', {
+        description: 'Data alamat berhasil diperbarui',
+      })
+      onSaved()
+    } catch (err) {
+      toast.error('Gagal memperbarui alamat', {
+        description: readServiceError(
+          err,
+          'Terjadi kesalahan saat menyimpan data.',
+        ),
+      })
+    } finally {
+      isSaving.value = false
     }
   })
 
@@ -162,8 +147,7 @@ export function useAddressForm({
   }
 
   return {
-    open,
-    existingAddress,
+    isSaving,
     regionCodes,
     regionErrors,
     setRegionCodes,

@@ -2,37 +2,30 @@ import {
   clearSession,
   restoreSession as mintTokenFromCookie,
   setAccessToken,
-} from '@mts241alikhlash/web-shared/utils/api'
+} from '@mts241alikhlash/web-shared/utils/auth-session'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { toast } from 'vue-sonner'
+import { profileApi } from '../../profile/api/profileApi'
 import { useReferenceList } from '../../reference-data'
 import { authApi } from '../api/authApi'
 import { useAuthStore } from '../stores/authStore'
 import type { LoginPayload } from '../types'
-import { authIdentityService } from './authIdentityService'
-import { authProfileService } from './authProfileService'
 import { authSessionService } from './authSessionService'
+
+async function loadUser() {
+  const user = await authApi.me()
+  authSessionService.persistUser(user)
+  useAuthStore().setUser(user)
+}
 
 export const authService = {
   loginUser: async (payload: LoginPayload) => {
     try {
-      const response = await authApi.login(payload)
-      const data = response.data?.data
-
-      if (!data?.accessToken) {
-        throw new Error('Login gagal. Silakan coba lagi.')
-      }
-
-      setAccessToken(data.accessToken)
-      const user = await authIdentityService.fetchIdentity()
-      authSessionService.persistUser(user)
-
-      const store = useAuthStore()
-      store.setUser(user)
-
-      return { ...data, user }
+      const { accessToken } = await authApi.login(payload)
+      setAccessToken(accessToken)
+      await loadUser()
     } catch (error) {
       throw new Error(
         readServiceError(error, 'Login gagal. Silakan coba lagi.'),
@@ -53,9 +46,7 @@ export const authService = {
     authSessionService.clearPersistedSession()
 
     try {
-      const user = await authIdentityService.fetchIdentity()
-      authSessionService.persistUser(user)
-      useAuthStore().setUser(user)
+      await loadUser()
       return true
     } catch (err) {
       if (notifyIfOutage(err)) return false
@@ -86,14 +77,15 @@ export const authService = {
 
   syncAuthenticatedUserProfile: async () => {
     const store = useAuthStore()
-    if (!store.user) return null
+    if (!store.user) return
 
-    const enrichedUser = await authProfileService.enrichUserWithProfile(
-      store.user,
-    )
-    store.setUser(enrichedUser)
-    authSessionService.persistUser(enrichedUser)
-
-    return enrichedUser
+    try {
+      const { name, avatarUrl } = await profileApi.getMyProfile()
+      const user = { ...store.user, name, avatarUrl }
+      store.setUser(user)
+      authSessionService.persistUser(user)
+    } catch (err) {
+      notifyIfOutage(err)
+    }
   },
 }

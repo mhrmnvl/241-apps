@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { reactive, toRefs } from 'vue'
 import { useAddressForm } from '../composables/useAddressForm'
+import type { AddressRecord } from '../types'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -14,43 +16,35 @@ import { Input } from '@mts241alikhlash/ui/input'
 import { ScrollArea } from '@mts241alikhlash/ui/scroll-area'
 import { Loader2 } from '@lucide/vue'
 import RegionSelect from './RegionSelect.vue'
-import { useAddress } from '../composables/useAddress'
-import type { EditAddressProps } from '../types'
 
-const props = defineProps<EditAddressProps>()
+const open = defineModel<boolean>('open', { required: true })
 
-const emit = defineEmits<{
-  'update:open': [value: boolean]
-  reload: []
-}>()
+const props = defineProps<{ address: AddressRecord | null; userId?: string }>()
 
-const { isSaving, saveAddress } = useAddress()
+const emit = defineEmits<{ saved: [] }>()
 
 const {
-  open,
-  existingAddress,
+  isSaving,
   onSubmit,
   regionCodes,
   regionErrors,
   setRegionCodes,
   setRegionNames,
-} = useAddressForm({
-  props,
-  emit,
-  saveAddress,
+} = useAddressForm(reactive({ ...toRefs(props), open }), () => {
+  open.value = false
+  emit('saved')
 })
 </script>
 
 <template>
   <Dialog
-    :open="open"
+    v-model:open="open"
     :busy="isSaving"
-    @update:open="open = $event"
   >
     <DialogContent class="sm:max-w-xl flex flex-col gap-0 p-0 overflow-hidden">
       <DialogHeader standard>
         <DialogTitle>
-          {{ existingAddress ? 'Ubah Alamat' : 'Tambah Alamat' }}
+          {{ address ? 'Ubah Alamat' : 'Tambah Alamat' }}
         </DialogTitle>
         <DialogDescription> </DialogDescription>
       </DialogHeader>
@@ -169,7 +163,7 @@ const {
           {{
             isSaving
               ? 'Menyimpan...'
-              : existingAddress
+              : address
                 ? 'Simpan Perubahan'
                 : 'Tambah Alamat'
           }}

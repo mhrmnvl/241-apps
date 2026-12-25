@@ -14,7 +14,7 @@ interface AuthConfig {
   ssoApp: AppKey
   signUpUrl: string | null
   signUpLabel: string
-  ensureApplicantApplication: () => Promise<unknown>
+  ensureApplicantApplication: () => Promise<void>
 }
 
 function namesOf(app: AppKey) {
@@ -36,7 +36,7 @@ export const authConfig = ref<AuthConfig>({
   ssoApp: 'account',
   signUpUrl: null,
   signUpLabel: 'Belum punya akun?',
-  ensureApplicantApplication: () => Promise.resolve(null),
+  ensureApplicantApplication: () => Promise.resolve(),
 })
 
 export function configureAuth(config: Partial<typeof authConfig.value>) {

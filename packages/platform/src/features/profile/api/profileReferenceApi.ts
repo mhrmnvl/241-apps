@@ -1,24 +1,19 @@
-import type { ApiPaginatedResponse } from '@mts241alikhlash/web-shared/types/api'
-import api from '@mts241alikhlash/web-shared/utils/api'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
+import { unwrapPage } from '@mts241alikhlash/web-shared/utils/service-client'
+import { identityClient } from '../../../clients/identity'
 
-export interface ProfileReference {
-  id: string
-  name: string
-  isActive: boolean
-}
-
-function loadActive(path: string): Promise<ProfileReference[]> {
-  return fetchAllPages(async (page, limit) => {
-    const response = await api.get<ApiPaginatedResponse<ProfileReference>>(
-      path,
-      { params: { page, limit, isActive: true } },
-    )
-    return response.data
-  })
-}
+const activePage = (page: number, limit: number) => ({
+  params: { query: { page, limit, isActive: true } },
+})
 
 export const profileReferenceApi = {
-  getReligions: () => loadActive('/religions'),
-  getBloodTypes: () => loadActive('/blood-types'),
+  getReligions: () =>
+    fetchAllPages((page, limit) =>
+      unwrapPage(identityClient.GET('/religions', activePage(page, limit))),
+    ),
+
+  getBloodTypes: () =>
+    fetchAllPages((page, limit) =>
+      unwrapPage(identityClient.GET('/blood-types', activePage(page, limit))),
+    ),
 }

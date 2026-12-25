@@ -7,10 +7,12 @@ import { authConfig, configureAuth } from '../config'
 import { useLoginForm } from './useLoginForm'
 
 const push = vi.fn()
-const loginUser = vi.fn()
+const loginUser = vi.fn<(...args: unknown[]) => unknown>()
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
-vi.mock('./useAuthLogin', () => ({ useAuthLogin: () => ({ loginUser }) }))
+vi.mock('../services/authService', () => ({
+  authService: { loginUser: (...args: unknown[]) => loginUser(...args) },
+}))
 
 function submit(custom?: Parameters<typeof useLoginForm>[0]) {
   let api!: ReturnType<typeof useLoginForm>

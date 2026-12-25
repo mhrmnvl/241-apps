@@ -669,6 +669,7 @@
       "name": "@mts241alikhlash/platform",
       "version": "0.4.0",
       "dependencies": {
+        "@mts241alikhlash/identity-api": "workspace:*",
         "@mts241alikhlash/ui": "workspace:*",
         "@mts241alikhlash/web-shared": "workspace:*",
       },

@@ -1,16 +1,19 @@
-export type { AddressRecord } from './address'
+import type { Schemas } from '../../../clients/identity'
 
-export type { AddressSavePayload } from './address-payload'
-export type {
-  RegionCodes,
-  RegionLevelName,
-  RegionNames,
-  RegionNode,
-} from './region'
-export { EMPTY_REGION_CODES, EMPTY_REGION_NAMES } from './region'
+export type AddressSavePayload = Schemas['CreateAddressDto']
+export type AddressRecord = Schemas['ProfileAddressResponseDto']
+export type RegionNode = Schemas['RegionNodeResponseDto']
 
-export type {
-  AddressData,
-  EditAddressProps,
-  UseAddressFormOptions,
-} from './address-display'
+export const EMPTY_REGION_CODES = {
+  provinceCode: '',
+  regencyCode: '',
+  districtCode: '',
+  villageCode: '',
+}
+
+export type RegionCodes = typeof EMPTY_REGION_CODES
+
+export type RegionNames = Pick<
+  AddressSavePayload,
+  'province' | 'city' | 'district' | 'village'
+>

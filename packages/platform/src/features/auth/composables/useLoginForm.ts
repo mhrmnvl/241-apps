@@ -3,8 +3,8 @@ import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
 import { useRouter } from 'vue-router'
-import { useAuthLogin } from './useAuthLogin'
 import { authConfig } from '../config'
+import { authService } from '../services/authService'
 
 export type LoginSubmit = (credentials: {
   login: string
@@ -13,7 +13,6 @@ export type LoginSubmit = (credentials: {
 
 export function useLoginForm(submit?: LoginSubmit) {
   const router = useRouter()
-  const { loginUser } = useAuthLogin()
 
   const isSubmitting = ref(false)
   const errorMessage = ref<string | null>(null)
@@ -48,7 +47,7 @@ export function useLoginForm(submit?: LoginSubmit) {
       if (submit) {
         await submit(credentials)
       } else {
-        await loginUser(credentials)
+        await authService.loginUser(credentials)
         await router.push(authConfig.value.homeRoute)
       }
     } catch (error) {

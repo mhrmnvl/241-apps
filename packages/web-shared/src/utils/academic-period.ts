@@ -1,7 +1,7 @@
 export function findActive<T extends { isActive?: boolean }>(
   list: readonly T[] | null | undefined,
 ): T | null {
-  return list?.find((item) => item.isActive) ?? null
+  return list?.find(({ isActive }) => isActive) ?? null
 }
 
 export function semesterOfYear<

@@ -57,6 +57,9 @@ it('accepts a username or email and submits only login and password', async () =
   expect(
     wrapper.get(`label[for="${input.attributes('id')}"]`).text(),
   ).toContain('Username atau email')
+  expect(input.attributes('autocapitalize')).toBe('none')
+  expect(input.attributes('autocomplete')).toBe('username')
+  expect(input.attributes('spellcheck')).toBe('false')
   await input.setValue('  Guru@Example.org  ')
   await wrapper.get('input[name="password"]').setValue('  keep spaces  ')
   await wrapper.get('form').trigger('submit')

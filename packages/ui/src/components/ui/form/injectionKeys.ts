@@ -1,5 +1,8 @@
 import type { ComputedRef, InjectionKey } from 'vue'
 
+export type FormValue =
+  string | number | bigint | boolean | object | null | undefined
+
 export interface FieldMeta {
   valid: boolean
   dirty: boolean
@@ -13,10 +16,10 @@ export interface ProvidedFieldContext {
 }
 
 export interface ProvidedFormContext {
-  getFieldValue: (name: string) => unknown
+  getFieldValue: (name: string) => FormValue
   setFieldValue: (
     name: string,
-    value: unknown,
+    value: FormValue,
     shouldValidate?: boolean,
   ) => void
   touchField: (name: string) => void

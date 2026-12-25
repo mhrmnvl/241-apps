@@ -1,37 +1,33 @@
-import type { ApiSingleResponse } from '@mts241alikhlash/web-shared/types/api'
-import type { ProfileRecord, ProfileUpdatePayload } from '../types'
-import api from '@mts241alikhlash/web-shared/utils/api'
+import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
+import { identityClient } from '../../../clients/identity'
+import type { ProfileUpdatePayload } from '../types'
 
 export const profileApi = {
-  getProfileByUserId: (userId: string) => {
-    return api.get<ApiSingleResponse<ProfileRecord>>(`/profiles/${userId}`)
-  },
+  getProfileByUserId: (userId: string) =>
+    unwrap(
+      identityClient.GET('/profiles/{userId}', {
+        params: { path: { userId } },
+      }),
+    ),
 
-  getMyProfile: () => {
-    return api.get<ApiSingleResponse<ProfileRecord>>('/profiles/me')
-  },
+  getMyProfile: () => unwrap(identityClient.GET('/profiles/me')),
 
-  updateMyProfile: (payload: ProfileUpdatePayload) => {
-    return api.patch<ApiSingleResponse<ProfileRecord>>('/profiles/me', payload)
-  },
+  updateMyProfile: (body: ProfileUpdatePayload) =>
+    unwrap(identityClient.PATCH('/profiles/me', { body })),
 
-  updateProfileByUserId: (userId: string, payload: ProfileUpdatePayload) => {
-    return api.patch<ApiSingleResponse<ProfileRecord>>(
-      `/profiles/${userId}`,
-      payload,
-    )
-  },
+  updateProfileByUserId: (userId: string, body: ProfileUpdatePayload) =>
+    unwrap(
+      identityClient.PATCH('/profiles/{userId}', {
+        params: { path: { userId } },
+        body,
+      }),
+    ),
 
-  setMyPhoto: (file: File) => {
-    const formData = new FormData()
-    formData.append('file', file)
-    return api.post<ApiSingleResponse<ProfileRecord>>(
-      '/profiles/me/photo',
-      formData,
-    )
-  },
+  setMyPhoto: (file: File) =>
+    unwrap(
+      identityClient.POST('/profiles/me/photo', { ...uploadFormData(file) }),
+    ),
 
-  clearMyPhoto: () => {
-    return api.delete<ApiSingleResponse<ProfileRecord>>('/profiles/me/photo')
-  },
+  clearMyPhoto: () => unwrap(identityClient.DELETE('/profiles/me/photo')),
 }
