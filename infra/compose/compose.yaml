@@ -31,7 +31,7 @@ x-app: &app
 services:
   gateway:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/gateway:${GATEWAY_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/gateway:${GATEWAY_TAG:?}
     mem_limit: 64m
     ports: ['127.0.0.1:${GATEWAY_PORT:-8082}:8080']
     healthcheck:
@@ -43,108 +43,108 @@ services:
 
   identity-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/identity-service:${IDENTITY_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/identity-service:${IDENTITY_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/identity-service.env']
 
   academic-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/academic-service:${ACADEMIC_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/academic-service:${ACADEMIC_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/academic-service.env']
 
   admission-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/admission-service:${ADMISSION_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/admission-service:${ADMISSION_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/admission-service.env']
 
   assessment-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/assessment-service:${ASSESSMENT_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/assessment-service:${ASSESSMENT_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/assessment-service.env']
     networks: [platform, rdm]
 
   correspondence-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/correspondence-service:${CORRESPONDENCE_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/correspondence-service:${CORRESPONDENCE_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/correspondence-service.env']
 
   exam-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/exam-service:${EXAM_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/exam-service:${EXAM_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/exam-service.env']
 
   finance-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/finance-service:${FINANCE_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/finance-service:${FINANCE_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/finance-service.env']
 
   hr-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/hr-service:${HR_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/hr-service:${HR_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/hr-service.env']
 
   inventory-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/inventory-service:${INVENTORY_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/inventory-service:${INVENTORY_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/inventory-service.env']
 
   portal-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/portal-service:${PORTAL_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/portal-service:${PORTAL_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/portal-service.env']
 
   presence-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/presence-service:${PRESENCE_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/presence-service:${PRESENCE_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/presence-service.env']
 
   student-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/student-service:${STUDENT_SERVICE_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/student-service:${STUDENT_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/student-service.env']
 
   academic-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/academic-web:${ACADEMIC_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/academic-web:${ACADEMIC_WEB_TAG:?}
 
   account-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/account-web:${ACCOUNT_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/account-web:${ACCOUNT_WEB_TAG:?}
 
   admin-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/admin-web:${ADMIN_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/admin-web:${ADMIN_WEB_TAG:?}
 
   admission-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/admission-web:${ADMISSION_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/admission-web:${ADMISSION_WEB_TAG:?}
 
   assessment-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/assessment-web:${ASSESSMENT_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/assessment-web:${ASSESSMENT_WEB_TAG:?}
 
   correspondence-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/correspondence-web:${CORRESPONDENCE_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/correspondence-web:${CORRESPONDENCE_WEB_TAG:?}
 
   exam-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/exam-web:${EXAM_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/exam-web:${EXAM_WEB_TAG:?}
 
   finance-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/finance-web:${FINANCE_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/finance-web:${FINANCE_WEB_TAG:?}
 
   hr-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/hr-web:${HR_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/hr-web:${HR_WEB_TAG:?}
 
   inventory-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/inventory-web:${INVENTORY_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/inventory-web:${INVENTORY_WEB_TAG:?}
 
   portal-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/portal-web:${PORTAL_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/portal-web:${PORTAL_WEB_TAG:?}
 
 networks:
   platform:

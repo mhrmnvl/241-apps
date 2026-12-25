@@ -2421,6 +2421,83 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_ExamScoreGroupDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "classroomId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "classroomName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "eventId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "eventName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "examTitle": {
+                  "type": "string"
+                },
+                "examType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "semesterId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "subjectId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "classroomId",
+                "subjectId",
+                "semesterId",
+                "gradeId",
+                "examTitle"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_ExtracurricularScoreDto": {
         "properties": {
           "data": {
@@ -4773,6 +4850,62 @@
           "maxScore",
           "score",
           "gradedAt"
+        ],
+        "type": "object"
+      },
+      "ExamScoreGroupDto": {
+        "properties": {
+          "classroomId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "classroomName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "examTitle": {
+            "type": "string"
+          },
+          "examType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "classroomId",
+          "subjectId",
+          "semesterId",
+          "gradeId",
+          "examTitle"
         ],
         "type": "object"
       },
@@ -12604,6 +12737,63 @@
             }
           },
           "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Exam Scores"
+        ]
+      }
+    },
+    "/exam-scores/groups": {
+      "get": {
+        "operationId": "handle_list_exam_score_groups",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_ExamScoreGroupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
             "content": {
               "application/json": {
                 "schema": {

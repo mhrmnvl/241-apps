@@ -1,6 +1,10 @@
 {
   "name": "assessment-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "Penilaian: penilaian, rapor, presensi kelas, dan dasbor guru/siswa",
   "type": "module",

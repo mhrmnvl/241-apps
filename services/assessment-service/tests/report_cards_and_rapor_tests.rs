@@ -466,7 +466,7 @@ async fn seed_rapor_db_records(pool: &PgPool, fx: &ClassFixture, extra_id: Uuid)
 async fn rapor_data_parts_sampul_nilai_rapor_reconciliation_and_signers(
     pool: PgPool,
 ) -> TestResult {
-    let mut fx = build_class_fixture("Genap");
+    let mut fx = build_class_fixture("EVEN");
     let extra_id = attach_signers_and_rosters(&mut fx);
     seed_rapor_db_records(&pool, &fx, extra_id).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
@@ -668,13 +668,13 @@ async fn seed_rekap_history(pool: &PgPool, fx: &mut ClassFixture) -> TestResult 
         make_classroom(past_cls, "7A-old", "Kelas 7A", fx.grade_id, 7, "Kelas 7"),
     );
     seed_one_history_semester(pool, fx, past_cls, "Ganjil", 88.0, true).await?;
-    seed_one_history_semester(pool, fx, past_cls, "Genap", 60.0, false).await?;
+    seed_one_history_semester(pool, fx, past_cls, "EVEN", 60.0, false).await?;
     Ok(())
 }
 
 #[sqlx::test(migrations = "./migrations")]
 async fn rapor_data_part_rekap_only_includes_published_semesters(pool: PgPool) -> TestResult {
-    let mut fx = build_class_fixture("Genap");
+    let mut fx = build_class_fixture("EVEN");
     seed_rekap_history(&pool, &mut fx).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
     let ctx = setup_app(pool, fx.world, identity).await?;

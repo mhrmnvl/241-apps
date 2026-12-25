@@ -1,6 +1,10 @@
 {
   "name": "inventory-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "Inventaris MTs Persis 241 Al-Ikhlash: manajemen aset, unit, cetak label, sirkulasi peminjaman, persetujuan berjenjang, dan referensi inventaris",
   "type": "module",

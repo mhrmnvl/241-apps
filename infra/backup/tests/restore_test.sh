@@ -32,6 +32,11 @@ export BACKUP_DATE=2026-12-21
 backup || fail "good Monday run exits non-zero"
 if grep -q '^restored ' "$tmp/out"; then fail "restore test ran on Monday"; fi
 
+[[ ! -e $SINK ]] || fail "a small bucket sent a message"
+
+BACKUP_WARN_GB=0 backup || fail "a full bucket fails the backup"
+grep -q "241-apps backup uses 0.0 GB offsite" "$SINK" || fail "no alert for a full bucket"
+
 mkdir "$tmp/broken"
 for db in "$db_a" "$db_b"; do
   pg_dump --format=custom --dbname="$db" >"$tmp/broken/$db.dump"
@@ -45,7 +50,7 @@ printf '%s users\n%s missing_table\n' "$db_a" "$db_b" >"$tmp/checks.txt"
 export BACKUP_DATE=2026-12-27
 if backup; then fail "failed restore test exits zero"; fi
 [[ -s $BACKUP_ROOT/$BACKUP_DATE/$db_a.dump ]] || fail "plain dumps removed after failed restore test"
-[[ -s $tmp/remote/daily/$BACKUP_DATE/$db_a.dump.age ]] || fail "not uploaded"
+[[ -s $tmp/remote/daily/$(<"$BACKUP_ROOT/$BACKUP_DATE/.run")/$db_a.dump.age ]] || fail "not uploaded"
 grep -q "chat_id=42" "$SINK" || fail "no alert"
 grep -q "restore test" "$SINK" || fail "alert does not name the restore test"
 grep -q 'bottest-token/sendMessage' "$SINK" || fail "wrong alert endpoint"

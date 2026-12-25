@@ -1,6 +1,7 @@
 import type { components } from '@mts241alikhlash/assessment-api'
 
 export type ExamScoreDto = components['schemas']['ExamScoreDto']
+export type ExamScoreGroup = components['schemas']['ExamScoreGroupDto']
 export type ExamAdjustmentType = components['schemas']['ExamAdjustmentType']
 export type ExamAdjustmentRow =
   components['schemas']['ExamScoreAdjustmentRowDto']

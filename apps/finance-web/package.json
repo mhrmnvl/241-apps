@@ -1,6 +1,10 @@
 {
   "name": "finance-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "Keuangan MTs Persis 241 Al-Ikhlash: kas harian, tagihan, pembayaran loket, tabungan siswa, RAPBM, integrasi PPDB/gaji, dan laporan ISAK 35",
   "type": "module",

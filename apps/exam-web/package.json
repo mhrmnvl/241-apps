@@ -1,6 +1,10 @@
 {
   "name": "exam-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "Istiqra: Bank Soal, Paket Soal, Jadwal, Pelaksanaan, dan Ujian CBT",
   "type": "module",

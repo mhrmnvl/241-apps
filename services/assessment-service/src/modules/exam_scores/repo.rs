@@ -4,6 +4,7 @@ use sqlx::{PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
 use super::domain::ValidatedExamScore;
+use super::groups::ExamScoreGroupDto;
 
 const EXAM_SCORE_COLS: &str = "id, exam_session_id, enrollment_id, student_id, student_name, \
      student_nis, subject_id, grade_id, classroom_id, semester_id, exam_title, event_id, \
@@ -146,6 +147,26 @@ pub(crate) async fn find_page(
         .fetch_all(pool)
         .await?;
     Ok((rows, total))
+}
+
+pub(crate) async fn find_groups(
+    pool: &PgPool,
+    filter: &ExamScorePageFilter,
+) -> Result<Vec<ExamScoreGroupDto>, AppError> {
+    if matches!(filter.pairs.as_deref(), Some([])) {
+        return Ok(Vec::new());
+    }
+    let mut qb = QueryBuilder::<Postgres>::new(
+        "SELECT DISTINCT ON (semester_id, event_id, grade_id, classroom_id, subject_id) \
+         semester_id, event_id, event_name, exam_type, exam_title, grade_id, classroom_id, \
+         subject_id FROM exam_scores",
+    );
+    push_filters(&mut qb, filter);
+    qb.push(
+        " ORDER BY semester_id, event_id, grade_id, classroom_id, subject_id, \
+         graded_at DESC, id ASC",
+    );
+    Ok(qb.build_query_as().fetch_all(pool).await?)
 }
 
 #[derive(Debug, Clone, sqlx::FromRow)]

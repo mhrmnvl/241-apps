@@ -9,7 +9,7 @@ source "$here/lib/notify.sh"
 problems=()
 on_exit() {
   local status=$?
-  ((status == 0)) || notify_failure "241-apps backup failed on $(uname -n): ${problems[*]:-exit status $status}"
+  ((status == 0)) || notify "241-apps backup failed on $(uname -n): ${problems[*]:-exit status $status}"
 }
 trap on_exit EXIT
 trap 'exit 143' TERM INT HUP
@@ -17,6 +17,7 @@ trap 'exit 143' TERM INT HUP
 root="${BACKUP_ROOT:-/var/backups/241-apps}"
 keep="${BACKUP_KEEP_DAYS:-14}"
 day="${BACKUP_DATE:-$(TZ="${TZ:-Asia/Jakarta}" date +%F)}"
+run="${day}T$(TZ="${TZ:-Asia/Jakarta}" date +%H%M%S)"
 recipient="${BACKUP_AGE_RECIPIENT:-}"
 remote="${BACKUP_RCLONE_REMOTE:-}"
 read -ra databases <<<"${BACKUP_DATABASES:-identity academic student hr presence inventory portal admission assessment exam finance correspondence counseling library}"
@@ -42,6 +43,7 @@ fi
 
 target="$root/$day"
 install -d -m 700 "$root" "$target"
+echo "$run" >"$target/.run"
 
 dump() {
   local db="$1" out="$target/$1.dump"
@@ -97,3 +99,12 @@ for dir in "$root"/*/; do
     echo "removed $name"
   fi
 done
+
+if ! bytes=$(offsite_bytes) || [[ -z $bytes ]]; then
+  echo "FAILED offsite size" >&2
+  problems+=("offsite size")
+  exit 1
+fi
+if ((bytes > ${BACKUP_WARN_GB:-8} * 1000000000)); then
+  notify "241-apps backup uses $((bytes / 1000000000)).$((bytes / 100000000 % 10)) GB offsite. R2 is free up to 10 GB."
+fi

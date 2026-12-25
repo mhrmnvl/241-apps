@@ -31,6 +31,13 @@ impl PasswordHasher {
         self.run_bounded(move || hash_sync(&owned)).await?
     }
 
+    pub async fn hash_if_idle(&self, plaintext: &str) -> Result<Option<String>, AppError> {
+        if self.semaphore.available_permits() == 0 {
+            return Ok(None);
+        }
+        self.hash(plaintext).await.map(Some)
+    }
+
     pub async fn run_bounded<T: Send + 'static>(
         &self,
         job: impl FnOnce() -> T + Send + 'static,

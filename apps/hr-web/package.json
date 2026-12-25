@@ -1,6 +1,10 @@
 {
   "name": "hr-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "Kepegawaian: kepegawaian, presensi, izin & cuti, pola kerja, kartu & kiosk presensi, dan penggajian",
   "type": "module",

@@ -130,14 +130,14 @@ fn arrange_subjects_groups_and_prints_unplaced_alphabetically() {
 
 #[test]
 fn arrange_nilai_subjects_normalizes_fiqih_and_groups_kepesantrenan() {
-    let nilai = entry_summary(arrange_nilai_subjects(vec![
+    let arranged = entry_summary(arrange_nilai_subjects(vec![
         sub("Nahwu"),
         sub("  Fiqih "),
         sub("Matematika"),
         sub("Tahfidz"),
     ]));
     assert_eq!(
-        nilai[0],
+        arranged[0],
         (
             1,
             Some("Pendidikan Agama Islam".to_owned()),
@@ -145,9 +145,9 @@ fn arrange_nilai_subjects_normalizes_fiqih_and_groups_kepesantrenan() {
             "  Fiqih ".to_owned()
         )
     );
-    assert_eq!(nilai[1], (2, None, None, "Matematika".to_owned()));
+    assert_eq!(arranged[1], (2, None, None, "Matematika".to_owned()));
     assert_eq!(
-        nilai[2],
+        arranged[2],
         (
             3,
             Some("Muatan Lokal".to_owned()),
@@ -156,7 +156,7 @@ fn arrange_nilai_subjects_normalizes_fiqih_and_groups_kepesantrenan() {
         )
     );
     assert_eq!(
-        nilai[3],
+        arranged[3],
         (
             4,
             Some("Mapel Kepesantrenan".to_owned()),

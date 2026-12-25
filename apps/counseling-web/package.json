@@ -1,6 +1,10 @@
 {
   "name": "counseling-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "BK & Kesantrian MTs Persis 241 Al-Ikhlash: kode etik, pelanggaran, konseling BK, surat internal, izin keluar-masuk, dan arsip kegiatan",
   "type": "module",

@@ -85,7 +85,8 @@
       }
     },
     "defaults": {
-      "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message"
+      "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message",
+      "score_submissions.enrollment_ids": "computed by the database from rows"
     },
     "newTables": {
       "persis_report_packages": "starts empty: production never had Rapor Digital PERSIS",

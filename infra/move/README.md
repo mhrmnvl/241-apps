@@ -86,7 +86,7 @@ sudo -u deploy git -C /opt/241-apps fetch --prune origin
 sudo -u deploy git -C /opt/241-apps checkout --detach <commit>
 ```
 
-3. Write the settings files, see `docs/guides/server.md`. The old identity file has no `RESEND_API_KEY` and no `RESEND_FROM_EMAIL`. Write the files with `--without RESEND_API_KEY,RESEND_FROM_EMAIL`, then add both lines to `/etc/241-apps/services/identity-service.env`. Until they are there, `check` reports them as `MISSING` and stops.
+3. Write the settings files, see `docs/guides/server.md`. Mail is optional: without `RESEND_API_KEY` and `RESEND_FROM_EMAIL` the system runs, but sends no mail for a forgotten password, the same as the old system. Add both lines to `/etc/241-apps/services/identity-service.env` when the key is there.
 4. As root, inside `tmux`, in `/opt/241-apps`:
 
 ```bash

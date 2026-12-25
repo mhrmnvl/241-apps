@@ -7,7 +7,7 @@ import { semesterApi } from '@/features/lookup/semester'
 import { studentApi } from '@/features/lookup/student'
 import { subjectApi } from '@/features/lookup/subject'
 import { examScoreQueryKeys } from '../queryKeys'
-import type { ExamScoreDto, ExamScoreOption } from '../types'
+import type { ExamScoreGroup, ExamScoreOption } from '../types'
 import {
   buildAdjustmentScope,
   buildClassroomOptions,
@@ -27,7 +27,7 @@ function pick(target: Ref<string>, options: ExamScoreOption[]) {
 
 export function useScoreLookups(
   semesterId: Ref<string>,
-  scores: Ref<ExamScoreDto[]>,
+  groups: Ref<ExamScoreGroup[]>,
   search: Ref<string>,
 ) {
   const { can } = useRoleGuard()
@@ -84,9 +84,9 @@ export function useScoreLookups(
   )
   const gradeLabelById = computed(() => buildGradeLabelMap(classrooms.value))
 
-  const periodOptions = computed(() => buildPeriodOptions(scores.value))
+  const periodOptions = computed(() => buildPeriodOptions(groups.value))
   const inPeriod = computed(() =>
-    scores.value.filter((row) => periodKeyOf(row) === periodKey.value),
+    groups.value.filter((row) => periodKeyOf(row) === periodKey.value),
   )
   const gradeOptions = computed(() =>
     buildGradeOptions(
@@ -150,10 +150,13 @@ export function useScoreLookups(
       classroomId.value !== '' &&
       subjectId.value !== '',
   )
+  const selectedGroup = computed(
+    () =>
+      inClassroom.value.find((group) => group.subjectId === subjectId.value) ??
+      null,
+  )
   const adjustmentScope = computed(() =>
-    isSelectionComplete.value
-      ? buildAdjustmentScope(inClassroom.value, subjectId.value)
-      : null,
+    selectedGroup.value ? buildAdjustmentScope(selectedGroup.value) : null,
   )
   const activeFiltersCount = computed(
     () =>
@@ -167,7 +170,7 @@ export function useScoreLookups(
   const emptyMessage = computed(() => {
     if (canSemesters.value && !semesterId.value)
       return 'Pilih tahun ajaran dan semester terlebih dahulu.'
-    if (scores.value.length === 0)
+    if (groups.value.length === 0)
       return 'Belum ada nilai ujian yang terkirim untuk semester ini.'
     if (!isSelectionComplete.value)
       return 'Pilih periode, tingkat, kelas, dan mata pelajaran terlebih dahulu.'
@@ -194,10 +197,9 @@ export function useScoreLookups(
     gradeOptions,
     classroomOptions,
     subjectOptions,
-    inClassroom,
+    selectedGroup,
     roster,
     nisnByStudent,
-    isSelectionComplete,
     adjustmentScope,
     activeFiltersCount,
     emptyMessage,

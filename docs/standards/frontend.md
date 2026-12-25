@@ -52,6 +52,8 @@ Three things have one form, and ESLint rejects the others:
 
 ## Performance and acceptance
 
+Every app and shared package marks its modules as free of side effects (`sideEffects` in `package.json`), so an `index.ts` does not pull unused code into the first download. Code that must run at start belongs in `src/app/main.ts`.
+
 Use the [measurement protocol](performance.md) for performance claims and cross-app changes. For implementation-only work preserve layout, labels, focus, navigation, event ordering and existing user actions. Record any required behavior change as a separate decision.
 
 Avoid per-row requests. Batch distinct keys and request only necessary fields. A page about several classes, funds or students sends one request with the whole list; the service adds the results up. Keep heavy optional editors and print tools outside unrelated entry paths. Before sharing code, compare behavior, ownership, cleanup and all consumers.
