@@ -16,6 +16,7 @@ export interface TeachingAssignmentSubjectOption {
 }
 
 export interface TeachingAssignmentQueryParams {
+  search?: string
   page?: number
   limit?: number
   classroomId?: string

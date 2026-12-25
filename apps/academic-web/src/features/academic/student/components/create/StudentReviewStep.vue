@@ -17,7 +17,7 @@ defineProps<{
 
 <template>
   <div class="space-y-4 text-sm">
-    <div class="rounded-xl border p-4">
+    <div class="rounded-md border p-4">
       <p class="mb-2 font-semibold">Profil & Akademik</p>
       <div class="grid gap-1 text-muted-foreground md:grid-cols-2">
         <span>Nama: {{ values.name || '-' }}</span>
@@ -27,7 +27,7 @@ defineProps<{
       </div>
     </div>
 
-    <div class="rounded-xl border p-4">
+    <div class="rounded-md border p-4">
       <p class="mb-1 font-semibold">Alamat</p>
       <p class="text-muted-foreground">
         {{
@@ -38,7 +38,7 @@ defineProps<{
       </p>
     </div>
 
-    <div class="rounded-xl border p-4">
+    <div class="rounded-md border p-4">
       <p class="mb-1 font-semibold">Orang Tua / Wali</p>
       <p class="text-muted-foreground">
         {{ parents.length > 0 ? `${parents.length} data` : 'Dilewati' }}

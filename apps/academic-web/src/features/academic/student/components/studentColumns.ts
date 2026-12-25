@@ -60,7 +60,7 @@ export function createStudentColumns(
     {
       id: 'name',
       header: 'Nama Lengkap',
-      meta: { align: 'left' },
+      meta: { align: 'left', mobile: 'title' },
       accessorFn: (row) => row.user.profile?.name ?? '',
       cell: ({ row }) => row.original.user.profile?.name || '-',
     },

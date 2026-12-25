@@ -41,7 +41,7 @@ function saveImage() {
 </script>
 
 <template>
-  <div class="flex items-center gap-2">
+  <div class="flex shrink-0 items-center gap-2">
     <Button
       type="button"
       variant="outline"

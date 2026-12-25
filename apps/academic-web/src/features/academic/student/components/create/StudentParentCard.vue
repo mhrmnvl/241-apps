@@ -67,7 +67,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="Hubungan"
         :for="`parent-rel-${index}`"
-        always-float
+        floating
       >
         <Select
           :model-value="parent.relation"
@@ -138,7 +138,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="Tanggal Lahir"
         :for="`parent-bdate-${index}`"
-        always-float
+        floating
       >
         <Input
           :id="`parent-bdate-${index}`"
@@ -153,7 +153,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="Pekerjaan"
         :for="`parent-occ-${index}`"
-        always-float
+        floating
       >
         <AppCombobox
           :id="`parent-occ-${index}`"
@@ -171,7 +171,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="Penghasilan (opsional)"
         :for="`parent-inc-${index}`"
-        always-float
+        floating
       >
         <Select
           :model-value="parent.income"

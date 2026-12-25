@@ -4,24 +4,16 @@ import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import {
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  SelectFilter,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import type { AcceptableValue } from '@mts241alikhlash/ui/select'
+import { watchDebounced } from '@vueuse/core'
 import {
   queryInt,
   queryPageSize,
@@ -43,7 +35,24 @@ const selectedClassroomId = useQueryState(
   queryString(EVERY_CLASSROOM),
 )
 
-const state = useTeachingAssignments({ page, pageSize, selectedClassroomId })
+const search = useQueryState('search', queryString(''))
+const searchInput = ref(search.value)
+
+const state = useTeachingAssignments({
+  page,
+  pageSize,
+  selectedClassroomId,
+  search,
+})
+
+watchDebounced(
+  searchInput,
+  (value) => {
+    search.value = value
+    page.value = 1
+  },
+  { debounce: 400 },
+)
 
 const isFormOpen = ref(false)
 const editingItem = ref<TeachingAssignment | null>(null)
@@ -63,8 +72,7 @@ function openForm(item: TeachingAssignment | null) {
   isFormOpen.value = true
 }
 
-function handleClassroomChange(value: AcceptableValue) {
-  if (typeof value !== 'string') return
+function handleClassroomChange(value: string) {
   selectedClassroomId.value = value
   page.value = 1
 }
@@ -112,111 +120,92 @@ watch(isFormOpen, (open) => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Penugasan Mengajar">
+    <template
+      v-if="can('teaching-assignments.create')"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Penugasan Mengajar</CardTitle>
-        <Button
-          v-if="can('teaching-assignments.create')"
-          type="button"
-          @click="openForm(null)"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        @click="openForm(null)"
       >
-        <Alert
-          v-if="state.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat penugasan mengajar</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>
-              Terjadi kesalahan saat mengambil daftar penugasan mengajar.
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void state.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="tableColumns"
-          :data="state.items.value"
-          :is-loading="state.isLoading.value"
-          :total-items="state.totalItems.value"
-          :page="page"
-          :page-size="pageSize"
-          item-label="penugasan mengajar"
-          filter-column="employee"
-          filter-placeholder="Cari guru..."
-          @update:page="(next) => (page = next)"
-          @update:page-size="
-            (next) => {
-              pageSize = next
-              page = 1
-            }
-          "
-        >
-          <template #filters>
-            <Select
-              :model-value="selectedClassroomId"
-              @update:model-value="handleClassroomChange"
-            >
-              <SelectTrigger class="w-[160px]">
-                <SelectValue placeholder="Semua Kelas" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="opt in classroomFilterOptions"
-                  :key="opt.value"
-                  :value="opt.value"
-                >
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada data penugasan mengajar terdaftar."
-            />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="state.isError.value"
+      subject="Penugasan mengajar"
+      message="Terjadi kesalahan saat mengambil daftar penugasan mengajar."
+      :retry="() => void state.refetch()"
+      :is-retrying="state.isFetching.value"
+    />
 
-        <TeachingAssignmentFormDialog
-          v-if="
-            can('teaching-assignments.create') ||
-            can('teaching-assignments.update')
-          "
-          v-model:open="isFormOpen"
-          :employees="state.employees.value"
-          :can-read-employees="state.canReadEmployees.value"
-          :subjects="state.subjects.value"
-          :classrooms="state.classrooms.value"
-          :semesters="state.semesters.value"
-          :edit-data="editingItem"
-          :submitting="state.isSaving.value"
-          :error-message="formError"
-          @submit="handleSubmit"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="state.items.value"
+      :is-loading="state.isLoading.value"
+      :total-items="state.totalItems.value"
+      :page="page"
+      :page-size="pageSize"
+      item-label="penugasan mengajar"
+      @update:page="(next) => (page = next)"
+      @update:page-size="
+        (next) => {
+          pageSize = next
+          page = 1
+        }
+      "
+    >
+      <template #filters>
+        <SelectFilter
+          :model-value="selectedClassroomId"
+          label="Kelas"
+          :options="classroomFilterOptions"
+          @update:model-value="handleClassroomChange"
         />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </template>
+      <template
+        v-if="state.canReadAll.value"
+        #header-right
+      >
+        <SearchInput
+          v-model="searchInput"
+          label="Cari guru"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            search.trim()
+              ? 'Tidak ada penugasan untuk guru yang dicari.'
+              : 'Belum ada data penugasan mengajar terdaftar.'
+          "
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <TeachingAssignmentFormDialog
+        v-if="
+          can('teaching-assignments.create') ||
+          can('teaching-assignments.update')
+        "
+        v-model:open="isFormOpen"
+        :employees="state.employees.value"
+        :can-read-employees="state.canReadEmployees.value"
+        :subjects="state.subjects.value"
+        :classrooms="state.classrooms.value"
+        :semesters="state.semesters.value"
+        :edit-data="editingItem"
+        :submitting="state.isSaving.value"
+        :error-message="formError"
+        @submit="handleSubmit"
+      />
+    </template>
+  </PageCard>
 </template>

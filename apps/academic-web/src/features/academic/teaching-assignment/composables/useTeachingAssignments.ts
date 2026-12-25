@@ -31,6 +31,7 @@ export function useTeachingAssignments(options: {
   page: Ref<number>
   pageSize: Ref<number>
   selectedClassroomId: Ref<string>
+  search: Ref<string>
 }) {
   const queryClient = useQueryClient()
   const { can } = useRoleGuard()
@@ -49,10 +50,12 @@ export function useTeachingAssignments(options: {
       options.page.value,
       options.pageSize.value,
       options.selectedClassroomId.value,
+      options.search.value,
       canReadAll.value,
       canReadOwn.value,
     ]),
     queryFn: async () => {
+      const search = canReadAll.value ? options.search.value.trim() : ''
       const params = {
         page: options.page.value,
         limit: options.pageSize.value,
@@ -60,14 +63,14 @@ export function useTeachingAssignments(options: {
           ? {}
           : { classroomId: options.selectedClassroomId.value }),
       }
-      if (canReadOwn.value) {
+      if (canReadOwn.value && !search) {
         const mine = await teachingAssignmentApi.listMinePage(params)
         if (mine.data.length > 0 || !canReadAll.value) return mine
       }
       if (!canReadAll.value) {
         return { data: [], meta: { total: 0, page: 1, limit: params.limit } }
       }
-      return teachingAssignmentApi.listPage(params)
+      return teachingAssignmentApi.listPage({ ...params, search })
     },
     enabled: canReadAny,
   })
@@ -199,9 +202,11 @@ export function useTeachingAssignments(options: {
     semesters: computed(() => semestersQuery.data.value ?? []),
     subjects: computed(() => subjectsQuery.data.value ?? []),
     semesterLabels,
+    canReadAll,
     canReadEmployees,
     isLoading: computed(() => listQuery.isPending.value && canReadAny.value),
     isError: computed(() => listQuery.isError.value),
+    isFetching: computed(() => listQuery.isFetching.value),
     isSaving: computed(() => saveMutation.isPending.value),
     refetch: () => listQuery.refetch(),
     saveTeachingAssignment,

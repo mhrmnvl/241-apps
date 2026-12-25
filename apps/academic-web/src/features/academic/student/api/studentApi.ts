@@ -23,6 +23,7 @@ export const studentApi = {
             limit: params?.limit,
             search: params?.search || undefined,
             classroomId: params?.classroomId || undefined,
+            gradeId: params?.gradeId || undefined,
             sortBy: params?.sortBy,
             sortOrder: params?.sortOrder,
           },
@@ -75,6 +76,7 @@ export const studentApi = {
           query: {
             search: params?.search || undefined,
             classroomId: params?.classroomId || undefined,
+            gradeId: params?.gradeId || undefined,
             isActive: params?.isActive,
           },
         },
