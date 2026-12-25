@@ -7,7 +7,7 @@ pub(crate) mod me;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, patch, post};
-use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
+use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer, with_upload_limits};
 
 use crate::state::EmployeeState;
 
@@ -68,13 +68,13 @@ pub(super) fn bulk_router() -> Router<EmployeeState> {
             get(import_export::handle_export_employees),
         )
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
-    let import_route = Router::new()
-        .route(
+    let import_route = with_upload_limits(
+        Router::new().route(
             "/employees/bulk-import",
             post(import_export::handle_bulk_import),
-        )
-        .layer(DefaultBodyLimit::max(BULK_IMPORT_BODY_LIMIT_BYTES))
-        .layer(body_limit_layer(BULK_IMPORT_BODY_LIMIT_BYTES));
+        ),
+        BULK_IMPORT_BODY_LIMIT_BYTES,
+    );
     let resolve_route = Router::new()
         .route(
             "/employees/bulk-import/resolve",

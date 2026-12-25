@@ -23,6 +23,8 @@ pub mod response;
 pub mod secrets;
 pub mod service;
 pub mod service_client;
+#[cfg(feature = "spreadsheet")]
+pub mod spreadsheet;
 pub mod sql;
 pub mod storage;
 pub mod text;

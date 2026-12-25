@@ -1899,6 +1899,7 @@ dependencies = [
  "async-trait",
  "axum",
  "base64 0.23.1",
+ "calamine",
  "hmac",
  "http",
  "jiff",
@@ -1919,6 +1920,7 @@ dependencies = [
  "utoipa",
  "uuid",
  "wiremock",
+ "zip",
 ]
 
 [[package]]
@@ -2996,8 +2998,10 @@ dependencies = [
  "pin-project-lite",
  "sync_wrapper",
  "tokio",
+ "tokio-util",
  "tower-layer",
  "tower-service",
+ "tracing",
 ]
 
 [[package]]
