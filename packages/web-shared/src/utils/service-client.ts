@@ -13,7 +13,7 @@ import type { ServiceErrorBody } from './request-error'
 export { ServiceRequestError }
 export type { ServiceErrorBody }
 
-export type ApiClientOptions = {
+export interface ApiClientOptions {
   baseUrl: string
   fetch?: typeof globalThis.fetch
   headers?: HeadersInit
@@ -112,5 +112,5 @@ export async function unwrapPage<
 }
 
 export async function unwrapBlob(result: Result<Blob>): Promise<Blob> {
-  return (await settle(result)) as Blob
+  return (await settle(result))!
 }

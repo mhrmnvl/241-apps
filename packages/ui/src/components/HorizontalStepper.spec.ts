@@ -32,7 +32,7 @@ describe('HorizontalStepper', () => {
     const w = mount(HorizontalStepper, { props: { steps } })
     const current = w.findAll('[aria-current="step"]')
     expect(current).toHaveLength(1)
-    expect(current[0]!.text()).toContain('Berkas')
+    expect(current[0].text()).toContain('Berkas')
   })
 
   it('shows the note slot', () => {

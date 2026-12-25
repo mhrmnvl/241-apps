@@ -46,11 +46,11 @@ describe('toTypedSchema', () => {
   })
 
   it('casts a valid value and leaves an invalid one as given', () => {
-    expect(schema.cast!({ name: 'Ali', parents: [] })).toEqual({
+    expect(schema.cast({ name: 'Ali', parents: [] })).toEqual({
       name: 'Ali',
       isActive: true,
       parents: [],
     })
-    expect(schema.cast!({ name: '' })).toEqual({ name: '' })
+    expect(schema.cast({ name: '' })).toEqual({ name: '' })
   })
 })

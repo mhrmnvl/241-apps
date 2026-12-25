@@ -50,14 +50,14 @@ describe('createServiceClient', () => {
   it('sends bearer token and credentials', async () => {
     fetchMock.mockResolvedValueOnce(json(200, { data: 1 }))
     await client().GET('/x')
-    const req = fetchMock.mock.calls[0]![0] as Request
+    const req = fetchMock.mock.calls[0][0] as Request
     expect(req.headers.get('authorization')).toBe('Bearer t1')
     expect(req.credentials).toBe('include')
   })
 
   it('refreshes once on 401 and retries with same body', async () => {
     setAccessToken('t1')
-    const calls: Array<{ url: string; auth: string | null; body: string }> = []
+    const calls: { url: string; auth: string | null; body: string }[] = []
     fetchMock.mockImplementation(async (input: string | URL | Request) => {
       const url = urlOf(input)
       if (url.endsWith('/auth/refresh')) {
@@ -76,8 +76,8 @@ describe('createServiceClient', () => {
     const res = await client().POST('/x', { body: { a: 1 } })
     expect(res.data).toEqual({ data: 'ok' })
     expect(calls).toHaveLength(2)
-    expect(calls[1]!.auth).toBe('Bearer t2')
-    expect(calls[1]!.body).toBe(calls[0]!.body)
+    expect(calls[1].auth).toBe('Bearer t2')
+    expect(calls[1].body).toBe(calls[0].body)
   })
 
   it('does not refresh again on second 401', async () => {
@@ -95,7 +95,7 @@ describe('createServiceClient', () => {
   })
 
   it('retries FormData with full body and no manual content-type', async () => {
-    const seen: Array<{ ct: string | null; body: string }> = []
+    const seen: { ct: string | null; body: string }[] = []
     fetchMock.mockImplementation(async (input: string | URL | Request) => {
       if (urlOf(input).endsWith('/auth/refresh')) {
         return json(200, { accessToken: 't2' })
@@ -114,8 +114,8 @@ describe('createServiceClient', () => {
       bodySerializer: (b: FormData) => b,
     })
     expect(res.data).toEqual({ data: 'ok' })
-    expect(seen[1]!.body).toContain('hello')
-    expect(seen[0]!.ct).toMatch(/^multipart\/form-data; boundary=/)
+    expect(seen[1].body).toContain('hello')
+    expect(seen[0].ct).toMatch(/^multipart\/form-data; boundary=/)
   })
 
   it('passes a network failure of the retry to the caller', async () => {

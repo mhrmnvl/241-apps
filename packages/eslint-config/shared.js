@@ -142,10 +142,6 @@ const APP_SELECTORS = [
   CONFIRM_SELECTOR,
 ]
 
-export const UI_RULES = {
-  'no-restricted-syntax': ['error', ...APP_SELECTORS, SLICE_PAGE_SELECTOR],
-}
-
 export const STRICT_TS_RULES = {
   'no-restricted-syntax': ['error', ...APP_SELECTORS, ...UNSAFE_CAST_SELECTORS],
 }

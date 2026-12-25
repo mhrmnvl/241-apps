@@ -274,7 +274,7 @@ const tableColumns = computed<ColumnDef<DataTableFeatures, TData, unknown>[]>(
   () =>
     props.columns.map(
       (source): ColumnDef<DataTableFeatures, TData, unknown> => {
-        const column = source as ColumnDef<DataTableFeatures, TData, unknown>
+        const column = source
         const key = (column as { id?: string }).id
         if (key === 'actions') {
           return column.size === undefined

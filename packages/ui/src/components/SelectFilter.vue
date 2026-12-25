@@ -27,7 +27,7 @@ const selected = computed({
     return model.value || (hasEmptyOption ? EMPTY_OPTION : '')
   },
   set: (value: string) => {
-    model.value = (value === EMPTY_OPTION ? '' : value) as T
+    model.value = (value === EMPTY_OPTION ? '' : value)
   },
 })
 </script>

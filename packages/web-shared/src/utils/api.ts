@@ -119,7 +119,7 @@ async function request<T>(
       throw new ServiceRequestError(
         response.status,
         errBody && typeof errBody === 'object'
-          ? (errBody as ServiceErrorBody)
+          ? (errBody)
           : {},
       )
     }
@@ -130,7 +130,7 @@ async function request<T>(
   if (!response.ok) {
     const errBody: ServiceErrorBody =
       parsed && typeof parsed === 'object'
-        ? (parsed as ServiceErrorBody)
+        ? (parsed)
         : typeof parsed === 'string' && parsed
           ? { message: parsed }
           : {}

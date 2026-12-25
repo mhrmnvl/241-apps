@@ -43,7 +43,7 @@ function setByPath(
   const tokens = parsePath(path)
   let current: Record<PathToken, unknown> = target
   for (let i = 0; i < tokens.length - 1; i += 1) {
-    const token = tokens[i]!
+    const token = tokens[i]
     const nextToken = tokens[i + 1]
     const existing = current[token]
     if (

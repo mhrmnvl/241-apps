@@ -2,12 +2,12 @@ type PathSegment = PropertyKey | { readonly key: PropertyKey }
 
 interface StandardIssue {
   readonly message: string
-  readonly path?: ReadonlyArray<PathSegment>
+  readonly path?: readonly PathSegment[]
 }
 
 type StandardResult<Output> =
   | { readonly value: Output; readonly issues?: undefined }
-  | { readonly issues: ReadonlyArray<StandardIssue> }
+  | { readonly issues: readonly StandardIssue[] }
 
 export interface StandardSchema<Input = unknown, Output = Input> {
   readonly '~standard': {
@@ -36,7 +36,7 @@ export interface TypedSchema<Input = unknown, Output = Input> {
 export type FormSchema<Input = unknown, Output = Input> =
   StandardSchema<Input, Output> | TypedSchema<Input, Output>
 
-function formPath(path: ReadonlyArray<PathSegment> = []): string {
+function formPath(path: readonly PathSegment[] = []): string {
   return path
     .map((segment) =>
       typeof segment === 'object' && segment !== null ? segment.key : segment,
