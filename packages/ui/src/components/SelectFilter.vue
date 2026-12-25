@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string">
 import { computed, useId } from 'vue'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
@@ -8,16 +8,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import type { ComboboxOption } from './AppCombobox.vue'
 
 const props = defineProps<{
   label: string
-  options: ComboboxOption[]
+  options: readonly { value: T; label: string }[]
   placeholder?: string
   disabled?: boolean
 }>()
 
-const model = defineModel<string>({ required: true })
+const model = defineModel<T>({ required: true })
 
 const EMPTY_OPTION = '__empty__'
 const id = useId()
@@ -28,7 +27,7 @@ const selected = computed({
     return model.value || (hasEmptyOption ? EMPTY_OPTION : '')
   },
   set: (value: string) => {
-    model.value = value === EMPTY_OPTION ? '' : value
+    model.value = (value === EMPTY_OPTION ? '' : value) as T
   },
 })
 </script>

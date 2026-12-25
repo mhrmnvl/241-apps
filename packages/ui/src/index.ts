@@ -97,6 +97,7 @@ export { default as PageCard } from './components/PageCard.vue'
 export { default as NavUser } from './components/NavUser.vue'
 export { default as SearchInput } from './components/SearchInput.vue'
 export { default as SelectFilter } from './components/SelectFilter.vue'
+export { filterOptions } from './components/filterOptions'
 export { default as ServiceUnavailable } from './components/ServiceUnavailable.vue'
 
 export type { StepperStep } from './components/HorizontalStepper.vue'

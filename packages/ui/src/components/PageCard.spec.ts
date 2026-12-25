@@ -51,4 +51,30 @@ describe('PageCard', () => {
     expect(withActions.attributes('data-plain')).toBeUndefined()
     expect(withActions.text()).toBe('Simpan')
   })
+
+  it('names the record under the title and keeps its badge beside it', async () => {
+    const wrapper = mount(PageCard, {
+      props: { title: 'Ahmad Fauzi' },
+      slots: { badge: '<span>Diterima</span>' },
+    })
+    const header = wrapper.get('[data-slot="card-header"]')
+    expect(header.text()).toBe('Ahmad FauziDiterima')
+
+    await wrapper.setProps({ subtitle: 'PSB-2026-0001' })
+    expect(header.get('p').text()).toBe('PSB-2026-0001')
+  })
+
+  it('leaves its header and footer off the printed page', () => {
+    for (const slots of [{}, { footer: '<button>Simpan</button>' }]) {
+      const wrapper = mount(PageCard, { props: { title: 'Laporan' }, slots })
+      for (const slot of ['card-header', 'card-footer']) {
+        expect(wrapper.get(`[data-slot="${slot}"]`).classes(), slot).toContain(
+          'print:hidden',
+        )
+      }
+      expect(wrapper.get('[data-slot="card-content"]').classes()).not.toContain(
+        'print:hidden',
+      )
+    }
+  })
 })
