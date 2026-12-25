@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import pathlib
 import tempfile
 import unittest
@@ -38,6 +39,20 @@ class GuardrailsTest(unittest.TestCase):
         errors = self.mod.check_workspace(self.root)
         self.assertEqual(len(errors), 3)
         self.assertTrue(all("comment" in e.lower() for e in errors))
+
+    def test_rejects_a_second_name_for_the_same_filter(self):
+        def contract(path: str, name: str) -> str:
+            return json.dumps(
+                {"paths": {path: {"get": {"parameters": [{"name": name, "in": "query"}]}}}}
+            )
+
+        self.write("contracts/a/openapi.json", contract("/things", "keyword"))
+        self.write("contracts/b/openapi.json", contract("/things", "search"))
+        self.write("contracts/c/openapi.json", contract("/sso/authorize", "state"))
+        self.assertEqual(
+            self.mod.check_filter_names(self.root),
+            ["a /things: filter keyword must be search"],
+        )
 
     def test_ignores_comment_tokens_inside_string_and_raw_string_literals(self):
         code = (

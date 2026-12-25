@@ -9,8 +9,8 @@ use crate::modules::exam_activities::{
     ExamActivity, ExamDeliveryMode, ExamOfflineKind, find_activities_by_ids,
 };
 use crate::modules::exam_offline::domain::{
-    OfflinePublicationStatus, OfflineResult, OfflineScheduleRow, OfflineStudentState,
-    offline_state_of,
+    OfflinePublicationStatus, OfflineResult, OfflineScheduleRow, OfflineStudentStatus,
+    offline_status_of,
 };
 use crate::modules::exam_offline::repo::results::list_by_schedules;
 use crate::modules::exam_offline::repo::seats::{SeatedStudent, list_seats_by_events};
@@ -100,13 +100,13 @@ fn count_schedule(
     };
     for &sid in student_ids {
         let res = by_student.get(&sid).copied();
-        match offline_state_of(
+        match offline_status_of(
             absent.contains(&(schedule_id, sid)),
             res.and_then(|r| r.raw_score),
         ) {
-            OfflineStudentState::Absent => counts.absent += 1,
-            OfflineStudentState::Missing => counts.missing += 1,
-            OfflineStudentState::Scored => {
+            OfflineStudentStatus::Absent => counts.absent += 1,
+            OfflineStudentStatus::Missing => counts.missing += 1,
+            OfflineStudentStatus::Scored => {
                 counts.scored += 1;
                 if res.and_then(|r| r.publication_status) == Some(OfflinePublicationStatus::Sent) {
                     counts.published += 1;

@@ -12,7 +12,7 @@ export const salaryComponentKeys = {
 export function useSalaryComponents() {
   return useQuery({
     queryKey: salaryComponentKeys.all,
-    queryFn: () => salaryComponentApi.list(true),
+    queryFn: () => salaryComponentApi.list(),
   })
 }
 

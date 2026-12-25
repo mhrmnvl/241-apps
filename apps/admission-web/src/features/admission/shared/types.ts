@@ -35,8 +35,8 @@ export type LandingDraftOverviewDto =
   AdmissionComponents['schemas']['LandingDraftOverviewDto']
 export type LandingImagePurpose =
   AdmissionComponents['schemas']['LandingImagePurpose']
-export type LateDocumentStateFilter =
-  AdmissionComponents['schemas']['LateDocumentStateFilter']
+export type LateDocumentStatusFilter =
+  AdmissionComponents['schemas']['LateDocumentStatusFilter']
 
 export type AcademicYearDto = AcademicComponents['schemas']['AcademicYearDto']
 export type RegionNodeDto =

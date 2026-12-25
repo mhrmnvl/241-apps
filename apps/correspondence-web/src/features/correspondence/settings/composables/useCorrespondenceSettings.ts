@@ -53,7 +53,7 @@ export function useCorrespondenceSettings() {
 
   const signersQuery = useQuery({
     queryKey: ['correspondence', 'signers'],
-    queryFn: () => settingsService.listSigners(true),
+    queryFn: () => settingsService.listSigners(),
   })
 
   function bindAsset(

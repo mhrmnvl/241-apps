@@ -54,7 +54,7 @@ export function createStudentAccountColumns(
   if (actions.canUpdate || actions.canDelete) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const student = row.original

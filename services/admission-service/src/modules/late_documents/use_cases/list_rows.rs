@@ -3,7 +3,7 @@ use jiff::civil::Date;
 
 use crate::modules::late_documents::domain::dto::{
     LateDocumentCountsDto, LateDocumentMissingDate, LateDocumentQuery, LateDocumentRowDto,
-    LateDocumentState, LateDocumentStateFilter, LateDocumentUrgency,
+    LateDocumentStatus, LateDocumentStatusFilter, LateDocumentUrgency,
 };
 use crate::modules::late_documents::domain::policy::{
     compare_by_urgency, derive_late_document, limit_date_of,
@@ -17,7 +17,7 @@ pub(super) fn build_row(
     now: Timestamp,
 ) -> LateDocumentRowDto {
     let limit_date = limit_date_of(start_date, pair.document_type.late_due_months);
-    let (state, urgency) = derive_late_document(
+    let (status, urgency) = derive_late_document(
         pair.document.as_ref().map(|d| d.status),
         now,
         limit_date,
@@ -36,7 +36,7 @@ pub(super) fn build_row(
         file_id: pair.document.as_ref().map(|d| d.file_id),
         file_name: pair.document.as_ref().map(|d| d.file_name.clone()),
         file_mime_type: pair.document.as_ref().map(|d| d.file_mime_type.clone()),
-        state,
+        status,
         urgency,
         limit_date,
         note: pair.document.as_ref().and_then(|d| d.note.clone()),
@@ -49,13 +49,13 @@ fn matches_query(
     query: &LateDocumentQuery,
     search_lower: Option<&str>,
 ) -> bool {
-    let filter = query.state.unwrap_or(LateDocumentStateFilter::Open);
+    let filter = query.status.unwrap_or(LateDocumentStatusFilter::Open);
     let state_ok = match filter {
-        LateDocumentStateFilter::Open => row.state != LateDocumentState::Approved,
-        LateDocumentStateFilter::Missing => row.state == LateDocumentState::Missing,
-        LateDocumentStateFilter::Pending => row.state == LateDocumentState::Pending,
-        LateDocumentStateFilter::Rejected => row.state == LateDocumentState::Rejected,
-        LateDocumentStateFilter::Approved => row.state == LateDocumentState::Approved,
+        LateDocumentStatusFilter::Open => row.status != LateDocumentStatus::Approved,
+        LateDocumentStatusFilter::Missing => row.status == LateDocumentStatus::Missing,
+        LateDocumentStatusFilter::Pending => row.status == LateDocumentStatus::Pending,
+        LateDocumentStatusFilter::Rejected => row.status == LateDocumentStatus::Rejected,
+        LateDocumentStatusFilter::Approved => row.status == LateDocumentStatus::Approved,
     };
     if !state_ok {
         return false;
@@ -85,7 +85,7 @@ pub(super) fn compute_counts(
         complete: 0,
     };
     for (_, row) in all {
-        if row.state == LateDocumentState::Approved {
+        if row.status == LateDocumentStatus::Approved {
             counts.complete += 1;
             continue;
         }

@@ -197,14 +197,14 @@ export function useOfflineScoreEntry(scheduleId: Ref<string>) {
   )
   const counts = computed(() => offlineRosterCounts(rows.value))
   const missingRows = computed(() =>
-    rows.value.filter((item) => item.state === 'MISSING'),
+    rows.value.filter((item) => item.status === 'MISSING'),
   )
   const blockingRows = computed(() =>
     blockingRosterRows(rows.value, rowStates, payloadOf),
   )
   const absentSentRows = computed(() =>
     rows.value.filter(
-      (item) => item.state === 'ABSENT' && item.publication === 'SENT',
+      (item) => item.status === 'ABSENT' && item.publication === 'SENT',
     ),
   )
 

@@ -53,7 +53,7 @@ pub(crate) fn verify_proof_against_configs(
         return SebVerification::not_verified();
     };
     let presented = proof.config_key_hash.to_ascii_lowercase();
-    for config in active_configs.iter().filter(|cfg| cfg.active) {
+    for config in active_configs.iter().filter(|cfg| cfg.is_active) {
         let expected = sha256_hex(format!("{url_without_hash}{}", config.config_key).as_bytes());
         if bool::from(presented.as_bytes().ct_eq(expected.as_bytes())) {
             return SebVerification {
@@ -78,14 +78,14 @@ mod tests {
         sha256_hex(format!("{url}{key}").as_bytes())
     }
 
-    fn cfg(name: &str, key: &str, active: bool) -> SebConfigRecord {
+    fn cfg(name: &str, key: &str, is_active: bool) -> SebConfigRecord {
         let id = Uuid::new_v4();
         SebConfigRecord {
             id,
             name: name.to_owned(),
             config_key: key.to_owned(),
             storage_key: format!("seb-configs/{id}.seb"),
-            active,
+            is_active,
             created_by_id: Uuid::nil(),
             created_at: Timestamp::now(),
             updated_at: Timestamp::now(),

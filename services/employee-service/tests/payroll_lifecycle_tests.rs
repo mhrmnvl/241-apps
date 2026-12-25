@@ -221,9 +221,7 @@ async fn payroll_component_and_assignment_routes_enforce_auth_and_permissions(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn components_list_uses_natural_type_sort_and_include_inactive_flag(
-    pool: PgPool,
-) -> TestResult {
+async fn components_list_uses_natural_type_sort_and_is_active_filter(pool: PgPool) -> TestResult {
     let mock = MockServer::start().await;
     mount_identity(&mock, Uuid::new_v4(), &[], ALL_PAYROLL_PERMS).await;
     let app = make_app(pool, &mock.uri())?;
@@ -259,21 +257,21 @@ async fn components_list_uses_natural_type_sort_and_include_inactive_flag(
     .await?;
     assert_eq!(st_patch, StatusCode::OK);
 
-    let (_, active_only) =
-        send_json(&app, Method::GET, "/payroll/components", Some("t"), None).await?;
+    let (_, active_only) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/components?isActive=true",
+        Some("t"),
+        None,
+    )
+    .await?;
     assert_eq!(
         data_codes(&active_only)?,
         vec!["GAPOK", "TUNJ_A", "TUNJ_B", "HADIR"]
     );
 
-    let (_, with_inactive) = send_json(
-        &app,
-        Method::GET,
-        "/payroll/components?includeInactive=true",
-        Some("t"),
-        None,
-    )
-    .await?;
+    let (_, with_inactive) =
+        send_json(&app, Method::GET, "/payroll/components", Some("t"), None).await?;
     assert_eq!(
         data_codes(&with_inactive)?,
         vec!["GAPOK", "TUNJ_A", "TUNJ_B", "HADIR", "POT_BPJS"]

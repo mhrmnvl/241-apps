@@ -110,7 +110,7 @@ export function useOutgoingLetters() {
 
   const categoriesQuery = useQuery({
     queryKey: ['correspondence', 'categories', 'outgoing'],
-    queryFn: () => templatesService.listCategories({ includeInactive: true }),
+    queryFn: () => templatesService.listCategories(),
   })
 
   const settingQuery = useQuery({

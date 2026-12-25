@@ -8,7 +8,7 @@ use crate::modules::exam_activities::ExamOfflineKind;
 use crate::modules::exam_offline::domain::{
     OfflineImportRejection, OfflineImportResult, OfflineImportSkip, OfflineImportSkipReason,
     OfflinePublicationCounts, OfflinePublicationStatus, OfflineRosterRow, OfflineScheduleRow,
-    OfflineStudentState,
+    OfflineStudentStatus,
 };
 use crate::shared::policy::ExamType;
 
@@ -60,7 +60,7 @@ pub struct OfflineRosterRowDto {
     pub student_id: Uuid,
     pub participant_number: Option<String>,
     pub name: Option<String>,
-    pub state: OfflineStudentState,
+    pub status: OfflineStudentStatus,
     pub raw_score: Option<f64>,
     pub note: Option<String>,
     pub publication: Option<OfflinePublicationStatus>,
@@ -72,7 +72,7 @@ impl From<OfflineRosterRow> for OfflineRosterRowDto {
             student_id: r.student_id,
             participant_number: r.participant_number,
             name: r.name,
-            state: r.state,
+            status: r.status,
             raw_score: r.raw_score,
             note: r.note,
             publication: r.publication,

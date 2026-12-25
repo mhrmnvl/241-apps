@@ -41,7 +41,7 @@ export function createRunPayslipColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) =>
         h(

@@ -778,7 +778,7 @@ async fn seb_vs_istiqra_deadline_and_grace_boundary_review_focus_1(pool: PgPool)
 
     let seb_key = "a".repeat(64);
     sqlx::query(
-        "INSERT INTO seb_configs (name, config_key, storage_key, active, created_by_id)
+        "INSERT INTO seb_configs (name, config_key, storage_key, is_active, created_by_id)
          VALUES ('Sekolah', $1, 'seb-configs/test.seb', TRUE, $2)",
     )
     .bind(&seb_key)

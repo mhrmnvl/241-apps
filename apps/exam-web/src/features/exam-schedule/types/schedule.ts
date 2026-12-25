@@ -34,8 +34,6 @@ export interface ScheduleQueryParams {
   packageId?: string
   status?: ExamScheduleStatus
   category?: ExamCategory
-  from?: string
-  to?: string
 }
 
 export type AccessCode = Schemas['AccessCodeDto']

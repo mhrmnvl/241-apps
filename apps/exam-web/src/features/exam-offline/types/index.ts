@@ -7,7 +7,7 @@ export type OfflineSchedule = Schemas['OfflineScheduleRowDto']
 
 export type OfflineRosterRow = Schemas['OfflineRosterRowDto']
 
-export type OfflineScoreState = OfflineRosterRow['state']
+export type OfflineScoreStatus = OfflineRosterRow['status']
 
 export type OfflinePublication = OfflineRosterRow['publication']
 
@@ -22,7 +22,7 @@ export type OfflinePublicationCounts = Schemas['OfflinePublicationCountsDto']
 export const offlineKindLabel = (kind: OfflineSchedule['offlineKind']) =>
   OFFLINE_KIND_LABELS[kind]
 
-export const SCORE_STATE_LABELS: Record<OfflineScoreState, string> = {
+export const SCORE_STATUS_LABELS: Record<OfflineScoreStatus, string> = {
   SCORED: 'Dinilai',
   ABSENT: 'Tidak hadir',
   MISSING: 'Belum dinilai',

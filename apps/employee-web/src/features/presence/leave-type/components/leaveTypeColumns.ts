@@ -78,7 +78,7 @@ export function createLeaveTypeColumns(
   if (options.canUpdate || options.canDelete) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const type = row.original

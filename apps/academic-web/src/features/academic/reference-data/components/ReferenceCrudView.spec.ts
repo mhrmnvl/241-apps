@@ -149,7 +149,7 @@ describe('ReferenceCrudView', () => {
     expect(wrapper.text()).toContain('Data Contoh')
     expect(wrapper.text()).toContain('Item Pertama')
     expect(wrapper.text()).toContain('Aktif')
-    expect(wrapper.text()).toContain('Tidak Aktif')
+    expect(wrapper.text()).toContain('Nonaktif')
 
     await wrapper.get('[data-testid="reference-add-button"]').trigger('click')
     await flushPromises()

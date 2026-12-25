@@ -84,7 +84,7 @@ pub struct InventoryAssetDto {
 pub struct AssetListQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
-    pub keyword: Option<String>,
+    pub search: Option<String>,
     pub category_id: Option<String>,
     pub location_id: Option<String>,
     pub status_id: Option<String>,

@@ -6,12 +6,8 @@ import type {
 } from '../types'
 
 export const salaryComponentApi = {
-  list(includeInactive = true): Promise<SalaryComponent[]> {
-    return unwrap(
-      employeeClient.GET('/payroll/components', {
-        params: { query: { includeInactive } },
-      }),
-    )
+  list(): Promise<SalaryComponent[]> {
+    return unwrap(employeeClient.GET('/payroll/components'))
   },
 
   create(body: CreateSalaryComponentInput): Promise<SalaryComponent> {

@@ -2,7 +2,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::exam_offline::domain::{OfflinePublicationCounts, OfflineStudentState};
+use crate::modules::exam_offline::domain::{OfflinePublicationCounts, OfflineStudentStatus};
 use crate::modules::exam_offline::repo::publications::queue_publication;
 use crate::state::ExamState;
 
@@ -18,7 +18,7 @@ pub(crate) async fn request_offline_publication(
     let missing: Vec<_> = roster
         .rows
         .iter()
-        .filter(|r| r.state == OfflineStudentState::Missing)
+        .filter(|r| r.status == OfflineStudentStatus::Missing)
         .collect();
     if !missing.is_empty() && !confirm_missing {
         let names: Vec<&str> = missing
@@ -32,13 +32,13 @@ pub(crate) async fn request_offline_publication(
     let scored_ids: Vec<Uuid> = roster
         .rows
         .iter()
-        .filter(|r| r.state == OfflineStudentState::Scored)
+        .filter(|r| r.status == OfflineStudentStatus::Scored)
         .map(|r| r.student_id)
         .collect();
     let absent = roster
         .rows
         .iter()
-        .filter(|r| r.state == OfflineStudentState::Absent)
+        .filter(|r| r.status == OfflineStudentStatus::Absent)
         .count();
     let queued = queue_publication(&state.pool, roster.schedule.id, &scored_ids).await?;
     Ok(OfflinePublicationCounts {

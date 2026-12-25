@@ -73,7 +73,7 @@ export function createParentColumns(
   if (actions.showActions !== false) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const item = row.original

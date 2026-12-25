@@ -172,8 +172,8 @@ pub(super) async fn list_paged(
         .bind(filter.device_id)
         .bind(filter.credential_id)
         .bind(outcome_str)
-        .bind((filter.date_from).map(jiff_sqlx::Timestamp::from))
-        .bind((filter.date_to).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.from_date).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.to_date).map(jiff_sqlx::Timestamp::from))
         .fetch_one(pool)
         .await?;
     let list_sql = format!(
@@ -186,8 +186,8 @@ pub(super) async fn list_paged(
         .bind(filter.device_id)
         .bind(filter.credential_id)
         .bind(outcome_str)
-        .bind((filter.date_from).map(jiff_sqlx::Timestamp::from))
-        .bind((filter.date_to).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.from_date).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.to_date).map(jiff_sqlx::Timestamp::from))
         .bind(page.limit)
         .bind(page.offset)
         .fetch_all(pool)

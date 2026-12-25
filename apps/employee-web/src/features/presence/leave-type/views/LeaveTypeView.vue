@@ -25,7 +25,7 @@ import type {
 } from '../types'
 
 const { can } = useRoleGuard()
-const listQuery = useLeaveTypes(true)
+const listQuery = useLeaveTypes()
 const { createMutation, updateMutation, deleteMutation } =
   useLeaveTypeMutations()
 

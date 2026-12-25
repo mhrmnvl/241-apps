@@ -27,7 +27,7 @@ export function createNonWorkingDayColumns(
   if (canDelete) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const day = row.original

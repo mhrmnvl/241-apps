@@ -6,7 +6,7 @@ use crate::state::CorrespondenceState;
 
 pub(crate) async fn execute(
     state: &CorrespondenceState,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<CorrespondenceSigner>, AppError> {
-    repo::list(&state.pool, include_inactive).await
+    repo::list(&state.pool, is_active).await
 }

@@ -46,7 +46,7 @@ async fn store_new_config(
         name,
         config_key,
         storage_key: &storage_key,
-        active: true,
+        is_active: true,
         created_by_id: actor_id,
     };
     match repo::insert(&state.pool, &new_row).await {

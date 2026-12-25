@@ -709,7 +709,7 @@ async fn non_working_days_bulk_range_patch_and_delete_follow_contract(pool: PgPo
     let (list_s, list_b) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/non-working-days?from=2026-08-01&to=2026-08-31",
+        "/presence/non-working-days?fromDate=2026-08-01&toDate=2026-08-31",
         Some("nwd-all"),
         None,
         None,

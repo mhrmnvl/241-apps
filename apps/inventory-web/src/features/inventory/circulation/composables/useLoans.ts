@@ -23,18 +23,18 @@ export function useLoans() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
-  const keyword = useQueryState('keyword', queryString(''))
+  const search = useQueryState('search', queryString(''))
 
-  const debouncedKeyword = refDebounced(keyword, 350)
+  const debouncedSearch = refDebounced(search, 350)
 
-  watch([debouncedKeyword, pageSize], () => {
+  watch([debouncedSearch, pageSize], () => {
     page.value = 1
   })
 
   const queryParams = computed<LoanListQuery>(() => ({
     page: page.value,
     limit: pageSize.value,
-    keyword: debouncedKeyword.value.trim() || undefined,
+    search: debouncedSearch.value.trim() || undefined,
   }))
 
   const listQuery = useQuery({
@@ -72,7 +72,7 @@ export function useLoans() {
   return {
     page,
     pageSize,
-    keyword,
+    search,
     loans,
     totalItems,
     isPending: listQuery.isPending,

@@ -26,7 +26,7 @@ const { metadata } = useInventoryMetadata()
 const {
   page,
   pageSize,
-  keyword,
+  search,
   categoryId,
   assets,
   totalItems,
@@ -157,7 +157,7 @@ async function printSelectedLabels() {
       </template>
       <template #header-right>
         <SearchInput
-          v-model="keyword"
+          v-model="search"
           label="Cari aset"
         />
       </template>

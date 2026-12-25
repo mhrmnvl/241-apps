@@ -23,7 +23,7 @@ describe('HomepageSectionSettingsView', () => {
         id: 'sec-1',
         key: 'berita',
         itemCount: 4,
-        isEnabled: true,
+        isActive: true,
         displayOrder: 1,
       },
     ])
@@ -31,7 +31,7 @@ describe('HomepageSectionSettingsView', () => {
       id: 'sec-1',
       key: 'berita',
       itemCount: 6,
-      isEnabled: false,
+      isActive: false,
       displayOrder: 1,
     })
 
@@ -61,7 +61,7 @@ describe('HomepageSectionSettingsView', () => {
 
     expect(updateSpy).toHaveBeenCalledWith('berita', {
       itemCount: 6,
-      isEnabled: false,
+      isActive: false,
     })
   })
 })

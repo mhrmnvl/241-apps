@@ -39,7 +39,7 @@ export function buildReferenceColumns<T extends ReferenceRecord>(
             h(Badge, { variant: active ? 'outline' : 'secondary' }, () =>
               active
                 ? (field.trueLabel ?? 'Aktif')
-                : (field.falseLabel ?? 'Tidak Aktif'),
+                : (field.falseLabel ?? 'Nonaktif'),
             ),
           )
         },

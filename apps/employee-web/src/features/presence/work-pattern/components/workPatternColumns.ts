@@ -52,7 +52,7 @@ export function createWorkPatternColumns(
   if (options.canUpdate || options.canDelete) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const pattern = row.original

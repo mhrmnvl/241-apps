@@ -55,7 +55,7 @@ export function createAccountColumns(
   if (actions.canUpdate || actions.canDelete) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) => {
         const employee = row.original
         const isActive = employee.user?.isActive ?? false

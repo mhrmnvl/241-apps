@@ -4,8 +4,8 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_offline::domain::{
-    OFFLINE_NOTE_MAX, OfflineRosterRow, OfflineStudentState, offline_score_problem,
-    offline_state_of,
+    OFFLINE_NOTE_MAX, OfflineRosterRow, OfflineStudentStatus, offline_score_problem,
+    offline_status_of,
 };
 use crate::modules::exam_offline::dtos::{NotePatch, SaveOfflineScoreRequest};
 use crate::modules::exam_offline::repo::results::{OfflineScoreWrite, save_offline_result_atomic};
@@ -41,7 +41,7 @@ pub(crate) async fn save_offline_score(
     let Some(row) = roster.rows.into_iter().find(|r| r.student_id == student_id) else {
         return Err(AppError::not_found("STUDENT_NOT_IN_EXAM_CLASSROOM"));
     };
-    if row.state == OfflineStudentState::Absent {
+    if row.status == OfflineStudentStatus::Absent {
         return Err(AppError::conflict("STUDENT_ABSENT"));
     }
     if let Some(score) = req.raw_score
@@ -66,7 +66,7 @@ pub(crate) async fn save_offline_score(
         student_id: row.student_id,
         participant_number: row.participant_number,
         name: row.name,
-        state: offline_state_of(false, saved.raw_score),
+        status: offline_status_of(false, saved.raw_score),
         raw_score: saved.raw_score,
         note: (!saved.note.is_empty()).then_some(saved.note),
         publication: saved.publication_status,
