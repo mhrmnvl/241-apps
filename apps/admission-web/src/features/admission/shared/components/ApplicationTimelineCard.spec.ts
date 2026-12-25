@@ -95,9 +95,9 @@ describe('ApplicationTimelineCard', () => {
       },
     })
     const events = wrapper.findAll('[data-test="timeline-event"]')
-    expect(events[2]!.text()).toContain('Oleh Dedi')
-    expect(events[3]!.text()).toContain('Oleh Siti')
-    expect(events[4]!.text()).not.toContain('Oleh')
+    expect(events[2].text()).toContain('Oleh Dedi')
+    expect(events[3].text()).toContain('Oleh Siti')
+    expect(events[4].text()).not.toContain('Oleh')
     wrapper.unmount()
   })
 })
