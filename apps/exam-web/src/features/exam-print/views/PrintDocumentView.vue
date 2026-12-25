@@ -24,7 +24,7 @@ const props = defineProps<{ doc: PrintDocumentKey }>()
 
 const {
   canManageEvents,
-  definition,
+  definitionTitle,
   kind,
   activeEvent,
   activeRoom,
@@ -112,7 +112,7 @@ const roomColumns = buildPrintRoomColumns({
       >
         <PrintErrorPanel
           v-if="error"
-          :subject="definition.title"
+          :subject="definitionTitle"
           :error="error"
           :loading="loading"
           @retry="reloadCurrent"
@@ -193,7 +193,7 @@ const roomColumns = buildPrintRoomColumns({
       v-model:coverage="coverage"
       v-model:target="target"
       :doc="doc"
-      :title="definition.title"
+      :title="definitionTitle"
       :can-manage-events="canManageEvents"
       :resetting="resetting"
       :scopes="scopes"

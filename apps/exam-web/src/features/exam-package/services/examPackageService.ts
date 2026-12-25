@@ -16,6 +16,7 @@ import type {
   ExamPackageCreatePayload,
   ExamPackageSummary,
   ExamPackageDetail,
+  ExamPackagePrintItem,
   ExamPackageView,
   ReturnPayload,
   TakePayload,
@@ -166,6 +167,15 @@ export const examPackageService = {
         success: false,
         error: readServiceError(err, 'Gagal menyimpan ralat kunci.'),
       }
+    }
+  },
+
+  async loadQuestions(id: string): Promise<ExamPackagePrintItem[]> {
+    try {
+      return (await examPackageApi.getPackagePrint(id)).items
+    } catch (err: unknown) {
+      notifyError(err, 'Gagal memuat soal.')
+      throw err
     }
   },
 

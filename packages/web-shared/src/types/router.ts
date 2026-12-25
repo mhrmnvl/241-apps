@@ -5,6 +5,7 @@ export type UserRole = string
 
 declare module 'vue-router' {
   interface RouteMeta {
+    isPublic?: boolean
     requiresAuth?: boolean
     guestOnly?: boolean
     allowedRoles?: UserRole[]

@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { buildPrintScopes } from '../components/printDocumentColumns'
-import { PRINT_DOCUMENTS } from '../documents'
+import { PRINT_DOCUMENT_TITLES } from '../documents'
 import { examPrintService } from '../services/examPrintService'
 import type { PrintDocumentKey, PrintPack, PrintPackRoom } from '../types'
 import {
@@ -16,7 +16,7 @@ import {
 
 export function usePrintDocumentData(doc: Ref<PrintDocumentKey>) {
   const route = useRoute()
-  const definition = computed(() => PRINT_DOCUMENTS[doc.value])
+  const definitionTitle = computed(() => PRINT_DOCUMENT_TITLES[doc.value])
   const kind = computed<'card' | 'seat'>(() =>
     doc.value === 'cards' ? 'card' : 'seat',
   )
@@ -92,7 +92,7 @@ export function usePrintDocumentData(doc: Ref<PrintDocumentKey>) {
       return `${activeRoom.value.code} · ${activeRoom.value.name}`
     }
     if (activeEvent.value) return activeEvent.value.name
-    return definition.value.title
+    return definitionTitle.value
   })
   const backLabel = computed(() =>
     activeRoom.value
@@ -145,7 +145,7 @@ export function usePrintDocumentData(doc: Ref<PrintDocumentKey>) {
   }
 
   return {
-    definition,
+    definitionTitle,
     kind,
     eventsLoaded,
     pack,

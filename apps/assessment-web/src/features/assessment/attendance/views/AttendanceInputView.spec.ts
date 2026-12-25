@@ -55,7 +55,7 @@ vi.mock('@/features/lookup/classroom/api/studentEnrollmentApi', () => ({
 }))
 
 vi.mock('@/features/lookup/student/api/studentApi', () => ({
-  studentApi: { listAll: vi.fn() },
+  studentApi: { count: vi.fn() },
 }))
 
 vi.mock('../api/attendanceApi', () => ({
@@ -99,7 +99,7 @@ describe('AttendanceInputView', () => {
     for (const key of Object.keys(routeQuery)) {
       delete routeQuery[key]
     }
-    vi.mocked(studentApi.listAll).mockResolvedValue([])
+    vi.mocked(studentApi.count).mockResolvedValue(0)
   })
 
   it('shows inline permission alert when semesters.read or enrollments.read is missing', async () => {
@@ -206,6 +206,54 @@ describe('AttendanceInputView', () => {
     await flushPromises()
 
     expect(mockedBulkSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows how many students a class has, and nothing when that is unknown', async () => {
+    granted.add('attendances.manage')
+    granted.add('semesters.read')
+    granted.add('classrooms.read')
+    granted.add('enrollments.read')
+    granted.add('students.read')
+    routeQuery.grade = 'grd-1'
+    mockedSemesters.mockResolvedValue([
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        typeId: 'st-1',
+        startDate: '2026-07-01',
+        endDate: '2026-12-31',
+        isActive: true,
+        academicYear: { id: 'ay-1', name: '2026/2027' },
+        type: { id: 'st-1', name: 'Ganjil', sequence: 1 },
+      },
+    ])
+    mockedClassrooms.mockResolvedValue(
+      ['VII-A', 'VII-B'].map((code) => ({
+        id: code,
+        code,
+        name: code,
+        gradeId: 'grd-1',
+        academicYearId: 'ay-1',
+        grade: { id: 'grd-1', level: 7, name: 'VII', isActive: true },
+      })) as Awaited<ReturnType<typeof classroomApi.listAll>>,
+    )
+    vi.mocked(studentApi.count).mockImplementation((query) =>
+      query.classroomId === 'VII-A'
+        ? Promise.resolve(32)
+        : Promise.reject(new Error('down')),
+    )
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('32 siswa')
+    expect(new Set(wrapper.text().match(/\d+ siswa/g))).toEqual(
+      new Set(['32 siswa']),
+    )
+    expect(studentApi.count).toHaveBeenCalledWith({
+      classroomId: 'VII-A',
+      semesterId: 'sem-1',
+    })
   })
 
   it('clears stale rows and shows error alert when new date fetch fails', async () => {

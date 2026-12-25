@@ -11,6 +11,7 @@ const listSemestersMock = vi.fn()
 const listClassroomsMock = vi.fn()
 const listSubjectsMock = vi.fn()
 const loadAssignmentsMock = vi.fn()
+const getWeightsMock = vi.fn()
 
 const routeQuery: Record<string, string> = {}
 
@@ -47,6 +48,10 @@ vi.mock('@/features/lookup/teaching-assignment/loadAssignments', () => ({
   loadAssignments: (...args: unknown[]) => loadAssignmentsMock(...args),
 }))
 
+vi.mock('../api/assessmentWeightApi', () => ({
+  assessmentWeightApi: { getWeights: () => getWeightsMock() },
+}))
+
 describe('AssessmentWeightListView', () => {
   beforeEach(() => {
     for (const key of Object.keys(routeQuery)) delete routeQuery[key]
@@ -55,6 +60,7 @@ describe('AssessmentWeightListView', () => {
     listClassroomsMock.mockReset()
     listSubjectsMock.mockReset()
     loadAssignmentsMock.mockReset()
+    getWeightsMock.mockReset().mockResolvedValue([])
   })
 
   it('groups teaching assignments by subject at top drill-down level', async () => {
@@ -171,5 +177,19 @@ describe('AssessmentWeightListView', () => {
     )
     await flushPromises()
     expect(wrapper.find('[data-slot="card-title"]').text()).toBe('Tingkat VIII')
+    expect(wrapper.text()).toContain('Belum Diatur')
+
+    getWeightsMock.mockReset().mockRejectedValue(new Error('down'))
+    const failed = mount(
+      {
+        render: () =>
+          h(TooltipProvider, null, () => h(AssessmentWeightListView)),
+      },
+      { global: { plugins: [[VueQueryPlugin, { queryClient }]] } },
+    )
+    await flushPromises()
+    expect(failed.text()).toContain('8A')
+    expect(failed.text()).not.toContain('Belum Diatur')
+    expect(getWeightsMock).toHaveBeenCalledTimes(1)
   })
 })

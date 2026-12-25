@@ -19,7 +19,10 @@ const Page = defineComponent({
 function testRouter() {
   return createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: Page }],
+    routes: [
+      { path: '/', component: Page },
+      { path: '/open', component: Page, meta: { isPublic: true } },
+    ],
   })
 }
 
@@ -67,6 +70,47 @@ describe('mountApp', () => {
       expect(document.querySelector('#app p')).not.toBeNull(),
     )
     expect(logged).toHaveBeenCalledWith(failure)
+  })
+
+  it('shows a public page without waiting for the session', async () => {
+    vi.spyOn(authService, 'restoreSession').mockReturnValue(
+      new Promise(() => undefined),
+    )
+    const router = testRouter()
+    router.options.history.replace('/open')
+
+    void mountApp({ router, auth: {} })
+
+    await vi.waitFor(() =>
+      expect(document.querySelector('#app p')).not.toBeNull(),
+    )
+  })
+
+  it('has the stores ready while the session is restored', async () => {
+    const user = {
+      id: 'user-1',
+      username: 'guru01',
+      isActive: true,
+      roles: [],
+      permissions: ['portal-posts.read'],
+    }
+    vi.spyOn(authService, 'restoreSession').mockImplementation(() => {
+      useAuthStore().setUser(user)
+      return Promise.resolve(true)
+    })
+    const router = testRouter()
+    const redirect = vi.fn(() => {
+      expect(useAuthStore().user).toEqual(user)
+      return '/'
+    })
+    router.addRoute({ path: '/dashboard', redirect })
+    router.options.history.replace('/dashboard')
+
+    await mountApp({ router, auth: {} })
+    await router.isReady()
+
+    expect(redirect).toHaveBeenCalled()
+    expect(router.currentRoute.value.path).toBe('/')
   })
 
   it('makes stores available to the first route guard', async () => {

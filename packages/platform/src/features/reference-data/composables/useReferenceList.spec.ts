@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useReferenceList } from './useReferenceList'
 import { queryClient, referenceQueryKey } from '../client'
@@ -65,6 +66,24 @@ describe('useReferenceList', () => {
     await read('religions', fetcher)
 
     expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps reference lists for the session but lets other results go', async () => {
+    vi.useFakeTimers()
+    const { read } = useReferenceList()
+
+    await read('religions', countingFetcher())
+    await queryClient.fetchQuery({
+      queryKey: ['scores', 'class-1'],
+      queryFn: () => Promise.resolve([90]),
+    })
+    vi.advanceTimersByTime(60 * 60_000)
+
+    expect(queryClient.getQueryData(referenceQueryKey('religions'))).toEqual([
+      'a',
+      'b',
+    ])
+    expect(queryClient.getQueryData(['scores', 'class-1'])).toBeUndefined()
   })
 
   it('refetches after an invalidation, and empties on clear', async () => {
