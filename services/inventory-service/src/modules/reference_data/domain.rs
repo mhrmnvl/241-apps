@@ -116,6 +116,21 @@ pub fn default_true() -> bool {
     true
 }
 
+pub fn parse_optional_uuid_filter(
+    field: &str,
+    raw: Option<&str>,
+) -> Result<Option<Uuid>, AppError> {
+    let Some(value) = raw
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && !value.eq_ignore_ascii_case("all"))
+    else {
+        return Ok(None);
+    };
+    Uuid::parse_str(value)
+        .map(Some)
+        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", field))
+}
+
 pub fn percent_to_bps(percent: f64) -> Result<i16, AppError> {
     if !percent.is_finite() || !(0.0..=100.0).contains(&percent) {
         return Err(AppError::bad_request("DEPRECIATION_OUT_OF_RANGE"));
@@ -191,8 +206,12 @@ pub fn patch_trimmed_len(
 
 #[cfg(test)]
 mod tests {
-    use super::{InventoryStatusKey, bps_to_percent, percent_to_bps, require_trimmed_len};
+    use super::{
+        InventoryStatusKey, bps_to_percent, parse_optional_uuid_filter, percent_to_bps,
+        require_trimmed_len,
+    };
     use platform_core::error::AppError;
+    use uuid::Uuid;
 
     #[test]
     fn percent_to_bps_accepts_bounds_and_two_decimals() {
@@ -256,6 +275,25 @@ mod tests {
         );
         assert!(matches!(
             require_trimmed_len("Kode", &"a".repeat(51), 50),
+            Err(AppError::BadRequest { .. })
+        ));
+    }
+
+    #[test]
+    fn optional_uuid_filter_treats_blank_and_all_as_none_and_rejects_garbage() {
+        for none in [None, Some(""), Some("   "), Some("all"), Some(" ALL ")] {
+            assert_eq!(
+                parse_optional_uuid_filter("statusId", none).ok(),
+                Some(None)
+            );
+        }
+        let id = Uuid::new_v4();
+        assert_eq!(
+            parse_optional_uuid_filter("statusId", Some(&id.to_string())).ok(),
+            Some(Some(id))
+        );
+        assert!(matches!(
+            parse_optional_uuid_filter("statusId", Some("not-a-uuid")),
             Err(AppError::BadRequest { .. })
         ));
     }

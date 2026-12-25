@@ -34,6 +34,7 @@
   "REPEATED_APPROVER": "Penyetuju yang sama tidak diperbolehkan memproses lebih dari satu tahap.",
   "RESOURCE_IN_USE": "Data tidak dapat dihapus karena masih digunakan oleh data lain.",
   "RETURN_CONDITION_NOT_FOUND": "Kondisi pengembalian tidak ditemukan.",
+  "RETURN_DATE_IN_PAST": "Rencana tanggal kembali tidak boleh sebelum hari ini.",
   "RETURN_UNITS_INCOMPLETE": "Daftar unit pengembalian harus mencakup seluruh unit pada pinjaman.",
   "RETURN_UNITS_REQUIRED": "Daftar unit pengembalian wajib diisi.",
   "SYSTEM_STATUS_LOCKED": "Kunci sistem status bawaan tidak dapat diubah atau dihapus.",

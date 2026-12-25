@@ -1,6 +1,7 @@
 pub(super) mod approval_commands;
 pub(super) mod approval_queries;
 pub(super) mod loan_consequence_repo;
+mod pending_loan_details;
 pub(super) mod workflow_repo;
 
 use platform_core::error::AppError;

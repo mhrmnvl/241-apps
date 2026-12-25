@@ -1,14 +1,13 @@
 use std::collections::{HashMap, HashSet};
 
 use platform_core::error::AppError;
+use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
 
+use super::pending_loan_details::fetch_loan_details_map;
 use super::{ApprovalLogRow, workflow_repo};
-use crate::modules::approvals::domain::{
-    ApprovalLogDto, PendingApprovalDto, PendingApprovalLoanDetailsDto,
-    PendingApprovalLoanItemAssetDto, PendingApprovalLoanItemDto, PendingApprovalLoanItemUnitDto,
-};
+use crate::modules::approvals::domain::{ApprovalLogDto, PendingApprovalDto};
 
 #[derive(FromRow)]
 struct PendingInstanceRow {
@@ -19,35 +18,6 @@ struct PendingInstanceRow {
     current_step_sequence: i32,
     created_at: jiff_sqlx::Timestamp,
     updated_at: jiff_sqlx::Timestamp,
-}
-
-#[derive(FromRow)]
-struct LoanItemJoinedRow {
-    id: Uuid,
-    loan_id: Uuid,
-    unit_id: Uuid,
-    unit_number: Option<String>,
-    asset_id: Option<Uuid>,
-    asset_name: Option<String>,
-}
-
-fn assemble_loan_item(row: LoanItemJoinedRow) -> PendingApprovalLoanItemDto {
-    let asset = row
-        .asset_id
-        .zip(row.asset_name)
-        .map(|(id, name)| PendingApprovalLoanItemAssetDto { id, name });
-    let unit = row
-        .unit_number
-        .map(|unit_number| PendingApprovalLoanItemUnitDto {
-            id: row.unit_id,
-            unit_number,
-            asset,
-        });
-    PendingApprovalLoanItemDto {
-        id: row.id,
-        unit_id: row.unit_id,
-        unit,
-    }
 }
 
 async fn fetch_logs_by_instances(
@@ -77,93 +47,55 @@ async fn fetch_logs_by_instances(
     Ok(grouped)
 }
 
-async fn fetch_loan_details_map(
-    conn: &mut PgConnection,
-    loan_ids: &[Uuid],
-) -> Result<HashMap<Uuid, PendingApprovalLoanDetailsDto>, AppError> {
-    if loan_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let headers: Vec<(Uuid, String, String, jiff_sqlx::Date)> = sqlx::query_as(
-        "SELECT id, loan_number, purpose, expected_return_date
-         FROM inventory_loans WHERE id = ANY($1)",
-    )
-    .bind(loan_ids)
-    .fetch_all(&mut *conn)
-    .await?;
-
-    let item_rows: Vec<LoanItemJoinedRow> = sqlx::query_as(
-        "SELECT li.id, li.loan_id, li.unit_id, u.unit_number,
-                a.id AS asset_id, a.name AS asset_name
-         FROM inventory_loan_items li
-         LEFT JOIN inventory_asset_units u ON u.id = li.unit_id AND u.deleted_at IS NULL
-         LEFT JOIN inventory_assets a ON a.id = u.asset_id AND a.deleted_at IS NULL
-         WHERE li.loan_id = ANY($1)
-         ORDER BY li.id ASC",
-    )
-    .bind(loan_ids)
-    .fetch_all(&mut *conn)
-    .await?;
-
-    let mut items_by_loan: HashMap<Uuid, Vec<PendingApprovalLoanItemDto>> = HashMap::new();
-    for row in item_rows {
-        let loan_id = row.loan_id;
-        items_by_loan
-            .entry(loan_id)
-            .or_default()
-            .push(assemble_loan_item(row));
-    }
-    Ok(headers
-        .into_iter()
-        .map(|(id, loan_number, purpose, expected_return_date)| {
-            let items = items_by_loan.remove(&id).unwrap_or_default();
-            (
-                id,
-                PendingApprovalLoanDetailsDto {
-                    id,
-                    loan_number,
-                    purpose,
-                    expected_return_date: expected_return_date.to_jiff(),
-                    items,
-                },
-            )
-        })
-        .collect())
-}
+const PENDING_FROM_WHERE: &str = "
+    FROM approval_instances ai
+    WHERE ai.status_id = $1
+      AND ($2::text IS NULL OR EXISTS (
+          SELECT 1 FROM approval_steps st
+          WHERE st.workflow_id = ai.workflow_id
+            AND st.step_sequence = ai.current_step_sequence
+            AND st.approver_role_code = $2
+      ))";
 
 async fn fetch_pending_rows(
     conn: &mut PgConnection,
     loan_pending_id: Uuid,
     role_code: Option<&str>,
-) -> Result<Vec<PendingInstanceRow>, AppError> {
-    let rows: Vec<PendingInstanceRow> = sqlx::query_as(
-        "SELECT ai.id, ai.workflow_id, ai.reference_id, ai.status_id,
-                ai.current_step_sequence, ai.created_at, ai.updated_at
-         FROM approval_instances ai
-         WHERE ai.status_id = $1
-           AND ($2::text IS NULL OR EXISTS (
-               SELECT 1 FROM approval_steps st
-               WHERE st.workflow_id = ai.workflow_id
-                 AND st.step_sequence = ai.current_step_sequence
-                 AND st.approver_role_code = $2
-           ))
-         ORDER BY ai.created_at DESC, ai.id ASC",
-    )
+    page: NormalizedPagination,
+) -> Result<(Vec<PendingInstanceRow>, i64), AppError> {
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT COUNT(*) {PENDING_FROM_WHERE}"
+    )))
     .bind(loan_pending_id)
     .bind(role_code)
+    .fetch_one(&mut *conn)
+    .await?;
+    let rows: Vec<PendingInstanceRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT ai.id, ai.workflow_id, ai.reference_id, ai.status_id,
+                ai.current_step_sequence, ai.created_at, ai.updated_at
+         {PENDING_FROM_WHERE}
+         ORDER BY ai.created_at DESC, ai.id ASC
+         LIMIT $3 OFFSET $4"
+    )))
+    .bind(loan_pending_id)
+    .bind(role_code)
+    .bind(page.limit)
+    .bind(page.offset)
     .fetch_all(conn)
     .await?;
-    Ok(rows)
+    Ok((rows, total))
 }
 
 pub(in crate::modules::approvals) async fn list_pending_approvals(
     conn: &mut PgConnection,
     loan_pending_id: Uuid,
     role_code: Option<&str>,
-) -> Result<Vec<PendingApprovalDto>, AppError> {
-    let instances = fetch_pending_rows(&mut *conn, loan_pending_id, role_code).await?;
+    page: NormalizedPagination,
+) -> Result<(Vec<PendingApprovalDto>, i64), AppError> {
+    let (instances, total) =
+        fetch_pending_rows(&mut *conn, loan_pending_id, role_code, page).await?;
     if instances.is_empty() {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), total));
     }
     let wf_ids: Vec<Uuid> = HashSet::<Uuid>::from_iter(instances.iter().map(|i| i.workflow_id))
         .into_iter()
@@ -185,7 +117,7 @@ pub(in crate::modules::approvals) async fn list_pending_approvals(
     .collect();
     let details_map = fetch_loan_details_map(conn, &loan_ids).await?;
 
-    Ok(instances
+    let items = instances
         .into_iter()
         .map(|inst| {
             let workflow = workflows.get(&inst.workflow_id).cloned();
@@ -206,5 +138,6 @@ pub(in crate::modules::approvals) async fn list_pending_approvals(
                 details,
             }
         })
-        .collect())
+        .collect();
+    Ok((items, total))
 }

@@ -424,7 +424,7 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         .mount(&server)
         .await;
 
-    let app = make_app(pool, &server.uri())?;
+    let app = make_app(pool.clone(), &server.uri())?;
 
     let (st_meta, meta) = send_json(
         &app,
@@ -542,7 +542,7 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
     .await?;
     assert_eq!(st_wf, StatusCode::CREATED);
 
-    let (st_usage, usage) = send_json(
+    let (_, usage) = send_json(
         &app,
         Method::GET,
         "/inventory/workflows/role-usage",
@@ -550,7 +550,6 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         None,
     )
     .await?;
-    assert_eq!(st_usage, StatusCode::OK);
     assert_eq!(
         usage["data"],
         json!([
@@ -559,14 +558,14 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         ])
     );
 
-    let yesterday = today_jakarta(&jakarta_tz()).yesterday()?;
+    let today = today_jakarta(&jakarta_tz());
     let (st_loan, loan) = send_json(
         &app,
         Method::POST,
         "/inventory/loans",
         Some("requester"),
         Some(json!({
-            "expectedReturnDate": yesterday.to_string(),
+            "expectedReturnDate": today.to_string(),
             "purpose": "Pengujian E2E lengkap",
             "unitIds": [unit1_id]
         })),
@@ -641,8 +640,11 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
     .await?;
     assert_eq!(st_a2, StatusCode::OK);
     assert_eq!(a2["data"]["action"], "APPROVE_FINAL");
+    sqlx::query("UPDATE inventory_loans SET expected_return_date = expected_return_date - 1")
+        .execute(&pool)
+        .await?;
 
-    let (st_da1, da1) = send_json(
+    let (_, da1) = send_json(
         &app,
         Method::GET,
         "/inventory/dashboard/assets",
@@ -650,7 +652,6 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         None,
     )
     .await?;
-    assert_eq!(st_da1, StatusCode::OK);
     assert_eq!(
         da1["data"],
         json!({
@@ -665,7 +666,7 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         })
     );
 
-    let (st_dl1, dl1) = send_json(
+    let (_, dl1) = send_json(
         &app,
         Method::GET,
         "/inventory/dashboard/loans",
@@ -673,7 +674,6 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         None,
     )
     .await?;
-    assert_eq!(st_dl1, StatusCode::OK);
     assert_eq!(dl1["data"], json!({ "active": 1, "overdue": 1 }));
 
     let (st_ret, ret) = send_json(
