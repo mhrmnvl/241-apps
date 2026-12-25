@@ -4,7 +4,7 @@
 - Introspection uses bounded SHA-256 caching (default TTL 30s) with single-flight coalescing and fails closed with `503 Service Unavailable` when `identity-service` is unreachable, times out, returns non-2xx, or sends invalid JSON.
 - Authorization checks permission codes (`<module>.<action>`) only. `SUPER_ADMIN` bypass exists in `crates/platform-core/src/access_control.rs` alone; enforced by `scripts/check-guardrails.py`.
 - Self-service routes (`/me/...`) use dedicated routes and `.read-own` permissions, scoped strictly to `AuthenticatedUser.user_id`.
-- Inter-service endpoints validate `x-provisioning-token` with constant-time comparison (`subtle::ConstantTimeEq`).
+- Inter-service endpoints validate `x-provisioning-token` with constant-time comparison (`subtle::ConstantTimeEq`). The gateway empties this header on every request from outside, so these endpoints answer only calls inside the Docker network.
 - Single-school deployment: no `organizationId`. Never expose secrets or internal stack traces in responses.
 
 ## Access and identity checks
