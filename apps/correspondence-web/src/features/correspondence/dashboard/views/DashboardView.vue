@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { RefreshCw } from '@lucide/vue'
+import { PageCard } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -13,7 +14,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import DashboardContextCard from '../components/DashboardContextCard.vue'
 import DashboardKpiGrid from '../components/DashboardKpiGrid.vue'
 import DashboardQuickActionsCard from '../components/DashboardQuickActionsCard.vue'
@@ -108,7 +108,7 @@ function handleYearChange(value: AcceptableValue): void {
 </script>
 
 <template>
-  <CorrespondencePageCard title="Dasbor">
+  <PageCard title="Dasbor">
     <template #actions>
       <div class="flex items-center gap-2">
         <span class="text-control text-muted-foreground">Tahun</span>
@@ -197,5 +197,5 @@ function handleYearChange(value: AcceptableValue): void {
         <DashboardQuickActionsCard :actions="quickActions" />
       </div>
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

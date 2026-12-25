@@ -2,10 +2,14 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Filter, Hash, Plus, RefreshCw, Upload } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createOutgoingColumns } from '../components/outgoingColumns'
 import OutgoingFilterControls from '../components/OutgoingFilterControls.vue'
 import OutgoingListDialogs from '../components/OutgoingListDialogs.vue'
@@ -66,7 +70,7 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <CorrespondencePageCard title="Surat Keluar">
+  <PageCard title="Surat Keluar">
     <template
       v-if="list.canCreate.value"
       #actions
@@ -213,5 +217,5 @@ const columns = computed(() =>
         :dialogs="dialogs"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

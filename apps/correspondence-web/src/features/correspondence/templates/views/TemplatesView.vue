@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import {
   Tabs,
   TabsContent,
@@ -9,7 +10,6 @@ import {
   queryEnum,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import CategoryManagerTab from '../components/CategoryManagerTab.vue'
 import SequenceOffsetDialog from '../components/SequenceOffsetDialog.vue'
@@ -90,7 +90,7 @@ const {
 </script>
 
 <template>
-  <CorrespondencePageCard title="Kategori & Template">
+  <PageCard title="Kategori & Template">
     <Tabs v-model="activeTab">
       <TabsList>
         <TabsTrigger
@@ -181,5 +181,5 @@ const {
         @update="handleUpdateTemplate"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

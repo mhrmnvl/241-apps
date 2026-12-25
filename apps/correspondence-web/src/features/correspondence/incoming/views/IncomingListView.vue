@@ -6,11 +6,11 @@ import {
   DataTable,
   DataTableEmpty,
   FilterDialog,
+  PageCard,
   SearchInput,
 } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createIncomingColumns } from '../components/incomingColumns'
 import IncomingFilterControls from '../components/IncomingFilterControls.vue'
 import IncomingFormDialog from '../components/IncomingFormDialog.vue'
@@ -55,7 +55,7 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <CorrespondencePageCard title="Surat Masuk">
+  <PageCard title="Surat Masuk">
     <template
       v-if="list.canCreate.value"
       #actions
@@ -197,5 +197,5 @@ const columns = computed(() =>
         @update="dialogs.handleUpdateSubmit"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

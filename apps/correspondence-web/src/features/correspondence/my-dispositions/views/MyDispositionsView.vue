@@ -6,13 +6,13 @@ import {
   DataTable,
   DataTableEmpty,
   FilterDialog,
+  PageCard,
   SearchInput,
 } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import DispositionStatusDialog from '@/features/correspondence/incoming/components/DispositionStatusDialog.vue'
 import type { UpdateDispositionPayload } from '@/features/correspondence/incoming/types'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createMyDispositionColumns } from '../components/myDispositionColumns'
 import MyDispositionDetailDialog from '../components/MyDispositionDetailDialog.vue'
 import MyDispositionFilterControls from '../components/MyDispositionFilterControls.vue'
@@ -99,7 +99,7 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <CorrespondencePageCard title="Disposisi Saya">
+  <PageCard title="Disposisi Saya">
     <Alert
       v-if="list.isError.value"
       variant="destructive"
@@ -233,5 +233,5 @@ const columns = computed(() =>
         @submit="handleUpdateStatus"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>
