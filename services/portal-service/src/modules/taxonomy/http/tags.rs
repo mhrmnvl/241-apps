@@ -123,6 +123,7 @@ pub(crate) async fn handle_delete_tag(
     get,
     path = "/portal/public/tags",
     tag = "Portal Public Tags",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<PostTagDto>>)
     )

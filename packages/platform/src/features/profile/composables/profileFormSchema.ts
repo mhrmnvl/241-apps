@@ -4,9 +4,9 @@ import {
   requiredField,
 } from '@mts241alikhlash/web-shared/utils/fields'
 import * as z from 'zod'
-import type { RawProfileData } from '../types'
+import type { ProfileRecord } from '../types'
 
-type StoredContact = Pick<RawProfileData, 'nik' | 'email' | 'phone'>
+type StoredContact = Pick<ProfileRecord, 'nik' | 'email' | 'phone'>
 
 export const profileFormSchema = (
   stored: () => StoredContact | null | undefined,

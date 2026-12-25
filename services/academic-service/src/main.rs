@@ -4,7 +4,6 @@ use std::sync::Arc;
 
 use academic_service::app::build_router;
 use academic_service::clients::employee_lookup::HttpEmployeeLookup;
-use academic_service::clients::profile_lookup::HttpProfileLookup;
 use academic_service::clients::student_lookup::HttpStudentLookup;
 use academic_service::config::{AcademicConfig, DEFAULT_PORT};
 use academic_service::seeds;
@@ -14,6 +13,7 @@ use platform_core::config::DbConfig;
 use platform_core::db::{create_command_pool, create_pool};
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::build_runtime;
+use platform_core::profiles::{NameProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use uuid::Uuid;
 
@@ -102,7 +102,7 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
             token,
             IdentityCacheConfig::from(&cfg.platform),
         )),
-        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+        profile_lookup: Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
             service_client.clone(),
             cfg.platform.identity_service_url,
             cfg.profile_lookup_cache_ttl,

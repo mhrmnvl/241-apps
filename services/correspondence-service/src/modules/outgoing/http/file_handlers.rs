@@ -1,11 +1,11 @@
 use axum::extract::{Multipart, Path, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
-use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::outgoing::domain::{OutgoingLetter, SnapshotAssetSlot};
@@ -17,19 +17,12 @@ use crate::shared::upload::{
 };
 use crate::state::CorrespondenceState;
 
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadOutgoingArchiveForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
 #[utoipa::path(
     post,
     path = "/correspondence/outgoing-letters/{id}/archive-file",
     tag = "Correspondence Outgoing Letters",
     params(("id" = Uuid, Path)),
-    request_body(content = UploadOutgoingArchiveForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
         (status = 400, body = ErrorEnvelope),

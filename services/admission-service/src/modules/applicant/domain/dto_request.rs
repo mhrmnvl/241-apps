@@ -3,7 +3,8 @@ use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::shared::enums::{ParentRelation, UserGender};
+use crate::shared::enums::ParentRelation;
+use platform_core::gender::UserGender;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

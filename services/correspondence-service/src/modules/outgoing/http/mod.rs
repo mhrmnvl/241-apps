@@ -22,8 +22,6 @@ use crate::modules::outgoing::http::write_handlers::{
 };
 use crate::state::CorrespondenceState;
 
-pub use file_handlers::UploadOutgoingArchiveForm;
-
 pub(crate) fn router() -> Router<CorrespondenceState> {
     Router::new()
         .route(

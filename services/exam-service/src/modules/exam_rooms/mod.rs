@@ -49,24 +49,24 @@ pub use dto::{
     PrintPackEventDto, PrintPackQuery, PrintPackRoomDto, PrintPackStudentDto,
     PrintPackSupervisorDto, PrintPackTechnicianDto, RecordRoomAbsenceRequest,
     RecordRoomFieldNoteRequest, RecoveryReasonRequest, RecoverySessionDto, ReportAbsenceDto,
-    ReportAuditDto, ReportFieldNoteDto, ReportFileUploadForm, ReportScheduleDto,
-    ResetCredentialsDto, ResetCredentialsItemDto, ResetCredentialsRequest, RoomAccessCodeDto,
-    RoomFieldNoteDto, RoomMonitorAbsenceDto, RoomMonitorLastEventDto, RoomMonitorMetaDto,
-    RoomMonitorParticipantDto, RoomMonitorQuery, RoomMonitorResponseDto, RoomMonitorRoomDto,
-    RoomMonitorSessionDto, RoomMonitorSummaryDto, RoomMonitorTokenDto, RoomMonitorWindowDto,
-    RoomOverviewDto, RoomOverviewQuery, RoomReportDto, RoomReportListQuery, RoomReportSlotDto,
-    RoomReportSummaryDto, SeatFlagDto, SeatLayoutDto, SeatPlanSeatDto, SeatPlanStudentDto,
-    SubstituteSupervisorRequest, SupervisorSlotDto, UpdateExamEventRequest, UpdateExamRoomRequest,
-    UpdateRoomReportRequest,
+    ReportAuditDto, ReportFieldNoteDto, ReportScheduleDto, ResetCredentialsDto,
+    ResetCredentialsItemDto, ResetCredentialsRequest, RoomAccessCodeDto, RoomFieldNoteDto,
+    RoomMonitorAbsenceDto, RoomMonitorLastEventDto, RoomMonitorMetaDto, RoomMonitorParticipantDto,
+    RoomMonitorQuery, RoomMonitorResponseDto, RoomMonitorRoomDto, RoomMonitorSessionDto,
+    RoomMonitorSummaryDto, RoomMonitorTokenDto, RoomMonitorWindowDto, RoomOverviewDto,
+    RoomOverviewQuery, RoomReportDto, RoomReportListQuery, RoomReportSlotDto, RoomReportSummaryDto,
+    SeatFlagDto, SeatLayoutDto, SeatPlanSeatDto, SeatPlanStudentDto, SubstituteSupervisorRequest,
+    SupervisorSlotDto, UpdateExamEventRequest, UpdateExamRoomRequest, UpdateRoomReportRequest,
 };
 pub use http::{
     ExamRoomsApi, bulk_router, events_router, participant_numbers_router, rooms_router,
     upload_10mb_router,
 };
 pub use seat_generate::{
-    PlanRoom, PlanStudent, PlannedSeat, SeatGender, SeatOrder, SeatPlan, SeatRules,
-    assert_can_replace_seats, generate_seat_plan, generate_seat_plan_with_layouts,
+    PlanRoom, PlanStudent, PlannedSeat, SeatOrder, SeatPlan, SeatRules, assert_can_replace_seats,
+    generate_seat_plan, generate_seat_plan_with_layouts,
 };
+
 pub use seat_layout::{SeatLayout, SeatPosition, SeatSide, desk_of, layout_of, position_of};
 pub use use_cases::{
     PERM_EVENTS_MANAGE, PERM_EVENTS_READ, PERM_MANAGE_ALL, PERM_READ_ALL, PERM_SUPERVISE,

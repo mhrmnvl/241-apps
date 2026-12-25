@@ -13,7 +13,7 @@ import type { ServiceErrorBody } from './request-error'
 export { ServiceRequestError }
 export type { ServiceErrorBody }
 
-export type ApiClientOptions = {
+export interface ApiClientOptions {
   baseUrl: string
   fetch?: typeof globalThis.fetch
   headers?: HeadersInit
@@ -25,16 +25,14 @@ type Result<T> = Promise<{
   response: Response
 }>
 
-function isAuthPath(url: string): boolean {
-  const { pathname } = new URL(url, 'http://localhost')
-  return (
-    pathname.includes('/auth/') ||
-    pathname.endsWith('/sso/login') ||
-    pathname.endsWith('/sso/exchange')
-  )
+const SIGN_IN_PATHS =
+  /\/(auth\/(login|refresh|forgot-password|reset-password)|sso\/(login|exchange))$/
+
+function startsSession(url: string): boolean {
+  return SIGN_IN_PATHS.test(new URL(url, 'http://localhost').pathname)
 }
 
-export function createServiceClient<Paths extends {}>(
+export function createServiceClient<Paths extends object>(
   create: (options: ApiClientOptions) => Client<Paths>,
   sentences: ErrorSentences = {},
 ): Client<Paths> {
@@ -53,7 +51,7 @@ export function createServiceClient<Paths extends {}>(
     async onResponse({ request, response, id, options }) {
       const retry = clones.get(id)
       clones.delete(id)
-      if (response.status !== 401 || !retry || isAuthPath(request.url)) {
+      if (response.status !== 401 || !retry || startsSession(request.url)) {
         return response
       }
       let token: string
@@ -112,5 +110,5 @@ export async function unwrapPage<
 }
 
 export async function unwrapBlob(result: Result<Blob>): Promise<Blob> {
-  return (await settle(result)) as Blob
+  return (await settle(result))!
 }

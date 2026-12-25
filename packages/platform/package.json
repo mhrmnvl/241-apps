@@ -30,6 +30,7 @@
     "check": "bun run check:comments && bun run typecheck && bun run lint"
   },
   "dependencies": {
+    "@mts241alikhlash/identity-api": "workspace:*",
     "@mts241alikhlash/ui": "workspace:*",
     "@mts241alikhlash/web-shared": "workspace:*"
   },

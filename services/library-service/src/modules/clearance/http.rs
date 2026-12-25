@@ -98,6 +98,7 @@ pub(crate) async fn handle_classroom_clearance(
     path = "/internal/library/clearance/check",
     tag = "Library Internal",
     request_body = BatchClearanceInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<BorrowerClearance>>),
         (status = 409, body = ErrorEnvelope)

@@ -16,8 +16,8 @@ pub use domain::{
     offline_status_of, publication_after_edit, score_sheet_filename,
 };
 pub use dto::{
-    NotePatch, OfflineImportForm, OfflineImportRejectionDto, OfflineImportResultDto,
-    OfflineImportSkipDto, OfflinePublicationCountsDto, OfflineRosterRowDto, OfflineScheduleRowDto,
+    NotePatch, OfflineImportRejectionDto, OfflineImportResultDto, OfflineImportSkipDto,
+    OfflinePublicationCountsDto, OfflineRosterRowDto, OfflineScheduleRowDto,
     RequestOfflinePublicationRequest, SaveOfflineScoreRequest,
 };
 pub use http::{ExamOfflineApi, bulk_router, router, upload_router};

@@ -1,3 +1,4 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import type {
   DataTableColumnDef,
   DeleteActionCallbacks,
@@ -68,12 +69,7 @@ export function createStudentColumns(
       id: 'gender',
       header: 'L/P',
       meta: { align: 'center' },
-      cell: ({ row }) => {
-        const g = row.original.user.profile?.gender?.toLowerCase()
-        if (g === 'male') return 'L'
-        if (g === 'female') return 'P'
-        return row.original.user.profile?.gender || '-'
-      },
+      cell: ({ row }) => genderInitial(row.original.user.profile?.gender),
     },
     {
       id: 'level',

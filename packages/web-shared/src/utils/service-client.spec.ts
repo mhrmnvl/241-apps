@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createClient from 'openapi-fetch'
 import { toast } from 'vue-sonner'
-import api from './api'
 import { getAccessToken, setAccessToken } from './auth-session'
 import {
   ServiceRequestError,
@@ -27,12 +26,8 @@ function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString()
 }
 
-function authOf(
-  input: string | URL | Request,
-  init?: RequestInit,
-): string | null {
-  if (input instanceof Request) return input.headers.get('authorization')
-  return new Headers(init?.headers).get('authorization')
+function authOf(input: string | URL | Request): string | null {
+  return input instanceof Request ? input.headers.get('authorization') : null
 }
 
 function client() {
@@ -50,14 +45,14 @@ describe('createServiceClient', () => {
   it('sends bearer token and credentials', async () => {
     fetchMock.mockResolvedValueOnce(json(200, { data: 1 }))
     await client().GET('/x')
-    const req = fetchMock.mock.calls[0]![0] as Request
+    const req = fetchMock.mock.calls[0][0] as Request
     expect(req.headers.get('authorization')).toBe('Bearer t1')
     expect(req.credentials).toBe('include')
   })
 
   it('refreshes once on 401 and retries with same body', async () => {
     setAccessToken('t1')
-    const calls: Array<{ url: string; auth: string | null; body: string }> = []
+    const calls: { url: string; auth: string | null; body: string }[] = []
     fetchMock.mockImplementation(async (input: string | URL | Request) => {
       const url = urlOf(input)
       if (url.endsWith('/auth/refresh')) {
@@ -76,18 +71,18 @@ describe('createServiceClient', () => {
     const res = await client().POST('/x', { body: { a: 1 } })
     expect(res.data).toEqual({ data: 'ok' })
     expect(calls).toHaveLength(2)
-    expect(calls[1]!.auth).toBe('Bearer t2')
-    expect(calls[1]!.body).toBe(calls[0]!.body)
+    expect(calls[1].auth).toBe('Bearer t2')
+    expect(calls[1].body).toBe(calls[0].body)
   })
 
   it('does not refresh again on second 401', async () => {
     let refreshes = 0
-    fetchMock.mockImplementation(async (input: string | URL | Request) => {
+    fetchMock.mockImplementation((input: string | URL | Request) => {
       if (urlOf(input).endsWith('/auth/refresh')) {
         refreshes++
-        return json(200, { accessToken: 't2' })
+        return Promise.resolve(json(200, { accessToken: 't2' }))
       }
-      return json(401, {})
+      return Promise.resolve(json(401, {}))
     })
     const res = await client().GET('/x')
     expect(res.response.status).toBe(401)
@@ -95,7 +90,7 @@ describe('createServiceClient', () => {
   })
 
   it('retries FormData with full body and no manual content-type', async () => {
-    const seen: Array<{ ct: string | null; body: string }> = []
+    const seen: { ct: string | null; body: string }[] = []
     fetchMock.mockImplementation(async (input: string | URL | Request) => {
       if (urlOf(input).endsWith('/auth/refresh')) {
         return json(200, { accessToken: 't2' })
@@ -114,20 +109,15 @@ describe('createServiceClient', () => {
       bodySerializer: (b: FormData) => b,
     })
     expect(res.data).toEqual({ data: 'ok' })
-    expect(seen[1]!.body).toContain('hello')
-    expect(seen[0]!.ct).toMatch(/^multipart\/form-data; boundary=/)
+    expect(seen[1].body).toContain('hello')
+    expect(seen[0].ct).toMatch(/^multipart\/form-data; boundary=/)
   })
 
   it('passes a network failure of the retry to the caller', async () => {
-    let xCalls = 0
-    fetchMock.mockImplementation(async (input: string | URL | Request) => {
-      if (urlOf(input).endsWith('/auth/refresh')) {
-        return json(200, { accessToken: 't2' })
-      }
-      xCalls++
-      if (xCalls === 1) return json(401, {})
-      throw new TypeError('Failed to fetch')
-    })
+    fetchMock
+      .mockResolvedValueOnce(json(401, {}))
+      .mockResolvedValueOnce(json(200, { accessToken: 't2' }))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
     const err: any = await unwrap(client().GET('/x')).catch((e: any) => e)
     expect(err).toBeInstanceOf(ServiceRequestError)
     expect(err.code).toBe('ERR_NETWORK')
@@ -137,10 +127,7 @@ describe('createServiceClient', () => {
 
   it('ends the session when the refresh fails', async () => {
     vi.useFakeTimers()
-    fetchMock.mockImplementation(async (input: string | URL | Request) => {
-      if (urlOf(input).endsWith('/auth/refresh')) return json(401, {})
-      return json(401, {})
-    })
+    fetchMock.mockImplementation(() => Promise.resolve(json(401, {})))
     const err: any = await unwrap(client().GET('/x')).catch((e: any) => e)
     expect(err).toBeInstanceOf(ServiceRequestError)
     expect(err.response.status).toBe(401)
@@ -152,46 +139,57 @@ describe('createServiceClient', () => {
     vi.useRealTimers()
   })
 
-  it('refreshes once for parallel 401s from api and service client', async () => {
+  it('refreshes once for parallel 401s', async () => {
     let refreshes = 0
-    let release = () => {}
-    fetchMock.mockImplementation(
-      (input: string | URL | Request, init?: RequestInit) => {
-        const url = urlOf(input)
-        if (url.endsWith('/auth/refresh')) {
-          refreshes++
-          return new Promise<Response>((resolve) => {
-            release = () => resolve(json(200, { accessToken: 't2' }))
-          })
-        }
-        if (authOf(input, init) === 'Bearer t2') {
-          return Promise.resolve(
-            url.endsWith('/a')
-              ? json(200, 'api-ok')
-              : json(200, { data: 'fetch-ok' }),
-          )
-        }
-        return Promise.resolve(json(401, {}))
-      },
-    )
-    const both = Promise.all([api.get('/a'), unwrap(client().GET('/x'))])
+    let release: (() => void) | undefined
+    fetchMock.mockImplementation((input: string | URL | Request) => {
+      if (urlOf(input).endsWith('/auth/refresh')) {
+        refreshes++
+        return new Promise<Response>((resolve) => {
+          release = () => {
+            resolve(json(200, { accessToken: 't2' }))
+          }
+        })
+      }
+      return Promise.resolve(
+        authOf(input) === 'Bearer t2'
+          ? json(200, { data: urlOf(input) })
+          : json(401, {}),
+      )
+    })
+    const both = Promise.all([
+      unwrap(client().GET('/a')),
+      unwrap(client().GET('/b')),
+    ])
     await vi.waitFor(() => {
       expect(refreshes).toBe(1)
     })
     await new Promise((resolve) => setTimeout(resolve, 0))
-    release()
-    const [a, b] = await both
-    expect(a.data).toBe('api-ok')
-    expect(b).toBe('fetch-ok')
+    release?.()
+    expect(await both).toEqual(['http://api.test/a', 'http://api.test/b'])
     expect(refreshes).toBe(1)
   })
 
-  it('never refreshes for /auth/ paths', async () => {
-    fetchMock.mockResolvedValueOnce(json(401, {}))
-    const res = await client().POST('/auth/refresh')
-    expect(res.response.status).toBe(401)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+  it('refreshes an expired token so that signing out reaches the server', async () => {
+    fetchMock.mockImplementation((input: string | URL | Request) =>
+      Promise.resolve(
+        urlOf(input).endsWith('/auth/refresh')
+          ? json(200, { accessToken: 't2' })
+          : json(authOf(input) === 'Bearer t2' ? 200 : 401, { data: 'bye' }),
+      ),
+    )
+    expect(await unwrap(client().POST('/auth/logout'))).toBe('bye')
   })
+
+  it.each(['/auth/login', '/auth/refresh', '/sso/login', '/sso/exchange'])(
+    'never refreshes for %s',
+    async (path) => {
+      fetchMock.mockResolvedValueOnce(json(401, {}))
+      const res = await client().POST(path)
+      expect(res.response.status).toBe(401)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    },
+  )
 })
 
 describe('unwrap', () => {

@@ -11,7 +11,7 @@ use crate::modules::cash_accounts::http as cash_acc_http;
 use crate::modules::cash_transactions::dto::{
     ApproveCashTransactionRequest, CashTransactionDto, CashTransactionSortBy,
     CreateCashTransactionRequest, FinanceProofFileDto, RejectCashTransactionRequest,
-    UpdateCashTransactionRequest, UploadProofForm, VoidCashTransactionRequest,
+    UpdateCashTransactionRequest, VoidCashTransactionRequest,
 };
 use crate::modules::cash_transactions::http::{
     crud as ct_crud, proof as ct_proof, workflow as ct_wf,
@@ -115,7 +115,6 @@ use crate::modules::transfers::http::{cash as tr_cash, fund as tr_fund};
         ApproveCashTransactionRequest,
         RejectCashTransactionRequest,
         VoidCashTransactionRequest,
-        UploadProofForm,
         FinanceProofFileDto,
         CashTransactionDto,
         TransferSortBy,

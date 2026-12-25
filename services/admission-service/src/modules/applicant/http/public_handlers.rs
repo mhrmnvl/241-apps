@@ -17,6 +17,7 @@ use crate::state::AdmissionState;
     get,
     path = "/admissions/grades",
     tag = "Admission — Public",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<AdmissionGradeDto>>),
         (status = 503, body = ErrorEnvelope)
@@ -33,6 +34,7 @@ pub(crate) async fn handle_get_grades(
     path = "/admissions/register",
     tag = "Admission — Public",
     request_body = PublicRegisterApplicantRequest,
+    security(()),
     responses(
         (status = 201, body = ApiResponse<RegisteredApplicantDto>),
         (status = 400, body = ErrorEnvelope),

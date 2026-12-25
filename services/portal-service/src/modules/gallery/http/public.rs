@@ -13,6 +13,7 @@ use crate::state::PortalState;
     path = "/portal/public/albums",
     tag = "Portal Public Gallery",
     params(PublicAlbumListQuery),
+    security(()),
     responses(
         (status = 200, body = PaginatedResponse<AlbumSummaryDto>)
     )
@@ -29,6 +30,7 @@ pub(crate) async fn handle_list_public_albums(
     path = "/portal/public/albums/{slug}",
     tag = "Portal Public Gallery",
     params(("slug" = String, Path), PublicAlbumDetailQuery),
+    security(()),
     responses(
         (status = 200, body = ApiResponse<PublicGalleryAlbumDetailDto>),
         (status = 404, body = ErrorEnvelope)

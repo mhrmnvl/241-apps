@@ -2,9 +2,9 @@ use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 
 use super::dto::{FiscalPeriodDto, ListFiscalPeriodsQuery, ReopenFiscalPeriodRequest};

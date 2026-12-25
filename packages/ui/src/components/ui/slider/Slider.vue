@@ -23,7 +23,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <SliderRoot
-    v-slot="{ modelValue }"
+    v-slot="{ modelValue: values }"
     data-slot="slider"
     :data-vertical="props.orientation === 'vertical' ? '' : undefined"
     :class="
@@ -49,7 +49,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     </SliderTrack>
 
     <SliderThumb
-      v-for="(_, key) in modelValue"
+      v-for="(_, key) in values"
       :key="key"
       data-slot="slider-thumb"
       :data-vertical="props.orientation === 'vertical' ? '' : undefined"

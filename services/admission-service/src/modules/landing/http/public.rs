@@ -15,6 +15,7 @@ use crate::state::AdmissionState;
     get,
     path = "/admissions/landing",
     tag = "Admission — Public",
+    security(()),
     responses((status = 200, body = ApiResponse<LandingPublishedDto>))
 )]
 pub(crate) async fn handle_get_published_landing(
@@ -36,6 +37,7 @@ pub(crate) async fn handle_get_published_landing(
     path = "/admissions/landing/images/{id}",
     tag = "Admission — Public",
     params(("id" = Uuid, Path, description = "Landing image ID")),
+    security(()),
     responses(
         (status = 200, description = "The landing image bytes with stored MIME type", content_type = "application/octet-stream"),
         (status = 404, body = ErrorEnvelope)

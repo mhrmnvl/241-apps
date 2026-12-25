@@ -13,6 +13,7 @@ import {
 } from '@/features/media'
 import { mediaApi } from '@/features/media/api/mediaApi'
 import RichTextEditor from './RichTextEditor.vue'
+import RichTextToolbar from './RichTextToolbar.vue'
 
 vi.mock('@/features/media/api/mediaApi', () => ({
   mediaApi: {
@@ -134,6 +135,59 @@ describe('RichTextEditor', () => {
     expect(wrapper.get('.ProseMirror img').attributes('src')).toBe(
       'https://s3.local/presigned-async-draft',
     )
+    wrapper.unmount()
+  })
+
+  it('asks for the address of a link in a dialog and removes it when empty', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useAuthStore().setUser(makeTestUser(['portal-posts.update']))
+    const emittedHtml: string[] = []
+    const Host = defineComponent({
+      render: () =>
+        h(TooltipProvider, null, () =>
+          h(RichTextEditor, {
+            modelValue: '<p><a href="https://lama.sch.id">Situs</a></p>',
+            'onUpdate:modelValue': (val: string) => emittedHtml.push(val),
+          }),
+        ),
+    })
+    const wrapper = mount(Host, {
+      attachTo: document.body,
+      global: {
+        plugins: [pinia, [VueQueryPlugin, { queryClient: new QueryClient() }]],
+        stubs: { MediaLibraryDialog: true },
+      },
+    })
+    await flushPromises()
+
+    const area = new DOMRect()
+    Object.assign(Range.prototype, {
+      getClientRects: () => [area],
+      getBoundingClientRect: () => area,
+    })
+
+    async function saveAddress(before: string, after: string) {
+      wrapper.findComponent(RichTextToolbar).vm.$emit('openLink')
+      await flushPromises()
+      const input = document.querySelector<HTMLInputElement>(
+        '[role="dialog"] input',
+      )
+      if (!input) throw new Error('the link dialog has no input')
+      expect(input.value).toBe(before)
+      input.value = after
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await flushPromises()
+      input.closest('form')?.requestSubmit()
+      await vi.waitFor(() => {
+        expect(document.querySelector('[role="dialog"]')).toBeNull()
+      })
+    }
+
+    await saveAddress('https://lama.sch.id', 'https://baru.sch.id')
+    expect(emittedHtml.at(-1)).toContain('href="https://baru.sch.id"')
+    await saveAddress('https://baru.sch.id', '')
+    expect(emittedHtml.at(-1)).not.toContain('<a')
     wrapper.unmount()
   })
 })

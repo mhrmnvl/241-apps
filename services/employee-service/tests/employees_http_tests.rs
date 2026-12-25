@@ -15,13 +15,13 @@ use employee_service::clients::account_provisioning::{
     AccountRecord, HttpAccountProvisioning, ProvisionAccountInput, UpdateAccountProfileInput,
 };
 use employee_service::clients::presence_lookup::HttpPresenceLookup;
-use employee_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use employee_service::state::EmployeeState;
 use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileBatchClient, ProfileLookup};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use platform_core::time::today_jakarta;
@@ -49,7 +49,7 @@ fn make_app_with_ports(
     pool: PgPool,
     mock_uri: &str,
     account_provisioning: Arc<dyn AccountProvisioningPort>,
-    profile_lookup: Arc<dyn ProfileLookupPort>,
+    profile_lookup: Arc<dyn ProfileLookup<FullProfile>>,
 ) -> Result<Router, Box<dyn std::error::Error>> {
     let http = ServiceClient::build_http_client()?;
     let client = ServiceClient::new(http.clone(), PROV_TOKEN.to_owned(), Duration::from_secs(3));
@@ -89,7 +89,7 @@ fn make_app_with_provisioning(
 ) -> Result<Router, Box<dyn std::error::Error>> {
     let http = ServiceClient::build_http_client()?;
     let client = ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3));
-    let profile_lookup = Arc::new(HttpProfileLookup::with_max_entries(
+    let profile_lookup = Arc::new(ProfileBatchClient::<FullProfile>::with_max_entries(
         client,
         mock_uri.to_owned(),
         Duration::from_secs(60),
@@ -1364,12 +1364,13 @@ async fn delete_employee_compensates_on_503_and_accepts_upstream_404(pool: PgPoo
         ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
         mock.uri(),
     ));
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client,
-        mock.uri(),
-        Duration::from_secs(60),
-        2000,
-    ));
+    let profile_lookup: Arc<dyn ProfileLookup<FullProfile>> =
+        Arc::new(ProfileBatchClient::<FullProfile>::with_max_entries(
+            client,
+            mock.uri(),
+            Duration::from_secs(60),
+            2000,
+        ));
     let app = make_app_with_ports(
         pool.clone(),
         &mock.uri(),

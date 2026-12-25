@@ -102,7 +102,7 @@ pub(super) async fn resolve_credential_and_person(
     }
     let profiles = state
         .profile_lookup
-        .resolve_profiles(&[cred.user_id])
+        .find_by_user_ids(&[cred.user_id])
         .await?;
     let Some(profile) = profiles.get(&cred.user_id).filter(|p| p.is_active) else {
         let dto = reject_with(

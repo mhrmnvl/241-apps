@@ -3,11 +3,12 @@ use axum::extract::{Multipart, Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::applicant::domain::dto::{
-    AdmissionAttachmentDto, DocumentUploadForm, UploadPaymentProofForm, UploadPaymentProofInput,
+    AdmissionAttachmentDto, UploadPaymentProofForm, UploadPaymentProofInput,
 };
 use crate::modules::applicant::domain::dto_parts::{AdmissionDocumentDto, AdmissionPaymentDto};
 use crate::modules::applicant::use_cases::{upload_attachment, upload_doc, upload_payment};
@@ -19,8 +20,7 @@ use crate::state::AdmissionState;
     path = "/admissions/my-application/documents/{typeCode}",
     tag = "Admission — Applicant",
     params(("typeCode" = String, Path, description = "Document type code")),
-    request_body(content = DocumentUploadForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<AdmissionDocumentDto>),
         (status = 400, body = ErrorEnvelope),
@@ -50,8 +50,7 @@ pub(crate) async fn handle_upload_document(
     post,
     path = "/admissions/my-application/attachments",
     tag = "Admission — Applicant",
-    request_body(content = DocumentUploadForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<AdmissionAttachmentDto>),
         (status = 400, body = ErrorEnvelope),
@@ -81,7 +80,6 @@ pub(crate) async fn handle_upload_attachment(
     path = "/admissions/my-application/payment",
     tag = "Admission — Applicant",
     request_body(content = UploadPaymentProofForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AdmissionPaymentDto>),
         (status = 400, body = ErrorEnvelope),

@@ -1,0 +1,41 @@
+@media screen {
+  .print-only {
+    display: none;
+  }
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  [data-slot='sidebar'],
+  [data-app-topbar],
+  [data-slot='dialog-overlay'],
+  [data-slot='dialog-close'],
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  [data-slot='sidebar-wrapper'],
+  [data-slot='sidebar-inset'],
+  [data-app-scroll] {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

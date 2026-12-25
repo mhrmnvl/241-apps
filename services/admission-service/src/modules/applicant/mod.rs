@@ -7,10 +7,10 @@ use axum::Router;
 
 use crate::state::AdmissionState;
 
+pub(crate) use domain::dto::UploadPaymentProofForm;
 pub(crate) use domain::dto::{
     AdmissionAttachmentDto, RegisterApplicantInput, RegisteredApplicantDto, UploadPaymentProofInput,
 };
-pub(crate) use domain::dto::{DocumentUploadForm, UploadPaymentProofForm};
 pub(crate) use domain::dto_detail::ApplicationDetailDto;
 pub(crate) use domain::dto_parts::{
     AdmissionDocumentDto, AdmissionPaymentDto, ApplicationParentDto, ApplicationUserSummaryDto,

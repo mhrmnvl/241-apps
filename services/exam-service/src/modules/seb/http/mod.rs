@@ -147,8 +147,8 @@ pub(crate) async fn handle_check_seb(
     path = "/public/seb-configs/{id}/file",
     tag = "Safe Exam Browser",
     summary = "Download an active .seb configuration file",
-    security(()),
     params(("id" = Uuid, Path)),
+    security(()),
     responses(
         (status = 200, description = "The .seb file", content_type = "application/seb"),
         (status = 404, body = ErrorEnvelope)

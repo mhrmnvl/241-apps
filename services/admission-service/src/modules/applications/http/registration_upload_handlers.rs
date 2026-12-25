@@ -3,13 +3,14 @@ use axum::extract::{Multipart, Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::applicant::{
-    AdmissionAttachmentDto, AdmissionDocumentDto, AdmissionPaymentDto, DocumentUploadForm,
-    UploadPaymentProofForm, UploadPaymentProofInput, upload_attachment_for_application,
-    upload_document_for_application, upload_payment_proof_for_application,
+    AdmissionAttachmentDto, AdmissionDocumentDto, AdmissionPaymentDto, UploadPaymentProofForm,
+    UploadPaymentProofInput, upload_attachment_for_application, upload_document_for_application,
+    upload_payment_proof_for_application,
 };
 use crate::shared::upload::{extract_multipart_file, extract_multipart_parts, upload_error};
 use crate::state::AdmissionState;
@@ -22,8 +23,7 @@ use crate::state::AdmissionState;
         ("id" = Uuid, Path, description = "Application ID"),
         ("typeCode" = String, Path, description = "Document type code")
     ),
-    request_body(content = DocumentUploadForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<AdmissionDocumentDto>),
         (status = 400, body = ErrorEnvelope),
@@ -54,8 +54,7 @@ pub(crate) async fn handle_admin_upload_document(
     path = "/admissions/applications/{id}/attachments",
     tag = "Admission — Admin Registration",
     params(("id" = Uuid, Path, description = "Application ID")),
-    request_body(content = DocumentUploadForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<AdmissionAttachmentDto>),
         (status = 400, body = ErrorEnvelope),
@@ -87,7 +86,6 @@ pub(crate) async fn handle_admin_upload_attachment(
     tag = "Admission — Admin Registration",
     params(("id" = Uuid, Path, description = "Application ID")),
     request_body(content = UploadPaymentProofForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AdmissionPaymentDto>),
         (status = 400, body = ErrorEnvelope),

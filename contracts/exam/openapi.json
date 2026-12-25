@@ -5939,18 +5939,6 @@
         ],
         "type": "object"
       },
-      "ExamFileUploadForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
       "ExamLifecycle": {
         "enum": [
           "UPCOMING",
@@ -7949,18 +7937,6 @@
         ],
         "type": "string"
       },
-      "OfflineImportForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
       "OfflineImportRejectionDto": {
         "properties": {
           "participantNumber": {
@@ -9846,18 +9822,6 @@
         ],
         "type": "object"
       },
-      "ReportFileUploadForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
       "ReportScheduleDto": {
         "properties": {
           "absentCount": {
@@ -11234,13 +11198,6 @@
         ],
         "type": "object"
       },
-      "SeatGender": {
-        "enum": [
-          "MALE",
-          "FEMALE"
-        ],
-        "type": "string"
-      },
       "SeatLayoutDto": {
         "properties": {
           "lanes": {
@@ -11288,7 +11245,7 @@
           "gender": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/SeatGender"
+                "$ref": "#/components/schemas/UserGender"
               },
               {
                 "type": "null"
@@ -11340,7 +11297,7 @@
           "gender": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/SeatGender"
+                "$ref": "#/components/schemas/UserGender"
               },
               {
                 "type": "null"
@@ -12411,6 +12368,25 @@
         },
         "type": "object"
       },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "UserGender": {
+        "enum": [
+          "MALE",
+          "FEMALE"
+        ],
+        "type": "string"
+      },
       "ViolationCountDto": {
         "properties": {
           "violationCount": {
@@ -12422,6 +12398,18 @@
           "violationCount"
         ],
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
       }
     }
   },
@@ -14207,7 +14195,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/ExamFileUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -15041,7 +15029,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/OfflineImportForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -18053,7 +18041,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/ReportFileUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -18157,7 +18145,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/ReportFileUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -20314,7 +20302,7 @@
                 }
               }
             },
-            "description": "Service is healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -20324,9 +20312,12 @@
                 }
               }
             },
-            "description": "Database unavailable"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -21913,5 +21904,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

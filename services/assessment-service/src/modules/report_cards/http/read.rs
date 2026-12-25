@@ -22,6 +22,7 @@ use crate::state::AssessmentState;
     path = "/report-cards/averages",
     tag = "Report Cards",
     request_body = EnrollmentIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ReportCardAverageDto>>),
         (status = 400, body = ErrorEnvelope),

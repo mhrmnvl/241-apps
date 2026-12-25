@@ -202,8 +202,8 @@ async fn assert_identity_profiles_cache(client: ServiceClient) -> TestResult {
         .await;
 
     let adapter = HttpIdentityLookup::new(client, server.uri(), CACHE_TTL);
-    let first = adapter.resolve_profiles(&[found_id, missing_id]).await;
-    let second = adapter.resolve_profiles(&[found_id, missing_id]).await;
+    let first = adapter.find_by_user_ids(&[found_id, missing_id]).await;
+    let second = adapter.find_by_user_ids(&[found_id, missing_id]).await;
     assert!(!first.degraded);
     assert_eq!(first, second);
     assert_eq!(first.data.len(), 1);
@@ -399,7 +399,7 @@ async fn assert_missing_urls_degrade(client: ServiceClient) {
         id_empty.get_school_profile().await,
         LookupOutcome::degraded(None)
     );
-    assert!(id_empty.resolve_profiles(&[uid]).await.degraded);
+    assert!(id_empty.find_by_user_ids(&[uid]).await.degraded);
 
     let acad_none = HttpAcademicLookup::new(client.clone(), None, CACHE_TTL);
     assert_eq!(
@@ -436,7 +436,7 @@ async fn assert_all_adapters_degrade_against(client: ServiceClient, uri: &str) {
         identity.get_school_profile().await,
         LookupOutcome::degraded(None)
     );
-    let profiles = identity.resolve_profiles(&[uid]).await;
+    let profiles = identity.find_by_user_ids(&[uid]).await;
     assert!(profiles.degraded);
     assert!(profiles.data.is_empty());
 
@@ -527,7 +527,7 @@ async fn assert_partial_chunk_degrades(ids: &[Uuid], ttl: Duration) -> TestResul
         .mount(&server)
         .await;
     let adapter = HttpIdentityLookup::new(make_client(Duration::from_secs(3))?, server.uri(), ttl);
-    let partial = adapter.resolve_profiles(ids).await;
+    let partial = adapter.find_by_user_ids(ids).await;
     assert!(partial.degraded);
     assert_eq!(partial.data.len(), 200);
     Ok(())
@@ -554,7 +554,7 @@ async fn resolve_profiles_chunks_above_200_and_strips_sensitive_fields() -> Test
         server.uri(),
         CACHE_TTL,
     );
-    let first = adapter.resolve_profiles(&ids).await;
+    let first = adapter.find_by_user_ids(&ids).await;
     assert!(!first.degraded);
     assert_eq!(first.data.len(), 205);
     let sample = first.data.get(&ids[0]).ok_or("missing first profile")?;
@@ -563,7 +563,7 @@ async fn resolve_profiles_chunks_above_200_and_strips_sensitive_fields() -> Test
     assert_eq!(sample.birth_date.as_deref(), Some("2012-05-14"));
     assert_profile_strips_sensitive_fields(sample)?;
 
-    let second = adapter.resolve_profiles(&ids).await;
+    let second = adapter.find_by_user_ids(&ids).await;
     assert!(!second.degraded);
     assert_eq!(second.data.len(), 205);
     let recorded = chunk_sizes

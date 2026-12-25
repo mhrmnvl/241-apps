@@ -25,6 +25,7 @@ use crate::state::IdentityState;
     path = "/auth/login", operation_id = "login",
     tag = "Authentication",
     request_body = LoginDto,
+    security(()),
     responses(
         (status = 200, body = ApiResponse<AuthLoginResponseDto>),
         (status = 401),
@@ -72,6 +73,7 @@ pub async fn handle_login(
     post,
     path = "/auth/refresh", operation_id = "refresh",
     tag = "Authentication",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<AuthRefreshResponseDto>),
         (status = 401)
@@ -113,7 +115,6 @@ pub async fn handle_refresh(
     post,
     path = "/auth/logout", operation_id = "logout",
     tag = "Authentication",
-    security(("bearer_auth" = [])),
     responses(
         (status = 200, body = ApiResponse<AuthMessageResponseDto>),
         (status = 401)
@@ -148,7 +149,6 @@ pub async fn handle_logout(
     get,
     path = "/auth/me", operation_id = "get_me",
     tag = "Authentication",
-    security(("bearer_auth" = [])),
     responses(
         (status = 200, body = ApiResponse<AuthMeResponseDto>),
         (status = 401)
@@ -166,8 +166,8 @@ pub async fn handle_get_me(
     post,
     path = "/auth/introspect", operation_id = "introspect",
     tag = "Authentication",
-    security(("provisioning_token" = [])),
     request_body = IntrospectTokenDto,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<AuthIntrospectionResponseDto>),
         (status = 401)

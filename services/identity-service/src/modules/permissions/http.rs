@@ -45,7 +45,6 @@ pub fn router() -> Router<IdentityState> {
     path = "/permissions",
     operation_id = "list_permissions",
     tag = "Permissions",
-    security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<PermissionCatalogItemResponseDto>>), (status = 401), (status = 403))
 )]
 pub async fn handle_list_permissions(
@@ -63,7 +62,6 @@ pub async fn handle_list_permissions(
     path = "/permissions",
     operation_id = "create_permission",
     tag = "Permissions",
-    security(("bearer_auth" = [])),
     request_body = CreatePermissionDto,
     responses((status = 201, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
@@ -83,7 +81,6 @@ pub async fn handle_create_permission(
     path = "/permissions/sync",
     operation_id = "sync_permissions",
     tag = "Permissions",
-    security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<PermissionSyncResponseDto>), (status = 401), (status = 403))
 )]
 pub async fn handle_sync_permissions(
@@ -108,7 +105,6 @@ pub async fn handle_sync_permissions(
     path = "/permissions/{id}",
     operation_id = "update_permission",
     tag = "Permissions",
-    security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "Permission UUID")),
     request_body = UpdatePermissionDto,
     responses((status = 200, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 404))
@@ -131,7 +127,6 @@ pub async fn handle_update_permission(
     path = "/permissions/{id}",
     operation_id = "delete_permission",
     tag = "Permissions",
-    security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "Permission UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
@@ -151,7 +146,6 @@ pub async fn handle_delete_permission(
     path = "/permissions/roles/{roleId}",
     operation_id = "assign_permission_to_role",
     tag = "Permissions",
-    security(("bearer_auth" = [])),
     params(("roleId" = Uuid, Path, description = "Role UUID")),
     request_body = AssignPermissionDto,
     responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
@@ -174,7 +168,6 @@ pub async fn handle_assign_permission_to_role(
     path = "/permissions/roles/{roleId}/permissions/{permissionId}",
     operation_id = "remove_permission_from_role",
     tag = "Permissions",
-    security(("bearer_auth" = [])),
     params(
         ("roleId" = Uuid, Path, description = "Role UUID"),
         ("permissionId" = Uuid, Path, description = "Permission UUID")

@@ -13,13 +13,13 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::AcademicYearSummary;
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::graduations::domain::{
     GraduationStudentDto, GraduationStudentProfileDto, GraduationStudentUserDto, GraduationYearDto,
     StudentGraduationDto,
 };
 use crate::modules::graduations::repo::GraduationRow;
 use crate::state::StudentState;
+use platform_core::profiles::FullProfile;
 
 pub(crate) fn not_found_error() -> AppError {
     AppError::not_found("GRADUATION_NOT_FOUND")
@@ -49,7 +49,7 @@ pub(crate) async fn decorate_rows(
 pub(crate) async fn decorate_with_profiles(
     state: &StudentState,
     rows: Vec<GraduationRow>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
 ) -> Result<Vec<StudentGraduationDto>, AppError> {
     if rows.is_empty() {
         return Ok(Vec::new());
@@ -71,7 +71,7 @@ pub(crate) async fn decorate_one(
 
 fn assemble_dtos(
     rows: Vec<GraduationRow>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     years: Vec<AcademicYearSummary>,
 ) -> Vec<StudentGraduationDto> {
     let year_map: HashMap<Uuid, GraduationYearDto> = years
@@ -111,7 +111,7 @@ fn assemble_dtos(
         .collect()
 }
 
-fn to_user_dto(profile: &ProfileSummary) -> GraduationStudentUserDto {
+fn to_user_dto(profile: &FullProfile) -> GraduationStudentUserDto {
     GraduationStudentUserDto {
         id: profile.user_id,
         username: profile.username.clone(),

@@ -4,7 +4,6 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::GradeSummary;
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::students::domain::{
     FamilyStatus, StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto,
     StudentGradeDto, StudentStatus, StudentUserDto, StudentUserProfileDto,
@@ -12,6 +11,7 @@ use crate::modules::students::domain::{
 use crate::modules::students::repo::StudentWithEnrollments;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
+use platform_core::profiles::FullProfile;
 
 pub(crate) async fn decorate_students(
     state: &StudentState,
@@ -96,7 +96,7 @@ fn matches_filters(item: &StudentDto, needle: Option<&str>, is_active: Option<bo
 
 fn to_student_dto(
     row: StudentWithEnrollments,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     grades: &HashMap<Uuid, StudentGradeDto>,
     classroom_codes: &HashMap<Uuid, String>,
 ) -> Result<StudentDto, AppError> {
@@ -150,7 +150,7 @@ fn to_student_dto(
     })
 }
 
-fn to_user_dto(profile: &ProfileSummary) -> StudentUserDto {
+fn to_user_dto(profile: &FullProfile) -> StudentUserDto {
     StudentUserDto {
         id: profile.user_id,
         username: profile.username.clone(),
@@ -162,11 +162,11 @@ fn to_user_dto(profile: &ProfileSummary) -> StudentUserDto {
     }
 }
 
-fn to_personal_dto(profile: &ProfileSummary) -> PersonalDto {
+fn to_personal_dto(profile: &FullProfile) -> PersonalDto {
     PersonalDto {
         nik: profile.nik.clone(),
         birth_place: profile.birth_place.clone(),
-        birth_date: profile.birth_date.clone(),
+        birth_date: profile.birth_date,
         email: profile.email.clone(),
         phone: profile.phone.clone(),
     }

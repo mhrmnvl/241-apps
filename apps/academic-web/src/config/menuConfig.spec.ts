@@ -61,10 +61,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows Pengaturan section when user only holds academic-calendar-types.read', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref(['academic-calendar-types.read']),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['academic-calendar-types.read']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(filteredSections.value[0]?.key).toBe('settings')
     expect(filteredSections.value[0]?.items).toHaveLength(1)
@@ -77,10 +77,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows academic settings menu items in Spec 8.1 order when user holds academic-settings.read', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref(['academic-settings.read']),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['academic-settings.read']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(
       filteredSections.value[0]?.items[0]?.items?.map((item) => ({
@@ -94,14 +94,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows Akademik -> Periode Akademik items matching user permissions', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref([
-        'academic-years.update',
-        'semesters.update',
-        'semesters.create',
-      ]),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['academic-years.update', 'semesters.update', 'semesters.create']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(filteredSections.value[0]?.key).toBe('academic')
     expect(filteredSections.value[0]?.label).toBe('Akademik')
@@ -132,13 +128,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows Akademik -> Kalender Pendidikan items matching user permissions', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref([
-        'academic-calendars.read',
-        'academic-calendars.create',
-      ]),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['academic-calendars.read', 'academic-calendars.create']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(filteredSections.value[0]?.key).toBe('academic')
     expect(filteredSections.value[0]?.items[0]?.title).toBe(
@@ -165,10 +158,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows Akademik -> Kelas and Pengajaran items for grade and curriculum', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref(['classrooms.update', 'curricula.read']),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['classrooms.update', 'curricula.read']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(filteredSections.value[0]?.key).toBe('academic')
     expect(
@@ -183,15 +176,15 @@ describe('academic menuConfig', () => {
   })
 
   it('shows subject, subject-order, time-slot, time-slot-type, and my-subject items per permission', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref([
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref([
         'subjects.read',
         'time-slots.read',
         'time-slots.update',
         'classrooms.read-own',
       ]),
-    })
+    )
     expect(filteredSections.value.map((s) => s.key)).toEqual([
       'academic',
       'settings',
@@ -213,10 +206,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows Daftar Kelas when user holds classrooms.read', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref(['classrooms.read']),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['classrooms.read']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(
       filteredSections.value[0]?.items[0]?.items?.map((i) => i.url),
@@ -224,14 +217,14 @@ describe('academic menuConfig', () => {
   })
 
   it('shows teaching-assignment, lesson, and my-schedule items per permission', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref([
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref([
         'teaching-assignments.read-own',
         'schedules.read',
         'schedules.read-own',
       ]),
-    })
+    )
     expect(filteredSections.value.map((s) => s.key)).toEqual([
       'academic',
       'student-view',
@@ -245,10 +238,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows Kesiswaan items for student, account, parent, and parent-relation permissions', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref(['students.read', 'parents.read', 'students.update']),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['students.read', 'parents.read', 'students.update']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(filteredSections.value[0]?.key).toBe('student-affairs')
     expect(filteredSections.value[0]?.label).toBe('Kesiswaan')
@@ -263,14 +256,10 @@ describe('academic menuConfig', () => {
   })
 
   it('shows Kesiswaan extracurricular, achievement, and graduation items per permission', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref([
-        'extracurriculars.read',
-        'achievements.read',
-        'graduations.read',
-      ]),
-    })
+    const { filteredSections } = useMenuVisibility(
+      menuSections,
+      ref(['extracurriculars.read', 'achievements.read', 'graduations.read']),
+    )
     expect(filteredSections.value).toHaveLength(1)
     expect(filteredSections.value[0]?.key).toBe('student-affairs')
     const urls = filteredSections.value[0]?.items.flatMap((item) =>
@@ -285,10 +274,7 @@ describe('academic menuConfig', () => {
   })
 
   it('hides all sections when user has zero permissions', () => {
-    const { filteredSections } = useMenuVisibility(menuSections, {
-      roles: ref([]),
-      permissions: ref([]),
-    })
+    const { filteredSections } = useMenuVisibility(menuSections, ref([]))
     expect(filteredSections.value).toEqual([])
   })
 })

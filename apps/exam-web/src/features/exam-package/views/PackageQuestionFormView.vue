@@ -28,12 +28,7 @@ const router = useRouter()
 const store = useExamBankStore()
 const { user } = useAuthSession()
 
-const ownName = computed(
-  () =>
-    user.value?.profile?.name?.trim() ||
-    user.value?.name?.trim() ||
-    'Saya sendiri',
-)
+const ownName = computed(() => user.value?.name?.trim() || 'Saya sendiri')
 const packageId = computed(() => String(route.params.id ?? ''))
 const questionId = computed(() =>
   typeof route.params.questionId === 'string' ? route.params.questionId : null,

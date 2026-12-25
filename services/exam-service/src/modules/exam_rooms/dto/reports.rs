@@ -46,12 +46,6 @@ pub struct RecordRoomFieldNoteRequest {
     pub note: String,
 }
 
-#[derive(Debug, Clone, ToSchema)]
-pub struct ReportFileUploadForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: String,
-}
-
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReportScheduleDto {

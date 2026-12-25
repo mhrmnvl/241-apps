@@ -7,7 +7,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use academic_service::clients::profile_lookup::ProfileSummary;
+use platform_core::profiles::NameProfile;
 
 #[sqlx::test(migrations = "./migrations")]
 async fn search_matches_wildcard_characters_literally(pool: PgPool) -> TestResult {
@@ -60,7 +60,8 @@ async fn seed_teacher(app: &TestApp, name: &str) -> Uuid {
         })
         .await;
     app.profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
+            avatar_storage_key: None,
             user_id,
             username: name.to_lowercase(),
             is_active: true,

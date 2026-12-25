@@ -18,7 +18,6 @@ use crate::state::IdentityState;
     path = "/profiles/me/addresses",
     operation_id = "list_my_addresses",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<ProfileAddressResponseDto>>))
 )]
 pub async fn handle_list_mine(
@@ -36,7 +35,6 @@ pub async fn handle_list_mine(
     path = "/profiles/me/addresses",
     operation_id = "add_my_address",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     request_body = CreateAddressDto,
     responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400))
 )]
@@ -56,7 +54,6 @@ pub async fn handle_add_mine(
     path = "/profiles/me/addresses/{addressId}",
     operation_id = "update_my_address",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(("addressId" = Uuid, Path, description = "Address UUID")),
     request_body = UpdateAddressDto,
     responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
@@ -78,7 +75,6 @@ pub async fn handle_update_mine(
     path = "/profiles/me/addresses/{addressId}",
     operation_id = "remove_my_address",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(("addressId" = Uuid, Path, description = "Address UUID")),
     responses((status = 204), (status = 404))
 )]
@@ -97,7 +93,6 @@ pub async fn handle_remove_mine(
     path = "/profiles/{userId}/addresses",
     operation_id = "list_user_addresses",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<Vec<ProfileAddressResponseDto>>), (status = 401), (status = 403), (status = 404))
 )]
@@ -117,7 +112,6 @@ pub async fn handle_list_for_user(
     path = "/profiles/{userId}/addresses",
     operation_id = "add_user_address",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = CreateAddressDto,
     responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 403), (status = 404))
@@ -139,7 +133,6 @@ pub async fn handle_add_for_user(
     path = "/profiles/{userId}/addresses/{addressId}",
     operation_id = "update_user_address",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(
         ("userId" = Uuid, Path, description = "User UUID"),
         ("addressId" = Uuid, Path, description = "Address UUID")
@@ -164,7 +157,6 @@ pub async fn handle_update_for_user(
     path = "/profiles/{userId}/addresses/{addressId}",
     operation_id = "remove_user_address",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(
         ("userId" = Uuid, Path, description = "User UUID"),
         ("addressId" = Uuid, Path, description = "Address UUID")

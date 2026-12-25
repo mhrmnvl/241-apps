@@ -14,6 +14,7 @@ use crate::state::AcademicState;
     path = "/subjects/by-ids",
     tag = "Subjects Internal",
     request_body = SubjectIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SubjectSummaryDto>>),
         (status = 400, body = ErrorEnvelope),

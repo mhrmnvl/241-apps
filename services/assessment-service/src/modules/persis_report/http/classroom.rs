@@ -3,13 +3,14 @@ use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::{MultipartFailure, read_single_file};
 use platform_core::response::ApiResponse;
 use platform_core::storage::upload_guard::invalid_file_type;
 use uuid::Uuid;
 
 use super::super::domain::MAX_PACKAGE_BYTES;
-use super::super::dto::{PersisClassStatusDto, PersisPackageUploadForm};
+use super::super::dto::PersisClassStatusDto;
 use super::super::use_cases;
 use super::PERMISSION;
 use crate::shared::attachment::attachment;
@@ -46,7 +47,7 @@ pub(super) async fn handle_persis_roster(
     path = "/persis-reports/classrooms/{classroomId}/package",
     tag = "PERSIS Report",
     params(("classroomId" = Uuid, Path)),
-    request_body(content = PersisPackageUploadForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<PersisClassStatusDto>),
         (status = 400, body = ErrorEnvelope),

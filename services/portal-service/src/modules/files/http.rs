@@ -5,11 +5,12 @@ use axum::routing::{delete, get, post};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
-use super::domain::{PortalFileResponseDto, UploadFileForm, UploadFileQuery};
+use super::domain::{PortalFileResponseDto, UploadFileQuery};
 use super::use_cases;
 use crate::shared::error::FileUsageReference;
 use crate::shared::upload::extract_single_file;
@@ -19,13 +20,7 @@ use crate::state::PortalState;
 #[derive(OpenApi)]
 #[openapi(
     paths(handle_upload_file, handle_list_files, handle_delete_file,),
-    components(schemas(
-        PortalFileResponseDto,
-        AppKey,
-        UploadFileForm,
-        ErrorEnvelope,
-        FileUsageReference,
-    ))
+    components(schemas(PortalFileResponseDto, AppKey, ErrorEnvelope, FileUsageReference,))
 )]
 pub(crate) struct FilesApi;
 

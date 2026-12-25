@@ -11,8 +11,8 @@ use sqlx::PgPool;
 use crate::clients::academic_lookup::AcademicLookupPort;
 use crate::clients::account_provisioning::AccountProvisioningPort;
 use crate::clients::presence_lookup::PresenceLookupPort;
-use crate::clients::profile_lookup::ProfileLookupPort;
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileLookup};
 
 #[derive(Clone)]
 pub struct EmployeeState {
@@ -24,7 +24,7 @@ pub struct EmployeeState {
     pub audit_log: Arc<dyn AuditLogClient>,
     pub password_hasher: Arc<PasswordHasher>,
     pub account_provisioning: Arc<dyn AccountProvisioningPort>,
-    pub profile_lookup: Arc<dyn ProfileLookupPort>,
+    pub profile_lookup: Arc<dyn ProfileLookup<FullProfile>>,
     pub academic_lookup: Arc<dyn AcademicLookupPort>,
     pub presence_lookup: Arc<dyn PresenceLookupPort>,
 }

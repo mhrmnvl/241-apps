@@ -3,19 +3,21 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import {
   COMMON_RULES,
+  SOURCE_RULES,
   STRICT_TS_RULES,
   STRICT_VUE_RULES,
   TEST_FILES,
   TEST_RULES,
   TYPECHECK_RULES,
   TYPESCRIPT,
-  UI_RULES,
   frame,
 } from './shared.js'
 
 export const SINGLE_WORD_COMPONENTS = [
   'App',
+  'Accordion',
   'Alert',
+  'Attachment',
   'Avatar',
   'Badge',
   'Breadcrumb',
@@ -24,11 +26,17 @@ export const SINGLE_WORD_COMPONENTS = [
   'Card',
   'Checkbox',
   'Collapsible',
+  'Combobox',
   'Command',
   'Dialog',
+  'Drawer',
+  'Empty',
   'Field',
   'Input',
+  'Item',
+  'Kbd',
   'Label',
+  'Menubar',
   'Pagination',
   'Popover',
   'Progress',
@@ -37,21 +45,19 @@ export const SINGLE_WORD_COMPONENTS = [
   'Sheet',
   'Sidebar',
   'Skeleton',
+  'Slider',
   'Sonner',
+  'Spinner',
   'Stepper',
   'Switch',
   'Table',
   'Tabs',
   'Textarea',
+  'Toggle',
   'Tooltip',
 ]
 
-export function vue({
-  tsconfigRootDir,
-  strictUnknown = true,
-  ignores = [],
-  overrides = [],
-}) {
+export function vue({ tsconfigRootDir, ignores = [], overrides = [] }) {
   return frame({
     ignores: ['**/public/', ...ignores],
     overrides,
@@ -95,26 +101,16 @@ export function vue({
           ...TYPECHECK_RULES,
         },
       },
-      ...(strictUnknown
-        ? [
-            {
-              files: ['src/**/*.ts'],
-              ignores: TEST_FILES,
-              rules: STRICT_TS_RULES,
-            },
-            {
-              files: ['src/**/*.vue'],
-              ignores: TEST_FILES,
-              rules: STRICT_VUE_RULES,
-            },
-          ]
-        : [
-            {
-              files: ['**/*.vue'],
-              ignores: TEST_FILES,
-              rules: UI_RULES,
-            },
-          ]),
+      {
+        files: ['src/**/*.ts'],
+        ignores: TEST_FILES,
+        rules: { ...SOURCE_RULES, ...STRICT_TS_RULES },
+      },
+      {
+        files: ['src/**/*.vue'],
+        ignores: TEST_FILES,
+        rules: { ...SOURCE_RULES, ...STRICT_VUE_RULES },
+      },
       {
         files: TEST_FILES,
         rules: {

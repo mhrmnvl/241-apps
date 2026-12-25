@@ -9,10 +9,12 @@ const rowsOf = (count: number) =>
 
 function pagesOf(count: number) {
   const rows = rowsOf(count)
-  return vi.fn(async (page: number, limit: number) => ({
-    data: rows.slice((page - 1) * limit, page * limit),
-    meta: { total: count },
-  }))
+  return vi.fn((page: number, limit: number) =>
+    Promise.resolve({
+      data: rows.slice((page - 1) * limit, page * limit),
+      meta: { total: count },
+    }),
+  )
 }
 
 describe('fetchAllPages', () => {

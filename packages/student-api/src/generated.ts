@@ -895,7 +895,7 @@ export interface components {
             /** Format: date */
             studentBirthDate?: string | null;
             studentBirthPlace?: string | null;
-            studentGender?: string | null;
+            studentGender?: components["schemas"]["UserGender"] | null;
             /** Format: uuid */
             studentId: string;
             studentName?: string | null;
@@ -1039,7 +1039,7 @@ export interface components {
                 /** Format: date */
                 studentBirthDate?: string | null;
                 studentBirthPlace?: string | null;
-                studentGender?: string | null;
+                studentGender?: components["schemas"]["UserGender"] | null;
                 /** Format: uuid */
                 studentId: string;
                 studentName?: string | null;
@@ -1276,7 +1276,7 @@ export interface components {
                 /** Format: date */
                 studentBirthDate?: string | null;
                 studentBirthPlace?: string | null;
-                studentGender?: string | null;
+                studentGender?: components["schemas"]["UserGender"] | null;
                 /** Format: uuid */
                 studentId: string;
                 studentName?: string | null;
@@ -1357,7 +1357,7 @@ export interface components {
         };
         ApiResponse_Vec_StudentOptionDto: {
             data: {
-                gender?: string | null;
+                gender?: components["schemas"]["UserGender"] | null;
                 /** Format: uuid */
                 gradeId?: string | null;
                 gradeName?: string | null;
@@ -1445,7 +1445,7 @@ export interface components {
             birthPlace: string;
             classroomCode?: string | null;
             email?: string | null;
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: int32 */
             grade?: number | null;
             name: string;
@@ -1462,10 +1462,6 @@ export interface components {
             results: components["schemas"]["BulkImportRowResultDto"][];
             success: number;
             total: number;
-        };
-        BulkImportUploadForm: {
-            /** Format: binary */
-            file: string;
         };
         BulkTransferEnrollmentInput: {
             enrollmentIds: string[];
@@ -2078,7 +2074,7 @@ export interface components {
         };
         PaginatedResponse_StudentOptionDto: {
             data: {
-                gender?: string | null;
+                gender?: components["schemas"]["UserGender"] | null;
                 /** Format: uuid */
                 gradeId?: string | null;
                 gradeName?: string | null;
@@ -2437,7 +2433,7 @@ export interface components {
             ids: string[];
         };
         StudentOptionDto: {
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: uuid */
             gradeId?: string | null;
             gradeName?: string | null;
@@ -2540,7 +2536,7 @@ export interface components {
             userIds: string[];
         };
         StudentUserProfileDto: {
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             name?: string | null;
         };
         TransferEnrollmentInput: {
@@ -2592,6 +2588,10 @@ export interface components {
             isPrimary?: boolean | null;
             relation?: components["schemas"]["ParentRelation"] | null;
         };
+        UploadFileForm: {
+            /** Format: binary */
+            file: string;
+        };
         /** @enum {string} */
         UserGender: "MALE" | "FEMALE";
     };
@@ -2612,7 +2612,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Service is healthy */
+            /** @description Service healthy */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2621,7 +2621,7 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
-            /** @description Database unavailable */
+            /** @description Service unhealthy */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -4572,7 +4572,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["BulkImportUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {

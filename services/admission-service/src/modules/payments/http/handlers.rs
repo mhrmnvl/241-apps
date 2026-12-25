@@ -24,7 +24,6 @@ use crate::state::AdmissionState;
     operation_id = "handle_get_payments_queue",
     tag = "Admission — Payments",
     params(PaymentQueueQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<PaymentQueueRowDto, PaymentQueueMetaDto>),
         (status = 400, body = ErrorEnvelope),
@@ -46,7 +45,6 @@ pub(crate) async fn handle_get_queue(
     path = "/admissions/payments/eligible-applications",
     tag = "Admission — Payments",
     params(EligibleApplicationsQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<EligibleApplicationDto>>),
         (status = 401, body = ErrorEnvelope),
@@ -69,7 +67,6 @@ pub(crate) async fn handle_get_eligible(
     path = "/admissions/payments",
     tag = "Admission — Payments",
     request_body(content = AddPaymentForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<PaymentDecisionDto>),
         (status = 400, body = ErrorEnvelope),
@@ -116,7 +113,6 @@ pub(crate) async fn handle_add_payment(
     tag = "Admission — Payments",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = VerifyPaymentRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<PaymentDecisionDto>),
         (status = 400, body = ErrorEnvelope),
@@ -153,7 +149,6 @@ pub(crate) async fn handle_verify_payment(
     tag = "Admission — Payments",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = CancelPaymentRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<PaymentDecisionDto>),
         (status = 400, body = ErrorEnvelope),

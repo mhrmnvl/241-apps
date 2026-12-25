@@ -10,9 +10,9 @@ use sqlx::PgPool;
 
 use crate::clients::academic_lookup::AcademicLookupPort;
 use crate::clients::account_provisioning::AccountProvisioningPort;
-use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::report_card_lookup::ReportCardLookupPort;
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileLookup};
 
 #[derive(Clone)]
 pub struct StudentState {
@@ -24,7 +24,7 @@ pub struct StudentState {
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
     pub account_provisioning: Arc<dyn AccountProvisioningPort>,
-    pub profile_lookup: Arc<dyn ProfileLookupPort>,
+    pub profile_lookup: Arc<dyn ProfileLookup<FullProfile>>,
     pub academic_lookup: Arc<dyn AcademicLookupPort>,
     pub report_card_lookup: Arc<dyn ReportCardLookupPort>,
 }

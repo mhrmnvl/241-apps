@@ -4,6 +4,7 @@ use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -11,7 +12,7 @@ use uuid::Uuid;
 
 use super::super::domain::{AdminSchoolProfileDto, SchoolProfileEditorialDto};
 use super::super::use_cases::{media, mutations, reads};
-use crate::modules::files::{PortalFileResponseDto, UploadFileForm};
+use crate::modules::files::PortalFileResponseDto;
 use crate::shared::upload::extract_single_file;
 use crate::shared::visibility::MediaVariant;
 use crate::state::PortalState;

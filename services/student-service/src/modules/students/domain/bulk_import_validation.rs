@@ -3,13 +3,14 @@ use platform_core::fields::{parse_nik, parse_nisn};
 use platform_core::password_policy::check_password;
 use uuid::Uuid;
 
+use crate::modules::students::domain::CreateStudentInput;
 use crate::modules::students::domain::validation::{
     MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, MAX_USERNAME_LEN, validate_email,
     validate_optional_text, validate_phone, validate_required_text,
 };
-use crate::modules::students::domain::{CreateStudentInput, UserGender};
 use crate::modules::students::http::import_export_dto::BulkImportStudentRowDto;
 use crate::shared::date::require_date;
+use platform_core::gender::UserGender;
 
 const MAX_CLASSROOM_CODE_LEN: usize = 50;
 
@@ -71,11 +72,7 @@ pub(crate) fn build_create_input(
 }
 
 pub(crate) fn parse_gender(raw: Option<&str>) -> Result<UserGender, AppError> {
-    match raw.map(str::trim) {
-        Some("MALE") => Ok(UserGender::Male),
-        Some("FEMALE") => Ok(UserGender::Female),
-        _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "gender")),
-    }
+    raw.unwrap_or_default().trim().parse()
 }
 
 fn non_empty(raw: &str) -> Option<String> {

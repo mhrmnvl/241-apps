@@ -11,11 +11,11 @@ use employee_service::clients::account_provisioning::{
 use employee_service::clients::presence_lookup::{
     HttpPresenceLookup, MonthlyPresenceSummary, PresenceLookupPort,
 };
-use employee_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use http::StatusCode;
 use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -107,12 +107,7 @@ impl Respond for BatchProfileResponder {
             .enumerate()
             .filter_map(|(idx, val)| {
                 let uid = val.as_str().and_then(|s| Uuid::parse_str(s).ok())?;
-                let date = if idx % 2 == 0 {
-                    "1980-06-15"
-                } else {
-                    "1980-06-15T00:00:00.000Z"
-                };
-                Some(profile_json(uid, &format!("Pegawai {idx}"), date))
+                Some(profile_json(uid, &format!("Pegawai {idx}"), "1980-06-15"))
             })
             .collect();
         ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
@@ -379,7 +374,7 @@ async fn account_update_profile_forwards_only_supported_fields() -> TestResult {
                 "nik": "3578010101700001",
                 "gender": "MALE",
                 "birthPlace": "Surabaya",
-                "birthDate": "1980-06-15T00:00:00.000Z",
+                "birthDate": "1980-06-15",
                 "email": "baru@example.com",
                 "phone": null
             }
@@ -499,7 +494,7 @@ async fn profile_lookup_chunks_250_uuids_and_serves_second_call_from_cache() -> 
         .await;
 
     let ids: Vec<Uuid> = (0..250).map(|_| Uuid::new_v4()).collect();
-    let adapter = HttpProfileLookup::new(
+    let adapter = ProfileBatchClient::<FullProfile>::new(
         make_service_client(Duration::from_secs(3))?,
         server.uri(),
         Duration::from_secs(60),
@@ -523,9 +518,9 @@ async fn profile_lookup_chunks_250_uuids_and_serves_second_call_from_cache() -> 
 }
 
 async fn lookup_one(
-    adapter: &HttpProfileLookup,
+    adapter: &ProfileBatchClient<FullProfile>,
     uid: Uuid,
-) -> Result<Option<ProfileSummary>, Box<dyn std::error::Error>> {
+) -> Result<Option<FullProfile>, Box<dyn std::error::Error>> {
     Ok(adapter.find_by_user_ids(&[uid]).await?.remove(&uid))
 }
 
@@ -549,7 +544,7 @@ async fn profile_lookup_evicts_oldest_when_max_entries_reached() -> TestResult {
             .await;
     }
 
-    let adapter = HttpProfileLookup::with_max_entries(
+    let adapter = ProfileBatchClient::<FullProfile>::with_max_entries(
         make_service_client(Duration::from_secs(3))?,
         server.uri(),
         Duration::from_secs(60),
@@ -596,7 +591,7 @@ async fn profile_lookup_caches_negative_lookup_until_invalidated() -> TestResult
         .mount(&server)
         .await;
 
-    let adapter = HttpProfileLookup::new(
+    let adapter = ProfileBatchClient::<FullProfile>::new(
         make_service_client(Duration::from_secs(3))?,
         server.uri(),
         Duration::from_secs(60),
@@ -624,7 +619,7 @@ async fn profile_lookup_invalidate_forces_refetch_of_cached_profile() -> TestRes
         .mount(&server)
         .await;
 
-    let adapter = HttpProfileLookup::new(
+    let adapter = ProfileBatchClient::<FullProfile>::new(
         make_service_client(Duration::from_secs(3))?,
         server.uri(),
         Duration::from_secs(60),
@@ -668,7 +663,7 @@ async fn profile_lookup_disables_cache_when_ttl_or_max_entries_zero() -> TestRes
             .mount(&server)
             .await;
 
-        let adapter = HttpProfileLookup::with_max_entries(
+        let adapter = ProfileBatchClient::<FullProfile>::with_max_entries(
             make_service_client(Duration::from_secs(3))?,
             server.uri(),
             ttl,
@@ -696,7 +691,7 @@ async fn profile_lookup_fails_closed_on_500_and_invalid_json() -> TestResult {
             .respond_with(resp)
             .mount(&server)
             .await;
-        let adapter = HttpProfileLookup::new(
+        let adapter = ProfileBatchClient::<FullProfile>::new(
             make_service_client(Duration::from_secs(3))?,
             server.uri(),
             Duration::from_secs(60),

@@ -35,17 +35,6 @@ pub(crate) struct ListLettersQuery {
 
 #[derive(ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct UploadBinaryFileForm {
-    #[schema(value_type = String, format = Binary)]
-    #[expect(
-        dead_code,
-        reason = "Used by utoipa OpenAPI multipart schema generation"
-    )]
-    pub file: Vec<u8>,
-}
-
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
 pub(crate) struct UploadLetterAttachmentForm {
     #[schema(value_type = String, format = Binary)]
     #[expect(

@@ -5,7 +5,6 @@ use std::time::Duration;
 use employee_service::clients::academic_lookup::HttpAcademicLookup;
 use employee_service::clients::account_provisioning::HttpAccountProvisioning;
 use employee_service::clients::presence_lookup::HttpPresenceLookup;
-use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::config::EmployeeConfig;
 use employee_service::state::EmployeeState;
 use jiff_sqlx::ToSqlx;
@@ -14,6 +13,7 @@ use platform_core::auth::HasIdentityPort;
 use platform_core::config::ConfigError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileBatchClient};
 use platform_core::provisioning::HasProvisioningToken;
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
@@ -516,7 +516,7 @@ async fn employee_state_implements_platform_port_traits(pool: PgPool) -> TestRes
             ServiceClient::new(http, "prov-token".to_owned(), Duration::from_secs(3)),
             "http://127.0.0.1:3000",
         )),
-        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+        profile_lookup: Arc::new(ProfileBatchClient::<FullProfile>::with_max_entries(
             service_client.clone(),
             "http://127.0.0.1:3000".to_owned(),
             Duration::from_secs(60),

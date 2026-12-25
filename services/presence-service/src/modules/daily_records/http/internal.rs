@@ -50,6 +50,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
 #[utoipa::path(
     post, path = "/daily-presences/by-users", tag = "Internal Daily Presences",
     request_body = ByUsersDailyPresencesInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GateSuggestionDto>>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope)
@@ -77,6 +78,7 @@ pub(crate) async fn handle_by_users(
 #[utoipa::path(
     post, path = "/daily-presences/monthly-summary", tag = "Internal Daily Presences",
     request_body = MonthlySummaryInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<MonthlyPresenceSummaryDto>>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope)

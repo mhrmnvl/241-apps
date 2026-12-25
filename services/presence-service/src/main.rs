@@ -6,9 +6,9 @@ use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::build_runtime;
+use platform_core::profiles::{NameProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use presence_service::app::build_router;
-use presence_service::clients::profile_lookup::HttpProfileLookup;
 use presence_service::clients::school_calendar::HttpSchoolCalendar;
 use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::shared::clock::SystemClock;
@@ -55,7 +55,7 @@ async fn build_state(cfg: PresenceConfig) -> Result<PresenceState, Box<dyn std::
             token,
             cfg.platform.identity_timeout,
         )),
-        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+        profile_lookup: Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
             service_client.clone(),
             id_url.clone(),
             cfg.profile_cache_ttl,

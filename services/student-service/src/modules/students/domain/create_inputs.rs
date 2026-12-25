@@ -5,7 +5,6 @@ use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::enums::UserGender;
 use super::validation::{
     MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, ValidatedParentInput, resolve_password,
     resolve_username, validate_address, validate_code_allow_empty, validate_email, validate_phone,
@@ -15,6 +14,7 @@ use crate::clients::account_provisioning::PersonAddressInput;
 use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
 use crate::shared::date::require_date;
+use platform_core::gender::UserGender;
 
 const fn default_parent_relation() -> ParentRelation {
     ParentRelation::Father

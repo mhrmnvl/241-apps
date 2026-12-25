@@ -1,8 +1,8 @@
 mod common;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use academic_service::clients::profile_lookup::ProfileSummary;
 use axum::http::{Method, StatusCode};
+use platform_core::profiles::NameProfile;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -117,7 +117,8 @@ async fn assignment_body(
         user_id: Uuid::new_v4(),
         nip: Some("198101".to_owned()),
     };
-    let profile = ProfileSummary {
+    let profile = NameProfile {
+        avatar_storage_key: None,
         user_id: employee.user_id,
         username: "guru.ali".to_owned(),
         is_active: true,

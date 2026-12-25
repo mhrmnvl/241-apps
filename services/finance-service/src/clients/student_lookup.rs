@@ -93,7 +93,7 @@ impl HttpStudentLookup {
         if missing.is_empty() {
             return Ok(rows);
         }
-        let names = self.identity_lookup.resolve_profiles(&missing).await?;
+        let names = self.identity_lookup.find_by_user_ids(&missing).await?;
         for row in rows.iter_mut().filter(|row| row.full_name.is_none()) {
             row.full_name = names.get(&row.user_id).map(|p| p.name.clone());
         }
@@ -146,7 +146,7 @@ impl StudentLookupPort for HttpStudentLookup {
             .filter_map(|r| r.student_user_id)
             .collect();
         if !missing.is_empty() {
-            let names = self.identity_lookup.resolve_profiles(&missing).await?;
+            let names = self.identity_lookup.find_by_user_ids(&missing).await?;
             for row in &mut rows {
                 if row.student_name.is_none()
                     && let Some(uid) = row.student_user_id

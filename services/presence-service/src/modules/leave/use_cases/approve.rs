@@ -110,7 +110,7 @@ pub(crate) async fn execute(
         .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     let profiles = state
         .profile_lookup
-        .resolve_profiles(&[preloaded.request.requester_id, approver_id])
+        .find_by_user_ids(&[preloaded.request.requester_id, approver_id])
         .await?;
     let subject_type =
         credentials::find_active_subject_type(&state.pool, preloaded.request.requester_id)

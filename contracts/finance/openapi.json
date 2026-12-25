@@ -14282,19 +14282,7 @@
         },
         "type": "object"
       },
-      "UploadPaymentProofForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
-      "UploadProofForm": {
+      "UploadFileForm": {
         "properties": {
           "file": {
             "format": "binary",
@@ -14435,6 +14423,11 @@
         "bearerFormat": "JWT",
         "scheme": "bearer",
         "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
       }
     }
   },
@@ -20387,7 +20380,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadPaymentProofForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -23423,7 +23416,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadProofForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -23746,7 +23739,7 @@
     },
     "/health": {
       "get": {
-        "operationId": "health_check",
+        "operationId": "handle_health",
         "responses": {
           "200": {
             "content": {
@@ -23756,7 +23749,7 @@
                 }
               }
             },
-            "description": "Service and database are healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -23766,9 +23759,12 @@
                 }
               }
             },
-            "description": "Database health check failed"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -24454,5 +24450,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

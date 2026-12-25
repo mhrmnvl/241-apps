@@ -39,9 +39,3 @@ pub struct RequestOfflinePublicationRequest {
     #[serde(default)]
     pub confirm_missing: Option<bool>,
 }
-
-#[derive(Debug, Clone, ToSchema)]
-pub struct OfflineImportForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}

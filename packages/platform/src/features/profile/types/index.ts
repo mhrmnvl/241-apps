@@ -1,32 +1,26 @@
-export type {
-  UserGender,
-  Religion,
-  BloodType,
-  MaritalStatus,
-  IncomeRange,
-} from './profile-enums'
+import type { Schemas } from '../../../clients/identity'
+import type { AddressRecord } from '../../address'
 
-export type {
-  AddressRecord,
-  ParentRecord,
-  SubjectAssignment,
-  ProfileRecord,
-  TeacherRecord,
-  StudentRecord,
-} from './profile'
+export type ProfileRecord = Schemas['ProfileWithAvatarResponseDto']
+export type ProfileUpdatePayload = Schemas['UpdateProfileDto']
 
-export type { ProfileUpdatePayload } from './profile-payload'
+export interface SchoolIdentity {
+  employmentStatus?: string | null
+  primaryPosition?: string | null
+  additionalDuties?: string | null
+  positionCategory?: string | null
+  hireDate?: string | null
+  taughtSubjects?: string | null
+  className?: string | null
+  gradeLevel?: string | null
+  supervisorName?: string | null
+}
 
-export type { AuthUser } from './profile-response'
+export type SchoolIdentityProvider = (context: {
+  isOwnProfile: boolean
+}) => Promise<SchoolIdentity | null>
 
-export type {
-  SchoolIdentity,
-  ProfileDisplayData,
-  SchoolProfileData,
-  ParentDisplayData,
-  ProfileParentsData,
-  AddressData,
-  ProfileStoreData,
-  RawProfileData,
-} from './profile-display'
-export type { SchoolIdentityProvider } from './school-identity'
+export interface ProfileDetail extends ProfileRecord {
+  address: AddressRecord | null
+  schoolIdentity: SchoolIdentity | null
+}

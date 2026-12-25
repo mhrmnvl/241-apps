@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { Time } from '@internationalized/date'
 import { Clock } from '@lucide/vue'
 import { TimeFieldInput, TimeFieldRoot, type TimeValue } from 'reka-ui'
@@ -10,6 +10,7 @@ import {
   PopoverContent,
 } from '@mts241alikhlash/ui/popover'
 import { cn } from '@mts241alikhlash/ui/utils'
+import TimeColumn from './TimeColumn.vue'
 
 defineOptions({
   inheritAttrs: false,
@@ -32,40 +33,18 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
-const HOURS = Array.from({ length: 24 }, (_, idx) =>
-  String(idx).padStart(2, '0'),
-)
-const MINUTES = Array.from({ length: 60 }, (_, idx) =>
-  String(idx).padStart(2, '0'),
-)
 const DEFAULT_PLACEHOLDER = new Time(8, 0)
 
 const isOpen = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
-const hoursListRef = ref<HTMLElement | null>(null)
-const minutesListRef = ref<HTMLElement | null>(null)
 
-const parsedParts = computed(() => {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)/.exec(props.modelValue.trim())
-  const hour = match?.[1]
-  const minute = match?.[2]
-  if (!hour || !minute) return null
-  return {
-    hour,
-    minute,
-    hourNum: Number(hour),
-    minuteNum: Number(minute),
-  }
-})
+const parts = computed(() =>
+  /^([01]\d|2[0-3]):([0-5]\d)/.exec(props.modelValue.trim())?.slice(1),
+)
 
-const timeValue = computed<TimeValue | null>(() => {
-  if (!parsedParts.value) return null
-  return new Time(parsedParts.value.hourNum, parsedParts.value.minuteNum)
-})
-
-function formatHm(hour: number, minute: number): string {
-  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
-}
+const timeValue = computed<TimeValue | null>(() =>
+  parts.value ? new Time(Number(parts.value[0]), Number(parts.value[1])) : null,
+)
 
 function focusHourSegment() {
   rootRef.value
@@ -107,41 +86,17 @@ function onInteractOutside(event: Event) {
 }
 
 function onFieldUpdate(next: TimeValue | undefined) {
-  if (!next) {
-    emit('update:modelValue', '')
-    return
-  }
-  emit('update:modelValue', formatHm(next.hour, next.minute))
+  emit('update:modelValue', next ? next.toString().slice(0, 5) : '')
 }
 
 function selectHour(hour: string) {
-  const minute = parsedParts.value?.minute ?? '00'
-  emit('update:modelValue', `${hour}:${minute}`)
+  emit('update:modelValue', `${hour}:${parts.value?.[1] ?? '00'}`)
 }
 
 function selectMinute(minute: string) {
-  const hour = parsedParts.value?.hour ?? '08'
-  emit('update:modelValue', `${hour}:${minute}`)
+  emit('update:modelValue', `${parts.value?.[0] ?? '08'}:${minute}`)
   isOpen.value = false
 }
-
-async function scrollSelectedIntoView() {
-  await nextTick()
-  hoursListRef.value
-    ?.querySelector<HTMLElement>('[data-selected="true"]')
-    ?.scrollIntoView({ block: 'center' })
-  minutesListRef.value
-    ?.querySelector<HTMLElement>('[data-selected="true"]')
-    ?.scrollIntoView({ block: 'center' })
-}
-
-watch(isOpen, (open) => {
-  if (open) void scrollSelectedIntoView()
-})
-
-watch(parsedParts, () => {
-  if (isOpen.value) void scrollSelectedIntoView()
-})
 </script>
 
 <template>
@@ -215,65 +170,20 @@ watch(parsedParts, () => {
         @interact-outside="onInteractOutside"
       >
         <div class="grid grid-cols-2 divide-x divide-border">
-          <div class="w-16 pr-2">
-            <p
-              class="pb-1 text-center text-xs font-medium text-muted-foreground"
-            >
-              Jam
-            </p>
-            <div
-              ref="hoursListRef"
-              class="flex max-h-52 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              <button
-                v-for="hour in HOURS"
-                :key="hour"
-                type="button"
-                :data-selected="parsedParts?.hour === hour"
-                :class="
-                  cn(
-                    'h-7 w-full shrink-0 rounded-md text-center text-control tabular-nums outline-none focus-visible:ring-0 transition-colors',
-                    parsedParts?.hour === hour
-                      ? 'bg-primary/10 text-primary font-medium'
-                      : 'hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground',
-                  )
-                "
-                @click="selectHour(hour)"
-              >
-                {{ hour }}
-              </button>
-            </div>
-          </div>
-
-          <div class="w-16 pl-2">
-            <p
-              class="pb-1 text-center text-xs font-medium text-muted-foreground"
-            >
-              Menit
-            </p>
-            <div
-              ref="minutesListRef"
-              class="flex max-h-52 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              <button
-                v-for="minute in MINUTES"
-                :key="minute"
-                type="button"
-                :data-selected="parsedParts?.minute === minute"
-                :class="
-                  cn(
-                    'h-7 w-full shrink-0 rounded-md text-center text-control tabular-nums outline-none focus-visible:ring-0 transition-colors',
-                    parsedParts?.minute === minute
-                      ? 'bg-primary/10 text-primary font-medium'
-                      : 'hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground',
-                  )
-                "
-                @click="selectMinute(minute)"
-              >
-                {{ minute }}
-              </button>
-            </div>
-          </div>
+          <TimeColumn
+            class="pr-2"
+            label="Jam"
+            :count="24"
+            :selected="parts?.[0]"
+            @select="selectHour"
+          />
+          <TimeColumn
+            class="pl-2"
+            label="Menit"
+            :count="60"
+            :selected="parts?.[1]"
+            @select="selectMinute"
+          />
         </div>
       </PopoverContent>
     </Popover>

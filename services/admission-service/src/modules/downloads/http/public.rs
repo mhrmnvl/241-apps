@@ -18,6 +18,7 @@ use crate::state::AdmissionState;
     get,
     path = "/admissions/downloads/active",
     tag = "Admission — Public",
+    security(()),
     responses((status = 200, body = ApiResponse<Vec<ActiveDownloadDto>>))
 )]
 pub(crate) async fn handle_list_active_downloads(
@@ -31,6 +32,7 @@ pub(crate) async fn handle_list_active_downloads(
     path = "/admissions/downloads/{id}/file",
     tag = "Admission — Public",
     params(("id" = Uuid, Path, description = "Download ID")),
+    security(()),
     responses(
         (status = 200, description = "The PDF bytes as an attachment", content_type = "application/pdf"),
         (status = 404, body = ErrorEnvelope)

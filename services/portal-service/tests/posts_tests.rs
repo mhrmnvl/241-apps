@@ -1,3 +1,6 @@
+mod common;
+
+use common::FakeProfileLookup;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -22,8 +25,8 @@ use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use portal_service::app::build_router;
-use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::merge_openapi;
@@ -129,48 +132,6 @@ impl ObjectStoragePort for NoopStorage {
     }
 }
 
-struct FakeProfileLookup {
-    names: HashMap<Uuid, String>,
-    fail_outage: AtomicBool,
-}
-
-impl FakeProfileLookup {
-    fn new(user_id: Uuid, name: &str) -> Self {
-        let mut names = HashMap::new();
-        names.insert(user_id, name.to_owned());
-        Self {
-            names,
-            fail_outage: AtomicBool::new(false),
-        }
-    }
-}
-
-#[async_trait]
-impl ProfileLookupPort for FakeProfileLookup {
-    async fn find_by_user_ids(
-        &self,
-        user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
-        if self.fail_outage.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
-        }
-        let mut out = HashMap::new();
-        for &id in user_ids {
-            if let Some(name) = self.names.get(&id) {
-                out.insert(
-                    id,
-                    ProfileSummary {
-                        user_id: id,
-                        username: "editor".to_owned(),
-                        name: name.clone(),
-                    },
-                );
-            }
-        }
-        Ok(out)
-    }
-}
-
 struct TestHarness {
     app: Router,
     state: PortalState,
@@ -204,7 +165,7 @@ fn build_harness(pool: PgPool) -> Result<TestHarness, Box<dyn std::error::Error>
         Duration::from_secs(3),
     );
     let profiles = Arc::new(FakeProfileLookup::new(author_id, "Ustadz Ahmad"));
-    let profile_lookup: Arc<dyn ProfileLookupPort> = profiles.clone();
+    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> = profiles.clone();
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(HttpSchoolSnapshot::new(
         client,
         cfg.platform.identity_service_url.clone(),

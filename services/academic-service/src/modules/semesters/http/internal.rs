@@ -14,6 +14,7 @@ use crate::state::AcademicState;
     get,
     path = "/semesters/active",
     tag = "Semesters Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<SemesterContextDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -32,6 +33,7 @@ pub(crate) async fn handle_get_active_semester(
     get,
     path = "/semesters/list",
     tag = "Semesters Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterContextDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -49,6 +51,7 @@ pub(crate) async fn handle_list_semesters_internal(
     path = "/semesters/by-ids",
     tag = "Semesters Internal",
     request_body = SemesterIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterContextDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -70,6 +73,7 @@ pub(crate) async fn handle_list_semesters_by_ids(
     path = "/semesters/by-academic-year/{academicYearId}",
     tag = "Semesters Internal",
     params(("academicYearId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterContextDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -90,6 +94,7 @@ pub(crate) async fn handle_list_semesters_by_academic_year(
     path = "/semesters/{id}/context",
     tag = "Semesters Internal",
     params(("id" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<SemesterContextDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -110,6 +115,7 @@ pub(crate) async fn handle_get_semester_context(
     path = "/semesters/{id}/summary",
     tag = "Semesters Internal",
     params(("id" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<SemesterSummaryDto>>),
         (status = 401, body = ErrorEnvelope)

@@ -91,7 +91,7 @@ pub(crate) async fn execute(
         load_validated_context(state, &input).await?;
     let profiles = state
         .profile_lookup
-        .resolve_profiles(&[input.student_user_id, actor_id])
+        .find_by_user_ids(&[input.student_user_id, actor_id])
         .await?;
     let working_day_count = i32::try_from(days.len()).unwrap_or(i32::MAX);
     let params = InsertLeaveRequestParams {

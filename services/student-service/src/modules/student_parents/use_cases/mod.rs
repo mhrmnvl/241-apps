@@ -10,7 +10,6 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::OptionSummary;
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::student_parents::domain::{
     ParentRelation, StudentParentDto, StudentParentNamedRefDto, StudentParentParentDto,
     StudentParentStudentDto, StudentParentStudentUserDto, StudentParentStudentUserProfileDto,
@@ -18,6 +17,7 @@ use crate::modules::student_parents::domain::{
 use crate::modules::student_parents::repo::StudentParentRow;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
+use platform_core::profiles::FullProfile;
 
 pub(crate) fn not_found_error() -> AppError {
     AppError::not_found("STUDENT_PARENT_NOT_FOUND")
@@ -48,7 +48,7 @@ pub(crate) async fn decorate_rows(
 pub(crate) async fn decorate_with_profiles(
     state: &StudentState,
     rows: Vec<StudentParentRow>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
 ) -> Result<Vec<StudentParentDto>, AppError> {
     if rows.is_empty() {
         return Ok(Vec::new());
@@ -83,7 +83,7 @@ pub(crate) fn unique_ids(iter: impl Iterator<Item = Uuid>) -> Vec<Uuid> {
 
 fn assemble_dtos(
     rows: Vec<StudentParentRow>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     occupations: Vec<OptionSummary>,
     educations: Vec<OptionSummary>,
 ) -> Result<Vec<StudentParentDto>, AppError> {
@@ -119,7 +119,7 @@ fn assemble_dtos(
 
 fn to_dto(
     row: StudentParentRow,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     occ_map: &HashMap<Uuid, StudentParentNamedRefDto>,
     edu_map: &HashMap<Uuid, StudentParentNamedRefDto>,
 ) -> Result<StudentParentDto, AppError> {
@@ -137,7 +137,7 @@ fn to_dto(
             personal: Some(PersonalDto {
                 nik: row.parent_nik,
                 birth_place: row.parent_birth_place,
-                birth_date: row.parent_birth_date.to_jiff().to_string(),
+                birth_date: row.parent_birth_date.to_jiff(),
                 email: row.parent_email,
                 phone: row.parent_phone,
             }),
@@ -156,7 +156,7 @@ fn to_dto(
     })
 }
 
-fn to_user_dto(profile: &ProfileSummary) -> StudentParentStudentUserDto {
+fn to_user_dto(profile: &FullProfile) -> StudentParentStudentUserDto {
     StudentParentStudentUserDto {
         id: profile.user_id,
         username: profile.username.clone(),

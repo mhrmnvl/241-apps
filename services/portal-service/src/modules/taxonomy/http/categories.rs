@@ -126,6 +126,7 @@ pub(crate) async fn handle_delete_category(
     get,
     path = "/portal/public/categories",
     tag = "Portal Public Categories",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<PublicPostCategoryDto>>)
     )

@@ -3454,10 +3454,6 @@ export interface components {
             /** Format: int32 */
             sizeBytes: number;
         };
-        ExamFileUploadForm: {
-            /** Format: binary */
-            file: string;
-        };
         /** @enum {string} */
         ExamLifecycle: "UPCOMING" | "OPEN" | "FINISHED";
         /** @enum {string} */
@@ -4000,10 +3996,6 @@ export interface components {
         };
         /** @enum {string} */
         MyExamStatus: "UPCOMING" | "OPEN" | "IN_PROGRESS" | "FINISHED";
-        OfflineImportForm: {
-            /** Format: binary */
-            file: string;
-        };
         OfflineImportRejectionDto: {
             participantNumber?: string | null;
             refusal: components["schemas"]["Refusal"];
@@ -4526,10 +4518,6 @@ export interface components {
             studentId: string;
             studentName?: string | null;
         };
-        ReportFileUploadForm: {
-            /** Format: binary */
-            file: string;
-        };
         ReportScheduleDto: {
             /** Format: int64 */
             absentCount: number;
@@ -4902,8 +4890,6 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
-        /** @enum {string} */
-        SeatGender: "MALE" | "FEMALE";
         SeatLayoutDto: {
             lanes: number;
             left: number;
@@ -4916,7 +4902,7 @@ export interface components {
             /** Format: uuid */
             classroomId: string;
             desk: number;
-            gender?: components["schemas"]["SeatGender"] | null;
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: int32 */
             gradeLevel: number;
             lane: number;
@@ -4930,7 +4916,7 @@ export interface components {
         SeatPlanStudentDto: {
             /** Format: uuid */
             classroomId: string;
-            gender?: components["schemas"]["SeatGender"] | null;
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: int32 */
             gradeLevel: number;
             name: string;
@@ -5202,6 +5188,12 @@ export interface components {
             isActive?: boolean | null;
             name?: string | null;
         };
+        UploadFileForm: {
+            /** Format: binary */
+            file: string;
+        };
+        /** @enum {string} */
+        UserGender: "MALE" | "FEMALE";
         ViolationCountDto: {
             /** Format: int32 */
             violationCount: number;
@@ -6513,7 +6505,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["ExamFileUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -7098,7 +7090,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["OfflineImportForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -9161,7 +9153,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["ReportFileUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -9235,7 +9227,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["ReportFileUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -10939,7 +10931,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Service is healthy */
+            /** @description Service healthy */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10948,7 +10940,7 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
-            /** @description Database unavailable */
+            /** @description Service unhealthy */
             503: {
                 headers: {
                     [name: string]: unknown;

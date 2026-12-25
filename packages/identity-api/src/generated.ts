@@ -443,7 +443,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["health_spec"];
+        get: operations["handle_health"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1225,7 +1225,7 @@ export interface components {
             birthDate: string;
             birthPlace: string;
             email?: string | null;
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             id: string;
             name: string;
             nik: string;
@@ -1261,7 +1261,7 @@ export interface components {
                 birthDate: string;
                 birthPlace: string;
                 email?: string | null;
-                gender: string;
+                gender: components["schemas"]["UserGender"];
                 id: string;
                 name: string;
                 nik: string;
@@ -1523,10 +1523,10 @@ export interface components {
                 birthPlace: string;
                 bloodType?: components["schemas"]["ProfileRefItemDto"] | null;
                 email?: string | null;
-                gender: string;
+                gender: components["schemas"]["UserGender"];
                 id: string;
                 isActive: boolean;
-                maritalStatus?: string | null;
+                maritalStatus?: components["schemas"]["MaritalStatus"] | null;
                 name: string;
                 nik: string;
                 noKk?: string | null;
@@ -1823,7 +1823,7 @@ export interface components {
                 birthDate: string;
                 birthPlace: string;
                 email?: string | null;
-                gender: string;
+                gender: components["schemas"]["UserGender"];
                 isActive: boolean;
                 name: string;
                 nik: string;
@@ -2132,6 +2132,8 @@ export interface components {
             login: string;
             password: string;
         };
+        /** @enum {string} */
+        MaritalStatus: "SINGLE" | "MARRIED" | "DIVORCED" | "WIDOWED";
         NativeAuthResponseDto: {
             accessToken: string;
             /** Format: int64 */
@@ -2301,7 +2303,7 @@ export interface components {
             birthDate: string;
             birthPlace: string;
             email?: string | null;
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             isActive: boolean;
             name: string;
             nik: string;
@@ -2318,10 +2320,10 @@ export interface components {
             birthPlace: string;
             bloodType?: components["schemas"]["ProfileRefItemDto"] | null;
             email?: string | null;
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             id: string;
             isActive: boolean;
-            maritalStatus?: string | null;
+            maritalStatus?: components["schemas"]["MaritalStatus"] | null;
             name: string;
             nik: string;
             noKk?: string | null;
@@ -2356,7 +2358,7 @@ export interface components {
             birthDate: string;
             birthPlace: string;
             email?: string | null;
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             name: string;
             nik: string;
             phone?: string | null;
@@ -2527,6 +2529,8 @@ export interface components {
             id: string;
             name: string;
         };
+        /** @enum {string} */
+        SortOrder: "asc" | "desc";
         SsoAppResponseDto: {
             key: string;
             label: string;
@@ -2545,7 +2549,7 @@ export interface components {
             birthDate?: string | null;
             birthPlace?: string | null;
             email?: string | null;
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             name?: string | null;
             nik?: string | null;
             phone?: string | null;
@@ -2584,8 +2588,8 @@ export interface components {
             /** Format: uuid */
             bloodTypeId?: string | null;
             email?: string | null;
-            gender?: string | null;
-            maritalStatus?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
+            maritalStatus?: components["schemas"]["MaritalStatus"] | null;
             name?: string | null;
             nik?: string | null;
             noKk?: string | null;
@@ -2630,6 +2634,12 @@ export interface components {
             password?: string | null;
             username?: string | null;
         };
+        UploadFileForm: {
+            /** Format: binary */
+            file: string;
+        };
+        /** @enum {string} */
+        UserGender: "MALE" | "FEMALE";
         UserPublicResponseDto: {
             /** Format: date-time */
             createdAt: string;
@@ -3857,7 +3867,7 @@ export interface operations {
             };
         };
     };
-    health_spec: {
+    handle_health: {
         parameters: {
             query?: never;
             header?: never;
@@ -3866,7 +3876,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Service healthy */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description Service unhealthy */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4647,7 +4667,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
+            };
+        };
         responses: {
             201: {
                 headers: {

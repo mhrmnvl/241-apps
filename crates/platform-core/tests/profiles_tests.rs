@@ -2,9 +2,10 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use platform_core::actor_names;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
-use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView, with_actor_names};
+use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use platform_core::response::ApiResponse;
 use platform_core::service_client::ServiceClient;
 use serde::Deserialize;

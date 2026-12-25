@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
 import { correspondenceMenuSections, menuSections } from './menuConfig'
 
-function visibleItems(permissions: string[], roles: string[] = []) {
-  const { filteredSections } = useMenuVisibility(correspondenceMenuSections, {
-    roles: ref(roles),
-    permissions: ref(permissions),
-  })
+function visibleItems(permissions: string[]) {
+  const { filteredSections } = useMenuVisibility(
+    correspondenceMenuSections,
+    ref(permissions),
+  )
   return computed(() =>
     filteredSections.value.flatMap((section) =>
       section.items.flatMap((item) => item.items ?? [item]),
@@ -15,8 +15,8 @@ function visibleItems(permissions: string[], roles: string[] = []) {
   ).value
 }
 
-function visibleUrls(permissions: string[], roles: string[] = []) {
-  return visibleItems(permissions, roles).map((item) => item.url)
+function visibleUrls(permissions: string[]) {
+  return visibleItems(permissions).map((item) => item.url)
 }
 
 describe('correspondence menuConfig', () => {
@@ -24,15 +24,7 @@ describe('correspondence menuConfig', () => {
     expect(menuSections).toBe(correspondenceMenuSections)
 
     for (const section of correspondenceMenuSections) {
-      expect(
-        section.allowedRoles,
-        `${section.label} must not set allowedRoles`,
-      ).toBeUndefined()
       for (const item of section.items) {
-        expect(
-          item.allowedRoles,
-          `${item.title} must not set allowedRoles`,
-        ).toBeUndefined()
         const codes = [
           ...(item.requiredPermission ? [item.requiredPermission] : []),
           ...(item.requiredAnyPermission ?? []),
@@ -41,12 +33,6 @@ describe('correspondence menuConfig', () => {
           codes.length,
           `${item.title} must declare permission`,
         ).toBeGreaterThan(0)
-        for (const sub of item.items ?? []) {
-          expect(
-            sub.allowedRoles,
-            `${sub.title} must not set allowedRoles`,
-          ).toBeUndefined()
-        }
       }
     }
   })

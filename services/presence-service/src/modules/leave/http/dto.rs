@@ -8,8 +8,8 @@ use uuid::Uuid;
 use super::super::domain::{
     LeaveBalanceRow, LeaveRequestStatus, LeaveTreatment, LeaveTypeRow, LeaveTypeSummary,
 };
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
+use platform_core::profiles::NameProfile;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -76,7 +76,7 @@ pub(crate) struct LeaveActorDto {
 }
 
 impl LeaveActorDto {
-    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&NameProfile>) -> Self {
         Self {
             id: user_id,
             display_name: profile.map(|p| p.name.clone()),

@@ -1,7 +1,10 @@
-import api from '@mts241alikhlash/web-shared/utils/api'
-import type { ApiEnvelope } from '@mts241alikhlash/web-shared/types/api'
-import type { SsoApp } from '../types'
+import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import { identityClient } from '../../../clients/identity'
+import type { SsoExchangePayload } from '../types'
 
 export const ssoApi = {
-  apps: () => api.get<ApiEnvelope<SsoApp[]>>('/sso/apps'),
+  apps: () => unwrap(identityClient.GET('/sso/apps')),
+
+  exchange: (body: SsoExchangePayload) =>
+    unwrap(identityClient.POST('/sso/exchange', { body })),
 }

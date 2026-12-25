@@ -83,6 +83,15 @@ describe('AppLayout', () => {
     expect(wrapper.text()).not.toContain('Tersembunyi')
   })
 
+  it('leaves a page the user may not open out of the search', async () => {
+    const wrapper = await mountLayout({ permissionsFor: () => [] })
+    await wrapper.get('button[aria-label="Cari halaman"]').trigger('click')
+    await flushPromises()
+    const found = document.body.querySelector('[role="dialog"]')?.textContent
+    expect(found).toContain('Terlihat')
+    expect(found).not.toContain('Tersembunyi')
+  })
+
   it('shows the item when permissionsFor is not given', async () => {
     const wrapper = await mountLayout()
     expect(wrapper.text()).toContain('Tersembunyi')

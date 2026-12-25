@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use std::time::Duration;
 
@@ -16,6 +17,7 @@ pub struct ProfileSummary {
     pub user_id: Uuid,
     pub name: String,
     #[serde(default)]
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     #[serde(default)]
     pub username: Option<String>,

@@ -8,7 +8,8 @@ use uuid::Uuid;
 pub use service_clients::student::EnrollStudentResult;
 use service_clients::student::StudentClient;
 
-use crate::shared::enums::{ParentRelation, UserGender};
+use crate::shared::enums::ParentRelation;
+use platform_core::gender::UserGender;
 
 pub const INCOME_RANGE_BELOW_500K: Uuid = Uuid::from_u128(0xad78a84c_a83f_4888_bdc6_7a9bf2f408d9);
 pub const INCOME_RANGE_BETWEEN_500K_1M: Uuid =

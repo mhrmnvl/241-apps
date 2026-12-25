@@ -2546,9 +2546,13 @@
                   ]
                 },
                 "studentGender": {
-                  "type": [
-                    "string",
-                    "null"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserGender"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "studentName": {
@@ -4172,9 +4176,13 @@
             "type": "object"
           },
           "studentGender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "studentName": {
@@ -4834,9 +4842,13 @@
             "type": "string"
           },
           "studentGender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "studentId": {
@@ -4985,9 +4997,13 @@
             ]
           },
           "studentGender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "studentName": {
@@ -5191,9 +5207,13 @@
             ]
           },
           "studentGender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "studentName": {
@@ -5611,9 +5631,13 @@
             "type": "array"
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "homeroomNote": {
@@ -6556,9 +6580,13 @@
                   "type": "string"
                 },
                 "studentGender": {
-                  "type": [
-                    "string",
-                    "null"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserGender"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "studentId": {
@@ -6830,18 +6858,6 @@
         "required": [
           "packageCode",
           "uploadedAt"
-        ],
-        "type": "object"
-      },
-      "PersisPackageUploadForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
         ],
         "type": "object"
       },
@@ -8562,9 +8578,13 @@
       "ReportCardEnrollmentProfileDto": {
         "properties": {
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -9412,9 +9432,13 @@
             "type": "string"
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "nis": {
@@ -9687,6 +9711,37 @@
           }
         },
         "type": "object"
+      },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "UserGender": {
+        "enum": [
+          "MALE",
+          "FEMALE"
+        ],
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
       }
     }
   },
@@ -12655,6 +12710,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Exam Scores"
         ]
@@ -13505,7 +13565,7 @@
                 }
               }
             },
-            "description": "Service is healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -13515,9 +13575,12 @@
                 }
               }
             },
-            "description": "Database unavailable"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -14025,7 +14088,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/PersisPackageUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -14620,6 +14683,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Report Cards"
         ]
@@ -15902,5 +15970,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

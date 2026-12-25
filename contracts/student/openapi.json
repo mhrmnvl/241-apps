@@ -76,9 +76,13 @@
             ]
           },
           "studentGender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "studentId": {
@@ -644,9 +648,13 @@
                     ]
                   },
                   "studentGender": {
-                    "type": [
-                      "string",
-                      "null"
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/UserGender"
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "studentId": {
@@ -1640,9 +1648,13 @@
                   ]
                 },
                 "studentGender": {
-                  "type": [
-                    "string",
-                    "null"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserGender"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "studentId": {
@@ -1937,9 +1949,13 @@
             "items": {
               "properties": {
                 "gender": {
-                  "type": [
-                    "string",
-                    "null"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserGender"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "gradeId": {
@@ -2323,9 +2339,13 @@
             ]
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "grade": {
@@ -2401,18 +2421,6 @@
           "failed",
           "conflict",
           "results"
-        ],
-        "type": "object"
-      },
-      "BulkImportUploadForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
         ],
         "type": "object"
       },
@@ -4924,9 +4932,13 @@
             "items": {
               "properties": {
                 "gender": {
-                  "type": [
-                    "string",
-                    "null"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserGender"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "gradeId": {
@@ -6307,9 +6319,13 @@
       "StudentOptionDto": {
         "properties": {
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "gradeId": {
@@ -6748,9 +6764,13 @@
       "StudentUserProfileDto": {
         "properties": {
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -6987,12 +7007,36 @@
         },
         "type": "object"
       },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
       "UserGender": {
         "enum": [
           "MALE",
           "FEMALE"
         ],
         "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
       }
     }
   },
@@ -7019,7 +7063,7 @@
                 }
               }
             },
-            "description": "Service is healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -7029,9 +7073,12 @@
                 }
               }
             },
-            "description": "Database unavailable"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -7211,6 +7258,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Parents"
         ]
@@ -7541,6 +7593,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7775,6 +7832,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7822,6 +7884,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7869,6 +7936,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7908,6 +7980,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7955,6 +8032,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7994,6 +8076,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8041,6 +8128,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8079,6 +8171,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8126,6 +8223,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8165,6 +8267,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -9515,7 +9622,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/BulkImportUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -9675,6 +9782,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9722,6 +9834,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9769,6 +9886,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9808,6 +9930,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9862,6 +9989,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10308,6 +10440,14 @@
             }
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10373,6 +10513,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10420,6 +10565,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10467,6 +10617,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10495,6 +10650,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10861,5 +11021,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

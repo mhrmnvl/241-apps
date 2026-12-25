@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::clients::profile_lookup::ProfileSummary;
+use platform_core::profiles::NameProfile;
 
 pub const MIN_REASON_LEN: usize = 3;
 pub const MAX_REASON_LEN: usize = 255;
@@ -82,7 +82,7 @@ pub struct CredentialHolderDto {
 }
 
 impl CredentialHolderDto {
-    pub fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub fn from_profile(user_id: Uuid, profile: Option<&NameProfile>) -> Self {
         match profile {
             Some(found) => Self {
                 id: user_id,
@@ -216,7 +216,7 @@ mod tests {
         assert_eq!(placeholder.display_name, None);
         assert_eq!(placeholder.photo_url, None);
 
-        let profile = ProfileSummary {
+        let profile = NameProfile {
             user_id: uid,
             username: "EMP-1".to_owned(),
             is_active: true,

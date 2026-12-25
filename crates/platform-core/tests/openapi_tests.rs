@@ -1,17 +1,46 @@
-use platform_core::openapi::{emit_with, health_path_item};
-use utoipa::openapi::{InfoBuilder, OpenApi, OpenApiBuilder, PathsBuilder};
+use platform_core::openapi::{document, emit_with};
+use serde_json::{Value, json};
+use utoipa::openapi::{InfoBuilder, OpenApi, OpenApiBuilder};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 fn doc() -> OpenApi {
-    OpenApiBuilder::new()
-        .info(InfoBuilder::new().title("t").version("1").build())
-        .paths(
-            PathsBuilder::new()
-                .path("/health", health_path_item())
-                .build(),
-        )
-        .build()
+    let own = OpenApiBuilder::new().info(InfoBuilder::new().title("t").build());
+    document(own.build(), "1.2.3")
+}
+
+#[test]
+fn every_document_has_the_same_shared_parts() -> TestResult {
+    let doc = serde_json::to_value(doc())?;
+    assert_eq!(doc.pointer("/info/version"), Some(&json!("1.2.3")));
+    assert_eq!(
+        doc.pointer("/security"),
+        Some(&json!([{ "bearerAuth": [] }]))
+    );
+    let health = doc.pointer("/paths/~1health/get").ok_or("no /health")?;
+    assert_eq!(
+        health.pointer("/operationId"),
+        Some(&json!("handle_health"))
+    );
+    assert_eq!(health.pointer("/security"), Some(&json!([{}])));
+    let schemes = doc.pointer("/components/securitySchemes");
+    let names = |value: Option<&Value>| -> Vec<String> {
+        let object = value.and_then(Value::as_object);
+        object.map_or_else(Vec::new, |map| map.keys().cloned().collect())
+    };
+    assert_eq!(names(schemes), ["bearerAuth", "provisioningToken"]);
+    assert_eq!(
+        names(doc.pointer("/components/schemas")),
+        [
+            "ErrorEnvelope",
+            "HealthInfo",
+            "HealthResponse",
+            "HealthStatusDetail",
+            "PaginationMeta",
+            "SortOrder"
+        ]
+    );
+    Ok(())
 }
 
 #[test]

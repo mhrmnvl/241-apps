@@ -14,7 +14,7 @@ pub(crate) use domain::{
     UpdateLetterAttachmentInput, UpdateLetterCounterInput, UpdateLetterInput,
     UpdateLetterSettingsInput, UpdateSignerInput, VoidLetterInput,
 };
-pub(crate) use http::dto::{UploadBinaryFileForm, UploadLetterAttachmentForm};
+pub(crate) use http::dto::UploadLetterAttachmentForm;
 pub(crate) use use_cases::{
     LetterAttachmentDto, LetterCounterDto, LetterDetailDto, LetterSettingsDto, LetterSignerDto,
     LetterSubjectDto, LetterSummaryDto, LinkedLetterActivityDto, LinkedLetterCaseDto,

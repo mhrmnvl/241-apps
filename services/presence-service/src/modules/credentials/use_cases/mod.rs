@@ -9,8 +9,8 @@ use platform_core::error::AppError;
 use rand::Rng;
 use uuid::Uuid;
 
-use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::modules::credentials::domain::CredentialHolderDto;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 
 pub(super) fn generate_credential_code() -> String {
     let mut raw = [0u8; 16];
@@ -19,10 +19,10 @@ pub(super) fn generate_credential_code() -> String {
 }
 
 pub(super) async fn resolve_single_holder(
-    profile_lookup: &dyn ProfileLookupPort,
+    profile_lookup: &dyn ProfileLookup<NameProfile>,
     user_id: Uuid,
 ) -> Result<CredentialHolderDto, AppError> {
-    let profiles = profile_lookup.resolve_profiles(&[user_id]).await?;
+    let profiles = profile_lookup.find_by_user_ids(&[user_id]).await?;
     Ok(CredentialHolderDto::from_profile(
         user_id,
         profiles.get(&user_id),

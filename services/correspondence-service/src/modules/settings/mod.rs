@@ -10,7 +10,6 @@ use sqlx::PgPool;
 use crate::modules::settings::domain::SettingAssetSlot;
 use crate::state::CorrespondenceState;
 
-pub use http::UploadSettingAssetForm;
 pub use use_cases::get_setting::execute as get_or_bootstrap_setting;
 
 pub(crate) async fn find_asset_key(

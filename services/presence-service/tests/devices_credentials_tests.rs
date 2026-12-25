@@ -7,8 +7,8 @@ use common::{TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, 
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
 use platform_core::identity::Identity;
+use platform_core::profiles::NameProfile;
 use platform_core::time::jakarta_tz;
-use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::modules::credentials::{
     CredentialLookup, CredentialStatus, PresenceSubjectType, count_active_holders,
     find_active_subject_type, find_by_code, list_active_roster_user_ids, was_valid_on_date,
@@ -39,8 +39,8 @@ fn make_super_admin_identity(user_id: Uuid) -> Identity {
     }
 }
 
-fn profile(user_id: Uuid, username: &str, name: &str, avatar: Option<&str>) -> ProfileSummary {
-    ProfileSummary {
+fn profile(user_id: Uuid, username: &str, name: &str, avatar: Option<&str>) -> NameProfile {
+    NameProfile {
         user_id,
         username: username.to_owned(),
         is_active: true,

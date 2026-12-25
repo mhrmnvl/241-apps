@@ -57,11 +57,6 @@ macro_rules! define_admission_enum {
     };
 }
 
-define_admission_enum!(UserGender {
-    Male => "MALE",
-    Female => "FEMALE",
-});
-
 define_admission_enum!(AdmissionType {
     New => "NEW",
     Transfer => "TRANSFER",

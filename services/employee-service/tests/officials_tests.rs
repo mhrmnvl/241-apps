@@ -8,11 +8,11 @@ use employee_service::app::build_router;
 use employee_service::clients::academic_lookup::HttpAcademicLookup;
 use employee_service::clients::account_provisioning::HttpAccountProvisioning;
 use employee_service::clients::presence_lookup::HttpPresenceLookup;
-use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::state::EmployeeState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
@@ -78,7 +78,11 @@ impl School {
             )),
             password_hasher: Arc::new(PasswordHasher::new(2)),
             account_provisioning: Arc::new(HttpAccountProvisioning::new(client.clone(), &uri)),
-            profile_lookup: Arc::new(HttpProfileLookup::new(client.clone(), uri.clone(), ttl)),
+            profile_lookup: Arc::new(ProfileBatchClient::<FullProfile>::new(
+                client.clone(),
+                uri.clone(),
+                ttl,
+            )),
             academic_lookup: Arc::new(HttpAcademicLookup::new(client.clone(), &uri)),
             presence_lookup: Arc::new(HttpPresenceLookup::new(client, &uri)),
         });

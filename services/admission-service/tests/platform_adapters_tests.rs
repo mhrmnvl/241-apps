@@ -15,9 +15,10 @@ use admission_service::clients::student_enrollment::{
     EnrollAddressPayload, EnrollParentPayload, EnrollProfilePayload, EnrollStudentPayload,
     HttpStudentEnrollment, StudentEnrollmentPort,
 };
-use admission_service::shared::enums::{ParentRelation, UserGender};
+use admission_service::shared::enums::ParentRelation;
 use http::StatusCode;
 use platform_core::error::Refusal;
+use platform_core::gender::UserGender;
 use platform_core::service_client::ServiceClient;
 use serde_json::json;
 use uuid::Uuid;

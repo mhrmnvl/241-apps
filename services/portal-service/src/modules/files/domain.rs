@@ -33,13 +33,6 @@ pub struct PortalFileResponseDto {
     pub url: String,
 }
 
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadFileForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]

@@ -1,15 +1,16 @@
 use jiff::civil::Date;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::clients::account_provisioning::{AccountProfile, AccountRecord};
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::employee_positions::domain::EmployeePositionDto;
 use crate::modules::employment_types::domain::EmploymentTypeDto;
 use crate::modules::positions::domain::OfficialCode;
+use platform_core::profiles::FullProfile;
 
 pub(crate) const READ_PERSONAL: &str = "employees.read-personal";
 
@@ -20,6 +21,7 @@ pub(crate) type EmployeeAccountStatusDto = AccountRecord;
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EmployeeProfileRefDto {
     pub name: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
 }
 
@@ -162,10 +164,7 @@ pub(crate) struct PublicSummaryPositionRow {
     pub category_code: String,
 }
 
-pub(crate) fn attach_profile(
-    record: EmployeeRecord,
-    profile: Option<ProfileSummary>,
-) -> EmployeeDto {
+pub(crate) fn attach_profile(record: EmployeeRecord, profile: Option<FullProfile>) -> EmployeeDto {
     let (user, personal) = profile
         .map(|profile| {
             let user = EmployeeUserDto {

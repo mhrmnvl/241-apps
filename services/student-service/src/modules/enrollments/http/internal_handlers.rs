@@ -18,6 +18,7 @@ use crate::state::StudentState;
     path = "/student-enrollments/search",
     tag = "Student Enrollments",
     request_body = SearchEnrollmentsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -37,6 +38,7 @@ pub(crate) async fn handle_search_enrollments(
     path = "/student-enrollments/active/by-student/{studentId}",
     tag = "Student Enrollments",
     params(("studentId" = Uuid, Path), ActiveEnrollmentQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ActiveEnrollmentSummaryDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -58,6 +60,7 @@ pub(crate) async fn handle_get_active_enrollment(
     path = "/student-enrollments/summary/{id}",
     tag = "Student Enrollments",
     params(("id" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ActiveEnrollmentSummaryDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -76,6 +79,7 @@ pub(crate) async fn handle_get_enrollment_summary(
     path = "/student-enrollments/by-classroom/{classroomId}",
     tag = "Student Enrollments",
     params(("classroomId" = Uuid, Path), ByClassroomQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -104,6 +108,7 @@ pub(crate) async fn handle_list_by_classroom(
     path = "/student-enrollments/by-ids",
     tag = "Student Enrollments",
     request_body = EnrollmentIdsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -125,6 +130,7 @@ pub(crate) async fn handle_list_by_ids(
     path = "/student-enrollments/rollover",
     tag = "Student Enrollments",
     request_body = RolloverEnrollmentsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<RolloverResultDto>),
         (status = 401, body = ErrorEnvelope)

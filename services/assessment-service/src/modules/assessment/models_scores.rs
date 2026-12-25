@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -78,6 +79,7 @@ pub(crate) struct StudentScoreRosterItemDto {
     pub student_name: String,
     pub nis: String,
     pub nisn: String,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub score_id: Option<Uuid>,
     pub score: Option<f64>,

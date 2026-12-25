@@ -13,7 +13,7 @@ pub use create_inputs::{
     CreateStudentInput, CreateStudentWithRelationsInput, ParentWithRelationInput,
 };
 pub use enroll_inputs::{EnrollExistingAccountInput, EnrollParentInput, EnrollProfileInput};
-pub use enums::{FamilyStatus, StudentStatus, UserGender};
+pub use enums::{FamilyStatus, StudentStatus};
 pub use models::{
     EnrollExistingAccountResultDto, MyClassroomDto, MySemesterDto, StudentCreatedDto, StudentDto,
     StudentEnrollmentClassroomDto, StudentEnrollmentItemDto, StudentGradeDto, StudentUserDto,

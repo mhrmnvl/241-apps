@@ -13,6 +13,7 @@ use crate::state::StudentState;
     path = "/parents/count-by-occupation/{occupationId}",
     tag = "Parents",
     params(("occupationId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<ParentOccupationCountDto>),
         (status = 401, body = ErrorEnvelope)

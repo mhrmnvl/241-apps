@@ -3,6 +3,7 @@ use axum::extract::{Multipart, Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -15,7 +16,6 @@ use crate::state::IdentityState;
     path = "/profiles/me",
     operation_id = "get_my_profile",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>), (status = 404))
 )]
 pub async fn handle_get_mine(
@@ -31,7 +31,6 @@ pub async fn handle_get_mine(
     path = "/profiles/me",
     operation_id = "update_my_profile",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     request_body = UpdateProfileDto,
     responses(
         (status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>),
@@ -56,7 +55,7 @@ pub async fn handle_update_mine(
     path = "/profiles/me/photo",
     operation_id = "set_my_photo",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<ProfileWithAvatarResponseDto>),
         (status = 400),
@@ -79,7 +78,6 @@ pub async fn handle_set_my_photo(
     path = "/profiles/me/photo",
     operation_id = "clear_my_photo",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     responses(
         (status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>),
         (status = 503)
@@ -98,7 +96,6 @@ pub async fn handle_clear_my_photo(
     path = "/profiles/{userId}",
     operation_id = "get_user_profile",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
@@ -118,7 +115,6 @@ pub async fn handle_get_by_user(
     path = "/profiles/{userId}",
     operation_id = "update_user_profile",
     tag = "Profiles",
-    security(("bearer_auth" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = UpdateProfileDto,
     responses(

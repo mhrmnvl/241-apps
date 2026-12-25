@@ -9844,6 +9844,14 @@
             }
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Academic Calendar"
         ]
@@ -10025,6 +10033,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Academic Public"
         ]
@@ -10144,6 +10157,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Academic Settings Internal"
         ]
@@ -10291,6 +10309,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Academic Years Internal"
         ]
@@ -10338,6 +10361,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Academic Years Internal"
         ]
@@ -10366,6 +10394,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Academic Years Internal"
         ]
@@ -10708,6 +10741,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Academic Years Internal"
         ]
@@ -10842,6 +10880,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Achievements Internal"
         ]
@@ -11816,6 +11859,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -11863,6 +11911,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -11961,6 +12014,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -12024,6 +12082,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -12081,6 +12144,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -12147,6 +12215,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -12408,6 +12481,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -12447,6 +12525,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -12486,6 +12569,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Classrooms Internal"
         ]
@@ -12581,11 +12669,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition fields"
         ]
@@ -12649,11 +12732,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition fields"
         ]
@@ -12790,11 +12868,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition fields"
         ]
@@ -12850,11 +12923,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition fields"
         ]
@@ -12938,11 +13006,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition fields"
         ]
@@ -13082,11 +13145,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition levels"
         ]
@@ -13150,11 +13208,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition levels"
         ]
@@ -13291,11 +13344,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition levels"
         ]
@@ -13351,11 +13399,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition levels"
         ]
@@ -13439,11 +13482,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Competition levels"
         ]
@@ -14063,6 +14101,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Curriculum Subjects Internal"
         ]
@@ -14320,11 +14363,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Disability types"
         ]
@@ -14388,11 +14426,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Disability types"
         ]
@@ -14529,11 +14562,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Disability types"
         ]
@@ -14589,11 +14617,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Disability types"
         ]
@@ -14677,11 +14700,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Disability types"
         ]
@@ -14821,11 +14839,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Domiciles"
         ]
@@ -14889,11 +14902,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Domiciles"
         ]
@@ -15030,11 +15038,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Domiciles"
         ]
@@ -15090,11 +15093,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Domiciles"
         ]
@@ -15178,11 +15176,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Domiciles"
         ]
@@ -15322,11 +15315,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Educations"
         ]
@@ -15390,11 +15378,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Educations"
         ]
@@ -15531,11 +15514,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Educations"
         ]
@@ -15591,11 +15569,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Educations"
         ]
@@ -15679,11 +15652,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Educations"
         ]
@@ -15872,6 +15840,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Extracurriculars Internal"
         ]
@@ -16226,11 +16199,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Financing sources"
         ]
@@ -16294,11 +16262,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Financing sources"
         ]
@@ -16435,11 +16398,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Financing sources"
         ]
@@ -16495,11 +16453,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Financing sources"
         ]
@@ -16583,11 +16536,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Financing sources"
         ]
@@ -16946,6 +16894,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Grades Internal"
         ]
@@ -16993,6 +16946,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Grades Internal"
         ]
@@ -17185,6 +17143,9 @@
             "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -17280,11 +17241,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Income ranges"
         ]
@@ -17348,11 +17304,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Income ranges"
         ]
@@ -17489,11 +17440,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Income ranges"
         ]
@@ -17549,11 +17495,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Income ranges"
         ]
@@ -17637,11 +17578,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Income ranges"
         ]
@@ -17781,11 +17717,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Occupations"
         ]
@@ -17849,11 +17780,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Occupations"
         ]
@@ -18008,11 +17934,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Occupations"
         ]
@@ -18068,11 +17989,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Occupations"
         ]
@@ -18156,11 +18072,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Occupations"
         ]
@@ -18300,11 +18211,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent life statuses"
         ]
@@ -18368,11 +18274,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent life statuses"
         ]
@@ -18509,11 +18410,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent life statuses"
         ]
@@ -18569,11 +18465,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent life statuses"
         ]
@@ -18657,11 +18548,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent life statuses"
         ]
@@ -18801,11 +18687,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent residences"
         ]
@@ -18869,11 +18750,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent residences"
         ]
@@ -19010,11 +18886,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent residences"
         ]
@@ -19070,11 +18941,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent residences"
         ]
@@ -19158,11 +19024,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Parent residences"
         ]
@@ -19510,6 +19371,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Schedules Internal"
         ]
@@ -19590,6 +19456,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Schedules Internal"
         ]
@@ -19779,11 +19650,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship categories"
         ]
@@ -19847,11 +19713,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship categories"
         ]
@@ -19988,11 +19849,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship categories"
         ]
@@ -20048,11 +19904,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship categories"
         ]
@@ -20136,11 +19987,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship categories"
         ]
@@ -20280,11 +20126,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship provider types"
         ]
@@ -20348,11 +20189,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship provider types"
         ]
@@ -20489,11 +20325,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship provider types"
         ]
@@ -20549,11 +20380,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship provider types"
         ]
@@ -20637,11 +20463,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Scholarship provider types"
         ]
@@ -21276,6 +21097,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Semesters Internal"
         ]
@@ -21315,6 +21141,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Semesters Internal"
         ]
@@ -21362,6 +21193,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Semesters Internal"
         ]
@@ -21390,6 +21226,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Semesters Internal"
         ]
@@ -21675,6 +21516,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Semesters Internal"
         ]
@@ -21762,6 +21608,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Semesters Internal"
         ]
@@ -21857,11 +21708,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Special needs"
         ]
@@ -21925,11 +21771,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Special needs"
         ]
@@ -22066,11 +21907,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Special needs"
         ]
@@ -22126,11 +21962,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Special needs"
         ]
@@ -22214,11 +22045,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Special needs"
         ]
@@ -22358,11 +22184,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Student residences"
         ]
@@ -22426,11 +22247,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Student residences"
         ]
@@ -22567,11 +22383,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Student residences"
         ]
@@ -22627,11 +22438,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Student residences"
         ]
@@ -22715,11 +22521,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Student residences"
         ]
@@ -22803,6 +22604,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Subject Layouts Internal"
         ]
@@ -23091,6 +22897,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Subjects Internal"
         ]
@@ -23522,6 +23333,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Teaching Assignments Internal"
         ]
@@ -23588,6 +23404,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Teaching Assignments Internal"
         ]
@@ -23644,6 +23465,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Teaching Assignments Internal"
         ]
@@ -23692,6 +23518,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Teaching Assignments Internal"
         ]
@@ -23758,6 +23589,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Teaching Assignments Internal"
         ]
@@ -23815,6 +23651,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Teaching Assignments Internal"
         ]
@@ -24163,6 +24004,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Teaching Assignments Internal"
         ]
@@ -24727,11 +24573,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Transportations"
         ]
@@ -24795,11 +24636,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Transportations"
         ]
@@ -24936,11 +24772,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Transportations"
         ]
@@ -24996,11 +24827,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Transportations"
         ]
@@ -25084,11 +24910,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Transportations"
         ]
@@ -25228,11 +25049,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel distances"
         ]
@@ -25296,11 +25112,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel distances"
         ]
@@ -25437,11 +25248,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel distances"
         ]
@@ -25497,11 +25303,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel distances"
         ]
@@ -25585,11 +25386,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel distances"
         ]
@@ -25729,11 +25525,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel times"
         ]
@@ -25797,11 +25588,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel times"
         ]
@@ -25938,11 +25724,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel times"
         ]
@@ -25998,11 +25779,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel times"
         ]
@@ -26086,11 +25862,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Travel times"
         ]
@@ -26140,5 +25911,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

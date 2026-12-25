@@ -3,11 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
 import { menuSections } from './menuConfig'
 
-function visibleUrls(permissions: string[], roles: string[] = []) {
-  const { filteredSections } = useMenuVisibility(menuSections, {
-    roles: ref(roles),
-    permissions: ref(permissions),
-  })
+function visibleUrls(permissions: string[]) {
+  const { filteredSections } = useMenuVisibility(menuSections, ref(permissions))
   return computed(() =>
     filteredSections.value.flatMap((section) =>
       section.items.flatMap((item) =>
@@ -101,19 +98,22 @@ const EXAM_ADMIN_PERMISSIONS = [
 
 describe('menuConfig RBAC visibility', () => {
   it('shows EXAM_SUPERVISOR only Monitoring and Berita Acara', () => {
-    expect(
-      visibleUrls(EXAM_SUPERVISOR_PERMISSIONS, ['EXAM_SUPERVISOR']),
-    ).toEqual(['/exam/rooms', '/exam/reports'])
+    expect(visibleUrls(EXAM_SUPERVISOR_PERMISSIONS)).toEqual([
+      '/exam/rooms',
+      '/exam/reports',
+    ])
   })
 
   it('shows EXAM_TECHNICIAN Monitoring, Monitoring Semua Ruang, and Berita Acara only', () => {
-    expect(
-      visibleUrls(EXAM_TECHNICIAN_PERMISSIONS, ['EXAM_TECHNICIAN']),
-    ).toEqual(['/exam/rooms', '/exam/monitoring', '/exam/reports'])
+    expect(visibleUrls(EXAM_TECHNICIAN_PERMISSIONS)).toEqual([
+      '/exam/rooms',
+      '/exam/monitoring',
+      '/exam/reports',
+    ])
   })
 
   it('shows PRINCIPAL all read-only exam and classwork items without approvals, participant numbers, or settings', () => {
-    const urls = visibleUrls(PRINCIPAL_PERMISSIONS, ['PRINCIPAL'])
+    const urls = visibleUrls(PRINCIPAL_PERMISSIONS)
 
     expect(urls).toEqual([
       '/exam/packages',
@@ -149,7 +149,7 @@ describe('menuConfig RBAC visibility', () => {
   })
 
   it('shows TEACHER Bank Soal, Grading, and Non-ujian without Persiapan or Ujian Kegiatan/Jadwal', () => {
-    const urls = visibleUrls(TEACHER_PERMISSIONS, ['TEACHER'])
+    const urls = visibleUrls(TEACHER_PERMISSIONS)
 
     expect(urls).toEqual([
       '/exam/packages',
@@ -170,7 +170,7 @@ describe('menuConfig RBAC visibility', () => {
   })
 
   it('shows CURRICULUM_STAFF Persiapan and operational items without approvals or settings', () => {
-    const urls = visibleUrls(CURRICULUM_STAFF_PERMISSIONS, ['CURRICULUM_STAFF'])
+    const urls = visibleUrls(CURRICULUM_STAFF_PERMISSIONS)
 
     expect(urls).toContain('/exam/events')
     expect(urls).toContain('/exam/participant-numbers')
@@ -182,7 +182,7 @@ describe('menuConfig RBAC visibility', () => {
   })
 
   it('shows EXAM_ADMIN settings and approvals', () => {
-    const urls = visibleUrls(EXAM_ADMIN_PERMISSIONS, ['EXAM_ADMIN'])
+    const urls = visibleUrls(EXAM_ADMIN_PERMISSIONS)
 
     expect(urls).toContain('/exam/package-approvals')
     expect(urls).toContain('/exam/participant-numbers')
@@ -191,15 +191,10 @@ describe('menuConfig RBAC visibility', () => {
   })
 
   it('shows ACADEMIC_ADMIN and STUDENT appropriate menus', () => {
-    expect(
-      visibleUrls(
-        ['exam-scores.read', 'exam-scores.read-all'],
-        ['ACADEMIC_ADMIN'],
-      ),
-    ).toEqual([])
-    expect(visibleUrls(['exam-sessions.take'], ['STUDENT'])).toEqual([
-      '/my-exams',
-    ])
+    expect(visibleUrls(['exam-scores.read', 'exam-scores.read-all'])).toEqual(
+      [],
+    )
+    expect(visibleUrls(['exam-sessions.take'])).toEqual(['/my-exams'])
   })
 
   it('inlines all Indonesian section and item labels in exact order', () => {

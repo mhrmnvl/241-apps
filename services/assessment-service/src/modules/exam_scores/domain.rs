@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -68,6 +69,7 @@ pub(crate) struct ExamScoreDto {
     pub student_id: Uuid,
     pub student_name: Option<String>,
     pub student_nis: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub student_gender: Option<String>,
     pub grade_id: Uuid,
     pub subject_id: Uuid,

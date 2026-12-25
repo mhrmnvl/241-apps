@@ -1,6 +1,6 @@
 # Frontend engineering standard
 
-Apply to changed behavior in web apps and shared packages. The [root rules](../../AGENTS.md) define tools, dependencies, types and file limits. Read the affected app's guide and any workflow specification before editing.
+Apply to changed behavior in web apps and shared packages. The [root rules](../../AGENTS.md) define tools, dependencies, types and file limits. Read the affected app's `README.md` and any workflow specification before editing.
 
 ## Before changing a workflow
 
@@ -33,10 +33,12 @@ Pass a picture through `compressImage` (`web-shared/utils/compress-image`) befor
 
 `scripts/check-clones.py` compares blocks of eight or more equal lines between apps and packages and fails when the total in `scripts/clone-baseline.json` grows. Share the new copy. When two files look alike but follow different rules, add them to `allow` with the reason. After removing copies run `python3 scripts/check-clones.py --update`.
 
-Three things have one form, and ESLint rejects the others:
+These things have one form, and ESLint (`packages/eslint-config`, the same for every app and shared package) rejects the others:
 
 - A query key comes from `queryKeys.ts`: `src/shared/queryKeys.ts` of the app, or the file of a feature that nothing else reads. A mutation refreshes a list through the same key.
-- A permission is asked with `can(...)` from `useRoleGuard`; several names mean any of them.
+- A permission is asked with `can(...)` from `useRoleGuard`; several names mean any of them. A menu item names its permission in `requiredPermission`; `useMenuVisibility` hides the rest, in the sidebar and in the page search. A role name in the code is refused.
+- A table is a `DataTable` from `packages/ui`; only that package imports `@tanstack/vue-table`.
+- A source file has at most 220 non-empty lines. Split it by what a part does.
 - A question before an action is a `ConfirmDialog`. A form page that can lose changes adds `UnsavedChangesDialog` from `platform/layout`.
 
 ## Rendering, lifetime and network

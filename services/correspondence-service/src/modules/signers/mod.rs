@@ -12,8 +12,6 @@ use uuid::Uuid;
 use crate::modules::signers::domain::CorrespondenceSigner;
 use crate::state::CorrespondenceState;
 
-pub use http::UploadSignerSignatureForm;
-
 pub fn router() -> Router<CorrespondenceState> {
     http::router()
 }

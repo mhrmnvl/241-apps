@@ -15,6 +15,7 @@ use crate::state::AcademicState;
     operation_id = "handle_list_schedules_by_ids",
     tag = "Schedules Internal",
     request_body = ScheduleIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ScheduleRefDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -36,6 +37,7 @@ pub(crate) async fn handle_list_by_ids(
     path = "/schedules/lessons",
     tag = "Schedules Internal",
     params(LessonsQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<TimetableLessonDto>>),
         (status = 400, body = ErrorEnvelope),

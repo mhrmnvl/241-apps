@@ -20,7 +20,6 @@ use crate::state::AdmissionState;
     operation_id = "handle_get_decisions_queue",
     tag = "Admission — Decisions",
     params(DecisionQueueQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<DecisionRowDto, DecisionMetaDto>),
         (status = 400, body = ErrorEnvelope),
@@ -42,7 +41,6 @@ pub(crate) async fn handle_get_queue(
     path = "/admissions/decisions/accept-many",
     tag = "Admission — Decisions",
     request_body = AcceptManyRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<AcceptManyResponseDto>),
         (status = 400, body = ErrorEnvelope),
@@ -68,7 +66,6 @@ pub(crate) async fn handle_accept_many(
     tag = "Admission — Decisions",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = AcceptDecisionRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
         (status = 401, body = ErrorEnvelope),
@@ -97,7 +94,6 @@ pub(crate) async fn handle_accept(
     tag = "Admission — Decisions",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = RejectDecisionRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
         (status = 400, body = ErrorEnvelope),
@@ -126,7 +122,6 @@ pub(crate) async fn handle_reject(
     tag = "Admission — Decisions",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = CancelDecisionRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
         (status = 400, body = ErrorEnvelope),
@@ -155,7 +150,6 @@ pub(crate) async fn handle_cancel_acceptance(
     tag = "Admission — Decisions",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = CancelDecisionRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
         (status = 400, body = ErrorEnvelope),

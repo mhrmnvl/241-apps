@@ -8,8 +8,8 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use academic_service::clients::profile_lookup::ProfileSummary;
 use academic_service::clients::student_lookup::StudentRef;
+use platform_core::profiles::NameProfile;
 
 fn data_uuid(body: &Value) -> Result<Uuid, Box<dyn std::error::Error>> {
     let raw = body["data"]["id"].as_str().ok_or("missing data.id")?;
@@ -105,7 +105,8 @@ async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> 
         })
         .await;
     app.profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
+            avatar_storage_key: None,
             user_id,
             username: username.to_owned(),
             is_active: true,
@@ -126,7 +127,8 @@ async fn seed_student(app: &TestApp, nis: &str, username: &str, name: &str) -> (
         })
         .await;
     app.profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
+            avatar_storage_key: None,
             user_id,
             username: username.to_owned(),
             is_active: true,

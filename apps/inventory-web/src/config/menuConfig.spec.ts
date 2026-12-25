@@ -3,11 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
 import { menuSections } from './menuConfig'
 
-function visibleUrls(permissions: string[], roles: string[] = []) {
-  const { filteredSections } = useMenuVisibility(menuSections, {
-    roles: ref(roles),
-    permissions: ref(permissions),
-  })
+function visibleUrls(permissions: string[]) {
+  const { filteredSections } = useMenuVisibility(menuSections, ref(permissions))
   return computed(() =>
     filteredSections.value.flatMap((section) =>
       section.items.flatMap((item) =>

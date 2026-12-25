@@ -12,10 +12,10 @@ use platform_core::service_client::ServiceClient;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort};
 use sqlx::PgPool;
 
-use crate::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use crate::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::config::PortalConfig;
 use crate::shared::public_cache::{DEFAULT_PUBLIC_CACHE_MAX_ENTRIES, PublicCache};
+use platform_core::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
 use platform_core::storage::{S3StorageConfig, presign_get};
 
 #[derive(Debug, Clone)]
@@ -60,7 +60,7 @@ pub struct PortalState {
     pub audit_log: Arc<dyn AuditLogClient>,
     pub storage: Arc<dyn ObjectStoragePort>,
     pub s3_presign_cfg: S3PresignConfig,
-    pub profile_lookup: Arc<dyn ProfileLookupPort>,
+    pub profile_lookup: Arc<dyn ProfileLookup<NameProfile>>,
     pub school_snapshot: Arc<dyn SchoolSnapshotPort>,
     pub public_cache: PublicCache,
     pub portal_base_url: String,
@@ -77,7 +77,7 @@ impl HasIdentityPort for PortalState {
 fn build_snapshot_port(
     cfg: &PortalConfig,
     http: &reqwest::Client,
-    profile_lookup: &Arc<dyn ProfileLookupPort>,
+    profile_lookup: &Arc<dyn ProfileLookup<NameProfile>>,
 ) -> Arc<dyn SchoolSnapshotPort> {
     let client = ServiceClient::new(
         http.clone(),
@@ -103,8 +103,8 @@ impl PortalState {
         let id_url = cfg.platform.identity_service_url.clone();
         let profile_client =
             ServiceClient::new(http.clone(), token.clone(), cfg.platform.identity_timeout);
-        let profile_lookup: Arc<dyn ProfileLookupPort> =
-            Arc::new(HttpProfileLookup::with_max_entries(
+        let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> =
+            Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
                 profile_client,
                 id_url.clone(),
                 cfg.profile_lookup_cache_ttl,

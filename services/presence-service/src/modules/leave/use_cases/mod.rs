@@ -12,13 +12,13 @@ use uuid::Uuid;
 
 use super::domain::{LeaveRequestRow, LeaveTypeSummary};
 use super::http::dto::{LeaveActorDto, LeaveRequestDto, LeaveRequestTypeSummaryDto};
-use crate::clients::profile_lookup::ProfileSummary;
+use platform_core::profiles::NameProfile;
 
 pub(super) fn build_leave_request_dto(
     row: LeaveRequestRow,
     leave_type: LeaveTypeSummary,
     days: Vec<Date>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, NameProfile>,
 ) -> LeaveRequestDto {
     let requester = LeaveActorDto::from_profile(row.requester_id, profiles.get(&row.requester_id));
     let approver = row

@@ -9,11 +9,12 @@ use axum::routing::{get, post};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
-use crate::modules::exam_files::domain::{ExamFileDto, ExamFileUploadForm};
+use crate::modules::exam_files::domain::ExamFileDto;
 use crate::modules::exam_files::use_cases;
 use crate::shared::multipart::extract_single_file;
 use crate::shared::upload_magic::EXAM_IMAGE_MAX_BYTES;
@@ -22,7 +23,7 @@ use crate::state::ExamState;
 #[derive(OpenApi)]
 #[openapi(
     paths(handle_upload_exam_file, handle_download_exam_file),
-    components(schemas(ExamFileDto, ExamFileUploadForm))
+    components(schemas(ExamFileDto))
 )]
 pub struct ExamFilesApi;
 
@@ -39,7 +40,7 @@ pub fn upload_router() -> Router<ExamState> {
     path = "/exam-files",
     tag = "Exam Files",
     summary = "Upload a question image (JPG, PNG or WebP, 2 MB)",
-    request_body(content = ExamFileUploadForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<ExamFileDto>),
         (status = 400, body = ErrorEnvelope),

@@ -9,8 +9,8 @@ pub(crate) use super::super::domain::DailyPresenceDto;
 use super::super::domain::{
     CorrectableField, PresenceCorrectionRow, PresenceDayStatus, PresenceValueSource,
 };
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
+use platform_core::profiles::NameProfile;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -54,7 +54,7 @@ pub(crate) struct DailyPresenceHolderDto {
 }
 
 impl DailyPresenceHolderDto {
-    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&NameProfile>) -> Self {
         match profile {
             Some(found) => Self {
                 id: user_id,
@@ -102,7 +102,7 @@ pub(crate) struct PresenceActorDto {
 }
 
 impl PresenceActorDto {
-    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&NameProfile>) -> Self {
         Self {
             id: user_id,
             display_name: profile.map(|p| p.name.clone()),

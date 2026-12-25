@@ -9,8 +9,8 @@ use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
 use crate::clients::employee_lookup::EmployeeLookupPort;
-use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::student_lookup::StudentLookupPort;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 
 #[derive(Clone)]
 pub struct AcademicState {
@@ -20,7 +20,7 @@ pub struct AcademicState {
     pub rollover_request_timeout: Duration,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
-    pub profile_lookup: Arc<dyn ProfileLookupPort>,
+    pub profile_lookup: Arc<dyn ProfileLookup<NameProfile>>,
     pub employee_lookup: Arc<dyn EmployeeLookupPort>,
     pub student_lookup: Arc<dyn StudentLookupPort>,
 }

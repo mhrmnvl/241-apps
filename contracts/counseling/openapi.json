@@ -8861,18 +8861,6 @@
         ],
         "type": "object"
       },
-      "UploadBinaryFileForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
       "UploadEvidenceForm": {
         "properties": {
           "caption": {
@@ -8891,6 +8879,18 @@
               "integer",
               "null"
             ]
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
           }
         },
         "required": [
@@ -8939,6 +8939,18 @@
           "voidReason"
         ],
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
       }
     }
   },
@@ -11400,7 +11412,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadBinaryFileForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -12309,7 +12321,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadBinaryFileForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -12929,7 +12941,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadBinaryFileForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -13046,6 +13058,44 @@
           "Counseling Dashboard"
         ]
       }
+    },
+    "/health": {
+      "get": {
+        "operationId": "handle_health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Service healthy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Service unhealthy"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "tags": [
+          "Health"
+        ]
+      }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

@@ -66,7 +66,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "id": {
             "type": "string"
@@ -203,7 +203,7 @@
                 ]
               },
               "gender": {
-                "type": "string"
+                "$ref": "#/components/schemas/UserGender"
               },
               "id": {
                 "type": "string"
@@ -1282,7 +1282,7 @@
                 ]
               },
               "gender": {
-                "type": "string"
+                "$ref": "#/components/schemas/UserGender"
               },
               "id": {
                 "type": "string"
@@ -1291,9 +1291,13 @@
                 "type": "boolean"
               },
               "maritalStatus": {
-                "type": [
-                  "string",
-                  "null"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MaritalStatus"
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "name": {
@@ -2471,7 +2475,7 @@
                   ]
                 },
                 "gender": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/UserGender"
                 },
                 "isActive": {
                   "type": "boolean"
@@ -3712,6 +3716,15 @@
         ],
         "type": "object"
       },
+      "MaritalStatus": {
+        "enum": [
+          "SINGLE",
+          "MARRIED",
+          "DIVORCED",
+          "WIDOWED"
+        ],
+        "type": "string"
+      },
       "NativeAuthResponseDto": {
         "properties": {
           "accessToken": {
@@ -4362,7 +4375,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "isActive": {
             "type": "boolean"
@@ -4446,7 +4459,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "id": {
             "type": "string"
@@ -4455,9 +4468,13 @@
             "type": "boolean"
           },
           "maritalStatus": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaritalStatus"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -4620,7 +4637,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "name": {
             "type": "string"
@@ -5355,6 +5372,13 @@
         ],
         "type": "object"
       },
+      "SortOrder": {
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "type": "string"
+      },
       "SsoAppResponseDto": {
         "properties": {
           "key": {
@@ -5426,9 +5450,13 @@
             ]
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -5612,15 +5640,23 @@
             ]
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "maritalStatus": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaritalStatus"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -5831,6 +5867,25 @@
         },
         "type": "object"
       },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "UserGender": {
+        "enum": [
+          "MALE",
+          "FEMALE"
+        ],
+        "type": "string"
+      },
       "UserPublicResponseDto": {
         "properties": {
           "createdAt": {
@@ -5959,12 +6014,12 @@
       }
     },
     "securitySchemes": {
-      "bearer_auth": {
+      "bearerAuth": {
         "bearerFormat": "JWT",
         "scheme": "bearer",
         "type": "http"
       },
-      "provisioning_token": {
+      "provisioningToken": {
         "in": "header",
         "name": "x-provisioning-token",
         "type": "apiKey"
@@ -6011,7 +6066,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6060,7 +6115,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6096,7 +6151,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6132,7 +6187,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6162,7 +6217,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6198,7 +6253,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6244,7 +6299,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6294,7 +6349,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6334,7 +6389,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6371,7 +6426,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6407,7 +6462,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6502,11 +6557,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Audit Logs"
         ]
@@ -6537,7 +6587,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6561,11 +6611,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Audit Logs"
         ]
@@ -6597,11 +6642,6 @@
           "400": {},
           "401": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Authentication"
         ]
@@ -6632,6 +6672,9 @@
           },
           "429": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Authentication"
         ]
@@ -6668,6 +6711,9 @@
             "description": "Google OAuth is not configured"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Authentication"
         ]
@@ -6714,6 +6760,9 @@
             "description": "Google OAuth is not configured"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Authentication"
         ]
@@ -6746,7 +6795,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -6789,6 +6838,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Authentication"
         ]
@@ -6809,11 +6861,6 @@
           },
           "401": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Authentication"
         ]
@@ -6834,11 +6881,6 @@
           },
           "401": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Authentication"
         ]
@@ -6880,6 +6922,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Native Authentication"
         ]
@@ -6902,6 +6947,9 @@
           "204": {},
           "429": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Native Authentication"
         ]
@@ -6934,6 +6982,9 @@
           "401": {},
           "429": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Native Authentication"
         ]
@@ -6954,6 +7005,9 @@
           },
           "401": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Authentication"
         ]
@@ -6985,6 +7039,9 @@
           "400": {},
           "429": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Authentication"
         ]
@@ -7054,11 +7111,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Blood Types"
         ]
@@ -7089,11 +7141,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Blood Types"
         ]
@@ -7127,7 +7174,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -7157,11 +7204,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Blood Types"
         ]
@@ -7194,11 +7236,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Blood Types"
         ]
@@ -7242,11 +7279,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Blood Types"
         ]
@@ -7254,7 +7286,7 @@
     },
     "/health": {
       "get": {
-        "operationId": "health_spec",
+        "operationId": "handle_health",
         "responses": {
           "200": {
             "content": {
@@ -7263,9 +7295,23 @@
                   "$ref": "#/components/schemas/HealthResponse"
                 }
               }
-            }
+            },
+            "description": "Service healthy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -7287,11 +7333,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Permissions"
         ]
@@ -7322,11 +7363,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Permissions"
         ]
@@ -7364,11 +7400,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Permissions"
         ]
@@ -7405,11 +7436,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Permissions"
         ]
@@ -7431,11 +7457,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Permissions"
         ]
@@ -7462,11 +7483,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Permissions"
         ]
@@ -7509,11 +7525,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Permissions"
         ]
@@ -7547,7 +7558,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -7570,11 +7581,6 @@
           },
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7605,11 +7611,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7629,11 +7630,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7662,11 +7658,6 @@
           },
           "400": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7691,11 +7682,6 @@
           "204": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7737,11 +7723,6 @@
           "400": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7762,17 +7743,22 @@
           },
           "503": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
       },
       "post": {
         "operationId": "set_my_photo",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFileForm"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
@@ -7786,11 +7772,6 @@
           "400": {},
           "503": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7824,7 +7805,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -7861,11 +7842,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7910,11 +7886,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7949,11 +7920,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -7997,11 +7963,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -8038,11 +7999,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -8096,11 +8052,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Profiles"
         ]
@@ -8134,7 +8085,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -8157,11 +8108,6 @@
           },
           "401": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Regions"
         ]
@@ -8193,11 +8139,6 @@
           },
           "401": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Regions"
         ]
@@ -8267,11 +8208,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Religions"
         ]
@@ -8302,11 +8238,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Religions"
         ]
@@ -8329,7 +8260,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -8365,7 +8296,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -8395,11 +8326,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Religions"
         ]
@@ -8432,11 +8358,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Religions"
         ]
@@ -8480,11 +8401,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Religions"
         ]
@@ -8506,11 +8422,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Roles"
         ]
@@ -8541,11 +8452,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Roles"
         ]
@@ -8572,11 +8478,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Roles"
         ]
@@ -8609,11 +8510,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Roles"
         ]
@@ -8656,11 +8552,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Roles"
         ]
@@ -8698,11 +8589,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Roles"
         ]
@@ -8739,11 +8625,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Roles"
         ]
@@ -8758,11 +8639,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Addresses"
         ]
@@ -8783,11 +8659,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Addresses"
         ]
@@ -8818,11 +8689,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Addresses"
         ]
@@ -8853,11 +8719,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Addresses"
         ]
@@ -8879,11 +8740,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Social Media"
         ]
@@ -8914,11 +8770,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Social Media"
         ]
@@ -8945,11 +8796,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Social Media"
         ]
@@ -8992,11 +8838,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Social Media"
         ]
@@ -9018,11 +8859,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Types"
         ]
@@ -9053,11 +8889,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Types"
         ]
@@ -9084,11 +8915,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Types"
         ]
@@ -9121,11 +8947,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Types"
         ]
@@ -9168,11 +8989,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit Types"
         ]
@@ -9195,11 +9011,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit"
         ]
@@ -9231,11 +9042,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit"
         ]
@@ -9266,11 +9072,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit"
         ]
@@ -9292,11 +9093,6 @@
           "401": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "School Unit"
         ]
@@ -9319,7 +9115,7 @@
         },
         "security": [
           {
-            "provisioning_token": []
+            "provisioningToken": []
           }
         ],
         "tags": [
@@ -9356,11 +9152,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Sessions"
         ]
@@ -9387,11 +9178,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Sessions"
         ]
@@ -9418,11 +9204,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Sessions"
         ]
@@ -9445,6 +9226,9 @@
         "responses": {
           "302": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Single sign-on"
         ]
@@ -9465,11 +9249,6 @@
           },
           "401": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Single sign-on"
         ]
@@ -9520,6 +9299,9 @@
           "302": {},
           "400": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Single sign-on"
         ]
@@ -9550,6 +9332,9 @@
           },
           "400": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Single sign-on"
         ]
@@ -9562,6 +9347,9 @@
           "302": {},
           "503": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Single sign-on"
         ]
@@ -9594,6 +9382,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Single sign-on"
         ]
@@ -9605,6 +9396,9 @@
         "responses": {
           "302": {}
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Single sign-on"
         ]
@@ -9674,11 +9468,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Users"
         ]
@@ -9709,11 +9498,6 @@
           "403": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Users"
         ]
@@ -9735,11 +9519,6 @@
           "401": {},
           "403": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Users"
         ]
@@ -9766,11 +9545,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Users"
         ]
@@ -9803,11 +9577,6 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Users"
         ]
@@ -9851,11 +9620,6 @@
           "404": {},
           "409": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Users"
         ]
@@ -9882,15 +9646,15 @@
           "403": {},
           "404": {}
         },
-        "security": [
-          {
-            "bearer_auth": []
-          }
-        ],
         "tags": [
           "Users"
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

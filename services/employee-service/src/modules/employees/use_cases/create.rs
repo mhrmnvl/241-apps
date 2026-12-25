@@ -11,8 +11,8 @@ use super::super::repo::commands::InsertEmployeeParams;
 use crate::clients::account_provisioning::{
     AccountLookupResult, EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
 };
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::state::EmployeeState;
+use platform_core::profiles::FullProfile;
 
 async fn pre_check_references(
     state: &EmployeeState,
@@ -131,7 +131,9 @@ async fn execute_validated(
         .provision(build_provision_input(&v, password_hash))
         .await?;
     let record = insert_or_compensate(state, user_id, &v).await?;
-    let profile = ProfileSummary {
+    let profile = FullProfile {
+        avatar_storage_key: None,
+        religion_name: None,
         user_id,
         username: v.username,
         is_active: true,

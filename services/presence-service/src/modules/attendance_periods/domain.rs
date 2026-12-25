@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::shared::date::month_bounds;
+use platform_core::profiles::NameProfile;
 
 pub const MIN_YEAR: i32 = 2000;
 pub const MAX_YEAR: i32 = 2100;
@@ -102,7 +102,7 @@ pub struct IncompleteRecordDto {
 
 pub(super) fn build_incomplete_dtos(
     rows: &[IncompleteRecord],
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, NameProfile>,
 ) -> Vec<IncompleteRecordDto> {
     rows.iter()
         .take(INCOMPLETE_SAMPLE_LIMIT)
@@ -156,7 +156,7 @@ mod tests {
             .collect();
         let profiles = HashMap::from([(
             u1,
-            ProfileSummary {
+            NameProfile {
                 user_id: u1,
                 username: "E-1".to_owned(),
                 is_active: true,

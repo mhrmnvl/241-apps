@@ -22,6 +22,7 @@ use crate::state::AcademicState;
     operation_id = "handle_list_teaching_assignments_by_ids",
     tag = "Teaching Assignments Internal",
     request_body = TeachingAssignmentIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<TeachingAssignmentDetailDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -44,6 +45,7 @@ pub(crate) async fn handle_list_by_ids(
     path = "/teaching-assignments/find",
     tag = "Teaching Assignments Internal",
     params(FindTeachingAssignmentQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<TeachingAssignmentRefDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -71,6 +73,7 @@ pub(crate) async fn handle_find(
     path = "/teaching-assignments/by-employee",
     tag = "Teaching Assignments Internal",
     params(EmployeeSemesterQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<TeachingAssignmentDetailDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -93,6 +96,7 @@ pub(crate) async fn handle_by_employee(
     path = "/teaching-assignments/by-classroom",
     tag = "Teaching Assignments Internal",
     params(ClassroomSemesterQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<TeachingAssignmentDetailDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -115,6 +119,7 @@ pub(crate) async fn handle_by_classroom(
     path = "/teaching-assignments/employee-ids",
     tag = "Teaching Assignments Internal",
     params(AcademicYearEmployeeIdsQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
         (status = 400, body = ErrorEnvelope),
@@ -136,6 +141,7 @@ pub(crate) async fn handle_employee_ids(
     path = "/teaching-assignments/load",
     tag = "Teaching Assignments Internal",
     params(EmployeeSemesterQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<TeachingLoadDto>),
         (status = 400, body = ErrorEnvelope),
@@ -157,6 +163,7 @@ pub(crate) async fn handle_load(
     path = "/teaching-assignments/{id}/exists",
     tag = "Teaching Assignments Internal",
     params(("id" = Uuid, Path), TeachingAssignmentExistsQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<TeachingAssignmentExistsDto>),
         (status = 400, body = ErrorEnvelope),

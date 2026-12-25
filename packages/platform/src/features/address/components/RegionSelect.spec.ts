@@ -38,7 +38,6 @@ const node = (code: string, level: string, parentCode: string | null) => ({
   level,
   parentCode,
 })
-const reply = (nodes: unknown[]) => ({ data: { data: nodes } }) as never
 function childrenOf(code: string) {
   const children: Record<string, [string, 'REGENCY' | 'DISTRICT' | 'VILLAGE']> =
     {
@@ -68,11 +67,12 @@ const pick = (wrapper: unknown, label: string, id: string) =>
 describe('RegionSelect', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(addressApi.getProvinces).mockResolvedValue(
-      reply([node('32', 'PROVINCE', null), node('31', 'PROVINCE', null)]),
-    )
+    vi.mocked(addressApi.getProvinces).mockResolvedValue([
+      node('32', 'PROVINCE', null),
+      node('31', 'PROVINCE', null),
+    ])
     vi.mocked(addressApi.getRegionChildren).mockImplementation((code: string) =>
-      Promise.resolve(reply(childrenOf(code))),
+      Promise.resolve(childrenOf(code)),
     )
   })
 
@@ -148,9 +148,9 @@ describe('RegionSelect', () => {
 
     await pick(wrapper, 'Provinsi', '31')
     await pick(wrapper, 'Provinsi', '32')
-    resolvers['32'](reply([node('32.9', 'REGENCY', '32')]))
+    resolvers['32']([node('32.9', 'REGENCY', '32')])
     await flushPromises()
-    resolvers['31'](reply([node('31.1', 'REGENCY', '31')]))
+    resolvers['31']([node('31.1', 'REGENCY', '31')])
     await flushPromises()
 
     expect(level(wrapper, 'Kabupaten/Kota').attributes('data-count')).toBe('1')

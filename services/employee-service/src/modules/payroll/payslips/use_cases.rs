@@ -6,11 +6,11 @@ use super::repo::{self, PayslipHeaderRecord};
 use super::{
     LatestPayslipPeriodDto, MyPayslipQuery, PayslipDetailDto, PayslipEmployeeDto, PayslipSummaryDto,
 };
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::payroll::audit::record_payroll_audit;
 use crate::state::EmployeeState;
+use platform_core::profiles::FullProfile;
 
-fn employee_dto(user_id: Uuid, profile: Option<&ProfileSummary>) -> PayslipEmployeeDto {
+fn employee_dto(user_id: Uuid, profile: Option<&FullProfile>) -> PayslipEmployeeDto {
     PayslipEmployeeDto {
         user_id,
         display_name: profile.map(|p| p.name.clone()),

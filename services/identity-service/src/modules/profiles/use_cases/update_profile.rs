@@ -1,11 +1,11 @@
 use platform_core::error::AppError;
 use platform_core::fields::{parse_changed, parse_email, parse_nik, parse_patch, parse_phone};
+use platform_core::gender::UserGender;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::{
-    ProfileWithAvatarResponseDto, UpdateProfileDto, require_date, validate_gender,
-    validate_marital_status,
+    MaritalStatus, ProfileWithAvatarResponseDto, UpdateProfileDto, require_date,
 };
 use crate::modules::profiles::repo::profile_repo::{self, ProfileUpdateValues};
 use crate::state::IdentityState;
@@ -44,7 +44,7 @@ pub async fn execute(
         name: dto.name.map_or(current.name, |s| s.trim().to_owned()),
         nik: nik.unwrap_or(current.nik),
         gender: match dto.gender.as_deref() {
-            Some(g) => validate_gender(g)?.to_owned(),
+            Some(g) => g.parse::<UserGender>()?.to_string(),
             None => current.gender,
         },
         birth_place: dto
@@ -91,7 +91,7 @@ fn apply_marital(
     match field.normalize() {
         PatchField::Unchanged => Ok(current),
         PatchField::Clear => Ok(None),
-        PatchField::Set(raw) => Ok(Some(validate_marital_status(&raw)?.to_owned())),
+        PatchField::Set(raw) => Ok(Some(raw.parse::<MaritalStatus>()?.as_str().to_owned())),
     }
 }
 

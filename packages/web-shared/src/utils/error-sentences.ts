@@ -40,10 +40,10 @@ export function addErrorSentences(catalog: ErrorSentences): void {
   }
 }
 
-function show(name: string, format: string, value: unknown): string {
+function toWords(name: string, format: string, value: unknown): string {
   if (Array.isArray(value)) {
     if (value.length === 0) return '-'
-    const items = value.map((item) => show(name, format, item))
+    const items = value.map((item) => toWords(name, format, item))
     if (format === 'or') return formatChoices(items)
     return items.join(JOINED_BY_SPACE.has(format) ? ' ' : ', ')
   }
@@ -66,7 +66,7 @@ export function errorSentence(
     return undefined
   }
   return sentence.replace(PLACEHOLDER, (_, name: string, format = '') =>
-    show(name, String(format), data[name]),
+    toWords(name, String(format), data[name]),
   )
 }
 

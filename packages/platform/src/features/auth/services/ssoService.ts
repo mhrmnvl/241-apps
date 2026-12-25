@@ -1,10 +1,12 @@
+import type { LocationQueryValue } from 'vue-router'
 import {
   API_BASE_URL,
   setAccessToken,
-} from '@mts241alikhlash/web-shared/utils/api'
+} from '@mts241alikhlash/web-shared/utils/auth-session'
+import { authApi } from '../api/authApi'
+import { ssoApi } from '../api/ssoApi'
 import { authConfig } from '../config'
 import { useAuthStore } from '../stores/authStore'
-import { authIdentityService } from './authIdentityService'
 import { authSessionService } from './authSessionService'
 import { challengeFor, randomToken } from './pkce'
 
@@ -16,9 +18,8 @@ interface PendingSignIn {
   target: string
 }
 
-export function safeTarget(value: unknown, fallback: string): string {
-  return typeof value === 'string' &&
-    value.startsWith('/') &&
+export function safeTarget(value: string, fallback: string): string {
+  return value.startsWith('/') &&
     !value.startsWith('//') &&
     !value.startsWith('/\\')
     ? value
@@ -61,32 +62,20 @@ export const ssoService = {
   },
 
   completeSignIn: async (
-    code: unknown,
-    state: unknown,
+    code: string,
+    state: LocationQueryValue | LocationQueryValue[],
   ): Promise<string | null> => {
     const pending = takePending()
-    if (!pending || typeof code !== 'string' || state !== pending.state) {
-      return null
-    }
+    if (!pending) return null
+    if (state !== pending.state) return null
     try {
-      const res = await globalThis.fetch(`${API_BASE_URL}/sso/exchange`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code,
-          code_verifier: pending.verifier,
-          redirect_uri: callbackUrl(),
-        }),
+      const { accessToken } = await ssoApi.exchange({
+        code,
+        code_verifier: pending.verifier,
+        redirect_uri: callbackUrl(),
       })
-      if (!res.ok) return null
-      const payload = (await res.json()) as {
-        data?: { accessToken?: string }
-      }
-      const token = payload?.data?.accessToken
-      if (!token) return null
-      setAccessToken(token)
-      const user = await authIdentityService.fetchIdentity()
+      setAccessToken(accessToken)
+      const user = await authApi.me()
       authSessionService.persistUser(user)
       useAuthStore().setUser(user)
       return pending.target

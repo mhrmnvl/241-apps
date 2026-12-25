@@ -2,9 +2,9 @@ use axum::Router;
 use axum::extract::{Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
 use platform_core::response::PaginatedResponse;
 
 use crate::modules::circulation::domain::{HistoryListQuery, InventoryHistoryDto};

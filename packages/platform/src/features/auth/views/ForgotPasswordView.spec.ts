@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
+import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/request-error'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { expect, it, vi } from 'vitest'
 import ResetPasswordView from './ResetPasswordView.vue'
 import ChangePasswordSection from '../../profile/components/ChangePasswordSection.vue'
 import ForgotPasswordView from './ForgotPasswordView.vue'
+import { authApi } from '../api/authApi'
 import { configureAuth } from '../config'
 
 it('labels the login with the configured text and keeps mobile keyboards from capitalising it', async () => {
@@ -24,26 +26,19 @@ it('labels the login with the configured text and keeps mobile keyboards from ca
   expect(input.attributes('autocapitalize')).toBe('none')
   expect(input.attributes('autocomplete')).toBe('username')
   expect(input.attributes('spellcheck')).toBe('false')
-  const request = vi.fn().mockResolvedValue(
-    new Response(JSON.stringify({ data: { success: true } }), {
-      status: 200,
-    }),
-  )
-  vi.stubGlobal('fetch', request)
-  try {
-    await input.setValue('  Guru@Example.org  ')
-    await wrapper.get('form').trigger('submit')
-    await flushPromises()
-    expect(request).toHaveBeenCalledWith(
-      expect.stringContaining('/auth/forgot-password'),
-      expect.objectContaining({
-        body: JSON.stringify({ login: 'Guru@Example.org' }),
-      }),
-    )
-  } finally {
-    vi.unstubAllGlobals()
-    wrapper.unmount()
-  }
+  const request = vi.spyOn(authApi, 'forgotPassword').mockResolvedValue({
+    success: true,
+    message: 'ok',
+    debugToken: 'local-token',
+  })
+  await input.setValue('  Guru@Example.org  ')
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
+  expect(request).toHaveBeenCalledWith('Guru@Example.org')
+  expect(
+    wrapper.find('a[href="/reset-password?token=local-token"]').exists(),
+  ).toBe(true)
+  wrapper.unmount()
 })
 
 for (const reset of [true, false]) {
@@ -53,16 +48,14 @@ for (const reset of [true, false]) {
       routes: [{ path: '/reset-password', component: ResetPasswordView }],
     })
     await router.push('/reset-password?token=fixture')
-    const request = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
+    const request = vi
+      .spyOn(authApi, reset ? 'resetPassword' : 'changePassword')
+      .mockRejectedValue(
+        new ServiceRequestError(400, {
           code: 'PASSWORD_TOO_COMMON',
           message: 'Gunakan kata sandi yang lebih unik.',
         }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } },
-      ),
-    )
-    vi.stubGlobal('fetch', request)
+      )
     const wrapper = mount(reset ? ResetPasswordView : ChangePasswordSection, {
       global: { plugins: [router] },
     })
@@ -105,7 +98,6 @@ for (const reset of [true, false]) {
       )
     } finally {
       wrapper.unmount()
-      vi.unstubAllGlobals()
     }
   })
 }

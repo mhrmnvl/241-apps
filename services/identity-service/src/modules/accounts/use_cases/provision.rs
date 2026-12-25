@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::fields::{optional, parse_email, parse_nik, parse_phone};
+use platform_core::gender::UserGender;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -7,7 +8,7 @@ use crate::modules::accounts::domain::{
     AccountProvisionResultResponseDto, ProvisionAccountDto, ProvisionAccountProfileDto,
 };
 use crate::modules::accounts::repo::{commands, queries};
-use crate::modules::profiles::domain::{require_date, validate_gender};
+use crate::modules::profiles::domain::require_date;
 use crate::shared::password::validate_provisioned_hash;
 
 pub async fn execute(
@@ -26,7 +27,7 @@ pub async fn execute(
 
     let profile_owned = if let Some(ref p) = dto.profile {
         let birth_date = require_date(&p.birth_date)?;
-        let gender = validate_gender(&p.gender)?;
+        let gender = p.gender.parse::<UserGender>()?.as_str();
         Some((p, birth_date, gender, check_contact(p)?))
     } else {
         None

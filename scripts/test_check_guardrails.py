@@ -311,6 +311,24 @@ class GuardrailsTest(unittest.TestCase):
         }
         self.write("contracts/employee/openapi.json", json.dumps(contract))
 
+    def test_an_endpoint_says_who_may_call_it(self):
+        def endpoint(name: str, security: str, arguments: str) -> str:
+            return f"#[utoipa::path(\n    get,{security}\n)]\npub async fn {name}(\n    {arguments}\n) -> Answer {{}}\n"
+
+        path = "services/x-service/src/http.rs"
+        token = 'security(("provisioningToken" = [])),'
+        fine = [
+            endpoint("handle_list", "", "caller: AuthenticatedUser,"),
+            endpoint("handle_news", "security(()),", "State(state): State<X>,"),
+            endpoint("handle_batch", token, "_token: ProvisioningToken,"),
+        ]
+        self.write(path, "\n".join(fine))
+        self.assertEqual(self.mod.check_endpoint_callers(self.root), [])
+        self.write(path, endpoint("handle_open", "", "State(state): State<X>,"))
+        self.assertEqual(
+            self.mod.check_endpoint_callers(self.root), [f"{path}: handle_open must say security(())"]
+        )
+
     def test_a_setting_for_a_duration_has_the_unit_in_its_value(self):
         self.write("services/x-service/.env.example", "PORT=1\nUPSTREAM_TIMEOUT_MS=10\n# KEEP_DAYS=3\nCACHE_TTL=60s\n")
         errors = self.mod.check_duration_names(self.root)

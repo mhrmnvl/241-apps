@@ -36,12 +36,12 @@ async function load(level: number, parent: string | null) {
   loading.value[level] = true
   failed.value = failed.value.filter((item) => item.level !== level)
   try {
-    const response =
+    const nodes =
       parent === null
         ? await addressApi.getProvinces()
         : await addressApi.getRegionChildren(parent)
     if (request !== latest[level]) return
-    options.value[level] = response.data.data
+    options.value[level] = nodes
   } catch {
     if (request !== latest[level]) return
     options.value[level] = []

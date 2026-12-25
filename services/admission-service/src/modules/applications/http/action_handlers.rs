@@ -2,9 +2,9 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -23,7 +23,6 @@ use crate::state::AdmissionState;
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
     request_body = RequestRevisionRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
@@ -51,7 +50,6 @@ pub(crate) async fn handle_request_revision(
     path = "/admissions/applications/{id}/verify",
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 401, body = ErrorEnvelope),
@@ -77,7 +75,6 @@ pub(crate) async fn handle_verify_application(
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
     request_body = AcceptApplicationRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 401, body = ErrorEnvelope),
@@ -106,7 +103,6 @@ pub(crate) async fn handle_accept_application(
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
     request_body = RejectApplicationRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
@@ -135,7 +131,6 @@ pub(crate) async fn handle_reject_application(
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
     request_body = EnrollApplicantRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<EnrolledApplicationDto>),
         (status = 400, body = ErrorEnvelope),

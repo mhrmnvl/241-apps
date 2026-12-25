@@ -86,7 +86,7 @@ pub(crate) async fn execute(
     };
     let (classrooms_outcome, profiles_outcome) = tokio::join!(
         classrooms_fut,
-        state.identity_lookup.resolve_profiles(&user_ids)
+        state.identity_lookup.find_by_user_ids(&user_ids)
     );
     let degraded = students_outcome.degraded
         || active_year_outcome.degraded

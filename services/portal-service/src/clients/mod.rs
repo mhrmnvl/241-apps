@@ -1,4 +1,3 @@
-pub mod profile_lookup;
 pub mod school_snapshot;
 
 pub(crate) fn normalize_required_url(raw: String) -> String {

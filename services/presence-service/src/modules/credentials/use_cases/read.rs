@@ -49,7 +49,7 @@ async fn map_rows(
     rows: Vec<repo::CredentialRow>,
 ) -> Result<Vec<CredentialDto>, AppError> {
     let user_ids: Vec<Uuid> = rows.iter().map(|row| row.user_id).collect();
-    let profiles = state.profile_lookup.resolve_profiles(&user_ids).await?;
+    let profiles = state.profile_lookup.find_by_user_ids(&user_ids).await?;
     rows.into_iter()
         .map(|row| {
             let holder = CredentialHolderDto::from_profile(row.user_id, profiles.get(&row.user_id));
@@ -117,7 +117,7 @@ pub(crate) async fn print(
     let user_ids = parse_print_user_ids(query_pairs)?;
     let rows = repo::queries::list_active_for_print(&state.pool, &user_ids).await?;
     let row_user_ids: Vec<Uuid> = rows.iter().map(|row| row.user_id).collect();
-    let profiles = state.profile_lookup.resolve_profiles(&row_user_ids).await?;
+    let profiles = state.profile_lookup.find_by_user_ids(&row_user_ids).await?;
     rows.into_iter()
         .map(|row| {
             let holder = CredentialHolderDto::from_profile(row.user_id, profiles.get(&row.user_id));

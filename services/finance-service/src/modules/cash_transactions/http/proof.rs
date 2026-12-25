@@ -2,14 +2,15 @@ use axum::extract::multipart::MultipartRejection;
 use axum::extract::{Multipart, Path, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::read_single_file;
-use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::cash_transactions::dto::{CashTransactionDto, UploadProofForm};
+use crate::modules::cash_transactions::dto::CashTransactionDto;
 use crate::modules::cash_transactions::use_cases;
 use crate::shared::http_headers::attachment_response;
 use crate::shared::proof_upload::upload_error;
@@ -46,7 +47,7 @@ pub(crate) async fn handle_download_cash_transaction_proof(
     path = "/finance-transactions/{id}/proof",
     tag = "Finance Cash Transactions",
     params(("id" = Uuid, Path)),
-    request_body(content = UploadProofForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
