@@ -25,8 +25,6 @@ use crate::state::ExamState;
     responses(
         (status = 201, body = ApiResponse<SebConfigDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
@@ -64,8 +62,6 @@ pub(crate) async fn handle_create_seb_config(
     responses(
         (status = 201, body = ApiResponse<SebConfigDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -94,8 +90,6 @@ pub(crate) async fn handle_generate_seb_config(
     responses(
         (status = 200, body = ApiResponse<SebConfigDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -119,8 +113,6 @@ pub(crate) async fn handle_update_seb_config(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Configuration deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

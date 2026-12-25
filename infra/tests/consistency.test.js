@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import {
+  existsSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -102,13 +103,11 @@ describe('ports', () => {
   test.each(SERVICES)('%s-service has one port everywhere', (name) => {
     const folder = `services/${name}-service`
     const example = read(`${folder}/.env.example`).match(/^PORT=(\d+)$/m)?.[1]
-    const main = read(`${folder}/src/main.rs`).match(/dispatch\((\w+),/)?.[1]
-    const code =
-      main === 'DEFAULT_PORT'
-        ? read(`${folder}/src/config.rs`).match(
-            /DEFAULT_PORT: u16 = (\d+);/,
-          )?.[1]
-        : main
+    const config = ['config.rs', 'config/mod.rs']
+      .map((file) => `${folder}/src/${file}`)
+      .find((file) => existsSync(path.join(ROOT, file)))
+    const code = read(config).match(/DEFAULT_PORT: u16 = (\d+);/)?.[1]
+    expect(read(`${folder}/src/main.rs`)).toContain('dispatch(DEFAULT_PORT,')
     expect(example).toBeString()
     expect(code).toBe(example)
   })
@@ -222,15 +221,13 @@ describe('the dev site', () => {
 
 test('Bun has one version', () => {
   const version = JSON.parse(read('package.json')).packageManager.split('@')[1]
-  const uses = [
-    read('apps/Dockerfile').match(/oven\/bun:([\d.]+)/)[1],
-    ...readdirSync(path.join(ROOT, '.github/workflows')).flatMap((file) =>
-      [
-        ...read(`.github/workflows/${file}`).matchAll(/bun-version: (\S+)/g),
-      ].map((match) => match[1]),
-    ),
-  ]
-  expect(new Set(uses)).toEqual(new Set([version]))
+  expect(read('apps/Dockerfile')).toContain(`FROM oven/bun:${version}-alpine@`)
+  for (const file of readdirSync(path.join(ROOT, '.github/workflows'))) {
+    const workflow = read(`.github/workflows/${file}`)
+    expect(workflow.match(/bun-version-file: package\.json/g)?.length).toBe(
+      workflow.match(/oven-sh\/setup-bun@/g)?.length,
+    )
+  }
 })
 
 test('services give the memory of a password hash back', () => {

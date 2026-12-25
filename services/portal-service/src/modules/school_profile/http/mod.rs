@@ -17,7 +17,7 @@ use crate::clients::school_snapshot::{
     SchoolLeadershipMemberDto, SchoolLiveSnapshotDto, SchoolSocialMediaSnapshot,
     SchoolStudentSnapshot,
 };
-use crate::modules::files::{PortalFileResponseDto, UploadFileForm};
+use crate::modules::files::PortalFileResponseDto;
 use crate::shared::visibility::MediaVariant;
 use crate::state::PortalState;
 
@@ -55,7 +55,6 @@ use crate::state::PortalState;
         SchoolLeadershipMemberDto,
         SchoolStudentSnapshot,
         PortalFileResponseDto,
-        UploadFileForm,
         MediaVariant,
     ))
 )]

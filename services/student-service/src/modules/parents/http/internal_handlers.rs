@@ -1,5 +1,5 @@
 use axum::extract::{Path, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -13,9 +13,9 @@ use crate::state::StudentState;
     path = "/parents/count-by-occupation/{occupationId}",
     tag = "Parents",
     params(("occupationId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<ParentOccupationCountDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_occupation(

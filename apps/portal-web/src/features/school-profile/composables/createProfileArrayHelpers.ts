@@ -1,3 +1,4 @@
+import type { FormValue } from '@mts241alikhlash/ui/form'
 import type { SchoolProfileFormValues } from '../types'
 
 function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
@@ -31,7 +32,7 @@ export interface ProfileArrayHelpers {
 
 export function createProfileArrayHelpers(
   values: SchoolProfileFormValues,
-  setFieldValue: (name: string, value: unknown) => void,
+  setFieldValue: (name: string, value: FormValue) => void,
 ): ProfileArrayHelpers {
   return {
     addSlide() {

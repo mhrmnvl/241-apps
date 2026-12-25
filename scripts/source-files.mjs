@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-const SKIPPED_DIRS = new Set(['node_modules', 'dist', '__tests__'])
+const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'test'])
 
 async function sourceFiles(dir, pattern) {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => [])

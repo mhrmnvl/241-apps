@@ -14,9 +14,9 @@ use crate::state::AcademicState;
     get,
     path = "/academic-years/active",
     tag = "Academic Years Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<AcademicYearSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_active_academic_year(
@@ -32,9 +32,9 @@ pub(crate) async fn handle_get_active_academic_year(
     get,
     path = "/academic-years/list",
     tag = "Academic Years Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<AcademicYearSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_academic_years_internal(
@@ -51,10 +51,10 @@ pub(crate) async fn handle_list_academic_years_internal(
     path = "/academic-years/by-ids",
     tag = "Academic Years Internal",
     request_body = AcademicYearIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<AcademicYearSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_academic_years_by_ids(
@@ -72,9 +72,9 @@ pub(crate) async fn handle_list_academic_years_by_ids(
     path = "/academic-years/{id}/summary",
     tag = "Academic Years Internal",
     params(("id" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<AcademicYearSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_academic_year_summary(

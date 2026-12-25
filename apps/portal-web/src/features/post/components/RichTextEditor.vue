@@ -9,6 +9,7 @@ import {
   type MediaSelection,
 } from '@/features/media'
 import { PortalImage } from '../extensions/portalImageExtension'
+import RichTextLinkDialog from './RichTextLinkDialog.vue'
 import RichTextToolbar from './RichTextToolbar.vue'
 
 const model = defineModel<string>({ required: true })
@@ -27,6 +28,8 @@ const props = withDefaults(
 const { previewMap, rememberPreview, resolveMediaPreview } =
   useDraftMediaPreviews()
 const libraryOpen = ref(false)
+const linkOpen = ref(false)
+const linkHref = ref('')
 const previewListeners = new Set<() => void>()
 
 function subscribePreview(listener: () => void) {
@@ -87,22 +90,16 @@ onBeforeUnmount(() => {
   editor.value?.destroy()
 })
 
-function promptForLink() {
-  const attrs = editor.value?.getAttributes('link')
-  const previous = typeof attrs?.href === 'string' ? attrs.href : ''
-  const url = window.prompt('Alamat tautan (https://…)', previous)
-  if (url === null) return
+function openLinkDialog() {
+  const href: unknown = editor.value?.getAttributes('link').href
+  linkHref.value = typeof href === 'string' ? href : ''
+  linkOpen.value = true
+}
 
-  if (url.trim() === '') {
-    editor.value?.chain().focus().extendMarkRange('link').unsetLink().run()
-    return
-  }
-  editor.value
-    ?.chain()
-    .focus()
-    .extendMarkRange('link')
-    .setLink({ href: url.trim() })
-    .run()
+function saveLink(href: string) {
+  const chain = editor.value?.chain().focus().extendMarkRange('link')
+  if (href === '') chain?.unsetLink().run()
+  else chain?.setLink({ href }).run()
 }
 
 function insertImage(src: string, alt: string) {
@@ -124,7 +121,7 @@ defineExpose({ insertImage })
       :editor="editor"
       :disabled="disabled"
       @open-library="libraryOpen = true"
-      @prompt-link="promptForLink"
+      @open-link="openLinkDialog"
     >
       <template #toolbar-extra>
         <slot name="toolbar-extra" />
@@ -136,6 +133,11 @@ defineExpose({ insertImage })
     <MediaLibraryDialog
       v-model:open="libraryOpen"
       @select="onSelectImage"
+    />
+    <RichTextLinkDialog
+      v-model:open="linkOpen"
+      :href="linkHref"
+      @save="saveLink"
     />
   </div>
 </template>

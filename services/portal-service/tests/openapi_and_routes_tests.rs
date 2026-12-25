@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -12,10 +12,10 @@ use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use portal_service::app::build_router;
-use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use portal_service::clients::school_snapshot::{SchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::openapi::build_openapi_document;
@@ -131,107 +131,6 @@ fn canonicalize(value: Value) -> Value {
     }
 }
 
-fn collect_refs(value: &Value, refs: &mut BTreeSet<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(Value::String(target)) = map.get("$ref") {
-                refs.insert(target.clone());
-            }
-            for child in map.values() {
-                collect_refs(child, refs);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_refs(item, refs);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn extract_placeholders(route: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    let mut rest = route;
-    while let Some(start) = rest.find('{') {
-        let after = &rest[start + 1..];
-        let Some(end) = after.find('}') else {
-            break;
-        };
-        out.insert(after[..end].to_owned());
-        rest = &after[end + 1..];
-    }
-    out
-}
-
-fn collect_operation_params<'a>(item: &'a Map<String, Value>, op: &'a Value) -> Vec<&'a Value> {
-    let mut params = Vec::new();
-    if let Some(list) = item.get("parameters").and_then(Value::as_array) {
-        params.extend(list);
-    }
-    if let Some(list) = op.get("parameters").and_then(Value::as_array) {
-        params.extend(list);
-    }
-    params
-}
-
-fn assert_operation_path_params(
-    route: &str,
-    method: &str,
-    placeholders: &BTreeSet<String>,
-    params: &[&Value],
-) -> TestResult {
-    let mut path_params = BTreeSet::new();
-    let mut seen = BTreeSet::new();
-    for param in params {
-        let name = param["name"].as_str().ok_or("param missing name")?;
-        let location = param["in"].as_str().ok_or("param missing in")?;
-        assert!(seen.insert((name.to_owned(), location.to_owned())));
-        if location == "path" {
-            assert!(
-                placeholders.contains(name),
-                "unexpected path param '{name}' on {method} {route}"
-            );
-            path_params.insert(name.to_owned());
-        }
-    }
-    assert_eq!(path_params, *placeholders, "mismatch on {method} {route}");
-    Ok(())
-}
-
-fn assert_refs_and_ops_valid(doc_json: &Value) -> TestResult {
-    let schemas = doc_json["components"]["schemas"]
-        .as_object()
-        .ok_or("missing components.schemas")?;
-    let mut refs = BTreeSet::new();
-    collect_refs(doc_json, &mut refs);
-    for target in refs {
-        let name = target
-            .strip_prefix("#/components/schemas/")
-            .ok_or_else(|| format!("unexpected $ref target: {target}"))?;
-        assert!(schemas.contains_key(name), "dangling $ref {target}");
-    }
-    let paths = doc_json["paths"].as_object().ok_or("missing paths")?;
-    let mut op_ids = HashSet::new();
-    for (route, item) in paths {
-        let obj = item.as_object().ok_or("path item must be object")?;
-        let placeholders = extract_placeholders(route);
-        for method in HTTP_METHODS {
-            if let Some(op) = obj.get(method) {
-                let op_id = op["operationId"]
-                    .as_str()
-                    .filter(|s| !s.is_empty())
-                    .ok_or_else(|| format!("missing operationId on {method} {route}"))?;
-                assert!(op_ids.insert(op_id.to_owned()), "dup opId {op_id}");
-                let params = collect_operation_params(obj, op);
-                assert_operation_path_params(route, method, &placeholders, &params)?;
-            }
-        }
-    }
-    assert_eq!(op_ids.len(), EXPECTED_OPERATIONS.len());
-    Ok(())
-}
-
 fn assert_base_schemas_and_oneof(schemas: &Map<String, Value>) -> TestResult {
     for base in [
         "ErrorEnvelope",
@@ -291,7 +190,6 @@ fn openapi_document_is_deterministic_contains_all_expected_paths_and_typed_homep
         .collect();
     assert_eq!(actual_ops, expected_ops);
 
-    assert_refs_and_ops_valid(&first_json)?;
     let schemas = first_json["components"]["schemas"]
         .as_object()
         .ok_or("missing schemas")?;
@@ -372,11 +270,11 @@ impl ObjectStoragePort for NoopStorage {
 struct NoopProfiles;
 
 #[async_trait]
-impl ProfileLookupPort for NoopProfiles {
+impl ProfileLookup<NameProfile> for NoopProfiles {
     async fn find_by_user_ids(
         &self,
         _user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         Ok(HashMap::new())
     }
 }

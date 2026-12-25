@@ -48,8 +48,6 @@ pub(super) fn router() -> Router<EmployeeState> {
     params(ListPositionCategoriesQuery),
     responses(
         (status = 200, body = PaginatedResponse<PositionCategoryDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_position_categories(
@@ -76,8 +74,6 @@ pub(crate) async fn handle_list_position_categories(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PositionCategoryDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -98,8 +94,6 @@ pub(crate) async fn handle_get_position_category(
     responses(
         (status = 201, body = ApiResponse<PositionCategoryDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -123,8 +117,6 @@ pub(crate) async fn handle_create_position_category(
     responses(
         (status = 200, body = ApiResponse<PositionCategoryDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -147,8 +139,6 @@ pub(crate) async fn handle_update_position_category(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Position category deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

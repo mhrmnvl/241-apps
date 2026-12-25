@@ -8,7 +8,7 @@ use counseling_service::clients::academic_lookup::HttpAcademicLookup;
 use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
 use counseling_service::clients::profile_lookup::HttpProfileLookup;
 use counseling_service::clients::student_lookup::HttpStudentLookup;
-use counseling_service::config::CounselingConfig;
+use counseling_service::config::{CounselingConfig, DEFAULT_PORT};
 use counseling_service::state::CounselingState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;
@@ -20,7 +20,7 @@ use platform_core::storage::HttpS3Storage;
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    dispatch(4500, &MIGRATOR, || {
+    dispatch(DEFAULT_PORT, &MIGRATOR, || {
         let cfg = CounselingConfig::from_env()?;
         build_runtime(cfg.platform.tokio_worker_threads)?.block_on(run_server(cfg))
     })

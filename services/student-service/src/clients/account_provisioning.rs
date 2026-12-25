@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -30,6 +31,7 @@ pub struct PersonAddressInput {
 pub struct ProvisionAccountProfileInput {
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     pub birth_date: Date,

@@ -1,4 +1,5 @@
 pub mod access_control;
+pub mod actor_names;
 pub mod audit_log;
 pub mod auth;
 pub mod cache;
@@ -8,6 +9,7 @@ pub mod config;
 pub mod db;
 pub mod error;
 pub mod fields;
+pub mod gender;
 pub mod health;
 #[cfg(feature = "html")]
 pub mod html;

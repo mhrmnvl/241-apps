@@ -28,8 +28,6 @@ pub(super) fn bulk_router() -> Router<FinanceState> {
     responses(
         (status = 200, description = "Excel report workbook bytes", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

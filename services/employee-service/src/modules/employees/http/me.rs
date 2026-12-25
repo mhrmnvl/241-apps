@@ -20,8 +20,6 @@ use crate::state::EmployeeState;
     tag = "Employees",
     responses(
         (status = 200, body = ApiResponse<EmployeeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -43,8 +41,6 @@ pub(crate) async fn handle_get_my_employee(
     tag = "Employees",
     responses(
         (status = 200, body = ApiResponse<EmployeeSummaryDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_employee_summary(
@@ -66,8 +62,6 @@ pub(crate) async fn handle_get_employee_summary(
     responses(
         (status = 200, body = ApiResponse<ProfileResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -96,8 +90,6 @@ pub(crate) async fn handle_update_employee_profile(
     responses(
         (status = 200, body = ApiResponse<EmployeeAccountStatusDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

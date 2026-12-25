@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use platform_core::service_client::read_refusal;
 pub use service_clients::assessment::AssessmentClient as HttpScorePublisher;
 
-use crate::shared::score_payload::ExamScorePayload;
+use service_clients::assessment::ReceiveExamScoreRequest;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PublishOutcome {
@@ -13,12 +13,12 @@ pub enum PublishOutcome {
 
 #[async_trait]
 pub trait ScorePublisherPort: Send + Sync {
-    async fn publish(&self, payload: &ExamScorePayload) -> PublishOutcome;
+    async fn publish(&self, payload: &ReceiveExamScoreRequest) -> PublishOutcome;
 }
 
 #[async_trait]
 impl ScorePublisherPort for HttpScorePublisher {
-    async fn publish(&self, payload: &ExamScorePayload) -> PublishOutcome {
+    async fn publish(&self, payload: &ReceiveExamScoreRequest) -> PublishOutcome {
         let response = match self.publish_exam_score(payload).await {
             Ok(response) => response,
             Err(err) => {

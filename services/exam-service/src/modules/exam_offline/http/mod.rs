@@ -10,7 +10,7 @@ use crate::modules::exam_offline::domain::{
     OfflineImportSkipReason, OfflinePublicationStatus, OfflineStudentStatus,
 };
 use crate::modules::exam_offline::dto::{
-    OfflineImportForm, OfflineImportRejectionDto, OfflineImportResultDto, OfflineImportSkipDto,
+    OfflineImportRejectionDto, OfflineImportResultDto, OfflineImportSkipDto,
     OfflinePublicationCountsDto, OfflineRosterRowDto, OfflineScheduleRowDto,
     RequestOfflinePublicationRequest, SaveOfflineScoreRequest,
 };
@@ -40,7 +40,6 @@ pub(super) const GRADE_PERMS: &[&str] = &["exam-grading.grade", "exam-grading.ma
         OfflineImportSkipReason,
         SaveOfflineScoreRequest,
         RequestOfflinePublicationRequest,
-        OfflineImportForm,
         OfflineScheduleRowDto,
         OfflineRosterRowDto,
         OfflineImportRejectionDto,

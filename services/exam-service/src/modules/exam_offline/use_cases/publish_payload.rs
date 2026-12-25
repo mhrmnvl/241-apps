@@ -4,8 +4,9 @@ use crate::modules::exam_activities::{ExamOfflineKind, find_activity_by_id};
 use crate::modules::exam_offline::domain::{OfflineResult, offline_kind_label};
 use crate::modules::exam_rooms::list_absences_by_schedule_student;
 use crate::modules::exam_schedules::{ExamSchedule, find_schedule_by_id};
-use crate::shared::score_payload::{ExamScorePayload, scale_score};
+use crate::shared::score_scale::scale_score;
 use crate::state::ExamState;
+use service_clients::assessment::ReceiveExamScoreRequest;
 
 use super::{StudentLabel, student_refs_by_ids};
 
@@ -96,7 +97,7 @@ async fn resolve_academic_refs(
 pub(super) async fn build_offline_payload(
     state: &ExamState,
     result: &OfflineResult,
-) -> Result<ExamScorePayload, PrepareError> {
+) -> Result<ReceiveExamScoreRequest, PrepareError> {
     let ctx = load_publish_context(state, result).await?;
     let enrollment = state
         .student
@@ -110,7 +111,7 @@ pub(super) async fn build_offline_payload(
     let (grade_id, subject_name) =
         resolve_academic_refs(state, ctx.schedule.classroom_id, subject_id).await?;
     let student = best_effort_student_label(state, result.student_id).await;
-    Ok(ExamScorePayload {
+    Ok(ReceiveExamScoreRequest {
         exam_session_id: result.id,
         enrollment_id: enrollment.id,
         student_id: result.student_id,

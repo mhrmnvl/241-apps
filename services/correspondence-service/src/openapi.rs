@@ -1,7 +1,4 @@
-use platform_core::error::ErrorEnvelope;
-use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
-use platform_core::pagination::SortOrder;
-use platform_core::response::PaginationMeta;
+use platform_core::openapi::document;
 use utoipa::OpenApi;
 
 use crate::clients::identity_lookup::SchoolProfileRef;
@@ -12,7 +9,6 @@ use crate::modules::categories::domain::{
 use crate::modules::categories::http as cat_http;
 use crate::modules::dashboard::domain::DashboardSummary;
 use crate::modules::dashboard::http as dash_http;
-use crate::modules::incoming::UploadIncomingFileForm;
 use crate::modules::incoming::domain::{
     CreateDispositionInput, CreateIncomingLetterInput, DispositionDto, DispositionStatus,
     IncomingDispositionStatus, IncomingLetter, IncomingLetterSortBy, IncomingLetterUrgency,
@@ -29,7 +25,6 @@ use crate::modules::me_dispositions::domain::{
     MyDisposition, MyDispositionIncomingLetter, UpdateMyDispositionInput,
 };
 use crate::modules::me_dispositions::http as me_http;
-use crate::modules::outgoing::UploadOutgoingArchiveForm;
 use crate::modules::outgoing::domain::{
     CreateOutgoingLetterInput, CreateOutgoingLetterMode, LetterheadSnapshot, OutgoingLetter,
     OutgoingLetterMode, OutgoingLetterSortBy, OutgoingLetterStatus, ReserveOutgoingLetterInput,
@@ -39,12 +34,10 @@ use crate::modules::outgoing::http::{
     file_handlers as out_files, lifecycle_handlers as out_life, read_handlers as out_read,
     write_handlers as out_write,
 };
-use crate::modules::settings::UploadSettingAssetForm;
 use crate::modules::settings::domain::{
     CorrespondenceSetting, SettingAssetSlot, UpdateSettingInput,
 };
 use crate::modules::settings::http as set_http;
-use crate::modules::signers::UploadSignerSignatureForm;
 use crate::modules::signers::domain::{CorrespondenceSigner, CreateSignerInput, UpdateSignerInput};
 use crate::modules::signers::http as sig_http;
 use crate::modules::templates::domain::{CreateTemplateInput, LetterTemplate, UpdateTemplateInput};
@@ -108,23 +101,15 @@ use crate::shared::decree::{DecreeDecision, DecreeSections};
         dash_http::handle_get_dashboard,
     ),
     components(schemas(
-        ErrorEnvelope,
-        PaginationMeta,
-        SortOrder,
-        HealthResponse,
-        HealthInfo,
-        HealthStatusDetail,
         SchoolProfileRef,
         DecreeDecision,
         DecreeSections,
         CorrespondenceSetting,
         SettingAssetSlot,
         UpdateSettingInput,
-        UploadSettingAssetForm,
         CorrespondenceSigner,
         CreateSignerInput,
         UpdateSignerInput,
-        UploadSignerSignatureForm,
         LetterLayoutType,
         TemplateEntitySource,
         LetterCategory,
@@ -148,7 +133,6 @@ use crate::shared::decree::{DecreeDecision, DecreeSections};
         ReserveOutgoingLetterInput,
         UpdateOutgoingLetterInput,
         VoidOutgoingLetterInput,
-        UploadOutgoingArchiveForm,
         IncomingLetterUrgency,
         DispositionStatus,
         IncomingDispositionStatus,
@@ -159,7 +143,6 @@ use crate::shared::decree::{DecreeDecision, DecreeSections};
         UpdateIncomingLetterInput,
         CreateDispositionInput,
         UpdateDispositionInput,
-        UploadIncomingFileForm,
         MyDispositionIncomingLetter,
         MyDisposition,
         UpdateMyDispositionInput,
@@ -173,7 +156,5 @@ use crate::shared::decree::{DecreeDecision, DecreeSections};
 pub struct CorrespondenceOpenApi;
 
 pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
-    let mut doc = CorrespondenceOpenApi::openapi();
-    env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
-    doc
+    document(CorrespondenceOpenApi::openapi(), env!("CARGO_PKG_VERSION"))
 }

@@ -22,8 +22,6 @@ use crate::state::ExamState;
     request_body = UpdateActivityStatusRequest,
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )
@@ -48,8 +46,6 @@ pub(crate) async fn handle_update_status(
     request_body = UpdateActivityAutoStatusRequest,
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -74,8 +70,6 @@ pub(crate) async fn handle_update_auto_status(
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -101,8 +95,6 @@ pub(crate) async fn handle_update_policy(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

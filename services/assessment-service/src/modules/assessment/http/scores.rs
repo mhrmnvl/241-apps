@@ -34,8 +34,6 @@ fn query_to_filter(query: StudentScoreQuery) -> (StudentScoreListFilter, Paginat
     params(StudentScoreQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentScoreDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_scores(
@@ -57,8 +55,6 @@ pub(crate) async fn handle_list_scores(
     params(StudentScoreQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentScoreDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_my_scores(
@@ -80,8 +76,6 @@ pub(crate) async fn handle_list_my_scores(
     params(StudentScoreRosterQuery),
     responses(
         (status = 200, body = ApiResponse<StudentScoreRosterDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -103,8 +97,6 @@ pub(crate) async fn handle_get_roster(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentScoreDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -4,11 +4,10 @@ use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use service_clients::assessment::ReceiveExamScoreRequest;
 use uuid::Uuid;
 
-use super::domain::{
-    ExamScoreDto, ExamScoreReceiptDto, ReceiveExamScoreInput, validate_receive_exam_score,
-};
+use super::domain::{ExamScoreDto, ExamScoreReceiptDto, validate_receive_exam_score};
 use super::repo::{self, ExamScorePageFilter, ExamScoreRow};
 use crate::shared::exam_sync::{ExamSyncInput, sync_exam_score_to_assessment};
 use crate::state::AssessmentState;
@@ -23,10 +22,10 @@ pub(crate) struct ListExamScoresFilter {
 
 pub(crate) async fn upsert_exam_score(
     state: &AssessmentState,
-    input: ReceiveExamScoreInput,
+    input: &ReceiveExamScoreRequest,
 ) -> Result<ExamScoreReceiptDto, AppError> {
-    let validated = validate_receive_exam_score(input)?;
-    let stored = repo::upsert_exam_score(&state.pool, &validated).await?;
+    validate_receive_exam_score(input)?;
+    let stored = repo::upsert_exam_score(&state.pool, input).await?;
     let sync_input = ExamSyncInput {
         enrollment_id: stored.enrollment_id,
         classroom_id: stored.classroom_id,

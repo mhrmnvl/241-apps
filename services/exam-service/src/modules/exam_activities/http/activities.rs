@@ -28,8 +28,6 @@ const ACTIVITY_READ_PERMS: &[&str] = &[
     params(ExamActivityQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ExamActivityDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_activities(
@@ -53,8 +51,6 @@ pub(crate) async fn handle_list_activities(
     responses(
         (status = 201, body = ApiResponse<ExamActivityDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -78,8 +74,6 @@ pub(crate) async fn handle_create_activity(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamActivityDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -103,8 +97,6 @@ pub(crate) async fn handle_get_activity(
     responses(
         (status = 200, body = ApiResponse<ExamActivityDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -129,8 +121,6 @@ pub(crate) async fn handle_assign_classrooms(
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)

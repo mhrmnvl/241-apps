@@ -7,7 +7,7 @@ import { ActionCell } from '@mts241alikhlash/ui'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
-import { pageOf } from '@/features/finance/shared/testing/pageOf'
+import { pageOf } from '@/test/pageOf'
 import { feeConfigsApi } from '../api/feeConfigsApi'
 import FeeConfigsView from './FeeConfigsView.vue'
 

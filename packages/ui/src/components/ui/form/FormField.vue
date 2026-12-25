@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, provide } from 'vue'
 import { FORM_CONTEXT_KEY, FORM_FIELD_CONTEXT_KEY } from './injectionKeys'
+import type { FormValue } from './injectionKeys'
 
 export type FormFieldValue = string | number | null | undefined
 
@@ -31,7 +32,7 @@ const meta = computed(() => ({
   touched: form?.isFieldTouched(props.name) ?? false,
 }))
 
-function extractEventValue(raw: unknown): unknown {
+function extractEventValue(raw: FormValue): FormValue {
   if (typeof Event !== 'undefined' && raw instanceof Event) {
     const target = raw.target as HTMLInputElement | null
     if (!target) return raw
@@ -40,7 +41,7 @@ function extractEventValue(raw: unknown): unknown {
   return raw
 }
 
-function handleChange(raw: unknown, shouldValidate?: boolean): void {
+function handleChange(raw: FormValue, shouldValidate?: boolean): void {
   form?.setFieldValue(props.name, extractEventValue(raw), shouldValidate)
 }
 
@@ -48,14 +49,14 @@ function handleBlur(): void {
   form?.touchField(props.name)
 }
 
-function setValue(next: unknown): void {
+function setValue(next: FormValue): void {
   form?.setFieldValue(props.name, next)
 }
 
 const componentField = computed(() => ({
   name: props.name,
   modelValue: value.value ?? undefined,
-  'onUpdate:modelValue': (next: unknown) => handleChange(next),
+  'onUpdate:modelValue': (next: FormValue) => handleChange(next),
   onBlur: handleBlur,
 }))
 

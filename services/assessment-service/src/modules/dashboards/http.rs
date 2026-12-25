@@ -56,8 +56,6 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
     tag = "Dashboards",
     responses(
         (status = 200, body = ApiResponse<MyDashboardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -78,8 +76,6 @@ pub(crate) async fn handle_my_dashboard(
     tag = "Dashboards",
     responses(
         (status = 200, body = ApiResponse<InstitutionDashboardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

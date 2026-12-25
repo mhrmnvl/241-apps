@@ -5,11 +5,11 @@ use service_clients::identity::IdentityClient;
 use service_clients::student::StudentClient;
 use uuid::Uuid;
 
-use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::school_snapshot::models::{
     SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
     SchoolLeadershipMemberDto, SchoolStudentSnapshot,
 };
+use platform_core::profiles::{NameProfile, ProfileLookup};
 
 pub(super) enum SliceOutcome<T> {
     Disabled,
@@ -56,7 +56,7 @@ pub(super) async fn fetch_student(
 
 pub(super) async fn fetch_employee(
     client: Option<&EmployeeClient>,
-    profile_lookup: &dyn ProfileLookupPort,
+    profile_lookup: &dyn ProfileLookup<NameProfile>,
 ) -> SliceOutcome<SchoolEmployeeSnapshot> {
     let Some(client) = client else {
         return SliceOutcome::Disabled;
@@ -69,7 +69,7 @@ pub(super) async fn fetch_employee(
 
 async fn enrich_employee_leadership(
     raw: EmployeePublicSummary,
-    profile_lookup: &dyn ProfileLookupPort,
+    profile_lookup: &dyn ProfileLookup<NameProfile>,
 ) -> SliceOutcome<SchoolEmployeeSnapshot> {
     if raw.leadership.is_empty() {
         return SliceOutcome::Fresh(Some(SchoolEmployeeSnapshot {

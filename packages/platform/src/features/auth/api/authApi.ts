@@ -1,18 +1,15 @@
-import api, { API_BASE_URL } from '@mts241alikhlash/web-shared/utils/api'
-import type { ApiEnvelope } from '@mts241alikhlash/web-shared/types/api'
+import { API_BASE_URL } from '@mts241alikhlash/web-shared/utils/auth-session'
+import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import { identityClient } from '../../../clients/identity'
 import type {
+  ChangePasswordPayload,
   LoginPayload,
-  LoginResponse,
-  LogoutResponse,
-  AuthChangePasswordPayload,
   ResetPasswordPayload,
-  SessionIdentity,
 } from '../types'
 
 export const authApi = {
-  login: (payload: LoginPayload) => {
-    return api.post<ApiEnvelope<LoginResponse>>('/auth/login', payload)
-  },
+  login: (body: LoginPayload) =>
+    unwrap(identityClient.POST('/auth/login', { body })),
 
   googleStartUrl: (returnOrigin?: string, intent?: 'signin' | 'signup') => {
     const base = `${API_BASE_URL}/auth/google`
@@ -22,32 +19,16 @@ export const authApi = {
     return `${base}?${params.toString()}`
   },
 
-  me: () => {
-    return api.get<ApiEnvelope<SessionIdentity>>('/auth/me')
-  },
+  me: () => unwrap(identityClient.GET('/auth/me')),
 
-  logout: () => {
-    return api.post<ApiEnvelope<LogoutResponse>>('/auth/logout')
-  },
+  logout: () => unwrap(identityClient.POST('/auth/logout')),
 
-  changePassword: (payload: AuthChangePasswordPayload) => {
-    return api.post<ApiEnvelope<{ success: boolean; message: string }>>(
-      '/auth/change-password',
-      payload,
-    )
-  },
+  changePassword: (body: ChangePasswordPayload) =>
+    unwrap(identityClient.POST('/auth/change-password', { body })),
 
-  forgotPassword: (payload: { login: string }) => {
-    return api.post<ApiEnvelope<{ success: boolean; message: string }>>(
-      '/auth/forgot-password',
-      payload,
-    )
-  },
+  forgotPassword: (login: string) =>
+    unwrap(identityClient.POST('/auth/forgot-password', { body: { login } })),
 
-  resetPassword: (payload: ResetPasswordPayload) => {
-    return api.post<ApiEnvelope<{ success: boolean; message: string }>>(
-      '/auth/reset-password',
-      payload,
-    )
-  },
+  resetPassword: (body: ResetPasswordPayload) =>
+    unwrap(identityClient.POST('/auth/reset-password', { body })),
 }

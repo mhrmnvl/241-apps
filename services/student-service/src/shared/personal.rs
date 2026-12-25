@@ -1,3 +1,4 @@
+use jiff::civil::Date;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use serde::{Deserialize, Serialize};
@@ -10,8 +11,7 @@ pub(crate) const READ_PERSONAL: &str = "students.read-personal";
 pub struct PersonalDto {
     pub nik: String,
     pub birth_place: String,
-    #[schema(format = Date)]
-    pub birth_date: String,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
 }

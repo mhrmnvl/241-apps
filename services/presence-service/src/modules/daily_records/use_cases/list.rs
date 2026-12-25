@@ -74,7 +74,7 @@ pub(crate) async fn execute(
         });
     }
     let user_ids: Vec<Uuid> = rows.iter().map(|(row, _)| row.user_id).collect();
-    let profiles = state.profile_lookup.resolve_profiles(&user_ids).await?;
+    let profiles = state.profile_lookup.find_by_user_ids(&user_ids).await?;
     let mut items: Vec<DailyPresenceListItemDto> = rows
         .into_iter()
         .map(|(row, corrected)| {

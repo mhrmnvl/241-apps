@@ -73,15 +73,11 @@ fn id_param() -> Parameter {
 fn finalize_op(
     tag: String,
     op_id: String,
-    scheme: &str,
     mut builder: OperationBuilder,
     errors: &[&str],
 ) -> Operation {
     let err = ErrorEnvelope::name();
-    builder = builder
-        .tag(tag)
-        .operation_id(Some(op_id))
-        .security(SecurityRequirement::new(scheme, Vec::<String>::new()));
+    builder = builder.tag(tag).operation_id(Some(op_id));
     for status in errors {
         builder = builder.response(*status, json_res(&err));
     }
@@ -90,13 +86,14 @@ fn finalize_op(
 
 fn pub_op(kind: SimpleListKind, verb: &str, b: OperationBuilder, errs: &[&str]) -> Operation {
     let op_id = format!("{verb}_{}", kind.table_name());
-    finalize_op(kind.tag().to_owned(), op_id, "bearerAuth", b, errs)
+    finalize_op(kind.tag().to_owned(), op_id, b, errs)
 }
 
 fn int_op(kind: SimpleListKind, verb: &str, b: OperationBuilder, errs: &[&str]) -> Operation {
     let tag = format!("{} Internal", kind.tag());
     let op_id = format!("{verb}_{}", kind.table_name());
-    finalize_op(tag, op_id, "provisioningToken", b, errs)
+    let token = SecurityRequirement::new("provisioningToken", Vec::<String>::new());
+    finalize_op(tag, op_id, b.security(token), errs)
 }
 
 fn public_base_item(kind: SimpleListKind) -> PathItem {
@@ -111,13 +108,10 @@ fn public_base_item(kind: SimpleListKind) -> PathItem {
         .request_body(Some(json_body(&CreateSimpleListRequest::name())))
         .response("201", json_res(ITEM_RES));
     PathItemBuilder::new()
-        .operation(
-            HttpMethod::Get,
-            pub_op(kind, "list", list_b, &["400", "401", "403"]),
-        )
+        .operation(HttpMethod::Get, pub_op(kind, "list", list_b, &["400"]))
         .operation(
             HttpMethod::Post,
-            pub_op(kind, "create", create_b, &["400", "401", "403", "409"]),
+            pub_op(kind, "create", create_b, &["400", "409"]),
         )
         .build()
 }
@@ -137,18 +131,15 @@ fn public_by_id_item(kind: SimpleListKind) -> PathItem {
         .parameter(id_param())
         .response("204", del_res);
     let del_errs: &[&str] = if kind.checks_occupation_usage() {
-        &["401", "403", "404", "409", "503"]
+        &["404", "409", "503"]
     } else {
-        &["401", "403", "404"]
+        &["404"]
     };
     PathItemBuilder::new()
-        .operation(
-            HttpMethod::Get,
-            pub_op(kind, "get", get_b, &["401", "403", "404"]),
-        )
+        .operation(HttpMethod::Get, pub_op(kind, "get", get_b, &["404"]))
         .operation(
             HttpMethod::Patch,
-            pub_op(kind, "update", upd_b, &["400", "401", "403", "404", "409"]),
+            pub_op(kind, "update", upd_b, &["400", "404", "409"]),
         )
         .operation(HttpMethod::Delete, pub_op(kind, "delete", del_b, del_errs))
         .build()
@@ -165,23 +156,17 @@ fn register_internal_paths(doc: &mut OpenApi, kind: SimpleListKind) {
         .response("200", json_res(SUMMARY_LIST));
     doc.paths.paths.insert(
         format!("/{path}/active"),
-        PathItem::new(
-            HttpMethod::Get,
-            int_op(kind, "list_active", active_b, &["401"]),
-        ),
+        PathItem::new(HttpMethod::Get, int_op(kind, "list_active", active_b, &[])),
     );
     doc.paths.paths.insert(
         format!("/{path}/{{id}}/summary"),
-        PathItem::new(
-            HttpMethod::Get,
-            int_op(kind, "get_summary", summary_b, &["401"]),
-        ),
+        PathItem::new(HttpMethod::Get, int_op(kind, "get_summary", summary_b, &[])),
     );
     doc.paths.paths.insert(
         format!("/{path}/by-ids"),
         PathItem::new(
             HttpMethod::Post,
-            int_op(kind, "list_by_ids", by_ids_b, &["400", "401"]),
+            int_op(kind, "list_by_ids", by_ids_b, &["400"]),
         ),
     );
 }

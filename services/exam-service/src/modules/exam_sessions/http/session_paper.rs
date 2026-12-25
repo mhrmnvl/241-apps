@@ -27,8 +27,6 @@ use crate::state::ExamState;
     responses(
         (status = 200, body = ApiResponse<SessionPaperDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -61,8 +59,6 @@ pub(crate) async fn handle_get_questions(
     responses(
         (status = 200, body = ApiResponse<Vec<SavedAnswerDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -101,8 +97,6 @@ pub(crate) async fn handle_list_answers(
     responses(
         (status = 200, description = "The image bytes", content_type = "image/png"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

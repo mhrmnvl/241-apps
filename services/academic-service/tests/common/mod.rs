@@ -14,7 +14,6 @@ use std::time::Duration;
 
 use academic_service::app::build_router;
 use academic_service::clients::employee_lookup::{EmployeeLookupPort, EmployeeRef};
-use academic_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use academic_service::clients::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
@@ -24,6 +23,7 @@ use axum::http::{Method, Request, StatusCode};
 use platform_core::audit_log::AuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::IdentityPort;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use platform_core::time::jakarta_tz;
 use serde_json::Value;
 use sqlx::PgPool;
@@ -40,7 +40,7 @@ pub(crate) const TEST_PROV_TOKEN: &str = "test-prov-token";
 
 #[derive(Default)]
 pub(crate) struct MockProfileLookup {
-    profiles: RwLock<HashMap<Uuid, ProfileSummary>>,
+    profiles: RwLock<HashMap<Uuid, NameProfile>>,
     fail_503: AtomicBool,
     calls: AtomicUsize,
 }
@@ -50,7 +50,7 @@ impl MockProfileLookup {
         Self::default()
     }
 
-    pub(crate) async fn insert(&self, profile: ProfileSummary) {
+    pub(crate) async fn insert(&self, profile: NameProfile) {
         self.profiles.write().await.insert(profile.user_id, profile);
     }
 
@@ -64,11 +64,11 @@ impl MockProfileLookup {
 }
 
 #[async_trait]
-impl ProfileLookupPort for MockProfileLookup {
+impl ProfileLookup<NameProfile> for MockProfileLookup {
     async fn find_by_user_ids(
         &self,
         user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
             return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
@@ -363,7 +363,7 @@ impl TestApp {
             rollover_request_timeout: Duration::from_secs(60),
             identity: Arc::clone(&identity) as Arc<dyn IdentityPort>,
             audit_log: Arc::clone(&audit_log) as Arc<dyn AuditLogClient>,
-            profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookupPort>,
+            profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookup<NameProfile>>,
             employee_lookup: Arc::clone(&employee_lookup) as Arc<dyn EmployeeLookupPort>,
             student_lookup: Arc::clone(&student_lookup) as Arc<dyn StudentLookupPort>,
         };

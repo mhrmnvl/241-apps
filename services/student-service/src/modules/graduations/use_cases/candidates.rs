@@ -4,7 +4,6 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::ClassroomDetail;
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::graduations::domain::{
     GraduationCandidateDto, GraduationCandidateListDto, GraduationPreviousHoldDto,
     GraduationYearDto,
@@ -12,6 +11,7 @@ use crate::modules::graduations::domain::{
 use crate::modules::graduations::repo::{CandidateEnrollmentRow, LatestHoldRow, queries};
 use crate::modules::graduations::use_cases::unique_ids;
 use crate::state::StudentState;
+use platform_core::profiles::FullProfile;
 
 pub(crate) async fn execute(state: &StudentState) -> Result<GraduationCandidateListDto, AppError> {
     let Some(academic_year) = state.academic_lookup.find_active_academic_year().await? else {
@@ -122,7 +122,7 @@ fn assemble_candidates(
     enrollments: Vec<CandidateEnrollmentRow>,
     final_classrooms: &HashMap<Uuid, &ClassroomDetail>,
     hold_by_student: &HashMap<Uuid, LatestHoldRow>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     year_names: &HashMap<Uuid, String>,
 ) -> Vec<GraduationCandidateDto> {
     enrollments

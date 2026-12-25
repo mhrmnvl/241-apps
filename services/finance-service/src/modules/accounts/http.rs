@@ -39,8 +39,6 @@ pub(super) fn router() -> Router<FinanceState> {
     responses(
         (status = 200, body = ApiResponse<Vec<AccountDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_accounts(
@@ -61,8 +59,6 @@ pub(crate) async fn handle_list_accounts(
     responses(
         (status = 201, body = ApiResponse<AccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -85,8 +81,6 @@ pub(crate) async fn handle_create_account(
     request_body = SetAccountStatusRequest,
     responses(
         (status = 200, body = ApiResponse<AccountDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -111,8 +105,6 @@ pub(crate) async fn handle_set_account_status(
     responses(
         (status = 200, body = ApiResponse<AccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -135,8 +127,6 @@ pub(crate) async fn handle_update_account(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Account deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

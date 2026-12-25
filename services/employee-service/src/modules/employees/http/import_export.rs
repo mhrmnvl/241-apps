@@ -10,9 +10,9 @@ use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::{MultipartFailure, read_single_file};
 use platform_core::response::ApiResponse;
-use utoipa::ToSchema;
 
 use super::super::domain::{
     BulkImportEmployeesResponseDto, ExportEmployeesFilter, READ_PERSONAL,
@@ -24,14 +24,6 @@ use crate::shared::excel::parser::MAX_IMPORT_BYTES;
 use crate::state::EmployeeState;
 
 const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-#[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct BulkImportEmployeesForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
 
 fn xlsx_response(bytes: Vec<u8>, filename: &str) -> Response {
     let disposition = HeaderValue::from_str(&format!("attachment; filename=\"{filename}\""))
@@ -67,8 +59,6 @@ async fn extract_xlsx_file(multipart: Multipart) -> Result<Vec<u8>, AppError> {
             description = "Employee list as an Excel file (.xlsx)",
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -93,8 +83,6 @@ pub(crate) async fn handle_export_employees(
             description = "Employee import template as an Excel file (.xlsx)",
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_import_template(
@@ -110,12 +98,10 @@ pub(crate) async fn handle_import_template(
     post,
     path = "/employees/bulk-import",
     tag = "Employees",
-    request_body(content = BulkImportEmployeesForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<BulkImportEmployeesResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -143,8 +129,6 @@ pub(crate) async fn handle_bulk_import(
     responses(
         (status = 201, body = ApiResponse<ResolveBulkImportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

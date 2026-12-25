@@ -31,7 +31,7 @@ describe('CardTabs', () => {
 
   it('switches content when a tab is clicked', async () => {
     const w = mountTabs()
-    const second = w.findAll('[data-slot="tabs-trigger"]')[1]!
+    const second = w.findAll('[data-slot="tabs-trigger"]')[1]
     await second.trigger('mousedown')
     await second.trigger('click')
     expect(w.text()).toContain('Isi B')

@@ -36,9 +36,8 @@ pub fn router() -> Router<IdentityState> {
     path = "/users",
     operation_id = "list_users",
     tag = "Users",
-    security(("bearer_auth" = [])),
     params(ListUsersQuery),
-    responses((status = 200, body = PaginatedResponse<UserWithRolesDto>), (status = 401), (status = 403))
+    responses((status = 200, body = PaginatedResponse<UserWithRolesDto>),)
 )]
 pub async fn handle_list_users(
     State(state): State<IdentityState>,
@@ -61,8 +60,7 @@ pub async fn handle_list_users(
     path = "/users/summary",
     operation_id = "get_users_summary",
     tag = "Users",
-    security(("bearer_auth" = [])),
-    responses((status = 200, body = ApiResponse<UserStatsResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<UserStatsResponseDto>),)
 )]
 pub async fn handle_get_users_summary(
     State(state): State<IdentityState>,
@@ -79,12 +77,9 @@ pub async fn handle_get_users_summary(
     path = "/users",
     operation_id = "create_user",
     tag = "Users",
-    security(("bearer_auth" = [])),
     request_body = CreateUserDto,
     responses(
         (status = 201, body = ApiResponse<UserPublicResponseDto>),
-        (status = 401),
-        (status = 403),
         (status = 409)
     )
 )]
@@ -104,9 +99,8 @@ pub async fn handle_create_user(
     path = "/users/{id}",
     operation_id = "get_user",
     tag = "Users",
-    security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "User UUID")),
-    responses((status = 200, body = ApiResponse<UserWithRolesDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<UserWithRolesDto>), (status = 404))
 )]
 pub async fn handle_get_user(
     State(state): State<IdentityState>,
@@ -124,13 +118,10 @@ pub async fn handle_get_user(
     path = "/users/{id}",
     operation_id = "update_user",
     tag = "Users",
-    security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "User UUID")),
     request_body = UpdateUserDto,
     responses(
         (status = 200, body = ApiResponse<UserPublicResponseDto>),
-        (status = 401),
-        (status = 403),
         (status = 404),
         (status = 409)
     )
@@ -153,9 +144,8 @@ pub async fn handle_update_user(
     path = "/users/{id}",
     operation_id = "delete_user",
     tag = "Users",
-    security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "User UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_delete_user(
     State(state): State<IdentityState>,
@@ -170,9 +160,8 @@ pub async fn handle_delete_user(
 
 #[utoipa::path(
     post, path = "/users/{id}/unlock", operation_id = "unlock_user", tag = "Users",
-    security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "User UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_unlock_user(
     State(state): State<IdentityState>,

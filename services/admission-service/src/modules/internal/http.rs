@@ -53,7 +53,6 @@ pub(super) fn router() -> Router<AdmissionState> {
     responses(
         (status = 200, body = PaginatedResponse<InternalApplicationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_applications(
@@ -84,7 +83,6 @@ pub(crate) async fn handle_list_applications(
     responses(
         (status = 200, body = ApiResponse<Vec<InternalApplicationDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_users(
@@ -107,7 +105,6 @@ pub(crate) async fn handle_by_users(
     responses(
         (status = 200, body = ApiResponse<Vec<InternalPaymentDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_payments(

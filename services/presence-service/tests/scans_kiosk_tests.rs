@@ -10,9 +10,9 @@ use common::{
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
 use platform_core::identity::Identity;
+use platform_core::profiles::NameProfile;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
-use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::shared::device_auth::{DEVICE_TOKEN_COOKIE, issue_device_token};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -45,13 +45,8 @@ fn make_super_admin_identity(user_id: Uuid) -> Identity {
     }
 }
 
-fn active_profile(
-    user_id: Uuid,
-    username: &str,
-    name: &str,
-    avatar: Option<&str>,
-) -> ProfileSummary {
-    ProfileSummary {
+fn active_profile(user_id: Uuid, username: &str, name: &str, avatar: Option<&str>) -> NameProfile {
+    NameProfile {
         user_id,
         username: username.to_owned(),
         is_active: true,
@@ -743,7 +738,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
     .await?;
     harness
         .profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
             user_id: inact_user,
             username: "EMP-OFF".to_owned(),
             is_active: false,

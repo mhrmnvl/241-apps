@@ -24,7 +24,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<ClassroomDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -58,7 +57,6 @@ pub(crate) async fn handle_list_classrooms(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ClassroomDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -80,7 +78,6 @@ pub(crate) async fn handle_get_classroom(
     responses(
         (status = 201, body = ApiResponse<ClassroomDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -104,7 +101,6 @@ pub(crate) async fn handle_create_classroom(
     responses(
         (status = 201, body = ApiResponse<CopyClassroomsResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_copy_classrooms(
@@ -127,7 +123,6 @@ pub(crate) async fn handle_copy_classrooms(
     responses(
         (status = 200, body = ApiResponse<ClassroomDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -150,7 +145,6 @@ pub(crate) async fn handle_update_classroom(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Classroom deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

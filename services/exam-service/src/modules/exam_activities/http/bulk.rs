@@ -29,8 +29,6 @@ const ISSUE_NUMBER_PERMS: &[&str] = &["exam-events.manage", "exam-schedules.mana
     responses(
         (status = 200, body = ApiResponse<Vec<ActivityReadinessDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_readiness_of_day(
@@ -54,8 +52,6 @@ pub(crate) async fn handle_readiness_of_day(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<IssueParticipantNumbersResponseDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

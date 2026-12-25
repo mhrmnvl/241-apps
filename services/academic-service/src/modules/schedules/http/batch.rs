@@ -20,7 +20,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<BatchScheduleResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)

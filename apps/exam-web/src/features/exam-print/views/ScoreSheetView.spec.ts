@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
-import { rowActionProps } from '@/test/dataTableCards'
+import { rowActionProps } from '@mts241alikhlash/ui/test/data-table-cards'
 import type {
   OfflineRosterRow,
   OfflineSchedule,

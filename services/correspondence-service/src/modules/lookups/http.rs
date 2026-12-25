@@ -51,7 +51,6 @@ pub(crate) fn router() -> Router<CorrespondenceState> {
     tag = "Correspondence Lookups",
     responses(
         (status = 200, body = ApiResponse<LookupContext>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_lookup_context(
@@ -79,7 +78,6 @@ pub(crate) async fn handle_get_lookup_context(
     responses(
         (status = 200, body = LookupListResponse<StudentLookupItem>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_search_students(
@@ -107,7 +105,6 @@ pub(crate) async fn handle_search_students(
     responses(
         (status = 200, body = LookupListResponse<EmployeeLookupItem>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_search_employees(

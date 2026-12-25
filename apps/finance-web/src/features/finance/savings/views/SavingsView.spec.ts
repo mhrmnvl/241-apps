@@ -5,7 +5,7 @@ import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
-import { pageOf } from '@/features/finance/shared/testing/pageOf'
+import { pageOf } from '@/test/pageOf'
 import { savingsApi } from '../api/savingsApi'
 import SavingsView from './SavingsView.vue'
 

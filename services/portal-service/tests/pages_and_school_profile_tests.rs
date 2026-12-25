@@ -22,8 +22,8 @@ use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use portal_service::app::build_router;
-use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use portal_service::clients::school_snapshot::{
     SchoolEmployeeSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto, SchoolSnapshot,
     SchoolSnapshotPort, SchoolStudentSnapshot,
@@ -162,11 +162,11 @@ impl ObjectStoragePort for InMemoryStorage {
 struct NoopProfileLookup;
 
 #[async_trait]
-impl ProfileLookupPort for NoopProfileLookup {
+impl ProfileLookup<NameProfile> for NoopProfileLookup {
     async fn find_by_user_ids(
         &self,
         _user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         Ok(HashMap::new())
     }
 }
@@ -241,7 +241,7 @@ fn build_harness(pool: PgPool) -> Result<TestHarness, Box<dyn std::error::Error>
     let leader_id = Uuid::new_v4();
     let cfg = test_portal_config()?;
     let storage: Arc<dyn ObjectStoragePort> = Arc::new(InMemoryStorage::default());
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(NoopProfileLookup);
+    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> = Arc::new(NoopProfileLookup);
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(FakeSchoolSnapshot { leader_id });
     let state = PortalState {
         pool,

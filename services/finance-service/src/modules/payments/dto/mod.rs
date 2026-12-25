@@ -3,7 +3,7 @@ mod response;
 
 pub use request::{
     CreatePaymentRequest, ListPaymentsQuery, PaymentAllocationRequest, PaymentSortBy,
-    UploadPaymentProofForm, VoidPaymentRequest,
+    VoidPaymentRequest,
 };
 pub use response::{
     PaymentProofFileDto, PaymentReceiptBillDto, PaymentReceiptDto, PaymentReceiptItemDto,

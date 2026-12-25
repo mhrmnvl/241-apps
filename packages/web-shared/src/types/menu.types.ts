@@ -6,7 +6,6 @@ export interface SubMenuItem {
   url: string
   requiredPermission?: string
   requiredAnyPermission?: string[]
-  allowedRoles?: string[]
   items?: SubMenuItem[]
 }
 
@@ -18,7 +17,6 @@ export interface MenuItem {
   isActive?: boolean
   requiredPermission?: string
   requiredAnyPermission?: string[]
-  allowedRoles?: string[]
   items?: SubMenuItem[]
 }
 
@@ -27,7 +25,6 @@ export interface MenuSection {
   label: string
   requiredPermission?: string
   requiredAnyPermission?: string[]
-  allowedRoles?: string[]
   items: MenuItem[]
 }
 

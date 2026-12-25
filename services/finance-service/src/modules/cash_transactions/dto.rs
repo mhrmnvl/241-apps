@@ -99,13 +99,6 @@ pub struct VoidCashTransactionRequest {
     pub reversal_date: Option<Date>,
 }
 
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadProofForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct FinanceProofFileDto {

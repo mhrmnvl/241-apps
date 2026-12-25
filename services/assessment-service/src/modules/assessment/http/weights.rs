@@ -19,8 +19,6 @@ use crate::state::AssessmentState;
     responses(
         (status = 200, body = ApiResponse<Vec<AssessmentWeightDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -43,8 +41,6 @@ pub(crate) async fn handle_get_weights(
     responses(
         (status = 200, body = ApiResponse<Vec<AssessmentWeightDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

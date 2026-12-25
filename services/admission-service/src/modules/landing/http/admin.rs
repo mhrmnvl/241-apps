@@ -18,11 +18,8 @@ use crate::state::AdmissionState;
     get,
     path = "/admissions/landing/draft",
     tag = "Admission — Landing",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_landing_draft(
@@ -41,12 +38,9 @@ pub(crate) async fn handle_get_landing_draft(
     tag = "Admission — Landing",
     params(("key" = String, Path, description = "Section key (hero, life, info, steps, faq, stories, closing)")),
     request_body = SaveLandingSectionRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_save_landing_section(
@@ -67,12 +61,9 @@ pub(crate) async fn handle_save_landing_section(
     path = "/admissions/landing/images",
     tag = "Admission — Landing",
     request_body(content = LandingImageUploadForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<LandingImageDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]
@@ -98,11 +89,8 @@ pub(crate) async fn handle_upload_landing_image(
     post,
     path = "/admissions/landing/publish",
     tag = "Admission — Landing",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -121,11 +109,8 @@ pub(crate) async fn handle_publish_landing(
     post,
     path = "/admissions/landing/discard",
     tag = "Admission — Landing",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_discard_landing(

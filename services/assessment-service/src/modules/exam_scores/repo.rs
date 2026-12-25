@@ -1,9 +1,9 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use service_clients::assessment::ReceiveExamScoreRequest;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
-use super::domain::ValidatedExamScore;
 use super::groups::ExamScoreGroupDto;
 
 const EXAM_SCORE_COLS: &str = "id, exam_session_id, enrollment_id, student_id, student_name, \
@@ -72,7 +72,7 @@ pub(crate) struct ExamScorePageFilter {
 
 pub(crate) async fn upsert_exam_score(
     pool: &PgPool,
-    input: &ValidatedExamScore,
+    input: &ReceiveExamScoreRequest,
 ) -> Result<ExamScoreRow, AppError> {
     let row = sqlx::query_as::<_, ExamScoreRow>(UPSERT_EXAM_SCORE_SQL)
         .bind(input.exam_session_id)

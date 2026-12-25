@@ -7,7 +7,6 @@ use crate::modules::students::domain::sort::sort_students;
 use crate::modules::students::domain::{StudentDto, StudentSortKey};
 use crate::modules::students::repo::queries::{self, ListDbSpec};
 use crate::modules::students::use_cases::enrich::{decorate_students, filter_students};
-use crate::shared::date::require_date;
 use crate::shared::excel::ExportStudentRow;
 use crate::shared::excel::writer::build_students_export;
 use crate::state::StudentState;
@@ -44,7 +43,7 @@ fn to_export_row(student: StudentDto) -> ExportStudentRow {
     let personal = student.personal;
     let birth_date = personal
         .as_ref()
-        .map_or_default(|p| format_birth_date(&p.birth_date));
+        .map_or_default(|p| p.birth_date.to_string());
     let classroom_code = student
         .enrollments
         .into_iter()
@@ -70,12 +69,4 @@ fn to_export_row(student: StudentDto) -> ExportStudentRow {
         username: student.user.username,
         is_active: student.user.is_active,
     }
-}
-
-fn format_birth_date(raw: &str) -> String {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return String::new();
-    }
-    require_date(trimmed).map_or_else(|_| trimmed.to_owned(), |date| date.to_string())
 }

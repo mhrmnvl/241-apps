@@ -10,11 +10,12 @@ use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::exam_offline::domain::{OFFLINE_IMPORT_MAX_BYTES, SCORE_SHEET_MIME};
-use crate::modules::exam_offline::dto::{OfflineImportForm, OfflineImportResultDto};
+use crate::modules::exam_offline::dto::OfflineImportResultDto;
 use crate::modules::exam_offline::use_cases;
 use crate::shared::multipart::extract_single_file;
 use crate::state::ExamState;
@@ -27,12 +28,10 @@ use super::{GRADE_PERMS, READ_PERMS};
     tag = "Exam Offline",
     summary = "Import scores from a filled score sheet (.xlsx or .csv) matched on No. Peserta",
     params(("id" = Uuid, Path)),
-    request_body(content = OfflineImportForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<OfflineImportResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -60,8 +59,6 @@ pub(crate) async fn handle_import_scores(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "The score sheet", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

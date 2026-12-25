@@ -19,12 +19,11 @@ use crate::state::IdentityState;
     post,
     path = "/accounts", operation_id = "provision",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     request_body = ProvisionAccountDto,
+    security(("provisioningToken" = [])),
     responses(
         (status = 201, body = ApiResponse<AccountProvisionResultResponseDto>),
         (status = 400),
-        (status = 401),
         (status = 409)
     )
 )]
@@ -42,9 +41,9 @@ pub async fn handle_provision(
     get,
     path = "/accounts/lookup", operation_id = "lookup",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     params(AccountLookupQuery),
-    responses((status = 200, body = ApiResponse<AccountLookupResponseDto>), (status = 401))
+    security(("provisioningToken" = [])),
+    responses((status = 200, body = ApiResponse<AccountLookupResponseDto>),)
 )]
 pub async fn handle_lookup(
     State(state): State<IdentityState>,
@@ -61,12 +60,11 @@ pub async fn handle_lookup(
     post,
     path = "/accounts/lookups", operation_id = "lookups",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     request_body = AccountLookupsDto,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<AccountLookupResponseDto>>),
         (status = 400),
-        (status = 401)
     )
 )]
 pub async fn handle_lookups(
@@ -83,12 +81,11 @@ pub async fn handle_lookups(
     post,
     path = "/accounts/passwords/reset", operation_id = "reset_passwords",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     request_body = ResetPasswordsDto,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ResetPasswordEntryDto>>),
         (status = 400),
-        (status = 401)
     )
 )]
 pub async fn handle_reset_passwords(

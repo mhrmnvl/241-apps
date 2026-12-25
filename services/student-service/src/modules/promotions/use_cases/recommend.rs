@@ -4,7 +4,6 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::ClassroomDetail;
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::clients::report_card_lookup::ReportCardAverage;
 use crate::modules::promotions::domain::{
     GenerateRecommendationInput, PromotableEnrollment, PromotionRecommendationDto, TargetClassroom,
@@ -13,6 +12,7 @@ use crate::modules::promotions::domain::{
 use crate::modules::promotions::repo::{self, ActivePromotionEnrollmentRow};
 use crate::modules::promotions::use_cases::semester_resolver;
 use crate::state::StudentState;
+use platform_core::profiles::FullProfile;
 
 pub(crate) async fn execute(
     state: &StudentState,
@@ -76,7 +76,7 @@ fn unique_user_ids(rows: &[ActivePromotionEnrollmentRow]) -> Vec<Uuid> {
 
 fn assemble_promotables(
     rows: Vec<ActivePromotionEnrollmentRow>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     source_classrooms: Vec<ClassroomDetail>,
     averages: Vec<ReportCardAverage>,
 ) -> Vec<PromotableEnrollment> {

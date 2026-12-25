@@ -27,7 +27,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<TeachingAssignmentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -62,7 +61,6 @@ pub(crate) async fn handle_list_teaching_assignments(
     responses(
         (status = 200, body = PaginatedResponse<TeachingAssignmentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -97,7 +95,6 @@ pub(crate) async fn handle_list_my_teaching_assignments(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<TeachingAssignmentDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -119,7 +116,6 @@ pub(crate) async fn handle_get_teaching_assignment(
     responses(
         (status = 201, body = ApiResponse<CreateTeachingAssignmentsResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -152,7 +148,6 @@ pub(crate) async fn handle_create_teaching_assignment(
     responses(
         (status = 200, body = ApiResponse<TeachingAssignmentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -184,7 +179,6 @@ pub(crate) async fn handle_update_teaching_assignment(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Teaching assignment deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

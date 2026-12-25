@@ -41,15 +41,10 @@ const onSubmit = handleSubmit(async (values) => {
   successMessage.value = null
   debugToken.value = null
   try {
-    const res = await authApi.forgotPassword({ login: values.login })
-    const msg = res.data?.message
-    successMessage.value = Array.isArray(msg)
-      ? msg.join(', ')
-      : (msg ?? 'Instruksi atur ulang kata sandi telah dikirim ke email Anda.')
-    if (res.data && 'debugToken' in res.data) {
-      debugToken.value =
-        (res.data as { debugToken?: string }).debugToken ?? null
-    }
+    const { debugToken: token } = await authApi.forgotPassword(values.login)
+    successMessage.value =
+      'Instruksi atur ulang kata sandi telah dikirim ke email Anda.'
+    debugToken.value = token ?? null
     toast.success('Permintaan atur ulang kata sandi berhasil diajukan')
   } catch (error) {
     notifyError(error, 'Gagal mengajukan atur ulang kata sandi.')

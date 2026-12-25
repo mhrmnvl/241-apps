@@ -9,7 +9,8 @@ use super::dto_parts::{
     AdmissionDocumentDto, AdmissionPaymentDto, ApplicationAchievementDto, ApplicationParentDto,
     ApplicationScholarshipDto, ApplicationUserSummaryDto, ApplicationWaveDto, NamedRefDto,
 };
-use crate::shared::enums::{AdmissionStatus, AdmissionType, UserGender};
+use crate::shared::enums::{AdmissionStatus, AdmissionType};
+use platform_core::gender::UserGender;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

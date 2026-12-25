@@ -42,8 +42,6 @@ pub(super) fn router() -> Router<EmployeeState> {
     params(ListComponentsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SalaryComponentDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_components(
@@ -64,8 +62,6 @@ pub(crate) async fn handle_list_components(
     responses(
         (status = 201, body = ApiResponse<SalaryComponentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )
@@ -91,8 +87,6 @@ pub(crate) async fn handle_create_component(
     responses(
         (status = 200, body = ApiResponse<SalaryComponentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -118,8 +112,6 @@ pub(crate) async fn handle_update_component(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

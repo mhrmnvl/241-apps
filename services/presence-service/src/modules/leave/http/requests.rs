@@ -59,8 +59,7 @@ pub(super) fn router() -> Router<PresenceState> {
     get, path = "/presence/leave-requests", tag = "Leave", params(ListLeaveRequestsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LeaveRequestDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_leave_requests(
@@ -83,8 +82,7 @@ pub(crate) async fn handle_list_leave_requests(
     get, path = "/presence/leave-requests/me", tag = "Leave", params(MyLeaveRequestsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LeaveRequestDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_my_leave_requests(
@@ -107,8 +105,7 @@ pub(crate) async fn handle_get_my_leave_requests(
     post, path = "/presence/leave-requests", tag = "Leave", request_body = CreateLeaveRequestInput,
     responses(
         (status = 201, body = ApiResponse<LeaveRequestDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -128,7 +125,6 @@ pub(crate) async fn handle_submit_leave_request(
     post, path = "/presence/leave-requests/{id}/approve", tag = "Leave", params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LeaveRequestDto>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
@@ -150,8 +146,7 @@ pub(crate) async fn handle_approve_leave_request(
     params(("id" = Uuid, Path)), request_body = RejectLeaveRequestInput,
     responses(
         (status = 200, body = ApiResponse<LeaveRequestDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -172,7 +167,6 @@ pub(crate) async fn handle_reject_leave_request(
     post, path = "/presence/leave-requests/{id}/withdraw", tag = "Leave", params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LeaveRequestDto>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

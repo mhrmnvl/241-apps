@@ -23,7 +23,6 @@ use crate::state::CounselingState;
     params(ListLettersQuery),
     responses(
         (status = 200, body = PaginatedResponse<LetterSummaryDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_letters(
@@ -61,7 +60,6 @@ pub(crate) async fn handle_list_letters(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -82,7 +80,6 @@ pub(crate) async fn handle_get_letter(
     responses(
         (status = 201, body = ApiResponse<LetterDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_letter(
@@ -105,7 +102,6 @@ pub(crate) async fn handle_create_letter(
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -129,7 +125,6 @@ pub(crate) async fn handle_update_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

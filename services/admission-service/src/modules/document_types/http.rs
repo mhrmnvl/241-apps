@@ -61,11 +61,8 @@ pub(super) fn bulk_router() -> Router<AdmissionState> {
     get,
     path = "/admissions/document-types",
     tag = "Admission — Document types",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<DocumentTypeDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_document_types(
@@ -81,12 +78,9 @@ pub(crate) async fn handle_list_document_types(
     path = "/admissions/document-types",
     tag = "Admission — Document types",
     request_body = CreateDocumentTypeRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<DocumentTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -107,12 +101,9 @@ pub(crate) async fn handle_create_document_type(
     path = "/admissions/document-types/order",
     tag = "Admission — Document types",
     request_body = ReorderDocumentTypesRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<DocumentTypeDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_reorder_document_types(
@@ -133,12 +124,9 @@ pub(crate) async fn handle_reorder_document_types(
     tag = "Admission — Document types",
     params(("id" = Uuid, Path, description = "Document type ID")),
     request_body = UpdateDocumentTypeRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<DocumentTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -161,11 +149,8 @@ pub(crate) async fn handle_update_document_type(
     path = "/admissions/document-types/{id}",
     tag = "Admission — Document types",
     params(("id" = Uuid, Path, description = "Document type ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 204, description = "Document type deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

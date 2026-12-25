@@ -1,21 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn(),
+  exchange: vi.fn(),
   setAccessToken: vi.fn(),
-  fetchIdentity: vi.fn(),
+  me: vi.fn(),
   persistUser: vi.fn(),
   setUser: vi.fn(),
   assign: vi.fn(),
 }))
 
-vi.mock('@mts241alikhlash/web-shared/utils/api', () => ({
+vi.mock('@mts241alikhlash/web-shared/utils/auth-session', () => ({
   API_BASE_URL: '',
   setAccessToken: mocks.setAccessToken,
 }))
-vi.mock('./authIdentityService', () => ({
-  authIdentityService: { fetchIdentity: mocks.fetchIdentity },
-}))
+vi.mock('../api/authApi', () => ({ authApi: { me: mocks.me } }))
+vi.mock('../api/ssoApi', () => ({ ssoApi: { exchange: mocks.exchange } }))
 vi.mock('./authSessionService', () => ({
   authSessionService: { persistUser: mocks.persistUser },
 }))
@@ -37,16 +36,9 @@ function pending(): { state: string; verifier: string; target: string } {
   }
 }
 
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-
 beforeEach(() => {
   vi.clearAllMocks()
   stored.clear()
-  vi.stubGlobal('fetch', mocks.fetch)
   vi.stubGlobal('window', {
     location: { origin: 'https://employee.test', assign: mocks.assign },
     sessionStorage: {
@@ -63,12 +55,14 @@ describe('safeTarget', () => {
     expect(safeTarget(value, '/home')).toBe(value)
   })
 
-  it.each(['//evil.example', 'https://evil.example', '/\\evil.example', 5])(
-    'replaces %p with the fallback',
-    (value) => {
-      expect(safeTarget(value, '/home')).toBe('/home')
-    },
-  )
+  it.each([
+    '//evil.example',
+    'https://evil.example',
+    '/\\evil.example',
+    'payroll',
+  ])('replaces %p with the fallback', (value) => {
+    expect(safeTarget(value, '/home')).toBe('/home')
+  })
 })
 
 describe('ssoService.startSignIn', () => {
@@ -106,26 +100,17 @@ describe('ssoService.completeSignIn', () => {
 
   it('trades the code, stores the session and returns the target', async () => {
     const { state, verifier } = pending()
-    mocks.fetch.mockResolvedValue(
-      json(200, { data: { accessToken: 'access' } }),
-    )
-    mocks.fetchIdentity.mockResolvedValue({ id: 'u1' })
+    mocks.exchange.mockResolvedValue({ accessToken: 'access' })
+    mocks.me.mockResolvedValue({ id: 'u1' })
 
     await expect(ssoService.completeSignIn('the-code', state)).resolves.toBe(
       '/payroll',
     )
-    expect(mocks.fetch).toHaveBeenCalledWith(
-      '/sso/exchange',
-      expect.objectContaining({
-        method: 'POST',
-        credentials: 'include',
-        body: JSON.stringify({
-          code: 'the-code',
-          code_verifier: verifier,
-          redirect_uri: 'https://employee.test/oauth/callback',
-        }),
-      }),
-    )
+    expect(mocks.exchange).toHaveBeenCalledWith({
+      code: 'the-code',
+      code_verifier: verifier,
+      redirect_uri: 'https://employee.test/oauth/callback',
+    })
     expect(mocks.setAccessToken).toHaveBeenCalledWith('access')
     expect(mocks.setUser).toHaveBeenCalledWith({ id: 'u1' })
     expect(stored.has('sso_pending')).toBe(false)
@@ -135,15 +120,13 @@ describe('ssoService.completeSignIn', () => {
     await expect(
       ssoService.completeSignIn('the-code', 'forged'),
     ).resolves.toBeNull()
-    expect(mocks.fetch).not.toHaveBeenCalled()
+    expect(mocks.exchange).not.toHaveBeenCalled()
   })
 
   it('cannot be completed twice', async () => {
     const { state } = pending()
-    mocks.fetch.mockResolvedValue(
-      json(200, { data: { accessToken: 'access' } }),
-    )
-    mocks.fetchIdentity.mockResolvedValue({ id: 'u1' })
+    mocks.exchange.mockResolvedValue({ accessToken: 'access' })
+    mocks.me.mockResolvedValue({ id: 'u1' })
     await ssoService.completeSignIn('the-code', state)
 
     await expect(
@@ -152,7 +135,7 @@ describe('ssoService.completeSignIn', () => {
   })
 
   it('answers null when the server refuses the code', async () => {
-    mocks.fetch.mockResolvedValue(json(400, { message: 'bad code' }))
+    mocks.exchange.mockRejectedValue(new Error('bad code'))
 
     await expect(
       ssoService.completeSignIn('the-code', pending().state),

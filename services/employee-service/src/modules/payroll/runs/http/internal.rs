@@ -12,10 +12,10 @@ use crate::state::EmployeeState;
     path = "/payroll/internal/runs",
     tag = "Payroll Internal",
     params(PayrollRunQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<PayrollRunDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

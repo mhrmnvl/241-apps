@@ -16,12 +16,10 @@ use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, HttpAuditLogClient};
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, Identity, IdentityCacheConfig, IdentityPort};
+use platform_core::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
-use presence_service::clients::profile_lookup::{
-    HttpProfileLookup, ProfileLookupPort, ProfileSummary,
-};
 use presence_service::clients::school_calendar::{HttpSchoolCalendar, SchoolCalendarPort};
 use presence_service::shared::clock::ClockPort;
 use presence_service::state::PresenceState;
@@ -112,7 +110,7 @@ impl IdentityPort for StubIdentityPort {
 
 #[derive(Default)]
 pub(crate) struct MockProfileLookup {
-    profiles: RwLock<HashMap<Uuid, ProfileSummary>>,
+    profiles: RwLock<HashMap<Uuid, NameProfile>>,
     fail_503: AtomicBool,
     calls: AtomicUsize,
 }
@@ -122,7 +120,7 @@ impl MockProfileLookup {
         Self::default()
     }
 
-    pub(crate) async fn insert(&self, profile: ProfileSummary) {
+    pub(crate) async fn insert(&self, profile: NameProfile) {
         self.profiles.write().await.insert(profile.user_id, profile);
     }
 
@@ -136,11 +134,11 @@ impl MockProfileLookup {
 }
 
 #[async_trait]
-impl ProfileLookupPort for MockProfileLookup {
-    async fn resolve_profiles(
+impl ProfileLookup<NameProfile> for MockProfileLookup {
+    async fn find_by_user_ids(
         &self,
         user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
             return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
@@ -213,7 +211,7 @@ impl TestHarness {
             cookie_secure: false,
             identity: Arc::clone(&identity) as Arc<dyn IdentityPort>,
             audit_log: Arc::clone(&audit_log) as Arc<dyn AuditLogClient>,
-            profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookupPort>,
+            profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookup<NameProfile>>,
             school_calendar: Arc::clone(&calendar) as Arc<dyn SchoolCalendarPort>,
             clock: Arc::clone(&clock) as Arc<dyn ClockPort>,
         };
@@ -259,7 +257,7 @@ impl TestHarness {
                 TEST_PROVISIONING_TOKEN.to_owned(),
                 timeout,
             )),
-            profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+            profile_lookup: Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
                 client.clone(),
                 mock_uri.to_owned(),
                 Duration::ZERO,

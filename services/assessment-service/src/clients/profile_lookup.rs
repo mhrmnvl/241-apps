@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use std::collections::HashMap;
 use std::time::Duration;
@@ -19,6 +20,7 @@ pub struct ProfileSummary {
     pub username: String,
     pub is_active: bool,
     pub name: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub nik: String,
     #[serde(default)]

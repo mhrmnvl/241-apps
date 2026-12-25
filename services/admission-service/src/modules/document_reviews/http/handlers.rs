@@ -21,12 +21,9 @@ use crate::state::AdmissionState;
     operation_id = "handle_get_document_reviews_queue",
     tag = "Admission — Document review",
     params(DocumentReviewQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<DocumentReviewRowDto, DocumentReviewMetaDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -43,11 +40,8 @@ pub(crate) async fn handle_get_queue(
     path = "/admissions/document-reviews/{applicationId}",
     tag = "Admission — Document review",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<DocumentReviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -71,12 +65,9 @@ pub(crate) async fn handle_get_detail(
         ("documentId" = Uuid, Path, description = "Document ID")
     ),
     request_body = SaveDocumentDecisionRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<ReviewDocumentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -100,12 +91,9 @@ pub(crate) async fn handle_save_decision(
     tag = "Admission — Document review",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = SendDocumentReviewRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<DocumentReviewSendDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

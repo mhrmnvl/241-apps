@@ -12,7 +12,7 @@ use tokio::sync::{Mutex, watch};
 use uuid::Uuid;
 
 use crate::error::AppError;
-use crate::profiles::{ProfileBatchClient, ProfileName};
+use crate::profiles::{NameProfile, ProfileBatchClient};
 use crate::service_client::ServiceClient;
 
 const NAMES_TTL: Duration = Duration::from_mins(10);
@@ -63,7 +63,7 @@ struct IdentityInner {
 
 pub struct HttpIdentityClient {
     inner: Arc<IdentityInner>,
-    names: ProfileBatchClient<ProfileName>,
+    names: ProfileBatchClient<NameProfile>,
 }
 
 impl HttpIdentityClient {

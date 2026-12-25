@@ -3,9 +3,9 @@ use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -25,8 +25,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = PaginatedResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_transfer_confirmations(
@@ -46,8 +44,6 @@ pub(crate) async fn handle_list_transfer_confirmations(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -74,8 +70,6 @@ pub(crate) async fn handle_download_transfer_confirmation_proof(
     responses(
         (status = 200, body = ApiResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -103,8 +97,6 @@ pub(crate) async fn handle_approve_transfer_confirmation(
     responses(
         (status = 200, body = ApiResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

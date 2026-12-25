@@ -40,9 +40,9 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     post,
     path = "/presence/scans/pair",
     tag = "Gate Scans",
+    security(("deviceToken" = [])),
     responses(
         (status = 204, description = "Kiosk paired with a device cookie"),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_pair_device(
@@ -61,6 +61,7 @@ pub(crate) async fn handle_pair_device(
     post,
     path = "/presence/scans/unpair",
     tag = "Gate Scans",
+    security(()),
     responses(
         (status = 204, description = "Kiosk device cookie removed")
     )
@@ -76,9 +77,9 @@ pub(crate) async fn handle_unpair_device(
     get,
     path = "/presence/scans/clock",
     tag = "Gate Scans",
+    security(("deviceToken" = [])),
     responses(
         (status = 200, body = ApiResponse<ClockAnchor>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_clock(
@@ -93,10 +94,10 @@ pub(crate) async fn handle_get_clock(
     path = "/presence/scans",
     tag = "Gate Scans",
     request_body = RecordScanInput,
+    security(("deviceToken" = [])),
     responses(
         (status = 201, body = ApiResponse<ScanResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -115,10 +116,10 @@ pub(crate) async fn handle_record_scan(
     path = "/presence/scans/batch",
     tag = "Gate Scans",
     request_body = RecordBatchScansInput,
+    security(("deviceToken" = [])),
     responses(
         (status = 201, body = ApiResponse<Vec<BatchScanResultDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -140,8 +141,6 @@ pub(crate) async fn handle_record_batch(
     responses(
         (status = 200, body = PaginatedResponse<ScanListItemDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_scans(

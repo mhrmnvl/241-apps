@@ -18,22 +18,19 @@ const columns: DataTableColumnDef[] = [
 ]
 const data: Row[] = [{ id: '1', name: 'Ahmad' }]
 
-const headers = (w: ReturnType<typeof mount>) =>
-  Object.fromEntries(w.findAll('th').map((th) => [th.text(), th])) as Record<
-    string,
-    ReturnType<typeof w.get>
-  >
+const headers = (w: ReturnType<typeof mount>) => (label: string) =>
+  w.findAll('th').find((th) => th.text() === label)!
 
 describe('DataTable pinned columns', () => {
   it('pins only actions to the right by default', () => {
     const th = headers(mount(DataTable, { props: { columns, data } }))
-    expect(th['Aksi']!.classes()).toEqual(
+    expect(th('Aksi').classes()).toEqual(
       expect.arrayContaining(['sticky', 'border-l']),
     )
-    expect((th['Aksi']!.element as HTMLElement).style.right).toBe('0px')
-    expect((th['Aksi']!.element as HTMLElement).style.width).toBe('')
-    expect(th['Status']!.classes()).not.toContain('sticky')
-    expect(th['Pilih']!.classes()).not.toContain('sticky')
+    expect((th('Aksi').element as HTMLElement).style.right).toBe('0px')
+    expect((th('Aksi').element as HTMLElement).style.width).toBe('')
+    expect(th('Status').classes()).not.toContain('sticky')
+    expect(th('Pilih').classes()).not.toContain('sticky')
   })
 
   it('pins left and several right columns without overlap', () => {
@@ -45,15 +42,15 @@ describe('DataTable pinned columns', () => {
       },
     })
     const th = headers(w)
-    const style = (key: string) => (th[key]!.element as HTMLElement).style
+    const style = (key: string) => (th(key).element as HTMLElement).style
     expect(style('Pilih').left).toBe('0px')
     expect(style('Aksi').right).toBe('0px')
     expect(style('Status').right).toBe('60px')
     expect(style('Status').width).toBe('120px')
-    expect(th['Pilih']!.classes()).toContain('border-r')
-    expect(th['Status']!.classes()).toContain('border-l')
-    expect(th['Aksi']!.classes()).not.toContain('border-l')
-    expect(th['Nama']!.classes()).not.toContain('sticky')
+    expect(th('Pilih').classes()).toContain('border-r')
+    expect(th('Status').classes()).toContain('border-l')
+    expect(th('Aksi').classes()).not.toContain('border-l')
+    expect(th('Nama').classes()).not.toContain('sticky')
   })
 
   it('applies the same pins to body cells', () => {
@@ -65,10 +62,10 @@ describe('DataTable pinned columns', () => {
       },
     })
     const cells = w.findAll('td')
-    expect((cells[0]!.element as HTMLElement).style.left).toBe('0px')
-    expect((cells[2]!.element as HTMLElement).style.right).toBe('60px')
-    expect((cells[3]!.element as HTMLElement).style.right).toBe('0px')
-    expect(cells[1]!.classes()).not.toContain('sticky')
+    expect((cells[0].element as HTMLElement).style.left).toBe('0px')
+    expect((cells[2].element as HTMLElement).style.right).toBe('60px')
+    expect((cells[3].element as HTMLElement).style.right).toBe('0px')
+    expect(cells[1].classes()).not.toContain('sticky')
   })
 })
 
@@ -115,7 +112,7 @@ describe('DataTable mobile cards', () => {
 
   it('shows the strong column as the title and the others as label and value', () => {
     const cards = mountCards().get('[data-slot="data-table-cards"]')
-    const first = cards.findAll('li')[0]!
+    const first = cards.findAll('li')[0]
     expect(first.text()).toContain('Ahmad')
     expect(first.text()).toContain('Gelombang')
     expect(first.text()).toContain('G1')
@@ -214,7 +211,7 @@ describe('DataTable mobile cards', () => {
 
   it('keeps the built-in search on phones', async () => {
     const w = mountCards({ filterColumn: 'name', filterPlaceholder: 'Cari' })
-    await phoneToolbar(w)[0]!.get('input[type="search"]').setValue('Budi')
+    await phoneToolbar(w)[0].get('input[type="search"]').setValue('Budi')
     const cards = w.get('[data-slot="data-table-cards"]')
     expect(cards.text()).toContain('Budi')
     expect(cards.text()).not.toContain('Ahmad')
@@ -225,8 +222,8 @@ describe('DataTable mobile cards', () => {
       props: { columns: cardColumns, data: rows, mobile: 'cards' },
       slots: { filters: 'Tahun', 'header-right': 'Kirim' },
     })
-    expect(phoneToolbar(w)[0]!.text()).toContain('Tahun')
-    expect(phoneToolbar(w)[0]!.text()).toContain('Kirim')
+    expect(phoneToolbar(w)[0].text()).toContain('Tahun')
+    expect(phoneToolbar(w)[0].text()).toContain('Kirim')
   })
 
   it('leaves the phone toolbar to a page that gives its own', () => {
@@ -238,7 +235,7 @@ describe('DataTable mobile cards', () => {
         'mobile-toolbar': 'Cari',
       },
     })
-    expect(phoneToolbar(w)[0]!.text()).toBe('Cari')
+    expect(phoneToolbar(w)[0].text()).toBe('Cari')
   })
 
   it('draws no phone toolbar when there is nothing to put in it', () => {
@@ -292,12 +289,12 @@ describe('DataTable row click', () => {
     expect(tr.classes()).toContain('cursor-pointer')
 
     const cells = w.findAll('tbody td')
-    await cells[0]!.trigger('click')
-    await cells[2]!.trigger('click')
+    await cells[0].trigger('click')
+    await cells[2].trigger('click')
     await w.get('.inline-btn').trigger('click')
     expect(onRowClick).not.toHaveBeenCalled()
 
-    await cells[1]!.trigger('click')
+    await cells[1].trigger('click')
     expect(onRowClick).toHaveBeenCalledTimes(1)
     expect(onRowClick).toHaveBeenCalledWith(data[0])
   })
@@ -316,7 +313,7 @@ describe('DataTable row click', () => {
     const card = w.get('[data-slot="data-table-cards"] li')
     expect(card.classes()).toContain('cursor-pointer')
 
-    await card.findAll('div')[0]!.trigger('click')
+    await card.findAll('div')[0].trigger('click')
     await w.get('.inline-btn').trigger('click')
     expect(onRowClick).not.toHaveBeenCalled()
 
@@ -343,13 +340,13 @@ describe('DataTable row click', () => {
       },
     })
     const trs = w.findAll('tbody tr')
-    expect(trs[0]!.classes()).not.toContain('cursor-pointer')
-    expect(trs[1]!.classes()).toContain('cursor-pointer')
+    expect(trs[0].classes()).not.toContain('cursor-pointer')
+    expect(trs[1].classes()).toContain('cursor-pointer')
 
-    await trs[0]!.trigger('click')
+    await trs[0].trigger('click')
     expect(onRowClick).not.toHaveBeenCalled()
 
-    await trs[1]!.trigger('click')
+    await trs[1].trigger('click')
     expect(onRowClick).toHaveBeenCalledWith(rows[1])
   })
 })
@@ -426,11 +423,11 @@ describe('DataTable sorting', () => {
 
     await w.get('th button').trigger('click')
     expect(names(w)).toEqual(['Ahmad', 'Budi', 'Citra'])
-    expect(w.findAll('th')[0]!.attributes('aria-sort')).toBe('ascending')
+    expect(w.findAll('th')[0].attributes('aria-sort')).toBe('ascending')
 
     await w.get('th button').trigger('click')
     expect(names(w)).toEqual(['Citra', 'Budi', 'Ahmad'])
-    expect(w.findAll('th')[0]!.attributes('aria-sort')).toBe('descending')
+    expect(w.findAll('th')[0].attributes('aria-sort')).toBe('descending')
 
     await w.get('th button').trigger('click')
     expect(names(w)).toEqual(['Budi', 'Ahmad', 'Citra'])
@@ -476,7 +473,7 @@ describe('DataTable sorting', () => {
     expect(w.emitted('update:sort')![0]).toEqual([{ id: 'total', desc: false }])
 
     await w.setProps({ sort: { id: 'total', desc: false } })
-    expect(w.findAll('th')[0]!.attributes('aria-sort')).toBe('ascending')
+    expect(w.findAll('th')[0].attributes('aria-sort')).toBe('ascending')
     await w.get('th button').trigger('click')
     expect(w.emitted('update:sort')![1]).toEqual([{ id: 'total', desc: true }])
 

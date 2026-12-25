@@ -14,7 +14,6 @@ use crate::state::StudentState;
     tag = "Students",
     responses(
         (status = 200, body = ApiResponse<StudentDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -33,7 +32,6 @@ pub(crate) async fn handle_get_my_student(
     tag = "Students",
     responses(
         (status = 200, body = ApiResponse<Option<MyClassroomDto>>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_my_classroom(

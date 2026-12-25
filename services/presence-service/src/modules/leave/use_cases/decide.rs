@@ -20,7 +20,7 @@ pub(crate) async fn reject(
         .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     let profiles = state
         .profile_lookup
-        .resolve_profiles(&[preloaded.request.requester_id, approver_id])
+        .find_by_user_ids(&[preloaded.request.requester_id, approver_id])
         .await?;
 
     let mut tx = state.pool.begin().await?;
@@ -65,7 +65,7 @@ pub(crate) async fn withdraw(
     if let Some(aid) = preloaded.request.approver_id {
         lookup_ids.push(aid);
     }
-    let profiles = state.profile_lookup.resolve_profiles(&lookup_ids).await?;
+    let profiles = state.profile_lookup.find_by_user_ids(&lookup_ids).await?;
 
     let mut tx = state.pool.begin().await?;
     let locked = lock_request_for_update_in_tx(&mut tx, id)

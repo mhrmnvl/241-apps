@@ -26,7 +26,6 @@ use crate::state::StudentState;
     params(ListParentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<ParentDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_parents(
@@ -62,7 +61,6 @@ pub(crate) async fn handle_list_parents(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ParentDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -85,7 +83,6 @@ pub(crate) async fn handle_get_parent(
     responses(
         (status = 201, body = ApiResponse<ParentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -117,7 +114,6 @@ pub(crate) async fn handle_create_parent(
     responses(
         (status = 200, body = ApiResponse<ParentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -148,7 +144,6 @@ pub(crate) async fn handle_update_parent(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Parent deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

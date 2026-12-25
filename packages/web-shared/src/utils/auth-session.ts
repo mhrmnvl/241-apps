@@ -45,11 +45,13 @@ function clearSession() {
   }
 }
 
-async function parseJsonSafe(response: Response): Promise<unknown> {
+async function parseJsonSafe(
+  response: Response,
+): Promise<RefreshTokenResponse & ServiceErrorBody> {
   const text = await response.text()
-  if (!text) return undefined
+  if (!text) return {}
   try {
-    return JSON.parse(text) as unknown
+    return JSON.parse(text) as RefreshTokenResponse & ServiceErrorBody
   } catch {
     return { message: text }
   }
@@ -72,23 +74,25 @@ function refreshSession(): Promise<RefreshedSession> {
     })
     .then(async (res) => {
       const payload = await parseJsonSafe(res)
-      if (!res.ok) {
-        const body =
-          payload && typeof payload === 'object'
-            ? (payload as ServiceErrorBody)
-            : {}
-        throw new ServiceRequestError(res.status, body)
-      }
-      const parsed = (payload ?? {}) as RefreshTokenResponse
-      const token = parsed.data?.accessToken ?? parsed.accessToken
+      if (!res.ok) throw new ServiceRequestError(res.status, payload)
+      const token = payload.data?.accessToken ?? payload.accessToken
       if (!token) throw new Error('No access token in refresh response')
       setAccessToken(token)
-      return { token, user: parsed.data?.user ?? parsed.user ?? null }
+      return { token, user: payload.data?.user ?? payload.user ?? null }
     })
     .finally(() => {
       inflight = null
     })
   return inflight
+}
+
+async function restoreSession(): Promise<RefreshedUser | null> {
+  try {
+    return (await refreshSession()).user
+  } catch (error: unknown) {
+    if (!notifyIfOutage(error)) clearSession()
+    return null
+  }
 }
 
 async function refreshAccessToken(): Promise<string> {
@@ -120,6 +124,6 @@ export {
   getAccessToken,
   handleRefreshFailure,
   refreshAccessToken,
-  refreshSession,
+  restoreSession,
   setAccessToken,
 }

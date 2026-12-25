@@ -194,7 +194,7 @@ impl IdentityLookupPort for StubIdentityLookup {
         Err(AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
     }
 
-    async fn resolve_profiles(
+    async fn find_by_user_ids(
         &self,
         _user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, PersonProfileRef>, AppError> {

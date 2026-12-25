@@ -222,7 +222,7 @@ impl IdentityLookupPort for FakeIdentityLookup {
         }
     }
 
-    async fn resolve_profiles(
+    async fn find_by_user_ids(
         &self,
         _user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, PersonProfileRef>, AppError> {

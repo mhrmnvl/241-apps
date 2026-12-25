@@ -11,13 +11,13 @@ use service_clients::student::StudentClient;
 use tokio::sync::{Mutex, watch};
 
 use crate::clients::normalize_optional_url;
-use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::school_snapshot::SchoolSnapshotPort;
 use crate::clients::school_snapshot::fetch::{
     fetch_academic, fetch_employee, fetch_identity, fetch_student,
 };
 use crate::clients::school_snapshot::models::SchoolSnapshot;
 use crate::clients::school_snapshot::store::SnapshotStore;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 
 const DEFAULT_STALE_IF_ERROR_TTL: Duration = Duration::from_secs(3_600);
 
@@ -26,7 +26,7 @@ struct SnapshotInner {
     academic: Option<AcademicClient>,
     employee: Option<EmployeeClient>,
     student: Option<StudentClient>,
-    profile_lookup: Arc<dyn ProfileLookupPort>,
+    profile_lookup: Arc<dyn ProfileLookup<NameProfile>>,
     ttl: Duration,
     stale_ttl: Duration,
     state: Mutex<SnapshotStore>,
@@ -111,7 +111,7 @@ impl HttpSchoolSnapshot {
         academic_url: Option<String>,
         employee_url: Option<String>,
         student_url: Option<String>,
-        profile_lookup: Arc<dyn ProfileLookupPort>,
+        profile_lookup: Arc<dyn ProfileLookup<NameProfile>>,
         ttl: Duration,
     ) -> Self {
         Self {

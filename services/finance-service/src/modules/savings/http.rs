@@ -2,9 +2,9 @@ use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -39,8 +39,6 @@ pub(super) fn router() -> Router<FinanceState> {
     responses(
         (status = 200, body = StudentSavingsAccountListResponse),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_savings_accounts(
@@ -63,8 +61,6 @@ pub(crate) async fn handle_list_savings_accounts(
     responses(
         (status = 200, body = StudentSavingsTransactionListResponse),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -87,8 +83,6 @@ pub(crate) async fn handle_list_savings_transactions(
     responses(
         (status = 201, body = ApiResponse<StudentSavingsTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -113,8 +107,6 @@ pub(crate) async fn handle_deposit_savings(
     responses(
         (status = 201, body = ApiResponse<StudentSavingsTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -140,8 +132,6 @@ pub(crate) async fn handle_withdraw_savings(
     responses(
         (status = 200, body = ApiResponse<StudentSavingsTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

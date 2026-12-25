@@ -60,10 +60,3 @@ pub struct VoidPaymentRequest {
     #[serde(default)]
     pub reversal_date: Option<Date>,
 }
-
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadPaymentProofForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}

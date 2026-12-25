@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
@@ -29,6 +30,7 @@ pub(crate) struct ExtracurricularScoreDto {
     pub student_name: Option<String>,
     pub student_nis: Option<String>,
     pub student_nisn: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub student_gender: Option<String>,
     pub classroom_code: Option<String>,
     pub grade_name: Option<String>,

@@ -1,9 +1,9 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -22,8 +22,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = PaginatedResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_cash_transactions(
@@ -43,8 +41,6 @@ pub(crate) async fn handle_list_cash_transactions(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -66,8 +62,6 @@ pub(crate) async fn handle_get_cash_transaction(
     responses(
         (status = 201, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -91,8 +85,6 @@ pub(crate) async fn handle_create_cash_transaction(
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

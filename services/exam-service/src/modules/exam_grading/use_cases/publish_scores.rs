@@ -10,8 +10,9 @@ use crate::modules::exam_grading::repo::publications::{find_candidates, mark_fai
 use crate::modules::exam_grading::repo::sessions::find_session_by_id;
 use crate::modules::exam_schedules::find_schedule_by_id;
 use crate::modules::exam_sessions::{ExamSession, ExamSessionStatus};
-use crate::shared::score_payload::{ExamScorePayload, scale_score};
+use crate::shared::score_scale::scale_score;
 use crate::state::ExamState;
+use service_clients::assessment::ReceiveExamScoreRequest;
 
 use super::{StudentLabel, student_refs_by_ids};
 
@@ -55,7 +56,7 @@ async fn build_payload(
     state: &ExamState,
     session: &ExamSession,
     now: Timestamp,
-) -> Result<ExamScorePayload, PrepareError> {
+) -> Result<ReceiveExamScoreRequest, PrepareError> {
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await
         .map_err(|err| PrepareError::Transient(err.to_string()))?
@@ -73,7 +74,7 @@ async fn build_payload(
     let student = best_effort_student_label(state, session.student_id).await;
     let raw_score = session.raw_score.unwrap_or(0.0);
     let max_score = session.max_score.unwrap_or(0.0);
-    Ok(ExamScorePayload {
+    Ok(ReceiveExamScoreRequest {
         exam_session_id: session.id,
         enrollment_id,
         student_id: session.student_id,

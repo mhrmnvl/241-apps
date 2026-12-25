@@ -34,8 +34,6 @@ pub(super) fn router() -> Router<InventoryState> {
     responses(
         (status = 201, body = ApiResponse<Vec<InventoryAssetUnitDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -59,8 +57,6 @@ pub(crate) async fn handle_add_units(
     params(AssetUnitListQuery),
     responses(
         (status = 200, body = PaginatedResponse<InventoryAssetUnitDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_units(
@@ -82,8 +78,6 @@ pub(crate) async fn handle_list_units(
     responses(
         (status = 200, body = ApiResponse<InventoryAssetUnitDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -113,8 +107,6 @@ pub(crate) async fn handle_update_unit(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Asset unit deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

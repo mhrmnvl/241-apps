@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
-import { makeTestUser } from '@/__tests__/fixtures'
+import { makeTestUser } from '@/test/fixtures'
 import { mediaApi } from '../api/mediaApi'
 import {
   resetDraftMediaPreviewsForTest,

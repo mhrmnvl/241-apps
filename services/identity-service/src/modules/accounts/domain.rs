@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -28,6 +29,7 @@ fn default_country() -> String {
 pub struct ProvisionAccountProfileDto {
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     #[schema(format = Date)]
@@ -75,6 +77,7 @@ pub struct SetAccountActiveDto {
 pub struct UpdateAccountProfileDto {
     pub name: Option<String>,
     pub nik: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub birth_place: Option<String>,
     #[schema(format = Date)]
@@ -135,6 +138,7 @@ pub struct AccountProfileResponseDto {
     pub user_id: String,
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     pub birth_date: Date,

@@ -5,8 +5,8 @@ use common::{TestHarness, TestResult, send_json};
 use jiff::Timestamp;
 use jiff::civil::Date;
 use platform_core::identity::Identity;
+use platform_core::profiles::NameProfile;
 use platform_core::time::jakarta_tz;
-use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::modules::credentials::PresenceSubjectType;
 use presence_service::modules::daily_records::{
     PresenceDayStatus, PresenceValueSource, UpsertScanCheckInInput, find_by_user_and_date,
@@ -34,8 +34,8 @@ fn jkt(
     Ok(jakarta_tz().to_timestamp(d(y, m, day)?.at(h, min, s, 0))?)
 }
 
-fn profile(user_id: Uuid, username: &str, name: &str) -> ProfileSummary {
-    ProfileSummary {
+fn profile(user_id: Uuid, username: &str, name: &str) -> NameProfile {
+    NameProfile {
         user_id,
         username: username.to_owned(),
         is_active: true,
@@ -579,7 +579,7 @@ async fn patch_daily_record_enforces_rules_writes_corrections_and_applies_call_b
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn list_and_detail_filter_sort_paginate_and_resolve_profiles(pool: PgPool) -> TestResult {
+async fn list_and_detail_filter_sort_paginate_and_find_by_user_ids(pool: PgPool) -> TestResult {
     let harness = TestHarness::new(pool.clone());
     let reader = harness
         .identity

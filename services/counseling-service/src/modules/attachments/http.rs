@@ -63,7 +63,6 @@ fn sanitize_header_filename(raw: &str) -> String {
     ),
     responses(
         (status = 200, description = "Attachment file bytes", content_type = "application/octet-stream"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

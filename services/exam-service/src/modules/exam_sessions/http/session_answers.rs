@@ -31,8 +31,6 @@ use crate::state::ExamState;
     responses(
         (status = 201, body = ApiResponse<SavedAnswerAckDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -67,8 +65,6 @@ pub(crate) async fn handle_save_answer(
     responses(
         (status = 200, body = ApiResponse<SaveAnswersBatchResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -110,8 +106,6 @@ pub(crate) async fn handle_save_answers_batch(
     responses(
         (status = 200, body = ApiResponse<SubmitSessionResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)

@@ -38,8 +38,6 @@ pub(super) fn router() -> Router<FinanceState> {
     responses(
         (status = 200, body = ApiResponse<Vec<CashAccountDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_cash_accounts(
@@ -60,8 +58,6 @@ pub(crate) async fn handle_list_cash_accounts(
     responses(
         (status = 201, body = ApiResponse<CashAccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -84,8 +80,6 @@ pub(crate) async fn handle_create_cash_account(
     request_body = SetCashAccountStatusRequest,
     responses(
         (status = 200, body = ApiResponse<CashAccountDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -109,8 +103,6 @@ pub(crate) async fn handle_set_cash_account_status(
     responses(
         (status = 200, body = ApiResponse<CashAccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

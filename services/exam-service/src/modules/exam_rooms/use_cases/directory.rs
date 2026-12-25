@@ -3,13 +3,13 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::exam_rooms::seat_generate::SeatGender;
 use crate::state::ExamState;
+use platform_core::gender::UserGender;
 
 pub(crate) struct StudentDirectoryEntry {
     pub(crate) nis: String,
     pub(crate) name: Option<String>,
-    pub(crate) gender: Option<SeatGender>,
+    pub(crate) gender: Option<UserGender>,
 }
 
 pub(crate) async fn resolve_student_directory(
@@ -28,12 +28,12 @@ pub(crate) async fn resolve_student_directory(
         .identity_directory
         .profiles_by_user_ids(&user_ids)
         .await?;
-    let by_user: HashMap<Uuid, (String, Option<SeatGender>)> = profiles
+    let by_user: HashMap<Uuid, (String, Option<UserGender>)> = profiles
         .into_iter()
         .map(|p| {
             (
                 p.user_id,
-                (p.name, SeatGender::from_profile(p.gender.as_deref())),
+                (p.name, p.gender.as_deref().and_then(|raw| raw.parse().ok())),
             )
         })
         .collect();

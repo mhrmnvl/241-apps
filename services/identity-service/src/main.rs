@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use identity_service::app::build_router;
 use identity_service::catalog;
-use identity_service::config::IdentityConfig;
+use identity_service::config::{DEFAULT_PORT, IdentityConfig};
 use identity_service::modules::auth;
 use identity_service::shared::password::hash_argon2id_sync;
 use identity_service::state::IdentityState;
@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return build_runtime(1)?.block_on(run_seed_regions(&path));
         }
     }
-    dispatch(3000, &MIGRATOR, || {
+    dispatch(DEFAULT_PORT, &MIGRATOR, || {
         let cfg = IdentityConfig::from_env()?;
         build_runtime(cfg.tokio_worker_threads)?.block_on(run_server(cfg))
     })

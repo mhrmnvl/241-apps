@@ -1,4 +1,5 @@
 use jiff::civil::Date;
+use platform_core::gender::UserGender;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -11,6 +12,7 @@ pub(crate) struct CreateEmployeeInput {
     pub password: Option<String>,
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     #[schema(format = Date)]
@@ -40,6 +42,7 @@ pub(crate) struct UpdateEmployeeInput {
 pub(crate) struct UpdateEmployeeProfileInput {
     pub name: Option<String>,
     pub nik: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub birth_place: Option<String>,
     #[schema(format = Date)]

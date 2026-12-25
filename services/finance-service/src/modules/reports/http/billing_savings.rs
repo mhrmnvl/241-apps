@@ -43,8 +43,6 @@ pub(super) fn router() -> Router<FinanceState> {
     responses(
         (status = 200, body = ApiResponse<ArrearsReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_arrears(
@@ -78,8 +76,6 @@ pub(crate) async fn handle_get_arrears(
     responses(
         (status = 200, body = ApiResponse<StudentBillsReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -111,8 +107,6 @@ pub(crate) async fn handle_get_student_bills(
     responses(
         (status = 200, body = ApiResponse<SavingsRecapReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -142,8 +136,6 @@ pub(crate) async fn handle_get_savings_recap(
     responses(
         (status = 200, body = ApiResponse<SavingsCardReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

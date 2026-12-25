@@ -17,10 +17,10 @@ use crate::state::AcademicState;
     path = "/classrooms/supervised",
     tag = "Classrooms Internal",
     params(SupervisedClassroomsQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroomDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_supervised_classrooms(
@@ -38,10 +38,10 @@ pub(crate) async fn handle_list_supervised_classrooms(
     path = "/classrooms/supervises",
     tag = "Classrooms Internal",
     params(SupervisesClassroomQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<SupervisesClassroomDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_check_supervises_classroom(
@@ -65,10 +65,10 @@ pub(crate) async fn handle_check_supervises_classroom(
     path = "/classrooms/{id}/context",
     tag = "Classrooms Internal",
     params(("id" = Uuid, Path), ClassroomContextQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ClassroomContextDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -88,9 +88,9 @@ pub(crate) async fn handle_get_classroom_context(
     path = "/classrooms/{id}/detail",
     tag = "Classrooms Internal",
     params(("id" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ClassroomDetailDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_classroom_detail(
@@ -108,9 +108,9 @@ pub(crate) async fn handle_get_classroom_detail(
     path = "/classrooms/{id}/summary",
     tag = "Classrooms Internal",
     params(("id" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ClassroomSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_classroom_summary(

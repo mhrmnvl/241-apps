@@ -44,11 +44,8 @@ pub(super) fn router() -> Router<AdmissionState> {
     get,
     path = "/admissions/my-application/notifications",
     tag = "Admission — Applicant",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<NotificationDto, NotificationListMeta>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -65,11 +62,8 @@ pub(crate) async fn handle_get_my_notifications(
     patch,
     path = "/admissions/notifications/read-all",
     tag = "Admission — Applicant",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<NotificationsReadDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_mark_all_notifications_read(
@@ -88,11 +82,8 @@ pub(crate) async fn handle_mark_all_notifications_read(
     path = "/admissions/notifications/{id}/read",
     tag = "Admission — Applicant",
     params(("id" = Uuid, Path, description = "Notification ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<NotificationDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

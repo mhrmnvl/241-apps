@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use crate::clients::profile_lookup::ProfileSummary;
+use platform_core::profiles::NameProfile;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -81,7 +81,7 @@ pub(crate) struct WorkPatternAssignmentHolderDto {
 }
 
 impl WorkPatternAssignmentHolderDto {
-    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&NameProfile>) -> Self {
         match profile {
             Some(found) => Self {
                 id: user_id,

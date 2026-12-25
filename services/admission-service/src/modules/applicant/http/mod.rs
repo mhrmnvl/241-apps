@@ -7,9 +7,8 @@ use axum::routing::{get, post, put};
 use utoipa::OpenApi;
 
 use crate::modules::applicant::domain::dto::{
-    AdmissionAttachmentDto, AdmissionGradeDto, DocumentTypeWithDueDateDto, DocumentUploadForm,
-    FormOptionDto, FormOptionsDto, PublicRegisterApplicantRequest, RegisteredApplicantDto,
-    UploadPaymentProofForm,
+    AdmissionAttachmentDto, AdmissionGradeDto, DocumentTypeWithDueDateDto, FormOptionDto,
+    FormOptionsDto, PublicRegisterApplicantRequest, RegisteredApplicantDto, UploadPaymentProofForm,
 };
 use crate::modules::applicant::domain::dto_detail::{ApplicationDetailDto, MyApplicationDto};
 use crate::modules::applicant::domain::dto_parts::{
@@ -49,7 +48,6 @@ use crate::state::AdmissionState;
         BankAccountRefDto,
         AdmissionAttachmentDto,
         DocumentTypeWithDueDateDto,
-        DocumentUploadForm,
         UploadPaymentProofForm,
         UpdateApplicationParentRequest,
         UpdateApplicationAchievementRequest,

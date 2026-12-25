@@ -25,8 +25,6 @@ const TECH_PERMS: &[&str] = &["exam-rooms.technician", "exam-rooms.manage-all"];
     responses(
         (status = 201, body = ApiResponse<ScheduleSessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -61,8 +59,6 @@ pub(crate) async fn handle_release_session(
     responses(
         (status = 201, body = ApiResponse<RecoverySessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -95,8 +91,6 @@ pub(crate) async fn handle_reopen_session(
     responses(
         (status = 201, body = ApiResponse<RecoverySessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -129,8 +123,6 @@ pub(crate) async fn handle_reset_session(
     responses(
         (status = 200, body = ApiResponse<RecoverySessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

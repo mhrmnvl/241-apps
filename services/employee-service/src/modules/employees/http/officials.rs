@@ -20,10 +20,10 @@ pub(crate) struct OfficialsQuery {
     path = "/employees/officials",
     tag = "Employees",
     params(OfficialsQuery),
+    security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<OfficialDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

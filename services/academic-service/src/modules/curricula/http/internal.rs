@@ -14,10 +14,10 @@ use crate::state::AcademicState;
     path = "/curriculum-subjects/passing-scores",
     tag = "Curriculum Subjects Internal",
     request_body = PassingScoresRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ResolvedPassingScoreDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_passing_scores(

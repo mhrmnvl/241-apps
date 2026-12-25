@@ -21,11 +21,8 @@ use crate::state::AdmissionState;
     get,
     path = "/admissions/downloads",
     tag = "Admission — Downloads",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<DownloadAdminDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_downloads(
@@ -41,12 +38,9 @@ pub(crate) async fn handle_list_downloads(
     path = "/admissions/downloads",
     tag = "Admission — Downloads",
     request_body(content = DownloadMultipartForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<DownloadAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
@@ -76,12 +70,9 @@ pub(crate) async fn handle_create_download(
     path = "/admissions/downloads/order",
     tag = "Admission — Downloads",
     request_body = ReorderDownloadsRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<DownloadAdminDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_reorder_downloads(
@@ -102,12 +93,9 @@ pub(crate) async fn handle_reorder_downloads(
     tag = "Admission — Downloads",
     params(("id" = Uuid, Path, description = "Download ID")),
     request_body(content = DownloadMultipartForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<DownloadAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -139,11 +127,8 @@ pub(crate) async fn handle_update_download(
     path = "/admissions/downloads/{id}",
     tag = "Admission — Downloads",
     params(("id" = Uuid, Path, description = "Download ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 204, description = "Download deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

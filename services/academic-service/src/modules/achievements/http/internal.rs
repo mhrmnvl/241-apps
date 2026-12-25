@@ -13,10 +13,10 @@ use crate::state::AcademicState;
     path = "/achievements/by-enrollments",
     tag = "Achievements Internal",
     request_body = AchievementsByEnrollmentsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<AchievementDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_enrollments(

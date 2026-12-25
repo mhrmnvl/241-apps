@@ -21,12 +21,9 @@ use crate::state::AdmissionState;
     operation_id = "handle_get_enrollments_queue",
     tag = "Admission — Enrollments",
     params(EnrollmentQueueQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<EnrollmentRowDto, EnrollmentMetaDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -43,12 +40,9 @@ pub(crate) async fn handle_get_queue(
     path = "/admissions/enrollments/nis-preview",
     tag = "Admission — Enrollments",
     params(NisPreviewQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<NisPreviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )
@@ -69,12 +63,9 @@ pub(crate) async fn handle_preview_nis(
     path = "/admissions/enrollments/nis-lock",
     tag = "Admission — Enrollments",
     request_body = LockNisRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<NisLockDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )

@@ -35,7 +35,7 @@ pub use recovery::{
 };
 pub use reports::{
     RecordRoomAbsenceRequest, RecordRoomFieldNoteRequest, ReportAbsenceDto, ReportAuditDto,
-    ReportFieldNoteDto, ReportFileUploadForm, ReportScheduleDto, RoomReportDto, RoomReportSlotDto,
+    ReportFieldNoteDto, ReportScheduleDto, RoomReportDto, RoomReportSlotDto,
     UpdateRoomReportRequest,
 };
 pub use seat_plan::{

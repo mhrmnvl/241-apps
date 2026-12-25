@@ -19,7 +19,7 @@ pub(crate) async fn execute(
     let profiles = if actor_ids.is_empty() {
         HashMap::new()
     } else {
-        state.profile_lookup.resolve_profiles(&actor_ids).await?
+        state.profile_lookup.find_by_user_ids(&actor_ids).await?
     };
     let correction_dtos = corrections
         .into_iter()

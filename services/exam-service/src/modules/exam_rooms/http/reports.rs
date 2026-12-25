@@ -34,8 +34,6 @@ const ROOM_WRITE_PERMS: &[&str] = &[
     params(("roomId" = Uuid, Path), ("slotId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<RoomReportDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -59,8 +57,6 @@ pub(crate) async fn handle_get_room_report(
     responses(
         (status = 200, body = ApiResponse<RoomReportDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -94,8 +90,6 @@ pub(crate) async fn handle_save_room_report(
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -129,8 +123,6 @@ pub(crate) async fn handle_record_room_absence(
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -162,8 +154,6 @@ pub(crate) async fn handle_record_room_field_note(
     params(("roomId" = Uuid, Path), ("slotId" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

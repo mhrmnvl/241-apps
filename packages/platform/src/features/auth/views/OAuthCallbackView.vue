@@ -1,111 +1,28 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ExternalLink,
-  Loader2,
-  LogOut,
-  RotateCw,
-  ShieldAlert,
-  UserX,
-  WifiOff,
-} from '@lucide/vue'
+import { ArrowLeft, ExternalLink, LogOut, RotateCw } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import AuthLogo from '../components/AuthLogo.vue'
 import { authConfig } from '../config'
 import { authService, authSessionService, useAuthStore } from '../index'
 import { ssoService } from '../services/ssoService'
+import { CALLBACK_STATES } from './oauthCallbackStates'
+import type { CallbackState } from './oauthCallbackStates'
 
-type CallbackState =
-  | 'working'
-  | 'unknown-account'
-  | 'outage'
-  | 'incomplete'
-  | 'signup-disabled'
-  | 'staff-account'
-  | 'sso-failed'
+const REDIRECT_DELAY_MS = 1200
 
 const route = useRoute()
 const router = useRouter()
 const store = useAuthStore()
 
 const state = ref<CallbackState>('working')
-const errorMessage = ref('')
 const isExiting = ref(false)
 
+const shown = computed(() => CALLBACK_STATES[state.value])
 const isPendingState = computed(
   () => state.value === 'working' || state.value === 'incomplete',
 )
-
-const heading = computed(() => {
-  switch (state.value) {
-    case 'unknown-account':
-      return 'Akun belum terdaftar'
-    case 'outage':
-      return 'Layanan tidak tersedia'
-    case 'incomplete':
-      return 'Melengkapi data'
-    case 'signup-disabled':
-      return 'Pendaftaran dengan Google belum dibuka'
-    case 'staff-account':
-      return 'Gunakan akun sekolah'
-    case 'sso-failed':
-      return 'Sesi masuk tidak valid'
-    default:
-      return 'Menyelesaikan masuk'
-  }
-})
-
-const description = computed(() => {
-  switch (state.value) {
-    case 'unknown-account':
-      return 'Email Google ini belum terhubung ke akun mana pun. Hubungi admin sekolah untuk didaftarkan lebih dulu.'
-    case 'outage':
-      return errorMessage.value
-    case 'incomplete':
-      return 'Akun Anda aktif, tetapi data pendaftaran belum lengkap. Mengalihkan ke formulir.'
-    case 'signup-disabled':
-      return 'Pendaftaran akun baru sedang tidak dibuka. Hubungi admin sekolah untuk informasi pendaftaran.'
-    case 'staff-account':
-      return 'Akun Google ini milik staf. Masuk lewat tombol "Masuk sebagai staf".'
-    case 'sso-failed':
-      return 'Tautan masuk sudah dipakai, kedaluwarsa, atau ditolak server. Silakan coba masuk lagi atau kembali ke Portal Akun.'
-    default:
-      return 'Mohon tunggu sebentar, kami sedang memverifikasi sesi Anda.'
-  }
-})
-
-const badgeTone = computed(() => {
-  switch (state.value) {
-    case 'working':
-    case 'incomplete':
-      return 'bg-primary/10 text-primary ring-primary/15'
-    case 'sso-failed':
-    case 'outage':
-      return 'bg-destructive/10 text-destructive ring-destructive/15'
-    default:
-      return 'bg-warning/15 text-warning ring-warning/25'
-  }
-})
-
-const statusIcon = computed(() => {
-  switch (state.value) {
-    case 'working':
-    case 'incomplete':
-      return Loader2
-    case 'sso-failed':
-      return ShieldAlert
-    case 'outage':
-      return WifiOff
-    case 'unknown-account':
-      return UserX
-    default:
-      return AlertTriangle
-  }
-})
-
 const accountsHomeHref = computed(() => ssoService.accountsUrl('/'))
 
 async function handleSignOutAndExit() {
@@ -118,98 +35,56 @@ async function handleSignOutAndExit() {
   }
 }
 
-function profileIncompleteFlag(): boolean {
-  return route.query.profileIncomplete === 'true'
+async function finishSsoSignIn(code: string) {
+  const target = await ssoService.completeSignIn(code, route.query.state)
+  if (target) await router.replace(target)
+  else state.value = 'sso-failed'
 }
 
-function oauthOutcome(): string | undefined {
-  const value = route.query.oauthOutcome
-  return typeof value === 'string' ? value : undefined
-}
-
-function homeTarget(): string {
-  return authConfig.value.homeRoute
-}
-
-async function proceedSignUp() {
-  const restored = await authService.restoreSession()
-
-  if (!restored) {
-    state.value = 'outage'
-    errorMessage.value =
-      'Sesi tidak dapat dipulihkan. Coba masuk lagi atau hubungi admin.'
-    return
-  }
-
+async function restoreUser(): Promise<boolean> {
+  if (!(await authService.restoreSession())) return false
   if (!store.user) {
     const hydrated = authSessionService.hydrateUser()
     if (hydrated) store.setUser(hydrated)
   }
-
-  await authConfig.value.ensureApplicantApplication()
-  void router.replace({ name: 'applicant-form' })
+  return true
 }
 
 async function proceed() {
-  if (typeof route.query.code === 'string') {
-    const target = await ssoService.completeSignIn(
-      route.query.code,
-      route.query.state,
-    )
-    if (target) {
-      void router.replace(target)
-      return
-    }
-    state.value = 'sso-failed'
+  const { code, oauthOutcome, profileIncomplete } = route.query
+  if (typeof code === 'string') return finishSsoSignIn(code)
+
+  if (oauthOutcome === 'staff-account' || oauthOutcome === 'signup-disabled') {
+    state.value = oauthOutcome
     return
   }
 
-  const outcome = oauthOutcome()
-
-  if (outcome === 'staff-account') {
-    state.value = 'staff-account'
-    return
-  }
-
-  if (outcome === 'signup-disabled') {
-    state.value = 'signup-disabled'
-    return
-  }
-
-  if (outcome === 'signup-created' || outcome === 'signup-existing') {
-    await proceedSignUp()
-    return
-  }
-
-  const restored = await authService.restoreSession()
-
-  if (!restored) {
+  if (!(await restoreUser())) {
     state.value = 'outage'
-    errorMessage.value =
-      'Sesi tidak dapat dipulihkan. Coba masuk lagi atau hubungi admin.'
     return
   }
 
-  if (!store.user) {
-    const hydrated = authSessionService.hydrateUser()
-    if (hydrated) store.setUser(hydrated)
+  if (oauthOutcome === 'signup-created' || oauthOutcome === 'signup-existing') {
+    await authConfig.value.ensureApplicantApplication()
+    await router.replace({ name: 'applicant-form' })
+    return
   }
 
-  const roles = store.user?.roles ?? []
-  if (roles.length === 0) {
+  if (!store.user?.roles.length) {
     state.value = 'unknown-account'
     return
   }
 
-  if (profileIncompleteFlag()) {
+  if (profileIncomplete === 'true') {
     state.value = 'incomplete'
-    setTimeout(() => {
-      void router.replace(homeTarget())
-    }, 1200)
+    setTimeout(
+      () => void router.replace(authConfig.value.homeRoute),
+      REDIRECT_DELAY_MS,
+    )
     return
   }
 
-  void router.replace(homeTarget())
+  await router.replace(authConfig.value.homeRoute)
 }
 
 onMounted(proceed)
@@ -233,23 +108,23 @@ onMounted(proceed)
 
       <div
         class="mx-auto mb-4 flex size-12 items-center justify-center rounded-full ring-1"
-        :class="badgeTone"
+        :class="shown.tone"
         aria-hidden="true"
       >
         <component
-          :is="statusIcon"
+          :is="shown.icon"
           class="size-5"
           :class="isPendingState && 'animate-spin'"
         />
       </div>
 
       <h1 class="text-xl font-semibold tracking-tight text-foreground">
-        {{ heading }}
+        {{ shown.heading }}
       </h1>
       <p
         class="mt-2 text-sm leading-relaxed text-muted-foreground text-balance"
       >
-        {{ description }}
+        {{ shown.description }}
       </p>
 
       <div

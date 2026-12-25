@@ -1,14 +1,14 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
+use async_trait::async_trait;
+use jiff::civil::Date;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::auth::HasIdentityPort;
 use crate::cache::TtlCache;
 use crate::error::AppError;
-use crate::response::{ApiResponse, PaginatedResponse};
 use crate::service_client::ServiceClient;
 
 const BATCH_LIMIT: usize = 200;
@@ -20,14 +20,18 @@ pub trait Profile {
     fn user_id(&self) -> Uuid;
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct ProfileName {
-    user_id: Uuid,
-    pub(crate) name: String,
+pub struct NameProfile {
+    pub user_id: Uuid,
+    pub username: String,
+    pub is_active: bool,
+    pub name: String,
+    #[serde(default)]
+    pub avatar_storage_key: Option<String>,
 }
 
-impl Profile for ProfileName {
+impl Profile for NameProfile {
     const VIEW: ProfileView = ProfileView::Names;
 
     fn user_id(&self) -> Uuid {
@@ -35,65 +39,40 @@ impl Profile for ProfileName {
     }
 }
 
-pub type ActorName<'a> = (Option<Uuid>, &'a mut Option<String>);
-
-pub trait HasActorNames {
-    fn actor_names(&mut self) -> Vec<ActorName<'_>>;
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FullProfile {
+    pub user_id: Uuid,
+    pub username: String,
+    pub is_active: bool,
+    pub name: String,
+    pub nik: String,
+    pub gender: String,
+    pub birth_place: String,
+    pub birth_date: Date,
+    #[serde(default)]
+    pub email: Option<String>,
+    #[serde(default)]
+    pub phone: Option<String>,
+    #[serde(default)]
+    pub avatar_storage_key: Option<String>,
+    #[serde(default)]
+    pub religion_name: Option<String>,
 }
 
-#[macro_export]
-macro_rules! actor_names {
-    ($dto:ty { $($id:ident => $name:ident),* $(; $($nested:ident),+)? }) => {
-        impl $crate::profiles::HasActorNames for $dto {
-            fn actor_names(&mut self) -> Vec<$crate::profiles::ActorName<'_>> {
-                let own = [$((self.$id.into(), &mut self.$name)),*];
-                own.into_iter()$($(.chain(self.$nested.actor_names()))+)?.collect()
-            }
-        }
-    };
-}
+impl Profile for FullProfile {
+    const VIEW: ProfileView = ProfileView::Full;
 
-impl<T: HasActorNames> HasActorNames for Option<T> {
-    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
-        self.iter_mut().flat_map(T::actor_names).collect()
+    fn user_id(&self) -> Uuid {
+        self.user_id
     }
 }
 
-impl<T: HasActorNames> HasActorNames for Vec<T> {
-    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
-        self.iter_mut().flat_map(T::actor_names).collect()
-    }
-}
+#[async_trait]
+pub trait ProfileLookup<P>: Send + Sync {
+    async fn find_by_user_ids(&self, user_ids: &[Uuid]) -> Result<HashMap<Uuid, P>, AppError>;
 
-impl<T: HasActorNames> HasActorNames for ApiResponse<T> {
-    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
-        self.data.actor_names()
-    }
-}
-
-impl<T: HasActorNames> HasActorNames for PaginatedResponse<T> {
-    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
-        self.data.actor_names()
-    }
-}
-
-pub async fn with_actor_names<T: HasActorNames + Send>(
-    state: &(impl HasIdentityPort + Sync),
-    mut body: T,
-) -> T {
-    let ids: Vec<Uuid> = body
-        .actor_names()
-        .iter()
-        .filter_map(|(id, _)| *id)
-        .collect();
-    if ids.is_empty() {
-        return body;
-    }
-    let names = state.identity_port().names(&ids).await;
-    for (id, name) in body.actor_names() {
-        *name = id.and_then(|id| names.get(&id).cloned());
-    }
-    body
+    async fn invalidate(&self, _user_id: Uuid) {}
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,6 +174,20 @@ where
 
     pub async fn invalidate(&self, user_id: Uuid) {
         self.cache.invalidate(&user_id).await;
+    }
+}
+
+#[async_trait]
+impl<P> ProfileLookup<P> for ProfileBatchClient<P>
+where
+    P: DeserializeOwned + Clone + Profile + Send + Sync,
+{
+    async fn find_by_user_ids(&self, user_ids: &[Uuid]) -> Result<HashMap<Uuid, P>, AppError> {
+        Self::find_by_user_ids(self, user_ids).await
+    }
+
+    async fn invalidate(&self, user_id: Uuid) {
+        Self::invalidate(self, user_id).await;
     }
 }
 

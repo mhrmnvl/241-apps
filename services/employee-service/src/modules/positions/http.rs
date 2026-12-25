@@ -48,8 +48,6 @@ pub(super) fn router() -> Router<EmployeeState> {
     params(ListPositionsQuery),
     responses(
         (status = 200, body = PaginatedResponse<PositionDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_positions(
@@ -81,8 +79,6 @@ pub(crate) async fn handle_list_positions(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PositionDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -103,8 +99,6 @@ pub(crate) async fn handle_get_position(
     responses(
         (status = 201, body = ApiResponse<PositionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -129,8 +123,6 @@ pub(crate) async fn handle_create_position(
     responses(
         (status = 200, body = ApiResponse<PositionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -154,8 +146,6 @@ pub(crate) async fn handle_update_position(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Position deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

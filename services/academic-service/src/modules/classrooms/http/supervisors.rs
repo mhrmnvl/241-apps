@@ -25,7 +25,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<ClassroomContextSupervisorDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -58,7 +57,6 @@ pub(crate) async fn handle_list_classroom_supervisors(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ClassroomContextSupervisorDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -80,7 +78,6 @@ pub(crate) async fn handle_get_classroom_supervisor(
     responses(
         (status = 201, body = ApiResponse<ClassroomContextSupervisorDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -106,7 +103,6 @@ pub(crate) async fn handle_create_classroom_supervisor(
     responses(
         (status = 200, body = ApiResponse<ClassroomContextSupervisorDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -131,7 +127,6 @@ pub(crate) async fn handle_update_classroom_supervisor(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Homeroom teacher removed"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

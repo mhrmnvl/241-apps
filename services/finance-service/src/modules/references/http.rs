@@ -41,8 +41,6 @@ pub(super) fn router() -> Router<FinanceState> {
     tag = "Finance References",
     responses(
         (status = 200, body = ApiResponse<Vec<AcademicYearRefDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -73,8 +71,6 @@ pub(crate) async fn handle_list_academic_years(
     tag = "Finance References",
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterRef>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -93,8 +89,6 @@ pub(crate) async fn handle_list_semesters(
     tag = "Finance References",
     responses(
         (status = 200, body = ApiResponse<Vec<GradeRef>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -115,8 +109,6 @@ pub(crate) async fn handle_list_grades(
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomRef>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -144,8 +136,6 @@ pub(crate) async fn handle_list_classrooms(
     responses(
         (status = 200, body = PaginatedResponse<StudentLookupRef>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -178,8 +168,6 @@ pub(crate) async fn handle_list_students(
     responses(
         (status = 200, body = PaginatedResponse<AdmissionApplicationRef>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

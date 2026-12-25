@@ -19,8 +19,6 @@ use crate::state::PortalState;
     params(AdminAgendaListQuery),
     responses(
         (status = 200, body = PaginatedResponse<AgendaAdminDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_agendas(
@@ -39,8 +37,6 @@ pub(crate) async fn handle_list_agendas(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -61,8 +57,6 @@ pub(crate) async fn handle_get_agenda(
     responses(
         (status = 201, body = ApiResponse<AgendaAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_agenda(
@@ -86,8 +80,6 @@ pub(crate) async fn handle_create_agenda(
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

@@ -4,7 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, ref } from 'vue'
 import GradingScheduleListView from './GradingScheduleListView.vue'
 import type { GradingSchedule } from '../types'
-import { rowActionProps } from '@/test/dataTableCards'
+import { rowActionProps } from '@mts241alikhlash/ui/test/data-table-cards'
 
 const { refresh, permissions, push } = vi.hoisted(() => ({
   refresh: vi.fn(),

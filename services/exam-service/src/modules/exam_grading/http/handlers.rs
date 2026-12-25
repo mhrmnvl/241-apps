@@ -30,8 +30,6 @@ const GRADE_PERMS: &[&str] = &["exam-grading.grade", "exam-grading.manage-all"];
     params(GradingScheduleQuery),
     responses(
         (status = 200, body = PaginatedResponse<GradingScheduleDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_schedules(
@@ -59,8 +57,6 @@ pub(crate) async fn handle_list_schedules(
     params(("scheduleId" = Uuid, Path), GradingSessionQuery),
     responses(
         (status = 200, body = PaginatedResponse<GradingSessionRowDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -89,8 +85,6 @@ pub(crate) async fn handle_list_sessions(
     params(("scheduleId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<GradingSessionDetailDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -116,8 +110,6 @@ pub(crate) async fn handle_list_schedule_details(
     params(("sessionId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GradingSessionDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -142,8 +134,6 @@ pub(crate) async fn handle_get_session(
     responses(
         (status = 200, body = ApiResponse<GradingItemDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)

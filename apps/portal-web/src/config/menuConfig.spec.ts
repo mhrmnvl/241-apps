@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
 import { menuSections, portalMenuSections } from './menuConfig'
 
-function visibleItems(permissions: string[], roles: string[] = []) {
-  const { filteredSections } = useMenuVisibility(portalMenuSections, {
-    roles: ref(roles),
-    permissions: ref(permissions),
-  })
+function visibleItems(permissions: string[]) {
+  const { filteredSections } = useMenuVisibility(
+    portalMenuSections,
+    ref(permissions),
+  )
   return computed(() =>
     filteredSections.value.flatMap((section) =>
       section.items.flatMap((item) => item.items ?? [item]),
@@ -15,8 +15,8 @@ function visibleItems(permissions: string[], roles: string[] = []) {
   ).value
 }
 
-function visibleUrls(permissions: string[], roles: string[] = []) {
-  return visibleItems(permissions, roles).map((item) => item.url)
+function visibleUrls(permissions: string[]) {
+  return visibleItems(permissions).map((item) => item.url)
 }
 
 describe('portal menuConfig', () => {
@@ -25,18 +25,10 @@ describe('portal menuConfig', () => {
 
     for (const section of portalMenuSections) {
       expect(
-        section.allowedRoles,
-        `${section.label} must not set allowedRoles`,
-      ).toBeUndefined()
-      expect(
         section.requiredPermission,
         `${section.label} must not block children via section-level requiredPermission`,
       ).toBeUndefined()
       for (const item of section.items) {
-        expect(
-          item.allowedRoles,
-          `${item.title} must not set allowedRoles`,
-        ).toBeUndefined()
         const codes = [
           ...(item.requiredPermission ? [item.requiredPermission] : []),
           ...(item.requiredAnyPermission ?? []),
@@ -46,10 +38,6 @@ describe('portal menuConfig', () => {
           `${item.title} must declare permission`,
         ).toBeGreaterThan(0)
         for (const sub of item.items ?? []) {
-          expect(
-            sub.allowedRoles,
-            `${sub.title} must not set allowedRoles`,
-          ).toBeUndefined()
           expect(
             sub.requiredPermission ?? sub.requiredAnyPermission?.length,
             `${sub.title} must declare permission`,

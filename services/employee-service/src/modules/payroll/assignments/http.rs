@@ -44,8 +44,6 @@ pub(super) fn router() -> Router<EmployeeState> {
     params(ListAssignmentsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SalaryAssignmentDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -67,8 +65,6 @@ pub(crate) async fn handle_list_assignments(
     params(("userId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<SalaryAssignmentDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -91,8 +87,6 @@ pub(crate) async fn handle_list_user_assignments(
     responses(
         (status = 201, body = ApiResponse<SalaryAssignmentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -118,8 +112,6 @@ pub(crate) async fn handle_create_assignment(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

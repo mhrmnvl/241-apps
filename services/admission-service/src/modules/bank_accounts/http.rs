@@ -41,11 +41,8 @@ pub(super) fn router() -> Router<AdmissionState> {
     get,
     path = "/admissions/bank-accounts",
     tag = "Admission — Bank accounts",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<BankAccountDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_bank_accounts(
@@ -61,12 +58,9 @@ pub(crate) async fn handle_list_bank_accounts(
     path = "/admissions/bank-accounts",
     tag = "Admission — Bank accounts",
     request_body = CreateBankAccountRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<BankAccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_bank_account(
@@ -87,12 +81,9 @@ pub(crate) async fn handle_create_bank_account(
     tag = "Admission — Bank accounts",
     params(("id" = Uuid, Path, description = "Bank account ID")),
     request_body = UpdateBankAccountRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<BankAccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -114,11 +105,8 @@ pub(crate) async fn handle_update_bank_account(
     path = "/admissions/bank-accounts/{id}",
     tag = "Admission — Bank accounts",
     params(("id" = Uuid, Path, description = "Bank account ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 204, description = "Bank account deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

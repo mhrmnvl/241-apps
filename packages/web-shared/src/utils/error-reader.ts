@@ -18,25 +18,25 @@ const STATUS_MESSAGES: Record<number, string> = {
   500: SERVICE_FAULT_MESSAGE,
 }
 
-function record(value: unknown): Record<string, unknown> {
+function toRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? { ...value } : {}
 }
 
-function text(value: unknown): string {
+function toText(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
 export function readFailure(error: unknown) {
-  const source = record(error)
-  const response = record(source.response)
-  const body = record(response.data)
+  const source = toRecord(error)
+  const response = toRecord(source.response)
+  const body = toRecord(response.data)
   const { message } = body
   return {
-    code: text(source.code) || text(body.code),
-    data: record(body.data),
+    code: toText(source.code) || toText(body.code),
+    data: toRecord(body.data),
     status: typeof response.status === 'number' ? response.status : 0,
     message: (Array.isArray(message) ? message : [message])
-      .map(text)
+      .map(toText)
       .filter(Boolean)
       .join(', '),
   }

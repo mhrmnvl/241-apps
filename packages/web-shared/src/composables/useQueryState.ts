@@ -114,7 +114,7 @@ export function querySort(
   defaultValue: SortQueryValue | null,
 ): QueryCodec<SortQueryValue | null> {
   const equals = (a: SortQueryValue | null, b: SortQueryValue | null) =>
-    a === b || (a !== null && b !== null && a.id === b.id && a.desc === b.desc)
+    a === b || (a?.id === b?.id && a?.desc === b?.desc)
   return {
     defaultValue,
     equals,

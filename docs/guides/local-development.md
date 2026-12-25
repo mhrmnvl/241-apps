@@ -13,7 +13,7 @@ Dependabot checks Cargo, the Rust toolchain, Bun, Dockerfiles and GitHub Actions
 
 Repository maintainers must enable auto-merge and squash merging and require `ci-ok` on the default branch. After validation, only same-repository Dependabot pull requests to that branch with minor or patch updates qualify for auto-merge. Changes to workflows, `infra/` or `deny.toml` require manual review. Check the Dependabot update logs for skipped dependencies and review runtime versions in workflow inputs separately.
 
-Dependabot updates the Bun workspace catalog in `package.json` and the corresponding `bun.lock` entries. The Bun rule in `.github/dependabot.yml` excludes TypeScript major version updates. Plan those upgrades separately.
+Dependabot updates the Bun workspace catalog in `package.json` and the corresponding `bun.lock` entries. The Bun rule in `.github/dependabot.yml` excludes TypeScript major version updates. Plan those upgrades separately. Bun itself has one version, `packageManager` in `package.json`, and the image in `apps/Dockerfile` must be the same. Dependabot cannot change both, so its Docker rule skips `oven/bun`: change the two by hand in one pull request, then run `bun upgrade` on each laptop.
 
 If a toolchain update breaks the build, revert the toolchain change and rerun validation before releasing.
 
@@ -30,6 +30,21 @@ Generate credentials with `openssl rand -hex 32`. Supply one shared `PROVISIONIN
 ## Session lifetime
 
 Identity defaults to 60 minutes of idle time (`JWT_REFRESH_EXPIRATION`) and 24 hours of absolute lifetime (`SESSION_ABSOLUTE_TTL`, allowed from `1h` to `30d`). With the default 15-minute access token, a browser session can expire after roughly 45–60 minutes of inactivity because it only refreshes after a 401. A successful refresh never extends the session beyond its absolute expiry or keeps an SSO child alive after its parent expires.
+
+## Commands of every service
+
+```bash
+cargo run -p <service> --bin <service> -- --migrate
+cargo run -p <service> --bin <service>
+cargo run -p <service> --bin <name>-emit-openapi -- --write contracts/<name>/openapi.json
+bun run api:generate
+```
+
+Run the first one on an empty database and after a new migration, the last two after a change to a DTO or a route. The images have no shell or `curl`; the container asks `<service> --healthcheck`. Seeds with example data refuse to run in production.
+
+## Web apps
+
+`bun run --filter <app> dev` starts a web app. It finds the services on their local ports from `packages/vite-config/service-routes.js`. To use a service at another address, set `<NAME>_SERVICE_URL`, for example `ACADEMIC_SERVICE_URL`, in the shell or in an untracked `.env` of the app. `VITE_API_BASE_URL` stays empty: the browser asks its own address.
 
 ## Running `library-service` locally
 

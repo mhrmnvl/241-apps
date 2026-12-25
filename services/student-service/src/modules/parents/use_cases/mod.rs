@@ -127,7 +127,7 @@ fn to_parent_dto(
         personal: Some(PersonalDto {
             nik: row.nik,
             birth_place: row.birth_place,
-            birth_date: row.birth_date.to_jiff().to_string(),
+            birth_date: row.birth_date.to_jiff(),
             email: row.email,
             phone: row.phone,
         }),

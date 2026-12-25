@@ -123,7 +123,6 @@ function onSelect(date: CalendarDate | undefined) {
     >
       <Calendar
         v-model:placeholder="shownMonth"
-        layout="month-and-year"
         :model-value="calendarValue"
         :min-value="minCalendarValue"
         :max-value="maxCalendarValue"

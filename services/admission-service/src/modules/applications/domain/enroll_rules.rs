@@ -133,8 +133,9 @@ mod tests {
         INCOME_RANGE_ABOVE_3M, INCOME_RANGE_BELOW_500K, INCOME_RANGE_BETWEEN_1M_2M,
         INCOME_RANGE_BETWEEN_2M_3M, INCOME_RANGE_BETWEEN_500K_1M, legacy_income_for,
     };
-    use crate::shared::enums::{AdmissionStatus, ParentRelation, UserGender};
+    use crate::shared::enums::{AdmissionStatus, ParentRelation};
     use crate::shared::time::date_to_utc_midnight;
+    use platform_core::gender::UserGender;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 

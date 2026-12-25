@@ -21,8 +21,6 @@ const HEADER_ITEMS_NOT_INCLUDED: HeaderName = HeaderName::from_static("x-rdm-ite
     params(RdmCandidatesQuery),
     responses(
         (status = 200, body = ApiResponse<RdmCandidatesResponseDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(super) async fn handle_candidates(
@@ -51,8 +49,6 @@ pub(super) async fn handle_candidates(
                 ("X-Rdm-Items-Not-Included" = String, description = "Count of eligible items omitted past the sheet limit")
             )
         ),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

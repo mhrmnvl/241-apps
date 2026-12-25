@@ -1,7 +1,4 @@
-use platform_core::error::ErrorEnvelope;
-use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
-use platform_core::pagination::SortOrder;
-use platform_core::response::PaginationMeta;
+use platform_core::openapi::document;
 use utoipa::OpenApi;
 
 use crate::modules::approvals::http::{approval_handlers, workflow_handlers};
@@ -87,12 +84,6 @@ use crate::modules::reference_data::{
         dashboard_http::handle_get_loan_dashboard,
     ),
     components(schemas(
-        ErrorEnvelope,
-        PaginationMeta,
-        SortOrder,
-        HealthResponse,
-        HealthInfo,
-        HealthStatusDetail,
         InventoryStatusKey,
         InventoryCategoryDto,
         CreateCategoryInput,
@@ -154,7 +145,5 @@ use crate::modules::reference_data::{
 pub struct InventoryOpenApi;
 
 pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
-    let mut doc = InventoryOpenApi::openapi();
-    env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
-    doc
+    document(InventoryOpenApi::openapi(), env!("CARGO_PKG_VERSION"))
 }

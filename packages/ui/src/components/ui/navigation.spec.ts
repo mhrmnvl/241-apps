@@ -13,7 +13,9 @@ describe('navigation and data components', () => {
     await flushPromises()
     const cell = w.get('[data-slot=calendar-cell-trigger]').classes()
     expect(cell).toContain('size-[var(--control-h-sm,1.5rem)]')
-    expect(w.get('[data-slot=calendar-heading]').classes()).toContain(text)
+    expect(w.get('[data-slot=calendar-heading] button').classes()).toContain(
+      text,
+    )
     w.unmount()
   })
 

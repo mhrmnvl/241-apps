@@ -1,11 +1,11 @@
 use axum::extract::{Multipart, Path, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
-use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::incoming::domain::IncomingLetter;
@@ -13,23 +13,15 @@ use crate::modules::incoming::use_cases::{download_file, upload_file};
 use crate::shared::upload::{attachment_binary_response, extract_single_file};
 use crate::state::CorrespondenceState;
 
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadIncomingFileForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
 #[utoipa::path(
     post,
     path = "/correspondence/incoming-letters/{id}/file",
     tag = "Correspondence Incoming Letters",
     params(("id" = Uuid, Path)),
-    request_body(content = UploadIncomingFileForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<IncomingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -52,7 +44,6 @@ pub(crate) async fn handle_upload_incoming_file(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Incoming letter scan file bytes", content_type = "application/octet-stream"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

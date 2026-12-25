@@ -13,10 +13,10 @@ use crate::state::AcademicState;
     path = "/academic-calendars/holidays",
     tag = "Academic Calendar",
     params(SchoolHolidaysQuery),
+    security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SchoolHolidayDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_school_holidays(

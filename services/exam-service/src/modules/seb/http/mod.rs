@@ -79,8 +79,6 @@ pub fn public_router() -> Router<ExamState> {
     summary = "List Safe Exam Browser configurations",
     responses(
         (status = 200, body = ApiResponse<Vec<SebConfigDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_seb_configs(
@@ -101,8 +99,6 @@ pub(crate) async fn handle_list_seb_configs(
     summary = "List active configurations for the student client",
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveSebConfigDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_active_seb_configs(
@@ -125,8 +121,6 @@ pub(crate) async fn handle_list_active_seb_configs(
     responses(
         (status = 200, body = ApiResponse<CheckSebResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_check_seb(
@@ -147,8 +141,8 @@ pub(crate) async fn handle_check_seb(
     path = "/public/seb-configs/{id}/file",
     tag = "Safe Exam Browser",
     summary = "Download an active .seb configuration file",
-    security(()),
     params(("id" = Uuid, Path)),
+    security(()),
     responses(
         (status = 200, description = "The .seb file", content_type = "application/seb"),
         (status = 404, body = ErrorEnvelope)

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MARITAL_STATUS_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { ref, onMounted } from 'vue'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -123,10 +124,13 @@ onMounted(async () => {
         </FormControl>
         <SelectContent>
           <SelectItem value="none"> Tidak Diisi / Kosong </SelectItem>
-          <SelectItem value="SINGLE"> Belum Menikah </SelectItem>
-          <SelectItem value="MARRIED"> Menikah </SelectItem>
-          <SelectItem value="DIVORCED"> Cerai Hidup </SelectItem>
-          <SelectItem value="WIDOWED"> Cerai Mati </SelectItem>
+          <SelectItem
+            v-for="(label, status) in MARITAL_STATUS_LABELS"
+            :key="status"
+            :value="status"
+          >
+            {{ label }}
+          </SelectItem>
         </SelectContent>
       </Select>
     </FloatingField>

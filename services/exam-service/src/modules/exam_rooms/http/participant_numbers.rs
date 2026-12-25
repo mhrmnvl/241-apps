@@ -30,8 +30,6 @@ const LOOKUP_PERMS: &[&str] = &[
     responses(
         (status = 200, body = ApiResponse<IssueSemesterNumbersResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_issue_participant_numbers(
@@ -56,8 +54,6 @@ pub(crate) async fn handle_issue_participant_numbers(
     responses(
         (status = 200, body = ApiResponse<LookupParticipantNumbersResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_lookup_participant_numbers(

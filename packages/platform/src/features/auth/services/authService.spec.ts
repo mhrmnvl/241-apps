@@ -9,10 +9,10 @@ import type { AuthUser } from '../types'
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn() } }))
 
 vi.mock('../api/authApi', () => ({
-  authApi: { login: vi.fn(), logout: vi.fn() },
+  authApi: { login: vi.fn(), logout: vi.fn(), me: vi.fn() },
 }))
 
-vi.mock('@mts241alikhlash/web-shared/utils/api', () => ({
+vi.mock('@mts241alikhlash/web-shared/utils/auth-session', () => ({
   restoreSession: vi.fn(),
   setAccessToken: vi.fn(),
   clearSession: vi.fn(),
@@ -26,16 +26,16 @@ vi.mock('./authSessionService', () => ({
   },
 }))
 
-vi.mock('./authIdentityService', () => ({
-  authIdentityService: { fetchIdentity: vi.fn() },
+vi.mock('../../profile/api/profileApi', () => ({
+  profileApi: { getMyProfile: vi.fn() },
 }))
 
 const { restoreSession: mintTokenFromCookie, clearSession } =
-  await import('@mts241alikhlash/web-shared/utils/api')
+  await import('@mts241alikhlash/web-shared/utils/auth-session')
 const { authSessionService } = await import('./authSessionService')
-const { authIdentityService } = await import('./authIdentityService')
 const { authService } = await import('./authService')
 const { authApi } = await import('../api/authApi')
+const { profileApi } = await import('../../profile/api/profileApi')
 const { useAuthStore } = await import('../stores/authStore')
 
 addErrorSentences(identityErrors)
@@ -59,7 +59,7 @@ describe('authService.restoreSession', () => {
     vi.mocked(mintTokenFromCookie).mockResolvedValue(null)
 
     await expect(authService.restoreSession()).resolves.toBe(false)
-    expect(authIdentityService.fetchIdentity).not.toHaveBeenCalled()
+    expect(authApi.me).not.toHaveBeenCalled()
     expect(authSessionService.persistUser).not.toHaveBeenCalled()
   })
 
@@ -72,7 +72,7 @@ describe('authService.restoreSession', () => {
     vi.mocked(authSessionService.hydrateUser).mockReturnValue(IDENTITY)
 
     await expect(authService.restoreSession()).resolves.toBe(true)
-    expect(authIdentityService.fetchIdentity).not.toHaveBeenCalled()
+    expect(authApi.me).not.toHaveBeenCalled()
     expect(useAuthStore().user).toEqual(IDENTITY)
   })
 
@@ -87,7 +87,7 @@ describe('authService.restoreSession', () => {
       id: 'user-2',
       permissions: ['users.manage'],
     })
-    vi.mocked(authIdentityService.fetchIdentity).mockResolvedValue(IDENTITY)
+    vi.mocked(authApi.me).mockResolvedValue(IDENTITY)
 
     await expect(authService.restoreSession()).resolves.toBe(true)
     expect(authSessionService.persistUser).toHaveBeenCalledWith(IDENTITY)
@@ -101,7 +101,7 @@ describe('authService.restoreSession', () => {
       isActive: true,
     })
     vi.mocked(authSessionService.hydrateUser).mockReturnValue(null)
-    vi.mocked(authIdentityService.fetchIdentity).mockResolvedValue(IDENTITY)
+    vi.mocked(authApi.me).mockResolvedValue(IDENTITY)
 
     await expect(authService.restoreSession()).resolves.toBe(true)
     expect(authSessionService.persistUser).toHaveBeenCalledWith(IDENTITY)
@@ -114,9 +114,7 @@ describe('authService.restoreSession', () => {
       isActive: true,
     })
     vi.mocked(authSessionService.hydrateUser).mockReturnValue(null)
-    vi.mocked(authIdentityService.fetchIdentity).mockRejectedValue(
-      new Error('network'),
-    )
+    vi.mocked(authApi.me).mockRejectedValue(new Error('network'))
 
     await expect(authService.restoreSession()).resolves.toBe(false)
     expect(clearSession).toHaveBeenCalled()
@@ -172,5 +170,25 @@ describe('authService.loginUser', () => {
     await expect(
       authService.loginUser({ login: 'guru', password: 'x' }),
     ).rejects.toThrow(sentence)
+  })
+})
+
+describe('authService.syncAuthenticatedUserProfile', () => {
+  it('adds the photo and the current name of the signed-in user', async () => {
+    useAuthStore().setUser(IDENTITY)
+    vi.mocked(profileApi.getMyProfile).mockResolvedValue({
+      name: 'Ahmad Baru',
+      avatarUrl: 'https://files.example/avatar.jpg',
+    } as Awaited<ReturnType<typeof profileApi.getMyProfile>>)
+
+    await authService.syncAuthenticatedUserProfile()
+
+    const user = {
+      ...IDENTITY,
+      name: 'Ahmad Baru',
+      avatarUrl: 'https://files.example/avatar.jpg',
+    }
+    expect(useAuthStore().user).toEqual(user)
+    expect(authSessionService.persistUser).toHaveBeenCalledWith(user)
   })
 })

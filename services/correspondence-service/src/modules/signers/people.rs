@@ -27,7 +27,7 @@ impl SignerPeople {
         let user_ids: Vec<Uuid> = employees.iter().map(|row| row.user_id).collect();
         let profiles = state
             .identity_lookup
-            .resolve_profiles(&user_ids)
+            .find_by_user_ids(&user_ids)
             .await
             .answered()?;
         Ok(Self(

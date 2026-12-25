@@ -24,7 +24,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<SemesterDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -57,7 +56,6 @@ pub(crate) async fn handle_list_semesters(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -78,7 +76,6 @@ pub(crate) async fn handle_get_semester(
     responses(
         (status = 201, body = ApiResponse<SemesterDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -103,7 +100,6 @@ pub(crate) async fn handle_create_semester(
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -127,7 +123,6 @@ pub(crate) async fn handle_update_semester(
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -156,7 +151,6 @@ pub(crate) async fn handle_activate_semester(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -186,7 +180,6 @@ pub(crate) async fn handle_deactivate_semester(
     responses(
         (status = 204, description = "Semester deleted"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

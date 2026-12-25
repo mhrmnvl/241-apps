@@ -1,90 +1,77 @@
-import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { useProfileStore } from '../stores/profileStore'
 import { profileApi } from '../api/profileApi'
-import { loadAddresses, loadSchoolIdentity } from './profileLookups'
+import { profileConfig } from '../config'
 import { toast } from 'vue-sonner'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { addressApi } from '../../address'
 import { useAuthStore } from '../../auth'
-import type { AuthUser, ProfileUpdatePayload } from '../types'
+import type { AuthUser } from '../../auth'
+import type { ProfileRecord, ProfileUpdatePayload } from '../types'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
+async function loadPrimaryAddress(userId?: string) {
+  try {
+    const addresses = userId
+      ? await addressApi.getAddressesByUserId(userId)
+      : await addressApi.getMyAddresses()
+    return (
+      addresses.find((address) => address.isPrimary) ?? addresses[0] ?? null
+    )
+  } catch {
+    return null
+  }
+}
+
+async function loadSchoolIdentity(isOwnProfile: boolean) {
+  try {
+    const provider = profileConfig.value.schoolIdentityProvider
+    return (await provider?.({ isOwnProfile })) ?? null
+  } catch {
+    return null
+  }
+}
+
+function patchSignedInUser(changes: Partial<AuthUser>) {
+  const authStore = useAuthStore()
+  if (authStore.user) authStore.setUser({ ...authStore.user, ...changes })
+}
+
+async function changePhoto(
+  request: () => Promise<ProfileRecord>,
+  text: { done: string; failed: string; reason: string },
+) {
+  const store = useProfileStore()
+  store.isUploadingPhoto = true
+  try {
+    const { avatarUrl } = await request()
+    if (store.profile) store.profile = { ...store.profile, avatarUrl }
+    patchSignedInUser({ avatarUrl })
+    toast.success('Berhasil', { description: text.done })
+  } catch (err) {
+    toast.error(text.failed, {
+      description: readServiceError(err, text.reason),
+    })
+  } finally {
+    store.isUploadingPhoto = false
+  }
+}
+
 export const profileService = {
-  fetchProfileData: async (
-    authUser: AuthUser,
-    isViewingOther: boolean,
-    _targetRole?: string,
-    targetId?: string,
-  ) => {
+  fetchProfile: async (userId?: string) => {
     const store = useProfileStore()
     store.loading = true
-
     try {
-      if (!isViewingOther && (!authUser?.id || !authUser?.roles?.length)) {
-        toast.error('Sesi tidak valid', { description: 'Silakan login ulang.' })
-        return
-      }
-
-      const res =
-        isViewingOther && targetId
-          ? await profileApi.getProfileByUserId(targetId)
-          : await profileApi.getMyProfile()
-
-      const profile = res.data.data
-      if (!profile?.id) {
-        toast.error('Profil tidak ditemukan')
-        return
-      }
-
-      const addresses = await loadAddresses(isViewingOther, targetId)
-      const primaryAddress = addresses.find((a) => a.isPrimary) ?? addresses[0]
-      const roles = [...(authUser?.roles ?? [])] as string[]
-
-      store.rawProfile = {
-        ...profile,
-        roles,
-        address: primaryAddress ?? null,
-        addresses,
-      }
-
-      const schoolIdentity = await loadSchoolIdentity({
-        userId: profile.userId ?? profile.id ?? '',
-        isOwnProfile: !isViewingOther,
-        roles,
-      })
-
-      store.profileData = {
-        roles,
-        schoolIdentity: schoolIdentity ?? undefined,
-        avatar: profile.avatarUrl ?? null,
-        nik: profile.nik,
-        fullName: profile.name,
-        birthPlace: profile.birthPlace,
-        birthDate: formatDate(profile.birthDate, 'long'),
-        gender: profile.gender,
-        email: profile.email,
-        phone: profile.phone,
-        bloodType: profile.bloodType?.name ?? null,
-        religion: profile.religion?.name ?? null,
-        maritalStatus: profile.maritalStatus,
-        kk: profile.noKk,
-        npwp: profile.npwp,
-        username: profile.username,
-        address: primaryAddress
-          ? {
-              street: primaryAddress.street,
-              rt: primaryAddress.rt,
-              rw: primaryAddress.rw,
-              village: primaryAddress.village,
-              district: primaryAddress.district,
-              city: primaryAddress.city,
-              province: primaryAddress.province,
-              country: primaryAddress.country ?? 'Indonesia',
-              postalCode: primaryAddress.postalCode,
-            }
-          : null,
-      }
-    } catch (err: unknown) {
+      const [profile, address, schoolIdentity] = await Promise.all([
+        userId
+          ? profileApi.getProfileByUserId(userId)
+          : profileApi.getMyProfile(),
+        loadPrimaryAddress(userId),
+        loadSchoolIdentity(!userId),
+      ])
+      store.profile = { ...profile, address, schoolIdentity }
+    } catch (err) {
+      store.profile = null
       toast.error('Gagal memuat data profil', {
         description: readServiceError(
           err,
@@ -103,31 +90,21 @@ export const profileService = {
       if (userId) {
         await profileApi.updateProfileByUserId(userId, payload)
       } else {
-        await profileApi.updateMyProfile(payload)
+        const { name } = await profileApi.updateMyProfile(payload)
+        patchSignedInUser({ name })
       }
-
-      if (!userId) {
-        const authStore = useAuthStore()
-        if (authStore.user && payload.name) {
-          authStore.setUser({
-            ...authStore.user,
-            profile: { ...authStore.user.profile, name: payload.name },
-          })
-        }
-      }
-
       toast.success('Berhasil', {
         description: 'Data diri berhasil diperbarui',
       })
-      return { success: true }
-    } catch (err: unknown) {
+      return true
+    } catch (err) {
       toast.error('Gagal memperbarui profil', {
         description: readServiceError(
           err,
           'Terjadi kesalahan saat menyimpan data.',
         ),
       })
-      return { success: false }
+      return false
     } finally {
       store.isSaving = false
     }
@@ -136,69 +113,19 @@ export const profileService = {
   setPhoto: async (file: File) => {
     if (file.size > MAX_PHOTO_BYTES) {
       toast.error('Ukuran foto melebihi batas maksimal 5 MB.')
-      return { success: false }
+      return
     }
-    const store = useProfileStore()
-    store.isUploadingPhoto = true
-    try {
-      const res = await profileApi.setMyPhoto(file)
-      const avatar = res.data.data?.avatarUrl ?? null
-
-      store.rawProfile = { ...store.rawProfile, avatar }
-      store.profileData = { ...store.profileData, avatar }
-
-      const authStore = useAuthStore()
-      if (authStore.user) {
-        authStore.setUser({
-          ...authStore.user,
-          profile: { ...authStore.user.profile, avatar },
-        })
-      }
-
-      toast.success('Berhasil', { description: 'Foto profil diperbarui' })
-      return { success: true }
-    } catch (err: unknown) {
-      toast.error('Gagal mengunggah foto profil', {
-        description: readServiceError(
-          err,
-          'Terjadi kesalahan saat mengunggah foto.',
-        ),
-      })
-      return { success: false }
-    } finally {
-      store.isUploadingPhoto = false
-    }
+    await changePhoto(() => profileApi.setMyPhoto(file), {
+      done: 'Foto profil diperbarui',
+      failed: 'Gagal mengunggah foto profil',
+      reason: 'Terjadi kesalahan saat mengunggah foto.',
+    })
   },
 
-  clearPhoto: async () => {
-    const store = useProfileStore()
-    store.isUploadingPhoto = true
-    try {
-      await profileApi.clearMyPhoto()
-
-      store.rawProfile = { ...store.rawProfile, avatar: null }
-      store.profileData = { ...store.profileData, avatar: null }
-
-      const authStore = useAuthStore()
-      if (authStore.user) {
-        authStore.setUser({
-          ...authStore.user,
-          profile: { ...authStore.user.profile, avatar: null },
-        })
-      }
-
-      toast.success('Berhasil', { description: 'Foto profil dihapus' })
-      return { success: true }
-    } catch (err: unknown) {
-      toast.error('Gagal menghapus foto profil', {
-        description: readServiceError(
-          err,
-          'Terjadi kesalahan saat menghapus foto.',
-        ),
-      })
-      return { success: false }
-    } finally {
-      store.isUploadingPhoto = false
-    }
-  },
+  clearPhoto: () =>
+    changePhoto(profileApi.clearMyPhoto, {
+      done: 'Foto profil dihapus',
+      failed: 'Gagal menghapus foto profil',
+      reason: 'Terjadi kesalahan saat menghapus foto.',
+    }),
 }

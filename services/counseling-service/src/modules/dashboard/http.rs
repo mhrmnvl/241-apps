@@ -54,7 +54,6 @@ pub(crate) fn router() -> Router<CounselingState> {
     params(DashboardSummaryQuery),
     responses(
         (status = 200, body = ApiResponse<CounselingDashboardSummaryDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -76,7 +75,6 @@ pub(crate) async fn handle_dashboard_summary(
     params(("studentId" = Uuid, Path), StudentProfileQuery),
     responses(
         (status = 200, body = ApiResponse<StudentGuidanceProfileDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

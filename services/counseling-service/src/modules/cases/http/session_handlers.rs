@@ -18,7 +18,6 @@ use crate::state::CounselingState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<CounselingSessionDto>>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -40,7 +39,6 @@ pub(crate) async fn handle_list_case_sessions(
     responses(
         (status = 201, body = ApiResponse<CounselingSessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -65,7 +63,6 @@ pub(crate) async fn handle_create_case_session(
     responses(
         (status = 200, body = ApiResponse<CounselingSessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -87,7 +84,6 @@ pub(crate) async fn handle_update_case_session(
     params(("id" = Uuid, Path), ("sessionId" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

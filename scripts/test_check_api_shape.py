@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 
@@ -26,6 +27,12 @@ class ApiShapeTest(unittest.TestCase):
         self.root = pathlib.Path(self.tmp.name)
 
     def errors(self, paths: dict, schemas: dict | None = None, exceptions: dict | None = None):
+        for path, operations in paths.items():
+            for method, operation in operations.items():
+                operation.setdefault("operationId", f"{method} {path}")
+                names = re.findall(r"\{(\w+)\}", path)
+                own = [{"in": "path", "name": name} for name in names]
+                operation.setdefault("parameters", own)
         schemas = {"Answer": {"properties": {"data": {}}}} | (schemas or {})
         contract = {"paths": paths, "components": {"schemas": schemas}}
         target = self.root / "contracts/library/openapi.json"
@@ -49,6 +56,26 @@ class ApiShapeTest(unittest.TestCase):
         self.assertEqual(self.errors(body, exceptions={name: "reason"}), [])
         action = {"/titles/{id}/hide": {"post": {"responses": {"200": {}}}}}
         self.assertEqual(self.errors(action), ["library POST /titles/{id}/hide: answers 200 without a body"])
+
+    def test_references_operation_ids_and_path_parameters_fit(self):
+        lost = {"$ref": "#/components/responses/Lost"}
+        paths = {
+            "/loans/{id}": {
+                "get": {"operationId": "same", "responses": {"404": lost}},
+                "put": {"operationId": "same", "parameters": []},
+            },
+            "/fines": {"get": {"operationId": "", "parameters": [{"in": "query", "name": "page"}] * 2}},
+        }
+        self.assertEqual(
+            self.errors(paths),
+            [
+                "library: #/components/responses/Lost does not exist",
+                "library PUT /loans/{id}: operationId 'same' is empty or used twice",
+                "library PUT /loans/{id}: path parameters differ from the path",
+                "library GET /fines: operationId '' is empty or used twice",
+                "library GET /fines: a parameter stands there twice",
+            ],
+        )
 
     def test_an_exception_that_is_no_longer_needed_must_go(self):
         self.assertEqual(self.errors({}, exceptions={"old": "reason"}), ["old: remove the exception"])

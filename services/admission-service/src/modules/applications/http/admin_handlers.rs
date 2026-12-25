@@ -1,9 +1,9 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -23,11 +23,8 @@ use crate::state::AdmissionState;
     path = "/admissions/stats",
     tag = "Admission — Admin",
     params(StatsQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AdmissionStatsDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_stats(
@@ -46,12 +43,9 @@ pub(crate) async fn handle_get_stats(
     path = "/admissions/applications",
     tag = "Admission — Admin",
     params(ListApplicationsQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<ApplicationSummaryDto, PageMeta>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_applications(
@@ -68,11 +62,8 @@ pub(crate) async fn handle_list_applications(
     path = "/admissions/applications/{id}",
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<ApplicationReviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -95,12 +86,9 @@ pub(crate) async fn handle_get_application(
         ("docId" = Uuid, Path, description = "Document ID")
     ),
     request_body = VerifyDocumentRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AdmissionDocumentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -124,12 +112,9 @@ pub(crate) async fn handle_verify_document(
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
     request_body = VerifyPaymentRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AdmissionPaymentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

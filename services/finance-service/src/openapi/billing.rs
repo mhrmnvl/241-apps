@@ -16,7 +16,7 @@ use crate::modules::fee_configs::http::{
 use crate::modules::payments::dto::{
     CreatePaymentRequest, PaymentAllocationRequest, PaymentProofFileDto, PaymentReceiptBillDto,
     PaymentReceiptDto, PaymentReceiptItemDto, PaymentSortBy, StudentPaymentAllocationDto,
-    StudentPaymentDto, UploadPaymentProofForm, VoidPaymentRequest,
+    StudentPaymentDto, VoidPaymentRequest,
 };
 use crate::modules::payments::http::{crud as pay_crud, proof as pay_proof, workflow as pay_wf};
 use crate::modules::savings::dto::{
@@ -83,7 +83,6 @@ use crate::modules::savings::http as sav_http;
         PaymentAllocationRequest,
         CreatePaymentRequest,
         VoidPaymentRequest,
-        UploadPaymentProofForm,
         PaymentProofFileDto,
         StudentPaymentAllocationDto,
         StudentPaymentDto,

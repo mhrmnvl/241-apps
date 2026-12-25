@@ -17,8 +17,6 @@ use crate::modules::incoming::http::letter_handlers::{
 };
 use crate::state::CorrespondenceState;
 
-pub use file_handlers::UploadIncomingFileForm;
-
 pub(crate) fn router() -> Router<CorrespondenceState> {
     Router::new()
         .route(

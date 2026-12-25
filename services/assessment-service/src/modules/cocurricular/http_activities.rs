@@ -24,8 +24,6 @@ use crate::state::AssessmentState;
     responses(
         (status = 201, body = ApiResponse<CocurricularDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -52,8 +50,6 @@ pub(crate) async fn handle_create_activity(
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -76,8 +72,6 @@ pub(crate) async fn handle_update_activity(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -102,8 +96,6 @@ pub(crate) async fn handle_delete_activity(
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -134,8 +126,6 @@ pub(crate) async fn handle_save_scores(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -165,8 +155,6 @@ pub(crate) async fn handle_submit_activity(
     params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

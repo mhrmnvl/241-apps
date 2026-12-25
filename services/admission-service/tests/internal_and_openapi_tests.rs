@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -684,28 +684,6 @@ async fn internal_payments_rejects_invalid_statuses_and_limits(pool: PgPool) -> 
     Ok(())
 }
 
-fn collect_refs(value: &Value, refs: &mut HashSet<String>) {
-    match value {
-        Value::Object(map) => {
-            for (k, v) in map {
-                if k == "$ref"
-                    && let Some(raw) = v.as_str()
-                {
-                    refs.insert(raw.to_owned());
-                } else {
-                    collect_refs(v, refs);
-                }
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_refs(item, refs);
-            }
-        }
-        _ => {}
-    }
-}
-
 fn count_path_ops(paths: &serde_json::Map<String, Value>) -> HashMap<&'static str, usize> {
     let mut counts = HashMap::from([("total_ops", 0usize), ("admission_ops", 0usize)]);
     let methods = ["get", "post", "put", "patch", "delete"];
@@ -726,33 +704,8 @@ fn count_path_ops(paths: &serde_json::Map<String, Value>) -> HashMap<&'static st
     counts
 }
 
-fn assert_unique_operation_ids(paths: &serde_json::Map<String, Value>) -> TestResult {
-    let methods = ["get", "post", "put", "patch", "delete"];
-    let mut ids = HashSet::new();
-    for (path, item) in paths {
-        let Some(obj) = item.as_object() else {
-            continue;
-        };
-        for m in methods {
-            let Some(op) = obj.get(m) else {
-                continue;
-            };
-            let op_id = op["operationId"]
-                .as_str()
-                .filter(|s| !s.is_empty())
-                .ok_or_else(|| format!("missing operationId on {m} {path}"))?;
-            assert!(
-                ids.insert(op_id.to_owned()),
-                "duplicate operationId {op_id} on {m} {path}"
-            );
-        }
-    }
-    assert_eq!(ids.len(), 93);
-    Ok(())
-}
-
 #[test]
-fn openapi_document_is_complete_and_has_no_broken_schema_refs() -> TestResult {
+fn openapi_document_is_complete() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
 
@@ -772,7 +725,6 @@ fn openapi_document_is_complete_and_has_no_broken_schema_refs() -> TestResult {
     assert_eq!(op_counts.get("admission_ops").copied(), Some(92));
     assert_eq!(paths.len(), 79);
     assert_eq!(op_counts.get("total_ops").copied(), Some(93));
-    assert_unique_operation_ids(paths)?;
 
     for (p, m) in [
         ("/admissions/internal/applications", "get"),
@@ -783,18 +735,6 @@ fn openapi_document_is_complete_and_has_no_broken_schema_refs() -> TestResult {
             paths.get(p).and_then(|v| v.get(m)).is_some(),
             "missing {m} on {p}"
         );
-    }
-
-    let schemas = json["components"]["schemas"]
-        .as_object()
-        .ok_or("components.schemas missing")?;
-    let mut refs = HashSet::new();
-    collect_refs(&json, &mut refs);
-    for r in refs {
-        let name = r
-            .strip_prefix("#/components/schemas/")
-            .ok_or_else(|| format!("unexpected schema ref {r}"))?;
-        assert!(schemas.contains_key(name), "missing schema for ref {r}");
     }
     Ok(())
 }

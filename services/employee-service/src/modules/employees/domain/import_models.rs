@@ -1,4 +1,5 @@
 use platform_core::error::Refusal;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -27,6 +28,7 @@ pub(crate) struct BulkImportEmployeeRowDto {
     pub password: String,
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     pub birth_date: String,

@@ -1,5 +1,6 @@
 use jiff::civil::Date;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -48,6 +49,7 @@ impl From<SemesterContext> for MySemesterDto {
 #[serde(rename_all = "camelCase")]
 pub struct StudentUserProfileDto {
     pub name: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
 }
 

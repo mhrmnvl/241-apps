@@ -41,7 +41,7 @@ fn already_closed_error() -> AppError {
 
 async fn reject_incomplete(state: &PresenceState, page: IncompletePage) -> AppError {
     let user_ids: Vec<Uuid> = page.sample.iter().map(|row| row.user_id).collect();
-    match state.profile_lookup.resolve_profiles(&user_ids).await {
+    match state.profile_lookup.find_by_user_ids(&user_ids).await {
         Ok(profiles) => AppError::conflict("INCOMPLETE_RECORDS")
             .with("incomplete", build_incomplete_dtos(&page.sample, &profiles))
             .with("total", page.total),

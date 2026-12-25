@@ -13,6 +13,7 @@ use crate::state::PortalState;
     get,
     path = "/portal/public/homepage",
     tag = "Portal Public Discovery",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<HomepageResponseDto>)
     )
@@ -30,6 +31,7 @@ pub(crate) async fn handle_get_public_homepage(
     path = "/portal/public/search",
     tag = "Portal Public Discovery",
     params(PublicSearchQuery),
+    security(()),
     responses(
         (status = 200, body = ApiResponse<PublicSearchResponseDto>),
         (status = 400, body = ErrorEnvelope)
@@ -47,6 +49,7 @@ pub(crate) async fn handle_public_search(
     path = "/portal/public/meta",
     tag = "Portal Public Discovery",
     params(PublicMetaQuery),
+    security(()),
     responses(
         (status = 200, body = ApiResponse<PageMetaDto>),
         (status = 404, body = ErrorEnvelope)
@@ -65,6 +68,7 @@ pub(crate) async fn handle_public_meta(
     get,
     path = "/portal/public/sitemap",
     tag = "Portal Public Discovery",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<SitemapEntryDto>>)
     )

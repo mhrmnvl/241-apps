@@ -8,7 +8,6 @@ use std::time::Duration;
 use academic_service::clients::employee_lookup::{
     EmployeeLookupPort, EmployeeRef, HttpEmployeeLookup,
 };
-use academic_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use academic_service::clients::student_lookup::{
     HttpStudentLookup, RolloverCounts, StudentLookupPort, StudentRef,
 };
@@ -19,6 +18,7 @@ use academic_service::shared::person_refs::{
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::StatusCode;
+use platform_core::profiles::{NameProfile, ProfileBatchClient};
 
 use platform_core::auth::HasIdentityPort;
 use platform_core::error::AppError;
@@ -92,7 +92,11 @@ async fn assert_profile_503(resp: ResponseTemplate, user_id: Uuid) -> TestResult
         .respond_with(resp)
         .mount(&server)
         .await;
-    let adapter = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
+    let adapter = ProfileBatchClient::<NameProfile>::new(
+        default_client()?,
+        server.uri(),
+        Duration::from_secs(60),
+    );
     let err = adapter
         .find_by_user_ids(&[user_id])
         .await
@@ -113,12 +117,17 @@ async fn assert_profile_pos_neg_cache() -> TestResult {
         1,
     )
     .await;
-    let adapter = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
+    let adapter = ProfileBatchClient::<NameProfile>::new(
+        default_client()?,
+        server.uri(),
+        Duration::from_secs(60),
+    );
     let first = adapter.find_by_user_ids(&[u_found, u_missing]).await?;
     assert_eq!(first.len(), 1);
     assert_eq!(
         first.get(&u_found),
-        Some(&ProfileSummary {
+        Some(&NameProfile {
+            avatar_storage_key: None,
             user_id: u_found,
             username: "guru01".to_owned(),
             is_active: true,
@@ -163,7 +172,7 @@ async fn assert_profile_max_entries_eviction() -> TestResult {
     let server = MockServer::start().await;
     let (u1, u2, u3) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
     mount_eviction_profiles(&server, u1, u2, u3).await;
-    let bounded = HttpProfileLookup::with_max_entries(
+    let bounded = ProfileBatchClient::<NameProfile>::with_max_entries(
         default_client()?,
         server.uri(),
         Duration::from_secs(60),
@@ -198,11 +207,12 @@ async fn profile_lookup_disables_cache_and_fails_closed_503() -> TestResult {
     )
     .await;
 
-    let zero_ttl = HttpProfileLookup::new(default_client()?, server.uri(), Duration::ZERO);
+    let zero_ttl =
+        ProfileBatchClient::<NameProfile>::new(default_client()?, server.uri(), Duration::ZERO);
     assert_eq!(zero_ttl.find_by_user_ids(&[u1]).await?.len(), 1);
     assert_eq!(zero_ttl.find_by_user_ids(&[u1]).await?.len(), 1);
 
-    let zero_cap = HttpProfileLookup::with_max_entries(
+    let zero_cap = ProfileBatchClient::<NameProfile>::with_max_entries(
         default_client()?,
         server.uri(),
         Duration::from_secs(60),
@@ -237,7 +247,11 @@ async fn profile_lookup_expires_ttl_and_chunks_by_200() -> TestResult {
     )
     .await;
 
-    let adapter = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
+    let adapter = ProfileBatchClient::<NameProfile>::new(
+        default_client()?,
+        server.uri(),
+        Duration::from_secs(60),
+    );
     assert!(adapter.find_by_user_ids(&[]).await?.is_empty());
     assert_eq!(adapter.find_by_user_ids(&ids).await?.len(), 2);
 
@@ -251,7 +265,7 @@ async fn profile_lookup_expires_ttl_and_chunks_by_200() -> TestResult {
         2,
     )
     .await;
-    let short_ttl = HttpProfileLookup::new(
+    let short_ttl = ProfileBatchClient::<NameProfile>::new(
         default_client()?,
         ttl_server.uri(),
         Duration::from_millis(20),
@@ -630,12 +644,10 @@ async fn person_refs_resolves_employees() -> TestResult {
     .await;
 
     let employee = HttpEmployeeLookup::new(default_client()?, server.uri());
-    let profile = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
-    assert!(
-        resolve_employee_refs(&[], &employee, &profile)
-            .await?
-            .is_empty()
-    );
+    let ttl = Duration::from_secs(60);
+    let profile = ProfileBatchClient::<NameProfile>::new(default_client()?, server.uri(), ttl);
+    let none = resolve_employee_refs(&[], &employee, &profile).await?;
+    assert!(none.is_empty());
 
     let map = resolve_employee_refs(&[emp1, emp2], &employee, &profile).await?;
     assert_eq!(
@@ -712,7 +724,11 @@ async fn person_refs_resolves_students_with_camel_case_json() -> TestResult {
     .await;
 
     let student = HttpStudentLookup::new(default_client()?, server.uri());
-    let profile = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
+    let profile = ProfileBatchClient::<NameProfile>::new(
+        default_client()?,
+        server.uri(),
+        Duration::from_secs(60),
+    );
     assert!(
         resolve_student_refs(&[], &student, &profile)
             .await?
@@ -750,7 +766,7 @@ async fn academic_state_implements_identity_and_provisioning_traits() -> TestRes
         rollover_request_timeout: Duration::from_secs(60),
         identity: Arc::new(DummyIdentity),
         audit_log: audit::RecordedAuditLog::shared(),
-        profile_lookup: Arc::new(HttpProfileLookup::new(
+        profile_lookup: Arc::new(ProfileBatchClient::<NameProfile>::new(
             client.clone(),
             "http://127.0.0.1:1".to_owned(),
             Duration::from_secs(60),

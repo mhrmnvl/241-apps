@@ -39,9 +39,9 @@ pub struct AddressesForUserDto {
     path = "/addresses",
     operation_id = "record_address",
     tag = "Addresses",
-    security(("provisioning_token" = [])),
     request_body = RecordAddressDto,
-    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 404))
+    security(("provisioningToken" = [])),
+    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
 )]
 pub async fn handle_record_address(
     State(state): State<IdentityState>,
@@ -57,9 +57,9 @@ pub async fn handle_record_address(
     path = "/addresses/by-user-ids",
     operation_id = "batch_addresses_by_user_ids",
     tag = "Addresses",
-    security(("provisioning_token" = [])),
     request_body = BatchAddressLookupDto,
-    responses((status = 200, body = ApiResponse<Vec<AddressesForUserDto>>), (status = 400), (status = 401))
+    security(("provisioningToken" = [])),
+    responses((status = 200, body = ApiResponse<Vec<AddressesForUserDto>>), (status = 400),)
 )]
 pub async fn handle_batch_addresses(
     State(state): State<IdentityState>,

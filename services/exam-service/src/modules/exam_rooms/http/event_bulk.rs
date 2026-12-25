@@ -23,8 +23,6 @@ use crate::state::ExamState;
     params(("id" = Uuid, Path), PrintPackQuery),
     responses(
         (status = 200, body = ApiResponse<PrintPackDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -49,8 +47,6 @@ pub(crate) async fn handle_get_print_pack(
     responses(
         (status = 200, body = ApiResponse<ResetCredentialsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -87,8 +83,6 @@ pub(crate) async fn handle_reset_credentials(
     responses(
         (status = 200, body = ApiResponse<GenerateSeatsResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -112,8 +106,6 @@ pub(crate) async fn handle_generate_seats(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GenerateRoomSlotsResponseDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -22,7 +22,6 @@ use crate::state::CounselingState;
     responses(
         (status = 201, body = ApiResponse<LetterAttachmentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -47,7 +46,6 @@ pub(crate) async fn handle_link_letter_evidence(
     responses(
         (status = 201, body = ApiResponse<LetterAttachmentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -75,7 +73,6 @@ pub(crate) async fn handle_upload_letter_attachment(
     responses(
         (status = 200, body = ApiResponse<LetterAttachmentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -99,7 +96,6 @@ pub(crate) async fn handle_update_letter_attachment(
     params(("id" = Uuid, Path), ("entryId" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

@@ -2,14 +2,15 @@ use axum::extract::multipart::MultipartRejection;
 use axum::extract::{Multipart, Path, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
+use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::read_single_file;
-use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::payments::dto::{StudentPaymentDto, UploadPaymentProofForm};
+use crate::modules::payments::dto::StudentPaymentDto;
 use crate::modules::payments::use_cases;
 use crate::shared::http_headers::attachment_response;
 use crate::shared::proof_upload::upload_error;
@@ -22,8 +23,6 @@ use crate::state::FinanceState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -46,12 +45,10 @@ pub(crate) async fn handle_download_payment_proof(
     path = "/finance-payments/{id}/proof",
     tag = "Finance Payments",
     params(("id" = Uuid, Path)),
-    request_body(content = UploadPaymentProofForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<StudentPaymentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)

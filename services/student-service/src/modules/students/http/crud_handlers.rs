@@ -29,7 +29,6 @@ use crate::state::StudentState;
     responses(
         (status = 200, body = PaginatedResponse<StudentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_students(
@@ -69,7 +68,6 @@ pub(crate) async fn handle_list_students(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -92,7 +90,6 @@ pub(crate) async fn handle_get_student(
     responses(
         (status = 201, body = ApiResponse<StudentCreatedDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -124,7 +121,6 @@ pub(crate) async fn handle_create_student(
     responses(
         (status = 200, body = ApiResponse<StudentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -155,7 +151,6 @@ pub(crate) async fn handle_update_student(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Student deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

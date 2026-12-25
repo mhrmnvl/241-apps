@@ -5,7 +5,6 @@ use crate::modules::employee_positions::domain::{
     CreateEmployeePositionInput, EmployeePositionDto, UpdateEmployeePositionInput,
 };
 use crate::modules::employee_positions::http as ep_http;
-use crate::modules::employees::BulkImportEmployeesForm;
 use crate::modules::employees::domain::{
     BulkImportEmployeeRowDto, BulkImportEmployeeRowResultDto, BulkImportEmployeesResponseDto,
     BulkImportRowStatus, CreateEmployeeInput, EmployeeDirectoryDto, EmployeeDto, EmployeeExistsDto,
@@ -121,7 +120,6 @@ use crate::modules::positions::http as pos_http;
         ResolveBulkImportConflictsDto,
         ResolveBulkImportErrorDto,
         ResolveBulkImportResponseDto,
-        BulkImportEmployeesForm,
     ))
 )]
 pub(super) struct EmployeesOpenApi;

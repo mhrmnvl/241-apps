@@ -13,6 +13,7 @@ use crate::state::PortalState;
     get,
     path = "/portal/public/navigation",
     tag = "Portal Public Pages",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<PublicNavItemDto>>)
     )
@@ -30,6 +31,7 @@ pub(crate) async fn handle_list_public_navigation(
     path = "/portal/public/pages/{slug}",
     tag = "Portal Public Pages",
     params(("slug" = String, Path)),
+    security(()),
     responses(
         (status = 200, body = ApiResponse<PublicPageDto>),
         (status = 301, description = "Permanent redirect to the latest page slug"),

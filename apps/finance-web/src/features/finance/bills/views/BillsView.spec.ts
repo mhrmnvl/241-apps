@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
-import { pageOf } from '@/features/finance/shared/testing/pageOf'
+import { pageOf } from '@/test/pageOf'
 import { billsApi } from '../api/billsApi'
 import BillsView from './BillsView.vue'
 

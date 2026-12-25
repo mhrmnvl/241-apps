@@ -7,11 +7,11 @@ use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::build_runtime;
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use student_service::app::build_router;
 use student_service::clients::academic_lookup::HttpAcademicLookup;
 use student_service::clients::account_provisioning::HttpAccountProvisioning;
-use student_service::clients::profile_lookup::HttpProfileLookup;
 use student_service::clients::report_card_lookup::HttpReportCardLookup;
 use student_service::config::{DEFAULT_PORT, StudentConfig};
 use student_service::state::StudentState;
@@ -60,7 +60,7 @@ async fn build_state(cfg: StudentConfig) -> Result<StudentState, Box<dyn std::er
             service_client.clone(),
             id_url.clone(),
         )),
-        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+        profile_lookup: Arc::new(ProfileBatchClient::<FullProfile>::with_max_entries(
             service_client.clone(),
             id_url,
             cfg.profile_lookup_cache_ttl,

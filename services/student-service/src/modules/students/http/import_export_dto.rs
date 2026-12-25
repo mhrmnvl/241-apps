@@ -1,4 +1,5 @@
 use platform_core::error::Refusal;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -14,14 +15,6 @@ pub(crate) struct ExportStudentsQuery {
     #[param(value_type = Option<Uuid>)]
     pub grade_id: Option<String>,
     pub is_active: Option<bool>,
-}
-
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct BulkImportUploadForm {
-    #[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -42,6 +35,7 @@ pub(crate) struct BulkImportStudentRowDto {
     pub name: String,
     pub nik: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub birth_place: String,
     pub birth_date: String,

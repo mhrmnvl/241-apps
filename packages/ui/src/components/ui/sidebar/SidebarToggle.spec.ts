@@ -8,7 +8,7 @@ const render = (defaultOpen: boolean) =>
   mount(() => h(SidebarProvider, { defaultOpen }, () => h(SidebarToggle)))
 
 describe('SidebarToggle', () => {
-  it('offers to collapse an open sidebar and expand a collapsed one', async () => {
+  it('offers to collapse an open sidebar and expand a collapsed one', () => {
     const open = render(true)
     expect(open.text()).toBe('Ciutkan menu')
     const closed = render(false)

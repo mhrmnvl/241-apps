@@ -38,12 +38,6 @@ impl From<ExamFileRecord> for ExamFileDto {
     }
 }
 
-#[derive(Debug, ToSchema)]
-pub struct ExamFileUploadForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct ValidatedExamImage {
     pub mime: ImageMime,

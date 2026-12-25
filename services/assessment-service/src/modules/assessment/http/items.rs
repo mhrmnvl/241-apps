@@ -25,8 +25,6 @@ use crate::state::AssessmentState;
     responses(
         (status = 200, body = PaginatedResponse<AssessmentItemDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_items(
@@ -60,8 +58,6 @@ pub(crate) async fn handle_list_items(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AssessmentItemDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -82,8 +78,6 @@ pub(crate) async fn handle_get_item(
     responses(
         (status = 201, body = ApiResponse<AssessmentItemDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_item(
@@ -127,8 +121,6 @@ pub(crate) async fn handle_create_item(
     responses(
         (status = 200, body = ApiResponse<AssessmentItemDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -175,8 +167,6 @@ pub(crate) async fn handle_update_item(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

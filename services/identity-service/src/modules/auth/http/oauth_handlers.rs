@@ -24,6 +24,7 @@ use crate::state::IdentityState;
         ("redirect" = Option<String>, Query, description = "Allowed redirect origin"),
         ("intent" = Option<String>, Query, description = "signin or signup")
     ),
+    security(()),
     responses(
         (status = 302, description = "Redirects to Google"),
         (status = 503, description = "Google OAuth is not configured")
@@ -66,6 +67,7 @@ pub async fn handle_google_start(
         ("code" = Option<String>, Query, description = "OAuth authorization code"),
         ("state" = Option<String>, Query, description = "Encoded OAuth state")
     ),
+    security(()),
     responses(
         (status = 302, description = "Redirects back to caller with session cookie"),
         (status = 403, description = "Google Workspace domain not allowed", body = platform_core::error::ErrorEnvelope),

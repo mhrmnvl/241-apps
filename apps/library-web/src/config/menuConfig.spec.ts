@@ -3,11 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
 import { menuSections } from './menuConfig'
 
-function visibleUrls(permissions: string[], roles: string[] = []) {
-  const { filteredSections } = useMenuVisibility(menuSections, {
-    roles: ref(roles),
-    permissions: ref(permissions),
-  })
+function visibleUrls(permissions: string[]) {
+  const { filteredSections } = useMenuVisibility(menuSections, ref(permissions))
   return computed(() =>
     filteredSections.value.flatMap((section) =>
       section.items.flatMap((item) =>
@@ -45,7 +42,7 @@ const EMPLOYEE_PERMISSIONS = ['library-catalog.read', 'library-loans.read-own']
 
 describe('menuConfig RBAC visibility', () => {
   it('shows LIBRARIAN every staff menu without /my-library', () => {
-    const urls = visibleUrls(LIBRARIAN_PERMISSIONS, ['LIBRARIAN'])
+    const urls = visibleUrls(LIBRARIAN_PERMISSIONS)
     expect(urls).toEqual([
       '/',
       '/catalog',
@@ -60,7 +57,7 @@ describe('menuConfig RBAC visibility', () => {
   })
 
   it('shows PRINCIPAL read-only menus without manage screens', () => {
-    const urls = visibleUrls(PRINCIPAL_PERMISSIONS, ['PRINCIPAL'])
+    const urls = visibleUrls(PRINCIPAL_PERMISSIONS)
     expect(urls).toEqual([
       '/',
       '/catalog',
@@ -74,11 +71,11 @@ describe('menuConfig RBAC visibility', () => {
   })
 
   it('shows STUDENT and EMPLOYEE only self-service and catalog', () => {
-    expect(visibleUrls(STUDENT_PERMISSIONS, ['STUDENT'])).toEqual([
+    expect(visibleUrls(STUDENT_PERMISSIONS)).toEqual([
       '/my-library',
       '/catalog',
     ])
-    expect(visibleUrls(EMPLOYEE_PERMISSIONS, ['EMPLOYEE'])).toEqual([
+    expect(visibleUrls(EMPLOYEE_PERMISSIONS)).toEqual([
       '/my-library',
       '/catalog',
     ])

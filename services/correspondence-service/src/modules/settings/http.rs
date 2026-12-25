@@ -5,8 +5,8 @@ use axum::{Json, Router};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
-use utoipa::ToSchema;
 
 use crate::modules::settings::domain::{
     CorrespondenceSetting, SettingAssetSlot, UpdateSettingInput,
@@ -16,13 +16,6 @@ use crate::modules::settings::use_cases::{
 };
 use crate::shared::upload::{extract_single_file, inline_binary_response};
 use crate::state::CorrespondenceState;
-
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadSettingAssetForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
 
 pub(crate) fn router() -> Router<CorrespondenceState> {
     Router::new()
@@ -49,7 +42,6 @@ pub(crate) fn upload_router() -> Router<CorrespondenceState> {
     tag = "Correspondence Settings",
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_setting(
@@ -74,7 +66,6 @@ pub(crate) async fn handle_get_setting(
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_update_setting(
@@ -93,11 +84,10 @@ pub(crate) async fn handle_update_setting(
     path = "/correspondence/settings/assets/{slot}",
     tag = "Correspondence Settings",
     params(("slot" = SettingAssetSlot, Path)),
-    request_body(content = UploadSettingAssetForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_upload_setting_asset(
@@ -123,7 +113,6 @@ pub(crate) async fn handle_upload_setting_asset(
     responses(
         (status = 200, description = "Asset image bytes", content_type = "application/octet-stream"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

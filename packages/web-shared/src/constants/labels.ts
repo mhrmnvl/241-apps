@@ -43,6 +43,16 @@ export const GENDER_LABELS: Record<string, string> = {
   FEMALE: 'Perempuan',
 }
 
+export const MARITAL_STATUS_LABELS: Record<
+  'SINGLE' | 'MARRIED' | 'DIVORCED' | 'WIDOWED',
+  string
+> = {
+  SINGLE: 'Belum Menikah',
+  MARRIED: 'Menikah',
+  DIVORCED: 'Cerai Hidup',
+  WIDOWED: 'Cerai Mati',
+}
+
 export const ATTENDANCE_STATUS_LABELS: Record<
   'PRESENT' | 'LATE' | 'SICK' | 'EXCUSED' | 'ABSENT',
   string

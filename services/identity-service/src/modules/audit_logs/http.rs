@@ -26,9 +26,8 @@ pub fn router() -> Router<IdentityState> {
     path = "/audit-logs",
     operation_id = "list_audit_logs",
     tag = "Audit Logs",
-    security(("bearer_auth" = [])),
     params(ListAuditLogsQuery),
-    responses((status = 200, body = PaginatedResponse<AuditLogEntryResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = PaginatedResponse<AuditLogEntryResponseDto>),)
 )]
 pub async fn handle_list(
     State(state): State<IdentityState>,
@@ -51,8 +50,7 @@ pub async fn handle_list(
     path = "/audit-logs/summary",
     operation_id = "get_audit_logs_summary",
     tag = "Audit Logs",
-    security(("bearer_auth" = [])),
-    responses((status = 200, body = ApiResponse<AuditLogStatsResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<AuditLogStatsResponseDto>),)
 )]
 pub async fn handle_summary(
     State(state): State<IdentityState>,
@@ -67,11 +65,10 @@ pub async fn handle_summary(
     path = "/audit-logs",
     operation_id = "ingest_audit_log",
     tag = "Audit Logs",
-    security(("provisioning_token" = [])),
     request_body = IngestAuditLogDto,
+    security(("provisioningToken" = [])),
     responses(
         (status = 201, body = ApiResponse<AuditLogEntryResponseDto>),
-        (status = 401)
     )
 )]
 pub async fn handle_ingest(

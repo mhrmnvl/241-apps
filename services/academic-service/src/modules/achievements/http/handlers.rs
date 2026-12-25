@@ -20,7 +20,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<Vec<AchievementDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_achievements(
@@ -42,7 +41,6 @@ pub(crate) async fn handle_list_achievements(
     responses(
         (status = 204, description = "Achievement saved"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_achievement(
@@ -64,7 +62,6 @@ pub(crate) async fn handle_create_achievement(
     responses(
         (status = 204, description = "Achievement updated"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -86,7 +83,6 @@ pub(crate) async fn handle_update_achievement(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Achievement deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

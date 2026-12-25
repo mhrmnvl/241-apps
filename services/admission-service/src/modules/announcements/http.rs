@@ -64,10 +64,8 @@ pub(super) fn bulk_router() -> Router<AdmissionState> {
     get,
     path = "/admissions/announcements",
     tag = "Admission — Applicant",
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<AnnouncementDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_published_announcements(
@@ -85,11 +83,8 @@ pub(crate) async fn handle_list_published_announcements(
     path = "/admissions/manage-announcements",
     tag = "Admission — Announcements",
     params(ListAnnouncementsQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<AnnouncementDto, PageMeta>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_manage_announcements(
@@ -106,12 +101,9 @@ pub(crate) async fn handle_list_manage_announcements(
     path = "/admissions/manage-announcements",
     tag = "Admission — Announcements",
     request_body = CreateAnnouncementRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<AnnouncementDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_announcement(
@@ -132,12 +124,9 @@ pub(crate) async fn handle_create_announcement(
     tag = "Admission — Announcements",
     params(("id" = Uuid, Path, description = "Announcement ID")),
     request_body = UpdateAnnouncementRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AnnouncementDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -159,11 +148,8 @@ pub(crate) async fn handle_update_announcement(
     path = "/admissions/manage-announcements/{id}/publish",
     tag = "Admission — Announcements",
     params(("id" = Uuid, Path, description = "Announcement ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<AnnouncementDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -184,11 +170,8 @@ pub(crate) async fn handle_publish_announcement(
     path = "/admissions/manage-announcements/{id}",
     tag = "Admission — Announcements",
     params(("id" = Uuid, Path, description = "Announcement ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 204, description = "Announcement deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -21,16 +21,9 @@ describe('admission menuConfig', () => {
     ])
   })
 
-  it('gates sections and items strictly by permission codes without allowedRoles', () => {
+  it('gates sections and items strictly by permission codes', () => {
     for (const section of admissionMenuSections) {
-      expect(section.allowedRoles).toBeUndefined()
       expect(section.requiredPermission).toBeTruthy()
-      for (const item of section.items) {
-        expect(item.allowedRoles).toBeUndefined()
-        for (const sub of item.items ?? []) {
-          expect(sub.allowedRoles).toBeUndefined()
-        }
-      }
     }
 
     const applicant = admissionMenuSections.find((s) => s.key === 'applicant')

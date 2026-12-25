@@ -32,8 +32,6 @@ pub(crate) fn router() -> Router<PortalState> {
     params(TagSearchQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<PostTagDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_tags(
@@ -55,8 +53,6 @@ pub(crate) async fn handle_list_tags(
     responses(
         (status = 201, body = ApiResponse<PostTagDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -80,8 +76,6 @@ pub(crate) async fn handle_create_tag(
     responses(
         (status = 200, body = ApiResponse<PostTagDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -104,8 +98,6 @@ pub(crate) async fn handle_update_tag(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Tag deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -123,6 +115,7 @@ pub(crate) async fn handle_delete_tag(
     get,
     path = "/portal/public/tags",
     tag = "Portal Public Tags",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<PostTagDto>>)
     )

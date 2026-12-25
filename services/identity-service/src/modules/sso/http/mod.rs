@@ -33,6 +33,7 @@ pub fn router() -> Router<IdentityState> {
     get,
     path = "/sso/google", operation_id = "google",
     tag = "Single sign-on",
+    security(()),
     responses((status = 302), (status = 503))
 )]
 pub async fn handle_google(
@@ -58,7 +59,13 @@ pub async fn handle_google(
     }
 }
 
-#[utoipa::path(get, path = "/sso/start", operation_id = "start", tag = "Single sign-on", responses((status = 302)))]
+#[utoipa::path(
+    get,
+    path = "/sso/start", operation_id = "start",
+    tag = "Single sign-on",
+    security(()),
+    responses((status = 302))
+)]
 pub async fn handle_start(
     State(state): State<IdentityState>,
     OriginalUri(uri): OriginalUri,
@@ -78,6 +85,7 @@ pub async fn handle_start(
         ("code_challenge" = String, Query, description = "PKCE S256 challenge"),
         ("state" = String, Query, description = "Client opaque state")
     ),
+    security(()),
     responses((status = 302), (status = 400))
 )]
 pub async fn handle_authorize(
@@ -102,6 +110,7 @@ pub async fn handle_authorize(
     path = "/sso/accounts", operation_id = "accounts",
     tag = "Single sign-on",
     params(("path" = Option<String>, Query, description = "Relative path on accounts host")),
+    security(()),
     responses((status = 302))
 )]
 pub async fn handle_accounts(
@@ -117,8 +126,7 @@ pub async fn handle_accounts(
     get,
     path = "/sso/apps", operation_id = "apps",
     tag = "Single sign-on",
-    security(("bearer_auth" = [])),
-    responses((status = 200, body = ApiResponse<Vec<SsoAppResponseDto>>), (status = 401))
+    responses((status = 200, body = ApiResponse<Vec<SsoAppResponseDto>>),)
 )]
 pub async fn handle_apps(
     State(state): State<IdentityState>,

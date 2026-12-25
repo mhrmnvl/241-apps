@@ -97,7 +97,7 @@ impl IdentityLookupPort for StubIdentityLookup {
         LookupOutcome::ok(serde_json::from_value(json!({ "name": "MTs Persis 241" })).ok())
     }
 
-    async fn resolve_profiles(
+    async fn find_by_user_ids(
         &self,
         _user_ids: &[Uuid],
     ) -> LookupOutcome<HashMap<Uuid, PersonProfileRef>> {

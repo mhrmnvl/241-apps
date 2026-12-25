@@ -76,8 +76,6 @@ impl From<ImportResult> for ImportResultDto {
     responses(
         (status = 200, description = "The template file", content_type = "application/octet-stream"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_download_template(
@@ -116,8 +114,6 @@ pub(crate) async fn handle_download_template(
     responses(
         (status = 200, body = ApiResponse<ImportResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -155,8 +151,6 @@ pub(crate) async fn handle_import_questions(
     responses(
         (status = 200, body = ApiResponse<ImportPreviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )

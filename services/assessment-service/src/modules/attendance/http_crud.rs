@@ -36,8 +36,6 @@ fn query_to_filter(query: AttendanceQuery) -> (AttendanceListFilter, PaginationP
     responses(
         (status = 200, body = PaginatedResponse<AttendanceDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_attendances(
@@ -60,8 +58,6 @@ pub(crate) async fn handle_list_attendances(
     responses(
         (status = 200, body = PaginatedResponse<AttendanceDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_my_attendances(
@@ -83,8 +79,6 @@ pub(crate) async fn handle_list_my_attendances(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AttendanceDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

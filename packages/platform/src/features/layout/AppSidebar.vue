@@ -3,7 +3,6 @@ import type { SidebarProps } from '@mts241alikhlash/ui/sidebar'
 
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 import { useAuthSession } from '../auth'
-import { useMenuVisibility } from './useMenuVisibility'
 import NavMain from './NavMain.vue'
 import {
   Sidebar,
@@ -19,24 +18,17 @@ const props = withDefaults(
   defineProps<
     SidebarProps & {
       menuSections: MenuSection[]
-      permissionsFor?: (codes: string[]) => string[]
     }
   >(),
   {
     variant: 'floating',
     collapsible: 'icon',
-    permissionsFor: (codes: string[]) => codes,
   },
 )
 
 const { user, syncAuthenticatedUserProfile } = useAuthSession()
 const { state: sidebarState } = useSidebar()
 const isCollapsed = computed(() => sidebarState.value === 'collapsed')
-const { filteredSections } = useMenuVisibility(
-  () => props.menuSections,
-  props.permissionsFor,
-)
-
 const scrollContainer = ref<HTMLDivElement | null>(null)
 const STORAGE_KEY = 'sidebar-scroll-position'
 
@@ -74,7 +66,7 @@ function handleScroll(e: Event) {
         class="h-full w-full overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0"
         @scroll="handleScroll"
       >
-        <NavMain :sections="filteredSections" />
+        <NavMain :sections="props.menuSections" />
       </div>
     </SidebarContent>
     <SidebarFooter>

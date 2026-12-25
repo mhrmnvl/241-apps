@@ -18,7 +18,7 @@ The shared query client sets one retry with a 400 ms delay under `queries`. The 
 
 The registered grading route loads `StudentScoreGradingView.vue`. Its `useStudentScoreGrading.ts` roster query runs with a nonempty `assessmentItemId`. Preserve authorized grading and supervised correction access. Verify an unrelated item returns no roster or item metadata.
 
-The only staff `listScores` call found is in `RaporDetailDialog.vue`. It passes `enrollmentId` when open with a nonempty enrollment ID. The API wrapper adds page and limit on every page. No mounted caller of this dialog or unfiltered staff list call was identified in this checkout. Keep this query as a compatibility case without claiming live usage. The dashboard and personal score view use the separate `/student-scores/me` route, which can omit filters. Verify identity binding there independently.
+No page makes a staff `listScores` call. The dashboard and personal score view use the separate `/student-scores/me` route, which can omit filters. Verify identity binding there independently.
 
 Test the [student score read policy](../../../docs/standards/assessment.md#student-score-read-policy) with an enrollment shared by two subject teachers. Confirm the authorized subset and total across pages. A restricted staff request without sufficient scope must surface an access failure. Never retry with broader filters or show cached grades from another account. Preserve unfiltered personal reads and authorized global reads.
 
@@ -103,7 +103,7 @@ These proposals require separate approval and compatible service contracts. A su
 
 ## Review record
 
-For each affected workflow record the revision, changed behavior, consumer impact, failing and passing test names, actual validation results, remaining risk and recovery action. For performance claims include comparable measurements and output parity. Follow the [app checks](../AGENTS.md) and [root gate](../../../AGENTS.md). Keep deferred visual checks explicit.
+For each affected workflow record the revision, changed behavior, consumer impact, failing and passing test names, actual validation results, remaining risk and recovery action. For performance claims include comparable measurements and output parity. Follow the [root rules](../../../AGENTS.md) and the [full gate](../../../docs/standards/testing.md#full-gate). Keep deferred visual checks explicit.
 
 For API changes, compare the exact added and removed method/path pairs with the intended workflows. Review permissions, request and response schemas, operation IDs, generated clients and callers. Check the [contract tests](../../../services/assessment-service/tests/openapi_contract_tests.rs) for expected paths, counts and references. Change a count only after confirming the underlying operations. Run both the schema assertions and the emitted-document comparison.
 

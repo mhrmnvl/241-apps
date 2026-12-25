@@ -115,7 +115,7 @@ async fn mount_json(server: &MockServer, verb: &str, route: String, body: Value)
 }
 
 async fn mount_name(server: &MockServer, user_id: Uuid, name: &str) {
-    let body = json!({ "data": [{ "userId": user_id, "name": name }] });
+    let body = json!({ "data": [{ "userId": user_id, "username": "user", "isActive": true, "name": name }] });
     mount_json(server, "POST", "/profiles/names".to_owned(), body).await;
 }
 

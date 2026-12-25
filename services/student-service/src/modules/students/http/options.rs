@@ -37,11 +37,10 @@ pub(crate) struct StudentOptionsQuery {
     path = "/students/options",
     tag = "Students",
     params(StudentOptionsQuery),
+    security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = PaginatedResponse<StudentOptionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_student_options(
@@ -85,10 +84,10 @@ pub(crate) struct StudentUserIdsInput {
     path = "/students/by-user-ids",
     tag = "Students",
     request_body = StudentUserIdsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentOptionDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_user_ids(

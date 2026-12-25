@@ -17,10 +17,10 @@ use crate::state::StudentState;
     path = "/student-enrollments/count-by-classrooms",
     tag = "Student Enrollments",
     request_body = CountByClassroomsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomCountDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_classrooms(
@@ -38,10 +38,10 @@ pub(crate) async fn handle_count_by_classrooms(
     path = "/student-enrollments/count-by-semesters",
     tag = "Student Enrollments",
     request_body = CountBySemestersInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterCountDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_semesters(
@@ -59,10 +59,10 @@ pub(crate) async fn handle_count_by_semesters(
     path = "/student-enrollments/count-active",
     tag = "Student Enrollments",
     request_body = EnrollmentIdsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EnrollmentCountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_active(
@@ -80,9 +80,9 @@ pub(crate) async fn handle_count_active(
     path = "/student-enrollments/count-by-classroom/{classroomId}",
     tag = "Student Enrollments",
     params(("classroomId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EnrollmentCountDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_classroom(
@@ -100,9 +100,9 @@ pub(crate) async fn handle_count_by_classroom(
     path = "/student-enrollments/count-by-semester/{semesterId}",
     tag = "Student Enrollments",
     params(("semesterId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EnrollmentCountDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_semester(

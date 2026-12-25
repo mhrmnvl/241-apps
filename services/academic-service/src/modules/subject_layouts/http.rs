@@ -45,9 +45,9 @@ pub(crate) fn router() -> Router<AcademicState> {
     path = "/subject-layouts/by-grade/{gradeId}",
     tag = "Subject Layouts Internal",
     params(("gradeId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SubjectLayoutEntryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_subject_layouts_internal(
@@ -67,7 +67,6 @@ pub(crate) async fn handle_list_subject_layouts_internal(
     params(("gradeId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<SubjectLayoutEntryDto>>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_subject_layouts(
@@ -90,7 +89,6 @@ pub(crate) async fn handle_list_subject_layouts(
     responses(
         (status = 200, body = ApiResponse<Vec<SubjectLayoutEntryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

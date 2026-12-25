@@ -1,15 +1,9 @@
-export type {
-  LoginPayload,
-  ChangePasswordPayload,
-  AuthChangePasswordPayload,
-  ResetPasswordPayload,
-} from './auth'
-export type {
-  LoginResponse,
-  LogoutResponse,
-  RefreshTokenResponse,
-  SessionIdentity,
-} from './auth-response'
-export type { AuthProfile, AuthUser } from './session'
-export type { ProfileEnvelope, ExtractEnvelope } from './envelope'
-export type { SsoApp } from './sso'
+import type { Schemas } from '../../../clients/identity'
+
+export type LoginPayload = Schemas['LoginDto']
+export type ChangePasswordPayload = Schemas['ChangePasswordDto']
+export type ResetPasswordPayload = Schemas['ResetPasswordDto']
+export type SsoExchangePayload = Schemas['SsoExchangeDto']
+export type SsoApp = Schemas['SsoAppResponseDto']
+export type AuthUser = Schemas['AuthMeResponseDto'] &
+  Pick<Schemas['ProfileWithAvatarResponseDto'], 'avatarUrl'>

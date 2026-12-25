@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::gender::UserGender;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -34,6 +35,7 @@ pub(crate) struct FinalScoreStudentDto {
     pub student_name: Option<String>,
     pub student_nis: Option<String>,
     pub student_nisn: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub student_gender: Option<String>,
     pub student_birth_place: Option<String>,
     #[schema(format = Date)]

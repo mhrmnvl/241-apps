@@ -50,7 +50,7 @@ pub(crate) async fn execute(
     let working_day_count = i32::try_from(days.len()).unwrap_or(i32::MAX);
     let profiles = state
         .profile_lookup
-        .resolve_profiles(&[requester_id])
+        .find_by_user_ids(&[requester_id])
         .await?;
 
     let mut tx = state.pool.begin().await?;

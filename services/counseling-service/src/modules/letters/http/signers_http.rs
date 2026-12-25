@@ -4,11 +4,12 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::letters::domain::{CreateSignerInput, UpdateSignerInput};
-use crate::modules::letters::http::dto::{ListSignersQuery, UploadBinaryFileForm};
+use crate::modules::letters::http::dto::ListSignersQuery;
 use crate::modules::letters::http::multipart::parse_single_file;
 use crate::modules::letters::use_cases::LetterSignerDto;
 use crate::modules::letters::use_cases::signers;
@@ -21,7 +22,6 @@ use crate::state::CounselingState;
     params(ListSignersQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LetterSignerDto>>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_signers(
@@ -43,7 +43,6 @@ pub(crate) async fn handle_list_signers(
     responses(
         (status = 201, body = ApiResponse<LetterSignerDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_signer(
@@ -65,7 +64,6 @@ pub(crate) async fn handle_create_signer(
     responses(
         (status = 200, body = ApiResponse<LetterSignerDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -87,7 +85,6 @@ pub(crate) async fn handle_update_signer(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -106,11 +103,10 @@ pub(crate) async fn handle_delete_signer(
     path = "/counseling-signers/{id}/signature",
     tag = "Counseling Signers",
     params(("id" = Uuid, Path)),
-    request_body(content = UploadBinaryFileForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<LetterSignerDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

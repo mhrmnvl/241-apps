@@ -22,10 +22,10 @@ use crate::state::AssessmentState;
     path = "/report-cards/averages",
     tag = "Report Cards",
     request_body = EnrollmentIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ReportCardAverageDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_averages(
@@ -47,8 +47,6 @@ pub(crate) async fn handle_averages(
     responses(
         (status = 200, body = ReportCardPaginatedResponse),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list(
@@ -73,8 +71,6 @@ pub(crate) async fn handle_list(
     responses(
         (status = 200, body = ReportCardPaginatedResponse),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_mine(
@@ -97,8 +93,6 @@ pub(crate) async fn handle_list_mine(
     tag = "Report Cards",
     responses(
         (status = 200, body = ApiResponse<MyLearningSummaryDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_my_learning_summary(
@@ -118,8 +112,6 @@ pub(crate) async fn handle_my_learning_summary(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -142,8 +134,6 @@ pub(crate) async fn handle_my_detail(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -163,8 +153,6 @@ pub(crate) async fn handle_detail(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
