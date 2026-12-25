@@ -13,7 +13,7 @@ Dependabot checks Cargo, the Rust toolchain, Bun, Dockerfiles and GitHub Actions
 
 Repository maintainers must enable auto-merge and squash merging and require `ci-ok` on the default branch. After validation, only same-repository Dependabot pull requests to that branch with minor or patch updates qualify for auto-merge. Changes to workflows, `infra/` or `deny.toml` require manual review. Check the Dependabot update logs for skipped dependencies and review runtime versions in workflow inputs separately.
 
-Dependabot updates the Bun workspace catalog in `package.json` and the corresponding `bun.lock` entries. The Bun rule in `.github/dependabot.yml` excludes TypeScript major version updates. Plan those upgrades separately.
+Dependabot updates the Bun workspace catalog in `package.json` and the corresponding `bun.lock` entries. The Bun rule in `.github/dependabot.yml` excludes TypeScript major version updates. Plan those upgrades separately. Bun itself has one version, `packageManager` in `package.json`, and the image in `apps/Dockerfile` must be the same. Dependabot cannot change both, so its Docker rule skips `oven/bun`: change the two by hand in one pull request, then run `bun upgrade` on each laptop.
 
 If a toolchain update breaks the build, revert the toolchain change and rerun validation before releasing.
 
