@@ -1,9 +1,10 @@
 import { expect, it, vi } from 'vitest'
+import type * as clients from '@/shared/api/clients'
 import { studentApi } from './studentApi'
 
 const { GET } = vi.hoisted(() => ({ GET: vi.fn() }))
 vi.mock('@/shared/api/clients', async (original) => ({
-  ...(await original<typeof import('@/shared/api/clients')>()),
+  ...(await original<typeof clients>()),
   studentClient: { GET },
 }))
 
