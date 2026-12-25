@@ -51,7 +51,7 @@ pub(crate) async fn execute(
         participant_count: validated.participant_count,
         status,
         summary: validated.summary.as_deref(),
-        created_by_user_id: actor_uuid,
+        created_by_id: actor_uuid,
     };
     let created = repo::commands::insert_activity(&state.pool, &row).await?;
     write_activity_audit(

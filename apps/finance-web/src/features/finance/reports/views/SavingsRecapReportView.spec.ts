@@ -145,7 +145,7 @@ describe('SavingsRecapReportView', () => {
           note: 'Setoran mingguan',
           status: 'POSTED',
           voidReason: null,
-          processedBy: 'tu-1',
+          processedById: 'tu-1',
           journalEntryId: 'je-1',
           createdAt: '2026-12-02T00:00:00.000Z',
           updatedAt: '2026-12-02T00:00:00.000Z',

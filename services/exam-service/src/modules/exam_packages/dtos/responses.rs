@@ -143,7 +143,7 @@ impl From<PackageQuestionNote> for PackageQuestionNoteResponseDto {
 pub struct PackageReviewDto {
     pub id: Uuid,
     pub action: PackageReviewAction,
-    pub by_user_id: Uuid,
+    pub actor_id: Uuid,
     pub note: Option<String>,
     pub question_notes: Vec<PackageQuestionNoteResponseDto>,
     pub created_at: Timestamp,
@@ -154,7 +154,7 @@ impl From<PackageReview> for PackageReviewDto {
         Self {
             id: row.id,
             action: row.action,
-            by_user_id: row.by_user_id,
+            actor_id: row.actor_id,
             note: row.note,
             question_notes: row
                 .question_notes

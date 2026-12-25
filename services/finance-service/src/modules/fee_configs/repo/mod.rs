@@ -103,7 +103,7 @@ pub(super) struct ConcessionDbRow {
     effective_to: Option<jiff_sqlx::Date>,
     reason: String,
     is_active: bool,
-    approved_by: Uuid,
+    approved_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
     updated_at: jiff_sqlx::Timestamp,
 }
@@ -126,7 +126,7 @@ impl TryFrom<ConcessionDbRow> for ConcessionRow {
             effective_to: row.effective_to.map(jiff_sqlx::Date::to_jiff),
             reason: row.reason,
             is_active: row.is_active,
-            approved_by: row.approved_by,
+            approved_by_id: row.approved_by_id,
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),
         })

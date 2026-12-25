@@ -87,9 +87,9 @@ pub struct ExamRoomReport {
     pub supervisor_slot_id: Uuid,
     pub condition: RoomExecutionCondition,
     pub incident_notes: Option<String>,
-    pub submitted_by_user_id: Option<Uuid>,
+    pub submitted_by_id: Option<Uuid>,
     pub submitted_at: Option<Timestamp>,
-    pub verified_by_user_id: Option<Uuid>,
+    pub verified_by_id: Option<Uuid>,
     pub verified_at: Option<Timestamp>,
     pub status: RoomReportStatus,
     pub attachment: Option<ExamRoomReportAttachment>,
@@ -111,7 +111,7 @@ pub struct ExamRoomReportAbsence {
     pub schedule_id: Uuid,
     pub reason: MakeupReason,
     pub note: Option<String>,
-    pub recorded_by: Uuid,
+    pub recorded_by_id: Uuid,
     pub updated_at: Timestamp,
 }
 
@@ -122,7 +122,7 @@ pub struct NewExamRoomReportAbsence {
     pub schedule_id: Uuid,
     pub reason: MakeupReason,
     pub note: Option<String>,
-    pub recorded_by: Uuid,
+    pub recorded_by_id: Uuid,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -133,7 +133,7 @@ pub struct ExamRoomFieldNote {
     pub session_id: Option<Uuid>,
     pub category: String,
     pub note: String,
-    pub recorded_by: Uuid,
+    pub recorded_by_id: Uuid,
     pub created_at: Timestamp,
 }
 
@@ -151,5 +151,5 @@ pub struct NewExamRoomFieldNote {
     pub session_id: Option<Uuid>,
     pub category: String,
     pub note: String,
-    pub recorded_by: Uuid,
+    pub recorded_by_id: Uuid,
 }

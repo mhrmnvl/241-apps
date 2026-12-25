@@ -26,7 +26,7 @@ const SAMPLE_GATE_PASS: GatePassDto = {
   pickupPersonName: 'Bapak Hasan',
   pickupPersonRelation: 'Ayah',
   status: 'RETURNED',
-  approvedByUserId: 'usr-1',
+  approvedById: 'usr-1',
   approvedByName: 'Ustadz Ahmad',
   notes: 'Kembali tepat waktu',
   createdAt: '2026-12-08T02:15:00Z',

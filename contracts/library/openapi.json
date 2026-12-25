@@ -168,7 +168,7 @@
               "isOverdue": {
                 "type": "boolean"
               },
-              "issuedByUserId": {
+              "issuedById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -199,7 +199,7 @@
                   "null"
                 ]
               },
-              "returnedByUserId": {
+              "returnedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -231,7 +231,7 @@
               "borrowedAt",
               "dueDate",
               "renewalCount",
-              "issuedByUserId"
+              "issuedById"
             ],
             "type": "object"
           },
@@ -584,7 +584,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "updatedByUserId": {
+              "updatedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -637,7 +637,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "handledByUserId": {
+              "handledById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1064,7 +1064,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "updatedByUserId": {
+                "updatedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -1312,7 +1312,7 @@
           "isOverdue": {
             "type": "boolean"
           },
-          "issuedByUserId": {
+          "issuedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -1343,7 +1343,7 @@
               "null"
             ]
           },
-          "returnedByUserId": {
+          "returnedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -1375,7 +1375,7 @@
           "borrowedAt",
           "dueDate",
           "renewalCount",
-          "issuedByUserId"
+          "issuedById"
         ],
         "type": "object"
       },
@@ -1987,7 +1987,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "updatedByUserId": {
+          "updatedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2022,7 +2022,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "handledByUserId": {
+          "handledById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2169,7 +2169,7 @@
                 "isOverdue": {
                   "type": "boolean"
                 },
-                "issuedByUserId": {
+                "issuedById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -2200,7 +2200,7 @@
                     "null"
                   ]
                 },
-                "returnedByUserId": {
+                "returnedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -2232,7 +2232,7 @@
                 "borrowedAt",
                 "dueDate",
                 "renewalCount",
-                "issuedByUserId"
+                "issuedById"
               ],
               "type": "object"
             },
@@ -2390,7 +2390,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "handledByUserId": {
+                "handledById": {
                   "format": "uuid",
                   "type": [
                     "string",

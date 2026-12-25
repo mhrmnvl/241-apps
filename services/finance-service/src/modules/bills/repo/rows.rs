@@ -10,14 +10,14 @@ pub(super) const BILL_COLS: &str = "sb.id, sb.bill_number, sb.payer_user_id, sb.
     sb.academic_year_id, sb.semester_id, sb.period_year, sb.period_month, sb.issue_date, \
     sb.due_date, sb.is_opening_balance, sb.fee_package_id, sb.total_amount, sb.waived_amount, \
     sb.written_off_amount, sb.paid_amount, sb.status, sb.max_installment_semesters, sb.note, \
-    sb.void_reason, sb.issue_journal_entry_id, sb.created_by, sb.created_at, sb.updated_at";
+    sb.void_reason, sb.issue_journal_entry_id, sb.created_by_id, sb.created_at, sb.updated_at";
 
 pub(super) const ITEM_COLS: &str = "id, bill_id, payer_user_id, fee_type_id, fund_id, \
     category_id, receivable_coa_id, revenue_coa_id, description, period_year, period_month, \
     amount, waived_amount, written_off_amount, paid_amount, is_voided, created_at, updated_at";
 
 pub(super) const ADJ_COLS: &str = "id, bill_id, bill_item_id, kind, amount, reason, \
-    approved_by, journal_entry_id, created_at";
+    approved_by_id, journal_entry_id, created_at";
 
 #[derive(FromRow)]
 pub(super) struct BillDbRow {
@@ -46,7 +46,7 @@ pub(super) struct BillDbRow {
     note: Option<String>,
     void_reason: Option<String>,
     issue_journal_entry_id: Option<Uuid>,
-    created_by: Uuid,
+    created_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
     updated_at: jiff_sqlx::Timestamp,
 }
@@ -81,7 +81,7 @@ pub(super) struct BillAdjustmentDbRow {
     kind: String,
     amount: i64,
     reason: String,
-    approved_by: Uuid,
+    approved_by_id: Uuid,
     journal_entry_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
 }
@@ -126,7 +126,7 @@ impl TryFrom<BillAdjustmentDbRow> for BillAdjustmentRow {
             kind,
             amount: row.amount,
             reason: row.reason,
-            approved_by: row.approved_by,
+            approved_by_id: row.approved_by_id,
             journal_entry_id: row.journal_entry_id,
             created_at: row.created_at.to_jiff(),
         })
@@ -173,7 +173,7 @@ impl BillDbRow {
             note: self.note,
             void_reason: self.void_reason,
             issue_journal_entry_id: self.issue_journal_entry_id,
-            created_by: self.created_by,
+            created_by_id: self.created_by_id,
             created_at: self.created_at.to_jiff(),
             updated_at: self.updated_at.to_jiff(),
             items,

@@ -48,7 +48,7 @@ const onSubmit = handleSubmit((form) => {
 <template>
   <FormDialog
     :open="open"
-    title="Batalkan Surat Keluar (Void)"
+    title="Batalkan Surat Keluar"
     description="Surat yang dibatalkan akan menandai nomor sebagai tidak terpakai dan tidak dapat diubah kembali."
     data-testid="void-letter-dialog"
     submit-label="Batalkan Surat"

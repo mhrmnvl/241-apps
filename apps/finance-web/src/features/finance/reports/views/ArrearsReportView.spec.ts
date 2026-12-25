@@ -152,7 +152,7 @@ function sampleBill(id = 'bill-1') {
     status: 'PARTIAL' as const,
     voidReason: null,
     note: null,
-    createdBy: 'tu-1',
+    createdById: 'tu-1',
     issueJournalEntryId: null,
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',

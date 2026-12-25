@@ -102,7 +102,7 @@ pub(in crate::modules::cases) struct NewCase<'a> {
     pub assigned_counselor_user_id: Option<Uuid>,
     pub opened_on: Date,
     pub closed_on: Option<Date>,
-    pub created_by_user_id: Uuid,
+    pub created_by_id: Uuid,
 }
 
 impl<'a> NewCase<'a> {
@@ -120,7 +120,7 @@ impl<'a> NewCase<'a> {
         semester_id: Option<Uuid>,
         opened_on: Date,
         closed_on: Option<Date>,
-        created_by_user_id: Uuid,
+        created_by_id: Uuid,
     ) -> Self {
         Self {
             student_id: input.student_id,
@@ -138,7 +138,7 @@ impl<'a> NewCase<'a> {
             assigned_counselor_user_id: input.assigned_counselor_user_id,
             opened_on,
             closed_on,
-            created_by_user_id,
+            created_by_id,
         }
     }
 }

@@ -406,7 +406,7 @@ async fn seed_cocurricular_and_attendance(pool: &PgPool, fx: &ClassFixture) -> T
     let creator_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO cocurricular_activities \
-         (id, classroom_id, semester_id, dimension, description, created_by_user_id, \
+         (id, classroom_id, semester_id, dimension, description, created_by_id, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, $3, 'Cinta Ilmu', 'Projek literasi', $4, \
                  NOW(), $4, jsonb_build_object($5::text, 'SB'))",

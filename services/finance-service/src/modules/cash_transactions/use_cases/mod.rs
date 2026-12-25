@@ -104,7 +104,7 @@ pub(super) async fn post_cash_tx_journal_tx(
             source_type,
             source_id: Some(params.tx_id),
             source_ref: None,
-            created_by: params.actor_id,
+            created_by_id: params.actor_id,
             entry_number: params.entry_number,
             doc_prefix,
             lines,

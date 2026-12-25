@@ -35,11 +35,11 @@ pub(in crate::modules::attendance_periods) async fn close_period_tx(
     }
 
     let upsert_sql = format!(
-        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by) \
+        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by_id) \
          VALUES ($1, $2, 'CLOSED', $3, $4) \
          ON CONFLICT (year, month) DO UPDATE \
          SET status = 'CLOSED', closed_at = EXCLUDED.closed_at, \
-             closed_by = EXCLUDED.closed_by, updated_at = now() \
+             closed_by_id = EXCLUDED.closed_by_id, updated_at = now() \
          RETURNING {PERIOD_COLUMNS}"
     );
     let row: AttendancePeriodRow = sqlx::query_as(sqlx::AssertSqlSafe(upsert_sql))

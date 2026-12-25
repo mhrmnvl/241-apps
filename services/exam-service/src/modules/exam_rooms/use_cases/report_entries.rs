@@ -76,7 +76,7 @@ pub(crate) async fn record_room_absence(
             schedule_id: req.schedule_id,
             reason: req.reason,
             note: req.note,
-            recorded_by: actor_id,
+            recorded_by_id: actor_id,
         },
     )
     .await?;
@@ -113,7 +113,7 @@ pub(crate) async fn record_room_field_note(
             session_id: req.session_id,
             category: req.category,
             note: req.note,
-            recorded_by: actor_id,
+            recorded_by_id: actor_id,
         },
     )
     .await?;

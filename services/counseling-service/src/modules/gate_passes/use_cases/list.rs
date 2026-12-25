@@ -17,7 +17,7 @@ pub(crate) async fn execute(
     page: NormalizedPagination,
 ) -> Result<PagedGatePasses, AppError> {
     let (records, total) = repo::queries::list_paged(&state.pool, filter, page).await?;
-    let user_ids: Vec<Uuid> = records.iter().map(|r| r.approved_by_user_id).collect();
+    let user_ids: Vec<Uuid> = records.iter().map(|r| r.approved_by_id).collect();
     let names = resolve_user_names(state, &user_ids).await?;
     let items = records
         .into_iter()

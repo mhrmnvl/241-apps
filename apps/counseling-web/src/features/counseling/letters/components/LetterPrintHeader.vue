@@ -17,10 +17,10 @@ const addressLines = computed(() =>
 <template>
   <header class="space-y-4">
     <div
-      v-if="letter.status === 'VOID'"
+      v-if="letter.status === 'VOIDED'"
       class="rounded border border-destructive px-3 py-1.5 text-center text-xs font-bold uppercase tracking-wider text-destructive"
     >
-      SURAT DIBATALKAN (VOID){{
+      SURAT DIBATALKAN{{
         letter.voidReason ? ` · ${letter.voidReason}` : ''
       }}
     </div>

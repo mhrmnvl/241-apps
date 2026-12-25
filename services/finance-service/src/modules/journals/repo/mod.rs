@@ -42,7 +42,7 @@ pub(super) struct EntryRow {
     pub status: String,
     pub reverses_entry_id: Option<Uuid>,
     pub reversed_by_entry_id: Option<Uuid>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub created_at: jiff_sqlx::Timestamp,
 }
 
@@ -82,7 +82,7 @@ pub(super) fn build_dto(
         status,
         reverses_entry_id: entry.reverses_entry_id,
         reversed_by_entry_id: entry.reversed_by_entry_id,
-        created_by: entry.created_by,
+        created_by_id: entry.created_by_id,
         created_at: entry.created_at.to_jiff(),
         lines,
     })

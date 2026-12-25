@@ -34,17 +34,17 @@ pub async fn list_fines(
 pub async fn pay_fine(
     pool: &PgPool,
     fine_id: Uuid,
-    handled_by: Uuid,
+    handled_by_id: Uuid,
 ) -> Result<LoanFine, AppError> {
-    fines_repo::mark_paid(pool, fine_id, handled_by).await
+    fines_repo::mark_paid(pool, fine_id, handled_by_id).await
 }
 
 pub async fn waive_fine(
     pool: &PgPool,
     fine_id: Uuid,
-    handled_by: Uuid,
+    handled_by_id: Uuid,
     input: WaiveFineInput,
 ) -> Result<LoanFine, AppError> {
     let reason = require_non_empty(&input.reason, "waiverReason")?;
-    fines_repo::mark_waived(pool, fine_id, handled_by, &reason).await
+    fines_repo::mark_waived(pool, fine_id, handled_by_id, &reason).await
 }

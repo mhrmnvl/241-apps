@@ -63,7 +63,7 @@ pub(in crate::modules::late_documents) async fn upload_late_document(
     let db_input = SaveLateDocumentDbInput {
         application_id,
         document_type_id,
-        uploaded_by: admin_id,
+        uploaded_by_id: admin_id,
         filename,
         original_name: uploaded.original_name,
         mime_type: uploaded.mime_type.to_owned(),

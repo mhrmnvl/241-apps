@@ -59,7 +59,7 @@ const detail = (overrides: Partial<ExamPackageView> = {}): ExamPackageView => ({
     {
       id: 'r1',
       action: 'SUBMIT',
-      byUserId: 'u1',
+      actorId: 'u1',
       note: null,
       questionNotes: [],
       createdAt: '2026-10-29T01:00:00.000Z',
@@ -67,7 +67,7 @@ const detail = (overrides: Partial<ExamPackageView> = {}): ExamPackageView => ({
     {
       id: 'r2',
       action: 'RETURN',
-      byUserId: 'u9',
+      actorId: 'u9',
       note: 'Perbaiki soal nomor 2',
       questionNotes: [],
       createdAt: '2026-10-29T03:00:00.000Z',

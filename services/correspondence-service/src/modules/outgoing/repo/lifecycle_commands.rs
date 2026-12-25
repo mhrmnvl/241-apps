@@ -70,7 +70,7 @@ pub(in crate::modules::outgoing) async fn void_locked_letter_in_tx(
     let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(actor_id)
-        .bind(OutgoingLetterStatus::Void.as_db())
+        .bind(OutgoingLetterStatus::Voided.as_db())
         .bind(void_reason)
         .fetch_one(&mut **tx)
         .await?;

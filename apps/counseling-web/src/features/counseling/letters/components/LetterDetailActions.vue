@@ -160,7 +160,7 @@ function confirmDelete() {
       @click="emit('openVoid')"
     >
       <Ban aria-hidden="true" />
-      Batalkan (Void)
+      Batalkan
     </Button>
 
     <LetterConfirmDialogs

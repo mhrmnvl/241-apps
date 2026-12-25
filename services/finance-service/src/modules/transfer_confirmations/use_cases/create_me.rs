@@ -61,7 +61,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
             mime_type: validated_proof.mime_type.to_owned(),
             size_bytes,
             storage_key,
-            uploaded_by: input.payer_user_id,
+            uploaded_by_id: input.payer_user_id,
         },
     );
     let created = upload_and_persist(state, repo_input, validated_proof.bytes).await?;

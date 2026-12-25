@@ -62,7 +62,7 @@ pub struct StudentFeeConcessionDto {
     pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -79,7 +79,7 @@ impl From<ConcessionRow> for StudentFeeConcessionDto {
             effective_to: row.effective_to,
             reason: row.reason,
             is_active: row.is_active,
-            approved_by: row.approved_by,
+            approved_by_id: row.approved_by_id,
             created_at: row.created_at,
             updated_at: row.updated_at,
         }

@@ -36,7 +36,7 @@ pub async fn save_document_tx(
     let file = save_file_record(
         &mut *tx,
         &SaveFileRecordInput {
-            uploaded_by: Some(input.uploaded_by),
+            uploaded_by_id: Some(input.uploaded_by_id),
             application_id: Some(input.application_id),
             filename: input.filename.clone(),
             original_name: input.original_name.clone(),
@@ -111,7 +111,7 @@ pub async fn save_payment_proof_tx(
     let file = save_file_record(
         &mut *tx,
         &SaveFileRecordInput {
-            uploaded_by: Some(input.uploaded_by),
+            uploaded_by_id: Some(input.uploaded_by_id),
             application_id: Some(input.application_id),
             filename: input.filename.clone(),
             original_name: input.original_name.clone(),

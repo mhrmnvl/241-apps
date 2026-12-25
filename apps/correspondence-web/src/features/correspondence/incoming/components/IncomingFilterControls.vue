@@ -75,7 +75,7 @@ function handleDispositionChange(value: AcceptableValue): void {
     value === 'NONE' ||
     value === 'PENDING' ||
     value === 'IN_PROGRESS' ||
-    value === 'DONE'
+    value === 'COMPLETED'
   ) {
     emit('update:dispositionStatusFilter', value)
   }

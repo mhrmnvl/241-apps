@@ -92,7 +92,7 @@ async fn execute_deposit_tx(
             amount: req.amount,
             balance_after,
             note,
-            processed_by: actor_id,
+            processed_by_id: actor_id,
             journal_entry_id: journal.id,
         },
     )
@@ -136,7 +136,7 @@ fn build_deposit_journal(
             source_type,
             source_id: Some(tx_id),
             source_ref: None,
-            created_by: actor_id,
+            created_by_id: actor_id,
             entry_number: None,
             doc_prefix: Some(DocPrefix::Tab),
             lines,

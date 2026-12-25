@@ -27,7 +27,7 @@ pub(in crate::modules::letters) async fn soft_delete_draft_letter(
 
     sqlx::query(
         "UPDATE counseling_letters
-         SET deleted_at = now(), updated_by_user_id = $2, updated_at = now()
+         SET deleted_at = now(), updated_by_id = $2, updated_at = now()
          WHERE id = $1",
     )
     .bind(id)
@@ -51,11 +51,11 @@ pub(in crate::modules::letters) async fn void_letter(
     }
     sqlx::query(
         "UPDATE counseling_letters
-         SET status = 'VOID',
+         SET status = 'VOIDED',
              voided_at = now(),
-             voided_by_user_id = $2,
+             voided_by_id = $2,
              void_reason = $3,
-             updated_by_user_id = $2,
+             updated_by_id = $2,
              updated_at = now()
          WHERE id = $1",
     )
@@ -95,7 +95,7 @@ pub(in crate::modules::letters) async fn set_signed_archive(
         "UPDATE counseling_letters
          SET signed_archive_attachment_id = $2,
              status = 'SIGNED_ARCHIVED',
-             updated_by_user_id = $3,
+             updated_by_id = $3,
              updated_at = now()
          WHERE id = $1",
     )

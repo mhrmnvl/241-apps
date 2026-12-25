@@ -750,7 +750,7 @@ async fn incident_evidences_allows_over_1mb_upload_while_json_stays_capped_and_p
         .ok_or("missing att2")?;
 
     let letter_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, student_id, body_text, created_by_user_id)
+        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, student_id, body_text, created_by_id)
          VALUES ('WARNING_LETTER', 2026, '2026-08-14', 'Bandung', 'SP 1', 'STUDENT', $1, 'Isi surat', $2)
          RETURNING id",
     )

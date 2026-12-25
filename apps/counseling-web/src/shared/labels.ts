@@ -110,7 +110,7 @@ export const LETTER_STATUS_LABELS: Record<Schemas['LetterStatus'], string> = {
   DRAFT: 'Draf',
   ISSUED: 'Terbit',
   SIGNED_ARCHIVED: 'Arsip Tertandatangan',
-  VOID: 'Dibatalkan',
+  VOIDED: 'Dibatalkan',
 }
 
 export const LETTER_STATUS_VARIANTS: Record<
@@ -120,7 +120,7 @@ export const LETTER_STATUS_VARIANTS: Record<
   DRAFT: 'secondary',
   ISSUED: 'info',
   SIGNED_ARCHIVED: 'success',
-  VOID: 'destructive',
+  VOIDED: 'destructive',
 }
 
 export const SIGNER_ROLE_SLOT_LABELS: Record<

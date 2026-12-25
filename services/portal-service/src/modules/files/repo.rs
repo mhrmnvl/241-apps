@@ -9,7 +9,7 @@ use super::domain::FileRow;
 struct FileDbRow {
     id: Uuid,
     category_id: Option<Uuid>,
-    uploaded_by: Option<Uuid>,
+    uploaded_by_id: Option<Uuid>,
     filename: String,
     original_name: String,
     mime_type: String,
@@ -23,7 +23,7 @@ impl From<FileDbRow> for FileRow {
         Self {
             id: row.id,
             category_id: row.category_id,
-            uploaded_by: row.uploaded_by,
+            uploaded_by_id: row.uploaded_by_id,
             filename: row.filename,
             original_name: row.original_name,
             mime_type: row.mime_type,
@@ -37,7 +37,7 @@ impl From<FileDbRow> for FileRow {
 pub(crate) struct InsertFileParams<'a> {
     pub id: Uuid,
     pub category_id: Option<Uuid>,
-    pub uploaded_by: Option<Uuid>,
+    pub uploaded_by_id: Option<Uuid>,
     pub filename: &'a str,
     pub original_name: &'a str,
     pub mime_type: &'a str,
@@ -63,13 +63,13 @@ pub(crate) async fn insert_file(
 ) -> Result<FileRow, AppError> {
     let row: FileDbRow = sqlx::query_as(
         "INSERT INTO files
-         (id, category_id, uploaded_by, filename, original_name, mime_type, size_bytes, storage_key)
+         (id, category_id, uploaded_by_id, filename, original_name, mime_type, size_bytes, storage_key)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING id, category_id, uploaded_by, filename, original_name, mime_type, size_bytes, storage_key, created_at",
+         RETURNING id, category_id, uploaded_by_id, filename, original_name, mime_type, size_bytes, storage_key, created_at",
     )
     .bind(params.id)
     .bind(params.category_id)
-    .bind(params.uploaded_by)
+    .bind(params.uploaded_by_id)
     .bind(params.filename)
     .bind(params.original_name)
     .bind(params.mime_type)
@@ -82,7 +82,7 @@ pub(crate) async fn insert_file(
 
 pub(crate) async fn list_active_files(pool: &PgPool) -> Result<Vec<FileRow>, AppError> {
     let rows: Vec<FileDbRow> = sqlx::query_as(
-        "SELECT id, category_id, uploaded_by, filename, original_name, mime_type, size_bytes, storage_key, created_at
+        "SELECT id, category_id, uploaded_by_id, filename, original_name, mime_type, size_bytes, storage_key, created_at
          FROM files
          WHERE deleted_at IS NULL
          ORDER BY created_at DESC, id ASC",
@@ -97,7 +97,7 @@ pub(crate) async fn find_active_file_by_id(
     id: Uuid,
 ) -> Result<Option<FileRow>, AppError> {
     let row: Option<FileDbRow> = sqlx::query_as(
-        "SELECT id, category_id, uploaded_by, filename, original_name, mime_type, size_bytes, storage_key, created_at
+        "SELECT id, category_id, uploaded_by_id, filename, original_name, mime_type, size_bytes, storage_key, created_at
          FROM files
          WHERE id = $1 AND deleted_at IS NULL",
     )
@@ -112,7 +112,7 @@ pub(crate) async fn lock_active_file_tx(
     id: Uuid,
 ) -> Result<Option<FileRow>, AppError> {
     let row: Option<FileDbRow> = sqlx::query_as(
-        "SELECT id, category_id, uploaded_by, filename, original_name, mime_type, size_bytes, storage_key, created_at
+        "SELECT id, category_id, uploaded_by_id, filename, original_name, mime_type, size_bytes, storage_key, created_at
          FROM files
          WHERE id = $1 AND deleted_at IS NULL
          FOR UPDATE",

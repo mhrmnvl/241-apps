@@ -828,7 +828,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
     assert_eq!(bf["data"]["recordedAt"], "2026-08-10T00:00:00Z");
 
     sqlx::query(
-        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by) \
+        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by_id) \
          VALUES (2026, 8, 'CLOSED', now(), $1)",
     )
     .bind(Uuid::new_v4())

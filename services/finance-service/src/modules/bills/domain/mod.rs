@@ -51,7 +51,7 @@ pub struct BillAdjustmentRow {
     pub kind: BillAdjustmentKind,
     pub amount: i64,
     pub reason: String,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
 }
@@ -83,7 +83,7 @@ pub struct BillRow {
     pub note: Option<String>,
     pub void_reason: Option<String>,
     pub issue_journal_entry_id: Option<Uuid>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub items: Vec<BillItemRow>,

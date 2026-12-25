@@ -113,7 +113,7 @@ fn assemble_activities(
                 id: act.id,
                 dimension: act.dimension,
                 description: act.description,
-                can_edit: manage_all || act.created_by_user_id == caller_id,
+                can_edit: manage_all || act.created_by_id == caller_id,
                 submitted_at,
                 has_unsent_changes,
             }

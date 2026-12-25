@@ -52,7 +52,7 @@ pub struct PaymentQueueDbRow {
     pub f_original_name: Option<String>,
     pub f_mime_type: Option<String>,
     pub f_storage_key: Option<String>,
-    pub f_uploaded_by: Option<Uuid>,
+    pub f_uploaded_by_id: Option<Uuid>,
     pub verified_by_id: Option<Uuid>,
     pub verified_at: Option<jiff_sqlx::Timestamp>,
     pub updated_at: jiff_sqlx::Timestamp,
@@ -88,7 +88,7 @@ impl TryFrom<PaymentQueueDbRow> for PaymentQueueRowDto {
             _ => None,
         };
         let proof_uploaded_by_staff =
-            proof_file.is_some() && r.f_uploaded_by != Some(r.app_user_id);
+            proof_file.is_some() && r.f_uploaded_by_id != Some(r.app_user_id);
         Ok(Self {
             payment_id: r.payment_id,
             application_id: r.application_id,

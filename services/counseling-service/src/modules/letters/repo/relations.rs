@@ -20,7 +20,7 @@ struct AttachmentDbRow {
     mime_type: String,
     size_bytes: i64,
     sha256: String,
-    uploaded_by_user_id: Uuid,
+    uploaded_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
 }
 
@@ -36,7 +36,7 @@ impl TryFrom<AttachmentDbRow> for AttachmentRecord {
             mime_type: row.mime_type,
             size_bytes: row.size_bytes,
             sha256: row.sha256,
-            uploaded_by_user_id: row.uploaded_by_user_id,
+            uploaded_by_id: row.uploaded_by_id,
             created_at: row.created_at.to_jiff(),
         })
     }
@@ -57,7 +57,7 @@ pub(in crate::modules::letters) async fn find_attachments_map_by_ids(
     }
     let rows: Vec<AttachmentDbRow> = sqlx::query_as(
         "SELECT id, owner_module, storage_key, original_name, mime_type, size_bytes,
-                TRIM(sha256) AS sha256, uploaded_by_user_id, created_at
+                TRIM(sha256) AS sha256, uploaded_by_id, created_at
          FROM counseling_attachments
          WHERE id = ANY($1) AND deleted_at IS NULL",
     )

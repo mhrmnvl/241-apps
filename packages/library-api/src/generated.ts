@@ -496,7 +496,7 @@ export interface components {
                 id: string;
                 isOverdue: boolean;
                 /** Format: uuid */
-                issuedByUserId: string;
+                issuedById: string;
                 notes?: string | null;
                 /** Format: int32 */
                 renewalCount: number;
@@ -504,7 +504,7 @@ export interface components {
                 /** Format: date-time */
                 returnedAt?: string | null;
                 /** Format: uuid */
-                returnedByUserId?: string | null;
+                returnedById?: string | null;
                 status: components["schemas"]["LoanStatus"];
                 title: string;
                 /** Format: uuid */
@@ -627,7 +627,7 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
                 /** Format: uuid */
-                updatedByUserId?: string | null;
+                updatedById?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -642,7 +642,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
-                handledByUserId?: string | null;
+                handledById?: string | null;
                 /** Format: uuid */
                 id: string;
                 /** Format: uuid */
@@ -767,7 +767,7 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
                 /** Format: uuid */
-                updatedByUserId?: string | null;
+                updatedById?: string | null;
             }[];
             message: string;
             /** Format: int32 */
@@ -832,7 +832,7 @@ export interface components {
             id: string;
             isOverdue: boolean;
             /** Format: uuid */
-            issuedByUserId: string;
+            issuedById: string;
             notes?: string | null;
             /** Format: int32 */
             renewalCount: number;
@@ -840,7 +840,7 @@ export interface components {
             /** Format: date-time */
             returnedAt?: string | null;
             /** Format: uuid */
-            returnedByUserId?: string | null;
+            returnedById?: string | null;
             status: components["schemas"]["LoanStatus"];
             title: string;
             /** Format: uuid */
@@ -1025,7 +1025,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             /** Format: uuid */
-            updatedByUserId?: string | null;
+            updatedById?: string | null;
         };
         LoanFine: {
             /** Format: int64 */
@@ -1035,7 +1035,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
-            handledByUserId?: string | null;
+            handledById?: string | null;
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -1080,7 +1080,7 @@ export interface components {
                 id: string;
                 isOverdue: boolean;
                 /** Format: uuid */
-                issuedByUserId: string;
+                issuedById: string;
                 notes?: string | null;
                 /** Format: int32 */
                 renewalCount: number;
@@ -1088,7 +1088,7 @@ export interface components {
                 /** Format: date-time */
                 returnedAt?: string | null;
                 /** Format: uuid */
-                returnedByUserId?: string | null;
+                returnedById?: string | null;
                 status: components["schemas"]["LoanStatus"];
                 title: string;
                 /** Format: uuid */
@@ -1139,7 +1139,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
-                handledByUserId?: string | null;
+                handledById?: string | null;
                 /** Format: uuid */
                 id: string;
                 /** Format: uuid */

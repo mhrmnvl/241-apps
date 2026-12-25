@@ -26,7 +26,7 @@ const STATUS_FILTER_VALUES = [
   'DRAFT',
   'RESERVED',
   'ISSUED',
-  'VOID',
+  'VOIDED',
 ] as const
 
 const yearCodec: QueryCodec<number | 'ALL'> = {

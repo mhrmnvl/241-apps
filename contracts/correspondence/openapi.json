@@ -2339,7 +2339,7 @@
         "enum": [
           "PENDING",
           "IN_PROGRESS",
-          "DONE"
+          "COMPLETED"
         ],
         "type": "string"
       },
@@ -2443,7 +2443,7 @@
           "NONE",
           "PENDING",
           "IN_PROGRESS",
-          "DONE"
+          "COMPLETED"
         ],
         "type": "string"
       },
@@ -3526,7 +3526,7 @@
           "DRAFT",
           "RESERVED",
           "ISSUED",
-          "VOID"
+          "VOIDED"
         ],
         "type": "string"
       },

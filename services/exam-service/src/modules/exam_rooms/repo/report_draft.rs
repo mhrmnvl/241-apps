@@ -82,8 +82,8 @@ pub(crate) async fn reopen_and_save_report(
     let next_notes = draft.incident_notes.clone().unwrap_or(cur_notes);
     let sql = format!(
         "UPDATE exam_room_reports
-         SET status = 'DRAFT', submitted_by_user_id = NULL, submitted_at = NULL,
-             verified_by_user_id = NULL, verified_at = NULL,
+         SET status = 'DRAFT', submitted_by_id = NULL, submitted_at = NULL,
+             verified_by_id = NULL, verified_at = NULL,
              condition = $2, incident_notes = $3, updated_at = NOW()
          WHERE id = $1 RETURNING {REPORT_COLS}"
     );
@@ -125,7 +125,7 @@ pub(crate) async fn verify_report_tx(
     assert_verifiable_status(status)?;
     let sql = format!(
         "UPDATE exam_room_reports
-         SET status = 'VERIFIED', verified_by_user_id = $2, verified_at = $3, updated_at = NOW()
+         SET status = 'VERIFIED', verified_by_id = $2, verified_at = $3, updated_at = NOW()
          WHERE id = $1 AND status = 'SUBMITTED'
          RETURNING {REPORT_COLS}"
     );

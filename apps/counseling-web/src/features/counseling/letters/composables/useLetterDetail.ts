@@ -47,7 +47,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
     mutationFn: (payload: VoidLetterInput) =>
       lettersService.voidLetter(resolvedId.value, payload),
     onSuccess: async () => {
-      toast.success('Surat berhasil dibatalkan (VOID).')
+      toast.success('Surat berhasil dibatalkan.')
       await invalidate()
     },
     onError: (err: unknown) => {

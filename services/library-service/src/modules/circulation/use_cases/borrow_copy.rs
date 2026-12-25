@@ -78,7 +78,7 @@ pub async fn borrow_copy(
     students: &dyn StudentLookupPort,
     employees: &dyn EmployeeLookupPort,
     tz: &TimeZone,
-    issued_by: Uuid,
+    issued_by_id: Uuid,
     input: BorrowCopyInput,
 ) -> Result<BookLoan, AppError> {
     let copy_code = require_non_empty(&input.copy_code, "copyCode")?;
@@ -111,7 +111,7 @@ pub async fn borrow_copy(
             borrower_type: input.borrower_type,
             borrowed_at: now,
             due_date,
-            issued_by,
+            issued_by_id,
             notes: notes.as_deref(),
         },
     )

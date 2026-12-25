@@ -7,7 +7,7 @@ import type { PackageReview } from '../types'
 const review = (overrides: Partial<PackageReview> = {}): PackageReview => ({
   id: 'r1',
   action: 'RETURN',
-  byUserId: 'u9',
+  actorId: 'u9',
   note: 'Perbaiki soal pertama',
   questionNotes: [
     { questionId: 'q1', note: 'Kunci salah' },

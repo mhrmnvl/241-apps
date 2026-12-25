@@ -247,7 +247,7 @@ fn cash_inflow_input(
         source_type: JournalSourceType::ManualAdjustment,
         source_id: None,
         source_ref: None,
-        created_by: actor,
+        created_by_id: actor,
         entry_number: None,
         doc_prefix: Some(DocPrefix::Ju),
         lines: vec![
@@ -286,7 +286,7 @@ fn cash_outflow_input(
         source_type: JournalSourceType::CashOutflow,
         source_id: None,
         source_ref: None,
-        created_by: actor,
+        created_by_id: actor,
         entry_number: None,
         doc_prefix: Some(DocPrefix::Kk),
         lines: vec![
@@ -497,7 +497,7 @@ async fn fiscal_period_close_blocks_pending_approval_and_closed_period_blocks_po
 
     sqlx::query(
         "INSERT INTO cash_transactions \
-         (document_number, direction, transaction_date, cash_account_id, fund_id, category_id, amount, description, status, created_by) \
+         (document_number, direction, transaction_date, cash_account_id, fund_id, category_id, amount, description, status, created_by_id) \
          VALUES ('KK-202611-0001', 'OUTFLOW', '2026-11-15', $1, $2, $3, 50000, 'Pending', 'PENDING_APPROVAL', $4)",
     )
     .bind(s.cash_id)
@@ -693,7 +693,7 @@ async fn journals_pagination_uses_id_asc_tie_breaker_and_omits_total_pages(
         let num = format!("JU-202612-000{}", idx + 1);
         sqlx::query(
             "INSERT INTO journal_entries \
-             (id, entry_number, entry_date, description, source_type, created_by) \
+             (id, entry_number, entry_date, description, source_type, created_by_id) \
              VALUES ($1, $2, '2026-12-08', 'Tie test', 'MANUAL_ADJUSTMENT', $3)",
         )
         .bind(id)

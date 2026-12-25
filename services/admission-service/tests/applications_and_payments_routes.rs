@@ -369,7 +369,7 @@ async fn seed_app_with_payment(
     let proof_id = if with_proof {
         let fid = Uuid::new_v4();
         sqlx::query(
-            "INSERT INTO files (id, uploaded_by, application_id, filename, original_name, mime_type, size_bytes, storage_key) \
+            "INSERT INTO files (id, uploaded_by_id, application_id, filename, original_name, mime_type, size_bytes, storage_key) \
              VALUES ($1, $2, $3, 'bukti.pdf', 'bukti.pdf', 'application/pdf', 120, 'admission/payments/bukti.pdf')",
         )
         .bind(fid)

@@ -29,7 +29,7 @@ struct EvidenceJoinRow {
     mime_type: String,
     size_bytes: i64,
     sha256: String,
-    uploaded_by_user_id: Uuid,
+    uploaded_by_id: Uuid,
     attachment_created_at: jiff_sqlx::Timestamp,
 }
 
@@ -48,7 +48,7 @@ impl TryFrom<EvidenceJoinRow> for IncidentEvidenceRecord {
                 mime_type: row.mime_type,
                 size_bytes: row.size_bytes,
                 sha256: row.sha256,
-                uploaded_by_user_id: row.uploaded_by_user_id,
+                uploaded_by_id: row.uploaded_by_id,
                 created_at: row.attachment_created_at.to_jiff(),
             },
             caption: row.caption,
@@ -66,7 +66,7 @@ pub(in crate::modules::incidents) async fn list_for_incident(
         "SELECT ie.id, ie.incident_id, ie.caption, ie.sort_order, ie.created_at,
                 ca.id AS attachment_id, ca.owner_module, ca.storage_key, ca.original_name,
                 ca.mime_type, ca.size_bytes, TRIM(ca.sha256) AS sha256,
-                ca.uploaded_by_user_id, ca.created_at AS attachment_created_at
+                ca.uploaded_by_id, ca.created_at AS attachment_created_at
          FROM incident_evidences ie
          JOIN counseling_attachments ca ON ca.id = ie.attachment_id
          WHERE ie.incident_id = $1 AND ca.deleted_at IS NULL
@@ -262,7 +262,7 @@ mod tests {
 
         let incident_id: Uuid = sqlx::query_scalar(
             "INSERT INTO student_incidents
-                (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_user_id, recorded_by_user_id)
+                (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_id, recorded_by_id)
              VALUES ('VIOLATION', $1, $2, 'Ahmad', '2026-08-15', 'LIGHT', 'Test', $3, $3)
              RETURNING id",
         )
@@ -288,7 +288,7 @@ mod tests {
 
         let letter_id: Uuid = sqlx::query_scalar(
             "INSERT INTO counseling_letters
-                (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_user_id)
+                (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_id)
              VALUES ('WARNING_LETTER', 2026, '2026-08-15', 'Bandung', 'SP 1', 'STUDENT', 'Isi', $1)
              RETURNING id",
         )

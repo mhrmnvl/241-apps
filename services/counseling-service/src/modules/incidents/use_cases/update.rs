@@ -22,11 +22,8 @@ pub(crate) async fn execute(
     }
     let updated = repo::commands::update(&state.pool, id, &validated).await?;
     let evidences = repo::evidences::list_for_incident(&state.pool, id).await?;
-    let names = resolve_user_names(
-        state,
-        &[updated.reported_by_user_id, updated.recorded_by_user_id],
-    )
-    .await?;
+    let names =
+        resolve_user_names(state, &[updated.reported_by_id, updated.recorded_by_id]).await?;
     let detail = map_incident_detail(updated, evidences, &names);
     write_incident_audit(
         state.audit_log.as_ref(),

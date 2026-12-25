@@ -76,7 +76,7 @@ pub(in crate::modules::late_documents) async fn save_late_document_tx(
     let file = save_file_record(
         &mut *tx,
         &SaveFileRecordInput {
-            uploaded_by: Some(input.uploaded_by),
+            uploaded_by_id: Some(input.uploaded_by_id),
             application_id: Some(input.application_id),
             filename: input.filename.clone(),
             original_name: input.original_name.clone(),

@@ -134,9 +134,9 @@ const samplePeriods = [
     month: 1,
     status: 'CLOSED' as const,
     closedAt: `${currentYear}-02-01T00:00:00.000Z`,
-    closedBy: 'u-1',
+    closedById: 'u-1',
     reopenedAt: null,
-    reopenedBy: null,
+    reopenedById: null,
     reopenReason: null,
     createdAt: `${currentYear}-01-01T00:00:00.000Z`,
     updatedAt: `${currentYear}-02-01T00:00:00.000Z`,
@@ -147,9 +147,9 @@ const samplePeriods = [
     month: 2,
     status: 'OPEN' as const,
     closedAt: null,
-    closedBy: null,
+    closedById: null,
     reopenedAt: null,
-    reopenedBy: null,
+    reopenedById: null,
     reopenReason: null,
     createdAt: `${currentYear}-02-01T00:00:00.000Z`,
     updatedAt: `${currentYear}-02-01T00:00:00.000Z`,
@@ -357,7 +357,7 @@ describe('PeriodsView', () => {
       status: 'POSTED',
       reversesEntryId: null,
       reversedByEntryId: null,
-      createdBy: 'u-1',
+      createdById: 'u-1',
       createdAt: '2026-12-01T00:00:00.000Z',
       lines: [],
     })
@@ -456,7 +456,7 @@ describe('PeriodsView', () => {
       ...samplePeriods[1],
       status: 'CLOSED',
       closedAt: `${currentYear}-03-01T00:00:00.000Z`,
-      closedBy: 'u-1',
+      closedById: 'u-1',
     })
 
     const { wrapper, invalidateSpy } = mountPeriods()

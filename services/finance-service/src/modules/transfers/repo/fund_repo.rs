@@ -9,7 +9,7 @@ use crate::shared::enums::TransferStatus;
 
 const COLS: &str = "\
     id, document_number, transfer_date, cash_account_id, from_fund_id, to_fund_id, \
-    amount, description, status, created_by, void_reason, journal_entry_id, \
+    amount, description, status, created_by_id, void_reason, journal_entry_id, \
     created_at, updated_at";
 
 const WHERE_CLAUSE: &str = "\
@@ -30,7 +30,7 @@ struct FundTransferSqlRow {
     amount: i64,
     description: String,
     status: String,
-    created_by: Uuid,
+    created_by_id: Uuid,
     void_reason: Option<String>,
     journal_entry_id: Option<Uuid>,
     created_at: jiff_sqlx::Timestamp,
@@ -55,7 +55,7 @@ impl TryFrom<FundTransferSqlRow> for FundTransferRecord {
             amount: row.amount,
             description: row.description,
             status,
-            created_by: row.created_by,
+            created_by_id: row.created_by_id,
             void_reason: row.void_reason,
             journal_entry_id: row.journal_entry_id,
             created_at: row.created_at.to_jiff(),
@@ -73,7 +73,7 @@ pub(in crate::modules::transfers) struct InsertFundTransferParams {
     pub to_fund_id: Uuid,
     pub amount: i64,
     pub description: String,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub journal_entry_id: Uuid,
 }
 
@@ -135,7 +135,7 @@ pub(in crate::modules::transfers) async fn insert_tx(
     let sql = format!(
         "INSERT INTO fund_transfers \
          (id, document_number, transfer_date, cash_account_id, from_fund_id, to_fund_id, \
-          amount, description, status, created_by, journal_entry_id) \
+          amount, description, status, created_by_id, journal_entry_id) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'POSTED', $9, $10) \
          RETURNING {COLS}"
     );
@@ -148,7 +148,7 @@ pub(in crate::modules::transfers) async fn insert_tx(
         .bind(params.to_fund_id)
         .bind(params.amount)
         .bind(&params.description)
-        .bind(params.created_by)
+        .bind(params.created_by_id)
         .bind(params.journal_entry_id)
         .fetch_one(&mut **tx)
         .await?;
