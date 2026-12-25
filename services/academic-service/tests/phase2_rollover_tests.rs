@@ -701,6 +701,7 @@ async fn semester_rollover_uses_rollover_timeout_subrouter(pool: PgPool) -> Test
         provisioning_token: TEST_PROV_TOKEN.to_owned(),
         rollover_request_timeout: Duration::from_millis(50),
         identity: identity as Arc<dyn IdentityPort>,
+        audit_log: common::RecordedAuditLog::shared(),
         profile_lookup: Arc::new(MockProfileLookup::new()) as Arc<dyn ProfileLookupPort>,
         employee_lookup: Arc::new(MockEmployeeLookup::new()) as Arc<dyn EmployeeLookupPort>,
         student_lookup: Arc::new(SlowRolloverStudentLookup {

@@ -1147,13 +1147,9 @@ async fn publish_unpublish_lifecycle_snapshots_and_safe_audit(pool: PgPool) -> T
     assert_eq!(st, StatusCode::CREATED);
     assert_eq!(bu["data"]["unpublished"], 1);
 
-    let actions: Vec<String> = ctx
-        .audit
-        .entries()
-        .await
-        .into_iter()
-        .map(|e| e.action)
-        .collect();
+    let entries = ctx.audit.entries().await;
+    let mut actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
+    actions.retain(|action| action.starts_with("REPORT_CARD"));
     assert_eq!(
         actions,
         vec![

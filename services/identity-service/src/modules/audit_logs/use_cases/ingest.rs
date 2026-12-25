@@ -1,12 +1,46 @@
+use async_trait::async_trait;
+use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
+use platform_core::change_log::mark_change_recorded;
 use platform_core::error::AppError;
+use sqlx::PgPool;
+use uuid::Uuid;
 
 use crate::modules::audit_logs::domain::{AuditLogEntryResponseDto, IngestAuditLogDto};
 use crate::modules::audit_logs::repo;
+
+pub struct LocalAuditLog {
+    pool: PgPool,
+}
+
+impl LocalAuditLog {
+    #[must_use]
+    pub const fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+}
+
+#[async_trait]
+impl AuditLogClient for LocalAuditLog {
+    async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
+        let as_uuid = |id: Option<String>| id.and_then(|value| Uuid::parse_str(&value).ok());
+        let dto = IngestAuditLogDto {
+            user_id: as_uuid(entry.user_id),
+            action: entry.action,
+            resource: entry.resource,
+            resource_id: as_uuid(entry.resource_id),
+            metadata: entry.metadata,
+            ip_address: entry.ip_address,
+            user_agent: entry.user_agent,
+        };
+        record_audit_log(&self.pool, &dto).await.map(|_| ())
+    }
+}
 
 pub async fn record_audit_log<'c>(
     pool: impl sqlx::PgExecutor<'c>,
     dto: &IngestAuditLogDto,
 ) -> Result<AuditLogEntryResponseDto, AppError> {
+    mark_change_recorded();
     if dto.action.trim().is_empty() || dto.resource.trim().is_empty() {
         return Err(AppError::bad_request("INVALID_AUDIT_ENTRY"));
     }

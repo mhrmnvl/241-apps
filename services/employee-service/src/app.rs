@@ -1,7 +1,9 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
 use axum::http::StatusCode;
+use platform_core::change_log::with_change_log;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
@@ -17,6 +19,7 @@ use crate::modules::{
 use crate::state::EmployeeState;
 
 pub fn build_router(state: EmployeeState) -> Router {
+    let audit_log = Arc::clone(&state.audit_log);
     let health = health_router(state.pool.clone());
     let bulk_timeout = state.bulk_request_timeout;
     let standard_routes = Router::new()
@@ -42,8 +45,8 @@ pub fn build_router(state: EmployeeState) -> Router {
             bulk_timeout,
         ));
     let x_request_id = http::HeaderName::from_static("x-request-id");
-    standard_routes
-        .merge(bulk_routes)
+    let routes = standard_routes.merge(bulk_routes);
+    with_change_log(routes, audit_log)
         .layer(axum::middleware::map_response(envelope_rejection))
         .layer(TraceLayer::new_for_http())
         .layer(PropagateRequestIdLayer::new(x_request_id.clone()))

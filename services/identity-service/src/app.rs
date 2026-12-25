@@ -12,6 +12,7 @@ use axum::http::header::{
 use axum::http::{HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
+use platform_core::change_log::with_change_log;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
@@ -21,6 +22,7 @@ use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetReques
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
+use crate::modules::audit_logs::use_cases::ingest::LocalAuditLog;
 use crate::modules::{
     accounts, audit_logs, auth, permissions, profiles, reference_data, roles, school_units,
     sessions, sso, users,
@@ -66,6 +68,7 @@ impl CorsOrigins {
 }
 
 pub fn build_router(state: IdentityState) -> Router {
+    let audit_log = Arc::new(LocalAuditLog::new(state.pool.clone()));
     let standard_timeout = Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS);
     let bulk_timeout = Duration::from_secs(BULK_REQUEST_TIMEOUT_SECS);
     let health = health_router(state.pool.clone()).layer(TimeoutLayer::with_status_code(
@@ -111,10 +114,11 @@ pub fn build_router(state: IdentityState) -> Router {
             default_rate_limit_mw,
         ))
         .with_state(state)
-        .merge(health)
-        .layer(middleware::from_fn_with_state(cors, cors_mw));
+        .merge(health);
 
-    apply_shared_layers(api)
+    apply_shared_layers(
+        with_change_log(api, audit_log).layer(middleware::from_fn_with_state(cors, cors_mw)),
+    )
 }
 
 fn apply_shared_layers(router: Router) -> Router {
