@@ -3,6 +3,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import {
   COMMON_RULES,
+  SOURCE_RULES,
   STRICT_TS_RULES,
   STRICT_VUE_RULES,
   TEST_FILES,
@@ -56,11 +57,7 @@ export const SINGLE_WORD_COMPONENTS = [
   'Tooltip',
 ]
 
-export function vue({
-  tsconfigRootDir,
-  ignores = [],
-  overrides = [],
-}) {
+export function vue({ tsconfigRootDir, ignores = [], overrides = [] }) {
   return frame({
     ignores: ['**/public/', ...ignores],
     overrides,
@@ -107,12 +104,12 @@ export function vue({
       {
         files: ['src/**/*.ts'],
         ignores: TEST_FILES,
-        rules: STRICT_TS_RULES,
+        rules: { ...SOURCE_RULES, ...STRICT_TS_RULES },
       },
       {
         files: ['src/**/*.vue'],
         ignores: TEST_FILES,
-        rules: STRICT_VUE_RULES,
+        rules: { ...SOURCE_RULES, ...STRICT_VUE_RULES },
       },
       {
         files: TEST_FILES,

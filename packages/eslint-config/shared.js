@@ -11,15 +11,7 @@ export const GENERATED = [
   'eslint.config.mjs',
 ]
 
-export const TEST_FILES = [
-  '**/*.spec.ts',
-  '**/*.test.ts',
-  '**/*.e2e-spec.ts',
-  '**/__tests__/**',
-  'scripts/**/*.spec.ts',
-  'test/**/*.ts',
-  'smoke/**/*.ts',
-]
+export const TEST_FILES = ['**/*.spec.ts', '**/*.test.ts', '**/__tests__/**']
 
 export const BOUNDARY_PATTERNS = [
   {
@@ -31,6 +23,27 @@ export const BOUNDARY_PATTERNS = [
     message: 'Import a workspace package through its exports, not its files.',
   },
 ]
+
+const REPLACED_LIBRARIES = [
+  { name: 'axios', message: 'Use the generated client of the service.' },
+  { name: 'vee-validate', message: 'Use useForm from the ui package.' },
+  { name: 'vue-i18n', message: 'Write the Indonesian text in the component.' },
+  { name: 'date-fns', message: 'Use web-shared/utils/format.' },
+  {
+    name: '@tanstack/vue-table',
+    message: 'Use DataTable from the ui package.',
+  },
+]
+
+export function restrictedImports({ except = [] } = {}) {
+  return [
+    'error',
+    {
+      patterns: BOUNDARY_PATTERNS,
+      paths: REPLACED_LIBRARIES.filter(({ name }) => !except.includes(name)),
+    },
+  ]
+}
 
 export const UNUSED_VARS = [
   'error',
@@ -69,7 +82,7 @@ export const COMMON_RULES = {
   '@typescript-eslint/no-unused-vars': UNUSED_VARS,
   '@typescript-eslint/no-empty-object-type': 'error',
   '@typescript-eslint/no-namespace': ['error', { allowDeclarations: true }],
-  'no-restricted-imports': ['error', { patterns: BOUNDARY_PATTERNS }],
+  'no-restricted-imports': restrictedImports(),
   '@eslint-community/eslint-comments/require-description': 'error',
   '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
   '@eslint-community/eslint-comments/no-restricted-disable': [
@@ -129,17 +142,28 @@ export const QUERY_KEY_SELECTOR = {
   message: 'Take the key from queryKeys.ts; a key has one place.',
 }
 
-export const CONFIRM_SELECTOR = {
-  selector: "MemberExpression[object.name='window'][property.name='confirm']",
-  message:
-    'Use ConfirmDialog, or UnsavedChangesDialog for a form that is not saved.',
-}
+const ROLE_NAMES =
+  'SUPER_ADMIN|OPERATOR|TEACHER|HOMEROOM_TEACHER|LIBRARIAN|TREASURER|FINANCE_STAFF|HEAD_OF_ADMINISTRATION|CURRICULUM_STAFF|STUDENT_AFFAIRS_STAFF|VICE_PRINCIPAL_[A-Z_]+|[A-Z]+_ADMIN'
+const ROLE_MESSAGE =
+  'Ask for a permission with can(...) from useRoleGuard; a role never decides what a person sees.'
+
+export const ROLE_SELECTORS = [
+  {
+    selector: `Literal[value=/^(${ROLE_NAMES})$/]`,
+    message: ROLE_MESSAGE,
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name=/^(includes|some)$/] > MemberExpression.callee > .object:matches(Identifier[name='roles'], MemberExpression[property.name='roles'], MemberExpression[object.name='roles'], MemberExpression[object.property.name='roles'])",
+    message: ROLE_MESSAGE,
+  },
+]
 
 const APP_SELECTORS = [
   UNKNOWN_PARAM_SELECTOR,
   ACTIVE_ITEM_SELECTOR,
   QUERY_KEY_SELECTOR,
-  CONFIRM_SELECTOR,
+  ...ROLE_SELECTORS,
 ]
 
 export const STRICT_TS_RULES = {
@@ -170,6 +194,13 @@ export function frame({ ignores = [], body, overrides = [] }) {
     ...overrides,
     prettier,
   ]
+}
+
+export const MAX_FILE_LINES = 220
+
+export const SOURCE_RULES = {
+  'max-lines': ['error', { max: MAX_FILE_LINES, skipBlankLines: true }],
+  'no-alert': 'error',
 }
 
 export const TEST_RULES = {
