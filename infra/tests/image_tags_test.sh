@@ -43,7 +43,7 @@ commit Cargo.toml Cargo.lock rust-toolchain.toml crates/core/lib.rs services/Doc
 
 "$script" >"$tmp/before"
 "$script" HEAD | cmp - "$tmp/before" || fail "two runs differ"
-[[ "$(cut -d= -f1 "$tmp/before" | tr '\n' ' ')" == "EXAM_SERVICE_TAG IDENTITY_SERVICE_TAG EXAM_WEB_TAG EMPLOYEE_WEB_TAG GATEWAY_TAG " ]] || fail "names: $(cat "$tmp/before")"
+[[ "$(cut -d= -f1 "$tmp/before" | tr '\n' ' ')" == "EXAM_SERVICE_TAG IDENTITY_SERVICE_TAG EMPLOYEE_WEB_TAG EXAM_WEB_TAG GATEWAY_TAG " ]] || fail "names: $(cat "$tmp/before")"
 grep -vqE '^[A-Z_]+_TAG=[0-9a-f]{16}$' "$tmp/before" && fail "format: $(cat "$tmp/before")"
 
 first="$(git rev-parse HEAD)"
@@ -52,9 +52,9 @@ expect_changes "EXAM_SERVICE " "one service"
 commit crates/core/lib.rs
 expect_changes "EXAM_SERVICE IDENTITY_SERVICE " "a shared crate"
 commit packages/ui/index.ts
-expect_changes "EXAM_WEB EMPLOYEE_WEB " "packages/ui"
+expect_changes "EMPLOYEE_WEB EXAM_WEB " "packages/ui"
 commit packages/vite-config/service-routes.js
-expect_changes "EXAM_WEB EMPLOYEE_WEB GATEWAY " "the route map"
+expect_changes "EMPLOYEE_WEB EXAM_WEB GATEWAY " "the route map"
 commit infra/hosts.json
 expect_changes "GATEWAY " "the addresses"
 commit docs/readme.md
