@@ -1,6 +1,7 @@
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'vue-sonner'
 import { useAssessmentContext } from '@/features/assessment/assessment-item'
 import { gradeIdOf, gradeLabelOf } from '@/features/lookup/classroom'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
@@ -8,7 +9,7 @@ import type {
   GradeWeightRow,
   SubjectWeightRow,
 } from '../components/weightColumns'
-import { emptyPartWeights, toPartWeights, type PartWeights } from '../types'
+import { toPartWeights, type PartWeights } from '../types'
 import {
   buildClassroomWeightRows,
   buildGradeWeightRows,
@@ -23,7 +24,7 @@ export function useAssessmentWeightDrill() {
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const weightsLoading = ref(false)
-  const weightsByAssignment = ref<Record<string, PartWeights>>({})
+  const weightsByAssignment = ref<Record<string, PartWeights | null>>({})
 
   const queryValue = (name: string): string | null => {
     const raw = route.query[name]
@@ -115,7 +116,7 @@ export function useAssessmentWeightDrill() {
     if (level.value !== 'classroom') return
     const missing = classroomRows.value
       .map((row) => row.id)
-      .filter((id) => !weightsByAssignment.value[id])
+      .filter((id) => !(id in weightsByAssignment.value))
     if (missing.length === 0) return
     weightsLoading.value = true
     try {
@@ -124,10 +125,13 @@ export function useAssessmentWeightDrill() {
           try {
             return [id, await loadWeightFor(id)] as const
           } catch {
-            return [id, emptyPartWeights()] as const
+            return [id, null] as const
           }
         }),
       )
+      if (entries.some(([, weights]) => weights === null)) {
+        toast.error('Bobot sebagian kelas gagal dimuat. Muat ulang halaman.')
+      }
       weightsByAssignment.value = {
         ...weightsByAssignment.value,
         ...Object.fromEntries(entries),

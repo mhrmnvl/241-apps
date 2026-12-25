@@ -40,16 +40,16 @@ export function useAssessmentWeights() {
     () => currentSharesTotal.value === 0 || currentSharesTotal.value === 100,
   )
 
-  async function fetch(teachingAssignmentId: string): Promise<void> {
+  async function fetch(teachingAssignmentId: string): Promise<boolean> {
     loading.value = true
     try {
       const rows = await assessmentWeightApi.getWeights(teachingAssignmentId)
       weights.value = toPartWeights(rows)
       shares.value = toSumatifShares(rows)
+      return true
     } catch (err) {
       notifyAssessmentError(err, 'Gagal memuat bobot penilaian.')
-      weights.value = emptyPartWeights()
-      shares.value = emptySumatifShares()
+      return false
     } finally {
       loading.value = false
     }

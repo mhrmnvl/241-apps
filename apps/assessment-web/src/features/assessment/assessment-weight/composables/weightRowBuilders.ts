@@ -74,7 +74,7 @@ export function buildClassroomWeightRows(
   assignments: TeachingAssignment[],
   classrooms: Map<string, Classroom>,
   subjects: Map<string, string>,
-  weightsByAssignment: Record<string, PartWeights>,
+  weightsByAssignment: Record<string, PartWeights | null>,
   keyword: string,
 ): AssessmentWeightRow[] {
   return assignments
