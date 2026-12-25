@@ -72,6 +72,6 @@ pub use seat_layout::{SeatLayout, SeatPosition, SeatSide, desk_of, layout_of, po
 pub use use_cases::{
     PERM_EVENTS_MANAGE, PERM_EVENTS_READ, PERM_MANAGE_ALL, PERM_READ_ALL, PERM_SUPERVISE,
     PERM_TECHNICIAN, RoomAccessService, find_room_by_id, find_seat,
-    list_absences_by_schedule_student, list_absences_by_schedule_students, visible_rooms,
+    list_absences_by_schedule_student, list_absences_by_schedules, visible_rooms,
     write_session_audit_log,
 };

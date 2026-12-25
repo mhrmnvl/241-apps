@@ -127,3 +127,12 @@ async fn audit_logs_name_the_account_also_after_its_removal(pool: PgPool) -> Tes
     assert_eq!(system["data"][0]["username"], Value::Null);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_null_character_is_a_bad_request_and_not_a_server_error(pool: PgPool) -> TestResult {
+    let world = World::start(&pool).await?;
+    let body = world.get("/users?search=%00").await?;
+    assert_eq!(body["statusCode"], 400);
+    assert_eq!(body["code"], "INVALID_REQUEST");
+    Ok(())
+}

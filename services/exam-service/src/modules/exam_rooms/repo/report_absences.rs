@@ -116,22 +116,17 @@ pub(crate) async fn list_absences_by_schedule_student(
     rows.into_iter().map(TryInto::try_into).collect()
 }
 
-pub(crate) async fn list_absences_by_schedule_students(
+pub(crate) async fn list_absences_by_schedules(
     pool: &PgPool,
-    schedule_id: Uuid,
-    student_ids: &[Uuid],
+    schedule_ids: &[Uuid],
 ) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
-    if student_ids.is_empty() {
-        return Ok(Vec::new());
-    }
     let rows: Vec<AbsenceRow> = sqlx::query_as(
         "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at
          FROM exam_room_report_absences
-         WHERE schedule_id = $1 AND student_id = ANY($2)
+         WHERE schedule_id = ANY($1)
          ORDER BY updated_at ASC, id ASC",
     )
-    .bind(schedule_id)
-    .bind(student_ids)
+    .bind(schedule_ids)
     .fetch_all(pool)
     .await?;
     rows.into_iter().map(TryInto::try_into).collect()

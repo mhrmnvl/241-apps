@@ -71,12 +71,11 @@ pub async fn list_absences_by_schedule_student(
     repo::report_absences::list_absences_by_schedule_student(pool, schedule_id, student_id).await
 }
 
-pub async fn list_absences_by_schedule_students(
+pub async fn list_absences_by_schedules(
     pool: &PgPool,
-    schedule_id: Uuid,
-    student_ids: &[Uuid],
+    schedule_ids: &[Uuid],
 ) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
-    repo::report_absences::list_absences_by_schedule_students(pool, schedule_id, student_ids).await
+    repo::report_absences::list_absences_by_schedules(pool, schedule_ids).await
 }
 
 pub(crate) async fn audit_mirror(

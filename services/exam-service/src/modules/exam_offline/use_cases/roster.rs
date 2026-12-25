@@ -11,7 +11,7 @@ use crate::modules::exam_offline::domain::{
 };
 use crate::modules::exam_offline::repo::results::list_by_schedules;
 use crate::modules::exam_offline::repo::seats::list_seats_by_event;
-use crate::modules::exam_rooms::list_absences_by_schedule_students;
+use crate::modules::exam_rooms::list_absences_by_schedules;
 use crate::modules::exam_schedules::{ExamSchedule, ExamScheduleStatus, find_schedule_by_id};
 use crate::shared::grading_scope::GradingScope;
 use crate::state::ExamState;
@@ -147,7 +147,7 @@ pub(crate) async fn load_offline_roster(
     let (refs, numbers, absences, stored) = tokio::join!(
         student_refs_by_ids(state, &student_ids),
         best_effort_participant_numbers(state, &student_ids, schedule.semester_id),
-        list_absences_by_schedule_students(&state.pool, schedule.id, &student_ids),
+        list_absences_by_schedules(&state.pool, &schedule_slice),
         list_by_schedules(&state.pool, &schedule_slice),
     );
     let absent: HashSet<Uuid> = absences?.into_iter().map(|a| a.student_id).collect();

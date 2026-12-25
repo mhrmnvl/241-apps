@@ -159,6 +159,7 @@ impl From<sqlx::Error> for AppError {
             sqlx::Error::Database(db_err) => match db_err.code().as_deref() {
                 Some("23505") => Self::conflict("DUPLICATE_RECORD"),
                 Some("23503") => Self::bad_request("INVALID_REFERENCE"),
+                Some("22001" | "22021" | "22P05") => Self::bad_request("INVALID_REQUEST"),
                 _ => Self::internal(db_err.to_string()),
             },
             other => Self::internal(other.to_string()),
