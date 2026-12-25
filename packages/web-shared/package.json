@@ -14,8 +14,9 @@
   },
   "scripts": {
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"src/**/*.{ts,vue}\" --max-warnings=0",
     "check:comments": "bun ../../scripts/check-no-comments.mjs",
-    "check": "bun run check:comments && bun run typecheck",
+    "check": "bun run check:comments && bun run typecheck && bun run lint",
     "test": "TZ=UTC vitest run && TZ=America/New_York vitest run src/utils/format.spec.ts && TZ=Asia/Jayapura vitest run src/utils/format.spec.ts"
   },
   "dependencies": {
@@ -31,8 +32,10 @@
     "vue-router": "^5.1.0"
   },
   "devDependencies": {
+    "@mts241alikhlash/eslint-config": "workspace:*",
     "@mts241alikhlash/typescript-config": "workspace:*",
     "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
