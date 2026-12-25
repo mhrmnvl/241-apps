@@ -34,6 +34,7 @@ Code that two services need belongs in `crates/platform-core`, one module per co
 - Monetary amounts use integer Rupiah (`BIGINT` / `i64`), never floating point.
 - Multi-write invariants use short PostgreSQL transactions with row locks (`SELECT ... FOR UPDATE`) and database unique/partial-unique constraints. Never hold a DB transaction open across HTTP calls.
 - Post-commit audit logging uses `platform_core::audit_log::safe_write_audit` so an audit outage logs an error without falsely failing an already-committed mutation.
+- Every service wraps its router in `platform_core::change_log::with_change_log`. Each successful change by a signed-in user becomes one row in the central audit log: who, which action, which record and when. Add what the address does not say with `add_change_detail`, never a password, a personal value or the whole body. A handler that writes its own entry with `safe_write_audit` replaces the general one. Only addresses with constant traffic from students during an exam use `skip_change_log`. A `POST` that only reads ends in a word of `READ_ENDINGS`.
 
 ## VPS and Runtime Budget
 

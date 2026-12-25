@@ -2,6 +2,7 @@ use platform_core::service::{dispatch, serve};
 use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
+use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::build_runtime;
@@ -48,6 +49,12 @@ async fn build_state(cfg: StudentConfig) -> Result<StudentState, Box<dyn std::er
             &id_url,
             token.clone(),
             IdentityCacheConfig::from(&cfg.platform),
+        )),
+        audit_log: Arc::new(HttpAuditLogClient::new(
+            http.clone(),
+            &id_url,
+            token.clone(),
+            cfg.upstream_timeout,
         )),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
             http,

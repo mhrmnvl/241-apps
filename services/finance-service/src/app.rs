@@ -1,7 +1,9 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
 use axum::http::StatusCode;
+use platform_core::change_log::with_change_log;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
@@ -17,10 +19,12 @@ use crate::state::FinanceState;
 pub const MAX_UPLOAD_BODY_BYTES: usize = 6 * 1024 * 1024;
 
 pub fn build_router(state: FinanceState) -> Router {
+    let audit_log = Arc::clone(&state.audit_log);
     let x_request_id = http::HeaderName::from_static("x-request-id");
-    standard_router(state.clone())
+    let routes = standard_router(state.clone())
         .merge(upload_router(state.clone()))
-        .merge(bulk_router(state))
+        .merge(bulk_router(state));
+    with_change_log(routes, audit_log)
         .layer(axum::middleware::map_response(envelope_rejection))
         .layer(TraceLayer::new_for_http())
         .layer(PropagateRequestIdLayer::new(x_request_id.clone()))

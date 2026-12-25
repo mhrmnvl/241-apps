@@ -9,6 +9,7 @@ use academic_service::platform::profile_lookup::HttpProfileLookup;
 use academic_service::platform::student_lookup::HttpStudentLookup;
 use academic_service::seeds;
 use academic_service::state::AcademicState;
+use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::config::DbConfig;
 use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
@@ -91,6 +92,12 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
         tz: cfg.platform.school_time_zone.clone(),
         provisioning_token: cfg.platform.provisioning_service_token.clone(),
         rollover_request_timeout: cfg.rollover_request_timeout,
+        audit_log: Arc::new(HttpAuditLogClient::new(
+            http.clone(),
+            &cfg.platform.identity_service_url,
+            token.clone(),
+            cfg.upstream_timeout,
+        )),
         identity: Arc::new(HttpIdentityClient::new(
             http,
             &cfg.platform.identity_service_url,

@@ -1,5 +1,8 @@
+use std::sync::Arc;
+
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
+use platform_core::change_log::with_change_log;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
@@ -26,6 +29,7 @@ pub fn build_router_with_routes(
     json_routes: Router<PortalState>,
     upload_routes: Router<PortalState>,
 ) -> Router {
+    let audit_log = Arc::clone(&state.audit_log);
     let health =
         health_router(state.pool.clone()).layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
     let json = apply_json_body_limit(json_routes);
@@ -36,7 +40,7 @@ pub fn build_router_with_routes(
         .merge(crawler)
         .with_state(state)
         .merge(health);
-    apply_standard_layers_without_body_limit(router)
+    apply_standard_layers_without_body_limit(with_change_log(router, audit_log))
 }
 
 pub fn build_router(state: PortalState) -> Router {

@@ -1,5 +1,7 @@
 #![allow(dead_code, reason = "shared across integration tests")]
 
+mod audit;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,6 +19,8 @@ use student_service::platform::profile_lookup::{HttpProfileLookup, ProfileSummar
 use student_service::platform::report_card_lookup::HttpReportCardLookup;
 use student_service::state::StudentState;
 use uuid::Uuid;
+
+pub use audit::RecordedAuditLog;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -88,6 +92,7 @@ pub fn build_wiremock_state(
         bulk_request_timeout: Duration::from_secs(60),
         password_hasher: PasswordHasher::new(2),
         identity,
+        audit_log: RecordedAuditLog::shared(),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
             http,
             identity_uri,

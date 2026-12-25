@@ -3,6 +3,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde::Serialize;
 
+use crate::change_log::mark_change_recorded;
 use crate::error::AppError;
 use crate::provisioning::PROVISIONING_HEADER;
 
@@ -75,6 +76,7 @@ impl AuditLogClient for HttpAuditLogClient {
 }
 
 pub async fn safe_write_audit(client: &dyn AuditLogClient, entry: AuditLogEntry) {
+    mark_change_recorded();
     let action = entry.action.clone();
     let resource_id = entry.resource_id.clone();
     if let Err(err) = client.create(entry).await {
