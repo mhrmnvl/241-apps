@@ -1331,7 +1331,7 @@ async fn mount_academic_ref_mocks(academic: &MockServer, ids: &RefMockIds) {
         ),
         (
             "/semesters/list",
-            json!({ "data": [{ "id": ids.sem1, "academicYearId": ids.ay1, "isActive": true, "sequence": 1 }] }),
+            json!({ "data": [{ "id": ids.sem1, "academicYearId": ids.ay1, "typeCode": "ODD", "isActive": true, "sequence": 1 }] }),
         ),
         (
             "/grades/active",

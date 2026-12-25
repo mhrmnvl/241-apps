@@ -49,7 +49,9 @@ async fn academic_semester_and_teaching_pairs_deduplicate_by_subject_and_grade()
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .and(header(PROVISIONING_HEADER, TOKEN))
-        .respond_with(envelope(&json!({"id": sem_id, "academicYearId": ay_id})))
+        .respond_with(envelope(
+            &json!({"id": sem_id, "academicYearId": ay_id, "typeCode": "ODD"}),
+        ))
         .mount(&server)
         .await;
     let row = |room: Uuid| {

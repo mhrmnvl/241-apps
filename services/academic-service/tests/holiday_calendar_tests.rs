@@ -158,7 +158,8 @@ async fn the_seed_marks_only_the_three_holiday_types(pool: PgPool) -> TestResult
            INSERT INTO academic_years (name, start_year, is_active)
            VALUES ('2026/2027', 2026, true) RETURNING id),
          kinds AS (
-           INSERT INTO semester_types (name, sequence) VALUES ('ODD', 1), ('EVEN', 2)
+           INSERT INTO semester_types (code, name, sequence)
+           VALUES ('ODD', 'Ganjil', 1), ('EVEN', 'Genap', 2)
            RETURNING id, sequence)
          INSERT INTO semesters (academic_year_id, type_id, is_active)
          SELECT year.id, kinds.id, sequence = 1 FROM year, kinds",

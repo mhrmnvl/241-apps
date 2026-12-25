@@ -49,7 +49,8 @@ async fn insert_period(pool: &PgPool) -> sqlx::Result<Period> {
     .await?;
     let semester = insert(
         pool,
-        "WITH kind AS (INSERT INTO semester_types (name, sequence) VALUES ('ODD', 1) RETURNING id) \
+        "WITH kind AS (INSERT INTO semester_types (code, name, sequence) \
+         VALUES ('ODD', 'Ganjil', 1) RETURNING id) \
          INSERT INTO semesters (academic_year_id, type_id, start_date, end_date, is_active) \
          SELECT $1, kind.id, DATE '2026-07-13', DATE '2026-12-19', true FROM kind RETURNING id",
         year,

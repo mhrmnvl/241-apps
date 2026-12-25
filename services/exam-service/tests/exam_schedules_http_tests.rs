@@ -157,7 +157,7 @@ async fn mount_semester(server: &MockServer, semester_id: Uuid, year_id: Uuid) {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id }
+            "data": { "id": semester_id, "academicYearId": year_id, "typeCode": "ODD" }
         })))
         .mount(server)
         .await;

@@ -118,7 +118,10 @@ async fn lists_each_exam_once_and_only_the_exams_a_teacher_teaches(pool: PgPool)
         &server,
         "POST",
         "/classrooms/by-ids",
-        json!([{ "id": room_a, "code": "7A", "name": "VII A" }]),
+        json!([{
+            "id": room_a, "code": "7A", "name": "VII A",
+            "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4()
+        }]),
     )
     .await;
     answer(

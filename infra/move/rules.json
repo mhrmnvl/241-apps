@@ -7,9 +7,6 @@
       "20261202130000_grade_subject_layouts",
       "20261202140000_school_identity"
     ],
-    "defaults": {
-      "academic_calendar_types.is_holiday": "NestJS has no mark; after/academic.sql marks the three holiday types"
-    },
     "startKeys": {
       "academic_settings": "singleton",
       "competition_fields": "lower(name)",
@@ -30,10 +27,14 @@
       "travel_distances": "lower(name)",
       "travel_times": "lower(name)"
     },
-    "keepStart": ["academic_settings"]
+    "keepStart": [
+      "academic_settings"
+    ]
   },
   "admission": {
-    "migrations": ["20261105000000_init"],
+    "migrations": [
+      "20261105000000_init"
+    ],
     "defaults": {
       "admission_landing_images.mime_type": "NestJS stores every landing image as WebP, which is the default"
     },
@@ -75,22 +76,11 @@
       "rapor_format_settings.principal_niat": "not read by the NestJS code",
       "rapor_format_settings.homeroom_name": "not read by the NestJS code",
       "rapor_format_settings.homeroom_niat": "not read by the NestJS code",
-      "rapor_format_settings.subject_scale": "not read by the NestJS code",
-      "rapor_format_settings.conduct_scale": "never printed by the NestJS code: the report starts with the four words it prints today"
-    },
-    "values": {
-      "rapor_format_settings.conduct_scale": {
-        "copy": "'[{\"letter\":\"A\",\"label\":\"Sangat baik\"},{\"letter\":\"B\",\"label\":\"Baik\"},{\"letter\":\"C\",\"label\":\"Cukup\"},{\"letter\":\"D\",\"label\":\"Perlu bimbingan\"}]'::jsonb",
-        "back": {}
-      }
+      "rapor_format_settings.subject_scale": "not read by the NestJS code"
     },
     "defaults": {
       "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message",
       "score_submissions.enrollment_ids": "computed by the database from rows"
-    },
-    "newTables": {
-      "persis_report_packages": "starts empty: production never had Rapor Digital PERSIS",
-      "persis_report_settings": "starts empty: the service has its own first values"
     },
     "startKeys": {
       "rdm_settings": null
@@ -155,10 +145,9 @@
     }
   },
   "hr": {
-    "migrations": ["20261004000000_init"],
-    "defaults": {
-      "positions.code": "NestJS has no code; after/hr.sql marks the four official positions by name"
-    },
+    "migrations": [
+      "20261004000000_init"
+    ],
     "startKeys": {
       "employment_types": "lower(code)",
       "position_categories": "lower(code)",
@@ -166,7 +155,9 @@
     }
   },
   "identity": {
-    "migrations": ["20261105000000_init"],
+    "migrations": [
+      "20261105000000_init"
+    ],
     "skipTables": {
       "auth_sessions": "everybody logs in again",
       "password_reset_tokens": "everybody logs in again",
@@ -191,10 +182,14 @@
       "religions": "name",
       "role_permissions": "(SELECT x.code FROM {schema}.roles x WHERE x.id = r.role_id) || ' / ' || (SELECT p.code FROM {schema}.permissions p WHERE p.id = r.permission_id)"
     },
-    "keepStart": ["file_categories"]
+    "keepStart": [
+      "file_categories"
+    ]
   },
   "inventory": {
-    "migrations": ["20261004000000_init"],
+    "migrations": [
+      "20261004000000_init"
+    ],
     "values": {
       "inventory_categories.depreciation_rate_bps": {
         "copy": "depreciation_rate_percent * 100",
@@ -230,10 +225,9 @@
     }
   },
   "presence": {
-    "migrations": ["20261004000000_init"],
-    "defaults": {
-      "attendance_periods.working_days": "NestJS keeps no number; a period closed there is counted when it is asked for"
-    },
+    "migrations": [
+      "20261004000000_init"
+    ],
     "startKeys": {
       "leave_types": "code"
     }

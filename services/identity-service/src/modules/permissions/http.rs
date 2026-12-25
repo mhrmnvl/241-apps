@@ -5,7 +5,6 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::change_log::add_change_detail;
 use platform_core::error::AppError;
 use platform_core::patch::PatchBody;
 use platform_core::response::ApiResponse;
@@ -164,7 +163,6 @@ pub async fn handle_assign_permission_to_role(
     Json(dto): Json<AssignPermissionDto>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["permissions.manage"])?;
-    add_change_detail("permissionId", dto.permission_id.to_string());
     use_cases::assign_permission::execute(&state.pool, role_id, dto.permission_id).await?;
     let change = json!({ "permissionId": dto.permission_id });
     audit_change(&state, user, "roles.add-permission", role_id, Some(change)).await;

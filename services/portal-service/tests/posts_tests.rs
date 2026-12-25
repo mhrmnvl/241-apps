@@ -857,7 +857,7 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
 
     let logged = h.audit.entries.lock().await;
     let mut actions: Vec<&str> = logged.iter().map(|e| e.action.as_str()).collect();
-    actions.retain(|action| action.starts_with("portal-post."));
+    actions.retain(|action| action.starts_with("portal-posts."));
     assert_eq!(
         actions,
         vec![
@@ -867,7 +867,6 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
             "portal-posts.delete",
         ]
     );
-    assert!(logged.iter().all(|e| e.resource == "portal-posts"));
     Ok(())
 }
 

@@ -1015,7 +1015,7 @@ async fn late_documents_handles_dates_missing_upload_and_decide(pool: PgPool) ->
     Mock::given(method("GET"))
         .and(path(format!("/semesters/by-academic-year/{ay_id}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 1, "academicYearName": "2026/2027", "startDate": null, "endDate": null }]
+            "data": [{ "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "typeCode": "ODD", "sequence": 1, "academicYearName": "2026/2027", "startDate": null, "endDate": null }]
         })))
         .mount(&upstream)
         .await;

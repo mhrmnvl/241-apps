@@ -315,8 +315,8 @@ async fn reference_lookup_years_and_first_semester_selects_lowest_sequence() -> 
         .and(path(format!("/semesters/by-academic-year/{y1}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 2, "academicYearName": "2026/2027", "startDate": "2027-01-04", "endDate": "2027-06-19" },
-                { "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 1, "academicYearName": "2026/2027", "startDate": "2026-07-13", "endDate": null }
+                { "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "typeCode": "EVEN", "sequence": 2, "academicYearName": "2026/2027", "startDate": "2027-01-04", "endDate": "2027-06-19" },
+                { "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "typeCode": "ODD", "sequence": 1, "academicYearName": "2026/2027", "startDate": "2026-07-13", "endDate": null }
             ]
         })))
         .mount(&academic)
@@ -360,7 +360,7 @@ async fn reference_lookup_semester_empty_and_bad_date_behave_cleanly() -> TestRe
     Mock::given(method("GET"))
         .and(path(format!("/semesters/by-academic-year/{y_bad}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 1, "startDate": "not-a-date", "endDate": null }]
+            "data": [{ "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "typeCode": "ODD", "sequence": 1, "startDate": "not-a-date", "endDate": null }]
         })))
         .mount(&academic)
         .await;

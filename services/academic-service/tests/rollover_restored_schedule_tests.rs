@@ -17,8 +17,8 @@ async fn seed_lesson(pool: &PgPool, room: &str) -> Result<Lesson, sqlx::Error> {
            INSERT INTO academic_years (name, start_year, is_active)
            VALUES ('2026/2027', 2026, true) RETURNING id),
          kinds AS (
-           INSERT INTO semester_types (name, sequence)
-           VALUES ('Ganjil', 1), ('Genap', 2) RETURNING id, sequence),
+           INSERT INTO semester_types (code, name, sequence)
+           VALUES ('ODD', 'Ganjil', 1), ('EVEN', 'Genap', 2) RETURNING id, sequence),
          terms AS (
            INSERT INTO semesters (academic_year_id, type_id, is_active)
            SELECT year.id, kinds.id, false FROM year, kinds RETURNING id, type_id),

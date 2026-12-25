@@ -822,8 +822,8 @@ async fn mount_resolve_mocks(mock: &MockServer, f: &ResolveFixtures) {
             "id": f.semester_id,
             "academicYearId": Uuid::new_v4(),
             "academicYearName": "2026/2027",
-            "semesterTypeName": "Ganjil",
-            "semesterTypeCode": "GANJIL",
+            "typeName": "Ganjil",
+            "typeCode": "ODD",
             "sequence": 1,
             "isActive": true
         }),
