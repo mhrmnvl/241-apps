@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Filter, Hash, Plus, RefreshCw, Upload } from '@lucide/vue'
+import { Filter, Hash, Plus, Upload } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
   PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { createOutgoingColumns } from '../components/outgoingColumns'
 import OutgoingFilterControls from '../components/OutgoingFilterControls.vue'
@@ -105,24 +105,12 @@ const columns = computed(() =>
       </div>
     </template>
 
-    <Alert
+    <ServiceUnavailable
       v-if="list.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat daftar surat keluar</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil arsip surat keluar.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void list.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Daftar surat keluar"
+      message="Terjadi gangguan saat mengambil arsip surat keluar."
+      :retry="() => void list.refetch()"
+    />
 
     <DataTable
       v-else

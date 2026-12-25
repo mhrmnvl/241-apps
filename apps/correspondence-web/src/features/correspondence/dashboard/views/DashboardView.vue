@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { RefreshCw } from '@lucide/vue'
-import { PageCard } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  type AcceptableValue,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
+import { PageCard, SelectFilter, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import DashboardContextCard from '../components/DashboardContextCard.vue'
 import DashboardKpiGrid from '../components/DashboardKpiGrid.vue'
@@ -99,7 +88,7 @@ const quickActions = computed<DashboardQuickAction[]>(() => {
   return candidates.filter((item) => item.allowed && isRouteRegistered(item.to))
 })
 
-function handleYearChange(value: AcceptableValue): void {
+function handleYearChange(value: string): void {
   const parsed = Number(value)
   if (Number.isInteger(parsed) && parsed >= 2000) {
     dashboard.setYear(parsed)
@@ -110,30 +99,18 @@ function handleYearChange(value: AcceptableValue): void {
 <template>
   <PageCard title="Dasbor">
     <template #actions>
-      <div class="flex items-center gap-2">
-        <span class="text-control text-muted-foreground">Tahun</span>
-        <Select
-          :model-value="String(dashboard.selectedYear.value)"
-          @update:model-value="handleYearChange"
-        >
-          <SelectTrigger
-            aria-label="Pilih tahun"
-            data-testid="dashboard-year-select"
-            class="w-28"
-          >
-            <SelectValue placeholder="Tahun" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="year in dashboard.yearOptions.value"
-              :key="year"
-              :value="String(year)"
-            >
-              {{ year }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <SelectFilter
+        :model-value="String(dashboard.selectedYear.value)"
+        label="Tahun"
+        :options="
+          dashboard.yearOptions.value.map((year) => ({
+            value: String(year),
+            label: String(year),
+          }))
+        "
+        data-testid="dashboard-year-select"
+        @update:model-value="handleYearChange"
+      />
     </template>
 
     <p class="text-control text-muted-foreground">
@@ -161,29 +138,13 @@ function handleYearChange(value: AcceptableValue): void {
       </div>
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="dashboard.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat ringkasan persuratan</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>
-          Terjadi gangguan saat mengambil rekap surat dan konteks madrasah.
-        </span>
-        <Button
-          type="button"
-          variant="outline"
-          data-testid="dashboard-retry"
-          @click="() => void dashboard.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      data-testid="dashboard-retry"
+      subject="Ringkasan persuratan"
+      message="Terjadi gangguan saat mengambil rekap surat dan konteks madrasah."
+      :retry="() => void dashboard.refetch()"
+    />
 
     <template v-else-if="dashboard.summary.value">
       <DashboardKpiGrid :summary="dashboard.summary.value" />
