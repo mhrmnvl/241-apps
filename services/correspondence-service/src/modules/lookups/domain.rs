@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -52,6 +53,7 @@ pub struct StudentLookupItem {
     pub name: String,
     pub nis: String,
     pub nisn: String,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub birth_place: Option<String>,
     #[schema(format = Date)]

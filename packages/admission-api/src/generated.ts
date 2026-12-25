@@ -2748,10 +2748,6 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
         };
-        DocumentUploadForm: {
-            /** Format: binary */
-            file: string;
-        };
         DownloadAdminDto: {
             /** Format: date-time */
             createdAt: string;
@@ -3832,7 +3828,7 @@ export interface components {
             /** Format: date */
             startDate?: string | null;
         };
-        UploadLateDocumentForm: {
+        UploadFileForm: {
             /** Format: binary */
             file: string;
         };
@@ -4196,7 +4192,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["DocumentUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -4340,7 +4336,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["DocumentUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -7268,7 +7264,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadLateDocumentForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -7682,7 +7678,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["DocumentUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -7756,7 +7752,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["DocumentUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {

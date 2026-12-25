@@ -10,11 +10,12 @@ use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::attendance_scope::report_file_name;
-use crate::modules::exam_rooms::dto::{ReportFileUploadForm, RoomReportDto};
+use crate::modules::exam_rooms::dto::RoomReportDto;
 use crate::modules::exam_rooms::use_cases;
 use crate::modules::exam_rooms::use_cases::PERM_MANAGE_ALL;
 use crate::shared::multipart::extract_single_file;
@@ -57,7 +58,7 @@ pub(crate) fn attachment_response(bytes: Vec<u8>, mime_type: &str, filename: &st
     tag = "Exam Rooms",
     summary = "Hand the signed, scanned Berita Acara in (PDF, JPG or PNG, 10 MB) and lock it",
     params(("roomId" = Uuid, Path), ("slotId" = Uuid, Path)),
-    request_body(content = ReportFileUploadForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
         (status = 400, body = ErrorEnvelope),
@@ -94,7 +95,7 @@ pub(crate) async fn handle_submit_room_report(
     tag = "Exam Rooms",
     summary = "Replace the file of a submitted Berita Acara",
     params(("roomId" = Uuid, Path), ("slotId" = Uuid, Path)),
-    request_body(content = ReportFileUploadForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<RoomReportDto>),
         (status = 400, body = ErrorEnvelope),

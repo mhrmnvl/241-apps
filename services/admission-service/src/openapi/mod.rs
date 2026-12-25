@@ -23,8 +23,9 @@ use utoipa::openapi::{Components, OpenApi as OpenApiDoc, RefOr};
 
 use crate::shared::enums::{
     AdmissionDocumentRequirement, AdmissionDocumentStatus, AdmissionNotificationType,
-    AdmissionPaymentStatus, AdmissionStatus, AdmissionType, ParentRelation, UserGender,
+    AdmissionPaymentStatus, AdmissionStatus, AdmissionType, ParentRelation,
 };
+use platform_core::gender::UserGender;
 
 #[derive(OpenApi)]
 #[openapi(

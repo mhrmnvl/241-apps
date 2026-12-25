@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use std::collections::HashMap;
 
 use async_trait::async_trait;
@@ -16,6 +17,7 @@ pub struct ProfileSummary {
     pub is_active: bool,
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     #[serde(deserialize_with = "crate::clients::deserialize_flexible_date")]

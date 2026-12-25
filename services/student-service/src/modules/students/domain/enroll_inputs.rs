@@ -5,7 +5,6 @@ use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::enums::UserGender;
 use super::validation::{
     MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, MAX_PREV_SCHOOL_ADDR_LEN,
     MAX_PREV_SCHOOL_NAME_LEN, ValidatedParentInput, validate_address, validate_email,
@@ -15,6 +14,7 @@ use crate::clients::account_provisioning::PersonAddressInput;
 use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
 use crate::shared::date::require_date;
+use platform_core::gender::UserGender;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

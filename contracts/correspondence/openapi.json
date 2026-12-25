@@ -3096,9 +3096,13 @@
                   ]
                 },
                 "gender": {
-                  "type": [
-                    "string",
-                    "null"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserGender"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "id": {
@@ -4476,9 +4480,13 @@
             ]
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "id": {
@@ -5078,7 +5086,7 @@
         },
         "type": "object"
       },
-      "UploadIncomingFileForm": {
+      "UploadFileForm": {
         "properties": {
           "file": {
             "format": "binary",
@@ -5090,41 +5098,12 @@
         ],
         "type": "object"
       },
-      "UploadOutgoingArchiveForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
+      "UserGender": {
+        "enum": [
+          "MALE",
+          "FEMALE"
         ],
-        "type": "object"
-      },
-      "UploadSettingAssetForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
-      "UploadSignerSignatureForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
+        "type": "string"
       },
       "VoidOutgoingLetterInput": {
         "properties": {
@@ -6097,7 +6076,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadIncomingFileForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -7048,7 +7027,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadOutgoingArchiveForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -7499,7 +7478,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadSettingAssetForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -7793,7 +7772,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadSignerSignatureForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },

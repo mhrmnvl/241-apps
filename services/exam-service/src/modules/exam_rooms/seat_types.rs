@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
@@ -9,23 +10,6 @@ use uuid::Uuid;
 use crate::shared::shuffle::seeded_shuffle;
 
 use super::seat_layout::{SeatLayout, SeatSide, position_of};
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum SeatGender {
-    Male,
-    Female,
-}
-
-impl SeatGender {
-    pub fn from_profile(raw: Option<&str>) -> Option<Self> {
-        match raw {
-            Some("MALE") => Some(Self::Male),
-            Some("FEMALE") => Some(Self::Female),
-            _ => None,
-        }
-    }
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
@@ -39,7 +23,7 @@ pub struct PlanStudent {
     pub student_id: Uuid,
     pub classroom_id: Uuid,
     pub grade_level: i32,
-    pub gender: Option<SeatGender>,
+    pub gender: Option<UserGender>,
     pub name: String,
 }
 
@@ -80,7 +64,7 @@ pub struct PlannedSeat {
     pub student_id: Uuid,
     pub classroom_id: Uuid,
     pub grade_level: i32,
-    pub gender: Option<SeatGender>,
+    pub gender: Option<UserGender>,
     pub side: SeatSide,
     pub row: usize,
     pub lane: usize,

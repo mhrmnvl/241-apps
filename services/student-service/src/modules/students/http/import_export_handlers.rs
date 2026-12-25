@@ -9,13 +9,14 @@ use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::read_single_file;
 use platform_core::response::ApiResponse;
 
 use crate::modules::students::http::dto::parse_optional_uuid;
 use crate::modules::students::http::import_export_dto::{
-    BulkImportStudentsResponseDto, BulkImportUploadForm, ExportStudentsQuery,
-    ResolveBulkImportConflictsDto, ResolveBulkImportResponseDto,
+    BulkImportStudentsResponseDto, ExportStudentsQuery, ResolveBulkImportConflictsDto,
+    ResolveBulkImportResponseDto,
 };
 use crate::modules::students::use_cases::export_students::ExportStudentsFilter;
 use crate::modules::students::use_cases::{
@@ -80,7 +81,7 @@ pub(crate) async fn handle_import_template(
     post,
     path = "/students/bulk-import",
     tag = "Students",
-    request_body(content = BulkImportUploadForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<BulkImportStudentsResponseDto>),
         (status = 400, body = ErrorEnvelope),

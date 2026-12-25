@@ -15,19 +15,20 @@ use crate::modules::exam_rooms::dto::{
     LookupParticipantNumbersResponseDto, ParticipantNumberItemDto, PrintPackDto, PrintPackEventDto,
     PrintPackRoomDto, PrintPackStudentDto, PrintPackSupervisorDto, PrintPackTechnicianDto,
     RecordRoomAbsenceRequest, RecordRoomFieldNoteRequest, RecoveryReasonRequest,
-    RecoverySessionDto, ReportAbsenceDto, ReportAuditDto, ReportFieldNoteDto, ReportFileUploadForm,
-    ReportScheduleDto, ResetCredentialsDto, ResetCredentialsItemDto, ResetCredentialsRequest,
-    RoomAccessCodeDto, RoomFieldNoteDto, RoomMonitorAbsenceDto, RoomMonitorLastEventDto,
-    RoomMonitorMetaDto, RoomMonitorParticipantDto, RoomMonitorResponseDto, RoomMonitorRoomDto,
-    RoomMonitorSessionDto, RoomMonitorSummaryDto, RoomMonitorTokenDto, RoomMonitorWindowDto,
-    RoomOverviewDto, RoomReportDto, RoomReportSlotDto, RoomReportSummaryDto, SeatFlagDto,
-    SeatLayoutDto, SeatPlanSeatDto, SeatPlanStudentDto, SubstituteSupervisorRequest,
-    SupervisorSlotDto, UpdateExamEventRequest, UpdateExamRoomRequest, UpdateRoomReportRequest,
+    RecoverySessionDto, ReportAbsenceDto, ReportAuditDto, ReportFieldNoteDto, ReportScheduleDto,
+    ResetCredentialsDto, ResetCredentialsItemDto, ResetCredentialsRequest, RoomAccessCodeDto,
+    RoomFieldNoteDto, RoomMonitorAbsenceDto, RoomMonitorLastEventDto, RoomMonitorMetaDto,
+    RoomMonitorParticipantDto, RoomMonitorResponseDto, RoomMonitorRoomDto, RoomMonitorSessionDto,
+    RoomMonitorSummaryDto, RoomMonitorTokenDto, RoomMonitorWindowDto, RoomOverviewDto,
+    RoomReportDto, RoomReportSlotDto, RoomReportSummaryDto, SeatFlagDto, SeatLayoutDto,
+    SeatPlanSeatDto, SeatPlanStudentDto, SubstituteSupervisorRequest, SupervisorSlotDto,
+    UpdateExamEventRequest, UpdateExamRoomRequest, UpdateRoomReportRequest,
 };
-use crate::modules::exam_rooms::seat_generate::{SeatGender, SeatOrder};
+use crate::modules::exam_rooms::seat_generate::SeatOrder;
 use crate::modules::exam_rooms::seat_layout::SeatSide;
 use crate::modules::exam_schedules::MakeupReason;
 use crate::shared::policy::{ExamCategory, ExamType};
+use platform_core::gender::UserGender;
 
 use super::{
     attendance_files, event_bulk, events, overview, participant_numbers, report_files, reports,
@@ -89,7 +90,7 @@ use super::{
         MonitorStatus,
         RoomReportStatus,
         RoomExecutionCondition,
-        SeatGender,
+        UserGender,
         SeatOrder,
         SeatSide,
         GenerateSeatsMode,
@@ -150,7 +151,6 @@ use super::{
         UpdateRoomReportRequest,
         RecordRoomAbsenceRequest,
         RecordRoomFieldNoteRequest,
-        ReportFileUploadForm,
         ReportScheduleDto,
         ReportAbsenceDto,
         ReportFieldNoteDto,

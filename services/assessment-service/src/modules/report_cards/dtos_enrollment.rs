@@ -1,6 +1,7 @@
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use platform_core::gender::UserGender;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -12,6 +13,7 @@ use super::dto::ReportCardDto;
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ReportCardEnrollmentProfileDto {
     pub name: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
 }
 

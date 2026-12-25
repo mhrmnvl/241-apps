@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use service_clients::identity;
 pub use service_clients::identity::{
@@ -62,6 +63,7 @@ pub struct AccountProfile {
     pub user_id: Uuid,
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     #[serde(deserialize_with = "crate::clients::deserialize_flexible_date")]

@@ -5706,18 +5706,6 @@
         ],
         "type": "object"
       },
-      "DocumentUploadForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
       "DownloadAdminDto": {
         "properties": {
           "createdAt": {
@@ -9837,7 +9825,7 @@
         },
         "type": "object"
       },
-      "UploadLateDocumentForm": {
+      "UploadFileForm": {
         "properties": {
           "file": {
             "format": "binary",
@@ -10560,7 +10548,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/DocumentUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -10770,7 +10758,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/DocumentUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -14808,7 +14796,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadLateDocumentForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -15370,7 +15358,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/DocumentUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -15469,7 +15457,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/DocumentUploadForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },

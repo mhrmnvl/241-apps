@@ -10,9 +10,8 @@ use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 
 use super::dto::{
-    PersisBandDescriptionsDto, PersisClassStatusDto, PersisPackageInfoDto, PersisPackageUploadForm,
-    PersisProgramStatusDto, PersisReportSettingDto, PersisSubjectMappingDto, PersisSubjectState,
-    PersisSubjectStatusDto,
+    PersisBandDescriptionsDto, PersisClassStatusDto, PersisPackageInfoDto, PersisProgramStatusDto,
+    PersisReportSettingDto, PersisSubjectMappingDto, PersisSubjectState, PersisSubjectStatusDto,
 };
 use super::use_cases;
 use crate::state::AssessmentState;
@@ -33,7 +32,6 @@ const PERMISSION: &[&str] = &["persis-reports.manage"];
         PersisReportSettingDto,
         PersisSubjectMappingDto,
         PersisBandDescriptionsDto,
-        PersisPackageUploadForm,
         PersisClassStatusDto,
         PersisPackageInfoDto,
         PersisSubjectStatusDto,

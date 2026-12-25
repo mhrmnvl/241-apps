@@ -17,7 +17,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "id": {
             "format": "uuid",
@@ -89,7 +89,7 @@
                 ]
               },
               "gender": {
-                "type": "string"
+                "$ref": "#/components/schemas/UserGender"
               },
               "id": {
                 "format": "uuid",
@@ -1723,7 +1723,7 @@
             "type": "string"
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "name": {
             "type": "string"
@@ -1814,18 +1814,6 @@
         ],
         "type": "object"
       },
-      "BulkImportEmployeesForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
       "BulkImportEmployeesResponseDto": {
         "properties": {
           "conflict": {
@@ -1888,7 +1876,7 @@
             "type": "string"
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "name": {
             "type": "string"
@@ -2348,7 +2336,7 @@
       "EmployeeProfileRefDto": {
         "properties": {
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "name": {
             "type": "string"
@@ -3906,9 +3894,13 @@
             ]
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -4030,6 +4022,25 @@
           }
         },
         "type": "object"
+      },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "UserGender": {
+        "enum": [
+          "MALE",
+          "FEMALE"
+        ],
+        "type": "string"
       }
     }
   },
@@ -4563,7 +4574,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/BulkImportEmployeesForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },

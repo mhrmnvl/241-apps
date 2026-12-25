@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use axum::extract::Multipart;
 use axum::extract::multipart::{Field, MultipartError, MultipartRejection};
 use axum::http::StatusCode;
+use utoipa::ToSchema;
 
 use crate::error::AppError;
 use crate::storage::upload_guard::file_too_large;
@@ -11,6 +12,12 @@ use crate::storage::upload_guard::file_too_large;
 pub struct UploadedFile {
     pub name: String,
     pub bytes: Vec<u8>,
+}
+
+#[derive(ToSchema)]
+pub struct UploadFileForm {
+    #[schema(value_type = String, format = Binary)]
+    pub file: Vec<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -102,13 +102,6 @@ pub(crate) struct DecideLateDocumentRequest {
     pub note: Option<String>,
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
-#[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
-pub(crate) struct UploadLateDocumentForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct LateDocumentRowDto {

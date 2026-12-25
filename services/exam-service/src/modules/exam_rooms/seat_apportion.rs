@@ -2,7 +2,8 @@ use std::cmp::Ordering;
 
 use super::seat_grid::SeatGroup;
 use super::seat_layout::{SeatLayout, layout_of};
-use super::seat_types::{PlanRoom, PlanStudent, SeatGender};
+use super::seat_types::{PlanRoom, PlanStudent};
+use platform_core::gender::UserGender;
 
 pub(crate) fn fill_in_order(total: usize, caps: &[usize]) -> Vec<usize> {
     let mut left = total;
@@ -96,8 +97,8 @@ pub(crate) fn round_to_marginals(
 fn matches_group(student: &PlanStudent, group: SeatGroup) -> bool {
     match group {
         SeatGroup::All => true,
-        SeatGroup::Female => student.gender == Some(SeatGender::Female),
-        SeatGroup::Male => student.gender == Some(SeatGender::Male),
+        SeatGroup::Female => student.gender == Some(UserGender::Female),
+        SeatGroup::Male => student.gender == Some(UserGender::Male),
     }
 }
 

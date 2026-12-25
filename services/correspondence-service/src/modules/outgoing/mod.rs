@@ -9,8 +9,6 @@ use axum::Router;
 
 use crate::state::CorrespondenceState;
 
-pub use http::UploadOutgoingArchiveForm;
-
 pub fn router() -> Router<CorrespondenceState> {
     http::router()
 }

@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use std::collections::BTreeMap;
 
 use jiff::Timestamp;
@@ -60,6 +61,7 @@ pub(crate) struct CocurricularStudentDto {
     pub student_name: Option<String>,
     pub student_nis: Option<String>,
     pub student_nisn: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub student_gender: Option<String>,
     pub levels: BTreeMap<Uuid, CocurricularLevel>,
 }

@@ -3,10 +3,9 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::ExamRoom;
-use crate::modules::exam_rooms::seat_generate::{
-    PlanStudent, PlannedSeat, SeatGender, SeatOrder, SeatPlan,
-};
+use crate::modules::exam_rooms::seat_generate::{PlanStudent, PlannedSeat, SeatOrder, SeatPlan};
 use crate::modules::exam_rooms::seat_layout::{SeatLayout, SeatSide};
+use platform_core::gender::UserGender;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -61,7 +60,7 @@ pub struct SeatPlanStudentDto {
     pub student_id: Uuid,
     pub classroom_id: Uuid,
     pub grade_level: i32,
-    pub gender: Option<SeatGender>,
+    pub gender: Option<UserGender>,
     pub name: String,
 }
 
@@ -85,7 +84,7 @@ pub struct SeatPlanSeatDto {
     pub student_id: Uuid,
     pub classroom_id: Uuid,
     pub grade_level: i32,
-    pub gender: Option<SeatGender>,
+    pub gender: Option<UserGender>,
     pub side: SeatSide,
     pub row: usize,
     pub lane: usize,

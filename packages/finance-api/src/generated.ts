@@ -5688,11 +5688,7 @@ export interface components {
             isActive?: boolean | null;
             reason?: string | null;
         };
-        UploadPaymentProofForm: {
-            /** Format: binary */
-            file: string;
-        };
-        UploadProofForm: {
+        UploadFileForm: {
             /** Format: binary */
             file: string;
         };
@@ -9305,7 +9301,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadPaymentProofForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -11974,7 +11970,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadProofForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {

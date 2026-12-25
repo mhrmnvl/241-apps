@@ -6,9 +6,10 @@ use axum::{Json, Router};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
-use utoipa::{IntoParams, ToSchema};
+use utoipa::IntoParams;
 use uuid::Uuid;
 
 use crate::modules::signers::domain::{CorrespondenceSigner, CreateSignerInput, UpdateSignerInput};
@@ -22,13 +23,6 @@ use crate::state::CorrespondenceState;
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListSignersQuery {
     pub is_active: Option<bool>,
-}
-
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UploadSignerSignatureForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
 }
 
 pub(crate) fn router() -> Router<CorrespondenceState> {
@@ -151,7 +145,7 @@ pub(crate) async fn handle_delete_signer(
     path = "/correspondence/signers/{id}/signature",
     tag = "Correspondence Signers",
     params(("id" = Uuid, Path)),
-    request_body(content = UploadSignerSignatureForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSigner>),
         (status = 400, body = ErrorEnvelope),

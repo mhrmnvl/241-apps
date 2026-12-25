@@ -14282,19 +14282,7 @@
         },
         "type": "object"
       },
-      "UploadPaymentProofForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
-      "UploadProofForm": {
+      "UploadFileForm": {
         "properties": {
           "file": {
             "format": "binary",
@@ -20387,7 +20375,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadPaymentProofForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -23423,7 +23411,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadProofForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },

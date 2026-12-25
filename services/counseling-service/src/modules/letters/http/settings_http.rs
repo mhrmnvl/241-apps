@@ -3,12 +3,13 @@ use axum::extract::{Multipart, Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 
 use crate::modules::letters::domain::{
     LetterAssetKind, UpdateLetterCounterInput, UpdateLetterSettingsInput,
 };
-use crate::modules::letters::http::dto::{LetterCountersQuery, UploadBinaryFileForm};
+use crate::modules::letters::http::dto::LetterCountersQuery;
 use crate::modules::letters::http::multipart::parse_single_file;
 use crate::modules::letters::use_cases::settings;
 use crate::modules::letters::use_cases::{LetterCounterDto, LetterSettingsDto};
@@ -58,7 +59,7 @@ pub(crate) async fn handle_update_letter_settings(
     path = "/counseling-letter-settings/assets/{kind}",
     tag = "Counseling Letter Settings",
     params(("kind" = LetterAssetKind, Path)),
-    request_body(content = UploadBinaryFileForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<LetterSettingsDto>),
         (status = 400, body = ErrorEnvelope),

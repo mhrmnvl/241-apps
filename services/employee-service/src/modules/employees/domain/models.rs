@@ -1,6 +1,7 @@
 use jiff::civil::Date;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -20,6 +21,7 @@ pub(crate) type EmployeeAccountStatusDto = AccountRecord;
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EmployeeProfileRefDto {
     pub name: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
 }
 

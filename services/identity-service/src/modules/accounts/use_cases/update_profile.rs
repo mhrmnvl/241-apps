@@ -1,11 +1,12 @@
 use platform_core::error::AppError;
 use platform_core::fields::{Parser, optional, parse_changed, parse_email, parse_nik, parse_phone};
+use platform_core::gender::UserGender;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::accounts::domain::{AccountProfileResponseDto, UpdateAccountProfileDto};
 use crate::modules::accounts::repo::{commands, queries};
-use crate::modules::profiles::domain::{require_date, validate_gender};
+use crate::modules::profiles::domain::require_date;
 
 pub async fn execute(
     pool: &PgPool,
@@ -49,7 +50,7 @@ fn merge_existing(
     dto: &UpdateAccountProfileDto,
 ) -> Result<MergedProfile, AppError> {
     let gender = match dto.gender.as_deref() {
-        Some(g) => validate_gender(g)?.to_owned(),
+        Some(g) => g.parse::<UserGender>()?.to_string(),
         None => cur.gender,
     };
     let birth_date = match dto.birth_date.as_deref() {
@@ -101,7 +102,11 @@ fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, A
         .filter(|s| !s.is_empty())
         .ok_or_else(missing)?;
     let nik = parse_nik(dto.nik.as_deref().ok_or_else(missing)?).map_err(|e| e.at("nik"))?;
-    let gender = validate_gender(dto.gender.as_deref().ok_or_else(missing)?)?;
+    let gender = dto
+        .gender
+        .as_deref()
+        .ok_or_else(missing)?
+        .parse::<UserGender>()?;
     let birth_place = dto
         .birth_place
         .as_deref()
@@ -112,7 +117,7 @@ fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, A
     Ok((
         name.to_owned(),
         nik,
-        gender.to_owned(),
+        gender.to_string(),
         birth_place.to_owned(),
         birth_date,
         optional(dto.email.as_deref(), parse_email).map_err(|e| e.at("email"))?,

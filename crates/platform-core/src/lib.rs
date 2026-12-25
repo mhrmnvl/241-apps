@@ -8,6 +8,7 @@ pub mod config;
 pub mod db;
 pub mod error;
 pub mod fields;
+pub mod gender;
 pub mod health;
 #[cfg(feature = "html")]
 pub mod html;

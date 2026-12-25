@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use std::fmt;
 
 use jiff::Timestamp;
@@ -154,6 +155,7 @@ pub struct ActiveEnrollmentSummaryDto {
     pub student_user_id: Option<Uuid>,
     pub student_nis: Option<String>,
     pub student_nisn: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub student_gender: Option<String>,
     pub student_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

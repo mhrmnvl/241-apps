@@ -140,7 +140,8 @@ mod tests {
         AdmissionDocumentDto, ApplicationParentDto,
     };
     use crate::modules::document_types::DocumentTypeSummaryDto;
-    use crate::shared::enums::{AdmissionDocumentRequirement, AdmissionStatus, UserGender};
+    use crate::shared::enums::{AdmissionDocumentRequirement, AdmissionStatus};
+    use platform_core::gender::UserGender;
 
     #[expect(
         clippy::too_many_lines,

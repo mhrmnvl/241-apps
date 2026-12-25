@@ -117,14 +117,6 @@ fn band_texts(raw: Vec<String>) -> Result<Vec<String>, AppError> {
     Ok(texts)
 }
 
-#[derive(ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct PersisPackageUploadForm {
-    #[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum PersisSubjectState {

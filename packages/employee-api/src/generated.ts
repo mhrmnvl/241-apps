@@ -685,7 +685,7 @@ export interface components {
             birthDate: string;
             birthPlace: string;
             email?: string | null;
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             /** Format: uuid */
             id: string;
             name: string;
@@ -706,7 +706,7 @@ export interface components {
                 birthDate: string;
                 birthPlace: string;
                 email?: string | null;
-                gender: string;
+                gender: components["schemas"]["UserGender"];
                 /** Format: uuid */
                 id: string;
                 name: string;
@@ -1146,7 +1146,7 @@ export interface components {
             birthPlace: string;
             email?: string | null;
             employmentTypeCode: string;
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             name: string;
             nik: string;
             nip?: string | null;
@@ -1164,10 +1164,6 @@ export interface components {
             status: components["schemas"]["BulkImportRowStatus"];
             username?: string | null;
         };
-        BulkImportEmployeesForm: {
-            /** Format: binary */
-            file: string;
-        };
         BulkImportEmployeesResponseDto: {
             conflict: number;
             failed: number;
@@ -1184,7 +1180,7 @@ export interface components {
             email?: string | null;
             /** Format: uuid */
             employmentTypeId: string;
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             name: string;
             nik: string;
             nip?: string | null;
@@ -1299,7 +1295,7 @@ export interface components {
             positionId: string;
         };
         EmployeeProfileRefDto: {
-            gender: string;
+            gender: components["schemas"]["UserGender"];
             name: string;
         };
         EmployeePublicLeadershipDto: {
@@ -1725,7 +1721,7 @@ export interface components {
             birthDate?: string | null;
             birthPlace?: string | null;
             email?: string | null;
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             name?: string | null;
             nik?: string | null;
             phone?: string | null;
@@ -1750,6 +1746,12 @@ export interface components {
             name?: string | null;
             type?: components["schemas"]["SalaryComponentType"] | null;
         };
+        UploadFileForm: {
+            /** Format: binary */
+            file: string;
+        };
+        /** @enum {string} */
+        UserGender: "MALE" | "FEMALE";
     };
     responses: never;
     parameters: never;
@@ -2464,7 +2466,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["BulkImportEmployeesForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {

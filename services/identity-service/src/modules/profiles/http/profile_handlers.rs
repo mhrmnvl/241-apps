@@ -3,6 +3,7 @@ use axum::extract::{Multipart, Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -57,6 +58,7 @@ pub async fn handle_update_mine(
     operation_id = "set_my_photo",
     tag = "Profiles",
     security(("bearer_auth" = [])),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<ProfileWithAvatarResponseDto>),
         (status = 400),

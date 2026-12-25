@@ -2939,16 +2939,16 @@ export interface components {
             sortOrder?: number | null;
             title: string;
         };
-        UploadBinaryFileForm: {
-            /** Format: binary */
-            file: string;
-        };
         UploadEvidenceForm: {
             caption?: string | null;
             /** Format: binary */
             file: string;
             /** Format: int32 */
             sortOrder?: number | null;
+        };
+        UploadFileForm: {
+            /** Format: binary */
+            file: string;
         };
         UploadLetterAttachmentForm: {
             /** Format: binary */
@@ -4434,7 +4434,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadBinaryFileForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -5043,7 +5043,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadBinaryFileForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -5540,7 +5540,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadBinaryFileForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {

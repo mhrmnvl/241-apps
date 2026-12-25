@@ -1,5 +1,8 @@
+use std::str::FromStr;
+
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::gender::UserGender;
 use platform_core::patch::PatchField;
 use platform_core::time::parse_flexible_date;
 use serde::{Deserialize, Serialize};
@@ -33,11 +36,13 @@ pub struct ProfileWithAvatarResponseDto {
     pub is_active: bool,
     pub name: String,
     pub nik: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
     pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
+    #[schema(value_type = Option<MaritalStatus>)]
     pub marital_status: Option<String>,
     pub no_kk: Option<String>,
     pub npwp: Option<String>,
@@ -52,6 +57,7 @@ pub struct ProfileWithAvatarResponseDto {
 pub struct UpdateProfileDto {
     pub name: Option<String>,
     pub nik: Option<String>,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub birth_place: Option<String>,
     #[schema(format = Date)]
@@ -69,7 +75,7 @@ pub struct UpdateProfileDto {
     #[schema(value_type = Option<Uuid>)]
     pub blood_type_id: PatchField<Uuid>,
     #[serde(default)]
-    #[schema(value_type = Option<String>)]
+    #[schema(value_type = Option<MaritalStatus>)]
     pub marital_status: PatchField<String>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
@@ -102,6 +108,7 @@ pub struct ProfileSummaryResponseDto {
     pub username: String,
     pub is_active: bool,
     pub name: String,
+    #[schema(value_type = UserGender)]
     pub gender: String,
     pub nik: String,
     pub avatar_storage_key: Option<String>,
@@ -117,20 +124,36 @@ pub fn require_date(raw: &str) -> Result<Date, AppError> {
         .ok_or_else(|| AppError::bad_request("FIELD_INVALID").with("field", "birthDate"))
 }
 
-pub fn validate_gender(raw: &str) -> Result<&'static str, AppError> {
-    match raw {
-        "MALE" => Ok("MALE"),
-        "FEMALE" => Ok("FEMALE"),
-        _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "gender")),
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ToSchema)]
+#[schema(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum MaritalStatus {
+    Single,
+    Married,
+    Divorced,
+    Widowed,
+}
+
+impl MaritalStatus {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Single => "SINGLE",
+            Self::Married => "MARRIED",
+            Self::Divorced => "DIVORCED",
+            Self::Widowed => "WIDOWED",
+        }
     }
 }
 
-pub fn validate_marital_status(raw: &str) -> Result<&'static str, AppError> {
-    match raw {
-        "SINGLE" => Ok("SINGLE"),
-        "MARRIED" => Ok("MARRIED"),
-        "DIVORCED" => Ok("DIVORCED"),
-        "WIDOWED" => Ok("WIDOWED"),
-        _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "maritalStatus")),
+impl FromStr for MaritalStatus {
+    type Err = AppError;
+
+    fn from_str(raw: &str) -> Result<Self, Self::Err> {
+        match raw {
+            "SINGLE" => Ok(Self::Single),
+            "MARRIED" => Ok(Self::Married),
+            "DIVORCED" => Ok(Self::Divorced),
+            "WIDOWED" => Ok(Self::Widowed),
+            _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "maritalStatus")),
+        }
     }
 }

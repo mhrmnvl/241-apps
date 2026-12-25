@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::fields::{optional, parse_email, parse_nik, parse_phone};
+use platform_core::gender::UserGender;
 use platform_core::patch::PatchField;
 
 use super::inputs::{
@@ -66,11 +67,7 @@ pub(super) fn validate_phone(raw: Option<&str>) -> Result<Option<String>, AppErr
 }
 
 pub(super) fn validate_gender(raw: &str) -> Result<String, AppError> {
-    match raw.trim() {
-        "MALE" => Ok("MALE".to_owned()),
-        "FEMALE" => Ok("FEMALE".to_owned()),
-        _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "gender")),
-    }
+    Ok(raw.trim().parse::<UserGender>()?.to_string())
 }
 
 pub(super) fn validate_username(raw: String) -> Result<String, AppError> {

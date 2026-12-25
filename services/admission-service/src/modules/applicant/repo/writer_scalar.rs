@@ -3,7 +3,7 @@ use platform_core::patch::PatchField;
 use sqlx::{Postgres, Transaction};
 
 use super::models::UpdateApplicationDbInput;
-use crate::shared::enums::UserGender;
+use platform_core::gender::UserGender;
 
 fn patch_str(field: &PatchField<String>) -> (bool, Option<&str>) {
     (field.is_changed(), field.value().map(String::as_str))

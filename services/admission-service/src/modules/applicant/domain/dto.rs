@@ -112,13 +112,6 @@ pub(crate) struct UploadPaymentProofInput {
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
-pub(crate) struct DocumentUploadForm {
-    #[schema(value_type = String, format = Binary)]
-    pub file: Vec<u8>,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 #[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
 pub(crate) struct UploadPaymentProofForm {

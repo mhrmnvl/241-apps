@@ -4,12 +4,13 @@ use axum::extract::{Multipart, Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::late_documents::domain::dto::{
     DecideLateDocumentRequest, LateDocumentMetaDto, LateDocumentQuery, LateDocumentRowDto,
-    LateDocumentSavedDto, UploadLateDocumentForm,
+    LateDocumentSavedDto,
 };
 use crate::modules::late_documents::use_cases;
 use crate::shared::response::QueueResponse;
@@ -47,7 +48,7 @@ pub(crate) async fn handle_list_late_documents(
         ("applicationId" = Uuid, Path, description = "Application ID"),
         ("documentTypeId" = Uuid, Path, description = "Document type ID")
     ),
-    request_body(content = UploadLateDocumentForm, content_type = "multipart/form-data"),
+    request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<LateDocumentSavedDto>),

@@ -1,3 +1,4 @@
+use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -11,6 +12,7 @@ pub struct StudentOptionDto {
     pub user_id: Uuid,
     pub name: Option<String>,
     pub username: String,
+    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub nis: String,
     pub nisn: String,

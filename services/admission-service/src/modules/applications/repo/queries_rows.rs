@@ -7,10 +7,9 @@ use crate::modules::applications::domain::dto_summary::{
     ApplicationSummaryWaveDto, InternalApplicationDto,
 };
 use crate::modules::document_types::DocumentTypeSummaryDto;
-use crate::shared::enums::{
-    AdmissionDocumentRequirement, AdmissionPaymentStatus, AdmissionStatus, UserGender,
-};
+use crate::shared::enums::{AdmissionDocumentRequirement, AdmissionPaymentStatus, AdmissionStatus};
 use crate::shared::time::date_to_utc_midnight;
+use platform_core::gender::UserGender;
 
 #[derive(Debug, FromRow)]
 pub(crate) struct AppSummaryDbRow {

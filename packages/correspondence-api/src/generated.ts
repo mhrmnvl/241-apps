@@ -1302,7 +1302,7 @@ export interface components {
                 birthDate?: string | null;
                 birthPlace?: string | null;
                 classroomName?: string | null;
-                gender?: string | null;
+                gender?: components["schemas"]["UserGender"] | null;
                 /** Format: uuid */
                 id: string;
                 name: string;
@@ -1645,7 +1645,7 @@ export interface components {
             birthDate?: string | null;
             birthPlace?: string | null;
             classroomName?: string | null;
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: uuid */
             id: string;
             name: string;
@@ -1763,22 +1763,12 @@ export interface components {
             showHijriDate?: boolean | null;
             showRecipientBlock?: boolean | null;
         };
-        UploadIncomingFileForm: {
+        UploadFileForm: {
             /** Format: binary */
             file: string;
         };
-        UploadOutgoingArchiveForm: {
-            /** Format: binary */
-            file: string;
-        };
-        UploadSettingAssetForm: {
-            /** Format: binary */
-            file: string;
-        };
-        UploadSignerSignatureForm: {
-            /** Format: binary */
-            file: string;
-        };
+        /** @enum {string} */
+        UserGender: "MALE" | "FEMALE";
         VoidOutgoingLetterInput: {
             voidReason: string;
         };
@@ -2459,7 +2449,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadIncomingFileForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -3050,7 +3040,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadOutgoingArchiveForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -3468,7 +3458,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadSettingAssetForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {
@@ -3700,7 +3690,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UploadSignerSignatureForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {

@@ -7,7 +7,7 @@ use axum::Router;
 
 use crate::state::PortalState;
 
-pub use domain::{FileRow, PortalFileResponseDto, UploadFileForm};
+pub use domain::{FileRow, PortalFileResponseDto};
 pub(crate) use http::FilesApi;
 pub use use_cases::{
     assert_active_file_tx, assert_active_files_tx, assert_active_image_files_tx,

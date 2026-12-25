@@ -8,8 +8,7 @@ use super::seat_grid::{SeatGroup, count_adjacency, greedy_fill, grid_of, zones_o
 use super::seat_improve::{improve, sort_within_classroom_gender};
 use super::seat_layout::{SeatLayout, layout_of};
 pub use super::seat_types::{
-    PlanRoom, PlanStudent, PlannedSeat, SeatGender, SeatOrder, SeatPlan, SeatRules,
-    assert_can_replace_seats,
+    PlanRoom, PlanStudent, PlannedSeat, SeatOrder, SeatPlan, SeatRules, assert_can_replace_seats,
 };
 use super::seat_types::{classroom_queues, seat_of, sorted_by_name};
 
@@ -205,6 +204,7 @@ pub fn generate_seat_plan_with_layouts(
 
 #[cfg(test)]
 mod tests {
+    use platform_core::gender::UserGender;
     use std::collections::HashMap;
 
     use axum::http::StatusCode;
@@ -224,17 +224,17 @@ mod tests {
     fn student(
         class_idx: u128,
         grade_level: i32,
-        gender: Option<SeatGender>,
+        gender: Option<UserGender>,
         index: usize,
     ) -> PlanStudent {
         let gcode = match gender {
-            Some(SeatGender::Female) => 1_u128,
-            Some(SeatGender::Male) => 2_u128,
+            Some(UserGender::Female) => 1_u128,
+            Some(UserGender::Male) => 2_u128,
             None => 3_u128,
         };
         let label = match gender {
-            Some(SeatGender::Female) => "FEMALE",
-            Some(SeatGender::Male) => "MALE",
+            Some(UserGender::Female) => "FEMALE",
+            Some(UserGender::Male) => "MALE",
             None => "X",
         };
         PlanStudent {
@@ -260,9 +260,9 @@ mod tests {
         for (class_idx, grade, total, female) in SCHOOL_CLASSROOMS {
             for i in 0..total {
                 let gender = if i < female {
-                    Some(SeatGender::Female)
+                    Some(UserGender::Female)
                 } else {
-                    Some(SeatGender::Male)
+                    Some(UserGender::Male)
                 };
                 list.push(student(class_idx, grade, gender, i));
             }
@@ -288,9 +288,9 @@ mod tests {
         let mut students = Vec::new();
         for i in 0..30 {
             let g = if i % 2 == 1 {
-                Some(SeatGender::Male)
+                Some(UserGender::Male)
             } else {
-                Some(SeatGender::Female)
+                Some(UserGender::Female)
             };
             students.push(student(1, 7, g, i));
             students.push(student(2, 8, g, 100 + i));
@@ -320,8 +320,8 @@ mod tests {
             };
             assert_eq!(seat.side, expected_side);
             match seat.gender {
-                Some(SeatGender::Female) => assert!(seat.lane <= 4),
-                Some(SeatGender::Male) => assert!(seat.lane >= 5),
+                Some(UserGender::Female) => assert!(seat.lane <= 4),
+                Some(UserGender::Male) => assert!(seat.lane >= 5),
                 None => {}
             }
         }
@@ -335,7 +335,7 @@ mod tests {
             .map(|r| {
                 plan.seats
                     .iter()
-                    .filter(|s| s.room_id == r.room_id && s.gender == Some(SeatGender::Female))
+                    .filter(|s| s.room_id == r.room_id && s.gender == Some(UserGender::Female))
                     .count()
             })
             .collect();
@@ -344,7 +344,7 @@ mod tests {
             .map(|r| {
                 plan.seats
                     .iter()
-                    .filter(|s| s.room_id == r.room_id && s.gender == Some(SeatGender::Male))
+                    .filter(|s| s.room_id == r.room_id && s.gender == Some(UserGender::Male))
                     .count()
             })
             .collect();
@@ -357,7 +357,7 @@ mod tests {
         rooms: &[PlanRoom],
         by_id: &HashMap<Uuid, String>,
         cid: Uuid,
-        gender: SeatGender,
+        gender: UserGender,
     ) {
         let mut ordered_names = Vec::new();
         for room in rooms {
@@ -406,7 +406,7 @@ mod tests {
                     .count();
                 assert!((count * 188).abs_diff(total * room.capacity) <= 188);
             }
-            for gender in [SeatGender::Female, SeatGender::Male] {
+            for gender in [UserGender::Female, UserGender::Male] {
                 assert_alphabetical_per_classroom_gender(&plan, &rooms, &by_id, cid, gender);
             }
         }
@@ -433,7 +433,7 @@ mod tests {
             .collect();
         assert_eq!(row4.len(), 4);
         assert!(row4.iter().all(|s| s.side == SeatSide::Left));
-        assert!(row4.iter().all(|s| s.gender == Some(SeatGender::Female)));
+        assert!(row4.iter().all(|s| s.gender == Some(UserGender::Female)));
 
         let l28 = layout_of(28, 4);
         for seat in plan.seats.iter().filter(|s| s.room_id == last_id) {
@@ -466,8 +466,8 @@ mod tests {
     fn places_unknown_gender_at_tail_and_overflow_in_unseated() {
         let unknown = student(2, 8, None, 3);
         let students = vec![
-            student(1, 7, Some(SeatGender::Female), 1),
-            student(1, 7, Some(SeatGender::Male), 2),
+            student(1, 7, Some(UserGender::Female), 1),
+            student(1, 7, Some(UserGender::Male), 2),
             unknown.clone(),
         ];
         let rooms = make_rooms(&[8]);
@@ -482,7 +482,7 @@ mod tests {
         assert_eq!(plan.unseated.len(), 0);
 
         let crowd: Vec<PlanStudent> = (0..10)
-            .map(|i| student(1, 7, Some(SeatGender::Male), i))
+            .map(|i| student(1, 7, Some(UserGender::Male), i))
             .collect();
         let small = make_rooms(&[6]);
         let mut r = rules();

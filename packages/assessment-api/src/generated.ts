@@ -1872,7 +1872,7 @@ export interface components {
                 enrollmentId: string;
                 grade?: components["schemas"]["PredicateLetter"] | null;
                 gradeName?: string | null;
-                studentGender?: string | null;
+                studentGender?: components["schemas"]["UserGender"] | null;
                 studentName?: string | null;
                 studentNis?: string | null;
                 studentNisn?: string | null;
@@ -2307,7 +2307,7 @@ export interface components {
             levels: {
                 [key: string]: components["schemas"]["CocurricularLevel"];
             };
-            studentGender?: string | null;
+            studentGender?: components["schemas"]["UserGender"] | null;
             studentName?: string | null;
             studentNis?: string | null;
             studentNisn?: string | null;
@@ -2499,7 +2499,7 @@ export interface components {
             score: number;
             /** Format: uuid */
             semesterId: string;
-            studentGender?: string | null;
+            studentGender?: components["schemas"]["UserGender"] | null;
             /** Format: uuid */
             studentId: string;
             studentName?: string | null;
@@ -2536,7 +2536,7 @@ export interface components {
             enrollmentId: string;
             grade?: components["schemas"]["PredicateLetter"] | null;
             gradeName?: string | null;
-            studentGender?: string | null;
+            studentGender?: components["schemas"]["UserGender"] | null;
             studentName?: string | null;
             studentNis?: string | null;
             studentNisn?: string | null;
@@ -2588,7 +2588,7 @@ export interface components {
             /** Format: date */
             studentBirthDate?: string | null;
             studentBirthPlace?: string | null;
-            studentGender?: string | null;
+            studentGender?: components["schemas"]["UserGender"] | null;
             studentName?: string | null;
             studentNis?: string | null;
             studentNisn?: string | null;
@@ -2688,7 +2688,7 @@ export interface components {
             /** Format: int32 */
             excusedDays: number;
             extracurriculars: components["schemas"]["HomeroomExtracurricularDto"][];
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             homeroomNote?: string | null;
             moralConduct?: components["schemas"]["PredicateLetter"] | null;
             neatness?: components["schemas"]["PredicateLetter"] | null;
@@ -2903,7 +2903,7 @@ export interface components {
                 score: number;
                 /** Format: uuid */
                 semesterId: string;
-                studentGender?: string | null;
+                studentGender?: components["schemas"]["UserGender"] | null;
                 /** Format: uuid */
                 studentId: string;
                 studentName?: string | null;
@@ -2969,10 +2969,6 @@ export interface components {
             packageCode: string;
             /** Format: date-time */
             uploadedAt: string;
-        };
-        PersisPackageUploadForm: {
-            /** Format: binary */
-            file: string;
         };
         PersisProgramStatusDto: {
             counts: {
@@ -3392,7 +3388,7 @@ export interface components {
             student?: components["schemas"]["ReportCardEnrollmentStudentDto"] | null;
         };
         ReportCardEnrollmentProfileDto: {
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             name?: string | null;
         };
         ReportCardEnrollmentSemesterDto: {
@@ -3538,7 +3534,7 @@ export interface components {
             familyStatus?: string | null;
             fatherJob?: string | null;
             fatherName?: string | null;
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             guardianAddress?: string | null;
             guardianJob?: string | null;
             guardianName?: string | null;
@@ -3610,7 +3606,7 @@ export interface components {
             adjustedScore?: number | null;
             /** Format: uuid */
             enrollmentId: string;
-            gender?: string | null;
+            gender?: components["schemas"]["UserGender"] | null;
             nis: string;
             nisn: string;
             note?: string | null;
@@ -3681,6 +3677,12 @@ export interface components {
         UpdateReportCardRequest: {
             employeeNote?: string | null;
         };
+        UploadFileForm: {
+            /** Format: binary */
+            file: string;
+        };
+        /** @enum {string} */
+        UserGender: "MALE" | "FEMALE";
     };
     responses: never;
     parameters: never;
@@ -6873,7 +6875,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["PersisPackageUploadForm"];
+                "multipart/form-data": components["schemas"]["UploadFileForm"];
             };
         };
         responses: {

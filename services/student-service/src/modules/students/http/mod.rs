@@ -26,14 +26,15 @@ use crate::modules::students::domain::{
     StudentCreatedDto, StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto,
     StudentEnrollmentItemDto, StudentGradeDto, StudentIdsInput, StudentOptionDto,
     StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentSortKey,
-    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
+    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
-    BulkImportStudentsResponseDto, BulkImportUploadForm, ResolveBulkImportConflictDto,
-    ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
+    BulkImportStudentsResponseDto, ResolveBulkImportConflictDto, ResolveBulkImportConflictsDto,
+    ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };
 use crate::state::StudentState;
+use platform_core::gender::UserGender;
 
 #[derive(OpenApi)]
 #[openapi(
@@ -105,7 +106,6 @@ use crate::state::StudentState;
         ContextStructureItem,
         ContextSubjectRef,
         ContextTeachingAssignment,
-        BulkImportUploadForm,
         BulkImportRowStatus,
         BulkImportStudentRowDto,
         BulkImportRowResultDto,

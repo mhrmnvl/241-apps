@@ -66,7 +66,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "id": {
             "type": "string"
@@ -203,7 +203,7 @@
                 ]
               },
               "gender": {
-                "type": "string"
+                "$ref": "#/components/schemas/UserGender"
               },
               "id": {
                 "type": "string"
@@ -1282,7 +1282,7 @@
                 ]
               },
               "gender": {
-                "type": "string"
+                "$ref": "#/components/schemas/UserGender"
               },
               "id": {
                 "type": "string"
@@ -1291,9 +1291,13 @@
                 "type": "boolean"
               },
               "maritalStatus": {
-                "type": [
-                  "string",
-                  "null"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MaritalStatus"
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "name": {
@@ -2471,7 +2475,7 @@
                   ]
                 },
                 "gender": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/UserGender"
                 },
                 "isActive": {
                   "type": "boolean"
@@ -3712,6 +3716,15 @@
         ],
         "type": "object"
       },
+      "MaritalStatus": {
+        "enum": [
+          "SINGLE",
+          "MARRIED",
+          "DIVORCED",
+          "WIDOWED"
+        ],
+        "type": "string"
+      },
       "NativeAuthResponseDto": {
         "properties": {
           "accessToken": {
@@ -4362,7 +4375,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "isActive": {
             "type": "boolean"
@@ -4446,7 +4459,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "id": {
             "type": "string"
@@ -4455,9 +4468,13 @@
             "type": "boolean"
           },
           "maritalStatus": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaritalStatus"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -4620,7 +4637,7 @@
             ]
           },
           "gender": {
-            "type": "string"
+            "$ref": "#/components/schemas/UserGender"
           },
           "name": {
             "type": "string"
@@ -5426,9 +5443,13 @@
             ]
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -5612,15 +5633,23 @@
             ]
           },
           "gender": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserGender"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "maritalStatus": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaritalStatus"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "name": {
@@ -5830,6 +5859,25 @@
           }
         },
         "type": "object"
+      },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "UserGender": {
+        "enum": [
+          "MALE",
+          "FEMALE"
+        ],
+        "type": "string"
       },
       "UserPublicResponseDto": {
         "properties": {
@@ -7773,6 +7821,16 @@
       },
       "post": {
         "operationId": "set_my_photo",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFileForm"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {

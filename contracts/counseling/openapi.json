@@ -8861,18 +8861,6 @@
         ],
         "type": "object"
       },
-      "UploadBinaryFileForm": {
-        "properties": {
-          "file": {
-            "format": "binary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "type": "object"
-      },
       "UploadEvidenceForm": {
         "properties": {
           "caption": {
@@ -8891,6 +8879,18 @@
               "integer",
               "null"
             ]
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "UploadFileForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
           }
         },
         "required": [
@@ -11400,7 +11400,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadBinaryFileForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -12309,7 +12309,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadBinaryFileForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
@@ -12929,7 +12929,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UploadBinaryFileForm"
+                "$ref": "#/components/schemas/UploadFileForm"
               }
             }
           },
