@@ -114,6 +114,17 @@ describe('gateway', () => {
   })
 })
 
+test('every app only runs scripts from its own address', () => {
+  const apps = config
+    .split(/^server \{$/m)
+    .filter((block) => block.includes('/_app/'))
+  expect(apps).toHaveLength(Object.keys(hosts.apps).length)
+  for (const block of apps)
+    expect(block).toMatch(
+      /^ {4}add_header Content-Security-Policy "script-src 'self'; [^"]+" always;$/m,
+    )
+})
+
 test('there is one health check for each live service', () => {
   const lines = renderHealthChecks({ hosts, apps: APP_SERVICES })
     .trim()
