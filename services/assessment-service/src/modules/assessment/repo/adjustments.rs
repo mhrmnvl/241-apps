@@ -3,7 +3,9 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::assessment::score_writer::{ScoreRow, ScoreSource, write_scores_tx};
-use crate::shared::classroom_lock::{ClassScope, ensure_class_unlocked_tx};
+use crate::shared::classroom_lock::{
+    ClassScope, ensure_class_unlocked_tx, lock_assignment_items_tx,
+};
 use crate::shared::exam_sync::{ExamPeriod, exam_item_for};
 use crate::shared::types::AssessmentType;
 
@@ -60,10 +62,7 @@ async fn find_or_create_item_tx(
     name: &str,
     item_type: AssessmentType,
 ) -> Result<Uuid, AppError> {
-    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1)::bigint)")
-        .bind(teaching_assignment_id.to_string())
-        .execute(&mut **tx)
-        .await?;
+    lock_assignment_items_tx(tx, teaching_assignment_id).await?;
     let existing: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM assessment_items \
          WHERE teaching_assignment_id = $1 \

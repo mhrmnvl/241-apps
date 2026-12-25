@@ -95,16 +95,6 @@ pub(crate) async fn create_item(
         kktp: validate_kktp(cmd.kktp)?,
         assessment_date: parse_optional_date(cmd.assessment_date)?,
     };
-    if items::find_name_clash(
-        &state.pool,
-        validated.teaching_assignment_id,
-        &validated.name,
-        None,
-    )
-    .await?
-    {
-        return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
-    }
     let row = items_commands::create_item(&state.pool, &validated).await?;
     decorate_items(state, vec![row])
         .await?
@@ -124,20 +114,8 @@ pub(crate) async fn update_item(
         .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
     ensure_can_manage_assignment(state, user, existing.teaching_assignment_id).await?;
     ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
-    let name = cmd.name.as_deref().map(validate_item_name).transpose()?;
-    if let Some(ref candidate) = name
-        && items::find_name_clash(
-            &state.pool,
-            existing.teaching_assignment_id,
-            candidate,
-            Some(id),
-        )
-        .await?
-    {
-        return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
-    }
     let validated = ValidatedUpdateItem {
-        name,
+        name: cmd.name.as_deref().map(validate_item_name).transpose()?,
         assessment_type: cmd.assessment_type,
         weight: cmd.weight.map(validate_item_weight).transpose()?,
         max_score: cmd.max_score.map(validate_item_max_score).transpose()?,
@@ -145,9 +123,10 @@ pub(crate) async fn update_item(
         kktp: validate_patch_kktp(cmd.kktp)?,
         assessment_date: parse_patch_date(cmd.assessment_date)?,
     };
-    let updated = items_commands::update_item(&state.pool, id, &validated)
-        .await?
-        .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
+    let updated =
+        items_commands::update_item(&state.pool, existing.teaching_assignment_id, id, &validated)
+            .await?
+            .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
     decorate_items(state, vec![updated])
         .await?
         .into_iter()
