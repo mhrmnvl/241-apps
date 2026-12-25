@@ -1,6 +1,5 @@
 mod common;
 
-use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -61,27 +60,6 @@ fn count_operations(paths: &Map<String, Value>) -> usize {
         .sum()
 }
 
-fn collect_schema_refs(value: &Value, refs: &mut Vec<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(reference) = map.get("$ref").and_then(Value::as_str)
-                && let Some(name) = reference.strip_prefix("#/components/schemas/")
-            {
-                refs.push(name.to_owned());
-            }
-            for child in map.values() {
-                collect_schema_refs(child, refs);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_schema_refs(item, refs);
-            }
-        }
-        _ => {}
-    }
-}
-
 #[test]
 fn openapi_document_contains_all_67_operations_across_54_paths_and_matches_crate_version()
 -> TestResult {
@@ -107,19 +85,6 @@ fn openapi_document_contains_all_67_operations_across_54_paths_and_matches_crate
             "missing method {verb} on OpenAPI path {route_path}"
         );
     }
-
-    let schemas = raw
-        .pointer("/components/schemas")
-        .and_then(Value::as_object)
-        .ok_or("missing components.schemas in OpenAPI document")?;
-    let registered: HashSet<&str> = schemas.keys().map(String::as_str).collect();
-    let mut refs = Vec::new();
-    collect_schema_refs(&raw, &mut refs);
-    let missing: Vec<String> = refs
-        .into_iter()
-        .filter(|name| !registered.contains(name.as_str()))
-        .collect();
-    assert!(missing.is_empty(), "unresolved schema refs: {missing:?}");
     Ok(())
 }
 

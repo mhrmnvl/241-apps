@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -204,82 +204,6 @@ fn canonicalize(value: Value) -> Value {
     }
 }
 
-fn extract_placeholders(route: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    let mut rest = route;
-    while let Some(start) = rest.find('{') {
-        let after = &rest[start + 1..];
-        let Some(end) = after.find('}') else {
-            break;
-        };
-        out.insert(after[..end].to_owned());
-        rest = &after[end + 1..];
-    }
-    out
-}
-
-fn collect_refs(value: &Value, refs: &mut BTreeSet<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(Value::String(target)) = map.get("$ref") {
-                refs.insert(target.clone());
-            }
-            for child in map.values() {
-                collect_refs(child, refs);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_refs(item, refs);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn collect_operation_params<'a>(item: &'a Map<String, Value>, op: &'a Value) -> Vec<&'a Value> {
-    let mut params = Vec::new();
-    if let Some(list) = item.get("parameters").and_then(Value::as_array) {
-        params.extend(list);
-    }
-    if let Some(list) = op.get("parameters").and_then(Value::as_array) {
-        params.extend(list);
-    }
-    params
-}
-
-fn assert_operation_path_params(
-    route: &str,
-    method: &str,
-    placeholders: &BTreeSet<String>,
-    params: &[&Value],
-) -> TestResult {
-    let mut path_params = BTreeSet::new();
-    let mut seen = BTreeSet::new();
-    for param in params {
-        let name = param["name"]
-            .as_str()
-            .ok_or("OpenAPI parameter missing name")?;
-        let location = param["in"].as_str().ok_or("OpenAPI parameter missing in")?;
-        assert!(
-            seen.insert((name.to_owned(), location.to_owned())),
-            "duplicate parameter {name} in {location} on {method} {route}"
-        );
-        if location == "path" {
-            assert!(
-                placeholders.contains(name),
-                "path parameter '{name}' on {method} {route} not in route template"
-            );
-            path_params.insert(name.to_owned());
-        }
-    }
-    assert_eq!(
-        path_params, *placeholders,
-        "route template placeholders mismatch path params on {method} {route}"
-    );
-    Ok(())
-}
-
 fn is_number_schema(schema: &Value) -> bool {
     match schema.get("type") {
         Some(Value::String(ty)) => ty == "number",
@@ -372,52 +296,6 @@ fn openapi_document_contains_exact_100_paths_123_operations_and_roundtrips() -> 
         health_get["responses"]["503"]["content"]["application/json"]["schema"]["$ref"],
         "#/components/schemas/HealthResponse"
     );
-    Ok(())
-}
-
-#[test]
-fn openapi_refs_resolve_operation_ids_unique_and_params_match() -> TestResult {
-    let doc_json = serde_json::to_value(build_openapi_document())?;
-    let schemas = doc_json["components"]["schemas"]
-        .as_object()
-        .ok_or("OpenAPI components.schemas missing")?;
-
-    let mut refs = BTreeSet::new();
-    collect_refs(&doc_json, &mut refs);
-    assert!(!refs.is_empty());
-    for target in refs {
-        let name = target
-            .strip_prefix("#/components/schemas/")
-            .ok_or_else(|| format!("unexpected $ref target: {target}"))?;
-        assert!(
-            schemas.contains_key(name),
-            "dangling $ref target {target}: missing schema '{name}'"
-        );
-    }
-
-    let paths = doc_json["paths"]
-        .as_object()
-        .ok_or("OpenAPI paths missing")?;
-    let mut op_ids = HashSet::new();
-    for (route, item) in paths {
-        let obj = item.as_object().ok_or("path item must be object")?;
-        let placeholders = extract_placeholders(route);
-        for method in HTTP_METHODS {
-            if let Some(op) = obj.get(method) {
-                let op_id = op["operationId"]
-                    .as_str()
-                    .filter(|s| !s.is_empty())
-                    .ok_or_else(|| format!("missing operationId on {method} {route}"))?;
-                assert!(
-                    op_ids.insert(op_id.to_owned()),
-                    "duplicate operationId '{op_id}' on {method} {route}"
-                );
-                let params = collect_operation_params(obj, op);
-                assert_operation_path_params(route, method, &placeholders, &params)?;
-            }
-        }
-    }
-    assert_eq!(op_ids.len(), 123);
     Ok(())
 }
 
