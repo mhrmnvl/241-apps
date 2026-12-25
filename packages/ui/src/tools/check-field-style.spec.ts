@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { findPlainLabelFields } from './check-field-style.mjs'
+import {
+  findPlainLabelFields,
+  findStuckLabelFields,
+} from './check-field-style.mjs'
 
 const plain = `<FormField v-slot="{ componentField }" name="email">
   <FormItem><FormLabel>Email</FormLabel><FormControl><Input v-bind="componentField" /></FormControl><FormMessage /></FormItem>
@@ -37,5 +40,25 @@ describe('findPlainLabelFields', () => {
     expect(findPlainLabelFields(`<p/>\n${plain}`)).toEqual([
       { line: 2, name: 'email' },
     ])
+  })
+})
+
+describe('findStuckLabelFields', () => {
+  it('flags the FloatingField prop on a FloatingLabelField', () => {
+    expect(
+      findStuckLabelFields(`<p/>
+<FloatingLabelField
+  label="Semester"
+  always-float
+>`),
+    ).toEqual([{ line: 2 }])
+  })
+
+  it('accepts floating here and always-float on a FloatingField', () => {
+    expect(
+      findStuckLabelFields(
+        '<FloatingLabelField label="A" floating><FloatingField always-float />',
+      ),
+    ).toEqual([])
   })
 })
