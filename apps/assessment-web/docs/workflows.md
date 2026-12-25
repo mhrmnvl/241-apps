@@ -103,7 +103,7 @@ These proposals require separate approval and compatible service contracts. A su
 
 ## Review record
 
-For each affected workflow record the revision, changed behavior, consumer impact, failing and passing test names, actual validation results, remaining risk and recovery action. For performance claims include comparable measurements and output parity. Follow the [app checks](../AGENTS.md) and [root gate](../../../AGENTS.md). Keep deferred visual checks explicit.
+For each affected workflow record the revision, changed behavior, consumer impact, failing and passing test names, actual validation results, remaining risk and recovery action. For performance claims include comparable measurements and output parity. Follow the [root rules](../../../AGENTS.md) and the [full gate](../../../docs/standards/testing.md#full-gate). Keep deferred visual checks explicit.
 
 For API changes, compare the exact added and removed method/path pairs with the intended workflows. Review permissions, request and response schemas, operation IDs, generated clients and callers. Check the [contract tests](../../../services/assessment-service/tests/openapi_contract_tests.rs) for expected paths, counts and references. Change a count only after confirming the underlying operations. Run both the schema assertions and the emitted-document comparison.
 

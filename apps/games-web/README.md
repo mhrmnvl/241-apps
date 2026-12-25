@@ -1,13 +1,5 @@
-# 241 Games (`apps/games-web`)
+# games-web
 
-Hub kumpulan game kuis edukasi interaktif untuk MTs Persis 241 Al-Ikhlash (v1: proyektor kelas dengan Bank Soal Bersama dan mode Kotak Bernomor).
+## Purpose
 
-## Perintah lokal
-
-```bash
-export PATH="$HOME/.bun/bin:$PATH"
-bun run --filter games-web dev
-bun run --filter games-web validate
-```
-
-Dev server berjalan pada port `5186`.
+241 Games: quiz games for the classroom projector, with a shared question bank and the numbered boxes game. The app has no service of its own; the questions stay in the browser.
