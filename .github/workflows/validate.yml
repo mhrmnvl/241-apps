@@ -57,13 +57,13 @@ jobs:
           run_rust=false
           run_fe=false
           run_infra=false
-          if grep -zEq '^(crates/|services/|contracts/|docs/standards/field-rules\.json$|Cargo\.toml|Cargo\.lock|clippy\.toml|deny\.toml|rust-toolchain\.toml|scripts/(gate\.sh|.*guardrails.*|.*error.codes.*|.*english.names.*|.*clones.*|.*service.graph.*)|\.github/workflows/validate\.yml)' "$changed"; then
+          if grep -zEq '^(crates/|services/|contracts/|docs/standards/field-rules\.json$|Cargo\.toml|Cargo\.lock|clippy\.toml|deny\.toml|rust-toolchain\.toml|scripts/(gate\.sh|.*\.py|.*\.json)|\.github/workflows/validate\.yml)' "$changed"; then
             run_rust=true
           fi
           if grep -zEq '^(apps/|packages/|contracts/|docs/standards/field-rules\.json$|package\.json|bun\.lock|bunfig\.toml|\.prettierrc|\.prettierignore|scripts/(.*\.mjs|.*clone.*|.*error.codes.*|.*english.names.*|gate\.sh)|\.github/workflows/validate\.yml)' "$changed"; then
             run_fe=true
           fi
-          if grep -zEq '^(infra/|packages/vite-config/|services/Dockerfile$|services/[^/]+/migrations/|services/[^/]+/\.env\.example$|apps/Dockerfile$|apps/nginx\.conf$|\.dockerignore$|\.github/workflows/)' "$changed"; then
+          if grep -zEq '^(infra/|packages/vite-config/|services/Dockerfile$|services/[^/]+/migrations/|services/[^/]+/\.env\.example$|services/[^/]+/src/(main\.rs$|config)|package\.json$|apps/Dockerfile$|apps/nginx\.conf$|\.dockerignore$|\.github/workflows/)' "$changed"; then
             run_infra=true
           fi
           echo "run_infra=$run_infra" >> "$GITHUB_OUTPUT"
