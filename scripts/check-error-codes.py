@@ -9,6 +9,7 @@ from typing import NamedTuple
 CATALOG_DIR = "packages/web-shared/src/errors"
 PLATFORM = "platform"
 KINDS_WITHOUT_SENTENCE = {"unauthorized", "service_unavailable"}
+KINDS_WITHOUT_STATUS = {"new", "not_found"}
 SERVER_ERROR = "INTERNAL_SERVER_ERROR"
 CODE_RE = re.compile(r"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*")
 LITERAL_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
@@ -117,6 +118,15 @@ def check_raised(raised: Raised, name: str, catalog: dict[str, str]) -> list[str
     ]
 
 
+def check_one_status(places: dict[str, dict[str, str]]) -> list[str]:
+    return [
+        f"{code} has more than one status: "
+        + ", ".join(f"{kind} in {place}" for kind, place in sorted(kinds.items()))
+        for code, kinds in sorted(places.items())
+        if len(kinds) > 1
+    ]
+
+
 def check_catalogs(
     catalogs: dict[str, dict[str, str]], mentioned: dict[str, set[str]]
 ) -> list[str]:
@@ -152,6 +162,7 @@ def check_workspace(root: pathlib.Path) -> list[str]:
     }
     shared: dict[str, str] = {}
     mentioned: dict[str, set[str]] = defaultdict(set)
+    places: dict[str, dict[str, str]] = defaultdict(dict)
     errors: list[str] = []
     for name, crate in crates.items():
         sources = read_sources(root, crate)
@@ -163,7 +174,9 @@ def check_workspace(root: pathlib.Path) -> list[str]:
             mentioned[name].update(QUOTED_CODE_RE.findall(source))
             for raised in raised_in(place, source, constants):
                 errors.extend(check_raised(raised, name, catalog))
-    return errors + check_catalogs(catalogs, mentioned)
+                if raised.kind not in KINDS_WITHOUT_STATUS:
+                    places[raised.code].setdefault(raised.kind, raised.place)
+    return errors + check_one_status(places) + check_catalogs(catalogs, mentioned)
 
 
 def main() -> int:

@@ -57,6 +57,7 @@ pub(super) async fn handle_fill(
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]

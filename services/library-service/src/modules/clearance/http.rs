@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
@@ -47,7 +47,10 @@ pub(super) fn router() -> Router<LibraryState> {
     path = "/library/clearance/borrowers/{userId}",
     tag = "Library Clearance",
     params(("userId" = Uuid, Path)),
-    responses((status = 200, body = ApiResponse<BorrowerClearance>))
+    responses(
+        (status = 200, body = ApiResponse<BorrowerClearance>),
+        (status = 409, body = ErrorEnvelope)
+    )
 )]
 pub(crate) async fn handle_borrower_clearance(
     user: AuthenticatedUser,
@@ -65,7 +68,10 @@ pub(crate) async fn handle_borrower_clearance(
     path = "/library/clearance/classrooms/{classroomId}",
     tag = "Library Clearance",
     params(("classroomId" = Uuid, Path), ClassroomClearanceQuery),
-    responses((status = 200, body = ApiResponse<ClassroomClearanceReport>))
+    responses(
+        (status = 200, body = ApiResponse<ClassroomClearanceReport>),
+        (status = 409, body = ErrorEnvelope)
+    )
 )]
 pub(crate) async fn handle_classroom_clearance(
     user: AuthenticatedUser,
@@ -92,7 +98,10 @@ pub(crate) async fn handle_classroom_clearance(
     path = "/internal/library/clearance/check",
     tag = "Library Internal",
     request_body = BatchClearanceInput,
-    responses((status = 200, body = ApiResponse<Vec<BorrowerClearance>>))
+    responses(
+        (status = 200, body = ApiResponse<Vec<BorrowerClearance>>),
+        (status = 409, body = ErrorEnvelope)
+    )
 )]
 pub(crate) async fn handle_internal_batch_clearance(
     _token: ProvisioningToken,

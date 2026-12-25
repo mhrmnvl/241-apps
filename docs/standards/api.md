@@ -11,6 +11,12 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 - An error is `{ "statusCode": 409, "code": "CLASS_FULL", "message": "Class full", "data": { "name": "VII-A" } }` and nothing else. `data` holds the values of the refusal, or `null`. A 5xx answer has the same four fields and never tells the cause.
 - DELETE, and an action without a result, answer 204 without a body.
 - Write `message` in US English. Give each refusal that a user can read its own stable `code`; the web owns the Indonesian sentence for it in `packages/web-shared/src/errors/<service>.json`, or in `platform.json` when several services raise the code. `scripts/check-error-codes.py` fails on a code without a sentence, a sentence nobody raises and a value the sentence needs but the service does not give.
+- One code has one status in every service, except that 404 may stand next to it: 404 when the address names nothing, the other status when the body or the current data does. Pick the status by the cause; the same script refuses a code with two others.
+  - 400: the request is wrong by itself, or its body names a record that does not exist.
+  - 403: the caller may not do this.
+  - 409: the request is fine, but the stored data refuse it now: a name in use, a finished loan, no active semester.
+  - 413: the file or body is too large.
+  - 422: the body does not fit the contract (`INVALID_BODY`), or its values break a rule between them.
 
 ## Paths and keys
 

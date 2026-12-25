@@ -8,7 +8,7 @@ fn map_write_err(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::bad_request("DUPLICATE_EXTRACURRICULAR_NAME");
+        return AppError::conflict("DUPLICATE_EXTRACURRICULAR_NAME");
     }
     AppError::from(err)
 }
@@ -31,7 +31,7 @@ async fn assert_name_free_in_tx(
     .fetch_one(&mut **tx)
     .await?;
     if clash {
-        return Err(AppError::bad_request("DUPLICATE_EXTRACURRICULAR_NAME"));
+        return Err(AppError::conflict("DUPLICATE_EXTRACURRICULAR_NAME"));
     }
     Ok(())
 }

@@ -56,7 +56,8 @@ pub(crate) async fn handle_list_pending_approvals(
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_process_approval(

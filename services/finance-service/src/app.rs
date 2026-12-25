@@ -1,11 +1,11 @@
 use std::time::Duration;
 
 use axum::Router;
-use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
+    with_upload_limits,
 };
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
@@ -60,17 +60,15 @@ fn standard_router(state: FinanceState) -> Router {
 }
 
 fn upload_router(state: FinanceState) -> Router {
-    Router::new()
+    let routes = Router::new()
         .merge(crate::modules::cash_transactions::upload_router())
         .merge(crate::modules::payments::upload_router())
         .merge(crate::modules::transfer_confirmations::upload_router())
-        .with_state(state)
-        .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY_BYTES))
-        .layer(body_limit_layer(MAX_UPLOAD_BODY_BYTES))
-        .layer(TimeoutLayer::with_status_code(
-            StatusCode::REQUEST_TIMEOUT,
-            Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS),
-        ))
+        .with_state(state);
+    with_upload_limits(routes, MAX_UPLOAD_BODY_BYTES).layer(TimeoutLayer::with_status_code(
+        StatusCode::REQUEST_TIMEOUT,
+        Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS),
+    ))
 }
 
 fn bulk_router(state: FinanceState) -> Router {

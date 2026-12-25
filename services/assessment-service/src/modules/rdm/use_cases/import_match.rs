@@ -86,7 +86,7 @@ fn match_one_sheet<'a>(
         RdmKind::Sas => {
             let sas_item = sas_items.first().copied();
             if sas_item.is_none() && has_name_clash {
-                return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
+                return Err(AppError::conflict("ASSESSMENT_NAME_TAKEN"));
             }
             Ok(sas_item)
         }
@@ -102,7 +102,7 @@ fn match_one_sheet<'a>(
             }
             let hit = hits.first().copied();
             if hit.is_none() && has_name_clash {
-                return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
+                return Err(AppError::conflict("ASSESSMENT_NAME_TAKEN"));
             }
             Ok(hit)
         }

@@ -1272,6 +1272,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_BorrowerClearance"];
                 };
             };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
         };
     };
     handle_list_categories: {
@@ -1381,6 +1389,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BorrowerClearance"];
                 };
             };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
         };
     };
     handle_classroom_clearance: {
@@ -1402,6 +1418,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_ClassroomClearanceReport"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
