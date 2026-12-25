@@ -3,19 +3,12 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  BackButton,
   DataTable,
   DataTableEmpty,
+  PageCard,
   SelectFilter,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import { sessionStatusLabel } from '@/features/exam-schedule/types'
@@ -96,71 +89,45 @@ function changePageSize(size: number) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    :title="examTitle"
+    :back-label="backLabel"
+    @back="router.push(backHref)"
+  >
+    <ServiceUnavailable
+      v-if="listError"
+      :message="listError"
+      :retry="() => void refresh()"
+    />
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="sessions"
+      :page="page"
+      :page-size="pageSize"
+      :is-loading="loading"
+      item-label="siswa"
+      @row-click="openSession"
+      @update:page="page = $event"
+      @update:page-size="changePageSize"
     >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            :label="backLabel"
-            @click="router.push(backHref)"
-          />
-          <CardTitle size="lg">{{ examTitle }}</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col overflow-auto"
-      >
-        <div
-          v-if="listError"
-          class="space-y-3 rounded-md border p-4"
-          role="alert"
-        >
-          <p class="text-control">
-            {{ listError }}
-          </p>
-          <Button
-            variant="outline"
-            @click="refresh()"
-          >
-            Coba lagi
-          </Button>
-        </div>
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="sessions"
-          :page="page"
-          :page-size="pageSize"
-          :is-loading="loading"
-          item-label="siswa"
-          @row-click="openSession"
-          @update:page="page = $event"
-          @update:page-size="changePageSize"
-        >
-          <template #filters>
-            <SelectFilter
-              v-model="status"
-              label="Status"
-              :options="STATUS_OPTIONS"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                status !== 'ALL'
-                  ? 'Tidak ada siswa yang cocok dengan filter.'
-                  : 'Belum ada siswa yang mengerjakan ujian ini.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      <template #filters>
+        <SelectFilter
+          v-model="status"
+          label="Status"
+          :options="STATUS_OPTIONS"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            status !== 'ALL'
+              ? 'Tidak ada siswa yang cocok dengan filter.'
+              : 'Belum ada siswa yang mengerjakan ujian ini.'
+          "
+        />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

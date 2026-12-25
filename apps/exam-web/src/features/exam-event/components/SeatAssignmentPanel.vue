@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
@@ -120,19 +124,11 @@ onMounted(() => {
       </p>
     </div>
 
-    <div
+    <ServiceUnavailable
       v-if="seat.error.value"
-      class="space-y-3 rounded-md border p-3 text-control"
-      role="alert"
-    >
-      <p>{{ seat.error.value }}</p>
-      <Button
-        variant="outline"
-        @click="seat.load()"
-      >
-        Coba lagi
-      </Button>
-    </div>
+      :message="seat.error.value"
+      :retry="() => void seat.load()"
+    />
 
     <DataTable
       v-else

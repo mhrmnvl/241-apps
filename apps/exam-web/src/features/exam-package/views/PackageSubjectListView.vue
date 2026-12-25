@@ -3,18 +3,16 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { AlertCircle, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { examBankService } from '@/features/exam-bank/services/examBankService'
 import { useExamBankStore } from '@/features/exam-bank/stores/examBankStore'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
@@ -98,88 +96,68 @@ const columns = createPackageSubjectColumns(openSubject)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Paket Soal</CardTitle>
-        <Button
-          v-if="hasPermission('exam-packages.create')"
-          class="shrink-0"
-          @click="createOpen = true"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Paket Soal">
+    <template #actions>
+      <Button
+        v-if="hasPermission('exam-packages.create')"
+        class="shrink-0"
+        @click="createOpen = true"
       >
-        <Alert
-          v-if="loadError"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>{{ loadError }}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="summaryQuery.refetch()"
-            >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="filteredRows"
-          :is-loading="summaryQuery.isPending.value"
-          item-label="mata pelajaran"
-          hide-pagination
-          :row-clickable="() => true"
-          @row-click="openSubject"
-        >
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari mata pelajaran"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              label="Cari mata pelajaran"
-              class="w-full"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                search
-                  ? 'Tidak ada mata pelajaran yang cocok.'
-                  : 'Belum ada mata pelajaran.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <PackageCreateDialog
-      v-if="createOpen"
-      :open="createOpen"
-      @update:open="createOpen = $event"
-      @created="router.push(`/exam/packages/${$event}`)"
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void summaryQuery.refetch()"
+      :is-retrying="summaryQuery.isFetching.value"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="filteredRows"
+      :is-loading="summaryQuery.isPending.value"
+      item-label="mata pelajaran"
+      hide-pagination
+      :row-clickable="() => true"
+      @row-click="openSubject"
+    >
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari mata pelajaran"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          label="Cari mata pelajaran"
+          class="w-full"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            search
+              ? 'Tidak ada mata pelajaran yang cocok.'
+              : 'Belum ada mata pelajaran.'
+          "
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <PackageCreateDialog
+        v-if="createOpen"
+        :open="createOpen"
+        @update:open="createOpen = $event"
+        @created="router.push(`/exam/packages/${$event}`)"
+      />
+    </template>
+  </PageCard>
 </template>

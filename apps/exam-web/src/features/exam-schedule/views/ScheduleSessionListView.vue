@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import {
@@ -100,70 +97,47 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    :title="title"
+    back-label="Kembali ke Jadwal Ujian"
+    @back="router.push(schedulesHref)"
+  >
+    <ServiceUnavailable
+      v-if="error"
+      :message="error"
+      :retry="load"
+    />
+    <DataTable
+      v-else
+      mobile="cards"
+      hide-pagination
+      :columns="columns"
+      :data="sessions"
+      :is-loading="loading"
+      item-label="sesi"
     >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke Jadwal Ujian"
-            @click="router.push(schedulesHref)"
-          />
-          <CardTitle size="lg">{{ title }}</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col overflow-auto"
-      >
-        <div
-          v-if="error"
-          class="m-4 space-y-3 rounded-md border p-4"
-          role="alert"
-        >
-          <p class="text-control">{{ error }}</p>
-          <Button
-            variant="outline"
-            @click="load"
-          >
-            Coba lagi
-          </Button>
-        </div>
-        <DataTable
-          v-else
-          mobile="cards"
-          hide-pagination
-          :columns="columns"
-          :data="sessions"
-          :is-loading="loading"
-          item-label="sesi"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada siswa yang memulai ujian ini." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+      <template #empty>
+        <DataTableEmpty message="Belum ada siswa yang memulai ujian ini." />
+      </template>
+    </DataTable>
 
-    <SessionRecoveryDialog
-      :open="recoverySession !== null"
-      room-id=""
-      :student-id="recoverySession?.studentId ?? null"
-      :student-name="recoverySession?.studentName ?? null"
-      :session-id="recoverySession?.sessionId ?? null"
-      :action="recoveryAction"
-      @update:open="(value: boolean) => value || (recoverySession = null)"
-      @done="load()"
-    />
-
-    <SessionTimelineDialog
-      :open="timelineSession !== null"
-      :student-name="timelineSession?.studentName ?? null"
-      :session-id="timelineSession?.sessionId ?? null"
-      @update:open="(value: boolean) => value || (timelineSession = null)"
-    />
-  </div>
+    <template #dialogs>
+      <SessionRecoveryDialog
+        :open="recoverySession !== null"
+        room-id=""
+        :student-id="recoverySession?.studentId ?? null"
+        :student-name="recoverySession?.studentName ?? null"
+        :session-id="recoverySession?.sessionId ?? null"
+        :action="recoveryAction"
+        @update:open="(value: boolean) => value || (recoverySession = null)"
+        @done="load()"
+      />
+      <SessionTimelineDialog
+        :open="timelineSession !== null"
+        :student-name="timelineSession?.studentName ?? null"
+        :session-id="timelineSession?.sessionId ?? null"
+        @update:open="(value: boolean) => value || (timelineSession = null)"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -63,10 +63,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <CardContent
-    variant="standard"
-    class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-  >
+  <div class="space-y-4">
     <p
       v-if="error !== null"
       role="alert"
@@ -100,7 +97,6 @@ const emit = defineEmits<{
     </div>
 
     <RoomActionQueue
-      class="shrink-0"
       title="Perlu Tindakan Semua Ruang"
       :participants="allParticipants"
       :can-recover="abilities.recover"
@@ -110,10 +106,7 @@ const emit = defineEmits<{
       @timeline="emit('timeline', $event)"
     />
 
-    <Card
-      gap="none"
-      class="shrink-0"
-    >
+    <Card gap="none">
       <CardHeader standard>
         <CardTitle size="md">Catatan Semua Ruang</CardTitle>
         <Button
@@ -156,5 +149,5 @@ const emit = defineEmits<{
       @update:search="emit('update:search', $event)"
       @open-filter="emit('openFilter')"
     />
-  </CardContent>
+  </div>
 </template>
