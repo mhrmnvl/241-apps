@@ -3,6 +3,7 @@ import {
   formatDate,
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
+import { ActionTrail } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -60,6 +61,14 @@ defineProps<{
       </dd>
     </div>
   </dl>
+
+  <ActionTrail
+    :actions="[
+      ['Dibuat', transaction.createdByName, transaction.createdAt],
+      ['Disetujui', transaction.approvedByName, transaction.approvedAt],
+      ['Dibatalkan', transaction.voidedByName, transaction.voidedAt],
+    ]"
+  />
 
   <Alert
     v-if="transaction.rejectionReason"

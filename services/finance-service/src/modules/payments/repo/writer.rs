@@ -59,13 +59,16 @@ pub(in crate::modules::payments) async fn mark_voided_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     void_reason: &str,
+    actor_id: Uuid,
 ) -> Result<PaymentRow, AppError> {
     sqlx::query(
-        "UPDATE student_payments SET status = 'VOIDED', void_reason = $2, updated_at = now() \
+        "UPDATE student_payments SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = now(), \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
     .bind(void_reason)
+    .bind(actor_id)
     .execute(&mut **tx)
     .await?;
     find_by_id_on_conn(&mut *tx, id)

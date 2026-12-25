@@ -2,6 +2,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -52,7 +53,8 @@ pub(crate) async fn handle_list_cashier_deposits(
     Query(query): Query<ListCashierDepositsQuery>,
 ) -> Result<PaginatedResponse<CashierDepositDto>, AppError> {
     assert_permissions(&user, &["finance-payments.read"])?;
-    use_cases::list::execute(&state, query).await
+    let page = use_cases::list::execute(&state, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -74,5 +76,5 @@ pub(crate) async fn handle_get_cashier_deposit(
 ) -> Result<ApiResponse<CashierDepositDetailDto>, AppError> {
     assert_permissions(&user, &["finance-payments.read"])?;
     let detail = use_cases::get::execute(&state, id).await?;
-    Ok(ApiResponse::ok(detail))
+    Ok(with_actor_names(&state, ApiResponse::ok(detail)).await)
 }

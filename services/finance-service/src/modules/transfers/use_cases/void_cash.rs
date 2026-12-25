@@ -36,7 +36,7 @@ pub(in crate::modules::transfers) async fn execute(
     )
     .await?;
 
-    let voided = mark_voided_tx(&mut tx, existing.id, &void_reason).await?;
+    let voided = mark_voided_tx(&mut tx, existing.id, &void_reason, actor_id).await?;
     tx.commit().await?;
 
     write_transfer_audit(

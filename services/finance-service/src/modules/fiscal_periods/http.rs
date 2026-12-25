@@ -4,6 +4,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 
 use super::dto::{FiscalPeriodDto, ListFiscalPeriodsQuery, ReopenFiscalPeriodRequest};
@@ -42,7 +43,7 @@ pub(crate) async fn handle_list_fiscal_periods(
 ) -> Result<ApiResponse<Vec<FiscalPeriodDto>>, AppError> {
     assert_permissions(&user, &["finance-periods.read"])?;
     let items = use_cases::list::execute(&state, query.year).await?;
-    Ok(ApiResponse::ok(items))
+    Ok(with_actor_names(&state, ApiResponse::ok(items)).await)
 }
 
 #[utoipa::path(
@@ -66,7 +67,7 @@ pub(crate) async fn handle_close_fiscal_period(
     assert_permissions(&user, &["finance-periods.close"])?;
     let actor_id = user.user_uuid()?;
     let closed = use_cases::close::execute(&state, year, month, actor_id).await?;
-    Ok(ApiResponse::ok(closed))
+    Ok(with_actor_names(&state, ApiResponse::ok(closed)).await)
 }
 
 #[utoipa::path(
@@ -94,5 +95,5 @@ pub(crate) async fn handle_reopen_fiscal_period(
     let actor_id = user.user_uuid()?;
     let reopened =
         use_cases::reopen::execute(&state, year, month, &body.reopen_reason, actor_id).await?;
-    Ok(ApiResponse::ok(reopened))
+    Ok(with_actor_names(&state, ApiResponse::ok(reopened)).await)
 }

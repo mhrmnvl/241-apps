@@ -1057,6 +1057,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "gradeId": {
                 "format": "uuid",
                 "type": "string"
@@ -6259,6 +6265,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "gradeId": {
             "format": "uuid",
             "type": "string"
@@ -8245,6 +8257,12 @@
           "actorId": {
             "format": "uuid",
             "type": "string"
+          },
+          "actorName": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "createdAt": {
             "format": "date-time",

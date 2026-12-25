@@ -5,7 +5,9 @@ export interface TimelineApplication {
   createdAt: string
   submittedAt?: string | null
   verifiedAt?: string | null
+  verifiedByName?: string | null
   decidedAt?: string | null
+  decidedByName?: string | null
   enrolledAt?: string | null
   revisionNote?: string | null
   decisionNote?: string | null
@@ -19,6 +21,7 @@ export interface TimelineEvent {
   title: string
   description: string
   timestamp?: string | null
+  actor?: string | null
   note?: string | null
   state: TimelineState
 }
@@ -72,6 +75,7 @@ function buildVerificationEvent(app: TimelineApplication): TimelineEvent {
       title: 'Berkas & Pembayaran Terverifikasi',
       description: 'Seluruh persyaratan pendaftaran telah diverifikasi.',
       timestamp: app.verifiedAt,
+      actor: app.verifiedByName,
       state: 'done',
     }
   }
@@ -81,6 +85,7 @@ function buildVerificationEvent(app: TimelineApplication): TimelineEvent {
       title: 'Verifikasi Pendaftaran',
       description: 'Pendaftaran tidak dilanjutkan ke tahap berikutnya.',
       timestamp: app.verifiedAt,
+      actor: app.verifiedByName,
       state: 'rejected',
     }
   }
@@ -99,6 +104,7 @@ function buildDecisionEvent(app: TimelineApplication): TimelineEvent {
       title: 'Keputusan: Ditolak',
       description: 'Pendaftaran belum dapat diterima pada gelombang ini.',
       timestamp: app.decidedAt,
+      actor: app.decidedByName,
       note: app.decisionNote,
       state: 'rejected',
     }
@@ -109,6 +115,7 @@ function buildDecisionEvent(app: TimelineApplication): TimelineEvent {
       title: 'Keputusan: Diterima',
       description: 'Selamat, calon siswa dinyatakan diterima.',
       timestamp: app.decidedAt,
+      actor: app.decidedByName,
       note: app.decisionNote,
       state: 'done',
     }

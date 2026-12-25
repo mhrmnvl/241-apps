@@ -37,6 +37,7 @@ impl TryFrom<FineRow> for LoanFine {
             waived_at: row.waived_at.map(jiff_sqlx::Timestamp::to_jiff),
             waive_reason: row.waive_reason,
             handled_by_id: row.handled_by_id,
+            handled_by_name: None,
             created_at: row.created_at.to_jiff(),
         })
     }

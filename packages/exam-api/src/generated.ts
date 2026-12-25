@@ -2118,6 +2118,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 /** Format: uuid */
                 gradeId: string;
                 /** Format: uuid */
@@ -3561,6 +3562,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             /** Format: uuid */
             gradeId: string;
             /** Format: uuid */
@@ -4078,6 +4080,7 @@ export interface components {
             action: components["schemas"]["PackageReviewAction"];
             /** Format: uuid */
             actorId: string;
+            actorName?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */

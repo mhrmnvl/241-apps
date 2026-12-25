@@ -1,4 +1,5 @@
 import { h } from 'vue'
+import { createPersonColumn } from '@mts241alikhlash/ui'
 import { Check, Download, Printer, X } from '@lucide/vue'
 import { rowActionButton } from '../../shared/rowActionButton'
 import {
@@ -31,6 +32,11 @@ export function createTransferConfirmationColumns(options: {
         ]),
     },
     ...transferDetailColumns,
+    createPersonColumn<TransferConfirmationItem>(
+      'reviewedByName',
+      'Diperiksa Oleh',
+      (row) => row.reviewedByName,
+    ),
     {
       id: 'actions',
       header: 'Aksi',

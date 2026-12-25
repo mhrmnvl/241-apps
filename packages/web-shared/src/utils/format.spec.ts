@@ -6,6 +6,7 @@ import {
   genderInitial,
 } from '../constants/labels'
 import {
+  formatAction,
   formatBytes,
   formatDate,
   formatDateRange,
@@ -218,6 +219,18 @@ describe('numbers', () => {
     expect(formatNumber(80)).toBe('80')
     expect(formatNumber(undefined)).toBe('-')
     expect(formatNumber(Number.POSITIVE_INFINITY)).toBe('-')
+  })
+
+  it('says who did something and when, with what is known', () => {
+    const at = '2026-12-25T07:30:00Z'
+    expect(formatAction('Dibatalkan', 'Dedi', at)).toBe(
+      'Dibatalkan oleh Dedi, 25 Des 2026, 14.30',
+    )
+    expect(formatAction('Dibatalkan', null, at)).toBe(
+      'Dibatalkan 25 Des 2026, 14.30',
+    )
+    expect(formatAction('Dibatalkan', 'Dedi')).toBe('Dibatalkan oleh Dedi')
+    expect(formatAction('Dibatalkan', null, null)).toBe('')
   })
 
   it('scales bytes', () => {

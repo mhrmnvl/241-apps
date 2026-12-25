@@ -370,6 +370,12 @@
               "string",
               "null"
             ]
+          },
+          "verifiedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -523,6 +529,12 @@
           },
           "verifiedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifiedByName": {
             "type": [
               "string",
               "null"
@@ -842,6 +854,12 @@
                   "string",
                   "null"
                 ]
+              },
+              "verifiedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -964,6 +982,12 @@
               },
               "verifiedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verifiedByName": {
                 "type": [
                   "string",
                   "null"
@@ -1192,6 +1216,12 @@
               },
               "decidedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "decidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -1516,6 +1546,12 @@
               },
               "verifiedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verifiedByName": {
                 "type": [
                   "string",
                   "null"
@@ -3750,6 +3786,12 @@
               "null"
             ]
           },
+          "decidedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "decisionNote": {
             "type": [
               "string",
@@ -4069,6 +4111,12 @@
           },
           "verifiedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifiedByName": {
             "type": [
               "string",
               "null"

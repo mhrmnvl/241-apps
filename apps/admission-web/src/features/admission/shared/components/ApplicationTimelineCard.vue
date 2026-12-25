@@ -70,6 +70,12 @@ function colorClass(state: TimelineState): string {
             </div>
             <p class="text-sm text-muted-foreground">{{ event.description }}</p>
             <p
+              v-if="event.actor"
+              class="text-xs text-muted-foreground"
+            >
+              Oleh {{ event.actor }}
+            </p>
+            <p
               v-if="event.note"
               class="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"
             >

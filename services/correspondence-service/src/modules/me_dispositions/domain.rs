@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -44,7 +45,9 @@ pub struct MyDisposition {
     pub status: DispositionStatus,
     pub completion_note: Option<String>,
     pub assigned_by_id: Uuid,
+    pub assigned_by_name: Option<String>,
     pub updated_by_id: Option<Uuid>,
+    pub updated_by_name: Option<String>,
     pub completed_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -69,6 +72,8 @@ pub struct ListMyDispositionsFilter {
     pub search: Option<String>,
     pub search_agenda_number: Option<i32>,
 }
+
+actor_names!(MyDisposition { assigned_by_id => assigned_by_name, updated_by_id => updated_by_name });
 
 impl ListMyDispositionsFilter {
     pub fn normalize(mut self) -> Result<Self, AppError> {

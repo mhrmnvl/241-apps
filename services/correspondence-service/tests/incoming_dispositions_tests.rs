@@ -1,3 +1,5 @@
+mod shared;
+
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
@@ -20,14 +22,12 @@ use correspondence_service::clients::identity_lookup::{
 use correspondence_service::clients::student_lookup::{StudentLookupPort, StudentRef};
 use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
 use correspondence_service::state::CorrespondenceState;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
-use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use shared::{FakeAuditLog, FakeStorage, staff_name};
 use sqlx::PgPool;
-use tokio::sync::Mutex;
 use tower::ServiceExt;
 use uuid::Uuid;
 
@@ -36,51 +36,6 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 const SAMPLE_PDF_V1: &[u8] = b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n";
 const SAMPLE_PNG_V1: &[u8] = &[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4];
 const BOUNDARY: &str = "----correspondence-incoming-boundary";
-
-#[derive(Default)]
-struct FakeStorage {
-    objects: Mutex<HashMap<String, StoredObject>>,
-    deleted_keys: Mutex<Vec<String>>,
-}
-
-impl FakeStorage {
-    async fn contains(&self, key: &str) -> bool {
-        self.objects.lock().await.contains_key(key)
-    }
-
-    async fn deleted_keys(&self) -> Vec<String> {
-        self.deleted_keys.lock().await.clone()
-    }
-}
-
-#[async_trait]
-impl ObjectStoragePort for FakeStorage {
-    async fn put(&self, key: &str, bytes: Vec<u8>, content_type: &str) -> Result<(), AppError> {
-        self.objects.lock().await.insert(
-            key.to_owned(),
-            StoredObject {
-                bytes,
-                content_type: content_type.to_owned(),
-            },
-        );
-        Ok(())
-    }
-
-    async fn get(&self, key: &str) -> Result<StoredObject, AppError> {
-        self.objects
-            .lock()
-            .await
-            .get(key)
-            .cloned()
-            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
-    }
-
-    async fn delete(&self, key: &str) -> Result<(), AppError> {
-        self.deleted_keys.lock().await.push(key.to_owned());
-        self.objects.lock().await.remove(key);
-        Ok(())
-    }
-}
 
 struct FakeIdentityPort {
     staff: Uuid,
@@ -132,29 +87,9 @@ impl IdentityPort for FakeIdentityPort {
             permissions: perms.into_iter().map(str::to_owned).collect(),
         }))
     }
-}
 
-#[derive(Default)]
-struct FakeAuditLog {
-    entries: Mutex<Vec<AuditLogEntry>>,
-}
-
-impl FakeAuditLog {
-    async fn actions(&self) -> Vec<(String, String)> {
-        self.entries
-            .lock()
-            .await
-            .iter()
-            .map(|entry| (entry.action.clone(), entry.resource.clone()))
-            .collect()
-    }
-}
-
-#[async_trait]
-impl AuditLogClient for FakeAuditLog {
-    async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
-        self.entries.lock().await.push(entry);
-        Ok(())
+    async fn names(&self, user_ids: &[Uuid]) -> HashMap<Uuid, String> {
+        user_ids.iter().map(|id| (*id, staff_name(*id))).collect()
     }
 }
 
@@ -1177,6 +1112,10 @@ async fn me_dispositions_strict_ownership_returns_404_for_other_users_and_delete
     assert_eq!(list_resp["meta"]["total"], 1);
     assert_eq!(list_resp["data"][0]["id"], alice_disp_id);
     assert_eq!(list_resp["data"][0]["incomingLetter"]["id"], letter_id);
+    assert_eq!(
+        list_resp["data"][0]["assignedByName"],
+        staff_name(harness.staff_id)
+    );
 
     assert_alice_cannot_access_bob(&harness.app, bob_disp_id).await?;
 

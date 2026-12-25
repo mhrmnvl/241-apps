@@ -4,6 +4,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -74,7 +75,8 @@ pub(crate) async fn handle_list_savings_transactions(
     Query(query): Query<ListSavingsTransactionsQuery>,
 ) -> Result<StudentSavingsTransactionListResponse, AppError> {
     assert_permissions(&user, &["finance-savings.read"])?;
-    use_cases::list_transactions::execute(&state, user_id, query).await
+    let page = use_cases::list_transactions::execute(&state, user_id, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -100,7 +102,7 @@ pub(crate) async fn handle_deposit_savings(
     assert_permissions(&user, &["finance-savings.transact"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::deposit::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -126,7 +128,7 @@ pub(crate) async fn handle_withdraw_savings(
     assert_permissions(&user, &["finance-savings.transact"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::withdraw::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -153,5 +155,5 @@ pub(crate) async fn handle_void_savings_transaction(
     assert_permissions(&user, &["finance-savings.void"])?;
     let actor_id = user.user_uuid()?;
     let voided = use_cases::void::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(voided))
+    Ok(with_actor_names(&state, ApiResponse::ok(voided)).await)
 }

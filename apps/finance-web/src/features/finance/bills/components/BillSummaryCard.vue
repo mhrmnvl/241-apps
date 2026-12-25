@@ -4,6 +4,7 @@ import {
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
+import { ActionTrail } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -83,6 +84,13 @@ const billTypeLabel = computed(() => {
       </dd>
     </div>
   </dl>
+
+  <ActionTrail
+    :actions="[
+      ['Diterbitkan', bill.createdByName, bill.createdAt],
+      ['Dibatalkan', bill.voidedByName, bill.voidedAt],
+    ]"
+  />
 
   <p
     v-if="canVoid && bill.status !== 'VOIDED' && bill.paidAmount > 0"

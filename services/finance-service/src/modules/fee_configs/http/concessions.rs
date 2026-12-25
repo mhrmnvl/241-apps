@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -31,7 +32,7 @@ pub(crate) async fn handle_list_concessions(
 ) -> Result<ApiResponse<Vec<StudentFeeConcessionDto>>, AppError> {
     assert_permissions(&user, &["finance-fee-configs.read"])?;
     let rows = use_cases::list_concessions::execute(&state, query).await?;
-    Ok(ApiResponse::ok(rows))
+    Ok(with_actor_names(&state, ApiResponse::ok(rows)).await)
 }
 
 #[utoipa::path(
@@ -56,7 +57,7 @@ pub(crate) async fn handle_create_concession(
     assert_permissions(&user, &["finance-fee-configs.manage"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::create_concession::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -82,5 +83,5 @@ pub(crate) async fn handle_update_concession(
     assert_permissions(&user, &["finance-fee-configs.manage"])?;
     let actor_id = user.user_uuid()?;
     let updated = use_cases::update_concession::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }

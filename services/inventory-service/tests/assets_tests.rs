@@ -1,20 +1,13 @@
-use std::sync::Arc;
+mod shared;
 
-use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use inventory_service::app::build_router;
 use inventory_service::openapi::build_openapi_document;
-use inventory_service::state::InventoryState;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use shared::make_app;
 use sqlx::PgPool;
-use tokio::sync::Mutex;
 use tower::ServiceExt;
 use uuid::Uuid;
 
@@ -33,55 +26,6 @@ const LOAN_APPROVED_STATUS_ID: &str = "10000000-0000-0000-0000-000000000003";
 const LOANED_STATUS_ID: &str = "10000000-0000-0000-0000-000000000004";
 const LOAN_RETURNED_STATUS_ID: &str = "10000000-0000-0000-0000-000000000005";
 const LOAN_REJECTED_STATUS_ID: &str = "10000000-0000-0000-0000-000000000006";
-
-struct FakeIdentity {
-    user_id: Uuid,
-    permissions: Vec<String>,
-}
-
-#[async_trait]
-impl IdentityPort for FakeIdentity {
-    async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
-        if access_token != "valid-token" {
-            return Ok(None);
-        }
-        Ok(Some(Identity {
-            user_id: self.user_id.to_string(),
-            username: "asset-tester@mts241".to_owned(),
-            session_id: "sess-asset".to_owned(),
-            roles: vec![],
-            permissions: self.permissions.clone(),
-        }))
-    }
-}
-
-#[derive(Default)]
-struct FakeAuditLog {
-    entries: Mutex<Vec<AuditLogEntry>>,
-}
-
-#[async_trait]
-impl AuditLogClient for FakeAuditLog {
-    async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
-        self.entries.lock().await.push(entry);
-        Ok(())
-    }
-}
-
-fn make_app(pool: PgPool, permissions: &[&str]) -> (Router, Arc<FakeAuditLog>, Uuid) {
-    let user_id = Uuid::new_v4();
-    let audit = Arc::new(FakeAuditLog::default());
-    let state = InventoryState {
-        pool,
-        tz: jakarta_tz(),
-        identity: Arc::new(FakeIdentity {
-            user_id,
-            permissions: permissions.iter().map(|s| (*s).to_owned()).collect(),
-        }),
-        audit_log: audit.clone(),
-    };
-    (build_router(state), audit, user_id)
-}
 
 async fn send_json(
     app: &Router,

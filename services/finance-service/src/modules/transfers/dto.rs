@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -76,7 +77,11 @@ pub struct CashTransferDto {
     pub description: String,
     pub status: TransferStatus,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
+    pub voided_at: Option<Timestamp>,
     pub journal_entry_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -95,11 +100,18 @@ pub struct FundTransferDto {
     pub description: String,
     pub status: TransferStatus,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
+    pub voided_at: Option<Timestamp>,
     pub journal_entry_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+actor_names!(CashTransferDto { created_by_id => created_by_name, voided_by_id => voided_by_name });
+actor_names!(FundTransferDto { created_by_id => created_by_name, voided_by_id => voided_by_name });
 
 impl From<CashTransferRecord> for CashTransferDto {
     fn from(r: CashTransferRecord) -> Self {
@@ -114,7 +126,11 @@ impl From<CashTransferRecord> for CashTransferDto {
             description: r.description,
             status: r.status,
             created_by_id: r.created_by_id,
+            created_by_name: None,
             void_reason: r.void_reason,
+            voided_by_id: r.voided_by_id,
+            voided_by_name: None,
+            voided_at: r.voided_at,
             journal_entry_id: r.journal_entry_id,
             created_at: r.created_at,
             updated_at: r.updated_at,
@@ -135,7 +151,11 @@ impl From<FundTransferRecord> for FundTransferDto {
             description: r.description,
             status: r.status,
             created_by_id: r.created_by_id,
+            created_by_name: None,
             void_reason: r.void_reason,
+            voided_by_id: r.voided_by_id,
+            voided_by_name: None,
+            voided_at: r.voided_at,
             journal_entry_id: r.journal_entry_id,
             created_at: r.created_at,
             updated_at: r.updated_at,

@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::time::{jakarta_tz, today_jakarta};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -45,6 +46,7 @@ pub struct BillAdjustmentDto {
     pub amount: i64,
     pub reason: String,
     pub approved_by_id: Uuid,
+    pub approved_by_name: Option<String>,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
 }
@@ -78,8 +80,12 @@ pub struct StudentBillDto {
     pub max_installment_semesters: Option<i32>,
     pub note: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
+    pub voided_at: Option<Timestamp>,
     pub issue_journal_entry_id: Option<Uuid>,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub items: Vec<BillItemDto>,
@@ -93,6 +99,9 @@ pub struct BulkSppResponse {
     pub skipped_count: usize,
     pub bills: Vec<StudentBillDto>,
 }
+
+actor_names!(BillAdjustmentDto { approved_by_id => approved_by_name });
+actor_names!(StudentBillDto { created_by_id => created_by_name, voided_by_id => voided_by_name; adjustments });
 
 impl From<BillItemRow> for BillItemDto {
     fn from(item: BillItemRow) -> Self {
@@ -131,6 +140,7 @@ impl From<BillAdjustmentRow> for BillAdjustmentDto {
             amount: adj.amount,
             reason: adj.reason,
             approved_by_id: adj.approved_by_id,
+            approved_by_name: None,
             journal_entry_id: adj.journal_entry_id,
             created_at: adj.created_at,
         }
@@ -171,8 +181,12 @@ impl From<BillRow> for StudentBillDto {
             max_installment_semesters: bill.max_installment_semesters,
             note: bill.note,
             void_reason: bill.void_reason,
+            voided_by_id: bill.voided_by_id,
+            voided_by_name: None,
+            voided_at: bill.voided_at,
             issue_journal_entry_id: bill.issue_journal_entry_id,
             created_by_id: bill.created_by_id,
+            created_by_name: None,
             created_at: bill.created_at,
             updated_at: bill.updated_at,
             items: bill.items.into_iter().map(BillItemDto::from).collect(),

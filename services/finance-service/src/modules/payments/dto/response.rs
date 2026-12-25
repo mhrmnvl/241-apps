@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -46,7 +47,11 @@ pub struct StudentPaymentDto {
     pub note: Option<String>,
     pub status: PaymentStatus,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
+    pub voided_at: Option<Timestamp>,
     pub received_by_id: Uuid,
+    pub received_by_name: Option<String>,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -99,12 +104,19 @@ pub struct PaymentReceiptDto {
     pub status: PaymentStatus,
     pub note: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
+    pub voided_at: Option<Timestamp>,
     pub received_by_id: Uuid,
+    pub received_by_name: Option<String>,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
     pub items: Vec<PaymentReceiptItemDto>,
     pub bills: Vec<PaymentReceiptBillDto>,
 }
+
+actor_names!(StudentPaymentDto { received_by_id => received_by_name, voided_by_id => voided_by_name });
+actor_names!(PaymentReceiptDto { received_by_id => received_by_name, voided_by_id => voided_by_name });
 
 impl From<PaymentProofFileRow> for PaymentProofFileDto {
     fn from(file: PaymentProofFileRow) -> Self {
@@ -148,7 +160,11 @@ impl From<PaymentRow> for StudentPaymentDto {
             note: payment.note,
             status: payment.status,
             void_reason: payment.void_reason,
+            voided_by_id: payment.voided_by_id,
+            voided_by_name: None,
+            voided_at: payment.voided_at,
             received_by_id: payment.received_by_id,
+            received_by_name: None,
             journal_entry_id: payment.journal_entry_id,
             created_at: payment.created_at,
             updated_at: payment.updated_at,

@@ -2,6 +2,7 @@ use std::collections::HashSet;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -108,6 +109,7 @@ pub(crate) struct InventoryHistoryDto {
     pub new_custodian_id: Option<Uuid>,
     pub note: Option<String>,
     pub changed_by_id: Uuid,
+    pub changed_by_name: Option<String>,
     pub changed_at: Timestamp,
     pub transaction_type: InventoryTransactionTypeDto,
     pub unit: Option<CirculationUnitDto>,
@@ -140,6 +142,8 @@ pub(crate) struct HistoryListQuery {
 }
 
 const MAX_LOAN_UNITS: usize = 500;
+
+actor_names!(InventoryHistoryDto { changed_by_id => changed_by_name });
 
 pub(crate) fn format_loan_number(jakarta_day: Date, seq: i32) -> String {
     format!("LN-{}-{seq:04}", jakarta_day.strftime("%Y%m%d"))

@@ -148,13 +148,13 @@ const printedDate = computed(() => formatDate(todayWib()))
       <div class="space-y-14">
         <p class="font-medium">Yang Menyerahkan (Staf TU Keuangan)</p>
         <p class="border-t border-foreground pt-1">
-          (..........................................)
+          ({{ detail.deposit.submittedByName || '.'.repeat(42) }})
         </p>
       </div>
       <div class="space-y-14">
         <p class="font-medium">Yang Menerima (Bendahara)</p>
         <p class="border-t border-foreground pt-1">
-          (..........................................)
+          ({{ detail.deposit.receivedByName || '.'.repeat(42) }})
         </p>
       </div>
     </div>

@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -145,3 +146,4 @@ pub struct EnrolledApplicationDto {
     pub application: ApplicationDetailDto,
     pub student: EnrolledStudentSummaryDto,
 }
+actor_names!(ApplicationReviewDto { ; application });

@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -64,8 +65,10 @@ pub struct ApplicationDetailDto {
     pub submitted_at: Option<Timestamp>,
     pub revision_note: Option<String>,
     pub verified_by_id: Option<Uuid>,
+    pub verified_by_name: Option<String>,
     pub verified_at: Option<Timestamp>,
     pub decided_by_id: Option<Uuid>,
+    pub decided_by_name: Option<String>,
     pub decided_at: Option<Timestamp>,
     pub decision_note: Option<String>,
     pub enrolled_student_id: Option<Uuid>,
@@ -90,3 +93,4 @@ pub(crate) struct MyApplicationDto {
     pub document_types: Vec<DocumentTypeWithDueDateDto>,
     pub wave_is_full: bool,
 }
+actor_names!(ApplicationDetailDto { verified_by_id => verified_by_name, decided_by_id => decided_by_name; documents, payment });

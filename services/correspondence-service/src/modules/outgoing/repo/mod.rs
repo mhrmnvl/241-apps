@@ -100,14 +100,18 @@ pub(super) fn map_outgoing_letter(row: &PgRow) -> Result<OutgoingLetter, AppErro
             .try_get::<Option<jiff_sqlx::Timestamp>, _>("issued_at")?
             .map(jiff_sqlx::Timestamp::to_jiff),
         issued_by_id: row.try_get("issued_by_id")?,
+        issued_by_name: None,
         voided_at: row
             .try_get::<Option<jiff_sqlx::Timestamp>, _>("voided_at")?
             .map(jiff_sqlx::Timestamp::to_jiff),
         voided_by_id: row.try_get("voided_by_id")?,
+        voided_by_name: None,
         void_reason: row.try_get("void_reason")?,
         notes: row.try_get("notes")?,
         created_by_id: row.try_get("created_by_id")?,
+        created_by_name: None,
         updated_by_id: row.try_get("updated_by_id")?,
+        updated_by_name: None,
         created_at: row
             .try_get::<jiff_sqlx::Timestamp, _>("created_at")?
             .to_jiff(),

@@ -1,14 +1,23 @@
+mod config;
 mod parse;
 
-use crate::config::PlatformConfig;
+pub use config::IdentityCacheConfig;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use tokio::sync::{Mutex, watch};
+use uuid::Uuid;
 
 use crate::error::AppError;
+use crate::profiles::{ProfileBatchClient, ProfileName, ProfileView};
+use crate::service_client::ServiceClient;
+
+const NAMES_TTL: Duration = Duration::from_mins(10);
+const NAMES_TIMEOUT: Duration = Duration::from_secs(1);
+const NAMES_MAX_ENTRIES: usize = 2_000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Identity {
@@ -22,35 +31,9 @@ pub struct Identity {
 #[async_trait]
 pub trait IdentityPort: Send + Sync {
     async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError>;
-}
 
-#[derive(Debug, Clone)]
-pub struct IdentityCacheConfig {
-    pub ttl: Duration,
-    pub timeout: Duration,
-    pub max_entries: usize,
-    pub max_concurrent: usize,
-}
-
-impl From<&PlatformConfig> for IdentityCacheConfig {
-    fn from(platform: &PlatformConfig) -> Self {
-        Self {
-            ttl: platform.identity_cache_ttl,
-            timeout: platform.identity_timeout,
-            max_entries: platform.identity_cache_max_entries,
-            max_concurrent: platform.identity_max_concurrent,
-        }
-    }
-}
-
-impl Default for IdentityCacheConfig {
-    fn default() -> Self {
-        Self {
-            ttl: Duration::from_secs(30),
-            timeout: Duration::from_secs(3),
-            max_entries: 1_000,
-            max_concurrent: 100,
-        }
+    async fn names(&self, _user_ids: &[Uuid]) -> HashMap<Uuid, String> {
+        HashMap::new()
     }
 }
 
@@ -80,6 +63,7 @@ struct IdentityInner {
 
 pub struct HttpIdentityClient {
     inner: Arc<IdentityInner>,
+    names: ProfileBatchClient<ProfileName>,
 }
 
 impl HttpIdentityClient {
@@ -89,7 +73,15 @@ impl HttpIdentityClient {
         provisioning_token: String,
         config: IdentityCacheConfig,
     ) -> Self {
+        let names = ProfileBatchClient::new(
+            ServiceClient::new(http.clone(), provisioning_token.clone(), NAMES_TIMEOUT),
+            base_url.to_owned(),
+            ProfileView::Names,
+            NAMES_TTL,
+            NAMES_MAX_ENTRIES,
+        );
         Self {
+            names,
             inner: Arc::new(IdentityInner {
                 http,
                 base_url: base_url.trim_end_matches('/').to_owned(),
@@ -206,5 +198,13 @@ impl IdentityPort for HttpIdentityClient {
             LookupDecision::Cached(identity) => Ok(identity),
             LookupDecision::Wait(rx) => wait_for_result(rx).await,
         }
+    }
+
+    async fn names(&self, user_ids: &[Uuid]) -> HashMap<Uuid, String> {
+        let (found, failure) = self.names.find_available(user_ids).await;
+        if let Some(failure) = failure {
+            tracing::warn!(error = %failure.error, "names of people could not be loaded");
+        }
+        found.into_iter().map(|(id, row)| (id, row.name)).collect()
     }
 }

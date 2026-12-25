@@ -20,6 +20,7 @@ use platform_core::identity::{Identity, IdentityPort};
 use platform_core::pagination::NormalizedPagination;
 use platform_core::service_client::Page;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -37,10 +38,24 @@ impl MapIdentity {
     }
 }
 
+pub fn assert_voided_by(record: &Value, actor: Uuid) {
+    assert_eq!(record["voidedById"], actor.to_string());
+    assert_eq!(record["voidedByName"], staff_name(actor));
+    assert!(record["voidedAt"].is_string());
+}
+
+pub fn staff_name(user_id: Uuid) -> String {
+    format!("Staff {user_id}")
+}
+
 #[async_trait]
 impl IdentityPort for MapIdentity {
     async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
         Ok(self.tokens.get(access_token).cloned())
+    }
+
+    async fn names(&self, user_ids: &[Uuid]) -> HashMap<Uuid, String> {
+        user_ids.iter().map(|id| (*id, staff_name(*id))).collect()
     }
 }
 

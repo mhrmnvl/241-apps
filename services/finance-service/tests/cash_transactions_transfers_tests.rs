@@ -1,3 +1,7 @@
+mod payments_savings_me {
+    pub mod fakes;
+}
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -40,9 +44,10 @@ use finance_service::shared::enums::{
 use finance_service::shared::proof_upload::MAX_PROOF_BYTES;
 use finance_service::state::FinanceState;
 use jiff::Timestamp;
+use payments_savings_me::fakes::{MapIdentity, RecordingAudit, assert_voided_by, staff_name};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
+use platform_core::identity::Identity;
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
@@ -53,49 +58,6 @@ use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 type TestHarness = (FinanceState, Arc<RecordingAudit>, Arc<MemoryStorage>);
-
-struct MapIdentity {
-    tokens: HashMap<String, Identity>,
-}
-
-impl MapIdentity {
-    fn with_entries(entries: Vec<(String, Identity)>) -> Self {
-        Self {
-            tokens: entries.into_iter().collect(),
-        }
-    }
-}
-
-#[async_trait]
-impl IdentityPort for MapIdentity {
-    async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
-        Ok(self.tokens.get(access_token).cloned())
-    }
-}
-
-#[derive(Default)]
-struct RecordingAudit {
-    entries: Mutex<Vec<AuditLogEntry>>,
-}
-
-impl RecordingAudit {
-    fn snapshot(&self) -> Result<Vec<AuditLogEntry>, Box<dyn std::error::Error>> {
-        let guard = self.entries.lock().map_err(|_| "audit mutex poisoned")?;
-        Ok(guard.clone())
-    }
-}
-
-#[async_trait]
-impl AuditLogClient for RecordingAudit {
-    async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
-        let mut guard = self
-            .entries
-            .lock()
-            .map_err(|_| AppError::internal("audit mutex poisoned"))?;
-        guard.push(entry);
-        Ok(())
-    }
-}
 
 #[derive(Default)]
 struct MemoryStorage {
@@ -1206,6 +1168,9 @@ async fn cash_tx_workflow_list_void_and_deposit_lock_guard(pool: PgPool) -> Test
     .await?;
     assert_eq!(get_st, StatusCode::OK);
     assert_eq!(get_body["data"]["id"], tx_id);
+    assert_eq!(get_body["data"]["createdByName"], staff_name(actor));
+    assert_eq!(get_body["data"]["approvedByName"], staff_name(actor));
+    assert_eq!(get_body["data"]["voidedByName"], Value::Null);
 
     let (void_st, voided) = send_json(
         &app,
@@ -1218,6 +1183,7 @@ async fn cash_tx_workflow_list_void_and_deposit_lock_guard(pool: PgPool) -> Test
     assert_eq!(void_st, StatusCode::OK);
     assert_eq!(voided["data"]["status"], "VOIDED");
     assert_eq!(voided["data"]["voidReason"], "Batal belanja");
+    assert_voided_by(&voided["data"], actor);
 
     let (double_void, _) = send_json(
         &app,
@@ -1695,6 +1661,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
     .await?;
     assert_eq!(ct_void_st, StatusCode::OK);
     assert_eq!(ct_void["data"]["status"], "VOIDED");
+    assert_voided_by(&ct_void["data"], actor);
 
     let (ct_double_void, _) = send_json(
         &app,
@@ -1854,6 +1821,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
     .await?;
     assert_eq!(ft_void_st, StatusCode::OK);
     assert_eq!(ft_void["data"]["status"], "VOIDED");
+    assert_voided_by(&ft_void["data"], actor);
 
     let snap = read_balances_snapshot(
         &pool,

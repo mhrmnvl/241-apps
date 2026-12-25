@@ -3,6 +3,7 @@ use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::pagination::{PaginationParams, SortOrder};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -61,7 +62,7 @@ pub(crate) async fn handle_list_outgoing_letters(
         sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
     };
     let (items, total, page, limit) = list_letters::execute(&state, filter).await?;
-    Ok(PaginatedResponse::new(items, total, page, limit))
+    Ok(with_actor_names(&state, PaginatedResponse::new(items, total, page, limit)).await)
 }
 
 #[utoipa::path(
@@ -82,5 +83,5 @@ pub(crate) async fn handle_get_outgoing_letter(
 ) -> Result<ApiResponse<OutgoingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-letters.read"])?;
     let letter = get_letter::execute(&state, id).await?;
-    Ok(ApiResponse::ok(letter))
+    Ok(with_actor_names(&state, ApiResponse::ok(letter)).await)
 }

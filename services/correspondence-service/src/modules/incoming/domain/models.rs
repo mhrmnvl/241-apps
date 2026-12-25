@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
@@ -27,7 +28,9 @@ pub struct DispositionDto {
     pub status: DispositionStatus,
     pub completion_note: Option<String>,
     pub assigned_by_id: Uuid,
+    pub assigned_by_name: Option<String>,
     pub updated_by_id: Option<Uuid>,
+    pub updated_by_name: Option<String>,
     pub completed_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -53,10 +56,15 @@ pub struct IncomingLetter {
     pub disposition_status: IncomingDispositionStatus,
     pub dispositions: Vec<DispositionDto>,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub updated_by_id: Option<Uuid>,
+    pub updated_by_name: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+actor_names!(DispositionDto { assigned_by_id => assigned_by_name, updated_by_id => updated_by_name });
+actor_names!(IncomingLetter { created_by_id => created_by_name, updated_by_id => updated_by_name; dispositions });
 
 impl IncomingLetter {
     pub(crate) fn set_dispositions(&mut self, dispositions: Vec<DispositionDto>) {

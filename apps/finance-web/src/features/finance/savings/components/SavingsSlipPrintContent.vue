@@ -146,7 +146,7 @@ const printedDate = computed(() => formatDate(todayWib()))
       <div>
         <p class="text-muted-foreground">Petugas Loket</p>
         <p class="mt-6 border-t border-border pt-1 font-medium">
-          Bagian Keuangan
+          {{ transaction.processedByName || 'Bagian Keuangan' }}
         </p>
       </div>
     </div>

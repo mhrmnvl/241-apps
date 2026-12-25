@@ -1,7 +1,7 @@
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Lock, LockOpen } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, createPersonColumn } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { FiscalPeriodItem, TableColumn } from '../../shared/types'
 
@@ -11,6 +11,7 @@ export interface PeriodMonthRow {
   monthLabel: string
   status: FiscalPeriodItem['status']
   closedAt: string | null
+  closedByName: string | null
   reopenReason: string | null
 }
 
@@ -68,6 +69,11 @@ export function createPeriodColumns(
       },
       cell: ({ row }) => formatTimestamp(row.original.closedAt),
     },
+    createPersonColumn<PeriodMonthRow>(
+      'closedByName',
+      'Ditutup Oleh',
+      (row) => row.closedByName,
+    ),
     {
       id: 'reopenReason',
       header: 'Catatan Buka Kembali',

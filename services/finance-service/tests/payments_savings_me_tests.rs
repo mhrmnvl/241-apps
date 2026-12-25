@@ -12,7 +12,7 @@ use finance_service::modules::payments::{
 use finance_service::modules::savings::sum_total_liability;
 use finance_service::shared::enums::PaymentMethod;
 use finance_service::shared::proof_upload::MAX_PROOF_BYTES;
-use serde_json::json;
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -322,6 +322,7 @@ async fn payment_void_restores_bill_and_blocks_locked_cashier_deposit(pool: PgPo
     .await?;
     assert_eq!(void_st, StatusCode::OK, "void draft deposit: {void_body}");
     assert_eq!(void_body["data"]["status"], "VOIDED");
+    assert_voided_by(&void_body["data"], ctx.actor_id);
 
     let (revoid_st, revoid_body) = send_json(
         &ctx.app,
@@ -909,6 +910,7 @@ async fn savings_void_recomputes_running_balances_and_blocks_negative_or_locked(
     )
     .await?;
     assert_eq!(ok_st, StatusCode::OK, "void withdraw: {ok_body}");
+    assert_voided_by(&ok_body["data"], ctx.actor_id);
     assert_eq!(sum_total_liability(&pool).await?, 200_000);
 
     let (again_st, again_body) = send_json(
@@ -1043,6 +1045,8 @@ async fn me_finance_scopes_strictly_to_user_and_prevents_idor(pool: PgPool) -> T
     .await?;
     assert_eq!(pays["meta"]["total"], 1);
     assert_eq!(pays["data"][0]["id"], pa.to_string());
+    assert_eq!(pays["data"][0]["receivedByName"], Value::Null);
+    assert_eq!(bills["data"][0]["createdByName"], Value::Null);
 
     let (own_st, _) = send_json(
         &ctx.app,

@@ -3,6 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -34,5 +35,5 @@ pub(crate) async fn handle_void_payment(
     assert_permissions(&user, &["finance-payments.void"])?;
     let actor_id = user.user_uuid()?;
     let voided = use_cases::void::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(voided))
+    Ok(with_actor_names(&state, ApiResponse::ok(voided)).await)
 }

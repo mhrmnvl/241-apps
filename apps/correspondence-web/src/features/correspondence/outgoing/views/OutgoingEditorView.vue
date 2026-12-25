@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle } from '@lucide/vue'
-import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { ActionTrail, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
@@ -96,6 +96,36 @@ function updateToggleField(field: MetadataToggleField, value: boolean): void {
       >
         <AlertDescription>{{ editor.formError.value }}</AlertDescription>
       </Alert>
+
+      <template v-if="editor.letter.value">
+        <Alert
+          v-if="editor.letter.value.voidReason"
+          variant="destructive"
+        >
+          <AlertDescription>
+            Alasan Pembatalan: {{ editor.letter.value.voidReason }}
+          </AlertDescription>
+        </Alert>
+        <ActionTrail
+          :actions="[
+            [
+              'Dibuat',
+              editor.letter.value.createdByName,
+              editor.letter.value.createdAt,
+            ],
+            [
+              'Diterbitkan',
+              editor.letter.value.issuedByName,
+              editor.letter.value.issuedAt,
+            ],
+            [
+              'Dibatalkan',
+              editor.letter.value.voidedByName,
+              editor.letter.value.voidedAt,
+            ],
+          ]"
+        />
+      </template>
 
       <div class="grid gap-4 xl:grid-cols-2">
         <div class="space-y-4">

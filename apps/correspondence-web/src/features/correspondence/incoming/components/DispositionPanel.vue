@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { ActionTrail, ConfirmDialog } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { ClipboardList, Plus } from '@lucide/vue'
@@ -130,6 +130,10 @@ function confirmDelete(): void {
               Selesai: {{ formatDate(item.completedAt, 'long') }}
             </span>
           </div>
+
+          <ActionTrail
+            :actions="[['Diberikan', item.assignedByName, item.createdAt]]"
+          />
 
           <div
             v-if="item.completionNote"

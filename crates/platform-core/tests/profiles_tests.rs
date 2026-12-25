@@ -1,6 +1,11 @@
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
-use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
+use platform_core::actor_names;
+use platform_core::auth::HasIdentityPort;
+use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
+use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView, with_actor_names};
+use platform_core::response::ApiResponse;
 use platform_core::service_client::ServiceClient;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -122,5 +127,104 @@ async fn upstream_failure_returns_the_error_and_caches_nothing() -> TestResult {
     assert_eq!(profiles.find_by_user_ids(&[id]).await?.len(), 1);
     assert_eq!(profiles.cached_by_user_ids(&[id]).await.len(), 1);
     assert_eq!(sizes(&server).await.len(), 2);
+    Ok(())
+}
+
+struct Payment {
+    received_by_id: Uuid,
+    received_by_name: Option<String>,
+    voided_by_id: Option<Uuid>,
+    voided_by_name: Option<String>,
+}
+
+actor_names!(Payment { received_by_id => received_by_name, voided_by_id => voided_by_name });
+
+fn payment(received_by: u128, voided_by: Option<u128>) -> Payment {
+    Payment {
+        received_by_id: Uuid::from_u128(received_by),
+        received_by_name: None,
+        voided_by_id: voided_by.map(Uuid::from_u128),
+        voided_by_name: None,
+    }
+}
+
+struct Service(Arc<dyn IdentityPort>);
+
+impl HasIdentityPort for Service {
+    fn identity_port(&self) -> Arc<dyn IdentityPort> {
+        Arc::clone(&self.0)
+    }
+}
+
+fn service(server: &MockServer) -> Result<Service, reqwest::Error> {
+    Ok(Service(Arc::new(HttpIdentityClient::new(
+        ServiceClient::build_http_client()?,
+        &server.uri(),
+        "token".to_owned(),
+        IdentityCacheConfig::default(),
+    ))))
+}
+
+fn named(request: &Request) -> ResponseTemplate {
+    let body: Value = request.body_json().unwrap_or_default();
+    let rows: Vec<Value> = body["userIds"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|id| **id != json!(Uuid::from_u128(9)))
+        .map(|id| json!({ "userId": id, "name": format!("Name {}", id.as_str().unwrap_or_default()) }))
+        .collect();
+    ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
+}
+
+#[tokio::test]
+async fn one_request_names_the_people_of_a_whole_page() -> TestResult {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .and(header("x-provisioning-token", "token"))
+        .respond_with(named)
+        .mount(&server)
+        .await;
+    let service = service(&server)?;
+    let mut page: Vec<Payment> = (0..50).map(|_| payment(1, Some(2))).collect();
+    page.push(payment(9, None));
+
+    let page = with_actor_names(&service, ApiResponse::ok(page)).await.data;
+    let name = |id: u128| Some(format!("Name {}", Uuid::from_u128(id)));
+    assert_eq!(page[0].received_by_name, name(1));
+    assert_eq!(page[49].voided_by_name, name(2));
+    assert_eq!(page[50].received_by_name, None);
+    assert_eq!(page[50].voided_by_name, None);
+    assert_eq!(sizes(&server).await, vec![3]);
+
+    with_actor_names(&service, page).await;
+    with_actor_names(&service, Vec::<Payment>::new()).await;
+    assert_eq!(sizes(&server).await.len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_page_stays_readable_when_names_cannot_be_loaded() -> TestResult {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .respond_with(named)
+        .up_to_n_times(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .respond_with(ResponseTemplate::new(200).set_delay(Duration::from_secs(30)))
+        .mount(&server)
+        .await;
+    let service = service(&server)?;
+    with_actor_names(&service, payment(1, None)).await;
+
+    let started = Instant::now();
+    let shown = with_actor_names(&service, payment(1, Some(2))).await;
+    assert!(shown.received_by_name.is_some());
+    assert_eq!(shown.voided_by_name, None);
+    assert!(started.elapsed() < Duration::from_secs(2));
     Ok(())
 }

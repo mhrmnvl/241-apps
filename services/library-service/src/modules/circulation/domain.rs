@@ -1,6 +1,7 @@
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, ToSpan};
+use platform_core::actor_names;
 use platform_core::error::AppError;
 use platform_core::time::jakarta_date;
 use serde::{Deserialize, Serialize};
@@ -16,6 +17,10 @@ pub enum LoanStatus {
     Returned,
     Lost,
 }
+
+actor_names!(BookLoan { issued_by_id => issued_by_name, returned_by_id => returned_by_name });
+actor_names!(LoanFine { handled_by_id => handled_by_name });
+actor_names!(LoanSettlement { ; loan, fines });
 
 impl LoanStatus {
     pub fn as_db(self) -> &'static str {
@@ -154,7 +159,9 @@ pub struct BookLoan {
     pub return_condition: Option<ReturnCondition>,
     pub renewal_count: i16,
     pub issued_by_id: Uuid,
+    pub issued_by_name: Option<String>,
     pub returned_by_id: Option<Uuid>,
+    pub returned_by_name: Option<String>,
     pub notes: Option<String>,
 }
 
@@ -172,6 +179,7 @@ pub struct LoanFine {
     pub waived_at: Option<Timestamp>,
     pub waive_reason: Option<String>,
     pub handled_by_id: Option<Uuid>,
+    pub handled_by_name: Option<String>,
     pub created_at: Timestamp,
 }
 

@@ -136,6 +136,16 @@ export function formatDateTime(
   return `${date}, ${time}${options.zone ? ' WIB' : ''}`
 }
 
+export function formatAction(
+  verb: string,
+  name?: string | null,
+  at?: DateValue,
+): string {
+  const moment = at ? formatDateTime(at) : ''
+  if (name) return `${verb} oleh ${name}${moment && `, ${moment}`}`
+  return moment && `${verb} ${moment}`
+}
+
 export function formatDateRange(
   start: DateValue,
   end: DateValue,

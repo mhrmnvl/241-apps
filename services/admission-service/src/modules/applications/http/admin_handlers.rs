@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -81,9 +82,8 @@ pub(crate) async fn handle_get_application(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<ApplicationReviewDto>, AppError> {
     assert_permissions(&user, &["admissions.read"])?;
-    Ok(ApiResponse::ok(
-        use_cases::detail::execute(&state, id).await?,
-    ))
+    let application = use_cases::detail::execute(&state, id).await?;
+    Ok(with_actor_names(&state, ApiResponse::ok(application)).await)
 }
 
 #[utoipa::path(
@@ -113,9 +113,8 @@ pub(crate) async fn handle_verify_document(
 ) -> Result<ApiResponse<AdmissionDocumentDto>, AppError> {
     assert_permissions(&user, &["admission-documents.verify"])?;
     let admin_id = user.user_uuid()?;
-    Ok(ApiResponse::ok(
-        use_cases::verify_doc::execute(&state, id, doc_id, admin_id, body).await?,
-    ))
+    let document = use_cases::verify_doc::execute(&state, id, doc_id, admin_id, body).await?;
+    Ok(with_actor_names(&state, ApiResponse::ok(document)).await)
 }
 
 #[utoipa::path(
@@ -143,16 +142,15 @@ pub(crate) async fn handle_verify_payment(
 ) -> Result<ApiResponse<AdmissionPaymentDto>, AppError> {
     assert_permissions(&user, &["admission-payments.verify"])?;
     let admin_id = user.user_uuid()?;
-    Ok(ApiResponse::ok(
-        verify_payment(
-            &state,
-            VerifyPaymentInput {
-                application_id: id,
-                status: body.status,
-                note: body.note,
-                admin_id,
-            },
-        )
-        .await?,
-    ))
+    let payment = verify_payment(
+        &state,
+        VerifyPaymentInput {
+            application_id: id,
+            status: body.status,
+            note: body.note,
+            admin_id,
+        },
+    )
+    .await?;
+    Ok(with_actor_names(&state, ApiResponse::ok(payment)).await)
 }

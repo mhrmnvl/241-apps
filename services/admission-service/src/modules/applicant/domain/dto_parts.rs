@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -122,6 +123,7 @@ pub struct AdmissionDocumentDto {
     pub status: AdmissionDocumentStatus,
     pub note: Option<String>,
     pub verified_by_id: Option<Uuid>,
+    pub verified_by_name: Option<String>,
     pub verified_at: Option<Timestamp>,
     pub document_type: DocumentTypeSummaryDto,
     pub file: Option<FileSummaryDto>,
@@ -145,5 +147,8 @@ pub struct AdmissionPaymentDto {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub verified_by_id: Option<Uuid>,
+    pub verified_by_name: Option<String>,
     pub verified_at: Option<Timestamp>,
 }
+actor_names!(AdmissionDocumentDto { verified_by_id => verified_by_name });
+actor_names!(AdmissionPaymentDto { verified_by_id => verified_by_name });

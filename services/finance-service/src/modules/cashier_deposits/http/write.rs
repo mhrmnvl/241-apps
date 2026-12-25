@@ -3,6 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -35,7 +36,7 @@ pub(crate) async fn handle_create_cashier_deposit(
     assert_permissions(&user, &["finance-payments.create"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::create::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -62,7 +63,7 @@ pub(crate) async fn handle_update_cashier_deposit(
     assert_permissions(&user, &["finance-payments.create"])?;
     let actor_id = user.user_uuid()?;
     let updated = use_cases::update::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }
 
 #[utoipa::path(
@@ -86,7 +87,7 @@ pub(crate) async fn handle_submit_cashier_deposit(
     assert_permissions(&user, &["finance-payments.create"])?;
     let actor_id = user.user_uuid()?;
     let submitted = use_cases::submit::execute(&state, id, actor_id).await?;
-    Ok(ApiResponse::ok(submitted))
+    Ok(with_actor_names(&state, ApiResponse::ok(submitted)).await)
 }
 
 #[utoipa::path(
@@ -110,7 +111,7 @@ pub(crate) async fn handle_receive_cashier_deposit(
     assert_permissions(&user, &["finance-transactions.approve"])?;
     let actor_id = user.user_uuid()?;
     let received = use_cases::receive::execute(&state, id, actor_id).await?;
-    Ok(ApiResponse::ok(received))
+    Ok(with_actor_names(&state, ApiResponse::ok(received)).await)
 }
 
 #[utoipa::path(
@@ -137,5 +138,5 @@ pub(crate) async fn handle_reject_cashier_deposit(
     assert_permissions(&user, &["finance-transactions.approve"])?;
     let actor_id = user.user_uuid()?;
     let rejected = use_cases::reject::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(rejected))
+    Ok(with_actor_names(&state, ApiResponse::ok(rejected)).await)
 }

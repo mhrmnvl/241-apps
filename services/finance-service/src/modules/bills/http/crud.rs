@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -30,7 +31,8 @@ pub(crate) async fn handle_list_bills(
     Query(query): Query<ListBillsQuery>,
 ) -> Result<PaginatedResponse<StudentBillDto>, AppError> {
     assert_permissions(&user, &["finance-bills.read"])?;
-    use_cases::list::execute(&state, query).await
+    let page = use_cases::list::execute(&state, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -52,7 +54,7 @@ pub(crate) async fn handle_get_bill(
 ) -> Result<ApiResponse<StudentBillDto>, AppError> {
     assert_permissions(&user, &["finance-bills.read"])?;
     let bill = use_cases::get::execute(&state, id).await?;
-    Ok(ApiResponse::ok(bill))
+    Ok(with_actor_names(&state, ApiResponse::ok(bill)).await)
 }
 
 #[utoipa::path(
@@ -78,7 +80,7 @@ pub(crate) async fn handle_issue_bill(
     assert_permissions(&user, &["finance-bills.create"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::issue::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(

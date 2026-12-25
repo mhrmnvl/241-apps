@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -51,8 +52,10 @@ pub(crate) struct CashierDepositDto {
     pub deposit_number: String,
     pub deposit_date: Date,
     pub submitted_by_id: Uuid,
+    pub submitted_by_name: Option<String>,
     pub submitted_at: Option<Timestamp>,
     pub received_by_id: Option<Uuid>,
+    pub received_by_name: Option<String>,
     pub received_at: Option<Timestamp>,
     pub total_amount: i64,
     pub status: CashierDepositStatus,
@@ -69,6 +72,9 @@ pub(crate) struct CashierDepositDetailDto {
     pub school: SchoolProfileRef,
     pub deposit: CashierDepositDto,
 }
+
+actor_names!(CashierDepositDto { submitted_by_id => submitted_by_name, received_by_id => received_by_name });
+actor_names!(CashierDepositDetailDto { ; deposit });
 
 impl From<UnremittedCashReceiptRow> for UnremittedCashReceiptDto {
     fn from(row: UnremittedCashReceiptRow) -> Self {
@@ -115,8 +121,10 @@ impl From<CashierDepositRow> for CashierDepositDto {
             deposit_number: row.deposit_number,
             deposit_date: row.deposit_date,
             submitted_by_id: row.submitted_by_id,
+            submitted_by_name: None,
             submitted_at: row.submitted_at,
             received_by_id: row.received_by_id,
+            received_by_name: None,
             received_at: row.received_at,
             total_amount: row.total_amount,
             status: row.status,

@@ -763,12 +763,24 @@
                   "null"
                 ]
               },
+              "approvedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "createdAt": {
                 "format": "date-time",
                 "type": "string"
               },
               "createdById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdByName": {
                 "type": [
                   "string",
                   "null"
@@ -1184,6 +1196,12 @@
                   "null"
                 ]
               },
+              "approvedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "budgetWarningConfirmed": {
                 "type": "boolean"
               },
@@ -1208,6 +1226,12 @@
               "createdById": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "description": {
                 "type": "string"
@@ -1279,6 +1303,26 @@
                   "string",
                   "null"
                 ]
+              },
+              "voidedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedById": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -1331,6 +1375,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "description": {
                 "type": "string"
               },
@@ -1372,6 +1422,26 @@
                 "type": "string"
               },
               "voidReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedById": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -1564,6 +1634,12 @@
                   "null"
                 ]
               },
+              "receivedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "rejectionReason": {
                 "type": [
                   "string",
@@ -1583,6 +1659,12 @@
               "submittedById": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "submittedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "totalAmount": {
                 "format": "int64",
@@ -1912,6 +1994,12 @@
                   "null"
                 ]
               },
+              "closedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "createdAt": {
                 "format": "date-time",
                 "type": "string"
@@ -1939,6 +2027,12 @@
               },
               "reopenedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reopenedByName": {
                 "type": [
                   "string",
                   "null"
@@ -2161,6 +2255,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "description": {
                 "type": "string"
               },
@@ -2198,6 +2298,26 @@
                 "type": "string"
               },
               "voidReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedById": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -2303,6 +2423,12 @@
               "createdById": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "description": {
                 "type": "string"
@@ -2539,6 +2665,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "receivedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "remainingAmount": {
                 "format": "int64",
                 "type": "integer"
@@ -2554,6 +2686,26 @@
                 "type": "integer"
               },
               "voidReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedById": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -2873,6 +3025,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "dueDate": {
                 "format": "date",
                 "type": [
@@ -2993,6 +3151,26 @@
                   "null"
                 ]
               },
+              "voidedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedById": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "waivedAmount": {
                 "format": "int64",
                 "type": "integer"
@@ -3099,6 +3277,12 @@
               "approvedById": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "approvedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "createdAt": {
                 "format": "date-time",
@@ -3243,6 +3427,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "receivedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "status": {
                 "$ref": "#/components/schemas/PaymentStatus"
               },
@@ -3255,6 +3445,26 @@
                 "type": "string"
               },
               "voidReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedById": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -3332,6 +3542,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "processedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "savingsAccountId": {
                 "format": "uuid",
                 "type": "string"
@@ -3354,6 +3570,26 @@
                 "type": "string"
               },
               "voidReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedById": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -3536,6 +3772,12 @@
               },
               "reviewedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reviewedByName": {
                 "type": [
                   "string",
                   "null"
@@ -3956,12 +4198,24 @@
                     "null"
                   ]
                 },
+                "approvedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "createdAt": {
                   "format": "date-time",
                   "type": "string"
                 },
                 "createdById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdByName": {
                   "type": [
                     "string",
                     "null"
@@ -4380,6 +4634,12 @@
                     "null"
                   ]
                 },
+                "closedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "createdAt": {
                   "format": "date-time",
                   "type": "string"
@@ -4407,6 +4667,12 @@
                 },
                 "reopenedById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reopenedByName": {
                   "type": [
                     "string",
                     "null"
@@ -4833,6 +5099,12 @@
                 "approvedById": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "approvedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "createdAt": {
                   "format": "date-time",
@@ -5328,6 +5600,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "approvedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "billId": {
             "format": "uuid",
             "type": "string"
@@ -5632,12 +5910,24 @@
               "null"
             ]
           },
+          "approvedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
           },
           "createdById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdByName": {
             "type": [
               "string",
               "null"
@@ -6228,6 +6518,12 @@
               "null"
             ]
           },
+          "approvedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "budgetWarningConfirmed": {
             "type": "boolean"
           },
@@ -6252,6 +6548,12 @@
           "createdById": {
             "format": "uuid",
             "type": "string"
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "description": {
             "type": "string"
@@ -6323,6 +6625,26 @@
               "string",
               "null"
             ]
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedById": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6376,6 +6698,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "type": "string"
           },
@@ -6417,6 +6745,26 @@
             "type": "string"
           },
           "voidReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedById": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -6680,6 +7028,12 @@
               "null"
             ]
           },
+          "receivedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "rejectionReason": {
             "type": [
               "string",
@@ -6699,6 +7053,12 @@
           "submittedById": {
             "format": "uuid",
             "type": "string"
+          },
+          "submittedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "totalAmount": {
             "format": "int64",
@@ -8114,6 +8474,12 @@
               "null"
             ]
           },
+          "closedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -8141,6 +8507,12 @@
           },
           "reopenedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reopenedByName": {
             "type": [
               "string",
               "null"
@@ -8419,6 +8791,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "type": "string"
           },
@@ -8456,6 +8834,26 @@
             "type": "string"
           },
           "voidReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedById": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -8832,6 +9230,12 @@
           "createdById": {
             "format": "uuid",
             "type": "string"
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "description": {
             "type": "string"
@@ -9331,6 +9735,12 @@
                     "null"
                   ]
                 },
+                "approvedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "budgetWarningConfirmed": {
                   "type": "boolean"
                 },
@@ -9355,6 +9765,12 @@
                 "createdById": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "createdByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "description": {
                   "type": "string"
@@ -9426,6 +9842,26 @@
                     "string",
                     "null"
                   ]
+                },
+                "voidedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedById": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -9485,6 +9921,12 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "createdByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "description": {
                   "type": "string"
                 },
@@ -9526,6 +9968,26 @@
                   "type": "string"
                 },
                 "voidReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedById": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedByName": {
                   "type": [
                     "string",
                     "null"
@@ -9616,6 +10078,12 @@
                     "null"
                   ]
                 },
+                "receivedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "rejectionReason": {
                   "type": [
                     "string",
@@ -9635,6 +10103,12 @@
                 "submittedById": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "submittedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "totalAmount": {
                   "format": "int64",
@@ -9701,6 +10175,12 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "createdByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "description": {
                   "type": "string"
                 },
@@ -9738,6 +10218,26 @@
                   "type": "string"
                 },
                 "voidReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedById": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedByName": {
                   "type": [
                     "string",
                     "null"
@@ -9794,6 +10294,12 @@
                 "createdById": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "createdByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "description": {
                   "type": "string"
@@ -9917,6 +10423,12 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "createdByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "dueDate": {
                   "format": "date",
                   "type": [
@@ -10032,6 +10544,26 @@
                   "type": "string"
                 },
                 "voidReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedById": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedByName": {
                   "type": [
                     "string",
                     "null"
@@ -10234,6 +10766,12 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "receivedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "status": {
                   "$ref": "#/components/schemas/PaymentStatus"
                 },
@@ -10246,6 +10784,26 @@
                   "type": "string"
                 },
                 "voidReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedById": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedByName": {
                   "type": [
                     "string",
                     "null"
@@ -10365,6 +10923,12 @@
                 },
                 "reviewedById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reviewedByName": {
                   "type": [
                     "string",
                     "null"
@@ -10744,6 +11308,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "receivedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "remainingAmount": {
             "format": "int64",
             "type": "integer"
@@ -10759,6 +11329,26 @@
             "type": "integer"
           },
           "voidReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedById": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -11703,6 +12293,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "dueDate": {
             "format": "date",
             "type": [
@@ -11818,6 +12414,26 @@
             "type": "string"
           },
           "voidReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedById": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -12027,6 +12643,12 @@
           "approvedById": {
             "format": "uuid",
             "type": "string"
+          },
+          "approvedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "createdAt": {
             "format": "date-time",
@@ -12258,6 +12880,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "receivedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/PaymentStatus"
           },
@@ -12270,6 +12898,26 @@
             "type": "string"
           },
           "voidReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedById": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -12439,6 +13087,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "processedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "savingsAccountId": {
             "format": "uuid",
             "type": "string"
@@ -12461,6 +13115,26 @@
             "type": "string"
           },
           "voidReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedById": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -12706,6 +13380,12 @@
           },
           "reviewedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewedByName": {
             "type": [
               "string",
               "null"
