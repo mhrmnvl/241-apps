@@ -1,4 +1,3 @@
-use platform_core::gender::UserGender;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -123,7 +122,6 @@ pub struct StudentBiodataDto {
     pub birth_place: Option<String>,
     #[schema(format = Date)]
     pub birth_date: Option<String>,
-    #[schema(value_type = Option<UserGender>)]
     pub gender: Option<String>,
     pub religion: Option<String>,
     pub family_status: Option<String>,

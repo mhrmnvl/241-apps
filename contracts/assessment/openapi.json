@@ -9152,13 +9152,9 @@
             ]
           },
           "gender": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/UserGender"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "string",
+              "null"
             ]
           },
           "guardianAddress": {

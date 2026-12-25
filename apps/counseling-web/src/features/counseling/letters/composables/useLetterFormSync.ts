@@ -1,3 +1,4 @@
+import type { FormValue } from '@mts241alikhlash/ui/form'
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { weekdayOrEmpty } from '@/shared/format'
 import { watch } from 'vue'
@@ -18,7 +19,7 @@ interface SyncDeps {
   today: string
   isEditing: Ref<boolean>
   values: LetterFormValues
-  setFieldValue: (name: string, value: unknown) => void
+  setFieldValue: (name: string, value: FormValue) => void
   resetForm: (state?: { values?: Partial<LetterFormValues> }) => void
   detail: Ref<LetterDetail | null>
   settings: Ref<LetterSettings | null>

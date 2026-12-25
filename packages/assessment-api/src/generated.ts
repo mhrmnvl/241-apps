@@ -3534,7 +3534,7 @@ export interface components {
             familyStatus?: string | null;
             fatherJob?: string | null;
             fatherName?: string | null;
-            gender?: components["schemas"]["UserGender"] | null;
+            gender?: string | null;
             guardianAddress?: string | null;
             guardianJob?: string | null;
             guardianName?: string | null;
