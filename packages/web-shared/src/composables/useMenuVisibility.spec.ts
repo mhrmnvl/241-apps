@@ -43,12 +43,11 @@ function visible(permissions: string[]) {
 
 describe('useMenuVisibility', () => {
   it('shows an item only when the user holds its permission', () => {
-    expect(visible(['admissions.read'])).toEqual([
+    expect(visible(['admissions.read'])).toEqual(['/admin'])
+    expect(visible(['admissions.read', 'admission-waves.read'])).toEqual([
       '/admin',
+      '/admin/waves',
     ])
-    expect(
-      visible(['admissions.read', 'admission-waves.read']),
-    ).toEqual(['/admin', '/admin/waves'])
   })
 
   it('honors requiredAnyPermission', () => {

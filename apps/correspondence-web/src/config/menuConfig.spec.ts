@@ -4,7 +4,10 @@ import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMe
 import { correspondenceMenuSections, menuSections } from './menuConfig'
 
 function visibleItems(permissions: string[]) {
-  const { filteredSections } = useMenuVisibility(correspondenceMenuSections, ref(permissions))
+  const { filteredSections } = useMenuVisibility(
+    correspondenceMenuSections,
+    ref(permissions),
+  )
   return computed(() =>
     filteredSections.value.flatMap((section) =>
       section.items.flatMap((item) => item.items ?? [item]),
