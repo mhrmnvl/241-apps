@@ -14,7 +14,7 @@ use crate::modules::exam_offline::domain::{
 };
 use crate::modules::exam_offline::repo::results::list_by_schedules;
 use crate::modules::exam_offline::repo::seats::{SeatedStudent, list_seats_by_events};
-use crate::modules::exam_rooms::list_absences_by_schedule_students;
+use crate::modules::exam_rooms::list_absences_by_schedules;
 use crate::modules::exam_schedules::{ExamSchedule, list_offline_by_semester};
 use crate::shared::grading_scope::GradingScope;
 use crate::state::ExamState;
@@ -80,18 +80,12 @@ async fn load_scoped_offline_schedules(
     attach_offline_activities(state, allowed).await
 }
 
-async fn count_schedule(
-    state: &ExamState,
+fn count_schedule(
     schedule_id: Uuid,
     student_ids: &[Uuid],
     results: &[OfflineResult],
-) -> Result<ScheduleCounts, AppError> {
-    let absences = if student_ids.is_empty() {
-        Vec::new()
-    } else {
-        list_absences_by_schedule_students(&state.pool, schedule_id, student_ids).await?
-    };
-    let absent_set: HashSet<Uuid> = absences.into_iter().map(|a| a.student_id).collect();
+    absent: &HashSet<(Uuid, Uuid)>,
+) -> ScheduleCounts {
     let by_student: HashMap<Uuid, &OfflineResult> = results
         .iter()
         .filter(|r| r.schedule_id == schedule_id)
@@ -106,7 +100,10 @@ async fn count_schedule(
     };
     for &sid in student_ids {
         let res = by_student.get(&sid).copied();
-        match offline_state_of(absent_set.contains(&sid), res.and_then(|r| r.raw_score)) {
+        match offline_state_of(
+            absent.contains(&(schedule_id, sid)),
+            res.and_then(|r| r.raw_score),
+        ) {
             OfflineStudentState::Absent => counts.absent += 1,
             OfflineStudentState::Missing => counts.missing += 1,
             OfflineStudentState::Scored => {
@@ -117,17 +114,17 @@ async fn count_schedule(
             }
         }
     }
-    Ok(counts)
+    counts
 }
 
-async fn build_schedule_rows(
-    state: &ExamState,
+fn build_schedule_rows(
     with_activity: Vec<(ExamSchedule, ExamActivity)>,
     subject_name: &HashMap<Uuid, String>,
     classroom_name: &HashMap<Uuid, Option<String>>,
     results: &[OfflineResult],
+    absent: &HashSet<(Uuid, Uuid)>,
     seats_by_event: &HashMap<Uuid, Vec<SeatedStudent>>,
-) -> Result<Vec<OfflineScheduleRow>, AppError> {
+) -> Vec<OfflineScheduleRow> {
     let mut out = Vec::with_capacity(with_activity.len());
     for (schedule, activity) in with_activity {
         let seats = schedule
@@ -135,7 +132,7 @@ async fn build_schedule_rows(
             .and_then(|eid| seats_by_event.get(&eid))
             .map_or(&[][..], Vec::as_slice);
         let student_ids = seated_student_ids(seats, schedule.classroom_id);
-        let counts = count_schedule(state, schedule.id, &student_ids, results).await?;
+        let counts = count_schedule(schedule.id, &student_ids, results, absent);
         let subject_id = schedule.subject_id.unwrap_or_else(Uuid::nil);
         out.push(OfflineScheduleRow {
             schedule_id: schedule.id,
@@ -158,7 +155,7 @@ async fn build_schedule_rows(
             published: counts.published,
         });
     }
-    Ok(out)
+    out
 }
 
 pub(crate) async fn list_offline_schedules(
@@ -181,23 +178,27 @@ pub(crate) async fn list_offline_schedules(
         .collect::<HashSet<_>>()
         .into_iter()
         .collect();
-    let (subjects, classrooms, results, seats_by_event) = tokio::try_join!(
+    let (subjects, classrooms, results, absences, seats_by_event) = tokio::try_join!(
         async { state.academic.subjects_by_ids(&subject_ids).await },
         async { state.academic.classrooms_by_ids(&classroom_ids).await },
         list_by_schedules(&state.pool, &schedule_ids),
+        list_absences_by_schedules(&state.pool, &schedule_ids),
         list_seats_by_events(&state.pool, &event_ids),
     )?;
     let subject_name: HashMap<Uuid, String> =
         subjects.into_iter().map(|s| (s.id, s.name)).collect();
     let classroom_name: HashMap<Uuid, Option<String>> =
         classrooms.into_iter().map(|c| (c.id, c.name)).collect();
-    build_schedule_rows(
-        state,
+    let absent = absences
+        .into_iter()
+        .map(|a| (a.schedule_id, a.student_id))
+        .collect();
+    Ok(build_schedule_rows(
         with_activity,
         &subject_name,
         &classroom_name,
         &results,
+        &absent,
         &seats_by_event,
-    )
-    .await
+    ))
 }
