@@ -5,6 +5,7 @@ use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
 use uuid::Uuid;
 
+use crate::change_log::ChangeActor;
 use crate::error::AppError;
 use crate::identity::IdentityPort;
 
@@ -51,6 +52,9 @@ where
             .await?
             .ok_or_else(|| AppError::unauthorized("SESSION_ENDED"))?;
 
+        if let Some(actor) = parts.extensions.get::<ChangeActor>() {
+            actor.set(&identity.user_id);
+        }
         Ok(Self {
             user_id: identity.user_id,
             username: identity.username,

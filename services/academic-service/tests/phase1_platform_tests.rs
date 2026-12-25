@@ -1,3 +1,6 @@
+#[path = "common/audit.rs"]
+mod audit;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -765,6 +768,7 @@ async fn academic_state_implements_identity_and_provisioning_traits() -> TestRes
         provisioning_token: PROV_TOKEN.to_owned(),
         rollover_request_timeout: Duration::from_secs(60),
         identity: Arc::new(DummyIdentity),
+        audit_log: audit::RecordedAuditLog::shared(),
         profile_lookup: Arc::new(HttpProfileLookup::new(
             client.clone(),
             "http://127.0.0.1:1".to_owned(),

@@ -3,6 +3,9 @@
     reason = "shared test harness helpers used across integration test crates"
 )]
 
+mod audit;
+mod identity;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -17,8 +20,9 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
+use platform_core::audit_log::AuditLogClient;
 use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
+use platform_core::identity::IdentityPort;
 use platform_core::time::jakarta_tz;
 use serde_json::Value;
 use sqlx::PgPool;
@@ -26,55 +30,12 @@ use tokio::sync::RwLock;
 use tower::ServiceExt;
 use uuid::Uuid;
 
+pub use audit::RecordedAuditLog;
+pub use identity::StubIdentityPort;
+
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 pub const TEST_PROV_TOKEN: &str = "test-prov-token";
-
-#[derive(Default)]
-pub struct StubIdentityPort {
-    tokens: RwLock<HashMap<String, Identity>>,
-    fail_503: AtomicBool,
-}
-
-impl StubIdentityPort {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub async fn insert(&self, token: &str, identity: Identity) {
-        self.tokens.write().await.insert(token.to_owned(), identity);
-    }
-
-    pub async fn grant(&self, token: &str, permissions: &[&str]) -> Uuid {
-        let user_id = Uuid::new_v4();
-        self.insert(
-            token,
-            Identity {
-                user_id: user_id.to_string(),
-                username: format!("user-{token}"),
-                session_id: format!("sess-{token}"),
-                roles: Vec::new(),
-                permissions: permissions.iter().map(|p| (*p).to_owned()).collect(),
-            },
-        )
-        .await;
-        user_id
-    }
-
-    pub fn set_fail_503(&self, fail: bool) {
-        self.fail_503.store(fail, Ordering::SeqCst);
-    }
-}
-
-#[async_trait]
-impl IdentityPort for StubIdentityPort {
-    async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
-        if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
-        }
-        Ok(self.tokens.read().await.get(access_token).cloned())
-    }
-}
 
 #[derive(Default)]
 pub struct MockProfileLookup {
@@ -381,6 +342,7 @@ impl StudentLookupPort for MockStudentLookup {
 pub struct TestApp {
     pub router: Router,
     pub identity: Arc<StubIdentityPort>,
+    pub audit_log: Arc<RecordedAuditLog>,
     pub profile_lookup: Arc<MockProfileLookup>,
     pub employee_lookup: Arc<MockEmployeeLookup>,
     pub student_lookup: Arc<MockStudentLookup>,
@@ -389,6 +351,7 @@ pub struct TestApp {
 impl TestApp {
     pub fn new(pool: PgPool) -> Self {
         let identity = Arc::new(StubIdentityPort::new());
+        let audit_log = RecordedAuditLog::shared();
         let profile_lookup = Arc::new(MockProfileLookup::new());
         let employee_lookup = Arc::new(MockEmployeeLookup::new());
         let student_lookup = Arc::new(MockStudentLookup::new());
@@ -398,6 +361,7 @@ impl TestApp {
             provisioning_token: TEST_PROV_TOKEN.to_owned(),
             rollover_request_timeout: Duration::from_secs(60),
             identity: Arc::clone(&identity) as Arc<dyn IdentityPort>,
+            audit_log: Arc::clone(&audit_log) as Arc<dyn AuditLogClient>,
             profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookupPort>,
             employee_lookup: Arc::clone(&employee_lookup) as Arc<dyn EmployeeLookupPort>,
             student_lookup: Arc::clone(&student_lookup) as Arc<dyn StudentLookupPort>,
@@ -406,6 +370,7 @@ impl TestApp {
         Self {
             router,
             identity,
+            audit_log,
             profile_lookup,
             employee_lookup,
             student_lookup,

@@ -1,21 +1,11 @@
 mod common;
 
-use std::sync::Arc;
-use std::time::Duration;
-
-use academic_service::app::build_router;
-use academic_service::platform::employee_lookup::{EmployeeLookupPort, EmployeeRef};
-use academic_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use academic_service::platform::student_lookup::{StudentLookupPort, StudentRef};
-use academic_service::state::AcademicState;
+use academic_service::platform::employee_lookup::EmployeeRef;
+use academic_service::platform::profile_lookup::ProfileSummary;
+use academic_service::platform::student_lookup::StudentRef;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use common::{
-    MockEmployeeLookup, MockProfileLookup, MockStudentLookup, StubIdentityPort, TEST_PROV_TOKEN,
-    TestApp, TestResult, send_json,
-};
-use platform_core::identity::IdentityPort;
-use platform_core::time::jakarta_tz;
+use common::{TestApp, TestResult, send_json};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -954,19 +944,9 @@ async fn classrooms_11_internal_endpoints_wire_compat_and_zero_overfetch(
 async fn app_router_mounts_health_request_id_body_limit_and_classrooms_openapi(
     pool: PgPool,
 ) -> TestResult {
-    let identity = Arc::new(StubIdentityPort::new());
-    identity.grant("admin", &["classrooms.create"]).await;
-    let state = AcademicState {
-        pool,
-        tz: jakarta_tz(),
-        provisioning_token: TEST_PROV_TOKEN.to_owned(),
-        rollover_request_timeout: Duration::from_secs(60),
-        identity: identity as Arc<dyn IdentityPort>,
-        profile_lookup: Arc::new(MockProfileLookup::new()) as Arc<dyn ProfileLookupPort>,
-        employee_lookup: Arc::new(MockEmployeeLookup::new()) as Arc<dyn EmployeeLookupPort>,
-        student_lookup: Arc::new(MockStudentLookup::new()) as Arc<dyn StudentLookupPort>,
-    };
-    let router = build_router(state);
+    let app = TestApp::new(pool);
+    app.identity.grant("admin", &["classrooms.create"]).await;
+    let router = app.router;
 
     let health_resp = router
         .clone()
