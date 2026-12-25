@@ -137,7 +137,7 @@ mod tests {
 
     use super::*;
     use crate::modules::exam_activities::ExamOfflineKind;
-    use crate::modules::exam_offline::domain::{OfflineRosterRow, OfflineStudentState};
+    use crate::modules::exam_offline::domain::{OfflineRosterRow, OfflineStudentStatus};
     use crate::modules::exam_offline::sheet_builder::{
         ScoreSheetBuildInput, build_score_sheet_xlsx,
     };
@@ -224,7 +224,7 @@ mod tests {
                     student_id: Uuid::from_u128(1),
                     participant_number: Some("7-001".to_owned()),
                     name: Some("=HYPERLINK(\"http://x\",\"klik\")".to_owned()),
-                    state: OfflineStudentState::Scored,
+                    status: OfflineStudentStatus::Scored,
                     raw_score: Some(42.5),
                     note: Some("=1+1".to_owned()),
                     publication: None,
@@ -233,7 +233,7 @@ mod tests {
                     student_id: Uuid::from_u128(2),
                     participant_number: Some("7-002".to_owned()),
                     name: Some("Budi".to_owned()),
-                    state: OfflineStudentState::Absent,
+                    status: OfflineStudentStatus::Absent,
                     raw_score: None,
                     note: None,
                     publication: None,

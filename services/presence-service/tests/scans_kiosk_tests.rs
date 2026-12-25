@@ -1250,7 +1250,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
     let (ok_bounds, b_bounds) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/scans?dateFrom=2026-08-10&dateTo=2026-08-10",
+        "/presence/scans?fromDate=2026-08-10&toDate=2026-08-10",
         Some("scan-reader"),
         None,
         None,
@@ -1271,7 +1271,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
         &harness.router,
         Method::GET,
         &format!(
-            "/presence/scans?deviceId={dev_a}&credentialId={cred_a}&outcome=ACCEPTED&dateFrom=2026-08-10T01:00:00Z"
+            "/presence/scans?deviceId={dev_a}&credentialId={cred_a}&outcome=ACCEPTED&fromDate=2026-08-10T01:00:00Z"
         ),
         Some("scan-reader"),
         None,
@@ -1285,7 +1285,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
     let (bad_date, _) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/scans?dateFrom=not-a-date",
+        "/presence/scans?fromDate=not-a-date",
         Some("scan-reader"),
         None,
         None,

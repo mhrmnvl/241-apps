@@ -3008,7 +3008,7 @@ export interface components {
             limitDate?: string | null;
             note?: string | null;
             registrationNumber: string;
-            state: components["schemas"]["LateDocumentState"];
+            status: components["schemas"]["LateDocumentStatus"];
             urgency: components["schemas"]["LateDocumentUrgency"];
             waveName: string;
         };
@@ -3023,9 +3023,9 @@ export interface components {
             verifiedAt?: string | null;
         };
         /** @enum {string} */
-        LateDocumentState: "MISSING" | "PENDING" | "REJECTED" | "APPROVED";
+        LateDocumentStatus: "MISSING" | "PENDING" | "REJECTED" | "APPROVED";
         /** @enum {string} */
-        LateDocumentStateFilter: "OPEN" | "MISSING" | "PENDING" | "REJECTED" | "APPROVED";
+        LateDocumentStatusFilter: "OPEN" | "MISSING" | "PENDING" | "REJECTED" | "APPROVED";
         /** @enum {string} */
         LateDocumentUrgency: "ON_TIME" | "LATE" | "OVERDUE";
         LateDocumentYearDto: {
@@ -3477,7 +3477,7 @@ export interface components {
                 limitDate?: string | null;
                 note?: string | null;
                 registrationNumber: string;
-                state: components["schemas"]["LateDocumentState"];
+                status: components["schemas"]["LateDocumentStatus"];
                 urgency: components["schemas"]["LateDocumentUrgency"];
                 waveName: string;
             }[];
@@ -7126,7 +7126,7 @@ export interface operations {
                 limit?: number;
                 page?: number;
                 search?: string;
-                state?: components["schemas"]["LateDocumentStateFilter"];
+                status?: components["schemas"]["LateDocumentStatusFilter"];
                 waveId?: string;
             };
             header?: never;

@@ -6673,8 +6673,8 @@
           "registrationNumber": {
             "type": "string"
           },
-          "state": {
-            "$ref": "#/components/schemas/LateDocumentState"
+          "status": {
+            "$ref": "#/components/schemas/LateDocumentStatus"
           },
           "urgency": {
             "$ref": "#/components/schemas/LateDocumentUrgency"
@@ -6691,7 +6691,7 @@
           "waveName",
           "documentTypeId",
           "documentTypeName",
-          "state",
+          "status",
           "urgency"
         ],
         "type": "object"
@@ -6730,7 +6730,7 @@
         ],
         "type": "object"
       },
-      "LateDocumentState": {
+      "LateDocumentStatus": {
         "enum": [
           "MISSING",
           "PENDING",
@@ -6739,7 +6739,7 @@
         ],
         "type": "string"
       },
-      "LateDocumentStateFilter": {
+      "LateDocumentStatusFilter": {
         "enum": [
           "OPEN",
           "MISSING",
@@ -8391,8 +8391,8 @@
                 "registrationNumber": {
                   "type": "string"
                 },
-                "state": {
-                  "$ref": "#/components/schemas/LateDocumentState"
+                "status": {
+                  "$ref": "#/components/schemas/LateDocumentStatus"
                 },
                 "urgency": {
                   "$ref": "#/components/schemas/LateDocumentUrgency"
@@ -8409,7 +8409,7 @@
                 "waveName",
                 "documentTypeId",
                 "documentTypeName",
-                "state",
+                "status",
                 "urgency"
               ],
               "type": "object"
@@ -14547,10 +14547,10 @@
           },
           {
             "in": "query",
-            "name": "state",
+            "name": "status",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/LateDocumentStateFilter"
+              "$ref": "#/components/schemas/LateDocumentStatusFilter"
             }
           }
         ],

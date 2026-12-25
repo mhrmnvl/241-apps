@@ -54,7 +54,7 @@ export function createSemesterColumns(
   if (actions.showActions) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       enableSorting: false,
       enableHiding: false,
       meta: { align: 'center' },

@@ -21,7 +21,7 @@ use crate::state::CorrespondenceState;
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListSignersQuery {
-    pub include_inactive: Option<bool>,
+    pub is_active: Option<bool>,
 }
 
 #[derive(ToSchema)]
@@ -76,7 +76,7 @@ pub(crate) async fn handle_list_signers(
             "correspondence-letters.read",
         ],
     )?;
-    let signers = list_signers::execute(&state, query.include_inactive.unwrap_or(false)).await?;
+    let signers = list_signers::execute(&state, query.is_active).await?;
     Ok(ApiResponse::ok(signers))
 }
 

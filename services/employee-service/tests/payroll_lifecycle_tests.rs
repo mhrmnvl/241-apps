@@ -266,14 +266,8 @@ async fn components_list_uses_natural_type_sort_and_include_inactive_flag(
         vec!["GAPOK", "TUNJ_A", "TUNJ_B", "HADIR"]
     );
 
-    let (_, with_inactive) = send_json(
-        &app,
-        Method::GET,
-        "/payroll/components?includeInactive=true",
-        Some("t"),
-        None,
-    )
-    .await?;
+    let (_, with_inactive) =
+        send_json(&app, Method::GET, "/payroll/components", Some("t"), None).await?;
     assert_eq!(
         data_codes(&with_inactive)?,
         vec!["GAPOK", "TUNJ_A", "TUNJ_B", "HADIR", "POT_BPJS"]

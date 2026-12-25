@@ -62,7 +62,7 @@ export function buildPrintRaporColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) =>
         h(ActionCell, {
           hideEdit: true,

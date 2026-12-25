@@ -5016,7 +5016,7 @@
           },
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": [
@@ -7393,7 +7393,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": [
@@ -7723,7 +7723,7 @@
           },
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": [

@@ -3,7 +3,7 @@ use std::cmp::Ordering;
 use jiff::Timestamp;
 use jiff::civil::Date;
 
-use super::dto::{LateDocumentState, LateDocumentUrgency};
+use super::dto::{LateDocumentStatus, LateDocumentUrgency};
 use crate::shared::enums::{AdmissionDocumentStatus, AdmissionStatus};
 use crate::shared::time::{add_months_clamped, end_of_day_jakarta};
 
@@ -31,23 +31,23 @@ pub fn derive_late_document(
     now: Timestamp,
     limit_date: Option<Timestamp>,
     overdue_after: Option<Timestamp>,
-) -> (LateDocumentState, LateDocumentUrgency) {
-    let state = match document_status {
-        None => LateDocumentState::Missing,
-        Some(AdmissionDocumentStatus::Pending) => LateDocumentState::Pending,
-        Some(AdmissionDocumentStatus::Rejected) => LateDocumentState::Rejected,
-        Some(AdmissionDocumentStatus::Approved) => LateDocumentState::Approved,
+) -> (LateDocumentStatus, LateDocumentUrgency) {
+    let status = match document_status {
+        None => LateDocumentStatus::Missing,
+        Some(AdmissionDocumentStatus::Pending) => LateDocumentStatus::Pending,
+        Some(AdmissionDocumentStatus::Rejected) => LateDocumentStatus::Rejected,
+        Some(AdmissionDocumentStatus::Approved) => LateDocumentStatus::Approved,
     };
-    if state == LateDocumentState::Approved {
-        return (state, LateDocumentUrgency::OnTime);
+    if status == LateDocumentStatus::Approved {
+        return (status, LateDocumentUrgency::OnTime);
     }
     if overdue_after.is_some_and(|d| now > d) {
-        return (state, LateDocumentUrgency::Overdue);
+        return (status, LateDocumentUrgency::Overdue);
     }
     if limit_date.is_some_and(|d| now > d) {
-        return (state, LateDocumentUrgency::Late);
+        return (status, LateDocumentUrgency::Late);
     }
-    (state, LateDocumentUrgency::OnTime)
+    (status, LateDocumentUrgency::OnTime)
 }
 
 const fn urgency_rank(u: LateDocumentUrgency) -> u8 {
@@ -104,7 +104,7 @@ mod tests {
 
         assert_eq!(
             derive_late_document(None, limit, Some(limit), Some(overdue)),
-            (LateDocumentState::Missing, LateDocumentUrgency::OnTime)
+            (LateDocumentStatus::Missing, LateDocumentUrgency::OnTime)
         );
         assert_eq!(
             derive_late_document(
@@ -113,7 +113,7 @@ mod tests {
                 Some(limit),
                 Some(overdue),
             ),
-            (LateDocumentState::Pending, LateDocumentUrgency::Late)
+            (LateDocumentStatus::Pending, LateDocumentUrgency::Late)
         );
         assert_eq!(
             derive_late_document(
@@ -122,7 +122,7 @@ mod tests {
                 Some(limit),
                 Some(overdue),
             ),
-            (LateDocumentState::Rejected, LateDocumentUrgency::Overdue)
+            (LateDocumentStatus::Rejected, LateDocumentUrgency::Overdue)
         );
         assert_eq!(
             derive_late_document(
@@ -131,7 +131,7 @@ mod tests {
                 Some(limit),
                 Some(overdue),
             ),
-            (LateDocumentState::Approved, LateDocumentUrgency::OnTime)
+            (LateDocumentStatus::Approved, LateDocumentUrgency::OnTime)
         );
         Ok(())
     }

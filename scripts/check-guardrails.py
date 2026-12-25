@@ -35,6 +35,22 @@ ROLES_FIELD_RE = re.compile(r"\.roles\b")
 STANDARD_LAYERS = ("envelope_rejection", "apply_standard_layers")
 
 
+FILTER_NAMES = {
+    "q": "search",
+    "keyword": "search",
+    "from": "fromDate",
+    "to": "toDate",
+    "dateFrom": "fromDate",
+    "dateTo": "toDate",
+    "startDate": "fromDate",
+    "endDate": "toDate",
+    "includeInactive": "isActive",
+    "active": "isActive",
+    "state": "status",
+}
+OAUTH_PATHS = ("/auth/", "/sso/")
+
+
 def find_comment_line(source: str) -> int | None:
     i = 0
     n = len(source)
@@ -160,6 +176,18 @@ def check_test_file_size(
     return None
 
 
+def check_filter_names(root: pathlib.Path) -> list[str]:
+    errors = []
+    for contract in sorted(root.glob("contracts/*/openapi.json")):
+        for path, operations in json.loads(contract.read_text())["paths"].items():
+            for operation in operations.values():
+                parameters = operation.get("parameters", []) if isinstance(operation, dict) else []
+                for name in (p["name"] for p in parameters if p["in"] == "query"):
+                    if name in FILTER_NAMES and not path.startswith(OAUTH_PATHS):
+                        errors.append(f"{contract.parent.name} {path}: filter {name} must be {FILTER_NAMES[name]}")
+    return errors
+
+
 def check_workspace(
     root: pathlib.Path, test_size_baseline: dict[str, int] | None = None
 ) -> list[str]:
@@ -217,7 +245,7 @@ def main() -> int:
         if len(sys.argv) > 1
         else pathlib.Path(__file__).resolve().parent.parent
     )
-    errors = check_workspace(root)
+    errors = check_workspace(root) + check_filter_names(root)
     if errors:
         for err in errors:
             print(err, file=sys.stderr)

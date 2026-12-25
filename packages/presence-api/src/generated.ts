@@ -3825,7 +3825,7 @@ export interface operations {
     handle_list_leave_types: {
         parameters: {
             query?: {
-                includeInactive?: boolean;
+                isActive?: boolean;
             };
             header?: never;
             path?: never;
@@ -4043,8 +4043,8 @@ export interface operations {
     handle_list_non_working_days: {
         parameters: {
             query?: {
-                from?: string;
-                to?: string;
+                fromDate?: string;
+                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -4384,12 +4384,12 @@ export interface operations {
         parameters: {
             query?: {
                 credentialId?: string;
-                dateFrom?: string;
-                dateTo?: string;
                 deviceId?: string;
+                fromDate?: string;
                 limit?: number;
                 outcome?: components["schemas"]["ScanOutcome"];
                 page?: number;
+                toDate?: string;
             };
             header?: never;
             path?: never;

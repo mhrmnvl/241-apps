@@ -6,17 +6,16 @@ import type { CreateLeaveTypeInput, UpdateLeaveTypeInput } from '../types'
 
 export const leaveTypeKeys = {
   all: ['presence', 'leave-types'] as const,
-  list: (includeInactive: boolean) =>
-    [...leaveTypeKeys.all, includeInactive] as const,
+  list: (isActive?: boolean) => [...leaveTypeKeys.all, isActive] as const,
 }
 
 export function useLeaveTypes(
-  includeInactive = true,
+  isActive?: boolean,
   enabled: MaybeRefOrGetter<boolean> = true,
 ) {
   return useQuery({
-    queryKey: leaveTypeKeys.list(includeInactive),
-    queryFn: () => leaveTypeApi.list(includeInactive),
+    queryKey: leaveTypeKeys.list(isActive),
+    queryFn: () => leaveTypeApi.list(isActive),
     enabled: () => toValue(enabled),
     retry: (count, error) => !isHttpStatus(error, 403) && count < 1,
   })

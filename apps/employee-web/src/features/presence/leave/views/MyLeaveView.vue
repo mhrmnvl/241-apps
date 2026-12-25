@@ -26,7 +26,7 @@ const open = ref(false)
 const leavesQuery = useMyLeaves()
 const balancesQuery = useMyLeaveBalances()
 const leaveTypesQuery = useLeaveTypes(
-  false,
+  true,
   () => open.value || can('leave-types.read'),
 )
 const { submitMutation, withdrawMutation } = useLeaveMutations()

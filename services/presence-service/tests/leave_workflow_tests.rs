@@ -318,7 +318,7 @@ async fn leave_types_seeded_quota_coherence_and_delete_guard(pool: PgPool) -> Te
     let (_, with_inactive) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/leave-types?includeInactive=true",
+        "/presence/leave-types",
         Some("admin"),
         None,
         None,

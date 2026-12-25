@@ -3338,7 +3338,7 @@ export interface operations {
     handle_list_components: {
         parameters: {
             query?: {
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
             };
             header?: never;
             path?: never;

@@ -119,8 +119,8 @@ async fn count_filtered(
         .bind(filter.semester_id)
         .bind(filter.severity.map(EthicsSeverity::as_db))
         .bind(filter.status.map(IncidentStatus::as_db))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(pattern)
         .fetch_one(pool)
         .await?;
@@ -149,8 +149,8 @@ pub(in crate::modules::incidents) async fn list_paged(
         .bind(filter.semester_id)
         .bind(filter.severity.map(EthicsSeverity::as_db))
         .bind(filter.status.map(IncidentStatus::as_db))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(pattern.as_deref())
         .bind(page.limit)
         .bind(page.offset)
@@ -309,8 +309,8 @@ mod tests {
             semester_id: Some(sem_a),
             severity: Some(EthicsSeverity::Moderate),
             status: Some(IncidentStatus::FollowUp),
-            date_from: Some(jiff::civil::date(2026, 8, 14)),
-            date_to: Some(jiff::civil::date(2026, 8, 16)),
+            from_date: Some(jiff::civil::date(2026, 8, 14)),
+            to_date: Some(jiff::civil::date(2026, 8, 16)),
             search: Some("seragam".to_owned()),
             sort_by: IncidentSortBy::OccurredOn,
             sort_order: SortOrder::Desc,

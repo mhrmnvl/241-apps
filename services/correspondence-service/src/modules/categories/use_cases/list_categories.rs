@@ -8,11 +8,11 @@ use crate::state::CorrespondenceState;
 pub(crate) async fn execute(
     state: &CorrespondenceState,
     year: Option<i32>,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<LetterCategoryWithSequence>, AppError> {
     let resolved_year = match year {
         Some(value) => validate_year(value)?,
         None => i32::from(today_jakarta(&state.tz).year()),
     };
-    repo::list_with_sequence(&state.pool, resolved_year, include_inactive).await
+    repo::list_with_sequence(&state.pool, resolved_year, is_active).await
 }

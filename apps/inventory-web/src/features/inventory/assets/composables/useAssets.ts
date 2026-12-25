@@ -19,16 +19,16 @@ export function useAssets() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
-  const keyword = useQueryState('keyword', queryString(''))
+  const search = useQueryState('search', queryString(''))
   const categoryId = useQueryState('categoryId', queryString('all'))
   const locationId = useQueryState('locationId', queryString('all'))
   const statusId = useQueryState('statusId', queryString('all'))
   const conditionId = useQueryState('conditionId', queryString('all'))
 
-  const debouncedKeyword = refDebounced(keyword, 350)
+  const debouncedSearch = refDebounced(search, 350)
 
   watch(
-    [debouncedKeyword, categoryId, locationId, statusId, conditionId, pageSize],
+    [debouncedSearch, categoryId, locationId, statusId, conditionId, pageSize],
     () => {
       page.value = 1
     },
@@ -38,7 +38,7 @@ export function useAssets() {
     page: page.value,
     limit: pageSize.value,
     includeUnits: false,
-    keyword: debouncedKeyword.value.trim() || undefined,
+    search: debouncedSearch.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
     locationId: locationId.value !== 'all' ? locationId.value : undefined,
     statusId: statusId.value !== 'all' ? statusId.value : undefined,
@@ -81,7 +81,7 @@ export function useAssets() {
   return {
     page,
     pageSize,
-    keyword,
+    search,
     categoryId,
     locationId,
     statusId,

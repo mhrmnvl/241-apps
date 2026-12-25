@@ -22,13 +22,13 @@ pub(crate) async fn list_scans(
     query: ScanQuery,
     page: NormalizedPagination,
 ) -> Result<ScanListPage, AppError> {
-    let date_from = query
-        .date_from
+    let from_date = query
+        .from_date
         .as_deref()
         .map(|raw| parse_flexible_timestamp_bound(raw, &state.tz, false))
         .transpose()?;
-    let date_to = query
-        .date_to
+    let to_date = query
+        .to_date
         .as_deref()
         .map(|raw| parse_flexible_timestamp_bound(raw, &state.tz, true))
         .transpose()?;
@@ -36,8 +36,8 @@ pub(crate) async fn list_scans(
         device_id: query.device_id,
         credential_id: query.credential_id,
         outcome: query.outcome,
-        date_from,
-        date_to,
+        from_date,
+        to_date,
     };
     let (rows, total) = repo::list_paged(&state.pool, &filter, page).await?;
     let items = rows.into_iter().map(ScanListItemDto::from).collect();

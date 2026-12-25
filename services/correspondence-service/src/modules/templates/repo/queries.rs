@@ -18,7 +18,7 @@ pub(in crate::modules::templates) async fn list(
          WHERE deleted_at IS NULL
            AND ($1::uuid IS NULL OR category_id = $1)
            AND ($2::varchar IS NULL OR layout_type = $2)
-           AND ($3::bool OR is_active = true)
+           AND ($3::boolean IS NULL OR is_active = $3)
            AND (
                $4::text IS NULL
                OR name ILIKE $4 ESCAPE '\\'
@@ -29,7 +29,7 @@ pub(in crate::modules::templates) async fn list(
     let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(filter.category_id)
         .bind(filter.layout_type.map(LetterLayoutType::as_db))
-        .bind(filter.include_inactive)
+        .bind(filter.is_active)
         .bind(&search_pattern)
         .fetch_all(pool)
         .await?;

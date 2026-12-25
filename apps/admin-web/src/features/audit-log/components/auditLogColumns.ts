@@ -115,7 +115,7 @@ export function createAuditLogColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) =>

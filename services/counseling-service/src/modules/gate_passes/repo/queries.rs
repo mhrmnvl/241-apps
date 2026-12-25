@@ -65,8 +65,8 @@ async fn count_filtered(
         .bind(filter.classroom_id)
         .bind(filter.semester_id)
         .bind((filter.pass_date).map(jiff_sqlx::Date::from))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.direction.map(GatePassDirection::as_db))
         .bind(filter.status.map(GatePassStatus::as_db))
         .bind(pattern)
@@ -95,8 +95,8 @@ pub(in crate::modules::gate_passes) async fn list_paged(
         .bind(filter.classroom_id)
         .bind(filter.semester_id)
         .bind((filter.pass_date).map(jiff_sqlx::Date::from))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.direction.map(GatePassDirection::as_db))
         .bind(filter.status.map(GatePassStatus::as_db))
         .bind(pattern.as_deref())
@@ -255,8 +255,8 @@ mod tests {
             classroom_id: Some(class_a),
             semester_id: Some(sem_a),
             pass_date: Some(jiff::civil::date(2026, 8, 15)),
-            date_from: Some(jiff::civil::date(2026, 8, 14)),
-            date_to: Some(jiff::civil::date(2026, 8, 16)),
+            from_date: Some(jiff::civil::date(2026, 8, 14)),
+            to_date: Some(jiff::civil::date(2026, 8, 16)),
             direction: Some(GatePassDirection::ExitReturn),
             status: Some(GatePassStatus::Out),
             search: Some("gigi".to_owned()),

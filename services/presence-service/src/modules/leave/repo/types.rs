@@ -61,15 +61,15 @@ pub(in crate::modules::leave) struct UpdateLeaveTypeParams {
 
 pub(in crate::modules::leave) async fn list_leave_types(
     pool: &PgPool,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<LeaveTypeRow>, AppError> {
     let sql = format!(
         "SELECT {TYPE_COLUMNS} FROM leave_types \
-         WHERE deleted_at IS NULL AND ($1::bool OR is_active = true) \
+         WHERE deleted_at IS NULL AND ($1::boolean IS NULL OR is_active = $1) \
          ORDER BY name ASC, id ASC"
     );
     let rows: Vec<LeaveTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(include_inactive)
+        .bind(is_active)
         .fetch_all(pool)
         .await?;
     rows.into_iter().map(LeaveTypeRow::try_from).collect()

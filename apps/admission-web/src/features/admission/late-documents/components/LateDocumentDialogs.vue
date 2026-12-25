@@ -4,7 +4,7 @@ import type { DocumentTypeDto } from '../../document-types/types'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
 import type { PreviewableFile } from '../../shared/types'
 import type { WaveDto } from '../../waves/types'
-import type { LateDocumentRowDto, LateDocumentStateFilter } from '../types'
+import type { LateDocumentRowDto, LateDocumentStatusFilter } from '../types'
 import LateDocumentDecisionDialog from './LateDocumentDecisionDialog.vue'
 import LateDocumentFilterControls from './LateDocumentFilterControls.vue'
 import LateDocumentUploadDialog from './LateDocumentUploadDialog.vue'
@@ -21,7 +21,7 @@ defineProps<{
   previewFile: PreviewableFile | null
 }>()
 
-const stateFilter = defineModel<LateDocumentStateFilter>('stateFilter', {
+const statusFilter = defineModel<LateDocumentStatusFilter>('statusFilter', {
   required: true,
 })
 const typeFilter = defineModel<string>('typeFilter', { required: true })
@@ -49,7 +49,7 @@ const emit = defineEmits<{
     @reset="emit('resetFilters')"
   >
     <LateDocumentFilterControls
-      v-model:state-filter="stateFilter"
+      v-model:status-filter="statusFilter"
       v-model:type-filter="typeFilter"
       v-model:wave-filter="waveFilter"
       :late-types="lateTypes"

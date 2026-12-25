@@ -23,7 +23,7 @@ pub struct SebConfigRecord {
     pub name: String,
     pub config_key: String,
     pub storage_key: String,
-    pub active: bool,
+    pub is_active: bool,
     pub created_by_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -35,7 +35,7 @@ pub struct SebConfigDto {
     pub id: Uuid,
     pub name: String,
     pub config_key: String,
-    pub active: bool,
+    pub is_active: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -46,7 +46,7 @@ impl From<SebConfigRecord> for SebConfigDto {
             id: value.id,
             name: value.name,
             config_key: value.config_key,
-            active: value.active,
+            is_active: value.is_active,
             created_at: value.created_at,
             updated_at: value.updated_at,
         }
@@ -92,7 +92,7 @@ pub struct UpdateSebConfigRequest {
     #[serde(default)]
     pub name: Option<String>,
     #[serde(default)]
-    pub active: Option<bool>,
+    pub is_active: Option<bool>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

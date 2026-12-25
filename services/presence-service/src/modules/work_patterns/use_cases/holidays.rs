@@ -17,9 +17,9 @@ pub(crate) async fn list(
     pool: &PgPool,
     query: ListNonWorkingDaysQuery,
 ) -> Result<Vec<NonWorkingDayDto>, AppError> {
-    let from = query.from.as_deref().map(require_date).transpose()?;
-    let to = query.to.as_deref().map(require_date).transpose()?;
-    repo::holidays::list_holidays(pool, from, to).await
+    let from_date = query.from_date.as_deref().map(require_date).transpose()?;
+    let to_date = query.to_date.as_deref().map(require_date).transpose()?;
+    repo::holidays::list_holidays(pool, from_date, to_date).await
 }
 
 pub(crate) async fn bulk_import(

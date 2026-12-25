@@ -808,7 +808,7 @@ async fn assert_deactivate_clears_default(h: &TestHarness, default_id: Uuid) -> 
     let (s_all, all) = send_json(
         &h.app,
         Method::GET,
-        "/correspondence/signers?includeInactive=true",
+        "/correspondence/signers",
         "read-letters",
         None,
     )

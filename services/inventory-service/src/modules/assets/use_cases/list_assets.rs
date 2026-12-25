@@ -18,7 +18,7 @@ pub(in crate::modules::assets) async fn execute(
     }
     .normalize();
     let filter = AssetFilter {
-        keyword_pattern: contains_pattern(query.keyword.as_deref()),
+        search_pattern: contains_pattern(query.search.as_deref()),
         category_id: parse_optional_uuid_filter("categoryId", query.category_id.as_deref())?,
         location_id: parse_optional_uuid_filter("locationId", query.location_id.as_deref())?,
         status_id: parse_optional_uuid_filter("statusId", query.status_id.as_deref())?,

@@ -22,14 +22,14 @@ const isDisabled = computed(
 function handleSave(payload: {
   key: string
   itemCount: number
-  isEnabled: boolean
+  isActive: boolean
 }) {
   if (!canUpdate.value) return
   updateMutation.mutate({
     key: payload.key,
     body: {
       itemCount: payload.itemCount,
-      isEnabled: payload.isEnabled,
+      isActive: payload.isActive,
     },
   })
 }
