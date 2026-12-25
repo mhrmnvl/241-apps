@@ -178,7 +178,6 @@ async fn semester_by_academic_year_ordered_sequence_desc_without_student_service
     let year_id = insert_year(&pool, "2025/2026", 2025, true).await?;
     let odd_type = insert_semester_type(&pool, "ODD", 1).await?;
     let even_type = insert_semester_type(&pool, "EVEN", 2).await?;
-    let alpha_type = insert_semester_type(&pool, "ALPHA", 2).await?;
     let odd_id = insert_semester(
         &pool,
         year_id,
@@ -197,7 +196,6 @@ async fn semester_by_academic_year_ordered_sequence_desc_without_student_service
         Some("2026-06-20"),
     )
     .await?;
-    let alpha_id = insert_semester(&pool, year_id, alpha_type, false, None, None).await?;
 
     let path = format!("/semesters/by-academic-year/{year_id}");
     assert_eq!(
@@ -211,10 +209,10 @@ async fn semester_by_academic_year_ordered_sequence_desc_without_student_service
     assert_eq!(st, StatusCode::OK);
     let items: Vec<StudentSemesterWire> = serde_json::from_value(body["data"].clone())?;
     let ids: Vec<Uuid> = items.iter().map(|item| item.id).collect();
-    assert_eq!(ids, vec![alpha_id, even_id, odd_id]);
-    assert_eq!(items[1].start_date.as_deref(), Some("2026-01-05"));
-    assert_eq!(items[1].end_date.as_deref(), Some("2026-06-20"));
-    assert_eq!(items[2].start_date.as_deref(), Some("2025-07-14"));
+    assert_eq!(ids, vec![even_id, odd_id]);
+    assert_eq!(items[0].start_date.as_deref(), Some("2026-01-05"));
+    assert_eq!(items[0].end_date.as_deref(), Some("2026-06-20"));
+    assert_eq!(items[1].start_date.as_deref(), Some("2025-07-14"));
     assert_eq!(app.student_lookup.call_count(), 0);
     Ok(())
 }
@@ -259,6 +257,7 @@ async fn assert_semester_context_and_summary(
         sum_body["data"],
         json!({
             "id": active_id,
+            "typeCode": "EVEN",
             "typeName": "EVEN",
             "academicYearName": "2026/2027"
         })

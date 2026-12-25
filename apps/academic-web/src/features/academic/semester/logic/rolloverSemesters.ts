@@ -16,9 +16,7 @@ export function getRolloverTargetSemesters(
   if (!source) return []
 
   return semesters.filter(
-    (s) =>
-      s.type.code === 'EVEN' &&
-      s.academicYearId === source.academicYearId,
+    (s) => s.type.code === 'EVEN' && s.academicYearId === source.academicYearId,
   )
 }
 
@@ -31,9 +29,7 @@ export function resolveDefaultRolloverPair(semesters: readonly Semester[]): {
     return { sourceSemesterId: '', targetSemesterId: '' }
   }
 
-  const activeOdd = semesters.find(
-    (s) => s.isActive && s.type.code === 'ODD',
-  )
+  const activeOdd = semesters.find((s) => s.isActive && s.type.code === 'ODD')
 
   const activeSemester = semesters.find((s) => s.isActive)
   const sameYearOdd = activeSemester

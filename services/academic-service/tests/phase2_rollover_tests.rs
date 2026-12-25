@@ -267,11 +267,10 @@ async fn seed_semesters_and_classrooms(pool: &PgPool) -> Result<BaseEntities, sq
     let year_del = insert_year(pool, "2024/2025", 2024, true).await?;
     let t_odd = insert_semester_type(pool, "Ganjil", 1).await?;
     let t_even = insert_semester_type(pool, "Genap", 2).await?;
-    let t_del = insert_semester_type(pool, "Deleted", 3).await?;
     let sem_odd = insert_semester(pool, year1, t_odd, false).await?;
     let sem_even = insert_semester(pool, year1, t_even, false).await?;
     let sem_other_year = insert_semester(pool, year2, t_even, false).await?;
-    let sem_deleted = insert_semester(pool, year1, t_del, true).await?;
+    let sem_deleted = insert_semester(pool, year1, t_even, true).await?;
     let sem_deleted_year = insert_semester(pool, year_del, t_odd, false).await?;
     let cls = seed_classrooms(pool, year1).await?;
     Ok(BaseEntities {
@@ -465,13 +464,21 @@ async fn assert_target_db_state(pool: &PgPool, fx: &RolloverFixture) -> TestResu
     Ok(())
 }
 
+async fn replace_even_semester(pool: &PgPool, fx: &RolloverFixture) -> Result<Uuid, sqlx::Error> {
+    sqlx::query("UPDATE semesters SET deleted_at = now() WHERE id = $1")
+        .bind(fx.sem_even)
+        .execute(pool)
+        .await?;
+    let t_even = insert_semester_type(pool, "Genap", 2).await?;
+    insert_semester(pool, fx.year1, t_even, false).await
+}
+
 async fn assert_503_then_idempotent_retry(
     app: &TestApp,
     pool: &PgPool,
     fx: &RolloverFixture,
 ) -> TestResult {
-    let t_short = insert_semester_type(pool, "Pendek", 4).await?;
-    let sem_short = insert_semester(pool, fx.year1, t_short, false).await?;
+    let sem_short = replace_even_semester(pool, fx).await?;
 
     app.student_lookup.set_fail_503(true);
     let (st_503, _) = post_rollover(app, Some("admin"), fx.sem_odd, sem_short).await?;
@@ -603,8 +610,7 @@ async fn semester_rollover_parallel_calls_serialize_without_conflict(pool: PgPoo
     let app = TestApp::new(pool.clone());
     grant_rollover_tokens(&app).await;
     let fx = seed_rollover_fixture(&pool).await?;
-    let t_parallel = insert_semester_type(&pool, "Parallel", 5).await?;
-    let sem_target = insert_semester(&pool, fx.year1, t_parallel, false).await?;
+    let sem_target = replace_even_semester(&pool, &fx).await?;
 
     let (r1, r2) = tokio::join!(
         post_rollover(&app, Some("admin"), fx.sem_odd, sem_target),

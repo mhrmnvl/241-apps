@@ -1523,7 +1523,7 @@ async fn classroom_ranks_divide_by_distinct_subjects_including_published_without
 
 #[sqlx::test(migrations = "./migrations")]
 async fn my_report_card_detail_exposes_frozen_snapshot_sections(pool: PgPool) -> TestResult {
-    let mut fx = build_class_fixture("ODD");
+    let mut fx = build_class_fixture("Ganjil");
     let extra_id = attach_signers_and_rosters(&mut fx);
     seed_submission(&pool, fx.ta_math, &[(fx.enr_a, 88.0, None)]).await?;
     seed_submission(&pool, fx.ta_fiqh, &[(fx.enr_a, 92.0, None)]).await?;
@@ -1595,7 +1595,7 @@ async fn my_report_card_detail_exposes_frozen_snapshot_sections(pool: PgPool) ->
 
 #[sqlx::test(migrations = "./migrations")]
 async fn my_learning_summary_returns_live_student_sections(pool: PgPool) -> TestResult {
-    let mut fx = build_class_fixture("ODD");
+    let mut fx = build_class_fixture("Ganjil");
     let extra_id = attach_signers_and_rosters(&mut fx);
     seed_cocurricular_and_attendance(&pool, &fx).await?;
     sqlx::query(

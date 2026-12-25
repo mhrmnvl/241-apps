@@ -69,7 +69,7 @@ pub(crate) async fn store_attachment(
         mime_type: validated.mime_type,
         size_bytes,
         sha256: &validated.sha256,
-        uploaded_by_id: uploaded_by_id,
+        uploaded_by_id,
     };
     match repo::insert(&state.pool, &new_row).await {
         Ok(record) => Ok(record),

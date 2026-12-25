@@ -20,9 +20,7 @@ const addressLines = computed(() =>
       v-if="letter.status === 'VOIDED'"
       class="rounded border border-destructive px-3 py-1.5 text-center text-xs font-bold uppercase tracking-wider text-destructive"
     >
-      SURAT DIBATALKAN{{
-        letter.voidReason ? ` · ${letter.voidReason}` : ''
-      }}
+      SURAT DIBATALKAN{{ letter.voidReason ? ` · ${letter.voidReason}` : '' }}
     </div>
 
     <div class="kop-border flex items-center gap-4 pb-3">
