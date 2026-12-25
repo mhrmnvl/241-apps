@@ -113,7 +113,7 @@ pub struct FinanceProofFileDto {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub created_at: Timestamp,
 }
 
@@ -134,9 +134,9 @@ pub struct CashTransactionDto {
     pub proof_file: Option<FinanceProofFileDto>,
     pub status: CashTransactionStatus,
     pub budget_warning_confirmed: bool,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub submitted_at: Option<Timestamp>,
-    pub approved_by: Option<Uuid>,
+    pub approved_by_id: Option<Uuid>,
     pub approved_at: Option<Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
@@ -153,7 +153,7 @@ impl From<FinanceProofFileRecord> for FinanceProofFileDto {
             mime_type: file.mime_type,
             size_bytes: file.size_bytes,
             storage_key: file.storage_key,
-            uploaded_by: file.uploaded_by,
+            uploaded_by_id: file.uploaded_by_id,
             created_at: file.created_at,
         }
     }
@@ -176,9 +176,9 @@ impl From<CashTransactionRecord> for CashTransactionDto {
             proof_file: tx.proof_file.map(FinanceProofFileDto::from),
             status: tx.status,
             budget_warning_confirmed: tx.budget_warning_confirmed,
-            created_by: tx.created_by,
+            created_by_id: tx.created_by_id,
             submitted_at: tx.submitted_at,
-            approved_by: tx.approved_by,
+            approved_by_id: tx.approved_by_id,
             approved_at: tx.approved_at,
             rejection_reason: tx.rejection_reason,
             void_reason: tx.void_reason,

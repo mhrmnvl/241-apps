@@ -8,7 +8,7 @@ use super::domain::{FileRow, SaveFileRecordInput, ServableFile};
 struct FileDbRow {
     id: Uuid,
     category_id: Option<Uuid>,
-    uploaded_by: Option<Uuid>,
+    uploaded_by_id: Option<Uuid>,
     application_id: Option<Uuid>,
     filename: String,
     original_name: String,
@@ -23,7 +23,7 @@ impl From<FileDbRow> for FileRow {
         Self {
             id: row.id,
             category_id: row.category_id,
-            uploaded_by: row.uploaded_by,
+            uploaded_by_id: row.uploaded_by_id,
             application_id: row.application_id,
             filename: row.filename,
             original_name: row.original_name,
@@ -80,12 +80,12 @@ where
 {
     let row: FileDbRow = sqlx::query_as(
         "INSERT INTO files \
-            (id, uploaded_by, application_id, filename, original_name, mime_type, size_bytes, storage_key) \
+            (id, uploaded_by_id, application_id, filename, original_name, mime_type, size_bytes, storage_key) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
-         RETURNING id, category_id, uploaded_by, application_id, filename, original_name, mime_type, size_bytes, storage_key, created_at",
+         RETURNING id, category_id, uploaded_by_id, application_id, filename, original_name, mime_type, size_bytes, storage_key, created_at",
     )
     .bind(Uuid::new_v4())
-    .bind(input.uploaded_by)
+    .bind(input.uploaded_by_id)
     .bind(input.application_id)
     .bind(&input.filename)
     .bind(&input.original_name)
@@ -140,7 +140,7 @@ mod tests {
         let saved = save_file_record(
             &pool,
             &SaveFileRecordInput {
-                uploaded_by: Some(user_id),
+                uploaded_by_id: Some(user_id),
                 application_id: Some(app_id),
                 filename: "kk.pdf".to_owned(),
                 original_name: "kk.pdf".to_owned(),
@@ -155,7 +155,7 @@ mod tests {
         let unlinked = save_file_record(
             &pool,
             &SaveFileRecordInput {
-                uploaded_by: Some(user_id),
+                uploaded_by_id: Some(user_id),
                 application_id: None,
                 filename: "u.pdf".to_owned(),
                 original_name: "u.pdf".to_owned(),

@@ -166,7 +166,7 @@ const sampleBills = [
     note: null,
     voidReason: null,
     issueJournalEntryId: 'je-1',
-    createdBy: 'u-1',
+    createdById: 'u-1',
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
     items: [],

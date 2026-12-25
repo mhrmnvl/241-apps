@@ -388,7 +388,7 @@ fn two_line_input(
     description: &str,
     prefix: DocPrefix,
     source_type: JournalSourceType,
-    created_by: Uuid,
+    created_by_id: Uuid,
     pair: (LineSpec, LineSpec, i64),
 ) -> PostJournalInput {
     let (dr, cr, amount) = pair;
@@ -400,7 +400,7 @@ fn two_line_input(
         source_type,
         source_id: None,
         source_ref: None,
-        created_by,
+        created_by_id,
         check_balances: BalanceCheckMode::None,
         lines: vec![
             PostJournalLineInput {

@@ -51,8 +51,14 @@ pub fn build_router(state: AssessmentState) -> Router {
                 .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
                 .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES)),
         ))
-        .merge(with_bulk_timeout(with_upload_limits(modules::upload_router(), MAX_UPLOAD_BODY_BYTES)))
-        .merge(with_bulk_timeout(with_upload_limits(modules::package_router(), MAX_PACKAGE_BODY_BYTES)))
+        .merge(with_bulk_timeout(with_upload_limits(
+            modules::upload_router(),
+            MAX_UPLOAD_BODY_BYTES,
+        )))
+        .merge(with_bulk_timeout(with_upload_limits(
+            modules::package_router(),
+            MAX_PACKAGE_BODY_BYTES,
+        )))
         .with_state(state)
         .merge(health);
 

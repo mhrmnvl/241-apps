@@ -15,7 +15,7 @@ pub(in crate::modules::budgets) async fn insert_draft_tx(
 ) -> Result<BudgetPlanRecord, AppError> {
     let sql = format!(
         "INSERT INTO budget_plans \
-            (id, academic_year_id, name, start_date, end_date, version, status, created_by) \
+            (id, academic_year_id, name, start_date, end_date, version, status, created_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6, 'DRAFT', $7) \
          RETURNING {PLAN_SELECT_COLS}"
     );
@@ -26,7 +26,7 @@ pub(in crate::modules::budgets) async fn insert_draft_tx(
         .bind(jiff_sqlx::Date::from(input.start_date))
         .bind(jiff_sqlx::Date::from(input.end_date))
         .bind(input.version)
-        .bind(input.created_by)
+        .bind(input.created_by_id)
         .fetch_one(&mut **tx)
         .await?;
 
@@ -88,18 +88,18 @@ pub(in crate::modules::budgets) async fn supersede_approved_for_year_tx(
 pub(in crate::modules::budgets) async fn mark_approved_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    approved_by: Uuid,
+    approved_by_id: Uuid,
     approved_at: Timestamp,
 ) -> Result<BudgetPlanRecord, AppError> {
     let sql = format!(
         "UPDATE budget_plans \
-         SET status = 'APPROVED', approved_by = $2, approved_at = $3, updated_at = now() \
+         SET status = 'APPROVED', approved_by_id = $2, approved_at = $3, updated_at = now() \
          WHERE id = $1 \
          RETURNING {PLAN_SELECT_COLS}"
     );
     let plan: BudgetPlanDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
-        .bind(approved_by)
+        .bind(approved_by_id)
         .bind(jiff_sqlx::Timestamp::from(approved_at))
         .fetch_one(&mut **tx)
         .await?;

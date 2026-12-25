@@ -195,7 +195,7 @@ pub(crate) async fn take_questions(
             subject: target.package.subject_id,
             grade: target.package.grade_id,
             author_employee: author_employee_id,
-            created_by: user_id,
+            created_by_id: user_id,
         },
     )
     .await?;

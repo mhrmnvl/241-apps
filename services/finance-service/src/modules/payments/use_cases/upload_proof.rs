@@ -39,7 +39,7 @@ pub(in crate::modules::payments) async fn execute(
         mime_type: validated.mime_type.to_owned(),
         size_bytes,
         storage_key: storage_key.clone(),
-        uploaded_by: actor_id,
+        uploaded_by_id: actor_id,
     };
 
     match commit_proof_attachment(state, id, params).await {

@@ -366,7 +366,7 @@ describe('PackageQuestionFormView', () => {
           {
             id: 'r1',
             action: 'RETURN',
-            byUserId: 'u9',
+            actorId: 'u9',
             note: 'Perbaiki',
             questionNotes: [{ questionId: 'q1', note: 'Kunci salah' }],
             createdAt: '2026-10-29T02:00:00.000Z',

@@ -28,12 +28,12 @@ pub(super) const SELECT_CONFIRMATION_JOIN_SQL: &str = "\
         pf.mime_type AS proof_mime_type, \
         pf.size_bytes AS proof_size_bytes, \
         pf.storage_key AS proof_storage_key, \
-        pf.uploaded_by AS proof_uploaded_by, \
+        pf.uploaded_by_id AS proof_uploaded_by_id, \
         pf.created_at AS proof_created_at, \
         tc.note, \
         tc.status, \
         tc.rejection_reason, \
-        tc.reviewed_by, \
+        tc.reviewed_by_id, \
         tc.reviewed_at, \
         tc.student_payment_id, \
         sp.receipt_number AS student_payment_receipt_number, \
@@ -109,12 +109,12 @@ pub(super) struct ConfirmationJoinRow {
     pub proof_mime_type: String,
     pub proof_size_bytes: i32,
     pub proof_storage_key: String,
-    pub proof_uploaded_by: Uuid,
+    pub proof_uploaded_by_id: Uuid,
     pub proof_created_at: jiff_sqlx::Timestamp,
     pub note: Option<String>,
     pub status: String,
     pub rejection_reason: Option<String>,
-    pub reviewed_by: Option<Uuid>,
+    pub reviewed_by_id: Option<Uuid>,
     pub reviewed_at: Option<jiff_sqlx::Timestamp>,
     pub student_payment_id: Option<Uuid>,
     pub student_payment_receipt_number: Option<String>,
@@ -177,13 +177,13 @@ impl ConfirmationJoinRow {
                 mime_type: self.proof_mime_type,
                 size_bytes: self.proof_size_bytes,
                 storage_key: self.proof_storage_key,
-                uploaded_by: self.proof_uploaded_by,
+                uploaded_by_id: self.proof_uploaded_by_id,
                 created_at: self.proof_created_at.to_jiff(),
             },
             note: self.note,
             status,
             rejection_reason: self.rejection_reason,
-            reviewed_by: self.reviewed_by,
+            reviewed_by_id: self.reviewed_by_id,
             reviewed_at: self.reviewed_at.map(jiff_sqlx::Timestamp::to_jiff),
             student_payment_id: self.student_payment_id,
             student_payment_receipt_number: self.student_payment_receipt_number,

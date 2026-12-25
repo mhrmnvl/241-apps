@@ -24,6 +24,6 @@ pub(crate) async fn execute(
         serde_json::to_value(updated.status).ok(),
     )
     .await;
-    let names = resolve_user_names_best_effort(state, &[updated.approved_by_user_id]).await;
+    let names = resolve_user_names_best_effort(state, &[updated.approved_by_id]).await;
     Ok(map_gate_pass_dto(updated, &names))
 }

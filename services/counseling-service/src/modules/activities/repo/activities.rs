@@ -18,7 +18,7 @@ const ACTIVITY_COLUMNS: &str = "
      WHERE ad.activity_id = sa.id AND ca.deleted_at IS NULL) AS document_count,
     (SELECT COUNT(*) FROM counseling_letters cl
      WHERE cl.activity_id = sa.id AND cl.deleted_at IS NULL) AS linked_letter_count,
-    sa.created_by_user_id, sa.updated_by_user_id, sa.created_at, sa.updated_at
+    sa.created_by_id, sa.updated_by_id, sa.created_at, sa.updated_at
 ";
 
 const ACTIVITY_FROM_WHERE: &str = "
@@ -140,7 +140,7 @@ mod tests {
         let date = (start_date).parse::<Date>().unwrap_or_default();
         sqlx::query_scalar(
             "INSERT INTO student_activities
-                (title, category, semester_id, start_date, end_date, location, status, created_by_user_id)
+                (title, category, semester_id, start_date, end_date, location, status, created_by_id)
              VALUES ($1, $2, $3, $4, $4, 'Aula Madrasah', $5, $6)
              RETURNING id",
         )
@@ -198,7 +198,7 @@ mod tests {
         let letter_user = Uuid::new_v4();
         let l_old: Uuid = sqlx::query_scalar(
             "INSERT INTO counseling_letters
-                (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, activity_id, created_by_user_id)
+                (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, activity_id, created_by_id)
              VALUES ('DISPENSATION', 'ISSUED', 2026, '2026-09-01', 'Bandung', 'Dispensasi Lama', 'STUDENT', 'Isi', $1, $2)
              RETURNING id",
         )
@@ -208,7 +208,7 @@ mod tests {
         .await?;
         let l_new: Uuid = sqlx::query_scalar(
             "INSERT INTO counseling_letters
-                (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, activity_id, created_by_user_id)
+                (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, activity_id, created_by_id)
              VALUES ('DISPENSATION', 'DRAFT', 2026, '2026-09-05', 'Bandung', 'Dispensasi Baru', 'STUDENT', 'Isi', $1, $2)
              RETURNING id",
         )
@@ -218,7 +218,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO counseling_letters
-                (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, activity_id, created_by_user_id, deleted_at)
+                (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, activity_id, created_by_id, deleted_at)
              VALUES ('DISPENSATION', 2026, '2026-09-06', 'Bandung', 'Terhapus', 'STUDENT', 'Isi', $1, $2, now())",
         )
         .bind(activity_id)

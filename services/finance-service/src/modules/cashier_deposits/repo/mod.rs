@@ -13,8 +13,8 @@ use crate::modules::cashier_deposits::domain::{CashierDepositItemRow, CashierDep
 use crate::shared::enums::{CashierDepositSourceType, CashierDepositStatus};
 
 pub(super) const DEPOSIT_COLS: &str = "\
-    id, deposit_number, deposit_date, submitted_by, submitted_at, \
-    received_by, received_at, total_amount, status, note, \
+    id, deposit_number, deposit_date, submitted_by_id, submitted_at, \
+    received_by_id, received_at, total_amount, status, note, \
     rejection_reason, created_at, updated_at";
 
 pub(super) const SELECT_DEPOSIT_ITEMS_SQL: &str = "\
@@ -58,7 +58,7 @@ pub(super) const SELECT_DEPOSIT_ITEMS_SQL: &str = "\
 
 pub(in crate::modules::cashier_deposits) struct ListUnremittedFilter {
     pub source_type: Option<CashierDepositSourceType>,
-    pub received_by: Option<Uuid>,
+    pub received_by_id: Option<Uuid>,
     pub cash_account_id: Option<Uuid>,
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
@@ -70,7 +70,7 @@ pub(in crate::modules::cashier_deposits) struct ListDepositsFilter {
     pub limit: i64,
     pub offset: i64,
     pub status: Option<CashierDepositStatus>,
-    pub submitted_by: Option<Uuid>,
+    pub submitted_by_id: Option<Uuid>,
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
     pub search_pattern: Option<String>,
@@ -87,7 +87,7 @@ pub(in crate::modules::cashier_deposits) struct CreateDepositRepoInput {
     pub id: Uuid,
     pub deposit_number: String,
     pub deposit_date: Date,
-    pub submitted_by: Uuid,
+    pub submitted_by_id: Uuid,
     pub total_amount: i64,
     pub note: Option<String>,
     pub items: Vec<DepositItemRepoInput>,
@@ -106,9 +106,9 @@ pub(super) struct DepositDbRow {
     pub id: Uuid,
     pub deposit_number: String,
     pub deposit_date: jiff_sqlx::Date,
-    pub submitted_by: Uuid,
+    pub submitted_by_id: Uuid,
     pub submitted_at: Option<jiff_sqlx::Timestamp>,
-    pub received_by: Option<Uuid>,
+    pub received_by_id: Option<Uuid>,
     pub received_at: Option<jiff_sqlx::Timestamp>,
     pub total_amount: i64,
     pub status: String,
@@ -131,9 +131,9 @@ impl DepositDbRow {
             id: self.id,
             deposit_number: self.deposit_number,
             deposit_date: self.deposit_date.to_jiff(),
-            submitted_by: self.submitted_by,
+            submitted_by_id: self.submitted_by_id,
             submitted_at: self.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
-            received_by: self.received_by,
+            received_by_id: self.received_by_id,
             received_at: self.received_at.map(jiff_sqlx::Timestamp::to_jiff),
             total_amount: self.total_amount,
             status,

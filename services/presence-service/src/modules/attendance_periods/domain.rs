@@ -48,7 +48,7 @@ pub struct AttendancePeriodDto {
     pub month: i32,
     pub status: AttendancePeriodStatus,
     pub closed_at: Option<Timestamp>,
-    pub closed_by: Option<Uuid>,
+    pub closed_by_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

@@ -16,7 +16,7 @@ use crate::state::AdmissionState;
 async fn upload_for_ref(
     state: &AdmissionState,
     app: ApplicationRef,
-    uploaded_by: Uuid,
+    uploaded_by_id: Uuid,
     type_code: &str,
     file: Option<(String, Vec<u8>)>,
 ) -> Result<AdmissionDocumentDto, AppError> {
@@ -45,7 +45,7 @@ async fn upload_for_ref(
     let db_input = SaveDocumentDbInput {
         application_id: app.id,
         document_type_id: doc_type.id,
-        uploaded_by,
+        uploaded_by_id,
         filename,
         original_name: uploaded.original_name,
         mime_type: uploaded.mime_type.to_owned(),
@@ -76,12 +76,12 @@ pub(crate) async fn upload_my_document(
 pub(crate) async fn upload_document_for_application(
     state: &AdmissionState,
     application_id: Uuid,
-    uploaded_by: Uuid,
+    uploaded_by_id: Uuid,
     type_code: &str,
     file: Option<(String, Vec<u8>)>,
 ) -> Result<AdmissionDocumentDto, AppError> {
     let app = find_application_ref_by_id(&state.pool, application_id)
         .await?
         .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
-    upload_for_ref(state, app, uploaded_by, type_code, file).await
+    upload_for_ref(state, app, uploaded_by_id, type_code, file).await
 }

@@ -21,14 +21,14 @@ pub fn assert_submit_allowed(status: PayrollRunStatus) -> Result<(), AppError> {
 
 pub fn assert_approve_allowed(
     status: PayrollRunStatus,
-    created_by: Uuid,
+    created_by_id: Uuid,
     actor_id: Uuid,
 ) -> Result<(), AppError> {
     match status {
         PayrollRunStatus::Approved => Err(AppError::conflict("APPROVED_TERMINAL")),
         PayrollRunStatus::Draft => Err(AppError::conflict("APPROVE_FROM_SUBMITTED")),
         PayrollRunStatus::Submitted => {
-            if created_by == actor_id {
+            if created_by_id == actor_id {
                 return Err(AppError::forbidden("OWN_PAYROLL_APPROVAL"));
             }
             Ok(())

@@ -10,11 +10,11 @@ pub(crate) async fn insert_activity(
     semester_id: Uuid,
     dimension: &str,
     description: &str,
-    created_by_user_id: Uuid,
+    created_by_id: Uuid,
 ) -> Result<Uuid, AppError> {
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO cocurricular_activities \
-             (classroom_id, semester_id, dimension, description, created_by_user_id) \
+             (classroom_id, semester_id, dimension, description, created_by_id) \
          VALUES ($1, $2, $3, $4, $5) \
          RETURNING id",
     )
@@ -22,7 +22,7 @@ pub(crate) async fn insert_activity(
     .bind(semester_id)
     .bind(dimension)
     .bind(description)
-    .bind(created_by_user_id)
+    .bind(created_by_id)
     .fetch_one(pool)
     .await?;
     Ok(id)

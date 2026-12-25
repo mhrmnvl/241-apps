@@ -43,7 +43,7 @@ pub(crate) struct GatePassDto {
     pub pickup_person_name: Option<String>,
     pub pickup_person_relation: Option<String>,
     pub status: GatePassStatus,
-    pub approved_by_user_id: Uuid,
+    pub approved_by_id: Uuid,
     pub approved_by_name: Option<String>,
     pub notes: Option<String>,
     pub created_at: Timestamp,
@@ -51,7 +51,7 @@ pub(crate) struct GatePassDto {
 }
 
 pub(super) fn map_gate_pass_dto(r: GatePassRecord, names: &HashMap<Uuid, String>) -> GatePassDto {
-    let approved_by_name = names.get(&r.approved_by_user_id).cloned();
+    let approved_by_name = names.get(&r.approved_by_id).cloned();
     GatePassDto {
         id: r.id,
         pass_number: r.pass_number,
@@ -72,7 +72,7 @@ pub(super) fn map_gate_pass_dto(r: GatePassRecord, names: &HashMap<Uuid, String>
         pickup_person_name: r.pickup_person_name,
         pickup_person_relation: r.pickup_person_relation,
         status: r.status,
-        approved_by_user_id: r.approved_by_user_id,
+        approved_by_id: r.approved_by_id,
         approved_by_name,
         notes: r.notes,
         created_at: r.created_at,

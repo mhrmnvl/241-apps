@@ -31,7 +31,9 @@ pub(crate) fn make_http_client() -> Result<reqwest::Client, Box<dyn std::error::
     Ok(ServiceClient::build_http_client()?)
 }
 
-pub(crate) fn make_service_client(timeout: Duration) -> Result<ServiceClient, Box<dyn std::error::Error>> {
+pub(crate) fn make_service_client(
+    timeout: Duration,
+) -> Result<ServiceClient, Box<dyn std::error::Error>> {
     Ok(ServiceClient::new(
         make_http_client()?,
         PROVISIONING_TOKEN.to_owned(),

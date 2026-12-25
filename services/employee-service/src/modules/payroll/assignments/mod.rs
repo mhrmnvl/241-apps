@@ -41,7 +41,7 @@ pub struct SalaryAssignmentDto {
     pub rate: Option<i64>,
     pub effective_from: Date,
     pub effective_to: Option<Date>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub component: SalaryAssignmentComponentDto,
     pub holder: SalaryAssignmentHolderDto,
 }

@@ -140,9 +140,9 @@ fn to_dto(record: RunWithTotalsRecord, profiles: &HashMap<Uuid, ProfileSummary>)
         approved_at: record.approved_at,
         created_at: record.created_at,
         totals: record.totals,
-        created_by: actor_dto(record.created_by, profiles),
-        submitted_by: record.submitted_by.map(|id| actor_dto(id, profiles)),
-        approved_by: record.approved_by.map(|id| actor_dto(id, profiles)),
+        created_by: actor_dto(record.created_by_id, profiles),
+        submitted_by: record.submitted_by_id.map(|id| actor_dto(id, profiles)),
+        approved_by: record.approved_by_id.map(|id| actor_dto(id, profiles)),
     }
 }
 
@@ -152,11 +152,11 @@ pub(super) async fn enrich_runs(
 ) -> Result<Vec<PayrollRunDto>, AppError> {
     let mut actor_ids = Vec::with_capacity(records.len() * 3);
     for rec in &records {
-        actor_ids.push(rec.created_by);
-        if let Some(id) = rec.submitted_by {
+        actor_ids.push(rec.created_by_id);
+        if let Some(id) = rec.submitted_by_id {
             actor_ids.push(id);
         }
-        if let Some(id) = rec.approved_by {
+        if let Some(id) = rec.approved_by_id {
             actor_ids.push(id);
         }
     }
@@ -171,11 +171,11 @@ pub(super) async fn enrich_one_run(
     state: &EmployeeState,
     record: RunWithTotalsRecord,
 ) -> Result<PayrollRunDto, AppError> {
-    let mut actor_ids = vec![record.created_by];
-    if let Some(id) = record.submitted_by {
+    let mut actor_ids = vec![record.created_by_id];
+    if let Some(id) = record.submitted_by_id {
         actor_ids.push(id);
     }
-    if let Some(id) = record.approved_by {
+    if let Some(id) = record.approved_by_id {
         actor_ids.push(id);
     }
     let profiles = state.profile_lookup.find_by_user_ids(&actor_ids).await?;

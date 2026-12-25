@@ -15,7 +15,7 @@ struct PolicyRow {
     block_borrow_on_overdue: bool,
     block_borrow_on_unpaid_fine: bool,
     updated_at: jiff_sqlx::Timestamp,
-    updated_by_user_id: Option<Uuid>,
+    updated_by_id: Option<Uuid>,
 }
 
 impl TryFrom<PolicyRow> for LibraryPolicy {
@@ -32,7 +32,7 @@ impl TryFrom<PolicyRow> for LibraryPolicy {
             block_borrow_on_overdue: row.block_borrow_on_overdue,
             block_borrow_on_unpaid_fine: row.block_borrow_on_unpaid_fine,
             updated_at: row.updated_at.to_jiff(),
-            updated_by_user_id: row.updated_by_user_id,
+            updated_by_id: row.updated_by_id,
         })
     }
 }
@@ -41,7 +41,7 @@ pub(super) async fn find_all(pool: &PgPool) -> Result<Vec<LibraryPolicy>, AppErr
     let rows: Vec<PolicyRow> = sqlx::query_as(
         "SELECT borrower_type, max_active_loans, loan_duration_days, max_renewals,
                 renewal_duration_days, daily_fine_rupiah, block_borrow_on_overdue,
-                block_borrow_on_unpaid_fine, updated_at, updated_by_user_id
+                block_borrow_on_unpaid_fine, updated_at, updated_by_id
          FROM library_policies
          ORDER BY borrower_type ASC",
     )
@@ -60,7 +60,7 @@ where
     let row: PolicyRow = sqlx::query_as(
         "SELECT borrower_type, max_active_loans, loan_duration_days, max_renewals,
                 renewal_duration_days, daily_fine_rupiah, block_borrow_on_overdue,
-                block_borrow_on_unpaid_fine, updated_at, updated_by_user_id
+                block_borrow_on_unpaid_fine, updated_at, updated_by_id
          FROM library_policies
          WHERE borrower_type = $1",
     )
@@ -74,7 +74,7 @@ pub(super) async fn update_one(
     pool: &PgPool,
     borrower_type: BorrowerType,
     input: &UpdatePolicyInput,
-    updated_by: Uuid,
+    updated_by_id: Uuid,
 ) -> Result<LibraryPolicy, AppError> {
     let row: PolicyRow = sqlx::query_as(
         "UPDATE library_policies
@@ -86,11 +86,11 @@ pub(super) async fn update_one(
              block_borrow_on_overdue = $7,
              block_borrow_on_unpaid_fine = $8,
              updated_at = now(),
-             updated_by_user_id = $9
+             updated_by_id = $9
          WHERE borrower_type = $1
          RETURNING borrower_type, max_active_loans, loan_duration_days, max_renewals,
                    renewal_duration_days, daily_fine_rupiah, block_borrow_on_overdue,
-                   block_borrow_on_unpaid_fine, updated_at, updated_by_user_id",
+                   block_borrow_on_unpaid_fine, updated_at, updated_by_id",
     )
     .bind(borrower_type.as_db())
     .bind(input.max_active_loans)
@@ -100,7 +100,7 @@ pub(super) async fn update_one(
     .bind(input.daily_fine_rupiah)
     .bind(input.block_borrow_on_overdue)
     .bind(input.block_borrow_on_unpaid_fine)
-    .bind(updated_by)
+    .bind(updated_by_id)
     .fetch_one(pool)
     .await?;
     LibraryPolicy::try_from(row)

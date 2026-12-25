@@ -16,7 +16,7 @@ use crate::state::AdmissionState;
 async fn upload_for_ref(
     state: &AdmissionState,
     app: ApplicationRef,
-    uploaded_by: Uuid,
+    uploaded_by_id: Uuid,
     file: Option<(String, Vec<u8>)>,
 ) -> Result<AdmissionAttachmentDto, AppError> {
     let (raw_name, raw_bytes) = file.ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
@@ -36,7 +36,7 @@ async fn upload_for_ref(
         .await?;
 
     let record = SaveFileRecordInput {
-        uploaded_by: Some(uploaded_by),
+        uploaded_by_id: Some(uploaded_by_id),
         application_id: Some(app.id),
         filename,
         original_name: uploaded.original_name,
@@ -67,11 +67,11 @@ pub(crate) async fn upload_my_attachment(
 pub(crate) async fn upload_attachment_for_application(
     state: &AdmissionState,
     application_id: Uuid,
-    uploaded_by: Uuid,
+    uploaded_by_id: Uuid,
     file: Option<(String, Vec<u8>)>,
 ) -> Result<AdmissionAttachmentDto, AppError> {
     let app = find_application_ref_by_id(&state.pool, application_id)
         .await?
         .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
-    upload_for_ref(state, app, uploaded_by, file).await
+    upload_for_ref(state, app, uploaded_by_id, file).await
 }

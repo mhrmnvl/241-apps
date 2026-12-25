@@ -153,7 +153,7 @@ async fn insert_draft(pool: &PgPool, signer_id: Uuid) -> Result<String, sqlx::Er
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city,
              subject, subject_kind, student_name_snapshot, body_text, details_json,
-             primary_signer_id, created_by_user_id)
+             primary_signer_id, created_by_id)
          VALUES ('WARNING_LETTER', 'DRAFT', 2026, '2026-11-19', 'Garut', 'Peringatan',
              'EXTERNAL_PERSON', 'Tamu', 'Isi surat', $1, $2, gen_random_uuid()) RETURNING id",
     )

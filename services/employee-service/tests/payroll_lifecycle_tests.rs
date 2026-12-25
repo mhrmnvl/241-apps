@@ -476,7 +476,7 @@ async fn assignments_crud_validation_holder_enrichment_and_filtering(pool: PgPoo
     assert_eq!(fixed_resp["data"]["rate"], Value::Null);
     assert_eq!(fixed_resp["data"]["effectiveFrom"], "2026-01-01");
     assert_eq!(fixed_resp["data"]["effectiveTo"], Value::Null);
-    assert_eq!(fixed_resp["data"]["createdBy"], actor.to_string());
+    assert_eq!(fixed_resp["data"]["createdById"], actor.to_string());
     assert_eq!(fixed_resp["data"]["holder"]["displayName"], "Ahmad");
 
     let (st_driven, driven_resp) = send_json(
@@ -2171,7 +2171,7 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
     .fetch_one(&pool)
     .await?;
     sqlx::query(
-        "INSERT INTO salary_assignments (user_id, component_id, amount, effective_from, created_by) \
+        "INSERT INTO salary_assignments (user_id, component_id, amount, effective_from, created_by_id) \
          VALUES ($1, $2, 3000000, '2026-01-01', $3)",
     )
     .bind(emp)

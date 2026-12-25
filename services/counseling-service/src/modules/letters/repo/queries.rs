@@ -19,8 +19,8 @@ const LETTER_COLUMNS: &str = "
     cl.include_student_signature, cl.include_parent_signature,
     cl.use_digital_signature, cl.use_digital_stamp,
     cl.letterhead_snapshot, cl.signers_snapshot, cl.signed_archive_attachment_id,
-    cl.issued_at, cl.issued_by_user_id, cl.voided_at, cl.voided_by_user_id, cl.void_reason,
-    cl.notes, cl.created_by_user_id, cl.updated_by_user_id, cl.created_at, cl.updated_at,
+    cl.issued_at, cl.issued_by_id, cl.voided_at, cl.voided_by_id, cl.void_reason,
+    cl.notes, cl.created_by_id, cl.updated_by_id, cl.created_at, cl.updated_at,
     (SELECT COUNT(*) FROM counseling_letter_subjects s WHERE s.letter_id = cl.id) AS subject_count,
     (SELECT COUNT(*) FROM counseling_letter_attachments la WHERE la.letter_id = cl.id) AS attachment_count
 ";
@@ -166,7 +166,7 @@ mod tests {
         for idx in 1..=3 {
             let lid: Uuid = sqlx::query_scalar(
                 "INSERT INTO counseling_letters
-                    (letter_type, letter_year, letter_date, city, subject, subject_kind, details_json, body_text, created_by_user_id)
+                    (letter_type, letter_year, letter_date, city, subject, subject_kind, details_json, body_text, created_by_id)
                  VALUES ('DISPENSATION', 2026, $1, 'Bandung', $2, 'STUDENT', $3, 'Isi', $4)
                  RETURNING id",
             )

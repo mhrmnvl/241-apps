@@ -176,7 +176,7 @@ async fn post_payroll_journal_tx(
             source_type: JournalSourceType::PayrollImport,
             source_id: Some(params.target_run.id),
             source_ref: Some(payroll_source_ref(params.target_run.id)),
-            created_by: params.actor_id,
+            created_by_id: params.actor_id,
             entry_number: None,
             doc_prefix: Some(doc_prefix),
             lines,

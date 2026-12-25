@@ -101,7 +101,7 @@ async fn post_selected_tx(
                 source_type: JournalSourceType::AdmissionImport,
                 source_id: Some(payment.payment_id),
                 source_ref: Some(admission_source_ref(payment.payment_id)),
-                created_by: actor_id,
+                created_by_id: actor_id,
                 entry_number: None,
                 doc_prefix: Some(DocPrefix::Km),
                 lines,

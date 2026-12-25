@@ -13,7 +13,7 @@ use super::domain::{BudgetLineRecord, BudgetPlanRecord};
 use crate::shared::enums::{BudgetPlanStatus, CategoryDirection, FundKind, FundRestriction};
 
 pub(super) const PLAN_SELECT_COLS: &str = "id, academic_year_id, name, start_date, end_date, \
-    version, status, approved_by, approved_at, created_by, created_at, updated_at";
+    version, status, approved_by_id, approved_at, created_by_id, created_at, updated_at";
 
 #[derive(Debug, Default)]
 pub(super) struct ListBudgetPlansFilter {
@@ -36,7 +36,7 @@ pub(super) struct CreateBudgetPlanRepoInput {
     pub start_date: Date,
     pub end_date: Date,
     pub version: i32,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub lines: Vec<BudgetLineWriteInput>,
 }
 
@@ -69,9 +69,9 @@ pub(super) struct BudgetPlanDbRow {
     pub end_date: jiff_sqlx::Date,
     pub version: i32,
     pub status: String,
-    pub approved_by: Option<Uuid>,
+    pub approved_by_id: Option<Uuid>,
     pub approved_at: Option<jiff_sqlx::Timestamp>,
-    pub created_by: Option<Uuid>,
+    pub created_by_id: Option<Uuid>,
     pub created_at: jiff_sqlx::Timestamp,
     pub updated_at: jiff_sqlx::Timestamp,
 }
@@ -189,9 +189,9 @@ fn assemble_plan_record(
         end_date: plan.end_date.to_jiff(),
         version: plan.version,
         status,
-        approved_by: plan.approved_by,
+        approved_by_id: plan.approved_by_id,
         approved_at: plan.approved_at.map(jiff_sqlx::Timestamp::to_jiff),
-        created_by: plan.created_by,
+        created_by_id: plan.created_by_id,
         created_at: plan.created_at.to_jiff(),
         updated_at: plan.updated_at.to_jiff(),
         lines,

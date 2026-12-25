@@ -497,9 +497,9 @@ fn sample_empty_draft(start_date: Date, end_date: Date) -> BudgetPlanRecord {
         end_date,
         version: 1,
         status: BudgetPlanStatus::Draft,
-        approved_by: None,
+        approved_by_id: None,
         approved_at: None,
-        created_by: Some(Uuid::new_v4()),
+        created_by_id: Some(Uuid::new_v4()),
         created_at: Timestamp::now(),
         updated_at: Timestamp::now(),
         lines: Vec::new(),
@@ -565,7 +565,7 @@ fn sample_realization_fixture()
     let mut plan = sample_empty_draft(d(2026, 7, 1)?, d(2027, 6, 30)?);
     plan.id = plan_id;
     plan.status = BudgetPlanStatus::Approved;
-    plan.approved_by = Some(Uuid::new_v4());
+    plan.approved_by_id = Some(Uuid::new_v4());
     plan.approved_at = Some(now);
     plan.lines = vec![
         make_budget_line(plan_id, ppdb, c_in, 1_500_000),
@@ -734,7 +734,7 @@ async fn budget_lifecycle_versioning_permissions_and_audit_logs(pool: PgPool) ->
     .await?;
     assert_eq!(status, StatusCode::OK, "{approved}");
     assert_eq!(approved["data"]["status"], "APPROVED");
-    assert_eq!(approved["data"]["approvedBy"], actor_id.to_string());
+    assert_eq!(approved["data"]["approvedById"], actor_id.to_string());
 
     let (status, err) = send_json(
         router.clone(),
@@ -1008,7 +1008,7 @@ async fn realization_nets_reversals_checks_outflow_with_lock_and_exports_xlsx(
                 source_type: JournalSourceType::OpeningBalance,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::None,
                 lines: vec![
                     PostJournalLineInput {
@@ -1042,7 +1042,7 @@ async fn realization_nets_reversals_checks_outflow_with_lock_and_exports_xlsx(
                 source_type: JournalSourceType::AdmissionImport,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::None,
                 lines: vec![
                     PostJournalLineInput {
@@ -1076,7 +1076,7 @@ async fn realization_nets_reversals_checks_outflow_with_lock_and_exports_xlsx(
                 source_type: JournalSourceType::CashOutflow,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::Auto,
                 lines: vec![
                     PostJournalLineInput {
@@ -1111,7 +1111,7 @@ async fn realization_nets_reversals_checks_outflow_with_lock_and_exports_xlsx(
                 source_type: JournalSourceType::CashOutflow,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::Auto,
                 lines: vec![
                     PostJournalLineInput {
@@ -1157,7 +1157,7 @@ async fn realization_nets_reversals_checks_outflow_with_lock_and_exports_xlsx(
                 source_type: JournalSourceType::CashOutflow,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::Auto,
                 lines: vec![
                     PostJournalLineInput {
@@ -1191,7 +1191,7 @@ async fn realization_nets_reversals_checks_outflow_with_lock_and_exports_xlsx(
                 source_type: JournalSourceType::CashInflow,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::None,
                 lines: vec![
                     PostJournalLineInput {
@@ -1717,7 +1717,7 @@ async fn payroll_import_and_overlapping_academic_years_tie_breaker(pool: PgPool)
                 source_type: JournalSourceType::OpeningBalance,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::None,
                 lines: vec![
                     PostJournalLineInput {
@@ -1751,7 +1751,7 @@ async fn payroll_import_and_overlapping_academic_years_tie_breaker(pool: PgPool)
                 source_type: JournalSourceType::PayrollImport,
                 source_id: None,
                 source_ref: Some("PAYROLL_RUN:1".to_owned()),
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::Auto,
                 lines: vec![
                     PostJournalLineInput {
@@ -1785,7 +1785,7 @@ async fn payroll_import_and_overlapping_academic_years_tie_breaker(pool: PgPool)
                 source_type: JournalSourceType::PayrollImport,
                 source_id: None,
                 source_ref: Some("PAYROLL_RUN:2".to_owned()),
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::None,
                 lines: vec![
                     PostJournalLineInput {
@@ -1819,7 +1819,7 @@ async fn payroll_import_and_overlapping_academic_years_tie_breaker(pool: PgPool)
                 source_type: JournalSourceType::ManualAdjustment,
                 source_id: None,
                 source_ref: None,
-                created_by: actor_id,
+                created_by_id: actor_id,
                 check_balances: BalanceCheckMode::Auto,
                 lines: vec![
                     PostJournalLineInput {

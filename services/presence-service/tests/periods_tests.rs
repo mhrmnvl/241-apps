@@ -128,7 +128,7 @@ async fn periods_list_orders_desc_filters_by_year_and_exposes_facade(pool: PgPoo
     assert!(!any_period_closed(&pool, &[]).await?);
 
     sqlx::query(
-        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by) VALUES \
+        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by_id) VALUES \
          (2025, 6, 'CLOSED', $1, $2), \
          (2025, 12, 'OPEN', NULL, NULL), \
          (2026, 1, 'CLOSED', $1, $2), \
@@ -206,10 +206,10 @@ async fn periods_list_orders_desc_filters_by_year_and_exposes_facade(pool: PgPoo
     );
     assert!(rows[0]["id"].as_str().is_some());
     assert!(rows[0]["closedAt"].is_null());
-    assert!(rows[0]["closedBy"].is_null());
+    assert!(rows[0]["closedById"].is_null());
     assert!(rows[0]["createdAt"].as_str().is_some());
     assert!(rows[0]["updatedAt"].as_str().is_some());
-    assert_eq!(rows[1]["closedBy"], actor.to_string());
+    assert_eq!(rows[1]["closedById"], actor.to_string());
     assert!(rows[1]["closedAt"].as_str().is_some());
 
     let (status_2025, body_2025) = send_json(
@@ -325,7 +325,7 @@ async fn periods_close_succeeds_on_complete_month_ignores_non_blocking_rows_and_
     assert_eq!(close_body["data"]["year"], 2026);
     assert_eq!(close_body["data"]["month"], 8);
     assert_eq!(close_body["data"]["status"], "CLOSED");
-    assert_eq!(close_body["data"]["closedBy"], closer_id.to_string());
+    assert_eq!(close_body["data"]["closedById"], closer_id.to_string());
     let parsed_closed_at: Timestamp =
         serde_json::from_value(close_body["data"]["closedAt"].clone())?;
     assert_eq!(parsed_closed_at, closed_at);

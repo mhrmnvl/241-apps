@@ -39,7 +39,7 @@ pub(in crate::modules::fee_configs) async fn execute(
             effective_to: req.effective_to,
             reason,
             is_active: req.is_active.unwrap_or(true),
-            approved_by: actor_id,
+            approved_by_id: actor_id,
         },
     )
     .await?;

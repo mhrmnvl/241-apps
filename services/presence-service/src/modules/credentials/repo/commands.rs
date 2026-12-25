@@ -18,7 +18,7 @@ struct NewCredentialParams<'a> {
     user_id: Uuid,
     subject_type: &'a str,
     code: &'a str,
-    issued_by: Uuid,
+    issued_by_id: Uuid,
     issued_at: Timestamp,
 }
 
@@ -27,7 +27,7 @@ async fn insert_card_in_tx(
     params: NewCredentialParams<'_>,
 ) -> Result<CredentialWithCodeRow, AppError> {
     let sql = format!(
-        "INSERT INTO presence_credentials (user_id, subject_type, code, status, issued_at, issued_by) \
+        "INSERT INTO presence_credentials (user_id, subject_type, code, status, issued_at, issued_by_id) \
          VALUES ($1, $2, $3, 'ACTIVE', $4, $5) \
          RETURNING {CREDENTIAL_CODE_COLUMNS}"
     );
@@ -36,7 +36,7 @@ async fn insert_card_in_tx(
         .bind(params.subject_type)
         .bind(params.code)
         .bind(jiff_sqlx::Timestamp::from(params.issued_at))
-        .bind(params.issued_by)
+        .bind(params.issued_by_id)
         .fetch_one(&mut **tx)
         .await
         .map_err(map_insert_error)
@@ -59,11 +59,11 @@ pub(in crate::modules::credentials) async fn insert_active(
     user_id: Uuid,
     subject_type: PresenceSubjectType,
     code: &str,
-    issued_by: Uuid,
+    issued_by_id: Uuid,
     issued_at: Timestamp,
 ) -> Result<CredentialWithCodeRow, AppError> {
     let sql = format!(
-        "INSERT INTO presence_credentials (user_id, subject_type, code, status, issued_at, issued_by) \
+        "INSERT INTO presence_credentials (user_id, subject_type, code, status, issued_at, issued_by_id) \
          VALUES ($1, $2, $3, 'ACTIVE', $4, $5) \
          RETURNING {CREDENTIAL_CODE_COLUMNS}"
     );
@@ -72,7 +72,7 @@ pub(in crate::modules::credentials) async fn insert_active(
         .bind(subject_type.as_str())
         .bind(code)
         .bind(jiff_sqlx::Timestamp::from(issued_at))
-        .bind(issued_by)
+        .bind(issued_by_id)
         .fetch_one(pool)
         .await
         .map_err(map_insert_error)
@@ -117,7 +117,7 @@ pub(in crate::modules::credentials) async fn replace_active(
     old_id: Uuid,
     new_code: &str,
     reason: &str,
-    issued_by: Uuid,
+    issued_by_id: Uuid,
     now: Timestamp,
 ) -> Result<CredentialWithCodeRow, AppError> {
     let mut tx = pool.begin().await?;
@@ -151,7 +151,7 @@ pub(in crate::modules::credentials) async fn replace_active(
             user_id: old.user_id,
             subject_type: &old.subject_type,
             code: new_code,
-            issued_by,
+            issued_by_id,
             issued_at: now,
         },
     )

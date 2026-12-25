@@ -74,7 +74,7 @@ pub struct PackageReview {
     pub id: Uuid,
     pub package_id: Uuid,
     pub action: PackageReviewAction,
-    pub by_user_id: Uuid,
+    pub actor_id: Uuid,
     pub note: Option<String>,
     pub question_notes: Vec<PackageQuestionNote>,
     pub created_at: Timestamp,

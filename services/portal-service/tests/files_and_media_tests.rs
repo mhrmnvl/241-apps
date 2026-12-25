@@ -347,7 +347,7 @@ async fn upload_list_and_delete_file_lifecycle_and_permissions(pool: PgPool) -> 
     assert!(jpg_key.starts_with("portal/files/general/"));
     assert_eq!(jpg_data["mimeType"], "image/jpeg");
     assert_eq!(jpg_data["sizeBytes"], SAMPLE_JPEG.len());
-    assert_eq!(jpg_data["uploadedBy"], user_id.to_string());
+    assert_eq!(jpg_data["uploadedById"], user_id.to_string());
     assert_presigned_url(jpg_data["url"].as_str().ok_or("missing url")?, jpg_key);
     assert!(storage.contains(jpg_key));
 

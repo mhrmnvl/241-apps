@@ -29,7 +29,7 @@ async fn seed_levels(
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO cocurricular_activities (classroom_id, semester_id, dimension, description, \
-         created_by_user_id, submitted_at, submitted_by_id, submitted_scores) \
+         created_by_id, submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, 'Kebersihan', 'Piket', gen_random_uuid(), now(), gen_random_uuid(), $3)",
     )
     .bind(classroom_id)

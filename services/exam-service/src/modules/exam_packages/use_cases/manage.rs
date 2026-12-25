@@ -94,7 +94,7 @@ pub(crate) async fn copy_package(
             subject: source.package.subject_id,
             grade: source.package.grade_id,
             author_employee: author_employee_id,
-            created_by: user_id,
+            created_by_id: user_id,
         },
     )
     .await?;

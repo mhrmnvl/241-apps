@@ -28,7 +28,7 @@ struct EntryRow {
     status: String,
     reverses_entry_id: Option<Uuid>,
     reversed_by_entry_id: Option<Uuid>,
-    created_by: Uuid,
+    created_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
 }
 
@@ -125,7 +125,7 @@ pub(super) async fn load_entry_with_lines_tx(
 ) -> Result<PostedJournal, AppError> {
     let entry: EntryRow = sqlx::query_as(
         "SELECT id, entry_number, entry_date, description, source_type, source_id, source_ref, \
-                status, reverses_entry_id, reversed_by_entry_id, created_by, created_at \
+                status, reverses_entry_id, reversed_by_entry_id, created_by_id, created_at \
          FROM journal_entries WHERE id = $1",
     )
     .bind(id)
@@ -177,7 +177,7 @@ fn map_entry_row(entry: EntryRow, line_rows: Vec<LineRow>) -> Result<PostedJourn
         status,
         reverses_entry_id: entry.reverses_entry_id,
         reversed_by_entry_id: entry.reversed_by_entry_id,
-        created_by: entry.created_by,
+        created_by_id: entry.created_by_id,
         created_at: entry.created_at.to_jiff(),
         lines,
     })

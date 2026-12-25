@@ -31,7 +31,7 @@ const INSERT_LETTER_SQL: &str = "
          recipient_name, recipient_address, details_json, body_text,
          incident_id, case_id, activity_id, primary_signer_id, secondary_signer_id,
          include_student_signature, include_parent_signature,
-         use_digital_signature, use_digital_stamp, notes, created_by_user_id)
+         use_digital_signature, use_digital_stamp, notes, created_by_id)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
             $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21,
             $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32)
@@ -74,7 +74,7 @@ async fn insert_letter_row(
         .bind(row.use_digital_signature)
         .bind(row.use_digital_stamp)
         .bind(row.notes)
-        .bind(row.created_by_user_id)
+        .bind(row.created_by_id)
         .fetch_one(&mut **tx)
         .await?)
 }

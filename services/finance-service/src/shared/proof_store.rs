@@ -8,7 +8,7 @@ pub(crate) struct NewProofFile {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
 }
 
 pub(crate) async fn insert_proof_file_tx(
@@ -17,7 +17,7 @@ pub(crate) async fn insert_proof_file_tx(
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO finance_proof_files \
-         (id, original_name, mime_type, size_bytes, storage_key, uploaded_by) \
+         (id, original_name, mime_type, size_bytes, storage_key, uploaded_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6)",
     )
     .bind(proof.id)
@@ -25,7 +25,7 @@ pub(crate) async fn insert_proof_file_tx(
     .bind(&proof.mime_type)
     .bind(proof.size_bytes)
     .bind(&proof.storage_key)
-    .bind(proof.uploaded_by)
+    .bind(proof.uploaded_by_id)
     .execute(&mut **tx)
     .await?;
     Ok(())

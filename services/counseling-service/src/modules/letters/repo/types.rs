@@ -25,7 +25,7 @@ pub(in crate::modules::letters) struct LetterSettingsRecord {
     pub closing_motto_arabic: String,
     pub logo_attachment_id: Option<Uuid>,
     pub stamp_attachment_id: Option<Uuid>,
-    pub updated_by_user_id: Option<Uuid>,
+    pub updated_by_id: Option<Uuid>,
     pub updated_at: jiff_sqlx::Timestamp,
 }
 
@@ -158,7 +158,7 @@ pub(in crate::modules::letters) struct NewLetter<'a> {
     pub use_digital_signature: bool,
     pub use_digital_stamp: bool,
     pub notes: Option<&'a str>,
-    pub created_by_user_id: Uuid,
+    pub created_by_id: Uuid,
 }
 
 pub(in crate::modules::letters) struct NewLetterSubject {

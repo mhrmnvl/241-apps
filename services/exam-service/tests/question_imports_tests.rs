@@ -299,7 +299,7 @@ async fn seed_package(
     pool: &PgPool,
     subject_id: Uuid,
     grade_id: Uuid,
-    created_by: Uuid,
+    created_by_id: Uuid,
     status: &str,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
@@ -311,7 +311,7 @@ async fn seed_package(
     .bind(subject_id)
     .bind(grade_id)
     .bind(status)
-    .bind(created_by)
+    .bind(created_by_id)
     .execute(pool)
     .await?;
     Ok(id)

@@ -267,7 +267,7 @@ async fn seed_incident(
     sqlx::query_scalar(
         "INSERT INTO student_incidents
             (kind, student_id, student_user_id, student_name_snapshot, occurred_on,
-             severity, points, summary, reported_by_user_id, recorded_by_user_id)
+             severity, points, summary, reported_by_id, recorded_by_id)
          VALUES ('VIOLATION', $1, $2, 'Siswa', '2026-08-10', 'LIGHT', 5, $3, $2, $2)
          RETURNING id",
     )

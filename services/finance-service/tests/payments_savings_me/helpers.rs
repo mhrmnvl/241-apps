@@ -344,17 +344,17 @@ pub async fn insert_cashier_deposit(
     source_id: Uuid,
     amount: i64,
     status: &str,
-    submitted_by: Uuid,
+    submitted_by_id: Uuid,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     let dep_id = Uuid::new_v4();
     let number = format!("STR-202612-{}", &dep_id.simple().to_string()[..4]);
     sqlx::query(
-        "INSERT INTO cashier_deposits (id, deposit_number, deposit_date, submitted_by, total_amount, status) \
+        "INSERT INTO cashier_deposits (id, deposit_number, deposit_date, submitted_by_id, total_amount, status) \
          VALUES ($1, $2, '2026-12-05', $3, $4, $5)",
     )
     .bind(dep_id)
     .bind(&number)
-    .bind(submitted_by)
+    .bind(submitted_by_id)
     .bind(amount)
     .bind(status)
     .execute(pool)

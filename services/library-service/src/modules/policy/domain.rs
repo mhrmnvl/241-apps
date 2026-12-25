@@ -48,7 +48,7 @@ pub struct LibraryPolicy {
     pub block_borrow_on_overdue: bool,
     pub block_borrow_on_unpaid_fine: bool,
     pub updated_at: Timestamp,
-    pub updated_by_user_id: Option<Uuid>,
+    pub updated_by_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

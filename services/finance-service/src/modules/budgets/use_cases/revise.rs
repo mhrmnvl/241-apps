@@ -38,7 +38,7 @@ pub(crate) async fn execute(
             start_date: source.start_date,
             end_date: source.end_date,
             version: max_version + 1,
-            created_by: actor_id,
+            created_by_id: actor_id,
             lines: clone_lines(source.lines),
         },
     )

@@ -59,8 +59,8 @@ const SAMPLE_ACTIVITY_DETAIL: ActivityDetailDto = {
       subject: 'Dispensasi Panitia Mabit',
     },
   ],
-  createdByUserId: 'usr-1',
-  updatedByUserId: null,
+  createdById: 'usr-1',
+  updatedById: null,
   createdAt: '2026-12-01T08:00:00Z',
   updatedAt: '2026-12-01T08:00:00Z',
 }

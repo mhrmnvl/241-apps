@@ -58,7 +58,7 @@ pub(in crate::modules::bills) struct CreateBillInitialAdjustmentRepoInput {
     pub kind: BillAdjustmentKind,
     pub amount: i64,
     pub reason: String,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
     pub journal_entry_id: Uuid,
 }
 
@@ -85,7 +85,7 @@ pub(in crate::modules::bills) struct CreateBillRepoInput {
     pub max_installment_semesters: Option<i32>,
     pub note: Option<String>,
     pub issue_journal_entry_id: Uuid,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub items: Vec<CreateBillItemRepoInput>,
     pub adjustments: Vec<CreateBillInitialAdjustmentRepoInput>,
 }
@@ -97,7 +97,7 @@ pub(in crate::modules::bills) struct ApplyAdjustmentRepoInput {
     pub kind: BillAdjustmentKind,
     pub amount: i64,
     pub reason: String,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub new_bill_waived_amount: i64,
     pub new_bill_written_off_amount: i64,

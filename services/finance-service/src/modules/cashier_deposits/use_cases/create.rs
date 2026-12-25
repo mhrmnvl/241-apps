@@ -34,7 +34,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
         id: Uuid::new_v4(),
         deposit_number,
         deposit_date: req.deposit_date,
-        submitted_by: actor_id,
+        submitted_by_id: actor_id,
         total_amount,
         note,
         items: resolved

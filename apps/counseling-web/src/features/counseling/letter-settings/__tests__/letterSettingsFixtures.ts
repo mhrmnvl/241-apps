@@ -21,7 +21,7 @@ export const SAMPLE_SETTINGS: LetterSettingsDto = {
   stampAttachmentId: null,
   logoAttachment: null,
   stampAttachment: null,
-  updatedByUserId: null,
+  updatedById: null,
   updatedAt: '2026-12-08T00:00:00Z',
 }
 

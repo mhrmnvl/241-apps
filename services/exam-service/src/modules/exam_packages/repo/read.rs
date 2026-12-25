@@ -17,7 +17,7 @@ struct ReviewRow {
     id: Uuid,
     package_id: Uuid,
     action: String,
-    by_user_id: Uuid,
+    actor_id: Uuid,
     note: Option<String>,
     question_notes: Value,
     created_at: jiff_sqlx::Timestamp,
@@ -172,7 +172,7 @@ pub(crate) async fn list_reviews(
     package_id: Uuid,
 ) -> Result<Vec<PackageReview>, AppError> {
     let rows: Vec<ReviewRow> = sqlx::query_as(
-        "SELECT id, package_id, action, by_user_id, note, question_notes, created_at
+        "SELECT id, package_id, action, actor_id, note, question_notes, created_at
          FROM exam_package_reviews WHERE package_id = $1 ORDER BY created_at ASC, id ASC",
     )
     .bind(package_id)
@@ -188,7 +188,7 @@ pub(crate) async fn list_reviews(
                 id: row.id,
                 package_id: row.package_id,
                 action: PackageReviewAction::parse_db(&row.action)?,
-                by_user_id: row.by_user_id,
+                actor_id: row.actor_id,
                 note: row.note,
                 question_notes,
                 created_at: row.created_at.to_jiff(),

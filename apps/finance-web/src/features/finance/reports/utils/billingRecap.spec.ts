@@ -34,7 +34,7 @@ function makeBill(overrides: Partial<StudentBillItem>): StudentBillItem {
     note: null,
     voidReason: null,
     issueJournalEntryId: 'je-1',
-    createdBy: 'admin',
+    createdById: 'admin',
     createdAt: '2026-07-01T00:00:00.000Z',
     updatedAt: '2026-07-01T00:00:00.000Z',
     items: [],

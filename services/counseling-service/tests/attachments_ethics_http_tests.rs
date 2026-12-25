@@ -154,7 +154,7 @@ async fn attachment_content_enforces_module_and_linked_letter_permissions(
 
     let uploader = Uuid::new_v4();
     sqlx::query(
-        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_user_id)
+        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_id)
          VALUES ($1, 'INCIDENT', $2, 'foto-bukti.png', 'image/png', $3, $4, $5)",
     )
     .bind(att_id)
@@ -171,7 +171,7 @@ async fn attachment_content_enforces_module_and_linked_letter_permissions(
         .put(&unlinked_key, png_bytes.clone(), "image/png")
         .await?;
     sqlx::query(
-        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_user_id)
+        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_id)
          VALUES ($1, 'INCIDENT', $2, 'rahasia.png', 'image/png', $3, $4, $5)",
     )
     .bind(unlinked_id)
@@ -183,7 +183,7 @@ async fn attachment_content_enforces_module_and_linked_letter_permissions(
     .await?;
 
     let letter_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_user_id)
+        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_id)
          VALUES ('PARENT_SUMMONS', 2026, '2026-08-10', 'Bandung', 'Panggilan', 'STUDENT', 'Isi', $1)
          RETURNING id",
     )
@@ -341,7 +341,7 @@ async fn attachment_content_rejects_soft_deleted_letter_and_forces_attachment_fo
     let png = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00];
     storage.put(&linked_key, png.clone(), "image/png").await?;
     sqlx::query(
-        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_user_id)
+        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_id)
          VALUES ($1, 'INCIDENT', $2, 'deleted-letter-link.png', 'image/png', $3, $4, $5)",
     )
     .bind(linked_id)
@@ -353,7 +353,7 @@ async fn attachment_content_rejects_soft_deleted_letter_and_forces_attachment_fo
     .await?;
 
     let soft_letter_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_user_id, deleted_at)
+        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_id, deleted_at)
          VALUES ('PARENT_SUMMONS', 2026, '2026-08-10', 'Bandung', 'Soft Deleted', 'STUDENT', 'Isi', $1, now())
          RETURNING id",
     )
@@ -376,7 +376,7 @@ async fn attachment_content_rejects_soft_deleted_letter_and_forces_attachment_fo
         .put(&docx_key, b"PK\x03\x04docx".to_vec(), docx_mime)
         .await?;
     sqlx::query(
-        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_user_id)
+        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_id)
          VALUES ($1, 'ACTIVITY', $2, 'proposal.docx', $3, 8, $4, $5)",
     )
     .bind(docx_id)
@@ -394,7 +394,7 @@ async fn attachment_content_rejects_soft_deleted_letter_and_forces_attachment_fo
         .put(&xlsx_key, b"PK\x03\x04xlsx".to_vec(), xlsx_mime)
         .await?;
     sqlx::query(
-        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_user_id)
+        "INSERT INTO counseling_attachments (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_id)
          VALUES ($1, 'ACTIVITY', $2, 'rekap.xlsx', $3, 8, $4, $5)",
     )
     .bind(xlsx_id)

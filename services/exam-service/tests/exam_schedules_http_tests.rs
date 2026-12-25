@@ -246,7 +246,7 @@ async fn seed_package(
     grade_id: Uuid,
     status: &str,
     title: &str,
-    created_by: Uuid,
+    created_by_id: Uuid,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
     sqlx::query(
@@ -258,7 +258,7 @@ async fn seed_package(
     .bind(subject_id)
     .bind(grade_id)
     .bind(status)
-    .bind(created_by)
+    .bind(created_by_id)
     .execute(pool)
     .await?;
     Ok(id)
@@ -271,7 +271,7 @@ async fn seed_event(
     status: &str,
     starts_at: Timestamp,
     ends_at: Timestamp,
-    created_by: Uuid,
+    created_by_id: Uuid,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
     sqlx::query(
@@ -284,7 +284,7 @@ async fn seed_event(
     .bind(jiff_sqlx::Timestamp::from(starts_at))
     .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(status)
-    .bind(created_by)
+    .bind(created_by_id)
     .execute(pool)
     .await?;
     Ok(id)
@@ -1258,7 +1258,7 @@ async fn absentees_makeups_and_participants_full_lifecycle(pool: PgPool) -> Test
         .await?;
     }
     sqlx::query(
-        "INSERT INTO exam_room_report_absences (id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at)
+        "INSERT INTO exam_room_report_absences (id, report_id, student_id, schedule_id, reason, note, recorded_by_id, updated_at)
          VALUES ($1, $2, $3, $4, 'SICK', 'Demam', $5, $6), ($7, $8, $3, $4, 'ABSENT', 'Alpha', $5, $9)",
     )
     .bind(Uuid::new_v4())

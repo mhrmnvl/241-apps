@@ -45,7 +45,7 @@ pub(in crate::modules::gate_passes) async fn insert_gate_pass(
             (pass_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
              classroom_id, classroom_name_snapshot, semester_id, pass_date, direction,
              reason_category, reason, departure_time, expected_return_time,
-             pickup_person_name, pickup_person_relation, status, approved_by_user_id, notes)
+             pickup_person_name, pickup_person_relation, status, approved_by_id, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
          RETURNING id",
     )
@@ -66,7 +66,7 @@ pub(in crate::modules::gate_passes) async fn insert_gate_pass(
     .bind(row.pickup_person_name)
     .bind(row.pickup_person_relation)
     .bind(row.status.as_db())
-    .bind(row.approved_by_user_id)
+    .bind(row.approved_by_id)
     .bind(row.notes)
     .fetch_one(&mut *tx)
     .await?;
@@ -202,7 +202,7 @@ mod tests {
             pickup_person_name: None,
             pickup_person_relation: None,
             status: GatePassStatus::Out,
-            approved_by_user_id: Uuid::new_v4(),
+            approved_by_id: Uuid::new_v4(),
             notes: None,
         };
         insert_gate_pass(pool, &row).await

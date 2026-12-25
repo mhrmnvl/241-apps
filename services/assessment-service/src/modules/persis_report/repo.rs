@@ -93,12 +93,12 @@ pub(super) async fn save_package(
 ) -> Result<Timestamp, AppError> {
     let uploaded_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "INSERT INTO persis_report_packages \
-             (classroom_id, semester_id, package_code, archive, uploaded_by_user_id) \
+             (classroom_id, semester_id, package_code, archive, uploaded_by_id) \
          VALUES ($1, $2, $3, $4, $5) \
          ON CONFLICT (classroom_id, semester_id) DO UPDATE SET \
              package_code = EXCLUDED.package_code, \
              archive = EXCLUDED.archive, \
-             uploaded_by_user_id = EXCLUDED.uploaded_by_user_id, \
+             uploaded_by_id = EXCLUDED.uploaded_by_id, \
              uploaded_at = now() \
          RETURNING uploaded_at",
     )

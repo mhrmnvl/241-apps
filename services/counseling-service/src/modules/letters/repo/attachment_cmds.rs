@@ -23,7 +23,7 @@ struct LetterAttachmentRow {
     mime_type: String,
     size_bytes: i64,
     sha256: String,
-    uploaded_by_user_id: Uuid,
+    uploaded_by_id: Uuid,
     attachment_created_at: jiff_sqlx::Timestamp,
 }
 
@@ -47,7 +47,7 @@ impl TryFrom<LetterAttachmentRow> for LetterAttachmentRecord {
                 mime_type: row.mime_type,
                 size_bytes: row.size_bytes,
                 sha256: row.sha256,
-                uploaded_by_user_id: row.uploaded_by_user_id,
+                uploaded_by_id: row.uploaded_by_id,
                 created_at: row.attachment_created_at.to_jiff(),
             },
         })
@@ -63,7 +63,7 @@ pub(in crate::modules::letters) async fn list_letter_attachments(
                 la.include_in_print, la.sort_order, la.created_at,
                 ca.id AS attachment_id, ca.owner_module, ca.storage_key, ca.original_name,
                 ca.mime_type, ca.size_bytes, TRIM(ca.sha256) AS sha256,
-                ca.uploaded_by_user_id, ca.created_at AS attachment_created_at
+                ca.uploaded_by_id, ca.created_at AS attachment_created_at
          FROM counseling_letter_attachments la
          JOIN counseling_attachments ca ON ca.id = la.attachment_id
          WHERE la.letter_id = $1 AND ca.deleted_at IS NULL
@@ -86,7 +86,7 @@ pub(super) async fn find_letter_attachment_by_id(
                 la.include_in_print, la.sort_order, la.created_at,
                 ca.id AS attachment_id, ca.owner_module, ca.storage_key, ca.original_name,
                 ca.mime_type, ca.size_bytes, TRIM(ca.sha256) AS sha256,
-                ca.uploaded_by_user_id, ca.created_at AS attachment_created_at
+                ca.uploaded_by_id, ca.created_at AS attachment_created_at
          FROM counseling_letter_attachments la
          JOIN counseling_attachments ca ON ca.id = la.attachment_id
          WHERE la.id = $1 AND ca.deleted_at IS NULL",

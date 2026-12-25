@@ -94,7 +94,7 @@ async fn create_in_tx(
             to_fund_id: to_fund.id,
             amount: req.amount,
             description,
-            created_by: actor_id,
+            created_by_id: actor_id,
             journal_entry_id: entry.id,
         },
     )
@@ -114,7 +114,7 @@ fn build_fund_transfer_post_input(
         source_type: JournalSourceType::FundTransfer,
         source_id: Some(transfer_id),
         source_ref: None,
-        created_by: actor_id,
+        created_by_id: actor_id,
         entry_number: None,
         doc_prefix: Some(DocPrefix::Kt),
         lines,

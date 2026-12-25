@@ -97,7 +97,7 @@ pub async fn audit(
     safe_write_audit(client, entry).await;
 }
 
-pub(crate) async fn safe_write_audit(client: &dyn AuditLogClient, entry: AuditLogEntry) {
+pub async fn safe_write_audit(client: &dyn AuditLogClient, entry: AuditLogEntry) {
     mark_change_recorded();
     let action = entry.action.clone();
     let resource_id = entry.resource_id.clone();

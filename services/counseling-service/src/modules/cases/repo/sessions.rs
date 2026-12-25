@@ -165,7 +165,7 @@ mod tests {
         sqlx::query_scalar(
             "INSERT INTO counseling_cases
                 (case_number, student_id, student_user_id, student_name_snapshot,
-                 category, source, title, status, opened_on, created_by_user_id)
+                 category, source, title, status, opened_on, created_by_id)
              VALUES ('BK-2026-9901', $1, $2, 'Siswa Sesi', 'PERSONAL', 'STUDENT_REQUEST',
                      'Kasus Sesi', 'OPEN', '2026-08-12', $2)
              RETURNING id",

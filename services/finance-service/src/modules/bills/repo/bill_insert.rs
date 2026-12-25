@@ -30,7 +30,7 @@ async fn insert_bill_header_tx(
              payer_code_snapshot, admission_application_id, student_id, academic_year_id, \
              semester_id, period_year, period_month, issue_date, due_date, is_opening_balance, \
              fee_package_id, total_amount, waived_amount, written_off_amount, paid_amount, \
-             status, max_installment_semesters, note, issue_journal_entry_id, created_by) \
+             status, max_installment_semesters, note, issue_journal_entry_id, created_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, \
                  $16, $17, $18, 0, 0, $19, $20, $21, $22, $23)",
     )
@@ -56,7 +56,7 @@ async fn insert_bill_header_tx(
     .bind(input.max_installment_semesters)
     .bind(input.note.as_deref())
     .bind(input.issue_journal_entry_id)
-    .bind(input.created_by)
+    .bind(input.created_by_id)
     .execute(&mut **tx)
     .await?;
     Ok(())
@@ -111,7 +111,7 @@ async fn insert_bill_adjustments_tx(
         let adj_created = base_time + SignedDuration::from_millis(offset);
         sqlx::query(
             "INSERT INTO student_bill_adjustments \
-                (id, bill_id, bill_item_id, kind, amount, reason, approved_by, \
+                (id, bill_id, bill_item_id, kind, amount, reason, approved_by_id, \
                  journal_entry_id, created_at) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         )
@@ -121,7 +121,7 @@ async fn insert_bill_adjustments_tx(
         .bind(adj.kind.as_str())
         .bind(adj.amount)
         .bind(&adj.reason)
-        .bind(adj.approved_by)
+        .bind(adj.approved_by_id)
         .bind(adj.journal_entry_id)
         .bind(jiff_sqlx::Timestamp::from(adj_created))
         .execute(&mut **tx)

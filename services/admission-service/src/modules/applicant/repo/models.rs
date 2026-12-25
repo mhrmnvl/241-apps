@@ -85,7 +85,7 @@ pub(crate) struct UpdateApplicationDbInput {
 pub(crate) struct SaveDocumentDbInput {
     pub application_id: Uuid,
     pub document_type_id: Uuid,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub filename: String,
     pub original_name: String,
     pub mime_type: String,
@@ -97,7 +97,7 @@ pub(crate) struct SaveDocumentDbInput {
 pub(crate) struct SavePaymentProofDbInput {
     pub application_id: Uuid,
     pub payment_id: Uuid,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub bank_name: String,
     pub bank_account_id: Uuid,
     pub sender_account_name: String,

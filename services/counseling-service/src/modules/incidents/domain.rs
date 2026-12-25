@@ -99,7 +99,7 @@ pub(crate) struct CreateIncidentInput {
     pub chronology: Option<String>,
     pub location: Option<String>,
     pub action_taken: Option<String>,
-    pub reported_by_user_id: Option<Uuid>,
+    pub reported_by_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
@@ -234,7 +234,7 @@ mod tests {
             chronology: None,
             location: Some(" Gerbang Utama ".to_owned()),
             action_taken: None,
-            reported_by_user_id: None,
+            reported_by_id: None,
         }
     }
 
@@ -252,7 +252,7 @@ mod tests {
             chronology: Some("  Diperiksa di lapangan  ".to_owned()),
             location: None,
             action_taken: None,
-            reported_by_user_id: None,
+            reported_by_id: None,
         }
     }
 

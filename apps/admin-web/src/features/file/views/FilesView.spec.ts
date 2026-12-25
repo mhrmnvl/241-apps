@@ -45,7 +45,7 @@ const SAMPLE_FILE = {
   storageKey: 'admin/brochure.pdf',
   url: 'https://cdn.example.test/brochure.pdf',
   categoryId: null,
-  uploadedBy: 'user-1',
+  uploadedById: 'user-1',
   createdAt: '2026-04-01T08:00:00Z',
 }
 

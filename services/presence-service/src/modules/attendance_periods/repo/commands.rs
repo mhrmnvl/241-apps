@@ -35,11 +35,11 @@ pub(in crate::modules::attendance_periods) async fn close_period_tx(
     }
 
     let upsert_sql = format!(
-        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by, working_days) \
+        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by_id, working_days) \
          VALUES ($1, $2, 'CLOSED', $3, $4, $5) \
          ON CONFLICT (year, month) DO UPDATE \
          SET status = 'CLOSED', closed_at = EXCLUDED.closed_at, \
-             closed_by = EXCLUDED.closed_by, \
+             closed_by_id = EXCLUDED.closed_by_id, \
              working_days = EXCLUDED.working_days, updated_at = now() \
          RETURNING {PERIOD_COLUMNS}"
     );

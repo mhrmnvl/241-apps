@@ -36,7 +36,7 @@ async fn assert_can_edit(
         return Err(denied());
     }
     let caller_id = user.user_uuid()?;
-    if !access.manage_all && activity.created_by_user_id != caller_id {
+    if !access.manage_all && activity.created_by_id != caller_id {
         return Err(AppError::forbidden("ACTIVITY_OWNER_ONLY"));
     }
     Ok(access)

@@ -26,7 +26,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
 
     let filter = ListUnremittedFilter {
         source_type: query.source_type,
-        received_by: query.received_by,
+        received_by_id: query.received_by_id,
         cash_account_id: query.cash_account_id,
         from_date: query.from_date,
         to_date: query.to_date,

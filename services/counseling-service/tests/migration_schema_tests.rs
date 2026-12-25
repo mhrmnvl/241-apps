@@ -149,7 +149,7 @@ async fn ethics_and_activity_checks_enforced(pool: PgPool) -> TestResult {
     assert!(neg.is_err());
 
     let bad_dates = sqlx::query(
-        "INSERT INTO student_activities (title, category, start_date, end_date, created_by_user_id) VALUES ('LDKS', 'LDKS', '2026-08-10', '2026-08-09', $1)",
+        "INSERT INTO student_activities (title, category, start_date, end_date, created_by_id) VALUES ('LDKS', 'LDKS', '2026-08-10', '2026-08-09', $1)",
     )
     .bind(Uuid::new_v4())
     .execute(&pool)
@@ -161,7 +161,7 @@ async fn ethics_and_activity_checks_enforced(pool: PgPool) -> TestResult {
 #[sqlx::test(migrations = "./migrations")]
 async fn signer_gate_pass_and_warning_checks_enforced(pool: PgPool) -> TestResult {
     let bad_warning = sqlx::query(
-        "INSERT INTO counseling_letters (letter_type, warning_level, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_user_id) VALUES ('WARNING_LETTER', 4, 2026, '2026-08-10', 'Bandung', 'SP 4', 'STUDENT', 'Isi', $1)",
+        "INSERT INTO counseling_letters (letter_type, warning_level, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_id) VALUES ('WARNING_LETTER', 4, 2026, '2026-08-10', 'Bandung', 'SP 4', 'STUDENT', 'Isi', $1)",
     )
     .bind(Uuid::new_v4())
     .execute(&pool)
@@ -181,7 +181,7 @@ async fn signer_gate_pass_and_warning_checks_enforced(pool: PgPool) -> TestResul
     assert!(dup_signer.is_err());
 
     let bad_pass = sqlx::query(
-        "INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, pass_date, direction, reason_category, reason, departure_time, approved_by_user_id) VALUES ('IZ-2026-0001', $1, $2, 'Ahmad', '2026-08-10', 'LATE_ENTRY', 'OTHER', 'Telat', '07:15', $3)",
+        "INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, pass_date, direction, reason_category, reason, departure_time, approved_by_id) VALUES ('IZ-2026-0001', $1, $2, 'Ahmad', '2026-08-10', 'LATE_ENTRY', 'OTHER', 'Telat', '07:15', $3)",
     )
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
@@ -196,14 +196,14 @@ async fn signer_gate_pass_and_warning_checks_enforced(pool: PgPool) -> TestResul
 async fn letter_number_partial_unique_enforced(pool: PgPool) -> TestResult {
     let uid = Uuid::new_v4();
     sqlx::query(
-        "INSERT INTO counseling_letters (letter_type, letter_year, sequence_number, letter_number, letter_date, city, subject, subject_kind, body_text, created_by_user_id) VALUES ('WARNING_LETTER', 2026, 1, '001/MTs-241/SP/VIII/2026', '2026-08-10', 'Bandung', 'SP 1', 'STUDENT', 'Isi', $1)",
+        "INSERT INTO counseling_letters (letter_type, letter_year, sequence_number, letter_number, letter_date, city, subject, subject_kind, body_text, created_by_id) VALUES ('WARNING_LETTER', 2026, 1, '001/MTs-241/SP/VIII/2026', '2026-08-10', 'Bandung', 'SP 1', 'STUDENT', 'Isi', $1)",
     )
     .bind(uid)
     .execute(&pool)
     .await?;
 
     let dup_seq = sqlx::query(
-        "INSERT INTO counseling_letters (letter_type, letter_year, sequence_number, letter_number, letter_date, city, subject, subject_kind, body_text, created_by_user_id) VALUES ('WARNING_LETTER', 2026, 1, '001-DUP', '2026-08-11', 'Bandung', 'SP 1', 'STUDENT', 'Isi', $1)",
+        "INSERT INTO counseling_letters (letter_type, letter_year, sequence_number, letter_number, letter_date, city, subject, subject_kind, body_text, created_by_id) VALUES ('WARNING_LETTER', 2026, 1, '001-DUP', '2026-08-11', 'Bandung', 'SP 1', 'STUDENT', 'Isi', $1)",
     )
     .bind(uid)
     .execute(&pool)
@@ -216,14 +216,14 @@ async fn letter_number_partial_unique_enforced(pool: PgPool) -> TestResult {
 async fn deleting_incident_evidence_sets_letter_attachment_source_null(pool: PgPool) -> TestResult {
     let uid = Uuid::new_v4();
     let att_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO counseling_attachments (owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_user_id) VALUES ('INCIDENT', 'counseling/test.png', 'test.png', 'image/png', 128, $1, $2) RETURNING id",
+        "INSERT INTO counseling_attachments (owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_id) VALUES ('INCIDENT', 'counseling/test.png', 'test.png', 'image/png', 128, $1, $2) RETURNING id",
     )
     .bind("a".repeat(64))
     .bind(uid)
     .fetch_one(&pool)
     .await?;
     let inc_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO student_incidents (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_user_id, recorded_by_user_id) VALUES ('VIOLATION', $1, $2, 'Ahmad', '2026-08-10', 'LIGHT', 'Test', $3, $3) RETURNING id",
+        "INSERT INTO student_incidents (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_id, recorded_by_id) VALUES ('VIOLATION', $1, $2, 'Ahmad', '2026-08-10', 'LIGHT', 'Test', $3, $3) RETURNING id",
     )
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
@@ -238,7 +238,7 @@ async fn deleting_incident_evidence_sets_letter_attachment_source_null(pool: PgP
     .fetch_one(&pool)
     .await?;
     let letter_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_user_id) VALUES ('PARENT_SUMMONS', 2026, '2026-08-10', 'Bandung', 'Panggilan', 'STUDENT', 'Isi', $1) RETURNING id",
+        "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_id) VALUES ('PARENT_SUMMONS', 2026, '2026-08-10', 'Bandung', 'Panggilan', 'STUDENT', 'Isi', $1) RETURNING id",
     )
     .bind(uid)
     .fetch_one(&pool)

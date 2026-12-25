@@ -60,7 +60,7 @@ pub async fn reverse_journal_tx(
             source_id: original.source_id,
             source_ref: None,
             reverses_entry_id: Some(original.id),
-            created_by: input.reversed_by,
+            created_by_id: input.reversed_by,
             lines: reversed_lines,
         },
     )

@@ -25,7 +25,7 @@ async fn update_submit_row_tx(
 ) -> Result<ExamRoomReport, AppError> {
     let sql = format!(
         "UPDATE exam_room_reports
-         SET status = 'SUBMITTED', submitted_by_user_id = $2, submitted_at = $3,
+         SET status = 'SUBMITTED', submitted_by_id = $2, submitted_at = $3,
              attachment_storage_key = $4, attachment_mime_type = $5,
              attachment_size_bytes = $6, attachment_original_name = $7,
              attachment_uploaded_by_id = $8, attachment_uploaded_at = $9,

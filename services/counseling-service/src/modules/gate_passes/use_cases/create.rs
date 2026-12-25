@@ -113,7 +113,7 @@ pub(crate) async fn execute(
         pickup_person_name: validated.pickup_person_name.as_deref(),
         pickup_person_relation: validated.pickup_person_relation.as_deref(),
         status: validated.direction.initial_status(),
-        approved_by_user_id: actor_uuid,
+        approved_by_id: actor_uuid,
         notes: validated.notes.as_deref(),
     };
     let created = repo::commands::insert_gate_pass(&state.pool, &row).await?;

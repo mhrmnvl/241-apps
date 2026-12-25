@@ -9,7 +9,7 @@ use crate::shared::visibility::AppKey;
 pub struct FileRow {
     pub id: Uuid,
     pub category_id: Option<Uuid>,
-    pub uploaded_by: Option<Uuid>,
+    pub uploaded_by_id: Option<Uuid>,
     pub filename: String,
     pub original_name: String,
     pub mime_type: String,
@@ -28,7 +28,7 @@ pub struct PortalFileResponseDto {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub uploaded_by: Option<Uuid>,
+    pub uploaded_by_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub url: String,
 }
@@ -64,7 +64,7 @@ pub(crate) fn to_response_dto(row: FileRow, url: String) -> PortalFileResponseDt
         mime_type: row.mime_type,
         size_bytes: row.size_bytes,
         storage_key: row.storage_key,
-        uploaded_by: row.uploaded_by,
+        uploaded_by_id: row.uploaded_by_id,
         created_at: row.created_at,
         url,
     }

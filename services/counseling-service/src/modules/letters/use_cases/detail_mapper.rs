@@ -74,16 +74,16 @@ fn build_letter_detail_dto(r: LetterRecord, b: DetailBundle) -> LetterDetailDto 
         attachments: b.attachments,
         signed_archive: b.signed_archive,
         issued_at: r.issued_at,
-        issued_by_user_id: r.issued_by_user_id,
+        issued_by_id: r.issued_by_id,
         issued_by_name: b.issued_by_name,
         voided_at: r.voided_at,
-        voided_by_user_id: r.voided_by_user_id,
+        voided_by_id: r.voided_by_id,
         voided_by_name: b.voided_by_name,
         void_reason: r.void_reason,
         notes: r.notes,
-        created_by_user_id: r.created_by_user_id,
+        created_by_id: r.created_by_id,
         created_by_name: b.created_by_name,
-        updated_by_user_id: r.updated_by_user_id,
+        updated_by_id: r.updated_by_id,
         created_at: r.created_at,
         updated_at: r.updated_at,
     }
@@ -94,18 +94,18 @@ async fn resolve_detail_user_names(
     r: &LetterRecord,
     best_effort_names: bool,
 ) -> Result<(Option<String>, Option<String>, Option<String>), AppError> {
-    let mut user_ids = vec![r.created_by_user_id];
-    user_ids.extend(r.issued_by_user_id);
-    user_ids.extend(r.voided_by_user_id);
+    let mut user_ids = vec![r.created_by_id];
+    user_ids.extend(r.issued_by_id);
+    user_ids.extend(r.voided_by_id);
     let names = if best_effort_names {
         resolve_user_names_best_effort(state, &user_ids).await
     } else {
         resolve_user_names(state, &user_ids).await?
     };
     Ok((
-        names.get(&r.created_by_user_id).cloned(),
-        r.issued_by_user_id.and_then(|id| names.get(&id).cloned()),
-        r.voided_by_user_id.and_then(|id| names.get(&id).cloned()),
+        names.get(&r.created_by_id).cloned(),
+        r.issued_by_id.and_then(|id| names.get(&id).cloned()),
+        r.voided_by_id.and_then(|id| names.get(&id).cloned()),
     ))
 }
 

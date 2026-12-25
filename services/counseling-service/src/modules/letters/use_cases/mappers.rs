@@ -45,7 +45,7 @@ pub(super) fn map_settings_dto(
         stamp_attachment_id: s.stamp_attachment_id,
         logo_attachment,
         stamp_attachment,
-        updated_by_user_id: s.updated_by_user_id,
+        updated_by_id: s.updated_by_id,
         updated_at: s.updated_at.to_jiff(),
     }
 }
@@ -122,7 +122,7 @@ pub(super) fn map_letter_summary(
     r: LetterRecord,
     names: &HashMap<Uuid, String>,
 ) -> LetterSummaryDto {
-    let created_by_name = names.get(&r.created_by_user_id).cloned();
+    let created_by_name = names.get(&r.created_by_id).cloned();
     LetterSummaryDto {
         id: r.id,
         letter_type: r.letter_type,
@@ -152,7 +152,7 @@ pub(super) fn map_letter_summary(
         activity_id: r.activity_id,
         issued_at: r.issued_at,
         voided_at: r.voided_at,
-        created_by_user_id: r.created_by_user_id,
+        created_by_id: r.created_by_id,
         created_by_name,
         created_at: r.created_at,
         updated_at: r.updated_at,

@@ -4,8 +4,8 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use super::auth_scope::ensure_can_read_assignment;
+use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::modules::assessment::models_scores::{
     RosterAssessmentItemDto, StudentScoreRosterDto, StudentScoreRosterItemDto,
 };

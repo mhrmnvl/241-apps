@@ -16,7 +16,7 @@ pub struct PaymentProofFileDto {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub created_at: Timestamp,
 }
 
@@ -46,7 +46,7 @@ pub struct StudentPaymentDto {
     pub note: Option<String>,
     pub status: PaymentStatus,
     pub void_reason: Option<String>,
-    pub received_by: Uuid,
+    pub received_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -99,7 +99,7 @@ pub struct PaymentReceiptDto {
     pub status: PaymentStatus,
     pub note: Option<String>,
     pub void_reason: Option<String>,
-    pub received_by: Uuid,
+    pub received_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
     pub items: Vec<PaymentReceiptItemDto>,
@@ -114,7 +114,7 @@ impl From<PaymentProofFileRow> for PaymentProofFileDto {
             mime_type: file.mime_type,
             size_bytes: file.size_bytes,
             storage_key: file.storage_key,
-            uploaded_by: file.uploaded_by,
+            uploaded_by_id: file.uploaded_by_id,
             created_at: file.created_at,
         }
     }
@@ -148,7 +148,7 @@ impl From<PaymentRow> for StudentPaymentDto {
             note: payment.note,
             status: payment.status,
             void_reason: payment.void_reason,
-            received_by: payment.received_by,
+            received_by_id: payment.received_by_id,
             journal_entry_id: payment.journal_entry_id,
             created_at: payment.created_at,
             updated_at: payment.updated_at,

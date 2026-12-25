@@ -34,7 +34,7 @@ pub struct PostJournalInput {
     pub source_type: JournalSourceType,
     pub source_id: Option<Uuid>,
     pub source_ref: Option<String>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub entry_number: Option<String>,
     pub doc_prefix: Option<DocPrefix>,
     pub lines: Vec<PostJournalLineInput>,
@@ -74,7 +74,7 @@ pub struct PostedJournal {
     pub status: JournalStatus,
     pub reverses_entry_id: Option<Uuid>,
     pub reversed_by_entry_id: Option<Uuid>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub created_at: Timestamp,
     pub lines: Vec<PostedJournalLine>,
 }

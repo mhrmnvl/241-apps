@@ -103,7 +103,7 @@ pub(crate) struct DocumentTypeWithDueDateDto {
 #[derive(Debug, Clone)]
 pub(crate) struct UploadPaymentProofInput {
     pub application_id: Uuid,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub bank_name: String,
     pub bank_account_id: Uuid,
     pub sender_account_name: String,

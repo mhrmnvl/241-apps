@@ -13,7 +13,7 @@ use crate::shared::enums::CashierDepositStatus;
 
 const WHERE_CLAUSE: &str = "\
     ($1::text IS NULL OR status = $1) \
-    AND ($2::uuid IS NULL OR submitted_by = $2) \
+    AND ($2::uuid IS NULL OR submitted_by_id = $2) \
     AND ($3::date IS NULL OR deposit_date >= $3) \
     AND ($4::date IS NULL OR deposit_date <= $4) \
     AND ($5::text IS NULL OR deposit_number ILIKE $5 ESCAPE '\\' \
@@ -27,7 +27,7 @@ pub(in crate::modules::cashier_deposits) async fn find_paginated(
     let count_sql = format!("SELECT COUNT(*) FROM cashier_deposits WHERE {WHERE_CLAUSE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(status)
-        .bind(filter.submitted_by)
+        .bind(filter.submitted_by_id)
         .bind((filter.from_date).map(jiff_sqlx::Date::from))
         .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.search_pattern.as_deref())
@@ -44,7 +44,7 @@ pub(in crate::modules::cashier_deposits) async fn find_paginated(
     let mut conn = pool.acquire().await?;
     let rows: Vec<DepositDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(status)
-        .bind(filter.submitted_by)
+        .bind(filter.submitted_by_id)
         .bind((filter.from_date).map(jiff_sqlx::Date::from))
         .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.search_pattern.as_deref())

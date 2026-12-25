@@ -30,7 +30,7 @@ async fn load_and_lock_settings(
         "SELECT id, institution_code, academic_year_code, number_pattern, default_city,
                 arabic_institution_name, institution_title,
                 accreditation_bar, closing_motto_arabic, logo_attachment_id, stamp_attachment_id,
-                updated_by_user_id, updated_at
+                updated_by_id, updated_at
          FROM counseling_letter_settings
          WHERE key = 'default'
          FOR SHARE",
@@ -101,8 +101,8 @@ async fn apply_issued_update(
          SET status = 'ISSUED', sequence_number = $2, letter_number = $3,
              primary_signer_id = $4, secondary_signer_id = $5,
              letterhead_snapshot = $6, signers_snapshot = $7,
-             issued_at = now(), issued_by_user_id = $8,
-             updated_by_user_id = $8, updated_at = now()
+             issued_at = now(), issued_by_id = $8,
+             updated_by_id = $8, updated_at = now()
          WHERE id = $1",
     )
     .bind(id)

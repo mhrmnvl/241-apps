@@ -27,7 +27,7 @@ impl From<CashierDepositSourceItemRequest> for CashierDepositSourceRef {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListUnremittedQuery {
     pub source_type: Option<CashierDepositSourceType>,
-    pub received_by: Option<Uuid>,
+    pub received_by_id: Option<Uuid>,
     pub cash_account_id: Option<Uuid>,
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
@@ -41,7 +41,7 @@ pub(crate) struct ListCashierDepositsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub status: Option<CashierDepositStatus>,
-    pub submitted_by: Option<Uuid>,
+    pub submitted_by_id: Option<Uuid>,
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
     pub search: Option<String>,

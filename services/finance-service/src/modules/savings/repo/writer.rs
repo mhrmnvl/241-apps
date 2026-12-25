@@ -50,7 +50,7 @@ pub(in crate::modules::savings) async fn record_transaction_and_recalculate_tx(
     sqlx::query(
         "INSERT INTO student_savings_transactions \
             (id, slip_number, savings_account_id, transaction_date, type, cash_account_id, \
-             amount, balance_after, note, status, processed_by, journal_entry_id) \
+             amount, balance_after, note, status, processed_by_id, journal_entry_id) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'POSTED', $10, $11)",
     )
     .bind(input.id)
@@ -62,7 +62,7 @@ pub(in crate::modules::savings) async fn record_transaction_and_recalculate_tx(
     .bind(input.amount)
     .bind(input.balance_after)
     .bind(input.note.as_deref())
-    .bind(input.processed_by)
+    .bind(input.processed_by_id)
     .bind(input.journal_entry_id)
     .execute(&mut **tx)
     .await?;

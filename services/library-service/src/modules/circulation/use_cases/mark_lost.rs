@@ -21,7 +21,7 @@ pub async fn mark_loan_lost(
     pool: &PgPool,
     tz: &TimeZone,
     loan_id: Uuid,
-    handled_by: Uuid,
+    handled_by_id: Uuid,
     input: MarkLostInput,
 ) -> Result<LoanSettlement, AppError> {
     if input.replacement_amount_rupiah.is_some_and(|amt| amt < 0) {
@@ -34,7 +34,7 @@ pub async fn mark_loan_lost(
         return Err(AppError::conflict("LOAN_NOT_ACTIVE"));
     }
 
-    commands::mark_lost_row(&mut tx, locked.id, handled_by, notes.as_deref()).await?;
+    commands::mark_lost_row(&mut tx, locked.id, handled_by_id, notes.as_deref()).await?;
     commands::update_copy_state(
         &mut tx,
         locked.copy_id,

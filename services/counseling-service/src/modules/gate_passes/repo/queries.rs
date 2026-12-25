@@ -14,7 +14,7 @@ const GATE_PASS_COLUMNS: &str = "
     gp.pass_date, gp.direction, gp.reason_category, gp.reason,
     gp.departure_time, gp.expected_return_time, gp.actual_return_time,
     gp.pickup_person_name, gp.pickup_person_relation, gp.status,
-    gp.approved_by_user_id, gp.notes, gp.created_at, gp.updated_at
+    gp.approved_by_id, gp.notes, gp.created_at, gp.updated_at
 ";
 
 const GATE_PASS_FROM_WHERE: &str = "
@@ -141,7 +141,7 @@ mod tests {
             "INSERT INTO student_gate_passes
                 (pass_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
                  classroom_id, classroom_name_snapshot, semester_id, pass_date, direction,
-                 reason_category, reason, departure_time, status, approved_by_user_id)
+                 reason_category, reason, departure_time, status, approved_by_id)
              VALUES ($1, $2, $3, '2026001', 'Ahmad Fauzi', $4, 'VII-A', $5, $6, $7,
                      'FAMILY', $8, '09:30', $9, $3)
              RETURNING id",

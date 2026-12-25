@@ -31,8 +31,8 @@ const ACTIVITY_ROW: ActivityDto = {
   summary: null,
   documentCount: 2,
   linkedLetterCount: 1,
-  createdByUserId: 'usr-1',
-  updatedByUserId: null,
+  createdById: 'usr-1',
+  updatedById: null,
   createdAt: '2026-12-01T08:00:00Z',
   updatedAt: '2026-12-01T08:00:00Z',
 }

@@ -69,14 +69,14 @@ pub(in crate::modules::transfer_confirmations) async fn mark_approved_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     student_payment_id: Uuid,
-    reviewed_by: Uuid,
+    reviewed_by_id: Uuid,
     reviewed_at: Timestamp,
 ) -> Result<TransferConfirmationRow, AppError> {
     sqlx::query(
         "UPDATE transfer_confirmations \
          SET status = 'APPROVED', \
              student_payment_id = $2, \
-             reviewed_by = $3, \
+             reviewed_by_id = $3, \
              reviewed_at = $4, \
              rejection_reason = NULL, \
              updated_at = now() \
@@ -84,7 +84,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_approved_tx(
     )
     .bind(id)
     .bind(student_payment_id)
-    .bind(reviewed_by)
+    .bind(reviewed_by_id)
     .bind(jiff_sqlx::Timestamp::from(reviewed_at))
     .execute(&mut **tx)
     .await?;
@@ -98,21 +98,21 @@ pub(in crate::modules::transfer_confirmations) async fn mark_rejected_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     rejection_reason: &str,
-    reviewed_by: Uuid,
+    reviewed_by_id: Uuid,
     reviewed_at: Timestamp,
 ) -> Result<TransferConfirmationRow, AppError> {
     sqlx::query(
         "UPDATE transfer_confirmations \
          SET status = 'REJECTED', \
              rejection_reason = $2, \
-             reviewed_by = $3, \
+             reviewed_by_id = $3, \
              reviewed_at = $4, \
              updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
     .bind(rejection_reason)
-    .bind(reviewed_by)
+    .bind(reviewed_by_id)
     .bind(jiff_sqlx::Timestamp::from(reviewed_at))
     .execute(&mut **tx)
     .await?;

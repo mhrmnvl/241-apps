@@ -19,7 +19,7 @@ pub(crate) struct NewExamPackageInput {
 
 pub(crate) struct NewReviewInput {
     pub(crate) action: PackageReviewAction,
-    pub(crate) by_user_id: Uuid,
+    pub(crate) actor_id: Uuid,
     pub(crate) note: Option<String>,
     pub(crate) question_notes: Vec<PackageQuestionNote>,
 }
@@ -124,12 +124,12 @@ async fn record_status_and_review(
     let notes_json = serde_json::to_value(&review.question_notes)
         .map_err(|err| AppError::internal(format!("serialize review notes: {err}")))?;
     sqlx::query(
-        "INSERT INTO exam_package_reviews (package_id, action, by_user_id, note, question_notes)
+        "INSERT INTO exam_package_reviews (package_id, action, actor_id, note, question_notes)
          VALUES ($1, $2, $3, $4, $5)",
     )
     .bind(id)
     .bind(review.action.as_str())
-    .bind(review.by_user_id)
+    .bind(review.actor_id)
     .bind(&review.note)
     .bind(&notes_json)
     .execute(&mut **tx)

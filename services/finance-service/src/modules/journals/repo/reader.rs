@@ -11,7 +11,7 @@ use crate::shared::enums::{JournalSourceType, JournalStatus};
 
 const ENTRY_COLS: &str = "je.id, je.entry_number, je.entry_date, je.description, je.source_type, \
     je.source_id, je.source_ref, je.status, je.reverses_entry_id, \
-    je.reversed_by_entry_id, je.created_by, je.created_at";
+    je.reversed_by_entry_id, je.created_by_id, je.created_at";
 
 const WHERE_CLAUSE: &str = "\
     ($1::date IS NULL OR je.entry_date >= $1) \

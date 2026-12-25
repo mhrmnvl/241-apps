@@ -8,7 +8,7 @@ use crate::modules::fee_configs::domain::ConcessionRow;
 use crate::shared::enums::DiscountType;
 
 const SELECT_COLS: &str = "id, user_id, fee_type_id, discount_type, discount_value, \
-    effective_from, effective_to, reason, is_active, approved_by, created_at, updated_at";
+    effective_from, effective_to, reason, is_active, approved_by_id, created_at, updated_at";
 
 pub(in crate::modules::fee_configs) struct CreateConcessionRepoInput {
     pub user_id: Uuid,
@@ -19,7 +19,7 @@ pub(in crate::modules::fee_configs) struct CreateConcessionRepoInput {
     pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
 }
 
 pub(in crate::modules::fee_configs) struct UpdateConcessionRepoInput {
@@ -29,7 +29,7 @@ pub(in crate::modules::fee_configs) struct UpdateConcessionRepoInput {
     pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
 }
 
 pub(in crate::modules::fee_configs) async fn list_concessions(
@@ -96,7 +96,7 @@ pub(in crate::modules::fee_configs) async fn insert_concession(
     let sql = format!(
         "INSERT INTO student_fee_concessions \
             (id, user_id, fee_type_id, discount_type, discount_value, effective_from, \
-             effective_to, reason, is_active, approved_by) \
+             effective_to, reason, is_active, approved_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
          RETURNING {SELECT_COLS}"
     );
@@ -110,7 +110,7 @@ pub(in crate::modules::fee_configs) async fn insert_concession(
         .bind((input.effective_to).map(jiff_sqlx::Date::from))
         .bind(&input.reason)
         .bind(input.is_active)
-        .bind(input.approved_by)
+        .bind(input.approved_by_id)
         .fetch_one(pool)
         .await?;
     ConcessionRow::try_from(row)
@@ -124,7 +124,7 @@ pub(in crate::modules::fee_configs) async fn update_concession_tx(
     let sql = format!(
         "UPDATE student_fee_concessions \
          SET discount_type = $2, discount_value = $3, effective_from = $4, effective_to = $5, \
-             reason = $6, is_active = $7, approved_by = $8, updated_at = now() \
+             reason = $6, is_active = $7, approved_by_id = $8, updated_at = now() \
          WHERE id = $1 \
          RETURNING {SELECT_COLS}"
     );
@@ -136,7 +136,7 @@ pub(in crate::modules::fee_configs) async fn update_concession_tx(
         .bind((input.effective_to).map(jiff_sqlx::Date::from))
         .bind(&input.reason)
         .bind(input.is_active)
-        .bind(input.approved_by)
+        .bind(input.approved_by_id)
         .fetch_one(&mut **tx)
         .await?;
     ConcessionRow::try_from(row)

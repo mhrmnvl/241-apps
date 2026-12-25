@@ -114,7 +114,7 @@ const sampleTx = {
   note: 'Setoran mingguan',
   status: 'POSTED' as const,
   voidReason: null,
-  processedBy: 'u-1',
+  processedById: 'u-1',
   journalEntryId: 'je-1',
   createdAt: '2026-12-04T00:00:00.000Z',
   updatedAt: '2026-12-04T00:00:00.000Z',

@@ -68,7 +68,7 @@ pub(crate) struct AttachmentRecord {
     pub mime_type: String,
     pub size_bytes: i64,
     pub sha256: String,
-    pub uploaded_by_user_id: Uuid,
+    pub uploaded_by_id: Uuid,
     pub created_at: Timestamp,
 }
 

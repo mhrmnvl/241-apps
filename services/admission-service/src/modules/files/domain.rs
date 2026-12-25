@@ -7,7 +7,7 @@ use uuid::Uuid;
 pub struct FileRow {
     pub id: Uuid,
     pub category_id: Option<Uuid>,
-    pub uploaded_by: Option<Uuid>,
+    pub uploaded_by_id: Option<Uuid>,
     pub application_id: Option<Uuid>,
     pub filename: String,
     pub original_name: String,
@@ -43,7 +43,7 @@ impl From<FileRow> for FileSummaryDto {
 
 #[derive(Debug, Clone)]
 pub(crate) struct SaveFileRecordInput {
-    pub uploaded_by: Option<Uuid>,
+    pub uploaded_by_id: Option<Uuid>,
     pub application_id: Option<Uuid>,
     pub filename: String,
     pub original_name: String,
