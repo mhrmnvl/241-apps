@@ -1,12 +1,12 @@
 mod common;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use academic_service::clients::profile_lookup::ProfileSummary;
 use academic_service::clients::student_lookup::StudentRef;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use common::semester_types::insert_semester_type;
 use common::{TestApp, TestResult, send_json};
+use platform_core::profiles::NameProfile;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -150,7 +150,8 @@ async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> 
         })
         .await;
     app.profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
+            avatar_storage_key: None,
             user_id,
             username: username.to_owned(),
             is_active: true,
@@ -172,7 +173,8 @@ async fn seed_student(app: &TestApp, nis: &str, username: &str, name: &str) -> (
         })
         .await;
     app.profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
+            avatar_storage_key: None,
             user_id,
             username: username.to_owned(),
             is_active: true,

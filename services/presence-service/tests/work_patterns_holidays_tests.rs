@@ -6,7 +6,7 @@ use common::{
 };
 use jiff::civil::Date;
 use platform_core::identity::Identity;
-use presence_service::clients::profile_lookup::ProfileSummary;
+use platform_core::profiles::NameProfile;
 use presence_service::modules::work_patterns::{
     ResolvedPattern, count_working_days_in_month, is_non_working_day, load_expansion_context,
     resolve_for_user_and_date,
@@ -33,8 +33,8 @@ fn make_super_admin_identity(user_id: Uuid) -> Identity {
     }
 }
 
-fn profile(user_id: Uuid, username: &str, name: &str) -> ProfileSummary {
-    ProfileSummary {
+fn profile(user_id: Uuid, username: &str, name: &str) -> NameProfile {
+    NameProfile {
         user_id,
         username: username.to_owned(),
         is_active: true,

@@ -3,7 +3,6 @@ mod account_types;
 pub mod academic_lookup;
 pub mod account_provisioning;
 pub mod presence_lookup;
-pub mod profile_lookup;
 
 use jiff::civil::Date;
 use serde::{Deserialize, Deserializer};

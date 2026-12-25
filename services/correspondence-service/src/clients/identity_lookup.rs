@@ -68,7 +68,7 @@ pub trait IdentityLookupPort: Send + Sync {
             .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
     }
 
-    async fn resolve_profiles(
+    async fn find_by_user_ids(
         &self,
         user_ids: &[Uuid],
     ) -> LookupOutcome<HashMap<Uuid, PersonProfileRef>>;
@@ -118,7 +118,7 @@ impl IdentityLookupPort for HttpIdentityLookup {
         }
     }
 
-    async fn resolve_profiles(
+    async fn find_by_user_ids(
         &self,
         user_ids: &[Uuid],
     ) -> LookupOutcome<HashMap<Uuid, PersonProfileRef>> {

@@ -12,10 +12,10 @@ use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use portal_service::app::build_router;
-use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use portal_service::clients::school_snapshot::{SchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::openapi::build_openapi_document;
@@ -372,11 +372,11 @@ impl ObjectStoragePort for NoopStorage {
 struct NoopProfiles;
 
 #[async_trait]
-impl ProfileLookupPort for NoopProfiles {
+impl ProfileLookup<NameProfile> for NoopProfiles {
     async fn find_by_user_ids(
         &self,
         _user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         Ok(HashMap::new())
     }
 }

@@ -1,7 +1,7 @@
 use platform_core::gender::UserGender;
 use std::fmt;
 
-use jiff::Timestamp;
+use jiff::{Timestamp, civil::Date};
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -161,6 +161,5 @@ pub struct ActiveEnrollmentSummaryDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub student_birth_place: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[schema(format = Date)]
-    pub student_birth_date: Option<String>,
+    pub student_birth_date: Option<Date>,
 }

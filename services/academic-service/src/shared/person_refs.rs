@@ -6,8 +6,8 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::clients::employee_lookup::EmployeeLookupPort;
-use crate::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use crate::clients::student_lookup::StudentLookupPort;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -42,7 +42,7 @@ pub struct StudentPersonRef {
     pub user: Option<UserRefDto>,
 }
 
-fn to_user_ref(profile: &ProfileSummary) -> UserRefDto {
+fn to_user_ref(profile: &NameProfile) -> UserRefDto {
     UserRefDto {
         id: profile.user_id,
         username: profile.username.clone(),
@@ -56,7 +56,7 @@ fn to_user_ref(profile: &ProfileSummary) -> UserRefDto {
 pub async fn resolve_employee_refs(
     employee_ids: &[Uuid],
     employee_lookup: &dyn EmployeeLookupPort,
-    profile_lookup: &dyn ProfileLookupPort,
+    profile_lookup: &dyn ProfileLookup<NameProfile>,
 ) -> Result<HashMap<Uuid, EmployeePersonRef>, AppError> {
     if employee_ids.is_empty() {
         return Ok(HashMap::new());
@@ -86,7 +86,7 @@ pub async fn resolve_employee_refs(
 pub async fn resolve_student_refs(
     student_ids: &[Uuid],
     student_lookup: &dyn StudentLookupPort,
-    profile_lookup: &dyn ProfileLookupPort,
+    profile_lookup: &dyn ProfileLookup<NameProfile>,
 ) -> Result<HashMap<Uuid, StudentPersonRef>, AppError> {
     if student_ids.is_empty() {
         return Ok(HashMap::new());

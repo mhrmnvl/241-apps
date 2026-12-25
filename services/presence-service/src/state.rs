@@ -8,9 +8,9 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
-use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::school_calendar::SchoolCalendarPort;
 use crate::shared::clock::ClockPort;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 
 #[derive(Clone)]
 pub struct PresenceState {
@@ -21,7 +21,7 @@ pub struct PresenceState {
     pub cookie_secure: bool,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
-    pub profile_lookup: Arc<dyn ProfileLookupPort>,
+    pub profile_lookup: Arc<dyn ProfileLookup<NameProfile>>,
     pub school_calendar: Arc<dyn SchoolCalendarPort>,
     pub clock: Arc<dyn ClockPort>,
 }

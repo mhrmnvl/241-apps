@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
+use async_trait::async_trait;
+use jiff::civil::Date;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -20,19 +22,59 @@ pub trait Profile {
     fn user_id(&self) -> Uuid;
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct ProfileName {
-    user_id: Uuid,
-    pub(crate) name: String,
+pub struct NameProfile {
+    pub user_id: Uuid,
+    pub username: String,
+    pub is_active: bool,
+    pub name: String,
+    #[serde(default)]
+    pub avatar_storage_key: Option<String>,
 }
 
-impl Profile for ProfileName {
+impl Profile for NameProfile {
     const VIEW: ProfileView = ProfileView::Names;
 
     fn user_id(&self) -> Uuid {
         self.user_id
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FullProfile {
+    pub user_id: Uuid,
+    pub username: String,
+    pub is_active: bool,
+    pub name: String,
+    pub nik: String,
+    pub gender: String,
+    pub birth_place: String,
+    pub birth_date: Date,
+    #[serde(default)]
+    pub email: Option<String>,
+    #[serde(default)]
+    pub phone: Option<String>,
+    #[serde(default)]
+    pub avatar_storage_key: Option<String>,
+    #[serde(default)]
+    pub religion_name: Option<String>,
+}
+
+impl Profile for FullProfile {
+    const VIEW: ProfileView = ProfileView::Full;
+
+    fn user_id(&self) -> Uuid {
+        self.user_id
+    }
+}
+
+#[async_trait]
+pub trait ProfileLookup<P>: Send + Sync {
+    async fn find_by_user_ids(&self, user_ids: &[Uuid]) -> Result<HashMap<Uuid, P>, AppError>;
+
+    async fn invalidate(&self, _user_id: Uuid) {}
 }
 
 pub type ActorName<'a> = (Option<Uuid>, &'a mut Option<String>);
@@ -195,6 +237,20 @@ where
 
     pub async fn invalidate(&self, user_id: Uuid) {
         self.cache.invalidate(&user_id).await;
+    }
+}
+
+#[async_trait]
+impl<P> ProfileLookup<P> for ProfileBatchClient<P>
+where
+    P: DeserializeOwned + Clone + Profile + Send + Sync,
+{
+    async fn find_by_user_ids(&self, user_ids: &[Uuid]) -> Result<HashMap<Uuid, P>, AppError> {
+        Self::find_by_user_ids(self, user_ids).await
+    }
+
+    async fn invalidate(&self, user_id: Uuid) {
+        Self::invalidate(self, user_id).await;
     }
 }
 

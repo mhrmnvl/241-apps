@@ -6,7 +6,7 @@ use common::{
 };
 use jiff::Timestamp;
 use jiff::civil::Date;
-use presence_service::clients::profile_lookup::ProfileSummary;
+use platform_core::profiles::NameProfile;
 use presence_service::modules::leave::{count_pending_requests, find_balances_for_user};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -42,7 +42,7 @@ fn utc(
 async fn seed_profile(harness: &TestHarness, user_id: Uuid, name: &str, code: &str) {
     harness
         .profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
             user_id,
             username: code.to_owned(),
             is_active: true,

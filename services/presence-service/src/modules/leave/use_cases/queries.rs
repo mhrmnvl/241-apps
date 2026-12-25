@@ -33,7 +33,7 @@ pub(crate) async fn list_requests_enriched(
     let profiles = if user_ids.is_empty() {
         HashMap::new()
     } else {
-        state.profile_lookup.resolve_profiles(&user_ids).await?
+        state.profile_lookup.find_by_user_ids(&user_ids).await?
     };
 
     Ok(rows

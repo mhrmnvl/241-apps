@@ -21,8 +21,8 @@ use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use portal_service::app::build_router;
-use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::agenda::{
@@ -136,11 +136,11 @@ struct FakeProfileLookup {
 }
 
 #[async_trait]
-impl ProfileLookupPort for FakeProfileLookup {
+impl ProfileLookup<NameProfile> for FakeProfileLookup {
     async fn find_by_user_ids(
         &self,
         _user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         if self.fail_outage.load(std::sync::atomic::Ordering::SeqCst) {
             return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
@@ -172,7 +172,7 @@ fn build_harness(pool: PgPool) -> Result<Router, Box<dyn std::error::Error>> {
         "prov-tok".repeat(4),
         Duration::from_secs(3),
     );
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(FakeProfileLookup {
+    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> = Arc::new(FakeProfileLookup {
         fail_outage: AtomicBool::new(false),
     });
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(HttpSchoolSnapshot::new(

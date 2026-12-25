@@ -70,7 +70,7 @@ async fn identity_lookup_fetches_school_profile_and_chunks_profiles_batch() -> T
 
     let mut ids = vec![u1];
     ids.extend((0..204).map(|_| Uuid::new_v4()));
-    let resolved = adapter.resolve_profiles(&ids).await?;
+    let resolved = adapter.find_by_user_ids(&ids).await?;
     assert_eq!(
         resolved.get(&u1).map(|p| p.name.as_str()),
         Some("Ahmad Fauzi")

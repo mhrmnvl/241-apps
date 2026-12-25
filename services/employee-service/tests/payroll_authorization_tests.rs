@@ -8,11 +8,11 @@ use employee_service::app::build_router;
 use employee_service::clients::academic_lookup::HttpAcademicLookup;
 use employee_service::clients::account_provisioning::HttpAccountProvisioning;
 use employee_service::clients::presence_lookup::HttpPresenceLookup;
-use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::state::EmployeeState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
@@ -225,7 +225,7 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
             ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
         )),
-        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+        profile_lookup: Arc::new(ProfileBatchClient::<FullProfile>::with_max_entries(
             client.clone(),
             mock_uri.to_owned(),
             Duration::ZERO,

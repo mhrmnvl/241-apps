@@ -4,9 +4,9 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use super::super::domain::{ScanDirection, ScanOutcome, ScanReplayRow, ScanWithDeviceRow};
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::{DailyPresenceRow, PresenceDayStatus};
+use platform_core::profiles::NameProfile;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -34,10 +34,7 @@ pub(crate) struct ScanPersonDto {
 }
 
 impl ScanPersonDto {
-    pub(crate) fn from_profile(
-        subject_type: PresenceSubjectType,
-        profile: &ProfileSummary,
-    ) -> Self {
+    pub(crate) fn from_profile(subject_type: PresenceSubjectType, profile: &NameProfile) -> Self {
         Self {
             display_name: Some(profile.name.clone()),
             subject_type,

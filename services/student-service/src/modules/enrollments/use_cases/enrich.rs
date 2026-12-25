@@ -4,7 +4,6 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::enrollments::domain::{
     ActiveEnrollmentSummaryDto, EnrollmentClassroomDto, EnrollmentClassroomGradeDto, EnrollmentDto,
     EnrollmentSemesterAcademicYearDto, EnrollmentSemesterDto, EnrollmentSemesterTypeDto,
@@ -12,6 +11,7 @@ use crate::modules::enrollments::domain::{
 };
 use crate::modules::enrollments::repo::EnrollmentRow;
 use crate::state::StudentState;
+use platform_core::profiles::FullProfile;
 
 pub(crate) async fn decorate_enrollments(
     state: &StudentState,
@@ -78,7 +78,7 @@ pub(crate) fn to_bare_summary(row: EnrollmentRow) -> Result<ActiveEnrollmentSumm
 
 fn to_summary_dto(
     row: EnrollmentRow,
-    profile: Option<&ProfileSummary>,
+    profile: Option<&FullProfile>,
     include_personal_data: bool,
 ) -> Result<ActiveEnrollmentSummaryDto, AppError> {
     let status = EnrollmentStatus::parse(&row.status)?;
@@ -98,13 +98,13 @@ fn to_summary_dto(
             .map(|p| p.birth_place.clone()),
         student_birth_date: profile
             .filter(|_| include_personal_data)
-            .map(|p| p.birth_date.clone()),
+            .map(|p| p.birth_date),
     })
 }
 
 fn to_enrollment_dto(
     row: EnrollmentRow,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     classrooms: &HashMap<Uuid, EnrollmentClassroomDto>,
     semesters: &HashMap<Uuid, EnrollmentSemesterDto>,
 ) -> Result<EnrollmentDto, AppError> {
@@ -130,7 +130,7 @@ fn to_enrollment_dto(
     })
 }
 
-fn to_user_dto(profile: &ProfileSummary) -> EnrollmentStudentUserDto {
+fn to_user_dto(profile: &FullProfile) -> EnrollmentStudentUserDto {
     EnrollmentStudentUserDto {
         id: profile.user_id,
         username: profile.username.clone(),

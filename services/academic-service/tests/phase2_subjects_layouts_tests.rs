@@ -8,7 +8,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use academic_service::clients::profile_lookup::ProfileSummary;
+use platform_core::profiles::NameProfile;
 
 async fn grant_subject_perms(app: &TestApp) {
     app.identity.grant("read", &["subjects.read"]).await;
@@ -34,7 +34,8 @@ async fn seed_employee(
         .await;
     if let Some(name) = profile_name {
         app.profile_lookup
-            .insert(ProfileSummary {
+            .insert(NameProfile {
+                avatar_storage_key: None,
                 user_id,
                 username: format!("id-{emp_id}"),
                 is_active: true,

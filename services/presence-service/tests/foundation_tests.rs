@@ -14,11 +14,9 @@ use common::{
 };
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
+use platform_core::profiles::{NameProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
-use presence_service::clients::profile_lookup::{
-    HttpProfileLookup, ProfileLookupPort, ProfileSummary,
-};
 use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::shared::clock::{
     ClockAnchor, ClockPort, ScanTimeVerdict, resolve_occurred_at,
@@ -433,14 +431,15 @@ async fn http_profile_lookup_chunks_batches_over_200_and_deduplicates() -> TestR
         TEST_PROVISIONING_TOKEN.to_owned(),
         Duration::from_secs(3),
     );
-    let lookup = HttpProfileLookup::new(client, server.uri(), Duration::from_secs(60));
+    let lookup =
+        ProfileBatchClient::<NameProfile>::new(client, server.uri(), Duration::from_secs(60));
 
     let ids: Vec<Uuid> = (0..205).map(|_| Uuid::new_v4()).collect();
     let mut with_dups = ids.clone();
     with_dups.push(ids[0]);
     with_dups.push(ids[1]);
 
-    let resolved = lookup.resolve_profiles(&with_dups).await?;
+    let resolved = lookup.find_by_user_ids(&with_dups).await?;
     assert_eq!(resolved.len(), 205);
 
     let requests = server.received_requests().await.ok_or("no requests")?;
@@ -468,29 +467,33 @@ async fn http_profile_lookup_caches_within_ttl_and_evicts_oldest() -> TestResult
         TEST_PROVISIONING_TOKEN.to_owned(),
         Duration::from_secs(3),
     );
-    let lookup =
-        HttpProfileLookup::with_max_entries(client, server.uri(), Duration::from_secs(60), 2);
+    let lookup = ProfileBatchClient::<NameProfile>::with_max_entries(
+        client,
+        server.uri(),
+        Duration::from_secs(60),
+        2,
+    );
 
     let u1 = Uuid::new_v4();
     let u2 = Uuid::new_v4();
     let u3 = Uuid::new_v4();
 
-    let first: HashMap<Uuid, ProfileSummary> = lookup.resolve_profiles(&[u1]).await?;
+    let first: HashMap<Uuid, NameProfile> = lookup.find_by_user_ids(&[u1]).await?;
     assert!(first.contains_key(&u1));
     assert_eq!(server.received_requests().await.ok_or("reqs")?.len(), 1);
 
-    let hit = lookup.resolve_profiles(&[u1]).await?;
+    let hit = lookup.find_by_user_ids(&[u1]).await?;
     assert_eq!(hit[&u1].name, first[&u1].name);
     assert_eq!(server.received_requests().await.ok_or("reqs")?.len(), 1);
 
-    lookup.resolve_profiles(&[u2]).await?;
-    lookup.resolve_profiles(&[u3]).await?;
+    lookup.find_by_user_ids(&[u2]).await?;
+    lookup.find_by_user_ids(&[u3]).await?;
     assert_eq!(server.received_requests().await.ok_or("reqs")?.len(), 3);
 
-    lookup.resolve_profiles(&[u2, u3]).await?;
+    lookup.find_by_user_ids(&[u2, u3]).await?;
     assert_eq!(server.received_requests().await.ok_or("reqs")?.len(), 3);
 
-    lookup.resolve_profiles(&[u1]).await?;
+    lookup.find_by_user_ids(&[u1]).await?;
     assert_eq!(server.received_requests().await.ok_or("reqs")?.len(), 4);
     Ok(())
 }
@@ -508,10 +511,13 @@ async fn http_profile_lookup_fails_closed_503_on_upstream_error_and_bad_json() -
         TEST_PROVISIONING_TOKEN.to_owned(),
         Duration::from_secs(3),
     );
-    let lookup_500 =
-        HttpProfileLookup::new(client.clone(), server_500.uri(), Duration::from_secs(60));
+    let lookup_500 = ProfileBatchClient::<NameProfile>::new(
+        client.clone(),
+        server_500.uri(),
+        Duration::from_secs(60),
+    );
     let err_500 = lookup_500
-        .resolve_profiles(&[Uuid::new_v4()])
+        .find_by_user_ids(&[Uuid::new_v4()])
         .await
         .err()
         .ok_or("expected 503 on 500")?;
@@ -523,9 +529,10 @@ async fn http_profile_lookup_fails_closed_503_on_upstream_error_and_bad_json() -
         .respond_with(ResponseTemplate::new(200).set_body_string("{not-json"))
         .mount(&server_bad)
         .await;
-    let lookup_bad = HttpProfileLookup::new(client, server_bad.uri(), Duration::from_secs(60));
+    let lookup_bad =
+        ProfileBatchClient::<NameProfile>::new(client, server_bad.uri(), Duration::from_secs(60));
     let err_bad = lookup_bad
-        .resolve_profiles(&[Uuid::new_v4()])
+        .find_by_user_ids(&[Uuid::new_v4()])
         .await
         .err()
         .ok_or("expected 503 on invalid json")?;

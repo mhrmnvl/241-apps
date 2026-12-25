@@ -10,12 +10,12 @@ use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::password::PasswordHasher;
+use platform_core::profiles::{FullProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use sqlx::PgPool;
 use student_service::clients::academic_lookup::HttpAcademicLookup;
 use student_service::clients::account_provisioning::HttpAccountProvisioning;
-use student_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use student_service::clients::report_card_lookup::HttpReportCardLookup;
 use student_service::state::StudentState;
 use uuid::Uuid;
@@ -99,7 +99,7 @@ pub(crate) fn build_wiremock_state(
             ServiceClient::new(http, PROVISIONING_TOKEN.to_owned(), timeout),
             identity_uri,
         )),
-        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+        profile_lookup: Arc::new(ProfileBatchClient::<FullProfile>::with_max_entries(
             client.clone(),
             identity_uri.to_owned(),
             Duration::ZERO,
@@ -121,8 +121,9 @@ pub(crate) fn build_single_server_state(
     build_wiremock_state(pool, mock_uri, mock_uri, mock_uri, identity)
 }
 
-pub(crate) fn sample_profile_summary(user_id: Uuid, name: &str) -> ProfileSummary {
-    ProfileSummary {
+pub(crate) fn sample_profile_summary(user_id: Uuid, name: &str) -> FullProfile {
+    FullProfile {
+        religion_name: None,
         user_id,
         username: "241001".to_owned(),
         is_active: true,
@@ -130,7 +131,7 @@ pub(crate) fn sample_profile_summary(user_id: Uuid, name: &str) -> ProfileSummar
         nik: "3204011204110001".to_owned(),
         gender: "MALE".to_owned(),
         birth_place: "Bandung".to_owned(),
-        birth_date: "2011-04-12".to_owned(),
+        birth_date: jiff::civil::date(2011, 4, 12),
         email: None,
         phone: None,
         avatar_storage_key: None,

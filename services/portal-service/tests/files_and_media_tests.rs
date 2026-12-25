@@ -20,8 +20,8 @@ use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
+use platform_core::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
 use portal_service::app::build_router;
-use portal_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::files::{
@@ -186,12 +186,13 @@ fn build_state(
         "prov-tok".repeat(4),
         Duration::from_secs(3),
     );
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        cfg.platform.identity_service_url.clone(),
-        cfg.profile_lookup_cache_ttl,
-        cfg.profile_lookup_cache_max_entries,
-    ));
+    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            cfg.platform.identity_service_url.clone(),
+            cfg.profile_lookup_cache_ttl,
+            cfg.profile_lookup_cache_max_entries,
+        ));
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(HttpSchoolSnapshot::new(
         client,
         cfg.platform.identity_service_url.clone(),

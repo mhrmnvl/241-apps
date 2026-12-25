@@ -7,10 +7,10 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::clients::account_provisioning::{AccountProfile, AccountRecord};
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::employee_positions::domain::EmployeePositionDto;
 use crate::modules::employment_types::domain::EmploymentTypeDto;
 use crate::modules::positions::domain::OfficialCode;
+use platform_core::profiles::FullProfile;
 
 pub(crate) const READ_PERSONAL: &str = "employees.read-personal";
 
@@ -164,10 +164,7 @@ pub(crate) struct PublicSummaryPositionRow {
     pub category_code: String,
 }
 
-pub(crate) fn attach_profile(
-    record: EmployeeRecord,
-    profile: Option<ProfileSummary>,
-) -> EmployeeDto {
+pub(crate) fn attach_profile(record: EmployeeRecord, profile: Option<FullProfile>) -> EmployeeDto {
     let (user, personal) = profile
         .map(|profile| {
             let user = EmployeeUserDto {

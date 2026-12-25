@@ -8,10 +8,10 @@ use super::super::domain::{
     compute_attendance_rate, summarize_daily_rows,
 };
 use super::super::repo;
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::{attendance_periods, credentials, work_patterns};
 use crate::state::PresenceState;
+use platform_core::profiles::NameProfile;
 
 pub(crate) struct RecapFilter {
     pub year: Option<i32>,
@@ -22,7 +22,7 @@ pub(crate) struct RecapFilter {
 
 fn build_sorted_recap_rows(
     totals: Vec<MonthlySummaryTotals>,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, NameProfile>,
 ) -> Vec<PresenceRecapRowDto> {
     let mut rows: Vec<PresenceRecapRowDto> = totals
         .into_iter()
@@ -84,7 +84,7 @@ pub(crate) async fn execute(
         credentials::list_active_roster_user_ids(&state.pool, subject_type, filter.user_id).await?;
     let period_status = attendance_periods::find_status(&state.pool, year, month).await?;
     let working_days = count_working_days(state, year, month, month_u32).await?;
-    let profiles = state.profile_lookup.resolve_profiles(&roster_ids).await?;
+    let profiles = state.profile_lookup.find_by_user_ids(&roster_ids).await?;
     let summary_rows =
         repo::recap::list_summary_rows_for_users(&state.pool, &roster_ids, first, last).await?;
     let totals = summarize_daily_rows(&roster_ids, &summary_rows);

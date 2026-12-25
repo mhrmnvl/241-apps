@@ -17,7 +17,7 @@ pub(crate) async fn list(
         return Ok(Vec::new());
     }
     let user_ids: Vec<Uuid> = rows.iter().map(|row| row.user_id).collect();
-    let profiles = state.profile_lookup.resolve_profiles(&user_ids).await?;
+    let profiles = state.profile_lookup.find_by_user_ids(&user_ids).await?;
     Ok(rows
         .into_iter()
         .map(|row| {
@@ -37,7 +37,7 @@ pub(crate) async fn assign(
     let effective_from = require_date(&input.effective_from)?;
     let profiles = state
         .profile_lookup
-        .resolve_profiles(&[input.user_id])
+        .find_by_user_ids(&[input.user_id])
         .await?;
     let holder =
         WorkPatternAssignmentHolderDto::from_profile(input.user_id, profiles.get(&input.user_id));

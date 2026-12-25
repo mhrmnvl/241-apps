@@ -9,6 +9,7 @@ use common::{
 };
 use platform_core::auth::HasIdentityPort;
 use platform_core::error::AppError;
+use platform_core::profiles::{FullProfile, ProfileBatchClient};
 use platform_core::provisioning::HasProvisioningToken;
 use platform_core::service_client::ServiceClient;
 use reqwest::StatusCode;
@@ -19,7 +20,6 @@ use student_service::clients::account_provisioning::{
     AccountLookupInput, AccountProvisioningPort, HttpAccountProvisioning, PersonAddressInput,
     ProvisionAccountInput, ProvisionAccountProfileInput, UpdateAccountProfileInput,
 };
-use student_service::clients::profile_lookup::HttpProfileLookup;
 use student_service::clients::report_card_lookup::{HttpReportCardLookup, ReportCardLookupPort};
 use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path, query_param};
@@ -343,7 +343,7 @@ async fn profile_lookup_chunks_by_200_caches_positive_and_negative_hits_and_evic
     ids.push(missing_id);
     ids.push(ids[0]);
 
-    let adapter = HttpProfileLookup::new(
+    let adapter = ProfileBatchClient::<FullProfile>::new(
         make_client(Duration::from_secs(3))?,
         server.uri(),
         Duration::from_secs(60),
@@ -375,7 +375,7 @@ async fn verify_profile_cache_oldest_eviction(
     chunk_sizes: &Arc<Mutex<Vec<usize>>>,
 ) -> TestResult {
     chunk_sizes.lock().map_err(|_| "mutex poisoned")?.clear();
-    let bounded = HttpProfileLookup::with_max_entries(
+    let bounded = ProfileBatchClient::<FullProfile>::with_max_entries(
         make_client(Duration::from_secs(3))?,
         uri.to_owned(),
         Duration::from_secs(60),
@@ -425,7 +425,7 @@ async fn profile_lookup_bypasses_cache_when_ttl_zero_and_fails_closed_503_on_ups
         .mount(&server)
         .await;
 
-    let adapter = HttpProfileLookup::with_max_entries(
+    let adapter = ProfileBatchClient::<FullProfile>::with_max_entries(
         make_client(Duration::from_secs(3))?,
         server.uri(),
         Duration::ZERO,
@@ -440,7 +440,7 @@ async fn profile_lookup_bypasses_cache_when_ttl_zero_and_fails_closed_503_on_ups
         .respond_with(ResponseTemplate::new(502))
         .mount(&err_server)
         .await;
-    let failing = HttpProfileLookup::new(
+    let failing = ProfileBatchClient::<FullProfile>::new(
         make_client(Duration::from_secs(3))?,
         err_server.uri(),
         Duration::from_secs(60),

@@ -26,10 +26,8 @@ use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, Request as WiremockRequest, Respond, ResponseTemplate};
 
 use platform_core::cache::TtlCache;
+use platform_core::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
 use portal_service::app::{build_router, build_router_with_routes};
-use portal_service::clients::profile_lookup::{
-    HttpProfileLookup, ProfileLookupPort, ProfileSummary,
-};
 use portal_service::clients::school_snapshot::{
     HttpSchoolSnapshot, SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
     SchoolLiveSnapshotDto, SchoolSnapshot, SchoolSnapshotPort, SchoolStudentSnapshot,
@@ -304,7 +302,7 @@ async fn assert_profile_lookup_outage_503() -> TestResult {
         .expect(1)
         .mount(&fail_server)
         .await;
-    let failing = HttpProfileLookup::with_max_entries(
+    let failing = ProfileBatchClient::<NameProfile>::with_max_entries(
         make_client(Duration::from_secs(3))?,
         fail_server.uri(),
         Duration::from_secs(60),
@@ -338,7 +336,7 @@ async fn profile_lookup_chunks_over_200_caches_positive_and_negative_and_returns
         .mount(&server)
         .await;
 
-    let adapter = HttpProfileLookup::with_max_entries(
+    let adapter = ProfileBatchClient::<NameProfile>::with_max_entries(
         make_client(Duration::from_secs(3))?,
         server.uri(),
         Duration::from_secs(60),
@@ -352,7 +350,7 @@ async fn profile_lookup_chunks_over_200_caches_positive_and_negative_and_returns
     let first = adapter.find_by_user_ids(&req_with_dups).await?;
     assert_eq!(first.len(), 204);
     assert!(!first.contains_key(&missing_id));
-    let sample: &ProfileSummary = first.get(&ids[0]).ok_or("missing first profile")?;
+    let sample: &NameProfile = first.get(&ids[0]).ok_or("missing first profile")?;
     assert_eq!(sample.user_id, ids[0]);
     assert_ne!(sample.username, "");
     assert_ne!(sample.name, "");
@@ -404,12 +402,13 @@ async fn school_snapshot_aggregates_four_upstreams_and_enriches_employee_leaders
     mount_all_snapshot_mocks(&server, leader_a, leader_b, 1, Duration::ZERO).await;
 
     let client = make_client(Duration::from_secs(3))?;
-    let profiles: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        server.uri(),
-        Duration::from_secs(60),
-        1_000,
-    ));
+    let profiles: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            server.uri(),
+            Duration::from_secs(60),
+            1_000,
+        ));
     let snapshot_port = HttpSchoolSnapshot::new(
         client,
         server.uri(),
@@ -501,12 +500,13 @@ async fn assert_stale_if_error_recovery_and_employee_profile_fallback() -> TestR
     mount_stale_recovery_mocks(&server, Uuid::new_v4(), Uuid::new_v4()).await;
 
     let client = make_client(Duration::from_secs(3))?;
-    let profiles: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        server.uri(),
-        Duration::from_secs(60),
-        1_000,
-    ));
+    let profiles: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            server.uri(),
+            Duration::from_secs(60),
+            1_000,
+        ));
     let snapshot_port = HttpSchoolSnapshot::new(
         client,
         server.uri(),
@@ -564,12 +564,13 @@ async fn assert_stale_employee_preserved_on_profile_batch_outage() -> TestResult
     mount_profile_ok_then_500(&server, leader_a).await;
 
     let client = make_client(Duration::from_secs(3))?;
-    let profiles: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        server.uri(),
-        Duration::ZERO,
-        1_000,
-    ));
+    let profiles: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            server.uri(),
+            Duration::ZERO,
+            1_000,
+        ));
     let snapshot_port = HttpSchoolSnapshot::new(
         client,
         server.uri(),
@@ -615,12 +616,13 @@ async fn assert_stale_expiry_drops_to_null() -> TestResult {
         .await;
 
     let client = make_client(Duration::from_secs(3))?;
-    let profiles: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        server.uri(),
-        Duration::from_secs(60),
-        1_000,
-    ));
+    let profiles: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            server.uri(),
+            Duration::from_secs(60),
+            1_000,
+        ));
     let snapshot_port = HttpSchoolSnapshot::new(
         client,
         server.uri(),
@@ -674,12 +676,13 @@ async fn school_snapshot_degrades_unconfigured_to_null_and_uses_stale_if_error_o
         .await;
 
     let client = make_client(Duration::from_secs(3))?;
-    let profiles: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        employee_fail_server.uri(),
-        Duration::from_secs(60),
-        1_000,
-    ));
+    let profiles: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            employee_fail_server.uri(),
+            Duration::from_secs(60),
+            1_000,
+        ));
     let snapshot_port = HttpSchoolSnapshot::new(
         client,
         employee_fail_server.uri(),
@@ -711,12 +714,13 @@ async fn school_snapshot_coalesces_concurrent_inflight_requests() -> TestResult 
     mount_all_snapshot_mocks(&server, leader_a, leader_b, 1, Duration::from_millis(50)).await;
 
     let client = make_client(Duration::from_secs(3))?;
-    let profiles: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        server.uri(),
-        Duration::from_secs(60),
-        1_000,
-    ));
+    let profiles: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            server.uri(),
+            Duration::from_secs(60),
+            1_000,
+        ));
     let snapshot_port = Arc::new(HttpSchoolSnapshot::new(
         client,
         server.uri(),
@@ -761,12 +765,13 @@ fn build_test_state(pool: PgPool) -> Result<PortalState, Box<dyn std::error::Err
     ]);
     let cfg = PortalConfig::from_env_with(|k| env.get(k).cloned())?;
     let client = make_client(Duration::from_secs(3))?;
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
-        client.clone(),
-        cfg.platform.identity_service_url.clone(),
-        cfg.profile_lookup_cache_ttl,
-        cfg.profile_lookup_cache_max_entries,
-    ));
+    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> =
+        Arc::new(ProfileBatchClient::<NameProfile>::with_max_entries(
+            client.clone(),
+            cfg.platform.identity_service_url.clone(),
+            cfg.profile_lookup_cache_ttl,
+            cfg.profile_lookup_cache_max_entries,
+        ));
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(HttpSchoolSnapshot::new(
         client,
         cfg.platform.identity_service_url.clone(),

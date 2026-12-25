@@ -4,13 +4,13 @@ use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use uuid::Uuid;
 
-use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::student_parents::domain::{ListStudentParentsFilter, StudentParentDto};
 use crate::modules::student_parents::repo::{self, StudentParentRow};
 use crate::modules::student_parents::use_cases::{
     decorate_rows, decorate_with_profiles, unique_ids,
 };
 use crate::state::StudentState;
+use platform_core::profiles::FullProfile;
 
 pub(crate) struct ListStudentParentsResult {
     pub items: Vec<StudentParentDto>,
@@ -67,7 +67,7 @@ async fn list_with_search(
 
 fn matches_search(
     row: &StudentParentRow,
-    profiles: &HashMap<Uuid, ProfileSummary>,
+    profiles: &HashMap<Uuid, FullProfile>,
     needle: &str,
     search_personal: bool,
 ) -> bool {

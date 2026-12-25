@@ -14,9 +14,9 @@ use jiff::civil::{Date, Weekday};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use platform_core::identity::Identity;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
-use presence_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use presence_service::modules::attendance_periods::{
     AttendancePeriodStatus, any_period_closed, find_status, is_closed,
 };
@@ -489,7 +489,7 @@ async fn periods_close_rejects_incomplete_capped_at_10_with_true_total_and_wirem
     let first_user = expected_first_ten[0].1;
     harness
         .profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
             user_id: first_user,
             username: "NIP-1".to_owned(),
             is_active: true,
@@ -769,17 +769,17 @@ async fn periods_enforce_rbac_401_403_and_super_admin(pool: PgPool) -> TestResul
 }
 
 struct BarrierProfileLookup {
-    profile: ProfileSummary,
+    profile: NameProfile,
     entered: Arc<Notify>,
     release: Arc<Notify>,
 }
 
 #[async_trait]
-impl ProfileLookupPort for BarrierProfileLookup {
-    async fn resolve_profiles(
+impl ProfileLookup<NameProfile> for BarrierProfileLookup {
+    async fn find_by_user_ids(
         &self,
         user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         if user_ids == [self.profile.user_id] {
             self.entered.notify_one();
             self.release.notified().await;
@@ -993,7 +993,7 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
         .await;
     let mut state = harness.state.clone();
     state.profile_lookup = Arc::new(BarrierProfileLookup {
-        profile: ProfileSummary {
+        profile: NameProfile {
             user_id,
             username: "EMP-RACE".to_owned(),
             is_active: true,
@@ -1063,7 +1063,7 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
         conc_harness.clock.set(ts);
         conc_harness
             .profile_lookup
-            .insert(ProfileSummary {
+            .insert(NameProfile {
                 user_id: uid,
                 username: format!("EMP-{month}"),
                 is_active: true,

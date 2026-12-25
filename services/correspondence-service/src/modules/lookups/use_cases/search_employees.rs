@@ -31,7 +31,7 @@ pub(crate) async fn execute(
         .iter()
         .map(|row| row.user_id)
         .collect();
-    let profiles_outcome = state.identity_lookup.resolve_profiles(&user_ids).await;
+    let profiles_outcome = state.identity_lookup.find_by_user_ids(&user_ids).await;
     let degraded = employee_outcome.degraded || profiles_outcome.degraded;
     let mut items: Vec<EmployeeLookupItem> = employee_outcome
         .data

@@ -8,9 +8,9 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use academic_service::clients::profile_lookup::ProfileSummary;
 use academic_service::clients::student_lookup::StudentRef;
 use platform_core::identity::Identity;
+use platform_core::profiles::NameProfile;
 
 async fn grant_all_perms(app: &TestApp) {
     app.identity.grant("none", &[]).await;
@@ -64,7 +64,8 @@ async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> 
         })
         .await;
     app.profile_lookup
-        .insert(ProfileSummary {
+        .insert(NameProfile {
+            avatar_storage_key: None,
             user_id,
             username: username.to_owned(),
             is_active: true,

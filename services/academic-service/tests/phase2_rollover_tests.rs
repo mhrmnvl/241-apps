@@ -6,7 +6,6 @@ use std::time::Duration;
 
 use academic_service::app::build_router;
 use academic_service::clients::employee_lookup::EmployeeLookupPort;
-use academic_service::clients::profile_lookup::ProfileLookupPort;
 use academic_service::clients::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
@@ -18,6 +17,7 @@ use common::{
 };
 use platform_core::error::AppError;
 use platform_core::identity::IdentityPort;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -701,7 +701,7 @@ async fn semester_rollover_uses_rollover_timeout_subrouter(pool: PgPool) -> Test
         rollover_request_timeout: Duration::from_millis(50),
         identity: identity as Arc<dyn IdentityPort>,
         audit_log: common::RecordedAuditLog::shared(),
-        profile_lookup: Arc::new(MockProfileLookup::new()) as Arc<dyn ProfileLookupPort>,
+        profile_lookup: Arc::new(MockProfileLookup::new()) as Arc<dyn ProfileLookup<NameProfile>>,
         employee_lookup: Arc::new(MockEmployeeLookup::new()) as Arc<dyn EmployeeLookupPort>,
         student_lookup: Arc::new(SlowRolloverStudentLookup {
             delay: Duration::from_millis(200),

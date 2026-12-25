@@ -22,8 +22,8 @@ use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
+use platform_core::profiles::{NameProfile, ProfileLookup};
 use portal_service::app::build_router;
-use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::merge_openapi;
@@ -146,11 +146,11 @@ impl FakeProfileLookup {
 }
 
 #[async_trait]
-impl ProfileLookupPort for FakeProfileLookup {
+impl ProfileLookup<NameProfile> for FakeProfileLookup {
     async fn find_by_user_ids(
         &self,
         user_ids: &[Uuid],
-    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+    ) -> Result<HashMap<Uuid, NameProfile>, AppError> {
         if self.fail_outage.load(Ordering::SeqCst) {
             return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
@@ -159,7 +159,9 @@ impl ProfileLookupPort for FakeProfileLookup {
             if let Some(name) = self.names.get(&id) {
                 out.insert(
                     id,
-                    ProfileSummary {
+                    NameProfile {
+                        is_active: true,
+                        avatar_storage_key: None,
                         user_id: id,
                         username: "editor".to_owned(),
                         name: name.clone(),
@@ -204,7 +206,7 @@ fn build_harness(pool: PgPool) -> Result<TestHarness, Box<dyn std::error::Error>
         Duration::from_secs(3),
     );
     let profiles = Arc::new(FakeProfileLookup::new(author_id, "Ustadz Ahmad"));
-    let profile_lookup: Arc<dyn ProfileLookupPort> = profiles.clone();
+    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> = profiles.clone();
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(HttpSchoolSnapshot::new(
         client,
         cfg.platform.identity_service_url.clone(),

@@ -19,14 +19,14 @@ use super::domain::{
     to_detail_dto, to_summary_dto,
 };
 use super::repo::queries;
-use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::shared::visibility::PostType;
 use crate::state::PortalState;
+use platform_core::profiles::{NameProfile, ProfileLookup};
 
 const FALLBACK_AUTHOR_NAME: &str = "—";
 
 pub(crate) async fn resolve_author_names(
-    lookup: &dyn ProfileLookupPort,
+    lookup: &dyn ProfileLookup<NameProfile>,
     author_ids: &[Uuid],
 ) -> HashMap<Uuid, String> {
     let mut seen = HashSet::with_capacity(author_ids.len());

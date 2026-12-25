@@ -41,7 +41,7 @@ pub(crate) async fn execute(
     }
     let assignee_ids = [input.assignee_user_id];
     let (profiles_outcome, employees_outcome) = tokio::join!(
-        state.identity_lookup.resolve_profiles(&assignee_ids),
+        state.identity_lookup.find_by_user_ids(&assignee_ids),
         state.employee_lookup.list_employees()
     );
     let upstream_name = profiles_outcome
