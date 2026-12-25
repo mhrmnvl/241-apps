@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -41,8 +41,7 @@ pub(super) fn router() -> Router<EmployeeState> {
     params(EmployeeIdQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<EmployeePositionDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_employee_positions(
@@ -64,9 +63,8 @@ pub(crate) async fn handle_list_employee_positions(
     request_body = CreateEmployeePositionInput,
     responses(
         (status = 201, body = ApiResponse<EmployeePositionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_assign_employee_position(
@@ -92,8 +90,7 @@ pub(crate) async fn handle_assign_employee_position(
     request_body = UpdateEmployeePositionInput,
     responses(
         (status = 200, body = ApiResponse<EmployeePositionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_employee_position(
@@ -119,8 +116,7 @@ pub(crate) async fn handle_update_employee_position(
     ),
     responses(
         (status = 204, description = "Position assignment deleted"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_remove_employee_position(

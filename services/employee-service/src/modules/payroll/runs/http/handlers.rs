@@ -2,7 +2,7 @@ use axum::body::Bytes;
 use axum::extract::{OriginalUri, Path, RawQuery, State};
 use axum::http::Method;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::dto::{CreatePayrollRunInput, PayrollRunDto, PayrollRunQuery, parse_run_query};
@@ -18,8 +18,7 @@ use crate::state::EmployeeState;
     params(PayrollRunQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<PayrollRunDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_runs(
@@ -49,9 +48,8 @@ pub(crate) async fn handle_list_runs(
     params(("id" = uuid::Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PayrollRunDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_run(
@@ -81,10 +79,8 @@ pub(crate) async fn handle_get_run(
     request_body = CreatePayrollRunInput,
     responses(
         (status = 201, body = ApiResponse<PayrollRunDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_create_run(

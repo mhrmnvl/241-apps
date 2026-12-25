@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -42,8 +42,7 @@ pub(super) async fn handle_get_rdm_account(
     request_body = SaveRdmAccountRequest,
     responses(
         (status = 200, body = ApiResponse<RdmAccountResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(super) async fn handle_save_rdm_account(
@@ -83,8 +82,8 @@ pub(super) async fn handle_list_rdm_push_status(
     request_body = PushRdmAllRequest,
     responses(
         (status = 202, body = ApiResponse<RdmPushBatchResponseDto>),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(super) async fn handle_push_rdm_all(
@@ -116,9 +115,9 @@ pub(super) async fn handle_push_rdm_all(
     request_body = PushRdmRequest,
     responses(
         (status = 200, body = ApiResponse<RdmPushResponseDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(super) async fn handle_push_rdm(

@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::super::dto::{RdmSettingDto, ReplaceRdmSettingRequest};
@@ -32,7 +32,6 @@ pub(super) async fn handle_get_setting(
     request_body = ReplaceRdmSettingRequest,
     responses(
         (status = 200, body = ApiResponse<RdmSettingDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(super) async fn handle_replace_setting(

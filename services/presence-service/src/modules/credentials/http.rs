@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -53,7 +53,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     get, path = "/presence/credentials", tag = "Credentials", params(ListCredentialsQuery),
     responses(
         (status = 200, body = PaginatedResponse<CredentialDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_credentials(
@@ -83,8 +83,7 @@ pub(crate) async fn handle_list_credentials(
     get, path = "/presence/credentials/print", tag = "Credentials",
     params(("userIds" = String, Query, description = "Comma separated user UUIDs or a repeated parameter (1..=200)")),
     responses(
-        (status = 200, body = ApiResponse<Vec<CredentialWithCodeDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<Vec<CredentialWithCodeDto>>), (status = 503)
     )
 )]
 pub(crate) async fn handle_print_credentials(
@@ -102,7 +101,7 @@ pub(crate) async fn handle_print_credentials(
     get, path = "/presence/credentials/{id}", tag = "Credentials", params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CredentialDto>),
-        (status = 404, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 404), (status = 503)
     )
 )]
 pub(crate) async fn handle_get_credential(
@@ -117,9 +116,8 @@ pub(crate) async fn handle_get_credential(
 #[utoipa::path(
     post, path = "/presence/credentials", tag = "Credentials", request_body = IssueCredentialInput,
     responses(
-        (status = 201, body = ApiResponse<CredentialWithCodeDto>),
-        (status = 400, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<CredentialWithCodeDto>), (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_issue_credential(
@@ -138,9 +136,8 @@ pub(crate) async fn handle_issue_credential(
     post, path = "/presence/credentials/{id}/revoke", tag = "Credentials",
     params(("id" = Uuid, Path)), request_body = RevokeCredentialInput,
     responses(
-        (status = 201, body = ApiResponse<CredentialStatusDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<CredentialStatusDto>), (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_revoke_credential(
@@ -159,9 +156,8 @@ pub(crate) async fn handle_revoke_credential(
     post, path = "/presence/credentials/{id}/replace", tag = "Credentials",
     params(("id" = Uuid, Path)), request_body = ReplaceCredentialInput,
     responses(
-        (status = 201, body = ApiResponse<CredentialWithCodeDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<CredentialWithCodeDto>), (status = 404),
+        (status = 409), (status = 503)
     )
 )]
 pub(crate) async fn handle_replace_credential(

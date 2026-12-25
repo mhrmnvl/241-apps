@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -40,7 +40,7 @@ pub(crate) async fn handle_get_published_landing(
     security(()),
     responses(
         (status = 200, description = "The landing image bytes with stored MIME type", content_type = "application/octet-stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_stream_landing_image(

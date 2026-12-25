@@ -1,6 +1,6 @@
 use axum::extract::{Query, State};
 use platform_core::caller::Caller;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::dto::SchoolHolidaysQuery;
@@ -16,7 +16,6 @@ use crate::state::AcademicState;
     security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SchoolHolidayDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_school_holidays(

@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -22,7 +22,6 @@ use crate::state::AcademicState;
     params(ListCurriculaQuery),
     responses(
         (status = 200, body = PaginatedResponse<CurriculumDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_curricula(
@@ -56,7 +55,7 @@ pub(crate) async fn handle_list_curricula(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CurriculumDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_curriculum(
@@ -77,9 +76,8 @@ pub(crate) async fn handle_get_curriculum(
     request_body = CreateCurriculumInput,
     responses(
         (status = 201, body = ApiResponse<CurriculumDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_curriculum(
@@ -101,9 +99,8 @@ pub(crate) async fn handle_create_curriculum(
     request_body = UpdateCurriculumInput,
     responses(
         (status = 200, body = ApiResponse<CurriculumDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_curriculum(
@@ -125,7 +122,7 @@ pub(crate) async fn handle_update_curriculum(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Curriculum deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_curriculum(

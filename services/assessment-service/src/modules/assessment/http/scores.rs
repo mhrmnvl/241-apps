@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -76,7 +76,7 @@ pub(crate) async fn handle_list_my_scores(
     params(StudentScoreRosterQuery),
     responses(
         (status = 200, body = ApiResponse<StudentScoreRosterDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_roster(
@@ -97,7 +97,7 @@ pub(crate) async fn handle_get_roster(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentScoreDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_score(

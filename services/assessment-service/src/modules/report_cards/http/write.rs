@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -24,8 +24,8 @@ use crate::state::AssessmentState;
     request_body = GenerateReportCardRequest,
     responses(
         (status = 201, body = ApiResponse<ReportCardDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_generate(
@@ -72,8 +72,8 @@ pub(crate) async fn handle_bulk_generate(
     request_body = UpdateReportCardRequest,
     responses(
         (status = 200, body = ApiResponse<ReportCardDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update(
@@ -95,8 +95,7 @@ pub(crate) async fn handle_update(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_toggle_publish(
@@ -157,7 +156,7 @@ pub(crate) async fn handle_unpublish_bulk(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete(

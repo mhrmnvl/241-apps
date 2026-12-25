@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -23,8 +23,7 @@ use crate::state::AcademicState;
     params(ListClassroomsQuery),
     responses(
         (status = 200, body = PaginatedResponse<ClassroomDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_classrooms(
@@ -57,8 +56,8 @@ pub(crate) async fn handle_list_classrooms(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ClassroomDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_classroom(
@@ -77,9 +76,8 @@ pub(crate) async fn handle_get_classroom(
     request_body = CreateClassroomInput,
     responses(
         (status = 201, body = ApiResponse<ClassroomDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_classroom(
@@ -100,7 +98,6 @@ pub(crate) async fn handle_create_classroom(
     request_body = CopyClassroomsInput,
     responses(
         (status = 201, body = ApiResponse<CopyClassroomsResultDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_copy_classrooms(
@@ -122,10 +119,9 @@ pub(crate) async fn handle_copy_classrooms(
     request_body = UpdateClassroomInput,
     responses(
         (status = 200, body = ApiResponse<ClassroomDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_update_classroom(
@@ -145,7 +141,7 @@ pub(crate) async fn handle_update_classroom(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Classroom deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_classroom(

@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Multipart, Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -19,9 +19,8 @@ use crate::state::CounselingState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_issue_letter(
@@ -43,9 +42,8 @@ pub(crate) async fn handle_issue_letter(
     request_body = VoidLetterInput,
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_void_letter(
@@ -68,9 +66,8 @@ pub(crate) async fn handle_void_letter(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_upload_signed_archive(

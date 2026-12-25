@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::routing::{get, patch};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -46,7 +46,7 @@ pub(super) fn router() -> Router<AdmissionState> {
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = QueueResponse<NotificationDto, NotificationListMeta>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_my_notifications(
@@ -84,7 +84,7 @@ pub(crate) async fn handle_mark_all_notifications_read(
     params(("id" = Uuid, Path, description = "Notification ID")),
     responses(
         (status = 200, body = ApiResponse<NotificationDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_mark_notification_read(

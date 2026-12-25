@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -52,7 +52,6 @@ pub(crate) async fn handle_me_finance_summary(
     params(MeBillsQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentBillDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_me_bills(
@@ -72,7 +71,6 @@ pub(crate) async fn handle_list_me_bills(
     params(MePaymentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentPaymentDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_me_payments(
@@ -92,7 +90,7 @@ pub(crate) async fn handle_list_me_payments(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PaymentReceiptDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_me_payment_receipt(
@@ -113,7 +111,6 @@ pub(crate) async fn handle_get_me_payment_receipt(
     params(MeSavingsQuery),
     responses(
         (status = 200, body = MeSavingsListResponse),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_me_savings(

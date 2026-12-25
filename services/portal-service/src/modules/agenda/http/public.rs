@@ -1,5 +1,5 @@
 use axum::extract::{Path, Query, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 
 use super::super::domain::{AgendaSummaryDto, PublicAgendaListQuery};
@@ -31,7 +31,7 @@ pub(crate) async fn handle_list_public_agendas(
     security(()),
     responses(
         (status = 200, body = ApiResponse<AgendaSummaryDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_public_agenda(

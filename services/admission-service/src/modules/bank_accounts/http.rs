@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -60,7 +60,6 @@ pub(crate) async fn handle_list_bank_accounts(
     request_body = CreateBankAccountRequest,
     responses(
         (status = 201, body = ApiResponse<BankAccountDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_bank_account(
@@ -83,8 +82,7 @@ pub(crate) async fn handle_create_bank_account(
     request_body = UpdateBankAccountRequest,
     responses(
         (status = 200, body = ApiResponse<BankAccountDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_bank_account(
@@ -107,7 +105,7 @@ pub(crate) async fn handle_update_bank_account(
     params(("id" = Uuid, Path, description = "Bank account ID")),
     responses(
         (status = 204, description = "Bank account deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_bank_account(

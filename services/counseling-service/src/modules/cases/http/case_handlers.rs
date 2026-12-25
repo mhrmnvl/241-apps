@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -59,7 +59,7 @@ pub(crate) async fn handle_list_cases(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CaseDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_case(
@@ -78,7 +78,6 @@ pub(crate) async fn handle_get_case(
     request_body = CreateCaseInput,
     responses(
         (status = 201, body = ApiResponse<CaseDetailDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_case(
@@ -100,8 +99,7 @@ pub(crate) async fn handle_create_case(
     request_body = UpdateCaseInput,
     responses(
         (status = 200, body = ApiResponse<CaseDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_case(
@@ -123,7 +121,7 @@ pub(crate) async fn handle_update_case(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_case(
@@ -145,8 +143,7 @@ pub(crate) async fn handle_delete_case(
     request_body = SyncCaseIncidentsInput,
     responses(
         (status = 200, body = ApiResponse<CaseDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_sync_case_incidents(

@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -21,7 +21,6 @@ use crate::state::AcademicState;
     params(ExtracurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ExtracurricularDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_extracurriculars(
@@ -42,8 +41,7 @@ pub(crate) async fn handle_list_extracurriculars(
     request_body = SaveExtracurricularInput,
     responses(
         (status = 204, description = "Extracurricular created"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_extracurricular(
@@ -64,9 +62,8 @@ pub(crate) async fn handle_create_extracurricular(
     request_body = SaveExtracurricularInput,
     responses(
         (status = 204, description = "Extracurricular updated"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_extracurricular(
@@ -87,7 +84,7 @@ pub(crate) async fn handle_update_extracurricular(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Extracurricular deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_extracurricular(
@@ -107,8 +104,7 @@ pub(crate) async fn handle_delete_extracurricular(
     params(("id" = Uuid, Path), ExtracurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_members(
@@ -134,9 +130,8 @@ pub(crate) async fn handle_list_members(
     request_body = SaveExtracurricularMembersInput,
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_put_members(

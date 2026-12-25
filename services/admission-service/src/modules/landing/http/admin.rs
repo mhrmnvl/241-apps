@@ -3,7 +3,7 @@ use axum::extract::multipart::MultipartRejection;
 use axum::extract::{Multipart, Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::landing::dto::{
@@ -40,7 +40,6 @@ pub(crate) async fn handle_get_landing_draft(
     request_body = SaveLandingSectionRequest,
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_save_landing_section(
@@ -63,8 +62,6 @@ pub(crate) async fn handle_save_landing_section(
     request_body(content = LandingImageUploadForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<LandingImageDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_upload_landing_image(
@@ -91,7 +88,7 @@ pub(crate) async fn handle_upload_landing_image(
     tag = "Admission — Landing",
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_publish_landing(

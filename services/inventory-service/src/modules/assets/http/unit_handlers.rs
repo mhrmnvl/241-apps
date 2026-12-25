@@ -4,7 +4,7 @@ use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -33,9 +33,8 @@ pub(super) fn router() -> Router<InventoryState> {
     request_body = AddUnitsInput,
     responses(
         (status = 201, body = ApiResponse<Vec<InventoryAssetUnitDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_add_units(
@@ -77,9 +76,8 @@ pub(crate) async fn handle_list_units(
     request_body = UpdateUnitInput,
     responses(
         (status = 200, body = ApiResponse<InventoryAssetUnitDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_unit(
@@ -107,8 +105,8 @@ pub(crate) async fn handle_update_unit(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Asset unit deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_unit(

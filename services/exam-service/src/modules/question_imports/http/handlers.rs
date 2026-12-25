@@ -11,7 +11,7 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -75,7 +75,6 @@ impl From<ImportResult> for ImportResultDto {
     params(ImportTemplateQuery),
     responses(
         (status = 200, description = "The template file", content_type = "application/octet-stream"),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_download_template(
@@ -113,10 +112,8 @@ pub(crate) async fn handle_download_template(
     request_body(content = ImportQuestionsForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<ImportResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_import_questions(
@@ -150,9 +147,7 @@ pub(crate) async fn handle_import_questions(
     request_body(content = ImportPreviewForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<ImportPreviewDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
     )
 )]
 pub(crate) async fn handle_preview_import(

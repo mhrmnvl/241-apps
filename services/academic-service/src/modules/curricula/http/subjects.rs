@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -23,7 +23,6 @@ use crate::state::AcademicState;
     params(ListCurriculumSubjectsQuery),
     responses(
         (status = 200, body = PaginatedResponse<CurriculumSubjectDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_curriculum_subjects(
@@ -51,7 +50,7 @@ pub(crate) async fn handle_list_curriculum_subjects(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CurriculumSubjectDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_curriculum_subject(
@@ -70,9 +69,8 @@ pub(crate) async fn handle_get_curriculum_subject(
     request_body = CreateCurriculumSubjectInput,
     responses(
         (status = 201, body = ApiResponse<CurriculumSubjectDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_curriculum_subject(
@@ -93,8 +91,7 @@ pub(crate) async fn handle_create_curriculum_subject(
     request_body = BulkCreateCurriculumSubjectsInput,
     responses(
         (status = 201, body = ApiResponse<BulkCreateCurriculumSubjectsResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_bulk_create_curriculum_subjects(
@@ -116,9 +113,8 @@ pub(crate) async fn handle_bulk_create_curriculum_subjects(
     request_body = UpdateCurriculumSubjectInput,
     responses(
         (status = 200, body = ApiResponse<CurriculumSubjectDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_curriculum_subject(
@@ -140,7 +136,7 @@ pub(crate) async fn handle_update_curriculum_subject(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Curriculum subject deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_curriculum_subject(

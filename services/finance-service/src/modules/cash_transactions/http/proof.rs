@@ -4,7 +4,7 @@ use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::read_single_file;
 use platform_core::response::ApiResponse;
@@ -23,7 +23,7 @@ use crate::state::FinanceState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_cash_transaction_proof(
@@ -48,10 +48,8 @@ pub(crate) async fn handle_download_cash_transaction_proof(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_upload_cash_transaction_proof(

@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -41,8 +41,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
 #[utoipa::path(
     get, path = "/presence/daily-records", tag = "Daily Records", params(ListDailyRecordsQuery),
     responses(
-        (status = 200, body = PaginatedResponse<DailyPresenceListItemDto>),
-        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 200, body = PaginatedResponse<DailyPresenceListItemDto>), (status = 503)
     )
 )]
 pub(crate) async fn handle_list_daily_records(
@@ -72,7 +71,6 @@ pub(crate) async fn handle_list_daily_records(
     get, path = "/presence/daily-records/me", tag = "Daily Records", params(MyDailyRecordsQuery),
     responses(
         (status = 200, body = ApiResponse<MyDailyPresenceDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_my_daily_records(
@@ -90,8 +88,7 @@ pub(crate) async fn handle_get_my_daily_records(
 #[utoipa::path(
     get, path = "/presence/daily-records/recap", tag = "Daily Records", params(RecapQuery),
     responses(
-        (status = 200, body = ApiResponse<PresenceRecapDto>),
-        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<PresenceRecapDto>), (status = 503)
     )
 )]
 pub(crate) async fn handle_get_recap(
@@ -115,7 +112,7 @@ pub(crate) async fn handle_get_recap(
     get, path = "/presence/daily-records/{id}", tag = "Daily Records", params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<DailyPresenceDetailDto>),
-        (status = 404, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 404), (status = 503)
     )
 )]
 pub(crate) async fn handle_get_daily_record(
@@ -132,8 +129,7 @@ pub(crate) async fn handle_get_daily_record(
 #[utoipa::path(
     post, path = "/presence/daily-records", tag = "Daily Records", request_body = CreateDailyPresenceInput,
     responses(
-        (status = 201, body = ApiResponse<DailyPresenceDto>),
-        (status = 400, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<DailyPresenceDto>), (status = 409)
     )
 )]
 pub(crate) async fn handle_create_daily_record(
@@ -152,9 +148,8 @@ pub(crate) async fn handle_create_daily_record(
     patch, path = "/presence/daily-records/{id}", tag = "Daily Records",
     params(("id" = Uuid, Path)), request_body = UpdateDailyPresenceInput,
     responses(
-        (status = 200, body = ApiResponse<DailyPresenceDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<DailyPresenceDto>), (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_daily_record(

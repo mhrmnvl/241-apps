@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::patch::PatchBody;
 use platform_core::response::{ApiResponse, PaginatedResponse};
@@ -64,7 +64,7 @@ pub(crate) async fn handle_list_student_parents(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentParentDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_student_parent(
@@ -85,9 +85,8 @@ pub(crate) async fn handle_get_student_parent(
     request_body = CreateStudentParentInput,
     responses(
         (status = 201, body = ApiResponse<StudentParentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_student_parent(
@@ -116,8 +115,7 @@ pub(crate) async fn handle_create_student_parent(
     request_body = UpdateStudentParentInput,
     responses(
         (status = 200, body = ApiResponse<StudentParentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_student_parent(
@@ -146,7 +144,7 @@ pub(crate) async fn handle_update_student_parent(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Student-parent link deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_student_parent(

@@ -70,7 +70,7 @@ pub async fn handle_google_start(
     security(()),
     responses(
         (status = 302, description = "Redirects back to caller with session cookie"),
-        (status = 403, description = "Google Workspace domain not allowed", body = platform_core::error::ErrorEnvelope),
+        (status = 403, description = "Google Workspace domain not allowed"),
         (status = 503, description = "Google OAuth is not configured")
     )
 )]

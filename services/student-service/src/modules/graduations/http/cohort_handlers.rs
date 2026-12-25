@@ -3,7 +3,7 @@ use axum::extract::{Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -58,8 +58,7 @@ pub(crate) async fn handle_list_holds(
     request_body = BulkGraduateInput,
     responses(
         (status = 201, body = ApiResponse<BulkGraduationResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_bulk_graduate(

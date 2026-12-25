@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use jiff::Timestamp;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -24,9 +24,8 @@ const TECH_PERMS: &[&str] = &["exam-rooms.technician", "exam-rooms.manage-all"];
     request_body = RecoveryReasonRequest,
     responses(
         (status = 201, body = ApiResponse<ScheduleSessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_release_session(
@@ -58,9 +57,8 @@ pub(crate) async fn handle_release_session(
     request_body = RecoveryReasonRequest,
     responses(
         (status = 201, body = ApiResponse<RecoverySessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reopen_session(
@@ -90,9 +88,8 @@ pub(crate) async fn handle_reopen_session(
     request_body = RecoveryReasonRequest,
     responses(
         (status = 201, body = ApiResponse<RecoverySessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reset_session(
@@ -122,9 +119,8 @@ pub(crate) async fn handle_reset_session(
     request_body = ExtendSessionTimeRequest,
     responses(
         (status = 200, body = ApiResponse<RecoverySessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_extend_session_time(

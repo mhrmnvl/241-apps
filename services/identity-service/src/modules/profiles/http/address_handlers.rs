@@ -36,7 +36,7 @@ pub async fn handle_list_mine(
     operation_id = "add_my_address",
     tag = "Profiles",
     request_body = CreateAddressDto,
-    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400))
+    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>),)
 )]
 pub async fn handle_add_mine(
     State(state): State<IdentityState>,
@@ -56,7 +56,7 @@ pub async fn handle_add_mine(
     tag = "Profiles",
     params(("addressId" = Uuid, Path, description = "Address UUID")),
     request_body = UpdateAddressDto,
-    responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
+    responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 404))
 )]
 pub async fn handle_update_mine(
     State(state): State<IdentityState>,
@@ -114,7 +114,7 @@ pub async fn handle_list_for_user(
     tag = "Profiles",
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = CreateAddressDto,
-    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
+    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 404))
 )]
 pub async fn handle_add_for_user(
     State(state): State<IdentityState>,
@@ -138,7 +138,7 @@ pub async fn handle_add_for_user(
         ("addressId" = Uuid, Path, description = "Address UUID")
     ),
     request_body = UpdateAddressDto,
-    responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
+    responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 404))
 )]
 pub async fn handle_update_for_user(
     State(state): State<IdentityState>,

@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -40,10 +40,9 @@ pub(super) fn router() -> Router<PresenceState> {
     post, path = "/presence/student-absences", tag = "Leave",
     request_body = CreateStudentAbsenceInput,
     responses(
-        (status = 201, body = ApiResponse<LeaveRequestDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope), (status = 422, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<LeaveRequestDto>), (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_record_student_absence(
@@ -62,7 +61,6 @@ pub(crate) async fn handle_record_student_absence(
     get, path = "/presence/leave-balances/me", tag = "Leave", params(LeaveBalanceQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LeaveBalanceDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_my_leave_balances(
@@ -82,7 +80,6 @@ pub(crate) async fn handle_get_my_leave_balances(
     params(("userId" = Uuid, Path), LeaveBalanceQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LeaveBalanceDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_user_leave_balances(

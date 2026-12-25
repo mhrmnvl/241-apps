@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -28,7 +28,6 @@ const ISSUE_NUMBER_PERMS: &[&str] = &["exam-events.manage", "exam-schedules.mana
     params(ActivityReadinessQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ActivityReadinessDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_readiness_of_day(
@@ -52,7 +51,7 @@ pub(crate) async fn handle_readiness_of_day(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<IssueParticipantNumbersResponseDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_issue_participant_numbers(

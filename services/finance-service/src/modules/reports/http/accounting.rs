@@ -3,7 +3,7 @@ use axum::extract::{Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::reports::dto::{
@@ -41,8 +41,7 @@ pub(super) fn router() -> Router<FinanceState> {
     params(GeneralLedgerReportQuery),
     responses(
         (status = 200, body = ApiResponse<GeneralLedgerReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_general_ledger(
@@ -73,8 +72,7 @@ pub(crate) async fn handle_get_general_ledger(
     params(TrialBalanceReportQuery),
     responses(
         (status = 200, body = ApiResponse<TrialBalanceReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_trial_balance(
@@ -103,7 +101,6 @@ pub(crate) async fn handle_get_trial_balance(
     params(ActivityReportQuery),
     responses(
         (status = 200, body = ApiResponse<ActivityReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_activity(
@@ -130,7 +127,6 @@ pub(crate) async fn handle_get_activity(
     params(BalanceSheetReportQuery),
     responses(
         (status = 200, body = ApiResponse<BalanceSheetReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_balance_sheet(

@@ -5,7 +5,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::{Deserialize, Serialize};
 use utoipa::IntoParams;
@@ -77,7 +77,6 @@ pub(crate) async fn handle_get_lookup_context(
     params(LookupSearchQuery),
     responses(
         (status = 200, body = LookupListResponse<StudentLookupItem>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_search_students(
@@ -104,7 +103,6 @@ pub(crate) async fn handle_search_students(
     params(LookupSearchQuery),
     responses(
         (status = 200, body = LookupListResponse<EmployeeLookupItem>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_search_employees(

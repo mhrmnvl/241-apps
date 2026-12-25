@@ -4,7 +4,7 @@ use axum::response::Response;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 
 use crate::modules::reports::domain::ReportType;
 use crate::modules::reports::dto::ExportReportQuery;
@@ -27,9 +27,8 @@ pub(super) fn bulk_router() -> Router<FinanceState> {
     params(("reportType" = ReportType, Path), ExportReportQuery),
     responses(
         (status = 200, description = "Excel report workbook bytes", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_export_report(

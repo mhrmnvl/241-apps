@@ -6,7 +6,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 
@@ -97,8 +97,7 @@ pub(crate) async fn handle_get_clock(
     security(("deviceToken" = [])),
     responses(
         (status = 201, body = ApiResponse<ScanResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_record_scan(
@@ -119,8 +118,7 @@ pub(crate) async fn handle_record_scan(
     security(("deviceToken" = [])),
     responses(
         (status = 201, body = ApiResponse<Vec<BatchScanResultDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_record_batch(
@@ -140,7 +138,6 @@ pub(crate) async fn handle_record_batch(
     params(ScanQuery),
     responses(
         (status = 200, body = PaginatedResponse<ScanListItemDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_scans(

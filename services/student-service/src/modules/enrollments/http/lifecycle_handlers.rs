@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -23,8 +23,7 @@ use crate::state::StudentState;
     request_body = TransferEnrollmentInput,
     responses(
         (status = 200, body = ApiResponse<EnrollmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_transfer_enrollment(
@@ -54,8 +53,7 @@ pub(crate) async fn handle_transfer_enrollment(
     request_body = BulkTransferEnrollmentInput,
     responses(
         (status = 201, body = ApiResponse<BulkTransferResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_bulk_transfer_enrollments(
@@ -91,8 +89,7 @@ pub(crate) async fn handle_bulk_transfer_enrollments(
     request_body = DropEnrollmentInput,
     responses(
         (status = 200, body = ApiResponse<EnrollmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_drop_enrollment(

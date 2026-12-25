@@ -5,7 +5,7 @@ use axum::http::header::{
 };
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_active_downloads(
     security(()),
     responses(
         (status = 200, description = "The PDF bytes as an attachment", content_type = "application/pdf"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_stream_download_file(

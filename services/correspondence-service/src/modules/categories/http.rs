@@ -4,7 +4,7 @@ use axum::routing::{get, patch, put};
 use axum::{Json, Router};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -49,7 +49,6 @@ pub(crate) fn router() -> Router<CorrespondenceState> {
     params(ListCategoriesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LetterCategoryWithSequence>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_categories(
@@ -75,8 +74,7 @@ pub(crate) async fn handle_list_categories(
     request_body = CreateCategoryInput,
     responses(
         (status = 201, body = ApiResponse<LetterCategory>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_category(
@@ -97,9 +95,8 @@ pub(crate) async fn handle_create_category(
     request_body = UpdateCategoryInput,
     responses(
         (status = 200, body = ApiResponse<LetterCategory>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_category(
@@ -120,7 +117,7 @@ pub(crate) async fn handle_update_category(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Letter category deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_category(
@@ -141,9 +138,8 @@ pub(crate) async fn handle_delete_category(
     request_body = SetCategorySequenceInput,
     responses(
         (status = 200, body = ApiResponse<CategorySequenceResponse>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_set_category_sequence(

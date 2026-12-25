@@ -2,7 +2,7 @@ use axum::extract::{Multipart, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 
@@ -22,8 +22,6 @@ use crate::state::AssessmentState;
     request_body(content = RdmFillUploadForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<RdmFillResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
     )
 )]
 pub(super) async fn handle_fill(
@@ -54,9 +52,7 @@ pub(super) async fn handle_fill(
     request_body(content = RdmImportUploadForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<RdmImportPreviewDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 409),
     )
 )]
 pub(super) async fn handle_import_preview(
@@ -83,9 +79,7 @@ pub(super) async fn handle_import_preview(
     request_body(content = RdmImportUploadForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<RdmImportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 409),
     )
 )]
 pub(super) async fn handle_import_confirm(

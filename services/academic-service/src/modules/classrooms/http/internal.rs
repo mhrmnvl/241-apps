@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -18,7 +18,6 @@ use crate::state::AcademicState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomDetailDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_classrooms_internal(
@@ -40,7 +39,6 @@ pub(crate) async fn handle_list_classrooms_internal(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GradeLevelRefDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_grade_levels(
@@ -61,7 +59,6 @@ pub(crate) async fn handle_list_grade_levels(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomDetailDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_classrooms_by_ids(

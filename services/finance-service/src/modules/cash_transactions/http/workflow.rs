@@ -4,7 +4,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -22,9 +22,8 @@ use crate::state::FinanceState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_submit_cash_transaction(
@@ -46,10 +45,8 @@ pub(crate) async fn handle_submit_cash_transaction(
     request_body(content = Option<ApproveCashTransactionRequest>, content_type = "application/json"),
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_approve_cash_transaction(
@@ -73,9 +70,8 @@ pub(crate) async fn handle_approve_cash_transaction(
     request_body = RejectCashTransactionRequest,
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reject_cash_transaction(
@@ -98,9 +94,8 @@ pub(crate) async fn handle_reject_cash_transaction(
     request_body = VoidCashTransactionRequest,
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_void_cash_transaction(

@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -19,7 +19,6 @@ use crate::state::AcademicState;
     params(ListAchievementsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<AchievementDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_achievements(
@@ -40,7 +39,6 @@ pub(crate) async fn handle_list_achievements(
     request_body = SaveAchievementInput,
     responses(
         (status = 204, description = "Achievement saved"),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_achievement(
@@ -61,8 +59,7 @@ pub(crate) async fn handle_create_achievement(
     request_body = SaveAchievementInput,
     responses(
         (status = 204, description = "Achievement updated"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_achievement(
@@ -83,7 +80,7 @@ pub(crate) async fn handle_update_achievement(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Achievement deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_achievement(

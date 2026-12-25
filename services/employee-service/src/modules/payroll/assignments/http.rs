@@ -5,7 +5,7 @@ use axum::http::StatusCode;
 use axum::routing::{delete, get};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -44,7 +44,7 @@ pub(super) fn router() -> Router<EmployeeState> {
     params(ListAssignmentsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SalaryAssignmentDto>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_assignments(
@@ -65,7 +65,7 @@ pub(crate) async fn handle_list_assignments(
     params(("userId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<SalaryAssignmentDto>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_user_assignments(
@@ -86,10 +86,8 @@ pub(crate) async fn handle_list_user_assignments(
     request_body = CreateSalaryAssignmentInput,
     responses(
         (status = 201, body = ApiResponse<SalaryAssignmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_create_assignment(
@@ -112,8 +110,8 @@ pub(crate) async fn handle_create_assignment(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_delete_assignment(

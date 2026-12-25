@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -60,7 +60,7 @@ pub(crate) async fn handle_list_gate_passes(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GatePassDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_gate_pass(
@@ -79,7 +79,6 @@ pub(crate) async fn handle_get_gate_pass(
     request_body = CreateGatePassInput,
     responses(
         (status = 201, body = ApiResponse<GatePassDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_gate_pass(
@@ -101,9 +100,8 @@ pub(crate) async fn handle_create_gate_pass(
     request_body = UpdateGatePassInput,
     responses(
         (status = 200, body = ApiResponse<GatePassDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_gate_pass(
@@ -124,7 +122,7 @@ pub(crate) async fn handle_update_gate_pass(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_gate_pass(

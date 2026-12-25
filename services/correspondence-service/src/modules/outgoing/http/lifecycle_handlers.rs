@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -18,9 +18,8 @@ use crate::state::CorrespondenceState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_issue_outgoing_letter(
@@ -41,9 +40,8 @@ pub(crate) async fn handle_issue_outgoing_letter(
     request_body = VoidOutgoingLetterInput,
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_void_outgoing_letter(
@@ -64,7 +62,7 @@ pub(crate) async fn handle_void_outgoing_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<OutgoingLetter>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_duplicate_outgoing_letter(

@@ -22,7 +22,6 @@ use crate::state::IdentityState;
     request_body = ChangePasswordDto,
     responses(
         (status = 200, body = ApiResponse<AuthResultResponseDto>),
-        (status = 400),
     )
 )]
 pub async fn handle_change_password(
@@ -77,7 +76,6 @@ pub async fn handle_forgot_password(
     security(()),
     responses(
         (status = 200, body = ApiResponse<AuthResultResponseDto>),
-        (status = 400),
         (status = 429)
     )
 )]

@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -22,8 +22,7 @@ use crate::state::AcademicState;
     params(ListSubjectsQuery),
     responses(
         (status = 200, body = PaginatedResponse<SubjectDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_subjects(
@@ -50,8 +49,8 @@ pub(crate) async fn handle_list_subjects(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SubjectDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_subject(
@@ -70,8 +69,7 @@ pub(crate) async fn handle_get_subject(
     request_body = CreateSubjectInput,
     responses(
         (status = 201, body = ApiResponse<SubjectRecordDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_subject(
@@ -93,9 +91,8 @@ pub(crate) async fn handle_create_subject(
     request_body = UpdateSubjectInput,
     responses(
         (status = 200, body = ApiResponse<SubjectRecordDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_subject(
@@ -115,7 +112,7 @@ pub(crate) async fn handle_update_subject(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Subject deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_subject(

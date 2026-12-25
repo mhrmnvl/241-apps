@@ -1,7 +1,7 @@
 use axum::extract::{OriginalUri, Path, State};
 use axum::http::Method;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::dto::{PayrollRunDto, RecalculatedPayrollRunDto};
@@ -17,11 +17,10 @@ use crate::state::EmployeeState;
     params(("id" = uuid::Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<RecalculatedPayrollRunDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 422),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_recalculate_run(
@@ -54,10 +53,9 @@ pub(crate) async fn handle_recalculate_run(
     params(("id" = uuid::Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PayrollRunDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_submit_run(
@@ -90,10 +88,9 @@ pub(crate) async fn handle_submit_run(
     params(("id" = uuid::Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PayrollRunDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_approve_run(

@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -24,9 +24,8 @@ use crate::state::StudentState;
     request_body = CreateStudentWithRelationsInput,
     responses(
         (status = 201, body = ApiResponse<StudentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_with_relations(
@@ -54,10 +53,9 @@ pub(crate) async fn handle_create_with_relations(
     request_body = EnrollExistingAccountInput,
     responses(
         (status = 201, body = ApiResponse<EnrollExistingAccountResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_enroll_student(
@@ -85,8 +83,7 @@ pub(crate) async fn handle_enroll_student(
     params(("id" = Uuid, Path), ToggleActiveQuery),
     responses(
         (status = 200, body = ApiResponse<AccountRecord>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_toggle_active(

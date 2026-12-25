@@ -4,7 +4,7 @@ use axum::extract::{Multipart, Path, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -24,9 +24,7 @@ use crate::state::ExamState;
     request_body(content = CreateSebConfigForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<SebConfigDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_create_seb_config(
@@ -61,8 +59,7 @@ pub(crate) async fn handle_create_seb_config(
     request_body = GenerateSebConfigRequest,
     responses(
         (status = 201, body = ApiResponse<SebConfigDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_generate_seb_config(
@@ -89,8 +86,7 @@ pub(crate) async fn handle_generate_seb_config(
     request_body = UpdateSebConfigRequest,
     responses(
         (status = 200, body = ApiResponse<SebConfigDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_seb_config(
@@ -113,7 +109,7 @@ pub(crate) async fn handle_update_seb_config(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Configuration deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_seb_config(

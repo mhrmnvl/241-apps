@@ -3,7 +3,7 @@ use axum::extract::{Query, State};
 use axum::routing::get;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 
@@ -41,7 +41,7 @@ pub(super) fn router() -> Router<FinanceState> {
     tag = "Finance References",
     responses(
         (status = 200, body = ApiResponse<Vec<AcademicYearRefDto>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_academic_years(
@@ -71,7 +71,7 @@ pub(crate) async fn handle_list_academic_years(
     tag = "Finance References",
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterRef>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_semesters(
@@ -89,7 +89,7 @@ pub(crate) async fn handle_list_semesters(
     tag = "Finance References",
     responses(
         (status = 200, body = ApiResponse<Vec<GradeRef>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_grades(
@@ -108,8 +108,7 @@ pub(crate) async fn handle_list_grades(
     params(ListClassroomsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomRef>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_classrooms(
@@ -135,8 +134,7 @@ pub(crate) async fn handle_list_classrooms(
     params(SearchStudentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentLookupRef>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_students(
@@ -167,8 +165,7 @@ pub(crate) async fn handle_list_students(
     params(SearchApplicantsQuery),
     responses(
         (status = 200, body = PaginatedResponse<AdmissionApplicationRef>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_applicants(

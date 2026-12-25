@@ -4,7 +4,7 @@ use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -103,7 +103,6 @@ pub(crate) async fn handle_list_manage_announcements(
     request_body = CreateAnnouncementRequest,
     responses(
         (status = 201, body = ApiResponse<AnnouncementDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_announcement(
@@ -126,8 +125,7 @@ pub(crate) async fn handle_create_announcement(
     request_body = UpdateAnnouncementRequest,
     responses(
         (status = 200, body = ApiResponse<AnnouncementDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_announcement(
@@ -150,7 +148,7 @@ pub(crate) async fn handle_update_announcement(
     params(("id" = Uuid, Path, description = "Announcement ID")),
     responses(
         (status = 201, body = ApiResponse<AnnouncementDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_publish_announcement(
@@ -172,7 +170,7 @@ pub(crate) async fn handle_publish_announcement(
     params(("id" = Uuid, Path, description = "Announcement ID")),
     responses(
         (status = 204, description = "Announcement deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_announcement(

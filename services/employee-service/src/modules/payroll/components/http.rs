@@ -5,7 +5,7 @@ use axum::http::StatusCode;
 use axum::routing::{get, patch};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -61,9 +61,7 @@ pub(crate) async fn handle_list_components(
     request_body = CreateSalaryComponentInput,
     responses(
         (status = 201, body = ApiResponse<SalaryComponentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_create_component(
@@ -86,10 +84,8 @@ pub(crate) async fn handle_create_component(
     request_body = UpdateSalaryComponentInput,
     responses(
         (status = 200, body = ApiResponse<SalaryComponentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_update_component(
@@ -112,8 +108,8 @@ pub(crate) async fn handle_update_component(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_component(

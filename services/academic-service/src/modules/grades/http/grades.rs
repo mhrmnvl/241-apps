@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -20,7 +20,6 @@ use crate::state::AcademicState;
     params(ListGradesQuery),
     responses(
         (status = 200, body = PaginatedResponse<GradeDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_grades(
@@ -48,7 +47,7 @@ pub(crate) async fn handle_list_grades(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GradeDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_grade(
@@ -67,8 +66,7 @@ pub(crate) async fn handle_get_grade(
     request_body = CreateGradeInput,
     responses(
         (status = 201, body = ApiResponse<GradeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_grade(
@@ -90,9 +88,8 @@ pub(crate) async fn handle_create_grade(
     request_body = UpdateGradeInput,
     responses(
         (status = 200, body = ApiResponse<GradeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_grade(
@@ -114,7 +111,7 @@ pub(crate) async fn handle_update_grade(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Grade deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_grade(

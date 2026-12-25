@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -40,7 +40,6 @@ pub(crate) async fn handle_get_my_participant_number(
     params(("id" = Uuid, Path), ParticipantNumberQuery),
     responses(
         (status = 200, body = ApiResponse<ParticipantNumberDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_student_participant_number(
@@ -63,7 +62,6 @@ pub(crate) async fn handle_get_student_participant_number(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<ParticipantNumberDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_internal_participant_number(
@@ -85,9 +83,8 @@ pub(crate) async fn handle_get_internal_participant_number(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<IssueParticipantNumbersResult>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_issue_participant_numbers(
@@ -107,7 +104,6 @@ pub(crate) async fn handle_issue_participant_numbers(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ParticipantNumberEntryDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_lookup_participant_numbers(

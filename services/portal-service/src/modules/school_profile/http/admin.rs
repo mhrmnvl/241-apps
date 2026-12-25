@@ -3,7 +3,7 @@ use axum::extract::{FromRequest, Multipart, Path, Query, Request, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
@@ -47,7 +47,6 @@ pub(crate) async fn handle_get_admin_profile(
     request_body = SchoolProfileEditorialDto,
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_save_draft(
@@ -68,8 +67,8 @@ pub(crate) async fn handle_save_draft(
     tag = "Portal School Profile",
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 400),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_publish_profile(
@@ -106,8 +105,6 @@ pub(crate) async fn handle_discard_draft(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<PortalFileResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_upload_profile_image(
@@ -133,7 +130,7 @@ pub(crate) async fn handle_upload_profile_image(
     params(("fileId" = Uuid, Path), SchoolProfileMediaQuery),
     responses(
         (status = 200, description = "School profile image stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_stream_profile_media(

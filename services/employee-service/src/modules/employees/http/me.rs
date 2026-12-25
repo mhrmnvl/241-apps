@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -20,8 +20,8 @@ use crate::state::EmployeeState;
     tag = "Employees",
     responses(
         (status = 200, body = ApiResponse<EmployeeDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_my_employee(
@@ -61,10 +61,9 @@ pub(crate) async fn handle_get_employee_summary(
     request_body = UpdateEmployeeProfileInput,
     responses(
         (status = 200, body = ApiResponse<ProfileResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_update_employee_profile(
@@ -89,9 +88,8 @@ pub(crate) async fn handle_update_employee_profile(
     ),
     responses(
         (status = 200, body = ApiResponse<EmployeeAccountStatusDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_toggle_employee_active(

@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, RawQuery, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -25,7 +25,6 @@ use crate::state::AssessmentState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ReportCardAverageDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_averages(
@@ -46,7 +45,6 @@ pub(crate) async fn handle_averages(
     params(ReportCardQuery),
     responses(
         (status = 200, body = ReportCardPaginatedResponse),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list(
@@ -70,7 +68,6 @@ pub(crate) async fn handle_list(
     params(ReportCardQuery),
     responses(
         (status = 200, body = ReportCardPaginatedResponse),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_mine(
@@ -112,7 +109,7 @@ pub(crate) async fn handle_my_learning_summary(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_my_detail(
@@ -134,7 +131,7 @@ pub(crate) async fn handle_my_detail(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_detail(
@@ -153,7 +150,7 @@ pub(crate) async fn handle_detail(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_by_id(

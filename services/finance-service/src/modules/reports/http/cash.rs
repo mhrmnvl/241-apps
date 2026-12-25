@@ -3,7 +3,7 @@ use axum::extract::{Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::reports::dto::{
@@ -32,8 +32,7 @@ pub(super) fn router() -> Router<FinanceState> {
     params(CashbookReportQuery),
     responses(
         (status = 200, body = ApiResponse<CashbookReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_cashbook(
@@ -62,8 +61,7 @@ pub(crate) async fn handle_get_cashbook(
     params(FundCashbookReportQuery),
     responses(
         (status = 200, body = ApiResponse<FundCashbookReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_fund_cashbook(
@@ -91,8 +89,7 @@ pub(crate) async fn handle_get_fund_cashbook(
     params(CashFlowReportQuery),
     responses(
         (status = 200, body = ApiResponse<CashFlowReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_cash_flow(

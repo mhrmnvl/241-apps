@@ -3,7 +3,7 @@ use axum::extract::{Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -29,7 +29,6 @@ pub(crate) fn router() -> Router<CorrespondenceState> {
     params(DashboardQuery),
     responses(
         (status = 200, body = ApiResponse<DashboardSummary>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_dashboard(

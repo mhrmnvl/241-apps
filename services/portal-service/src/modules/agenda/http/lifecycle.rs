@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -19,9 +19,8 @@ use crate::state::PortalState;
     request_body = PublishAgendaInput,
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_publish_agenda(
@@ -44,9 +43,8 @@ pub(crate) async fn handle_publish_agenda(
     request_body = AgendaVersionInput,
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_unpublish_agenda(
@@ -69,9 +67,8 @@ pub(crate) async fn handle_unpublish_agenda(
     request_body = AgendaVersionInput,
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_archive_agenda(
@@ -93,7 +90,7 @@ pub(crate) async fn handle_archive_agenda(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Agenda deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_agenda(
@@ -113,8 +110,7 @@ pub(crate) async fn handle_delete_agenda(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_restore_agenda(

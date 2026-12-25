@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -24,7 +24,7 @@ const DEFAULT_LIMIT: i64 = 10;
     params(ListEmployeesQuery),
     responses(
         (status = 200, body = PaginatedResponse<EmployeeDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_employees(
@@ -58,8 +58,8 @@ pub(crate) async fn handle_list_employees(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<EmployeeDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_employee(
@@ -80,10 +80,9 @@ pub(crate) async fn handle_get_employee(
     request_body = CreateEmployeeInput,
     responses(
         (status = 201, body = ApiResponse<EmployeeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_create_employee(
@@ -107,10 +106,9 @@ pub(crate) async fn handle_create_employee(
     request_body = UpdateEmployeeInput,
     responses(
         (status = 200, body = ApiResponse<EmployeeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_update_employee(
@@ -134,8 +132,8 @@ pub(crate) async fn handle_update_employee(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Employee deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_delete_employee(

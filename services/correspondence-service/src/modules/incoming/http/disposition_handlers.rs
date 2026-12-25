@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -24,8 +24,7 @@ use crate::state::CorrespondenceState;
     request_body = CreateDispositionInput,
     responses(
         (status = 201, body = ApiResponse<DispositionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_create_disposition(
@@ -47,8 +46,7 @@ pub(crate) async fn handle_create_disposition(
     request_body = UpdateDispositionInput,
     responses(
         (status = 200, body = ApiResponse<DispositionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_disposition(
@@ -69,7 +67,7 @@ pub(crate) async fn handle_update_disposition(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Disposition deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_disposition(

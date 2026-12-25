@@ -4,7 +4,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 
@@ -65,7 +65,6 @@ pub(crate) async fn handle_get_setting(
     request_body = UpdateSettingInput,
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_update_setting(
@@ -87,7 +86,6 @@ pub(crate) async fn handle_update_setting(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_upload_setting_asset(
@@ -112,8 +110,7 @@ pub(crate) async fn handle_upload_setting_asset(
     params(("slot" = SettingAssetSlot, Path)),
     responses(
         (status = 200, description = "Asset image bytes", content_type = "application/octet-stream"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_setting_asset(

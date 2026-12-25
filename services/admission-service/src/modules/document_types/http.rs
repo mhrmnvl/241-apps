@@ -4,7 +4,7 @@ use axum::routing::{delete, get, patch, put};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -80,8 +80,7 @@ pub(crate) async fn handle_list_document_types(
     request_body = CreateDocumentTypeRequest,
     responses(
         (status = 201, body = ApiResponse<DocumentTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_document_type(
@@ -103,7 +102,6 @@ pub(crate) async fn handle_create_document_type(
     request_body = ReorderDocumentTypesRequest,
     responses(
         (status = 200, body = ApiResponse<Vec<DocumentTypeDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_reorder_document_types(
@@ -126,9 +124,8 @@ pub(crate) async fn handle_reorder_document_types(
     request_body = UpdateDocumentTypeRequest,
     responses(
         (status = 200, body = ApiResponse<DocumentTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_document_type(
@@ -151,8 +148,8 @@ pub(crate) async fn handle_update_document_type(
     params(("id" = Uuid, Path, description = "Document type ID")),
     responses(
         (status = 204, description = "Document type deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_document_type(

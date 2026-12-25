@@ -4,7 +4,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -72,7 +72,7 @@ pub(crate) async fn handle_list_employment_types(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<EmploymentTypeDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_employment_type(
@@ -91,8 +91,7 @@ pub(crate) async fn handle_get_employment_type(
     request_body = CreateEmploymentTypeInput,
     responses(
         (status = 201, body = ApiResponse<EmploymentTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_employment_type(
@@ -114,8 +113,7 @@ pub(crate) async fn handle_create_employment_type(
     request_body = UpdateEmploymentTypeInput,
     responses(
         (status = 200, body = ApiResponse<EmploymentTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_employment_type(
@@ -137,8 +135,8 @@ pub(crate) async fn handle_update_employment_type(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Employment type deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_employment_type(

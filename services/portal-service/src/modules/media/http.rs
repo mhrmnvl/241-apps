@@ -7,7 +7,7 @@ use axum::routing::get;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::{IntoParams, OpenApi};
@@ -76,7 +76,7 @@ pub(crate) async fn handle_list_portal_media(
     params(("fileId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<MediaUsageDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_media_usage(
@@ -98,7 +98,7 @@ pub(crate) async fn handle_get_media_usage(
     security(()),
     responses(
         (status = 302, description = "Redirect ke URL presigned S3 media publik"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_redirect_public_media(

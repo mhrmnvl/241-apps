@@ -7,7 +7,7 @@ use axum::response::Response;
 use jiff::Timestamp;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -50,9 +50,7 @@ fn parse_optional_uuid(
     request_body(content = AttendanceUploadForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<AttendanceFileDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
     )
 )]
 pub(crate) async fn handle_upload_attendance_file(
@@ -100,8 +98,7 @@ pub(crate) async fn handle_upload_attendance_file(
     params(("id" = Uuid, Path), AttendanceListQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<AttendanceFileDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_attendance_files(
@@ -131,7 +128,7 @@ pub(crate) async fn handle_list_attendance_files(
     params(("id" = Uuid, Path), ("fileId" = Uuid, Path)),
     responses(
         (status = 200, description = "The file bytes, always as an attachment", content_type = "application/pdf"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_attendance_file(

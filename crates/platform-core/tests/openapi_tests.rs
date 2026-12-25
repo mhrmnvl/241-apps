@@ -1,8 +1,9 @@
 use platform_core::openapi::{document, emit_with};
 use serde_json::{Value, json};
-use utoipa::openapi::path::{HttpMethod, OperationBuilder};
+use utoipa::openapi::path::{HttpMethod, OperationBuilder, Parameter, PathItemBuilder};
+use utoipa::openapi::request_body::RequestBody;
 use utoipa::openapi::security::SecurityRequirement;
-use utoipa::openapi::{InfoBuilder, OpenApi, OpenApiBuilder, PathItem, PathsBuilder};
+use utoipa::openapi::{InfoBuilder, OpenApi, OpenApiBuilder, PathItem, PathsBuilder, Response};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -80,6 +81,45 @@ fn an_endpoint_answers_the_refusals_its_callers_can_get() -> TestResult {
         doc.pointer("/components/responses/Forbidden/content/application~1json/schema"),
         Some(&json!({ "$ref": "#/components/schemas/ErrorEnvelope" }))
     );
+    Ok(())
+}
+
+#[test]
+fn an_endpoint_with_input_answers_that_the_input_is_wrong() -> TestResult {
+    let own = Response::new("Google is not configured");
+    let post = OperationBuilder::new()
+        .request_body(Some(RequestBody::new()))
+        .response("404", Response::new(""))
+        .response("503", own);
+    let get = OperationBuilder::new().parameter(Parameter::new("page"));
+    let item = PathItemBuilder::new()
+        .operation(HttpMethod::Post, post.build())
+        .operation(HttpMethod::Get, get.build());
+    let paths = PathsBuilder::new().path("/x", item.build()).build();
+    let doc = document(OpenApiBuilder::new().paths(paths).build(), "1");
+    let doc = serde_json::to_value(doc)?;
+    let answers = |method: &str| {
+        let found = doc.pointer(&format!("/paths/~1x/{method}/responses"));
+        found
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let statuses = |method: &str| answers(method).keys().cloned().collect::<Vec<_>>();
+    assert_eq!(statuses("get"), ["400", "401", "403"]);
+    assert_eq!(
+        statuses("post"),
+        ["400", "401", "403", "404", "413", "422", "503"]
+    );
+    let post = answers("post");
+    let shared = json!({ "$ref": "#/components/responses/NotFound" });
+    assert_eq!(post.get("404"), Some(&shared));
+    let schema = json!({ "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } });
+    let described = json!({
+        "description": "Google is not configured",
+        "content": { "application/json": schema }
+    });
+    assert_eq!(post.get("503"), Some(&described));
     Ok(())
 }
 

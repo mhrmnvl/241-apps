@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -37,7 +37,7 @@ pub(crate) async fn handle_list_agendas(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_agenda(
@@ -56,7 +56,6 @@ pub(crate) async fn handle_get_agenda(
     request_body = CreateAgendaInput,
     responses(
         (status = 201, body = ApiResponse<AgendaAdminDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_agenda(
@@ -79,9 +78,8 @@ pub(crate) async fn handle_create_agenda(
     request_body = UpdateAgendaInput,
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_agenda(

@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::dto::{
@@ -45,8 +45,7 @@ pub(super) fn bulk_router() -> Router<FinanceState> {
     params(ListAdmissionPaymentsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<AdmissionPaymentIntegrationItemDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_admission_payments(
@@ -66,10 +65,9 @@ pub(crate) async fn handle_list_admission_payments(
     request_body = PostAdmissionPaymentsRequest,
     responses(
         (status = 201, body = ApiResponse<PostAdmissionPaymentsResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_post_admission_payments(
@@ -90,8 +88,7 @@ pub(crate) async fn handle_post_admission_payments(
     params(ListPayrollRunsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<PayrollRunIntegrationItemDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_payroll_runs(
@@ -111,10 +108,9 @@ pub(crate) async fn handle_list_payroll_runs(
     request_body = PostPayrollRunRequest,
     responses(
         (status = 201, body = ApiResponse<PostPayrollRunResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_post_payroll_run(

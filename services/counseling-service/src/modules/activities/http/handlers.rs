@@ -3,7 +3,7 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -56,7 +56,7 @@ pub(crate) async fn handle_list_activities(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ActivityDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_activity(
@@ -73,7 +73,6 @@ pub(crate) async fn handle_get_activity(
     request_body = CreateActivityInput,
     responses(
         (status = 201, body = ApiResponse<ActivityDetailDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_activity(
@@ -92,8 +91,7 @@ pub(crate) async fn handle_create_activity(
     params(("id" = Uuid, Path)), request_body = UpdateActivityInput,
     responses(
         (status = 200, body = ApiResponse<ActivityDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_activity(
@@ -113,7 +111,7 @@ pub(crate) async fn handle_update_activity(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_activity(
@@ -133,8 +131,7 @@ pub(crate) async fn handle_delete_activity(
     request_body(content = UploadActivityDocumentForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<ActivityDocumentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_upload_activity_document(
@@ -155,7 +152,7 @@ pub(crate) async fn handle_upload_activity_document(
     params(("id" = Uuid, Path), ("docId" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_activity_document(

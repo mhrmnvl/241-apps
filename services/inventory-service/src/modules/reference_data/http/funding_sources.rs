@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -54,8 +54,7 @@ pub(crate) async fn handle_list_funding_sources(
     request_body = CreateFundingSourceInput,
     responses(
         (status = 201, body = ApiResponse<InventoryFundingSourceDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_funding_source(
@@ -83,9 +82,8 @@ pub(crate) async fn handle_create_funding_source(
     request_body = UpdateFundingSourceInput,
     responses(
         (status = 200, body = ApiResponse<InventoryFundingSourceDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_funding_source(
@@ -113,8 +111,8 @@ pub(crate) async fn handle_update_funding_source(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Funding source deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_funding_source(

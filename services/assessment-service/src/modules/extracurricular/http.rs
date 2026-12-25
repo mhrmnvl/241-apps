@@ -4,7 +4,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use serde_json::json;
@@ -65,7 +65,7 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
     params(ExtracurricularListQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ExtracurricularScoreSummaryDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list(
@@ -92,7 +92,7 @@ pub(crate) async fn handle_list(
     params(("id" = Uuid, Path), ExtracurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ExtracurricularScoreDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_scores(
@@ -116,9 +116,8 @@ pub(crate) async fn handle_get_scores(
     request_body = SaveExtracurricularScoresRequest,
     responses(
         (status = 200, body = ApiResponse<Vec<ExtracurricularScoreDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_scores(

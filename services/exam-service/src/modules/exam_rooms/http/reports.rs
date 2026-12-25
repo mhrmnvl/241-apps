@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -34,7 +34,7 @@ const ROOM_WRITE_PERMS: &[&str] = &[
     params(("roomId" = Uuid, Path), ("slotId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<RoomReportDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_room_report(
@@ -56,9 +56,8 @@ pub(crate) async fn handle_get_room_report(
     request_body = UpdateRoomReportRequest,
     responses(
         (status = 200, body = ApiResponse<RoomReportDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_room_report(
@@ -89,9 +88,8 @@ pub(crate) async fn handle_save_room_report(
     request_body = RecordRoomAbsenceRequest,
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_record_room_absence(
@@ -122,9 +120,8 @@ pub(crate) async fn handle_record_room_absence(
     request_body = RecordRoomFieldNoteRequest,
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_record_room_field_note(
@@ -154,8 +151,8 @@ pub(crate) async fn handle_record_room_field_note(
     params(("roomId" = Uuid, Path), ("slotId" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_verify_room_report(

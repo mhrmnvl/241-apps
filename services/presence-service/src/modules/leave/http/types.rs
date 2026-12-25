@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -53,9 +53,7 @@ pub(crate) async fn handle_list_leave_types(
 #[utoipa::path(
     post, path = "/presence/leave-types", tag = "Leave", request_body = CreateLeaveTypeInput,
     responses(
-        (status = 201, body = ApiResponse<LeaveTypeDto>),
-        (status = 400, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<LeaveTypeDto>), (status = 409),
     )
 )]
 pub(crate) async fn handle_create_leave_type(
@@ -73,9 +71,7 @@ pub(crate) async fn handle_create_leave_type(
     patch, path = "/presence/leave-types/{id}", tag = "Leave",
     params(("id" = Uuid, Path)), request_body = UpdateLeaveTypeInput,
     responses(
-        (status = 200, body = ApiResponse<LeaveTypeDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<LeaveTypeDto>), (status = 404),
     )
 )]
 pub(crate) async fn handle_update_leave_type(
@@ -94,7 +90,7 @@ pub(crate) async fn handle_update_leave_type(
     delete, path = "/presence/leave-types/{id}", tag = "Leave", params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
+        (status = 404), (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_leave_type(

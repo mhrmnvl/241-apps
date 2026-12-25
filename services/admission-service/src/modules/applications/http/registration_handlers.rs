@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -22,9 +22,8 @@ use crate::state::AdmissionState;
     request_body = AdminRegisterApplicantRequest,
     responses(
         (status = 201, body = ApiResponse<RegisteredApplicantDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_admin_register(
@@ -56,9 +55,8 @@ pub(crate) async fn handle_admin_register(
     request_body = UpdateMyApplicationRequest,
     responses(
         (status = 200, body = ApiResponse<ApplicationDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_admin_update_form(
@@ -79,9 +77,8 @@ pub(crate) async fn handle_admin_update_form(
     params(("id" = Uuid, Path, description = "Application ID")),
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_admin_submit(

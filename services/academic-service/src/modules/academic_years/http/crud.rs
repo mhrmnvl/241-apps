@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -48,7 +48,7 @@ pub(crate) async fn handle_list_academic_years(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AcademicYearDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_academic_year(
@@ -67,8 +67,7 @@ pub(crate) async fn handle_get_academic_year(
     request_body = CreateAcademicYearInput,
     responses(
         (status = 201, body = ApiResponse<AcademicYearDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_academic_year(
@@ -90,9 +89,8 @@ pub(crate) async fn handle_create_academic_year(
     request_body = UpdateAcademicYearInput,
     responses(
         (status = 200, body = ApiResponse<AcademicYearDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_academic_year(
@@ -112,10 +110,9 @@ pub(crate) async fn handle_update_academic_year(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Academic year deleted"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_delete_academic_year(

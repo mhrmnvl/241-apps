@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::patch::PatchBody;
 use platform_core::response::{ApiResponse, PaginatedResponse};
@@ -28,7 +28,6 @@ use crate::state::StudentState;
     params(ListStudentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_students(
@@ -68,7 +67,7 @@ pub(crate) async fn handle_list_students(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_student(
@@ -89,9 +88,8 @@ pub(crate) async fn handle_get_student(
     request_body = CreateStudentInput,
     responses(
         (status = 201, body = ApiResponse<StudentCreatedDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_student(
@@ -120,9 +118,8 @@ pub(crate) async fn handle_create_student(
     request_body = UpdateStudentInput,
     responses(
         (status = 200, body = ApiResponse<StudentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_student(
@@ -151,7 +148,7 @@ pub(crate) async fn handle_update_student(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Student deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_student(

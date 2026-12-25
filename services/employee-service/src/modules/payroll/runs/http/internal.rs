@@ -1,5 +1,5 @@
 use axum::extract::{RawQuery, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 
@@ -15,8 +15,7 @@ use crate::state::EmployeeState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<PayrollRunDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_internal_list_runs(

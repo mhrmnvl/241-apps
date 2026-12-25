@@ -3,7 +3,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::{ApiResponse, PaginatedResponse};
@@ -69,8 +69,7 @@ pub(crate) fn router() -> Router<AssessmentState> {
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<ExamScoreReceiptDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_receive_exam_score(
@@ -90,7 +89,6 @@ pub(crate) async fn handle_receive_exam_score(
     params(ExamScoreQuery),
     responses(
         (status = 200, body = PaginatedResponse<ExamScoreDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_exam_scores(
@@ -121,7 +119,6 @@ pub(crate) async fn handle_list_exam_scores(
     params(ExamScoreGroupQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ExamScoreGroupDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_exam_score_groups(

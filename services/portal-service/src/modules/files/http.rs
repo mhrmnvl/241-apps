@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use axum::routing::{delete, get, post};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
@@ -20,7 +20,7 @@ use crate::state::PortalState;
 #[derive(OpenApi)]
 #[openapi(
     paths(handle_upload_file, handle_list_files, handle_delete_file,),
-    components(schemas(PortalFileResponseDto, AppKey, ErrorEnvelope, FileUsageReference,))
+    components(schemas(PortalFileResponseDto, AppKey, FileUsageReference))
 )]
 pub(crate) struct FilesApi;
 
@@ -42,8 +42,6 @@ pub(crate) fn upload_router() -> Router<PortalState> {
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<PortalFileResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_upload_file(
@@ -94,8 +92,8 @@ pub(crate) async fn handle_list_files(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "File deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_file(

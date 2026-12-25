@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::patch::PatchBody;
 use platform_core::response::{ApiResponse, PaginatedResponse};
@@ -26,8 +26,7 @@ use crate::state::AcademicState;
     params(ListTeachingAssignmentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<TeachingAssignmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_teaching_assignments(
@@ -60,8 +59,7 @@ pub(crate) async fn handle_list_teaching_assignments(
     params(ListMyTeachingAssignmentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<TeachingAssignmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_my_teaching_assignments(
@@ -95,8 +93,8 @@ pub(crate) async fn handle_list_my_teaching_assignments(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<TeachingAssignmentDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_teaching_assignment(
@@ -115,9 +113,8 @@ pub(crate) async fn handle_get_teaching_assignment(
     request_body = CreateTeachingAssignmentInput,
     responses(
         (status = 201, body = ApiResponse<CreateTeachingAssignmentsResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_create_teaching_assignment(
@@ -147,10 +144,9 @@ pub(crate) async fn handle_create_teaching_assignment(
     request_body = UpdateTeachingAssignmentInput,
     responses(
         (status = 200, body = ApiResponse<TeachingAssignmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_update_teaching_assignment(
@@ -179,7 +175,7 @@ pub(crate) async fn handle_update_teaching_assignment(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Teaching assignment deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_teaching_assignment(

@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -58,8 +58,7 @@ pub(super) fn router() -> Router<PresenceState> {
 #[utoipa::path(
     get, path = "/presence/leave-requests", tag = "Leave", params(ListLeaveRequestsQuery),
     responses(
-        (status = 200, body = ApiResponse<Vec<LeaveRequestDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<Vec<LeaveRequestDto>>), (status = 503)
     )
 )]
 pub(crate) async fn handle_list_leave_requests(
@@ -81,8 +80,7 @@ pub(crate) async fn handle_list_leave_requests(
 #[utoipa::path(
     get, path = "/presence/leave-requests/me", tag = "Leave", params(MyLeaveRequestsQuery),
     responses(
-        (status = 200, body = ApiResponse<Vec<LeaveRequestDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<Vec<LeaveRequestDto>>), (status = 503)
     )
 )]
 pub(crate) async fn handle_get_my_leave_requests(
@@ -104,9 +102,7 @@ pub(crate) async fn handle_get_my_leave_requests(
 #[utoipa::path(
     post, path = "/presence/leave-requests", tag = "Leave", request_body = CreateLeaveRequestInput,
     responses(
-        (status = 201, body = ApiResponse<LeaveRequestDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<LeaveRequestDto>), (status = 404), (status = 503)
     )
 )]
 pub(crate) async fn handle_submit_leave_request(
@@ -125,8 +121,8 @@ pub(crate) async fn handle_submit_leave_request(
     post, path = "/presence/leave-requests/{id}/approve", tag = "Leave", params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LeaveRequestDto>),
-        (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 404), (status = 409),
+        (status = 422), (status = 503)
     )
 )]
 pub(crate) async fn handle_approve_leave_request(
@@ -145,9 +141,8 @@ pub(crate) async fn handle_approve_leave_request(
     post, path = "/presence/leave-requests/{id}/reject", tag = "Leave",
     params(("id" = Uuid, Path)), request_body = RejectLeaveRequestInput,
     responses(
-        (status = 200, body = ApiResponse<LeaveRequestDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<LeaveRequestDto>), (status = 404),
+        (status = 409), (status = 503)
     )
 )]
 pub(crate) async fn handle_reject_leave_request(
@@ -167,8 +162,8 @@ pub(crate) async fn handle_reject_leave_request(
     post, path = "/presence/leave-requests/{id}/withdraw", tag = "Leave", params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LeaveRequestDto>),
-        (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404), (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_withdraw_leave_request(

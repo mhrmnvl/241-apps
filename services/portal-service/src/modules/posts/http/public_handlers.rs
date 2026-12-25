@@ -2,7 +2,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::header::LOCATION;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 
 use super::super::domain::{PostDetailDto, PostSummaryDto, PublicPostListQuery};
@@ -17,7 +17,6 @@ use crate::state::PortalState;
     security(()),
     responses(
         (status = 200, body = PaginatedResponse<PostSummaryDto>),
-        (status = 400, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_public_posts(
@@ -36,7 +35,7 @@ pub(crate) async fn handle_list_public_posts(
     responses(
         (status = 200, body = ApiResponse<PostDetailDto>),
         (status = 301, description = "Permanent redirect to the latest post slug"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_public_post(
@@ -61,7 +60,7 @@ pub(crate) async fn handle_get_public_post(
     security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<PostSummaryDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_related_posts(

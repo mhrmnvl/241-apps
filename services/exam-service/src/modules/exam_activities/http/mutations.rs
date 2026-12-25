@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -22,8 +22,7 @@ use crate::state::ExamState;
     request_body = UpdateActivityStatusRequest,
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
     )
 )]
 pub(crate) async fn handle_update_status(
@@ -46,7 +45,7 @@ pub(crate) async fn handle_update_status(
     request_body = UpdateActivityAutoStatusRequest,
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_auto_status(
@@ -69,9 +68,8 @@ pub(crate) async fn handle_update_auto_status(
     request_body = UpdateActivityPolicyRequest,
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_policy(
@@ -95,7 +93,7 @@ pub(crate) async fn handle_update_policy(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_rotate_token(

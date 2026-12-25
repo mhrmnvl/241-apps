@@ -3,7 +3,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -39,7 +39,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(ListCategoriesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<TransactionCategoryDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_all_categories(
@@ -59,8 +58,7 @@ pub(crate) async fn handle_list_all_categories(
     params(("fundId" = Uuid, Path), ListCategoriesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<TransactionCategoryDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_categories(
@@ -82,9 +80,8 @@ pub(crate) async fn handle_list_categories(
     request_body = CreateCategoryRequest,
     responses(
         (status = 201, body = ApiResponse<TransactionCategoryDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_category(
@@ -106,8 +103,7 @@ pub(crate) async fn handle_create_category(
     request_body = SetCategoryStatusRequest,
     responses(
         (status = 200, body = ApiResponse<TransactionCategoryDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_set_category_status(
@@ -131,9 +127,8 @@ pub(crate) async fn handle_set_category_status(
     request_body = UpdateCategoryRequest,
     responses(
         (status = 200, body = ApiResponse<TransactionCategoryDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_category(

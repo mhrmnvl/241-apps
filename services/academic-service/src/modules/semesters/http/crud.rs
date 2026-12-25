@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -23,8 +23,7 @@ use crate::state::AcademicState;
     params(ListSemestersQuery),
     responses(
         (status = 200, body = PaginatedResponse<SemesterDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_semesters(
@@ -56,7 +55,7 @@ pub(crate) async fn handle_list_semesters(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_semester(
@@ -75,9 +74,8 @@ pub(crate) async fn handle_get_semester(
     request_body = CreateSemesterInput,
     responses(
         (status = 201, body = ApiResponse<SemesterDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_semester(
@@ -99,10 +97,9 @@ pub(crate) async fn handle_create_semester(
     request_body = UpdateSemesterInput,
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_update_semester(
@@ -122,8 +119,7 @@ pub(crate) async fn handle_update_semester(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_activate_semester(
@@ -151,7 +147,7 @@ pub(crate) async fn handle_activate_semester(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SemesterDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_deactivate_semester(
@@ -179,9 +175,8 @@ pub(crate) async fn handle_deactivate_semester(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Semester deleted"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_delete_semester(

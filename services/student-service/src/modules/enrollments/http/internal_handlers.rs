@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -21,7 +21,6 @@ use crate::state::StudentState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_search_enrollments(
@@ -107,7 +106,6 @@ pub(crate) async fn handle_list_by_classroom(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_by_ids(

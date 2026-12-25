@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -45,7 +45,6 @@ pub(crate) async fn handle_get_stats(
     params(ListApplicationsQuery),
     responses(
         (status = 200, body = QueueResponse<ApplicationSummaryDto, PageMeta>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_applications(
@@ -64,7 +63,7 @@ pub(crate) async fn handle_list_applications(
     params(("id" = Uuid, Path, description = "Application ID")),
     responses(
         (status = 200, body = ApiResponse<ApplicationReviewDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_application(
@@ -88,9 +87,8 @@ pub(crate) async fn handle_get_application(
     request_body = VerifyDocumentRequest,
     responses(
         (status = 200, body = ApiResponse<AdmissionDocumentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_verify_document(
@@ -114,9 +112,8 @@ pub(crate) async fn handle_verify_document(
     request_body = VerifyPaymentRequest,
     responses(
         (status = 200, body = ApiResponse<AdmissionPaymentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_verify_payment(

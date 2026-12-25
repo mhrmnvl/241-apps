@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -31,9 +31,8 @@ const ROOM_TECH_PERMS: &[&str] = &["exam-rooms.technician", "exam-rooms.manage-a
     request_body = UpdateExamRoomRequest,
     responses(
         (status = 200, body = ApiResponse<ExamRoomDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_room(
@@ -56,7 +55,7 @@ pub(crate) async fn handle_update_room(
     params(("roomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<RoomAccessCodeDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_access_code(
@@ -79,8 +78,7 @@ pub(crate) async fn handle_get_access_code(
     request_body = RecoveryReasonRequest,
     responses(
         (status = 201, body = ApiResponse<RoomAccessCodeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_rotate_token(
@@ -103,7 +101,7 @@ pub(crate) async fn handle_rotate_token(
     params(("roomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<AuditLogDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_audit_logs(
@@ -126,7 +124,7 @@ pub(crate) async fn handle_list_audit_logs(
     params(("roomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<ExamRoomSeatResponseDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_seats(
@@ -153,9 +151,8 @@ pub(crate) async fn handle_list_seats(
     request_body = AssignSeatsRequest,
     responses(
         (status = 201, body = ApiResponse<Vec<ExamRoomSeatResponseDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_assign_seats(

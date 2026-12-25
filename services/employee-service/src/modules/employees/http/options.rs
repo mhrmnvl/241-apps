@@ -1,6 +1,6 @@
 use axum::extract::{Query, State};
 use platform_core::caller::Caller;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::PaginatedResponse;
 use serde::Deserialize;
@@ -27,7 +27,7 @@ pub(crate) struct EmployeeOptionsQuery {
     security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = PaginatedResponse<EmployeeOptionDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_employee_options(

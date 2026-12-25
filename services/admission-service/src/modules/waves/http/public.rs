@@ -1,5 +1,5 @@
 use axum::extract::State;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::waves::dto::ActiveWavesResponseDto;
@@ -13,7 +13,7 @@ use crate::state::AdmissionState;
     security(()),
     responses(
         (status = 200, body = ApiResponse<ActiveWavesResponseDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_active_waves(

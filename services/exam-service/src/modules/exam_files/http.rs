@@ -8,7 +8,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
@@ -43,8 +43,6 @@ pub fn upload_router() -> Router<ExamState> {
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<ExamFileDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_upload_exam_file(
@@ -68,7 +66,7 @@ pub(crate) async fn handle_upload_exam_file(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "The image bytes", content_type = "image/png"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_exam_file(

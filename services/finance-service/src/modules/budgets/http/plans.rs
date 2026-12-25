@@ -4,7 +4,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -41,7 +41,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(ListBudgetPlansQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<BudgetPlanDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_budget_plans(
@@ -61,7 +60,7 @@ pub(crate) async fn handle_list_budget_plans(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<BudgetPlanDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_budget_plan(
@@ -81,10 +80,9 @@ pub(crate) async fn handle_get_budget_plan(
     request_body = CreateBudgetPlanRequest,
     responses(
         (status = 201, body = ApiResponse<BudgetPlanDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_create_budget_plan(
@@ -106,9 +104,8 @@ pub(crate) async fn handle_create_budget_plan(
     request_body = UpdateBudgetPlanRequest,
     responses(
         (status = 200, body = ApiResponse<BudgetPlanDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_budget_plan(
@@ -130,9 +127,8 @@ pub(crate) async fn handle_update_budget_plan(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<BudgetPlanDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_approve_budget_plan(
@@ -153,8 +149,8 @@ pub(crate) async fn handle_approve_budget_plan(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<BudgetPlanDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_revise_budget_plan(

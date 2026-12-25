@@ -3,7 +3,7 @@ use axum::extract::State;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 
@@ -56,7 +56,7 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
     tag = "Dashboards",
     responses(
         (status = 200, body = ApiResponse<MyDashboardDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_my_dashboard(
@@ -76,7 +76,7 @@ pub(crate) async fn handle_my_dashboard(
     tag = "Dashboards",
     responses(
         (status = 200, body = ApiResponse<InstitutionDashboardDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_institution_dashboard(

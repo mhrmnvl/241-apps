@@ -28,7 +28,7 @@ pub async fn handle_get_active_religions(
 #[utoipa::path(
     post, path = "/religions/by-ids", operation_id = "batch_religions_by_ids", tag = "Religions", request_body = BatchIdsDto,
     security(("provisioningToken" = [])),
-    responses((status = 200, body = ApiResponse<Vec<ReligionResponseDto>>), (status = 400),)
+    responses((status = 200, body = ApiResponse<Vec<ReligionResponseDto>>),)
 )]
 pub async fn handle_batch_religions_by_ids(
     State(state): State<IdentityState>,
@@ -43,7 +43,7 @@ pub async fn handle_batch_religions_by_ids(
 #[utoipa::path(
     post, path = "/blood-types/by-ids", operation_id = "batch_blood_types_by_ids", tag = "Blood Types", request_body = BatchIdsDto,
     security(("provisioningToken" = [])),
-    responses((status = 200, body = ApiResponse<Vec<BloodTypeResponseDto>>), (status = 400),)
+    responses((status = 200, body = ApiResponse<Vec<BloodTypeResponseDto>>),)
 )]
 pub async fn handle_batch_blood_types_by_ids(
     State(state): State<IdentityState>,
@@ -84,7 +84,7 @@ pub async fn handle_get_region_children(
 #[utoipa::path(
     post, path = "/regions/by-codes", operation_id = "batch_regions_by_codes", tag = "Regions", request_body = RegionCodesDto,
     security(("provisioningToken" = [])),
-    responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>), (status = 400),)
+    responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>),)
 )]
 pub async fn handle_batch_regions_by_codes(
     State(state): State<IdentityState>,

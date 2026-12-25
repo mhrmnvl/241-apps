@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -24,9 +24,8 @@ use crate::state::CorrespondenceState;
     request_body = CreateOutgoingLetterInput,
     responses(
         (status = 201, body = ApiResponse<OutgoingLetter>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_outgoing_letter(
@@ -46,9 +45,8 @@ pub(crate) async fn handle_create_outgoing_letter(
     request_body = ReserveOutgoingLetterInput,
     responses(
         (status = 201, body = ApiResponse<OutgoingLetter>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reserve_outgoing_letter(
@@ -69,9 +67,8 @@ pub(crate) async fn handle_reserve_outgoing_letter(
     request_body = UpdateOutgoingLetterInput,
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_outgoing_letter(
@@ -92,8 +89,8 @@ pub(crate) async fn handle_update_outgoing_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Outgoing letter draft deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_outgoing_letter(

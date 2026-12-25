@@ -9,7 +9,7 @@ use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -120,7 +120,6 @@ pub(crate) async fn handle_list_active_seb_configs(
     request_body = CheckSebRequest,
     responses(
         (status = 200, body = ApiResponse<CheckSebResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_check_seb(
@@ -145,7 +144,7 @@ pub(crate) async fn handle_check_seb(
     security(()),
     responses(
         (status = 200, description = "The .seb file", content_type = "application/seb"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_public_seb_file(

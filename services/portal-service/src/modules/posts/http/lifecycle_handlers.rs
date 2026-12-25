@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -19,10 +19,8 @@ use crate::state::PortalState;
     request_body = PublishPostInput,
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_publish_post(
@@ -46,9 +44,8 @@ pub(crate) async fn handle_publish_post(
     request_body = VersionInput,
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_unpublish_post(
@@ -72,9 +69,8 @@ pub(crate) async fn handle_unpublish_post(
     request_body = VersionInput,
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_archive_post(
@@ -97,9 +93,8 @@ pub(crate) async fn handle_archive_post(
     request_body = PinPostInput,
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_pin_post(
@@ -121,7 +116,7 @@ pub(crate) async fn handle_pin_post(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Post deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_post(
@@ -142,8 +137,7 @@ pub(crate) async fn handle_delete_post(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_restore_post(

@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -19,8 +19,7 @@ use crate::state::AcademicState;
     params(ListSchedulesQuery),
     responses(
         (status = 200, body = PaginatedResponse<ScheduleDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_schedules(
@@ -52,7 +51,7 @@ pub(crate) async fn handle_list_schedules(
     tag = "Schedules",
     responses(
         (status = 200, body = ApiResponse<MySchedulesDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_my_schedules(
@@ -73,7 +72,7 @@ pub(crate) async fn handle_get_my_schedules(
     params(("classroomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<ScheduleDto>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_classroom_schedules(
@@ -94,8 +93,8 @@ pub(crate) async fn handle_list_classroom_schedules(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ScheduleDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_schedule(

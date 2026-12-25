@@ -1,7 +1,7 @@
 use axum::extract::{RawQuery, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use utoipa::OpenApi;
@@ -52,7 +52,6 @@ pub(super) fn router() -> Router<AdmissionState> {
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = PaginatedResponse<InternalApplicationDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_applications(
@@ -82,7 +81,6 @@ pub(crate) async fn handle_list_applications(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<InternalApplicationDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_by_users(
@@ -104,7 +102,6 @@ pub(crate) async fn handle_by_users(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<InternalPaymentDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_payments(

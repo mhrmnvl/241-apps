@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -53,8 +53,7 @@ pub(crate) async fn handle_list_categories(
     request_body = CreateCategoryInput,
     responses(
         (status = 201, body = ApiResponse<PostCategoryDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_category(
@@ -76,9 +75,8 @@ pub(crate) async fn handle_create_category(
     request_body = UpdateCategoryInput,
     responses(
         (status = 200, body = ApiResponse<PostCategoryDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_category(
@@ -100,8 +98,8 @@ pub(crate) async fn handle_update_category(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Category deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_category(

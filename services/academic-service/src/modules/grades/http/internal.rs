@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::State;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 
@@ -33,7 +33,6 @@ pub(crate) async fn handle_list_active_grades(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GradeSummaryDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_grades_by_ids(

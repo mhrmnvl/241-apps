@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -31,8 +31,7 @@ const ROOM_TECH_PERMS: &[&str] = &["exam-rooms.technician", "exam-rooms.manage-a
     request_body = RecoveryReasonRequest,
     responses(
         (status = 201, body = ApiResponse<SeatFlagDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_allow_late_entry(
@@ -56,7 +55,7 @@ pub(crate) async fn handle_allow_late_entry(
     params(("roomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisorSlotDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_supervisors(
@@ -80,9 +79,8 @@ pub(crate) async fn handle_list_supervisors(
     request_body = AssignSupervisorRequest,
     responses(
         (status = 201, body = ApiResponse<SupervisorSlotDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_assign_supervisor(
@@ -105,8 +103,7 @@ pub(crate) async fn handle_assign_supervisor(
     request_body = SubstituteSupervisorRequest,
     responses(
         (status = 201, body = ApiResponse<SupervisorSlotDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_substitute_supervisor(
@@ -130,9 +127,8 @@ pub(crate) async fn handle_substitute_supervisor(
     request_body = ExtendRoomTimeRequest,
     responses(
         (status = 200, body = ApiResponse<Vec<RecoverySessionDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_extend_room_time(

@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -51,7 +51,6 @@ pub(crate) async fn handle_list_packages(
     request_body = CreateExamPackageRequest,
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_package(
@@ -72,7 +71,7 @@ pub(crate) async fn handle_create_package(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamPackageViewDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_package(
@@ -94,9 +93,8 @@ pub(crate) async fn handle_get_package(
     request_body = RenameExamPackageRequest,
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_rename_package(
@@ -118,8 +116,8 @@ pub(crate) async fn handle_rename_package(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_package(
@@ -140,7 +138,7 @@ pub(crate) async fn handle_delete_package(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamPackagePrintDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_package_print(
@@ -161,8 +159,8 @@ pub(crate) async fn handle_get_package_print(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_copy_package(
