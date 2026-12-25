@@ -1,6 +1,10 @@
 {
   "name": "games-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "241 Games MTs Persis 241 Al-Ikhlash: kumpulan game kuis edukasi interaktif untuk proyektor kelas",
   "type": "module",

@@ -1,6 +1,10 @@
 {
   "name": "library-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "Perpustakaan MTs Persis 241 Al-Ikhlash: katalog buku, sirkulasi peminjaman, denda, bebas pustaka, dan portal peminjam",
   "type": "module",

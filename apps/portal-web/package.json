@@ -1,6 +1,10 @@
 {
   "name": "portal-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "241 Portal: public school portal and CMS admin panel for MTs Persis 241 Al-Ikhlash",
   "type": "module",

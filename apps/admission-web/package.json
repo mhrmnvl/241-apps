@@ -1,6 +1,10 @@
 {
   "name": "admission-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "Penerimaan Santri Baru (PSB) MTs Persis 241 Al-Ikhlash",
   "type": "module",
