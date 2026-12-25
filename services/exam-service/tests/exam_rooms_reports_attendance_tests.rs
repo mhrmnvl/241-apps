@@ -14,8 +14,7 @@ use exam_service::clients::identity::HttpIdentityDirectory;
 use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_rooms::{
     ExamRoomsApi, bulk_router, events_router, list_absences_by_schedule_student,
-    list_absences_by_schedule_students, participant_numbers_router, rooms_router,
-    upload_10mb_router,
+    list_absences_by_schedules, participant_numbers_router, rooms_router, upload_10mb_router,
 };
 use exam_service::modules::exam_schedules::MakeupReason;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
@@ -2046,7 +2045,7 @@ async fn cross_module_list_absences_by_schedule_student_exports(pool: PgPool) ->
     assert_eq!(single[0].reason, MakeupReason::Sick);
     assert_eq!(single[0].note.as_deref(), Some("Flu"));
 
-    let batch = list_absences_by_schedule_students(&pool, sched_id, &[s1, s2]).await?;
+    let batch = list_absences_by_schedules(&pool, &[Uuid::new_v4(), sched_id]).await?;
     assert_eq!(batch.len(), 2);
     assert_eq!(batch[0].student_id, s1);
     assert_eq!(batch[1].student_id, s2);

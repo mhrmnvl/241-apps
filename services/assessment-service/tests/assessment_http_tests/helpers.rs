@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::RwLock;
 use uuid::Uuid;
-use wiremock::matchers::{header, method};
+use wiremock::matchers::header;
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
 use crate::common::{
@@ -105,6 +105,15 @@ fn route_academic(
             .iter()
             .filter_map(|id| world.assignments.get(id).cloned())
             .collect();
+        return Some(ok_json(&json!(list)));
+    }
+    if verb == "GET" && path == "/teaching-assignments/by-classroom" {
+        let scope = (
+            parse_q(query, "classroomId")?,
+            parse_q(query, "semesterId")?,
+        );
+        let mut list: Vec<_> = world.assignments.values().collect();
+        list.retain(|a| (a.classroom_id, a.semester_id) == scope);
         return Some(ok_json(&json!(list)));
     }
     if verb == "GET" && path == "/classrooms/supervises" {
@@ -282,18 +291,9 @@ pub(crate) async fn setup_app(
     identity: MockIdentityPort,
 ) -> Result<TestCtx, Box<dyn std::error::Error>> {
     let server = MockServer::start().await;
-    let shared_world = Arc::new(RwLock::new(world));
     Mock::given(header("x-provisioning-token", PROVISIONING_TOKEN))
-        .and(method("GET"))
         .respond_with(WorldResponder {
-            world: Arc::clone(&shared_world),
-        })
-        .mount(&server)
-        .await;
-    Mock::given(header("x-provisioning-token", PROVISIONING_TOKEN))
-        .and(method("POST"))
-        .respond_with(WorldResponder {
-            world: shared_world,
+            world: Arc::new(RwLock::new(world)),
         })
         .mount(&server)
         .await;

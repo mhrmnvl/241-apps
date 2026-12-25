@@ -1,9 +1,11 @@
 use std::collections::HashMap;
 
+use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
+use super::auth_scope::ensure_can_read_assignment;
 use crate::modules::assessment::models_scores::{
     RosterAssessmentItemDto, StudentScoreRosterDto, StudentScoreRosterItemDto,
 };
@@ -45,11 +47,13 @@ fn build_roster_items(
 
 pub(crate) async fn get_roster(
     state: &AssessmentState,
+    user: &AuthenticatedUser,
     assessment_item_id: Uuid,
 ) -> Result<StudentScoreRosterDto, AppError> {
     let item = items::find_item_by_id(&state.pool, assessment_item_id)
         .await?
         .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
+    ensure_can_read_assignment(state, user, item.teaching_assignment_id).await?;
     let assignments = state
         .academic
         .list_teaching_assignments(&[item.teaching_assignment_id])

@@ -475,7 +475,7 @@ async fn permissions_catalog_crud_sync_and_role_assignment(pool: PgPool) -> Test
     let (st_list, list_body) = send_json(&app, Method::GET, "/permissions", &bg_tok, None).await?;
     assert_eq!(st_list, StatusCode::OK);
     let items = list_body["data"].as_array().ok_or("array")?;
-    assert_eq!(items.len(), 465);
+    assert_eq!(items.len(), 466);
     let first: Vec<_> = items
         .iter()
         .take(4)
