@@ -1,6 +1,7 @@
+use axum::Router;
+use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
 use axum::routing::{delete, get};
-use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -10,6 +11,7 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 use super::{CreateSalaryAssignmentInput, SalaryAssignmentDto, use_cases};
+use crate::modules::payroll::error::parse_json_body;
 use crate::state::EmployeeState;
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -98,10 +100,11 @@ pub(crate) async fn handle_list_user_assignments(
 pub(crate) async fn handle_create_assignment(
     user: AuthenticatedUser,
     State(state): State<EmployeeState>,
-    Json(input): Json<CreateSalaryAssignmentInput>,
+    body: Bytes,
 ) -> Result<ApiResponse<SalaryAssignmentDto>, AppError> {
     assert_permissions(&user, &["payroll-salaries.update"])?;
     let actor_id = user.user_uuid()?;
+    let input: CreateSalaryAssignmentInput = parse_json_body(&body)?;
     Ok(ApiResponse::created(
         use_cases::create(&state, input, actor_id).await?,
     ))

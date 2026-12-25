@@ -181,7 +181,7 @@ mod tests {
         };
         assert!(matches!(
             assert_openable(&cancelled, Some(ActivityStatus::Active), inside),
-            Err(AppError::Forbidden(refusal)) if refusal.code == "SCHEDULE_CANCELLED"
+            Err(AppError::Conflict(refusal)) if refusal.code == "SCHEDULE_CANCELLED"
         ));
 
         let offline = OpenableSchedule {

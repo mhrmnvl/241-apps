@@ -1,4 +1,4 @@
-use axum::Json;
+use axum::body::Bytes;
 use axum::extract::{OriginalUri, Path, RawQuery, State};
 use axum::http::Method;
 use platform_core::auth::AuthenticatedUser;
@@ -7,7 +7,7 @@ use platform_core::response::ApiResponse;
 
 use super::dto::{CreatePayrollRunInput, PayrollRunDto, PayrollRunQuery, parse_run_query};
 use crate::modules::payroll::audit::assert_payroll_permission;
-use crate::modules::payroll::error::parse_uuid_param;
+use crate::modules::payroll::error::{parse_json_body, parse_uuid_param};
 use crate::modules::payroll::runs::use_cases;
 use crate::state::EmployeeState;
 
@@ -98,7 +98,7 @@ pub(crate) async fn handle_create_run(
     State(state): State<EmployeeState>,
     uri: OriginalUri,
     method: Method,
-    Json(input): Json<CreatePayrollRunInput>,
+    body: Bytes,
 ) -> Result<ApiResponse<PayrollRunDto>, AppError> {
     assert_payroll_permission(
         state.audit_log.as_ref(),
@@ -110,6 +110,7 @@ pub(crate) async fn handle_create_run(
     )
     .await?;
     let actor_id = user.user_uuid()?;
+    let input: CreatePayrollRunInput = parse_json_body(&body)?;
     Ok(ApiResponse::created(
         use_cases::create::execute(&state, input, actor_id).await?,
     ))

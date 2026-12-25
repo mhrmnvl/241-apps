@@ -204,7 +204,7 @@ mod tests {
         assert_eq!(school_year_code("TA 2025 - 2026 Ganjil")?, "2526");
         assert!(matches!(
             school_year_code("2026"),
-            Err(AppError::Conflict { .. })
+            Err(AppError::Unprocessable { .. })
         ));
         Ok(())
     }

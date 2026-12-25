@@ -1,6 +1,7 @@
+use axum::Router;
+use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
 use axum::routing::{get, patch};
-use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -12,6 +13,7 @@ use uuid::Uuid;
 use super::{
     CreateSalaryComponentInput, SalaryComponentDto, UpdateSalaryComponentInput, use_cases,
 };
+use crate::modules::payroll::error::parse_json_body;
 use crate::state::EmployeeState;
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -70,9 +72,10 @@ pub(crate) async fn handle_list_components(
 pub(crate) async fn handle_create_component(
     user: AuthenticatedUser,
     State(state): State<EmployeeState>,
-    Json(input): Json<CreateSalaryComponentInput>,
+    body: Bytes,
 ) -> Result<ApiResponse<SalaryComponentDto>, AppError> {
     assert_permissions(&user, &["payroll-components.create"])?;
+    let input: CreateSalaryComponentInput = parse_json_body(&body)?;
     Ok(ApiResponse::created(
         use_cases::create(&state.pool, input).await?,
     ))
@@ -98,9 +101,10 @@ pub(crate) async fn handle_update_component(
     user: AuthenticatedUser,
     State(state): State<EmployeeState>,
     Path(id): Path<Uuid>,
-    Json(input): Json<UpdateSalaryComponentInput>,
+    body: Bytes,
 ) -> Result<ApiResponse<SalaryComponentDto>, AppError> {
     assert_permissions(&user, &["payroll-components.update"])?;
+    let input: UpdateSalaryComponentInput = parse_json_body(&body)?;
     Ok(ApiResponse::ok(
         use_cases::update(&state.pool, id, input).await?,
     ))

@@ -159,7 +159,7 @@ mod tests {
         ));
         assert!(matches!(
             assert_package_status_ready(Some(ExamPackageStatus::Draft)),
-            Err(AppError::Unprocessable(_))
+            Err(AppError::Conflict(_))
         ));
         assert!(assert_package_status_ready(Some(ExamPackageStatus::Approved)).is_ok());
         assert!(assert_package_status_ready(Some(ExamPackageStatus::Locked)).is_ok());

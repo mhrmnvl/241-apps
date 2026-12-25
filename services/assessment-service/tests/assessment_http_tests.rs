@@ -229,7 +229,7 @@ async fn assessment_items_create_duplicate_and_ownership(pool: PgPool) -> TestRe
         )
         .await?
         .0,
-        StatusCode::BAD_REQUEST
+        StatusCode::CONFLICT
     );
     assert_eq!(
         post(
@@ -798,7 +798,7 @@ async fn exam_item_imports_and_adjustments_flows(pool: PgPool) -> TestResult {
         )
         .await?
         .0,
-        StatusCode::BAD_REQUEST
+        StatusCode::CONFLICT
     );
 
     let adj_uri = format!(

@@ -502,7 +502,7 @@ async fn assert_delete_blocked_by_active_or_usage(
             None,
         )
         .await?;
-    assert_eq!(del_enrolled, StatusCode::BAD_REQUEST);
+    assert_eq!(del_enrolled, StatusCode::CONFLICT);
     assert_eq!(del_enr_body["code"], json!("ACADEMIC_YEAR_HAS_ENROLLMENTS"));
 
     app.student_lookup.set_semester_enrollments(sem_b, 0).await;
@@ -515,7 +515,7 @@ async fn assert_delete_blocked_by_active_or_usage(
             None,
         )
         .await?;
-    assert_eq!(del_ta, StatusCode::BAD_REQUEST);
+    assert_eq!(del_ta, StatusCode::CONFLICT);
     assert_eq!(
         del_ta_body["code"],
         json!("ACADEMIC_YEAR_HAS_TEACHING_ASSIGNMENTS")
@@ -570,7 +570,7 @@ async fn assert_deactivate_only_active_and_enrollments(
     app.student_lookup.set_semester_enrollments(sem_a, 5).await;
     let before_enr = app.student_lookup.call_count();
     let (deact_enr, enr_body) = app.bearer(Method::PATCH, path_a, "ay", None).await?;
-    assert_eq!(deact_enr, StatusCode::BAD_REQUEST);
+    assert_eq!(deact_enr, StatusCode::CONFLICT);
     assert_eq!(app.student_lookup.call_count(), before_enr + 1);
     assert_eq!(enr_body["code"], json!("ACADEMIC_YEAR_HAS_ENROLLMENTS"));
     app.student_lookup.set_semester_enrollments(sem_a, 0).await;
@@ -964,7 +964,7 @@ async fn assert_semester_types_update_and_delete_guard(
     let sem_id = insert_semester(pool, year_id, odd_id, false).await?;
 
     let (blocked_del, _) = app.bearer(Method::DELETE, &path, "cal", None).await?;
-    assert_eq!(blocked_del, StatusCode::BAD_REQUEST);
+    assert_eq!(blocked_del, StatusCode::CONFLICT);
 
     sqlx::query("UPDATE semesters SET deleted_at = now() WHERE id = $1")
         .bind(sem_id)

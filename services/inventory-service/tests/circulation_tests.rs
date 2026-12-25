@@ -547,7 +547,7 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
         })),
     )
     .await?;
-    assert_eq!(st_ret_pend, StatusCode::BAD_REQUEST);
+    assert_eq!(st_ret_pend, StatusCode::CONFLICT);
     assert_eq!(body_ret_pend["code"], "LOAN_NOT_RETURNABLE");
 
     sqlx::query("UPDATE approval_workflows SET is_active = false WHERE id = $1")
@@ -723,7 +723,7 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
         })),
     )
     .await?;
-    assert_eq!(st_dup, StatusCode::BAD_REQUEST);
+    assert_eq!(st_dup, StatusCode::CONFLICT);
     assert_eq!(body_dup["code"], "LOAN_ALREADY_RETURNED");
 
     let entries = audit.entries.lock().await;
