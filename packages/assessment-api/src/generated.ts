@@ -580,6 +580,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exam-scores/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_exam_score_groups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/extracurricular-scores": {
         parameters: {
             query?: never;
@@ -1742,6 +1758,27 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_ExamScoreGroupDto: {
+            data: {
+                /** Format: uuid */
+                classroomId: string;
+                classroomName?: string | null;
+                /** Format: uuid */
+                eventId?: string | null;
+                eventName?: string | null;
+                examTitle: string;
+                examType?: string | null;
+                /** Format: uuid */
+                gradeId: string;
+                /** Format: uuid */
+                semesterId: string;
+                /** Format: uuid */
+                subjectId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_ExtracurricularScoreDto: {
             data: {
                 classroomCode?: string | null;
@@ -2373,6 +2410,22 @@ export interface components {
             studentId: string;
             studentName?: string | null;
             studentNis?: string | null;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        ExamScoreGroupDto: {
+            /** Format: uuid */
+            classroomId: string;
+            classroomName?: string | null;
+            /** Format: uuid */
+            eventId?: string | null;
+            eventName?: string | null;
+            examTitle: string;
+            examType?: string | null;
+            /** Format: uuid */
+            gradeId: string;
+            /** Format: uuid */
+            semesterId: string;
             /** Format: uuid */
             subjectId: string;
         };
@@ -5772,6 +5825,51 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_list_exam_score_groups: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_ExamScoreGroupDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

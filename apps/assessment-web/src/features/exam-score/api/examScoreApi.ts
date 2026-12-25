@@ -5,6 +5,7 @@ import type {
   ExamAdjustmentScope,
   ExamScoreAdjustmentInput,
   ExamScoreDto,
+  ExamScoreGroup,
   ExamScoreQuery,
 } from '../types'
 
@@ -21,6 +22,13 @@ export const examScoreApi = {
   ): Promise<ExamScoreDto[]> =>
     fetchAllPages((page, limit) =>
       examScoreApi.getScores({ ...params, page, limit }),
+    ),
+
+  listGroups: (semesterId: string): Promise<ExamScoreGroup[]> =>
+    unwrap(
+      assessmentClient.GET('/exam-scores/groups', {
+        params: { query: semesterId ? { semesterId } : {} },
+      }),
     ),
 
   getAdjustments: (params: ExamAdjustmentScope): Promise<ExamAdjustments> =>
