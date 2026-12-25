@@ -84,6 +84,11 @@ export function createHistoryColumns(
       cell: ({ row }) => row.original.note ?? '-',
     },
     {
+      id: 'changedByName',
+      header: 'Petugas',
+      cell: ({ row }) => row.original.changedByName ?? '-',
+    },
+    {
       id: 'changedAt',
       header: 'Tanggal Log',
       cell: ({ row }) => formatDateTime(row.original.changedAt, { zone: true }),

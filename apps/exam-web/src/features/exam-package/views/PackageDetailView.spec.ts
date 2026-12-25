@@ -326,6 +326,7 @@ describe('PackageDetailView', () => {
             id: 'r1',
             action: 'RETURN',
             actorId: 'u9',
+            actorName: 'Siti',
             note: 'Perbaiki soal kedua',
             questionNotes: [{ questionId: 'q2', note: 'Kunci salah' }],
             createdAt: '2026-10-29T02:00:00.000Z',
@@ -335,7 +336,7 @@ describe('PackageDetailView', () => {
     )
     const wrapper = await mountView()
 
-    expect(wrapper.text()).toContain('Dikembalikan oleh penyetuju')
+    expect(wrapper.text()).toContain('Dikembalikan oleh Siti')
     expect(wrapper.text()).toContain('Perbaiki soal kedua')
     const rows = cardRows(wrapper)
     expect(rows[1].text()).toContain('Catatan: Kunci salah')

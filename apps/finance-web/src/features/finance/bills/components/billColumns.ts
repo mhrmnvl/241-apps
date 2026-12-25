@@ -4,37 +4,14 @@ import {
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
 import {
   BILL_STATUS_LABELS,
   BILL_STATUS_VARIANTS,
   PAYER_KIND_LABELS,
 } from '../../shared/config'
+import { statusBadge, voidNote } from '../../shared/statusBadge'
 import type { StudentBillItem, TableColumn } from '../../shared/types'
 import { createBillActionColumn } from './billActionColumn'
-
-function renderStatusBadge(row: StudentBillItem) {
-  const badge = h(
-    Badge,
-    { variant: BILL_STATUS_VARIANTS[row.status] },
-    () => BILL_STATUS_LABELS[row.status],
-  )
-  if (!row.voidReason) return badge
-  return h(TooltipProvider, null, () =>
-    h(Tooltip, null, {
-      default: () => [
-        h(TooltipTrigger, { asChild: true }, () => badge),
-        h(TooltipContent, null, () => row.voidReason),
-      ],
-    }),
-  )
-}
 
 function formatBillPeriod(row: StudentBillItem): string {
   if (row.periodYear && row.periodMonth) {
@@ -167,7 +144,12 @@ export function createBillColumns(options: {
         mobileLabel: 'Status',
         mobileValue: (row: StudentBillItem) => BILL_STATUS_LABELS[row.status],
       },
-      cell: ({ row }) => renderStatusBadge(row.original),
+      cell: ({ row }) =>
+        statusBadge(
+          BILL_STATUS_LABELS[row.original.status],
+          BILL_STATUS_VARIANTS[row.original.status],
+          voidNote(row.original),
+        ),
     },
     createBillActionColumn(options),
   ]

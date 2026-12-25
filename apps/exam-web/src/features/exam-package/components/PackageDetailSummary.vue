@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ActionTrail } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -59,6 +60,10 @@ defineProps<{
           <dd class="mt-0.5 tabular-nums">{{ totalPoints }}</dd>
         </div>
       </dl>
+      <ActionTrail
+        class="mt-3"
+        :actions="[['Disusun', pkg.createdByName, pkg.createdAt]]"
+      />
     </CardContent>
   </Card>
 </template>

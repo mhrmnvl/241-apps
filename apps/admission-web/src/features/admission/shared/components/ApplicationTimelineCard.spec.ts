@@ -83,4 +83,21 @@ describe('ApplicationTimelineCard', () => {
     expect(wrapper.text()).toContain('NIS 262707001')
     wrapper.unmount()
   })
+
+  it('names who verified and decided, only when known', () => {
+    const wrapper = mount(ApplicationTimelineCard, {
+      props: {
+        application: makeApp({
+          status: 'ACCEPTED',
+          verifiedByName: 'Dedi',
+          decidedByName: 'Siti',
+        }),
+      },
+    })
+    const events = wrapper.findAll('[data-test="timeline-event"]')
+    expect(events[2]!.text()).toContain('Oleh Dedi')
+    expect(events[3]!.text()).toContain('Oleh Siti')
+    expect(events[4]!.text()).not.toContain('Oleh')
+    wrapper.unmount()
+  })
 })

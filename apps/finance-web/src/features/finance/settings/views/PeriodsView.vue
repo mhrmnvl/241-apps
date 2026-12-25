@@ -55,6 +55,7 @@ const monthRows = computed<PeriodMonthRow[]>(() => {
       monthLabel,
       status: existing?.status ?? 'OPEN',
       closedAt: existing?.closedAt ?? null,
+      closedByName: existing?.closedByName ?? null,
       reopenReason: existing?.reopenReason ?? null,
     }
   })

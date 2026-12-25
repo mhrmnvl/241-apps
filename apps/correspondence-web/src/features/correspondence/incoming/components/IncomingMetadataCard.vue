@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Pencil, Trash2 } from '@lucide/vue'
-import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { ActionTrail, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
@@ -130,6 +130,10 @@ const emit = defineEmits<{
           {{ letter.summary || 'Tidak ada ringkasan.' }}
         </p>
       </div>
+
+      <ActionTrail
+        :actions="[['Dicatat', letter.createdByName, letter.createdAt]]"
+      />
 
       <slot />
     </template>
