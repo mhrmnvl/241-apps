@@ -105,6 +105,10 @@ pub(crate) struct SavingsRecapReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::struct_field_names,
+    reason = "the names of the filters in the API"
+)]
 pub(crate) struct SavingsCardReportQuery {
     pub as_of_date: Option<Date>,
     pub from_date: Option<Date>,
