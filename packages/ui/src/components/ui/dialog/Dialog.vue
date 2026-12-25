@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { DialogRootEmits, DialogRootProps } from 'reka-ui'
-import { DialogRoot, useForwardPropsEmits } from 'reka-ui'
+import { reactiveOmit } from '@vueuse/core'
+import { DialogRoot, useForwardProps } from 'reka-ui'
 
-const props = defineProps<DialogRootProps>()
-const emits = defineEmits<DialogRootEmits>()
+const props = defineProps<DialogRootProps & { busy?: boolean }>()
+const emit = defineEmits<DialogRootEmits>()
 
-const forwarded = useForwardPropsEmits(props, emits)
+const forwarded = useForwardProps(reactiveOmit(props, 'busy'))
+
+function setOpen(value: boolean) {
+  if (value || !props.busy) emit('update:open', value)
+}
 </script>
 
 <template>
@@ -13,6 +18,7 @@ const forwarded = useForwardPropsEmits(props, emits)
     v-slot="slotProps"
     data-slot="dialog"
     v-bind="forwarded"
+    @update:open="setOpen"
   >
     <slot v-bind="slotProps" />
   </DialogRoot>

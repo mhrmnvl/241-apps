@@ -54,8 +54,8 @@ function handleCancel() {
 
 <template>
   <Dialog
-    :open="open"
-    @update:open="(value) => !state.busy.value && (open = value)"
+    v-model:open="open"
+    :busy="state.busy.value"
   >
     <DialogContent
       size="md"

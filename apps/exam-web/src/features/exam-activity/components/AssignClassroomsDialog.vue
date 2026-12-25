@@ -102,6 +102,7 @@ async function submit(): Promise<void> {
 <template>
   <Dialog
     :open="open"
+    :busy="saving"
     @update:open="(value: boolean) => emit('update:open', value)"
   >
     <DialogContent size="md">
@@ -148,6 +149,7 @@ async function submit(): Promise<void> {
       <DialogFooter standard>
         <Button
           variant="outline"
+          :disabled="saving"
           @click="emit('update:open', false)"
         >
           Batal

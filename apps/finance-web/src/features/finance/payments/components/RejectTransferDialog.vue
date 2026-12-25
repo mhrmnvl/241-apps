@@ -33,6 +33,7 @@ const rejectionReason = defineModel<string>('rejectionReason', {
 <template>
   <Dialog
     :open="target !== null"
+    :busy="submitting"
     @update:open="(val) => val || emit('close')"
   >
     <DialogContent

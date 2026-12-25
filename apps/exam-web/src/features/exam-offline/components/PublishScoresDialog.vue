@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 
-const props = defineProps<{
+defineProps<{
   open: boolean
   missingNames: string[]
   message: string | null
@@ -21,17 +21,13 @@ const emit = defineEmits<{
   'update:open': [open: boolean]
   confirm: []
 }>()
-
-function close(open: boolean) {
-  if (!open && props.busy) return
-  emit('update:open', open)
-}
 </script>
 
 <template>
   <Dialog
     :open="open"
-    @update:open="close"
+    :busy="busy"
+    @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">
       <DialogHeader standard>
@@ -83,7 +79,7 @@ function close(open: boolean) {
         <Button
           variant="outline"
           :disabled="busy"
-          @click="close(false)"
+          @click="emit('update:open', false)"
         >
           Batal
         </Button>

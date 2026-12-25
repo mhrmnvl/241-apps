@@ -48,7 +48,8 @@ const form = useIssueCredentialForm({
 <template>
   <Dialog
     :open="open"
-    @update:open="(value) => !isSaving && emit('update:open', value)"
+    :busy="isSaving"
+    @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">
       <DialogHeader standard>

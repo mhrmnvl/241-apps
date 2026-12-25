@@ -81,6 +81,7 @@ function handleSave() {
 <template>
   <Dialog
     :open="open"
+    :busy="isSaving"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="xl">

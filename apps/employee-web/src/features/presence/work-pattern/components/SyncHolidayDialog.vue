@@ -92,6 +92,7 @@ function handleConfirmImport() {
 <template>
   <Dialog
     :open="open"
+    :busy="isImporting"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">
@@ -176,6 +177,7 @@ function handleConfirmImport() {
         <Button
           type="button"
           variant="outline"
+          :disabled="isImporting"
           @click="emit('update:open', false)"
         >
           Batal
