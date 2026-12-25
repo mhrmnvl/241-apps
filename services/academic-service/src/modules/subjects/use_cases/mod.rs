@@ -53,7 +53,7 @@ pub(crate) async fn attach_active_assignments(
         .collect();
     let employees = resolve_employee_refs(
         &employee_ids,
-        state.hr_lookup.as_ref(),
+        state.employee_lookup.as_ref(),
         state.profile_lookup.as_ref(),
     )
     .await?;

@@ -181,8 +181,8 @@ export function buildGravityPills(profile: PublicSchoolProfile): string[] {
   if (profile.academic && profile.academic.classroomCount > 0) {
     pushUnique(`${profile.academic.classroomCount} Rombel`)
   }
-  if (profile.hr && profile.hr.teacherCount > 0) {
-    pushUnique(`${profile.hr.teacherCount} Guru Pendidik`)
+  if (profile.employee && profile.employee.teacherCount > 0) {
+    pushUnique(`${profile.employee.teacherCount} Guru Pendidik`)
   }
   if (profile.academic && profile.academic.extracurriculars.length > 0) {
     pushUnique(`${profile.academic.extracurriculars.length} Ekstrakurikuler`)

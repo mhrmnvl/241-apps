@@ -12,8 +12,8 @@ use crate::config::RdmPushConfig;
 use crate::modules::rdm::gateway::RdmGateway;
 use crate::modules::rdm::push_lock::RdmPushLock;
 use crate::platform::academic_lookup::AcademicLookupPort;
+use crate::platform::employee_lookup::EmployeeLookupPort;
 use crate::platform::enrollment_lookup::EnrollmentLookupPort;
-use crate::platform::hr_lookup::HrLookupPort;
 use crate::platform::presence_lookup::PresenceLookupPort;
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::platform::student_identity::StudentIdentityPort;
@@ -30,7 +30,7 @@ pub struct AssessmentState {
     pub academic: Arc<dyn AcademicLookupPort>,
     pub enrollments: Arc<dyn EnrollmentLookupPort>,
     pub students: Arc<dyn StudentIdentityPort>,
-    pub hr: Arc<dyn HrLookupPort>,
+    pub employee: Arc<dyn EmployeeLookupPort>,
     pub profiles: Arc<dyn ProfileLookupPort>,
     pub presence: Arc<dyn PresenceLookupPort>,
     pub rdm_config: RdmPushConfig,

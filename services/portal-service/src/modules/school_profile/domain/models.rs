@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::defaults::default_editorial;
 use super::merge::merge_editorial_with_defaults;
 use crate::platform::school_snapshot::{
-    SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolLiveSnapshotDto,
+    SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot, SchoolLiveSnapshotDto,
     SchoolSnapshot, SchoolStudentSnapshot,
 };
 
@@ -101,7 +101,7 @@ pub(crate) struct PublicSchoolProfileDto {
     pub editorial: SchoolProfileEditorialDto,
     pub identity: Option<SchoolIdentitySnapshot>,
     pub academic: Option<SchoolAcademicSnapshot>,
-    pub hr: Option<SchoolHrSnapshot>,
+    pub employee: Option<SchoolEmployeeSnapshot>,
     pub student: Option<SchoolStudentSnapshot>,
     pub synced_at: Timestamp,
 }
@@ -146,7 +146,7 @@ pub(crate) fn to_public_dto(
         editorial,
         identity: snapshot.identity,
         academic: snapshot.academic,
-        hr: snapshot.hr,
+        employee: snapshot.employee,
         student: snapshot.student,
         synced_at: snapshot.synced_at,
     }

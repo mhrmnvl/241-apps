@@ -55,7 +55,7 @@ fn base_env() -> HashMap<&'static str, String> {
         ("IDENTITY_SERVICE_URL", "http://127.0.0.1:3000".to_owned()),
         ("ACADEMIC_SERVICE_URL", "http://127.0.0.1:3200".to_owned()),
         ("STUDENT_SERVICE_URL", "http://127.0.0.1:3900".to_owned()),
-        ("HR_SERVICE_URL", "http://127.0.0.1:3400".to_owned()),
+        ("EMPLOYEE_SERVICE_URL", "http://127.0.0.1:3400".to_owned()),
         ("PRESENCE_SERVICE_URL", "http://127.0.0.1:3500".to_owned()),
         ("PROVISIONING_SERVICE_TOKEN", "9e8f7a6b".repeat(8)),
     ])
@@ -94,7 +94,7 @@ fn assert_default_config_values(cfg: &AssessmentConfig) {
     assert_eq!(cfg.platform.db.max_connections, 5);
     assert_eq!(cfg.academic_service_url, "http://127.0.0.1:3200");
     assert_eq!(cfg.student_service_url, "http://127.0.0.1:3900");
-    assert_eq!(cfg.hr_service_url, "http://127.0.0.1:3400");
+    assert_eq!(cfg.employee_service_url, "http://127.0.0.1:3400");
     assert_eq!(cfg.presence_service_url, "http://127.0.0.1:3500");
     assert_eq!(cfg.principal_role_code, None);
     assert_eq!(cfg.profile_lookup_cache_ttl, Duration::from_millis(60_000));
@@ -176,7 +176,7 @@ fn assert_config_missing_and_invalid_vars() {
         "IDENTITY_SERVICE_URL",
         "ACADEMIC_SERVICE_URL",
         "STUDENT_SERVICE_URL",
-        "HR_SERVICE_URL",
+        "EMPLOYEE_SERVICE_URL",
         "PRESENCE_SERVICE_URL",
         "PROVISIONING_SERVICE_TOKEN",
     ] {

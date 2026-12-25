@@ -14,7 +14,7 @@ use exam_service::modules::seb::{
 };
 use exam_service::platform::academic::HttpAcademicLookup;
 use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
+use exam_service::platform::employee::HttpEmployeeLookup;
 use exam_service::platform::identity::HttpIdentityDirectory;
 use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::upload_magic::SEB_CONFIG_MAX_BYTES;
@@ -105,7 +105,7 @@ fn make_state(
         )),
         storage,
         academic: Arc::new(HttpAcademicLookup::new(client.clone(), mock_uri.to_owned())),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), mock_uri.to_owned())),
+        employee: Arc::new(HttpEmployeeLookup::new(client.clone(), mock_uri.to_owned())),
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(

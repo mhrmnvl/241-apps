@@ -1,7 +1,7 @@
 import type { components } from '@mts241alikhlash/portal-api'
 import type {
   SchoolAcademicSnapshot,
-  SchoolHrSnapshot,
+  SchoolEmployeeSnapshot,
   SchoolIdentitySnapshot,
   SchoolProfileAbout,
   SchoolProfileAccreditation,
@@ -14,7 +14,7 @@ import type {
 
 export type {
   SchoolAcademicSnapshot,
-  SchoolHrSnapshot,
+  SchoolEmployeeSnapshot,
   SchoolIdentitySnapshot,
   SchoolProfileAbout,
   SchoolProfileAccreditation,

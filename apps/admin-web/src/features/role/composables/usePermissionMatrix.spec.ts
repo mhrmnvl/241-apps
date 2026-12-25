@@ -30,7 +30,7 @@ describe('permission labels and ordering', () => {
   it('covers all 13 Rust identity-service app buckets and falls back unknown apps to Sistem', () => {
     expect(PERMISSION_APP_LABELS).toHaveLength(13)
     expect(resolveAppLabel('exam')).toBe('Istiqra')
-    expect(resolveAppLabel('hr')).toBe('Kepegawaian')
+    expect(resolveAppLabel('employee')).toBe('Kepegawaian')
     expect(resolveAppLabel('finance')).toBe('Keuangan')
     expect(resolveAppLabel('correspondence')).toBe('Persuratan')
     expect(resolveAppLabel('counseling')).toBe('BK & Kesantrian')

@@ -100,7 +100,7 @@ pub async fn setup_rdm_env(
         .first()
         .map_or_else(Uuid::new_v4, |enr| enr.semester_id);
 
-    mount_hr_mocks(
+    mount_employee_mocks(
         &server,
         teacher_user_id,
         teacher_employee_id,
@@ -136,7 +136,7 @@ pub async fn setup_rdm_env(
     })
 }
 
-async fn mount_hr_mocks(
+async fn mount_employee_mocks(
     server: &MockServer,
     teacher_user: Uuid,
     teacher_emp: Uuid,

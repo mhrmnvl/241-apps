@@ -18,7 +18,7 @@ pub struct FinanceConfig {
     pub storage: S3StorageConfig,
     pub academic_service_url: String,
     pub student_service_url: String,
-    pub hr_service_url: String,
+    pub employee_service_url: String,
     pub admission_service_url: Option<String>,
     pub upstream_timeout: Duration,
     pub storage_timeout: Duration,
@@ -39,7 +39,7 @@ impl FinanceConfig {
         let storage = S3StorageConfig::from_env()?;
         let academic_service_url = required_string("ACADEMIC_SERVICE_URL")?;
         let student_service_url = required_string("STUDENT_SERVICE_URL")?;
-        let hr_service_url = required_string("HR_SERVICE_URL")?;
+        let employee_service_url = required_string("EMPLOYEE_SERVICE_URL")?;
         let admission_service_url = optional_env_url("ADMISSION_SERVICE_URL");
         let upstream_timeout = Duration::from_millis(optional_parsed(
             "UPSTREAM_TIMEOUT_MS",
@@ -59,7 +59,7 @@ impl FinanceConfig {
             storage,
             academic_service_url,
             student_service_url,
-            hr_service_url,
+            employee_service_url,
             admission_service_url,
             upstream_timeout,
             storage_timeout,

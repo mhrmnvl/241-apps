@@ -14,7 +14,7 @@ use crate::modules::files::{PortalFileResponseDto, UploadFileForm};
 use crate::platform::school_snapshot::{
     SchoolAcademicExtracurricularSnapshot, SchoolAcademicGradeSnapshot, SchoolAcademicSnapshot,
     SchoolAcademicSubjectGroupSnapshot, SchoolAcademicSubjectSnapshot, SchoolAcademicYearSnapshot,
-    SchoolAddressPartsSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot,
+    SchoolAddressPartsSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
     SchoolLeadershipMemberDto, SchoolLiveSnapshotDto, SchoolSocialMediaSnapshot,
     SchoolStudentSnapshot,
 };
@@ -51,7 +51,7 @@ use crate::state::PortalState;
         SchoolAcademicSubjectGroupSnapshot,
         SchoolAcademicSubjectSnapshot,
         SchoolAcademicExtracurricularSnapshot,
-        SchoolHrSnapshot,
+        SchoolEmployeeSnapshot,
         SchoolLeadershipMemberDto,
         SchoolStudentSnapshot,
         PortalFileResponseDto,

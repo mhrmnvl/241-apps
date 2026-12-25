@@ -77,7 +77,7 @@
     {
       "files": [
         "apps/academic-web/src/features/academic/student/importPreviewColumns.ts",
-        "apps/hr-web/src/features/employee/employee/importPreviewColumns.ts"
+        "apps/employee-web/src/features/employee/employee/importPreviewColumns.ts"
       ],
       "reason": "Columns follow the order of each service's own import template."
     }

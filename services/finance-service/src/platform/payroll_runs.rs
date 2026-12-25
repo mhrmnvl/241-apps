@@ -105,7 +105,7 @@ impl PayrollRunsPort for HttpPayrollRuns {
         let path = build_path_with_query("/payroll/internal/runs", &params);
         let rows: Vec<PayrollRunRef> = self.client.get_data(&self.base_url, &path).await?;
         if rows.iter().any(|row| !row.is_valid()) {
-            tracing::error!("hr-service returned invalid payroll run row");
+            tracing::error!("employee-service returned invalid payroll run row");
             return Err(AppError::service_unavailable("UPSTREAM_UNREADABLE"));
         }
         Ok(rows)

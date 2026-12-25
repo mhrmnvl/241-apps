@@ -52,7 +52,7 @@ impl Respond for ExamWorldResponder {
             .collect();
         let body: Value = serde_json::from_slice(&req.body).unwrap_or(Value::Null);
         route_academic(&world, req.method.as_str(), path, &query, &body)
-            .or_else(|| route_hr_enrollment(&world, req.method.as_str(), path, &query, &body))
+            .or_else(|| route_employee_enrollment(&world, req.method.as_str(), path, &query, &body))
             .unwrap_or_else(|| ResponseTemplate::new(404))
     }
 }
@@ -116,7 +116,7 @@ fn route_academic(
     None
 }
 
-fn route_hr_enrollment(
+fn route_employee_enrollment(
     world: &ExamWorld,
     verb: &str,
     path: &str,

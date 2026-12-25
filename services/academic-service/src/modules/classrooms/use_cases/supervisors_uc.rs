@@ -24,7 +24,7 @@ async fn enrich_many(
     let employee_ids: Vec<Uuid> = rows.iter().map(|row| row.employee_id).collect();
     let employees = resolve_employee_refs(
         &employee_ids,
-        state.hr_lookup.as_ref(),
+        state.employee_lookup.as_ref(),
         state.profile_lookup.as_ref(),
     )
     .await?;
@@ -40,7 +40,7 @@ async fn enrich_one(
 ) -> Result<ClassroomContextSupervisorDto, AppError> {
     let employees = resolve_employee_refs(
         &[row.employee_id],
-        state.hr_lookup.as_ref(),
+        state.employee_lookup.as_ref(),
         state.profile_lookup.as_ref(),
     )
     .await?;
@@ -48,7 +48,7 @@ async fn enrich_one(
 }
 
 async fn ensure_employee_exists(state: &AcademicState, employee_id: Uuid) -> Result<(), AppError> {
-    if !state.hr_lookup.employee_exists(employee_id).await? {
+    if !state.employee_lookup.employee_exists(employee_id).await? {
         return Err(AppError::not_found("EMPLOYEE_NOT_FOUND"));
     }
     Ok(())

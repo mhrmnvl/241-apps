@@ -2,6 +2,8 @@
 
 This folder is needed once and is deleted after the old system is gone. It copies the 12 databases, checks every row, and can go back until the new system is opened.
 
+Run it only from the commit that production runs. The tool calls the employee service by its old name `hr`, and this commit no longer has a service with that name.
+
 | File | Use |
 |---|---|
 | `move.sh` | the day: `status`, `check`, `trial`, `close`, `copy`, `start`, `open`, `back` |

@@ -18,7 +18,7 @@
         "@event-calendar/vue": "~5.24.2",
         "@lucide/vue": "catalog:",
         "@mts241alikhlash/academic-api": "workspace:*",
-        "@mts241alikhlash/hr-api": "workspace:*",
+        "@mts241alikhlash/employee-api": "workspace:*",
         "@mts241alikhlash/platform": "workspace:*",
         "@mts241alikhlash/student-api": "workspace:*",
         "@mts241alikhlash/ui": "workspace:*",
@@ -264,6 +264,46 @@
         "vue-tsc": "catalog:",
       },
     },
+    "apps/employee-web": {
+      "name": "employee-web",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lucide/vue": "catalog:",
+        "@mts241alikhlash/academic-api": "workspace:*",
+        "@mts241alikhlash/employee-api": "workspace:*",
+        "@mts241alikhlash/platform": "workspace:*",
+        "@mts241alikhlash/presence-api": "workspace:*",
+        "@mts241alikhlash/student-api": "workspace:*",
+        "@mts241alikhlash/ui": "workspace:*",
+        "@mts241alikhlash/web-shared": "workspace:*",
+        "@tanstack/vue-query": "catalog:",
+        "@tanstack/vue-table": "catalog:",
+        "@vueuse/core": "catalog:",
+        "pinia": "catalog:",
+        "qrcode": "^1.5.4",
+        "tailwindcss": "catalog:",
+        "tw-animate-css": "catalog:",
+        "vue": "catalog:",
+        "vue-router": "catalog:",
+        "vue-sonner": "catalog:",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/eslint-config": "workspace:*",
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "@mts241alikhlash/vite-config": "workspace:*",
+        "@mts241alikhlash/vitest-config": "workspace:*",
+        "@types/node": "catalog:",
+        "@types/qrcode": "^1.5.5",
+        "@vue/test-utils": "catalog:",
+        "eslint": "catalog:",
+        "happy-dom": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
+        "vitest": "catalog:",
+        "vue-tsc": "catalog:",
+      },
+    },
     "apps/exam-web": {
       "name": "exam-web",
       "version": "0.1.0",
@@ -367,46 +407,6 @@
         "@mts241alikhlash/vite-config": "workspace:*",
         "@mts241alikhlash/vitest-config": "workspace:*",
         "@types/node": "catalog:",
-        "@vue/test-utils": "catalog:",
-        "eslint": "catalog:",
-        "happy-dom": "catalog:",
-        "typescript": "catalog:",
-        "vite": "catalog:",
-        "vitest": "catalog:",
-        "vue-tsc": "catalog:",
-      },
-    },
-    "apps/hr-web": {
-      "name": "hr-web",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lucide/vue": "catalog:",
-        "@mts241alikhlash/academic-api": "workspace:*",
-        "@mts241alikhlash/hr-api": "workspace:*",
-        "@mts241alikhlash/platform": "workspace:*",
-        "@mts241alikhlash/presence-api": "workspace:*",
-        "@mts241alikhlash/student-api": "workspace:*",
-        "@mts241alikhlash/ui": "workspace:*",
-        "@mts241alikhlash/web-shared": "workspace:*",
-        "@tanstack/vue-query": "catalog:",
-        "@tanstack/vue-table": "catalog:",
-        "@vueuse/core": "catalog:",
-        "pinia": "catalog:",
-        "qrcode": "^1.5.4",
-        "tailwindcss": "catalog:",
-        "tw-animate-css": "catalog:",
-        "vue": "catalog:",
-        "vue-router": "catalog:",
-        "vue-sonner": "catalog:",
-        "zod": "catalog:",
-      },
-      "devDependencies": {
-        "@mts241alikhlash/eslint-config": "workspace:*",
-        "@mts241alikhlash/typescript-config": "workspace:*",
-        "@mts241alikhlash/vite-config": "workspace:*",
-        "@mts241alikhlash/vitest-config": "workspace:*",
-        "@types/node": "catalog:",
-        "@types/qrcode": "^1.5.5",
         "@vue/test-utils": "catalog:",
         "eslint": "catalog:",
         "happy-dom": "catalog:",
@@ -580,6 +580,17 @@
         "typescript": "catalog:",
       },
     },
+    "packages/employee-api": {
+      "name": "@mts241alikhlash/employee-api",
+      "version": "0.1.0",
+      "dependencies": {
+        "openapi-fetch": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "typescript": "catalog:",
+      },
+    },
     "packages/eslint-config": {
       "name": "@mts241alikhlash/eslint-config",
       "version": "0.2.0",
@@ -611,17 +622,6 @@
     },
     "packages/finance-api": {
       "name": "@mts241alikhlash/finance-api",
-      "version": "0.1.0",
-      "dependencies": {
-        "openapi-fetch": "catalog:",
-      },
-      "devDependencies": {
-        "@mts241alikhlash/typescript-config": "workspace:*",
-        "typescript": "catalog:",
-      },
-    },
-    "packages/hr-api": {
-      "name": "@mts241alikhlash/hr-api",
       "version": "0.1.0",
       "dependencies": {
         "openapi-fetch": "catalog:",
@@ -972,13 +972,13 @@
 
     "@mts241alikhlash/counseling-api": ["@mts241alikhlash/counseling-api@workspace:packages/counseling-api"],
 
+    "@mts241alikhlash/employee-api": ["@mts241alikhlash/employee-api@workspace:packages/employee-api"],
+
     "@mts241alikhlash/eslint-config": ["@mts241alikhlash/eslint-config@workspace:packages/eslint-config"],
 
     "@mts241alikhlash/exam-api": ["@mts241alikhlash/exam-api@workspace:packages/exam-api"],
 
     "@mts241alikhlash/finance-api": ["@mts241alikhlash/finance-api@workspace:packages/finance-api"],
-
-    "@mts241alikhlash/hr-api": ["@mts241alikhlash/hr-api@workspace:packages/hr-api"],
 
     "@mts241alikhlash/identity-api": ["@mts241alikhlash/identity-api@workspace:packages/identity-api"],
 
@@ -1376,6 +1376,8 @@
 
     "emoji-regex": ["emoji-regex@8.0.0", "", {}, "sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A=="],
 
+    "employee-web": ["employee-web@workspace:apps/employee-web"],
+
     "enhanced-resolve": ["enhanced-resolve@5.27.2", "", { "dependencies": { "graceful-fs": "^4.2.4", "tapable": "^2.3.3" } }, "sha512-Cpp3nuaI7ZdgEsvVP6zzk08uxrfGTSUnDwijv6PZfe8qHjcUYv5X9bJF71WTt5HwOeaeVandf9zACK4jcWroNw=="],
 
     "entities": ["entities@7.0.1", "", {}, "sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA=="],
@@ -1455,8 +1457,6 @@
     "hookable": ["hookable@5.5.3", "", {}, "sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ=="],
 
     "hookified": ["hookified@1.15.1", "", {}, "sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg=="],
-
-    "hr-web": ["hr-web@workspace:apps/hr-web"],
 
     "html-encoding-sniffer": ["html-encoding-sniffer@7.0.0", "", { "dependencies": { "@exodus/bytes": "^1.15.1" } }, "sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w=="],
 
@@ -1897,6 +1897,8 @@
     "vue-eslint-parser/eslint-scope": ["eslint-scope@9.1.2", "", { "dependencies": { "@types/esrecurse": "^4.3.1", "@types/estree": "^1.0.8", "esrecurse": "^4.3.0", "estraverse": "^5.2.0" } }, "sha512-xS90H51cKw0jltxmvmHy2Iai1LIqrfbw57b79w/J7MfvDfkIkFZ+kj6zC3BjtUwh150HsSSdxXZcsuv72miDFQ=="],
 
     "vue-router/@vue/devtools-api": ["@vue/devtools-api@8.2.1", "", { "dependencies": { "@vue/devtools-kit": "^8.2.1" } }, "sha512-6u4vXBlIBAC1wMplIZgpyPn7uh/s4Bf6F5bMzvLv+EdJ0aHs/+4B7Ygv864EStQSjRbsRzTko/kUG1A1IejQ3A=="],
+
+    "vue-router/pinia": ["pinia@4.1.1", "", { "dependencies": { "nostics": "^1.4.0" }, "peerDependencies": { "@vue/devtools-api": "^8.2.1", "typescript": ">=5.6.0", "vue": "^3.5.11" }, "optionalPeers": ["typescript"] }, "sha512-ChgJwWN8iY/HDE2RISf+DXwmmjGhi9D6r6H5hcoesQmqoQQO34ufiwUN0kNT6NGM0DlQMlPdVWo+wnbTQG+Z/A=="],
 
     "yargs/find-up": ["find-up@4.1.0", "", { "dependencies": { "locate-path": "^5.0.0", "path-exists": "^4.0.0" } }, "sha512-PpOwAdQ/YlXQ2vj8a3h8IipDuYRi3wceVQQGYWxNINccq40Anw7BlsEXCMbt1Zt+OLA6Fq9suIpIWD0OsnISlw=="],
 

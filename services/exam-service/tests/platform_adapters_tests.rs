@@ -3,7 +3,7 @@ use std::time::Duration;
 use axum::http::StatusCode;
 use exam_service::platform::academic::{AcademicLookupPort, HttpAcademicLookup};
 use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::platform::hr::{HrLookupPort, HttpHrLookup};
+use exam_service::platform::employee::{EmployeeLookupPort, HttpEmployeeLookup};
 use exam_service::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
 use exam_service::platform::student::{HttpStudentLookup, StudentLookupPort};
 use exam_service::shared::score_payload::ExamScorePayload;
@@ -136,7 +136,7 @@ async fn academic_classrooms_grades_and_subjects_lookup() -> TestResult {
 }
 
 #[tokio::test]
-async fn hr_adapter_covers_3_endpoints_and_caches_employee_by_user() -> TestResult {
+async fn employee_adapter_covers_3_endpoints_and_caches_employee_by_user() -> TestResult {
     let server = MockServer::start().await;
     let (user_id, emp_id) = (Uuid::new_v4(), Uuid::new_v4());
     Mock::given(method("GET"))
@@ -160,8 +160,12 @@ async fn hr_adapter_covers_3_endpoints_and_caches_employee_by_user() -> TestResu
         .mount(&server)
         .await;
 
-    let adapter =
-        HttpHrLookup::with_cache(service_client()?, server.uri(), Duration::from_secs(60), 10);
+    let adapter = HttpEmployeeLookup::with_cache(
+        service_client()?,
+        server.uri(),
+        Duration::from_secs(60),
+        10,
+    );
     assert_eq!(
         adapter.find_employee_id_by_user_id(user_id).await?,
         Some(emp_id)
@@ -179,7 +183,7 @@ async fn hr_adapter_covers_3_endpoints_and_caches_employee_by_user() -> TestResu
 }
 
 #[tokio::test]
-async fn hr_employee_by_user_cache_refetches_after_ttl() -> TestResult {
+async fn employee_by_user_cache_refetches_after_ttl() -> TestResult {
     let server = MockServer::start().await;
     let user_id = Uuid::new_v4();
     Mock::given(method("GET"))
@@ -188,7 +192,7 @@ async fn hr_employee_by_user_cache_refetches_after_ttl() -> TestResult {
         .expect(2)
         .mount(&server)
         .await;
-    let adapter = HttpHrLookup::with_cache(
+    let adapter = HttpEmployeeLookup::with_cache(
         service_client()?,
         server.uri(),
         Duration::from_millis(20),
@@ -496,12 +500,12 @@ async fn all_lookup_adapters_fail_closed_with_503() -> TestResult {
         .ok_or("expected academic 503")?;
     assert_eq!(ac_err.status_code(), StatusCode::SERVICE_UNAVAILABLE);
 
-    let hr_err = HttpHrLookup::new(service_client()?, down.uri())
+    let employee_err = HttpEmployeeLookup::new(service_client()?, down.uri())
         .find_employee_id_by_user_id(Uuid::new_v4())
         .await
         .err()
-        .ok_or("expected hr 503")?;
-    assert_eq!(hr_err.status_code(), StatusCode::SERVICE_UNAVAILABLE);
+        .ok_or("expected employee 503")?;
+    assert_eq!(employee_err.status_code(), StatusCode::SERVICE_UNAVAILABLE);
 
     let id_err = HttpIdentityDirectory::new(service_client()?, down.uri())
         .find_user_id_by_nik("12345")
@@ -578,7 +582,7 @@ async fn student_by_ids_deduplicates_and_chunks_by_500() -> TestResult {
 }
 
 #[tokio::test]
-async fn hr_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> TestResult {
+async fn employee_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> TestResult {
     let server = MockServer::start().await;
     let emp_ids: Vec<Uuid> = (0..550).map(|_| Uuid::new_v4()).collect();
     let mut emp_dups = emp_ids.clone();
@@ -611,8 +615,8 @@ async fn hr_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> TestResu
             .await;
     }
 
-    let hr = HttpHrLookup::new(service_client()?, server.uri());
-    assert_eq!(hr.employees_by_ids(&emp_dups).await?.len(), 550);
+    let employee = HttpEmployeeLookup::new(service_client()?, server.uri());
+    assert_eq!(employee.employees_by_ids(&emp_dups).await?.len(), 550);
 
     let academic = HttpAcademicLookup::new(service_client()?, server.uri());
     assert_eq!(academic.subjects_by_ids(&subj_ids).await?.len(), 250);

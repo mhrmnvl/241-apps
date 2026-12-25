@@ -48,14 +48,14 @@ beforeEach(() => {
   stored.clear()
   vi.stubGlobal('fetch', mocks.fetch)
   vi.stubGlobal('window', {
-    location: { origin: 'https://hr.test', assign: mocks.assign },
+    location: { origin: 'https://employee.test', assign: mocks.assign },
     sessionStorage: {
       getItem: (key: string) => stored.get(key) ?? null,
       setItem: (key: string, value: string) => void stored.set(key, value),
       removeItem: (key: string) => void stored.delete(key),
     },
   })
-  configureAuth({ ssoApp: 'hr', homeRoute: '/home' })
+  configureAuth({ ssoApp: 'employee', homeRoute: '/home' })
 })
 
 describe('safeTarget', () => {
@@ -77,12 +77,12 @@ describe('ssoService.startSignIn', () => {
 
     const url = new URL(
       mocks.assign.mock.calls[0][0] as string,
-      'https://hr.test',
+      'https://employee.test',
     )
     expect(url.pathname).toBe('/sso/start')
-    expect(url.searchParams.get('app')).toBe('hr')
+    expect(url.searchParams.get('app')).toBe('employee')
     expect(url.searchParams.get('redirect_uri')).toBe(
-      'https://hr.test/oauth/callback',
+      'https://employee.test/oauth/callback',
     )
     expect(url.searchParams.get('code_challenge_method')).toBe('S256')
     expect(url.searchParams.get('state')).toBe(pending().state)
@@ -122,7 +122,7 @@ describe('ssoService.completeSignIn', () => {
         body: JSON.stringify({
           code: 'the-code',
           code_verifier: verifier,
-          redirect_uri: 'https://hr.test/oauth/callback',
+          redirect_uri: 'https://employee.test/oauth/callback',
         }),
       }),
     )
@@ -162,8 +162,8 @@ describe('ssoService.completeSignIn', () => {
 
 describe('ssoService.accountsUrl', () => {
   it('goes through /sso/accounts', () => {
-    expect(ssoService.accountsUrl('/profile?from=hr')).toBe(
-      '/sso/accounts?path=%2Fprofile%3Ffrom%3Dhr',
+    expect(ssoService.accountsUrl('/profile?from=employee')).toBe(
+      '/sso/accounts?path=%2Fprofile%3Ffrom%3Demployee',
     )
   })
 })

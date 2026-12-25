@@ -62,7 +62,7 @@ fn route_mock(
     if let Some(resp) = route_academic(world, verb, path, query, body) {
         return resp;
     }
-    if let Some(resp) = route_student_hr_profile(world, verb, path, query, body) {
+    if let Some(resp) = route_student_employee_profile(world, verb, path, query, body) {
         return resp;
     }
     ResponseTemplate::new(404)
@@ -117,7 +117,7 @@ fn route_academic(
     None
 }
 
-fn route_student_hr_profile(
+fn route_student_employee_profile(
     world: &PlatformWorld,
     verb: &str,
     path: &str,

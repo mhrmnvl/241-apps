@@ -37,7 +37,11 @@ pub(crate) fn scope_for(
     state: &ExamState,
     user: &AuthenticatedUser,
 ) -> Result<ScheduleScope, AppError> {
-    ScheduleScope::for_user(Arc::clone(&state.hr), Arc::clone(&state.academic), user)
+    ScheduleScope::for_user(
+        Arc::clone(&state.employee),
+        Arc::clone(&state.academic),
+        user,
+    )
 }
 
 pub(crate) fn scope_target(schedule: &ExamSchedule) -> ScheduleScopeTarget {

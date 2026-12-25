@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
+use academic_service::platform::employee_lookup::EmployeeRef;
 use academic_service::platform::profile_lookup::ProfileSummary;
 use academic_service::platform::student_lookup::StudentRef;
 use platform_core::identity::Identity;
@@ -55,7 +55,7 @@ async fn grant_user(app: &TestApp, token: &str, user_id: Uuid, perms: &[&str]) {
 async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> (Uuid, Uuid) {
     let emp_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
-    app.hr_lookup
+    app.employee_lookup
         .insert(EmployeeRef {
             id: emp_id,
             user_id,
@@ -841,12 +841,12 @@ async fn assert_schedule_me_empty_and_no_active_semester(
         b_unmapped["data"],
         json!({ "classroom": [], "teaching": [] })
     );
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     let (st_503, _) = app
         .bearer(Method::GET, "/schedules/me", "read_own_only", None)
         .await?;
     assert_eq!(st_503, StatusCode::SERVICE_UNAVAILABLE);
-    app.hr_lookup.set_fail_503(false);
+    app.employee_lookup.set_fail_503(false);
     sqlx::query("UPDATE semesters SET is_active = false")
         .execute(pool)
         .await?;
@@ -1306,9 +1306,9 @@ async fn assert_internal_auth_and_validation(app: &TestApp, c1: Uuid, emp1: Uuid
 }
 
 async fn assert_internal_by_ids_zero_http(app: &TestApp, fx: &InternalFixture) -> TestResult {
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     app.profile_lookup.set_fail_503(true);
-    let hr0 = app.hr_lookup.call_count();
+    let employee_calls_before = app.employee_lookup.call_count();
     let prof0 = app.profile_lookup.call_count();
     let (st_empty, b_empty) = app
         .internal(
@@ -1333,10 +1333,13 @@ async fn assert_internal_by_ids_zero_http(app: &TestApp, fx: &InternalFixture) -
         )
     );
     assert_eq!(
-        (app.hr_lookup.call_count(), app.profile_lookup.call_count()),
-        (hr0, prof0)
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
+        (employee_calls_before, prof0)
     );
-    app.hr_lookup.set_fail_503(false);
+    app.employee_lookup.set_fail_503(false);
     Ok(())
 }
 
@@ -1394,7 +1397,7 @@ async fn assert_internal_lessons_no_active_semester(
     sqlx::query("UPDATE semesters SET is_active = false")
         .execute(pool)
         .await?;
-    let hr_before = app.hr_lookup.call_count();
+    let employee_before = app.employee_lookup.call_count();
     let (st_no_sem, b_no_sem) = app
         .internal(
             Method::GET,
@@ -1403,8 +1406,12 @@ async fn assert_internal_lessons_no_active_semester(
         )
         .await?;
     assert_eq!(
-        (st_no_sem, &b_no_sem["data"], app.hr_lookup.call_count()),
-        (StatusCode::OK, &json!([]), hr_before)
+        (
+            st_no_sem,
+            &b_no_sem["data"],
+            app.employee_lookup.call_count()
+        ),
+        (StatusCode::OK, &json!([]), employee_before)
     );
     Ok(())
 }

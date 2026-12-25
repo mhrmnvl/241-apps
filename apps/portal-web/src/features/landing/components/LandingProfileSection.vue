@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type {
   SchoolAcademicSnapshot,
-  SchoolHrSnapshot,
+  SchoolEmployeeSnapshot,
   SchoolIdentitySnapshot,
   SchoolProfileEditorial,
 } from '../types'
@@ -15,14 +15,14 @@ const props = withDefaults(
     editorial: SchoolProfileEditorial
     identity?: SchoolIdentitySnapshot | null
     academic?: SchoolAcademicSnapshot | null
-    hr?: SchoolHrSnapshot | null
+    employee?: SchoolEmployeeSnapshot | null
     mediaUrlBase?: string
     mediaUrls?: Record<string, string>
   }>(),
   {
     identity: null,
     academic: null,
-    hr: null,
+    employee: null,
     mediaUrlBase: DEFAULT_MEDIA_BASE,
   },
 )
@@ -66,7 +66,7 @@ const hasAnyEditorial = computed(() => {
         <LandingIdentityColumn
           :identity="identity"
           :academic="academic"
-          :hr="hr"
+          :employee="employee"
           :service-hours="editorial.about.serviceHours ?? null"
         />
 

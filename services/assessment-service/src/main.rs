@@ -9,8 +9,8 @@ use assessment_service::modules::rdm::gateway::{RdmGateway, UnconfiguredRdmGatew
 use assessment_service::modules::rdm::gateway_http::HttpRdmGateway;
 use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
 use assessment_service::platform::academic_lookup::HttpAcademicLookup;
+use assessment_service::platform::employee_lookup::HttpEmployeeLookup;
 use assessment_service::platform::enrollment_lookup::HttpEnrollmentLookup;
-use assessment_service::platform::hr_lookup::HttpHrLookup;
 use assessment_service::platform::presence_lookup::HttpPresenceLookup;
 use assessment_service::platform::profile_lookup::HttpProfileLookup;
 use assessment_service::platform::student_identity::HttpStudentIdentity;
@@ -97,7 +97,10 @@ async fn build_state(cfg: AssessmentConfig) -> Result<AssessmentState, Box<dyn s
             client.clone(),
             cfg.student_service_url,
         )),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), cfg.hr_service_url)),
+        employee: Arc::new(HttpEmployeeLookup::new(
+            client.clone(),
+            cfg.employee_service_url,
+        )),
         profiles: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
             cfg.platform.identity_service_url,

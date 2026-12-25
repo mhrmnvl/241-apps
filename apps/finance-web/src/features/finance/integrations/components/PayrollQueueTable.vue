@@ -41,7 +41,7 @@ function isPostDisabled(run: PayrollRunIntegrationItem): boolean {
 <template>
   <Card gap="none">
     <CardHeader standard>
-      <CardTitle size="md">Antrean Posting Daftar Gaji (HR)</CardTitle>
+      <CardTitle size="md">Antrean Posting Daftar Gaji (Kepegawaian)</CardTitle>
     </CardHeader>
     <CardContent variant="standard">
       <p

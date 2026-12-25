@@ -9,7 +9,7 @@ use tokio::sync::{Mutex, watch};
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::platform::school_snapshot::SchoolSnapshotPort;
 use crate::platform::school_snapshot::fetch::{
-    fetch_academic, fetch_hr, fetch_identity, fetch_student,
+    fetch_academic, fetch_employee, fetch_identity, fetch_student,
 };
 use crate::platform::school_snapshot::models::SchoolSnapshot;
 use crate::platform::school_snapshot::store::SnapshotStore;
@@ -21,7 +21,7 @@ struct SnapshotInner {
     client: ServiceClient,
     identity_url: String,
     academic_url: Option<String>,
-    hr_url: Option<String>,
+    employee_url: Option<String>,
     student_url: Option<String>,
     profile_lookup: Arc<dyn ProfileLookupPort>,
     ttl: Duration,
@@ -61,9 +61,9 @@ impl SnapshotInner {
         let outcomes = tokio::join!(
             fetch_identity(&self.client, &self.identity_url),
             fetch_academic(&self.client, self.academic_url.as_deref()),
-            fetch_hr(
+            fetch_employee(
                 &self.client,
-                self.hr_url.as_deref(),
+                self.employee_url.as_deref(),
                 self.profile_lookup.as_ref()
             ),
             fetch_student(&self.client, self.student_url.as_deref()),
@@ -94,7 +94,7 @@ impl SnapshotInner {
             .unwrap_or_else(|| SchoolSnapshot {
                 identity: None,
                 academic: None,
-                hr: None,
+                employee: None,
                 student: None,
                 synced_at: Timestamp::now(),
             })
@@ -110,7 +110,7 @@ impl HttpSchoolSnapshot {
         client: ServiceClient,
         identity_url: String,
         academic_url: Option<String>,
-        hr_url: Option<String>,
+        employee_url: Option<String>,
         student_url: Option<String>,
         profile_lookup: Arc<dyn ProfileLookupPort>,
         ttl: Duration,
@@ -120,7 +120,7 @@ impl HttpSchoolSnapshot {
                 client,
                 identity_url: normalize_required_url(identity_url),
                 academic_url: normalize_optional_url(academic_url),
-                hr_url: normalize_optional_url(hr_url),
+                employee_url: normalize_optional_url(employee_url),
                 student_url: normalize_optional_url(student_url),
                 profile_lookup,
                 ttl,
@@ -138,7 +138,7 @@ impl HttpSchoolSnapshot {
                 client: inner.client.clone(),
                 identity_url: inner.identity_url.clone(),
                 academic_url: inner.academic_url.clone(),
-                hr_url: inner.hr_url.clone(),
+                employee_url: inner.employee_url.clone(),
                 student_url: inner.student_url.clone(),
                 profile_lookup: Arc::clone(&inner.profile_lookup),
                 ttl: inner.ttl,

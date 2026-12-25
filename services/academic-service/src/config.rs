@@ -13,7 +13,7 @@ pub const MAX_ROLLOVER_REQUEST_TIMEOUT_SECS: u64 = 300;
 #[derive(Debug, Clone)]
 pub struct AcademicConfig {
     pub platform: PlatformConfig,
-    pub hr_service_url: String,
+    pub employee_service_url: String,
     pub student_service_url: String,
     pub profile_lookup_cache_ttl: Duration,
     pub profile_lookup_cache_max_entries: usize,
@@ -31,7 +31,7 @@ pub fn clamp_rollover_timeout_secs(secs: u64) -> Duration {
 impl AcademicConfig {
     pub fn from_env() -> Result<Self, ConfigError> {
         let platform = PlatformConfig::from_env(DEFAULT_PORT)?;
-        let hr_service_url = required_string("HR_SERVICE_URL")?;
+        let employee_service_url = required_string("EMPLOYEE_SERVICE_URL")?;
         let student_service_url = required_string("STUDENT_SERVICE_URL")?;
         let profile_lookup_cache_ttl = Duration::from_millis(optional_parsed(
             "PROFILE_LOOKUP_CACHE_TTL_MS",
@@ -51,7 +51,7 @@ impl AcademicConfig {
         )?;
         Ok(Self {
             platform,
-            hr_service_url,
+            employee_service_url,
             student_service_url,
             profile_lookup_cache_ttl,
             profile_lookup_cache_max_entries,

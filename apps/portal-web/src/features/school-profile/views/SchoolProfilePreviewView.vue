@@ -38,7 +38,7 @@ const previewProfile = computed<PublicSchoolProfile | null>(() => {
     editorial: activeEditorial(state),
     identity: state.liveSnapshot.identity ?? null,
     academic: state.liveSnapshot.academic ?? null,
-    hr: state.liveSnapshot.hr ?? null,
+    employee: state.liveSnapshot.employee ?? null,
     student: state.liveSnapshot.student ?? null,
     syncedAt: state.liveSnapshot.syncedAt,
   }

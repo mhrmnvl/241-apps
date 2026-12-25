@@ -7,7 +7,7 @@ export const PERMISSION_APP_LABELS: readonly PermissionAppEntry[] = [
   { key: 'academic', label: 'Akademik' },
   { key: 'exam', label: 'Istiqra' },
   { key: 'presence', label: 'Presensi' },
-  { key: 'hr', label: 'Kepegawaian' },
+  { key: 'employee', label: 'Kepegawaian' },
   { key: 'payroll', label: 'Penggajian' },
   { key: 'finance', label: 'Keuangan' },
   { key: 'admission', label: 'PPDB' },

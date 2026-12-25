@@ -77,10 +77,10 @@ services:
     image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/finance-service:${FINANCE_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/finance-service.env']
 
-  hr-service:
+  employee-service:
     <<: *service
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/hr-service:${HR_SERVICE_TAG:?}
-    env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/hr-service.env']
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/employee-service:${EMPLOYEE_SERVICE_TAG:?}
+    env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/employee-service.env']
 
   inventory-service:
     <<: *service
@@ -134,9 +134,9 @@ services:
     <<: *app
     image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/finance-web:${FINANCE_WEB_TAG:?}
 
-  hr-web:
+  employee-web:
     <<: *app
-    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/hr-web:${HR_WEB_TAG:?}
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/employee-web:${EMPLOYEE_WEB_TAG:?}
 
   inventory-web:
     <<: *app

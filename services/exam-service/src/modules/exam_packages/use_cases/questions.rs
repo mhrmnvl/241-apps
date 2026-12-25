@@ -44,7 +44,7 @@ pub(crate) async fn add_question(
     let (pkg, scope, edit) = load_owned_editable(state, user, package_id).await?;
     let manage_all = scope == TeacherScopeResult::All;
     let author_employee_id =
-        resolve_author(&*state.hr, user, manage_all, req.author_employee_id).await?;
+        resolve_author(&*state.employee, user, manage_all, req.author_employee_id).await?;
     let prepared = prepare_question(req.question_type, &req.body_html, &req.content)?;
     let user_id = user.user_uuid()?;
 
@@ -184,7 +184,7 @@ pub(crate) async fn take_questions(
     assert_can_take_from(source.package.status)?;
 
     let manage_all = scope == TeacherScopeResult::All;
-    let author_employee_id = resolve_author(&*state.hr, user, manage_all, None).await?;
+    let author_employee_id = resolve_author(&*state.employee, user, manage_all, None).await?;
     let user_id = user.user_uuid()?;
     let copies = build_question_copies(
         &state.pool,

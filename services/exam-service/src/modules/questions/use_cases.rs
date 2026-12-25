@@ -9,7 +9,7 @@ use crate::modules::questions::domain::{
     LabelledPair, PinnedQuestion, QuestionDetail, QuestionPin, QuestionScopeView,
 };
 use crate::modules::questions::repo;
-use crate::platform::hr::{EmployeeRef, HrLookupPort};
+use crate::platform::employee::{EmployeeLookupPort, EmployeeRef};
 use crate::platform::identity::{IdentityDirectoryPort, ProfileSummary};
 use crate::shared::teacher_scope::{TeacherScope, TeacherScopeResult};
 use crate::state::ExamState;
@@ -20,9 +20,9 @@ pub(crate) async fn get_question_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
 ) -> Result<QuestionScopeView, AppError> {
-    let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
+    let scope = TeacherScope::for_user(&*state.employee, &*state.academic, user).await?;
     let user_id = user.user_uuid()?;
-    let employee_id = state.hr.find_employee_id_by_user_id(user_id).await?;
+    let employee_id = state.employee.find_employee_id_by_user_id(user_id).await?;
     let TeacherScopeResult::Scoped(raw_pairs) = scope else {
         return Ok(QuestionScopeView {
             all: true,
@@ -64,13 +64,13 @@ pub(crate) async fn get_question_scope(
 }
 
 pub async fn resolve_author(
-    hr: &dyn HrLookupPort,
+    employee: &dyn EmployeeLookupPort,
     user: &AuthenticatedUser,
     manage_all: bool,
     requested: Option<Uuid>,
 ) -> Result<Uuid, AppError> {
     let user_id = user.user_uuid()?;
-    let own = hr.find_employee_id_by_user_id(user_id).await?;
+    let own = employee.find_employee_id_by_user_id(user_id).await?;
 
     if !manage_all {
         let own = own.ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))?;
@@ -81,7 +81,7 @@ pub async fn resolve_author(
     }
 
     if let Some(req) = requested {
-        if !hr.employee_exists(req).await? {
+        if !employee.employee_exists(req).await? {
             return Err(AppError::bad_request("QUESTION_AUTHOR_NOT_FOUND"));
         }
         return Ok(req);
@@ -99,11 +99,14 @@ fn dedup_limited_ids(employee_ids: &[Uuid]) -> Vec<Uuid> {
         .collect()
 }
 
-async fn fetch_employees_best_effort(hr: &dyn HrLookupPort, ids: &[Uuid]) -> Vec<EmployeeRef> {
-    match hr.employees_by_ids(ids).await {
+async fn fetch_employees_best_effort(
+    employee: &dyn EmployeeLookupPort,
+    ids: &[Uuid],
+) -> Vec<EmployeeRef> {
+    match employee.employees_by_ids(ids).await {
         Ok(rows) => rows,
         Err(err) => {
-            tracing::warn!(error = %err, "author lookup failed at hr-service");
+            tracing::warn!(error = %err, "author lookup failed at employee-service");
             Vec::new()
         }
     }
@@ -123,7 +126,7 @@ async fn fetch_profiles_best_effort(
 }
 
 pub async fn lookup_author_names(
-    hr: &dyn HrLookupPort,
+    employee: &dyn EmployeeLookupPort,
     identity: &dyn IdentityDirectoryPort,
     employee_ids: &[Uuid],
 ) -> HashMap<Uuid, String> {
@@ -131,7 +134,7 @@ pub async fn lookup_author_names(
     if ids.is_empty() {
         return HashMap::new();
     }
-    let employees = fetch_employees_best_effort(hr, &ids).await;
+    let employees = fetch_employees_best_effort(employee, &ids).await;
     if employees.is_empty() {
         return HashMap::new();
     }

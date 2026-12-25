@@ -129,7 +129,7 @@ pub(super) async fn get_student_context(
 pub(super) async fn list_employees(
     state: &CounselingState,
 ) -> Result<Vec<EmployeeReferenceDto>, AppError> {
-    let directory = state.hr_lookup.list_directory().await?;
+    let directory = state.employee_lookup.list_directory().await?;
     if directory.is_empty() {
         return Ok(Vec::new());
     }

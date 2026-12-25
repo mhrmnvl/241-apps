@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use academic_service::app::build_router;
 use academic_service::config::{AcademicConfig, DEFAULT_PORT};
-use academic_service::platform::hr_lookup::HttpHrLookup;
+use academic_service::platform::employee_lookup::HttpEmployeeLookup;
 use academic_service::platform::profile_lookup::HttpProfileLookup;
 use academic_service::platform::student_lookup::HttpStudentLookup;
 use academic_service::seeds;
@@ -103,7 +103,10 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
             cfg.profile_lookup_cache_ttl,
             cfg.profile_lookup_cache_max_entries,
         )),
-        hr_lookup: Arc::new(HttpHrLookup::new(normal_client.clone(), cfg.hr_service_url)),
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(
+            normal_client.clone(),
+            cfg.employee_service_url,
+        )),
         student_lookup: Arc::new(HttpStudentLookup::new(
             normal_client,
             rollover_client,

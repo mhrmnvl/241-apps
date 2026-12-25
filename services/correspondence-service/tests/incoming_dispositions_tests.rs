@@ -14,7 +14,7 @@ use correspondence_service::platform::LookupOutcome;
 use correspondence_service::platform::academic_lookup::{
     AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
 };
-use correspondence_service::platform::hr_lookup::{EmployeeDirectoryRow, HrLookupPort};
+use correspondence_service::platform::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
 use correspondence_service::platform::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
@@ -219,13 +219,13 @@ impl AcademicLookupPort for MockAcademicLookup {
 }
 
 #[derive(Default)]
-struct MockHrLookup {
+struct MockEmployeeLookup {
     employees: Vec<EmployeeDirectoryRow>,
     degraded: bool,
 }
 
 #[async_trait]
-impl HrLookupPort for MockHrLookup {
+impl EmployeeLookupPort for MockEmployeeLookup {
     async fn list_employees(&self) -> LookupOutcome<Vec<EmployeeDirectoryRow>> {
         if self.degraded {
             LookupOutcome::degraded(Vec::new())
@@ -267,7 +267,7 @@ impl TestHarness {
             pool,
             MockIdentityLookup::default(),
             MockAcademicLookup::default(),
-            MockHrLookup::default(),
+            MockEmployeeLookup::default(),
             MockStudentLookup::default(),
         )
     }
@@ -276,7 +276,7 @@ impl TestHarness {
         pool: PgPool,
         identity_lookup: MockIdentityLookup,
         academic_lookup: MockAcademicLookup,
-        hr_lookup: MockHrLookup,
+        employee_lookup: MockEmployeeLookup,
         student_lookup: MockStudentLookup,
     ) -> Self {
         let staff_id = Uuid::new_v4();
@@ -297,7 +297,7 @@ impl TestHarness {
             storage: storage.clone(),
             identity_lookup: Arc::new(identity_lookup),
             academic_lookup: Arc::new(academic_lookup),
-            hr_lookup: Arc::new(hr_lookup),
+            employee_lookup: Arc::new(employee_lookup),
             student_lookup: Arc::new(student_lookup),
         };
         let upload_routes = incoming::upload_router()
@@ -879,7 +879,7 @@ async fn disposition_assignee_resolution_degrades_to_manual_fallback_and_rejects
             ..Default::default()
         },
         MockAcademicLookup::default(),
-        MockHrLookup {
+        MockEmployeeLookup {
             employees: vec![EmployeeDirectoryRow {
                 id: Uuid::new_v4(),
                 user_id: target_user,
@@ -934,7 +934,7 @@ async fn disposition_assignee_resolution_degrades_to_manual_fallback_and_rejects
             ..Default::default()
         },
         MockAcademicLookup::default(),
-        MockHrLookup {
+        MockEmployeeLookup {
             employees: Vec::new(),
             degraded: true,
         },
@@ -1249,8 +1249,8 @@ fn build_healthy_directories(
     s2_user: Uuid,
     e1_user: Uuid,
     class_id: Uuid,
-) -> (MockHrLookup, MockStudentLookup) {
-    let hr = MockHrLookup {
+) -> (MockEmployeeLookup, MockStudentLookup) {
+    let employee = MockEmployeeLookup {
         employees: vec![EmployeeDirectoryRow {
             id: Uuid::new_v4(),
             user_id: e1_user,
@@ -1278,7 +1278,7 @@ fn build_healthy_directories(
         ],
         degraded: false,
     };
-    (hr, students)
+    (employee, students)
 }
 
 fn build_healthy_lookup_harness(pool: PgPool) -> TestHarness {
@@ -1315,8 +1315,8 @@ fn build_healthy_lookup_harness(pool: PgPool) -> TestHarness {
         }],
         ..Default::default()
     };
-    let (hr, students) = build_healthy_directories(s1_user, s2_user, e1_user, class_id);
-    TestHarness::with_lookups(pool, identity, academic, hr, students)
+    let (employee, students) = build_healthy_directories(s1_user, s2_user, e1_user, class_id);
+    TestHarness::with_lookups(pool, identity, academic, employee, students)
 }
 
 async fn get_ok_json(
@@ -1372,7 +1372,7 @@ async fn assert_degraded_lookups(pool: PgPool) -> TestResult {
             classrooms_degraded: true,
             ..Default::default()
         },
-        MockHrLookup {
+        MockEmployeeLookup {
             employees: Vec::new(),
             degraded: true,
         },

@@ -59,21 +59,25 @@ const academicRows = computed(() => {
   ]
 })
 
-const hrRows = computed(() => {
-  const hr = props.snapshot.hr
-  if (!hr) return null
+const employeeRows = computed(() => {
+  const employee = props.snapshot.employee
+  if (!employee) return null
   return [
-    { label: 'Total Pegawai', value: String(hr.totalEmployees), tabular: true },
+    {
+      label: 'Total Pegawai',
+      value: String(employee.totalEmployees),
+      tabular: true,
+    },
     {
       label: 'Guru Pendidik / Tenaga Kependidikan',
-      value: `${hr.teacherCount} / ${hr.staffCount}`,
+      value: `${employee.teacherCount} / ${employee.staffCount}`,
       tabular: true,
     },
     {
       label: 'Pimpinan Madrasah',
       value:
-        hr.leadership.length > 0
-          ? hr.leadership
+        employee.leadership.length > 0
+          ? employee.leadership
               .map(
                 (member) =>
                   `${member.name ?? 'Pimpinan'} (${member.positionName})`,
@@ -125,8 +129,8 @@ const studentRows = computed(() => {
       <SnapshotSummaryCard
         title="Kepegawaian & Pimpinan"
         empty-message="Data layanan kepegawaian sedang tidak tersedia."
-        source-hint="Ubah melalui aplikasi Kepegawaian (hr-web)."
-        :rows="hrRows"
+        source-hint="Ubah melalui aplikasi Kepegawaian (employee-web)."
+        :rows="employeeRows"
       />
       <SnapshotSummaryCard
         title="Kesantrian"

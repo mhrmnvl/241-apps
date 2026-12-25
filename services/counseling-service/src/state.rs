@@ -9,7 +9,7 @@ use platform_core::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
 use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::hr_lookup::HrLookupPort;
+use crate::platform::employee_lookup::EmployeeLookupPort;
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::platform::student_lookup::StudentLookupPort;
 
@@ -23,7 +23,7 @@ pub struct CounselingState {
     pub storage: Arc<dyn ObjectStoragePort>,
     pub student_lookup: Arc<dyn StudentLookupPort>,
     pub academic_lookup: Arc<dyn AcademicLookupPort>,
-    pub hr_lookup: Arc<dyn HrLookupPort>,
+    pub employee_lookup: Arc<dyn EmployeeLookupPort>,
     pub profile_lookup: Arc<dyn ProfileLookupPort>,
 }
 

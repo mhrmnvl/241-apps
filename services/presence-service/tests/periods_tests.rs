@@ -551,7 +551,7 @@ async fn periods_close_serializes_concurrent_requests(pool: PgPool) -> TestResul
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn periods_internal_closed_check_enforces_token_and_matches_hr_contract(
+async fn periods_internal_closed_check_enforces_token_and_matches_employee_contract(
     pool: PgPool,
 ) -> TestResult {
     let harness = TestHarness::new(pool);

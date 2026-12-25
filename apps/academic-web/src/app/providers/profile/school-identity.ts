@@ -3,7 +3,7 @@ import type { SchoolIdentity } from '@mts241alikhlash/platform/profile'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import {
   academicClient,
-  hrClient,
+  employeeClient,
   studentClient,
   unwrap,
   unwrapPage,
@@ -43,7 +43,7 @@ export async function schoolIdentityProvider({
   }
 
   const [employee, assignments] = await Promise.all([
-    soft(unwrap(hrClient.GET('/employees/me'))),
+    soft(unwrap(employeeClient.GET('/employees/me'))),
     soft(
       fetchAllPages((page, limit) =>
         unwrapPage(

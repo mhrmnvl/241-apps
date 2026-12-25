@@ -149,10 +149,13 @@ describe('run-apps CLI', () => {
   })
 
   test('--changed runs only the modified app', async () => {
-    const root = await repo({ 'a-web': 'echo A', 'hr-web': 'echo HR' })
-    await put(root, 'apps/hr-web/x.ts', 'changed')
+    const root = await repo({
+      'a-web': 'echo A',
+      'employee-web': 'echo EMPLOYEE',
+    })
+    await put(root, 'apps/employee-web/x.ts', 'changed')
     const result = await run(root, ['--changed'])
-    expect(result.stdout).toContain('[hr-web] HR')
+    expect(result.stdout).toContain('[employee-web] EMPLOYEE')
     expect(result.stdout).not.toContain('a-web')
   })
 
@@ -174,9 +177,14 @@ describe('run-apps CLI', () => {
   test.each(['say "hi".ts', 'back\\slash.ts', 'é.ts', ' lead.ts'])(
     '--changed finds a changed file named %s',
     async (name) => {
-      const root = await repo({ 'a-web': 'echo A', 'hr-web': 'echo HR' })
-      await put(root, `apps/hr-web/${name}`, 'n')
-      expect((await run(root, ['--changed'])).stdout).toContain('[hr-web] HR')
+      const root = await repo({
+        'a-web': 'echo A',
+        'employee-web': 'echo EMPLOYEE',
+      })
+      await put(root, `apps/employee-web/${name}`, 'n')
+      expect((await run(root, ['--changed'])).stdout).toContain(
+        '[employee-web] EMPLOYEE',
+      )
     },
   )
 

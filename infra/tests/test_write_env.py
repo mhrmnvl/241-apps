@@ -18,8 +18,8 @@ SCRIPT = ROOT / "infra/scripts/write-env.py"
 SECRET = "made-up"
 OPTIONAL = ["GOOGLE_HOSTED_DOMAIN", "GOOGLE_SIGNUP_ENABLED", "RESEND_API_KEY", "RESEND_FROM_EMAIL", "S3_REGION"]
 LIVE = [
-    "academic", "admission", "assessment", "correspondence", "exam", "finance",
-    "hr", "identity", "inventory", "portal", "presence", "student",
+    "academic", "admission", "assessment", "correspondence", "employee", "exam",
+    "finance", "identity", "inventory", "portal", "presence", "student",
 ]
 OLD = {
     "DATABASE_URL": '"postgresql://mts241:%s-p%%40ss%%3F%%2F%%24@10.0.0.5:5432/{service}?sslmode=disable"' % SECRET,
@@ -191,34 +191,34 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual(self.run_script(), 0)
         self.assertEqual({name: self.values(name) for name in LIVE}, first)
         self.assertEqual(self.states("identity")["JWT_SECRET"], "kept")
-        self.assertEqual(self.states("hr")["PROVISIONING_SERVICE_TOKEN"], "kept")
+        self.assertEqual(self.states("employee")["PROVISIONING_SERVICE_TOKEN"], "kept")
 
-        (self.new / "hr-service.env").unlink()
-        self.assertEqual(self.run_script("--services", "hr"), 0)
-        self.assertEqual(self.values("hr"), first["hr"])
+        (self.new / "employee-service.env").unlink()
+        self.assertEqual(self.run_script("--services", "employee"), 0)
+        self.assertEqual(self.values("employee"), first["employee"])
 
     def test_values_set_by_hand_stay_and_the_old_folder_is_not_needed_later(self):
         self.run_script()
-        path = self.new / "hr-service.env"
+        path = self.new / "employee-service.env"
         path.write_text(path.read_text() + "DB_MAX_CONNECTIONS=8\nMADE_UP=1\n")
-        first = self.values("hr")
+        first = self.values("employee")
         self.assertEqual(self.run_script(old=False), 0, self.output)
-        self.assertEqual(self.states("hr")["DB_MAX_CONNECTIONS"], "kept")
-        self.assertEqual(self.states("hr")["DATABASE_URL"], "kept")
-        self.assertEqual(self.states("hr")["MADE_UP"], "dropped")
+        self.assertEqual(self.states("employee")["DB_MAX_CONNECTIONS"], "kept")
+        self.assertEqual(self.states("employee")["DATABASE_URL"], "kept")
+        self.assertEqual(self.states("employee")["MADE_UP"], "dropped")
         first.pop("MADE_UP")
-        self.assertEqual(self.values("hr"), first)
+        self.assertEqual(self.values("employee"), first)
 
     def test_a_copied_value_that_replaces_another_one_is_named(self):
         self.run_script()
-        self.write_old("hr", DATABASE_URL="made-up-other")
+        self.write_old("employee", DATABASE_URL="made-up-other")
         self.assertEqual(self.run_script(), 0)
-        self.assertEqual(self.states("hr")["DATABASE_URL"], "copied, replaces another value")
+        self.assertEqual(self.states("employee")["DATABASE_URL"], "copied, replaces another value")
         self.assertEqual(self.states("identity")["DATABASE_URL"], "copied")
 
     def test_different_tokens_stop_the_run(self):
         self.run_script()
-        path = self.new / "hr-service.env"
+        path = self.new / "employee-service.env"
         path.write_text(re.sub(r"(?m)^(PROVISIONING_SERVICE_TOKEN=).*", r"\1other", path.read_text()))
         self.assertEqual(self.run_script(), 1)
         self.assertIn("PROVISIONING_SERVICE_TOKEN", self.output)
@@ -252,12 +252,12 @@ class WriteEnv(unittest.TestCase):
         self.assertIn("RDM_BASE", self.output)
 
     def test_the_command_line(self):
-        for service, code in (("hr", 0), ("nobody", 1)):
+        for service, code in (("employee", 0), ("nobody", 1)):
             command = [sys.executable, str(SCRIPT), "--old", str(self.old), "--new", str(self.new), "--services", service]
             result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             self.assertEqual(result.returncode, code)
             self.assertNotIn(b"Traceback", result.stderr)
-        self.assertEqual([path.name for path in self.new.iterdir()], ["hr-service.env"])
+        self.assertEqual([path.name for path in self.new.iterdir()], ["employee-service.env"])
 
     def test_check_writes_nothing(self):
         self.assertEqual(self.run_script("--check"), 0)
@@ -274,9 +274,9 @@ class WriteEnv(unittest.TestCase):
     def test_an_unknown_service_or_a_missing_old_file_is_named(self):
         self.assertEqual(self.run_script("--services", "identity,nobody"), 1)
         self.assertIn("nobody", self.output)
-        (self.old / "hr-service.env").unlink()
+        (self.old / "employee-service.env").unlink()
         self.assertEqual(self.run_script(), 1)
-        self.assertEqual(self.states("hr")["DATABASE_URL"], "MISSING")
+        self.assertEqual(self.states("employee")["DATABASE_URL"], "MISSING")
 
     @unittest.skipUnless(shutil.which("docker"), "needs docker")
     def test_compose_reads_the_same_values(self):

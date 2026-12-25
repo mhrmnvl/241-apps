@@ -118,7 +118,7 @@ fn only_office_roles_read_personal_data_by_default() {
     assert_eq!(
         holders("employees.read-personal"),
         [
-            "HR_ADMIN",
+            "EMPLOYEE_ADMIN",
             "PAYROLL_ADMIN",
             "OPERATOR",
             "PRINCIPAL",
@@ -187,6 +187,27 @@ async fn a_new_permission_reaches_existing_default_roles_once(pool: PgPool) -> T
     assert_eq!(again.newly_granted_permissions, 0);
     let principal = grants_of(&pool, "PRINCIPAL").await?;
     assert!(!principal.iter().any(|g| new.contains(&g.as_str())));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn the_old_code_of_the_employee_admin_role_is_renamed_once(pool: PgPool) -> TestResult {
+    let migration = include_str!("../migrations/0004_rename_hr_admin_role.sql");
+    let role: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO roles (code, name, updated_at) VALUES ('HR_ADMIN', 'Admin Kepegawaian', now()) \
+         RETURNING id",
+    )
+    .fetch_one(&pool)
+    .await?;
+    for _ in 0..2 {
+        sqlx::raw_sql(migration).execute(&pool).await?;
+    }
+    catalog::sync::sync_catalog(&pool).await?;
+    let ids: Vec<uuid::Uuid> =
+        sqlx::query_scalar("SELECT id FROM roles WHERE code IN ('HR_ADMIN', 'EMPLOYEE_ADMIN')")
+            .fetch_all(&pool)
+            .await?;
+    assert_eq!(ids, vec![role]);
     Ok(())
 }
 

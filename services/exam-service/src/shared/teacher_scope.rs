@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::platform::academic::{AcademicLookupPort, TeachingPair};
-use crate::platform::hr::HrLookupPort;
+use crate::platform::employee::EmployeeLookupPort;
 
 pub use crate::shared::grading_scope::GradingScope;
 pub use crate::shared::schedule_scope::{ActivityScopeTarget, ScheduleScope, ScheduleScopeTarget};
@@ -39,7 +39,7 @@ pub struct TeacherScope;
 
 impl TeacherScope {
     pub async fn for_user(
-        hr: &dyn HrLookupPort,
+        employee: &dyn EmployeeLookupPort,
         academic: &dyn AcademicLookupPort,
         user: &AuthenticatedUser,
     ) -> Result<TeacherScopeResult, AppError> {
@@ -47,7 +47,7 @@ impl TeacherScope {
             return Ok(TeacherScopeResult::All);
         }
         let user_id = user.user_uuid()?;
-        let Some(emp_id) = hr.find_employee_id_by_user_id(user_id).await? else {
+        let Some(emp_id) = employee.find_employee_id_by_user_id(user_id).await? else {
             return Ok(TeacherScopeResult::Scoped(Vec::new()));
         };
         Ok(TeacherScopeResult::Scoped(
@@ -56,11 +56,12 @@ impl TeacherScope {
     }
 
     pub async fn employee_id_of(
-        hr: &dyn HrLookupPort,
+        employee: &dyn EmployeeLookupPort,
         user: &AuthenticatedUser,
     ) -> Result<Uuid, AppError> {
         let user_id = user.user_uuid()?;
-        hr.find_employee_id_by_user_id(user_id)
+        employee
+            .find_employee_id_by_user_id(user_id)
             .await?
             .ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))
     }
@@ -78,17 +79,17 @@ mod tests {
     use crate::platform::academic::{
         ActiveSemester, ClassroomRef, GradeRef, SubjectRef, TeachingAssignmentRef,
     };
-    use crate::platform::hr::EmployeeRef;
+    use crate::platform::employee::EmployeeRef;
     use crate::shared::policy::ExamType;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-    struct FakeHr {
+    struct FakeEmployee {
         employee_id: Option<Uuid>,
     }
 
     #[async_trait]
-    impl HrLookupPort for FakeHr {
+    impl EmployeeLookupPort for FakeEmployee {
         async fn find_employee_id_by_user_id(
             &self,
             _user_id: Uuid,
@@ -156,7 +157,7 @@ mod tests {
         let subject = Uuid::new_v4();
         let grade = Uuid::new_v4();
         let emp = Uuid::new_v4();
-        let hr = FakeHr {
+        let employee = FakeEmployee {
             employee_id: Some(emp),
         };
         let academic = FakeAcademic {
@@ -170,16 +171,19 @@ mod tests {
         };
 
         let admin = user_with(Uuid::new_v4(), &["exam-questions.manage-all"]);
-        let all_scope = TeacherScope::for_user(&hr, &academic, &admin).await?;
+        let all_scope = TeacherScope::for_user(&employee, &academic, &admin).await?;
         assert_eq!(all_scope, TeacherScopeResult::All);
         all_scope.assert_covers(Uuid::new_v4(), Uuid::new_v4())?;
 
         let teacher = user_with(Uuid::new_v4(), &["exam-questions.create"]);
-        let scoped = TeacherScope::for_user(&hr, &academic, &teacher).await?;
+        let scoped = TeacherScope::for_user(&employee, &academic, &teacher).await?;
         scoped.assert_covers(subject, grade)?;
         let err = scoped.assert_covers(Uuid::new_v4(), grade).err();
         assert_eq!(err.map(|e| e.status_code()), Some(StatusCode::FORBIDDEN));
-        assert_eq!(TeacherScope::employee_id_of(&hr, &teacher).await?, emp);
+        assert_eq!(
+            TeacherScope::employee_id_of(&employee, &teacher).await?,
+            emp
+        );
         Ok(())
     }
 
@@ -188,7 +192,7 @@ mod tests {
         subj: Uuid,
         room: Uuid,
         grade: Uuid,
-        hr: Arc<dyn HrLookupPort>,
+        employee: Arc<dyn EmployeeLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
     }
 
@@ -197,7 +201,7 @@ mod tests {
         let subj = Uuid::new_v4();
         let room = Uuid::new_v4();
         let grade = Uuid::new_v4();
-        let hr: Arc<dyn HrLookupPort> = Arc::new(FakeHr {
+        let employee: Arc<dyn EmployeeLookupPort> = Arc::new(FakeEmployee {
             employee_id: Some(Uuid::new_v4()),
         });
         let academic: Arc<dyn AcademicLookupPort> = Arc::new(FakeAcademic {
@@ -218,7 +222,7 @@ mod tests {
             subj,
             room,
             grade,
-            hr,
+            employee,
             academic,
         }
     }
@@ -227,7 +231,7 @@ mod tests {
     async fn schedule_scope_enforces_activity_rules_and_filtering() -> TestResult {
         let f = teacher_fixture();
         let teacher = user_with(Uuid::new_v4(), &["exam-schedules.manage"]);
-        let mut scope = ScheduleScope::for_user(f.hr, f.academic, &teacher)?;
+        let mut scope = ScheduleScope::for_user(f.employee, f.academic, &teacher)?;
         assert!(!scope.all_read());
         assert!(!scope.all_manage());
         assert!(scope.non_exam_only());
@@ -271,7 +275,7 @@ mod tests {
     async fn schedule_scope_allows_teacher_makeup_for_assigned_class() -> TestResult {
         let f = teacher_fixture();
         let teacher = user_with(Uuid::new_v4(), &["exam-schedules.manage"]);
-        let mut scope = ScheduleScope::for_user(f.hr, f.academic, &teacher)?;
+        let mut scope = ScheduleScope::for_user(f.employee, f.academic, &teacher)?;
         let makeup = ScheduleScopeTarget {
             exam_type: ExamType::Midterm,
             is_makeup: true,
@@ -289,7 +293,7 @@ mod tests {
         let sem = Uuid::new_v4();
         let subj = Uuid::new_v4();
         let room = Uuid::new_v4();
-        let hr: Arc<dyn HrLookupPort> = Arc::new(FakeHr {
+        let employee: Arc<dyn EmployeeLookupPort> = Arc::new(FakeEmployee {
             employee_id: Some(Uuid::new_v4()),
         });
         let academic: Arc<dyn AcademicLookupPort> = Arc::new(FakeAcademic {
@@ -303,17 +307,17 @@ mod tests {
 
         let reader = user_with(Uuid::new_v4(), &["exam-grading.read"]);
         let mut r_scope =
-            GradingScope::for_read(Arc::clone(&hr), Arc::clone(&academic), &reader).await?;
+            GradingScope::for_read(Arc::clone(&employee), Arc::clone(&academic), &reader).await?;
         assert!(!r_scope.is_all());
         assert!(r_scope.allows(subj, room, sem).await?);
         assert!(!r_scope.allows(Uuid::new_v4(), room, sem).await?);
 
         let mut w_scope =
-            GradingScope::for_write(Arc::clone(&hr), Arc::clone(&academic), &reader).await?;
+            GradingScope::for_write(Arc::clone(&employee), Arc::clone(&academic), &reader).await?;
         assert!(!w_scope.allows(subj, room, sem).await?);
 
         let manager = user_with(Uuid::new_v4(), &["exam-grading.manage-all"]);
-        let mut m_scope = GradingScope::for_write(hr, academic, &manager).await?;
+        let mut m_scope = GradingScope::for_write(employee, academic, &manager).await?;
         assert!(m_scope.is_all());
         assert!(m_scope.allows(Uuid::new_v4(), Uuid::new_v4(), sem).await?);
         Ok(())

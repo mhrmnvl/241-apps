@@ -4,7 +4,7 @@ use jiff::Timestamp;
 
 use crate::platform::school_snapshot::fetch::SliceOutcome;
 use crate::platform::school_snapshot::models::{
-    SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolSnapshot,
+    SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot, SchoolSnapshot,
     SchoolStudentSnapshot,
 };
 
@@ -26,7 +26,7 @@ pub(super) struct SnapshotStore {
     pub fresh_until: Option<Instant>,
     pub identity: Option<CachedSlice<SchoolIdentitySnapshot>>,
     pub academic: Option<CachedSlice<SchoolAcademicSnapshot>>,
-    pub hr: Option<CachedSlice<SchoolHrSnapshot>>,
+    pub employee: Option<CachedSlice<SchoolEmployeeSnapshot>>,
     pub student: Option<CachedSlice<SchoolStudentSnapshot>>,
     pub last_snapshot: Option<SchoolSnapshot>,
     pub in_flight: Option<tokio::sync::watch::Receiver<Option<SchoolSnapshot>>>,
@@ -35,7 +35,7 @@ pub(super) struct SnapshotStore {
 pub(super) type SliceBatch = (
     SliceOutcome<SchoolIdentitySnapshot>,
     SliceOutcome<SchoolAcademicSnapshot>,
-    SliceOutcome<SchoolHrSnapshot>,
+    SliceOutcome<SchoolEmployeeSnapshot>,
     SliceOutcome<SchoolStudentSnapshot>,
 );
 
@@ -102,15 +102,15 @@ impl SnapshotStore {
     ) -> SchoolSnapshot {
         let id = resolve_slice(&mut self.identity, outcomes.0, now_mono, now_utc, stale_ttl);
         let ac = resolve_slice(&mut self.academic, outcomes.1, now_mono, now_utc, stale_ttl);
-        let hr = resolve_slice(&mut self.hr, outcomes.2, now_mono, now_utc, stale_ttl);
+        let employee = resolve_slice(&mut self.employee, outcomes.2, now_mono, now_utc, stale_ttl);
         let st = resolve_slice(&mut self.student, outcomes.3, now_mono, now_utc, stale_ttl);
 
-        let any_degraded = id.degraded || ac.degraded || hr.degraded || st.degraded;
-        let any_fresh = id.fresh_now || ac.fresh_now || hr.fresh_now || st.fresh_now;
+        let any_degraded = id.degraded || ac.degraded || employee.degraded || st.degraded;
+        let any_fresh = id.fresh_now || ac.fresh_now || employee.fresh_now || st.fresh_now;
         let synced_at = if any_fresh {
             now_utc
         } else {
-            [id.slice_utc, ac.slice_utc, hr.slice_utc, st.slice_utc]
+            [id.slice_utc, ac.slice_utc, employee.slice_utc, st.slice_utc]
                 .into_iter()
                 .flatten()
                 .max()
@@ -120,7 +120,7 @@ impl SnapshotStore {
         let snapshot = SchoolSnapshot {
             identity: id.value,
             academic: ac.value,
-            hr: hr.value,
+            employee: employee.value,
             student: st.value,
             synced_at,
         };

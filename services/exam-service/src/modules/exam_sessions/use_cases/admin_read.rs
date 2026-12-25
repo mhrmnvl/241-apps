@@ -70,7 +70,7 @@ pub async fn list_schedule_sessions(
     let schedule = find_schedule_by_id(&state.pool, schedule_id)
         .await?
         .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
-    let mut scope = ScheduleScope::for_user(state.hr.clone(), state.academic.clone(), user)?;
+    let mut scope = ScheduleScope::for_user(state.employee.clone(), state.academic.clone(), user)?;
     let target = ScheduleScopeTarget {
         exam_type: schedule.exam_type,
         is_makeup: schedule.kind == ExamScheduleKind::Makeup,

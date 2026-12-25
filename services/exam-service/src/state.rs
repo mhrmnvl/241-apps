@@ -15,7 +15,7 @@ use uuid::Uuid;
 use crate::config::ExamConfig;
 use crate::platform::academic::{AcademicLookupPort, HttpAcademicLookup};
 use crate::platform::assessment::{HttpScorePublisher, ScorePublisherPort};
-use crate::platform::hr::{HrLookupPort, HttpHrLookup};
+use crate::platform::employee::{EmployeeLookupPort, HttpEmployeeLookup};
 use crate::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
 use crate::platform::student::{HttpStudentLookup, StudentLookupPort};
 use platform_core::cache::TtlCache;
@@ -34,7 +34,7 @@ pub struct ExamState {
     pub audit_log: Arc<dyn AuditLogClient>,
     pub storage: Arc<dyn ObjectStoragePort>,
     pub academic: Arc<dyn AcademicLookupPort>,
-    pub hr: Arc<dyn HrLookupPort>,
+    pub employee: Arc<dyn EmployeeLookupPort>,
     pub student: Arc<dyn StudentLookupPort>,
     pub identity_directory: Arc<dyn IdentityDirectoryPort>,
     pub score_publisher: Arc<dyn ScorePublisherPort>,
@@ -89,9 +89,9 @@ impl ExamState {
                 client.clone(),
                 cfg.academic_service_url.clone(),
             )),
-            hr: Arc::new(HttpHrLookup::new(
+            employee: Arc::new(HttpEmployeeLookup::new(
                 client.clone(),
-                cfg.hr_service_url.clone(),
+                cfg.employee_service_url.clone(),
             )),
             student: Arc::new(HttpStudentLookup::new(
                 client.clone(),

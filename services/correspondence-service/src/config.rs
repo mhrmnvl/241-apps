@@ -13,7 +13,7 @@ pub struct CorrespondenceConfig {
     pub storage: S3StorageConfig,
     pub academic_service_url: Option<String>,
     pub student_service_url: Option<String>,
-    pub hr_service_url: Option<String>,
+    pub employee_service_url: Option<String>,
     pub lookup_timeout: Duration,
     pub lookup_cache_ttl: Duration,
 }
@@ -45,7 +45,7 @@ impl CorrespondenceConfig {
             storage,
             academic_service_url: optional_env_url("ACADEMIC_SERVICE_URL"),
             student_service_url: optional_env_url("STUDENT_SERVICE_URL"),
-            hr_service_url: optional_env_url("HR_SERVICE_URL"),
+            employee_service_url: optional_env_url("EMPLOYEE_SERVICE_URL"),
             lookup_timeout,
             lookup_cache_ttl,
         })

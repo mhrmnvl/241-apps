@@ -9,7 +9,7 @@ Port `4000` locally; database `assessment` (17 tables, idempotent baseline seed 
 ## Depends on
 
 - Workspace crate: `platform-core`.
-- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `academic-service`, `student-service`, `hr-service`, and `presence-service` (gracefully degrades to `available: false` on `/attendances/suggestions`).
+- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `academic-service`, `student-service`, `employee-service`, and `presence-service` (gracefully degrades to `available: false` on `/attendances/suggestions`).
 - PostgreSQL 16 (its own `assessment` database).
 
 ## Rules specific to this package

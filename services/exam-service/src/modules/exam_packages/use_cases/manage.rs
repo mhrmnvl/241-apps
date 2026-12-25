@@ -21,7 +21,7 @@ pub(crate) async fn create_package(
     req: CreateExamPackageRequest,
 ) -> Result<ExamPackageDetail, AppError> {
     let title = normalize_title(&req.title)?;
-    let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
+    let scope = TeacherScope::for_user(&*state.employee, &*state.academic, user).await?;
     scope.assert_covers(req.subject_id, req.grade_id)?;
     let created_by_id = user.user_uuid()?;
     repo::mutations::create_package(
@@ -77,12 +77,12 @@ pub(crate) async fn copy_package(
     let source = repo::read::find_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
-    let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
+    let scope = TeacherScope::for_user(&*state.employee, &*state.academic, user).await?;
     scope.assert_covers(source.package.subject_id, source.package.grade_id)?;
     assert_can_take_from(source.package.status)?;
 
     let manage_all = scope == TeacherScopeResult::All;
-    let author_employee_id = resolve_author(&*state.hr, user, manage_all, None).await?;
+    let author_employee_id = resolve_author(&*state.employee, user, manage_all, None).await?;
     let user_id = user.user_uuid()?;
     let question_ids: Vec<Uuid> = source.items.iter().map(|i| i.question_id).collect();
     let copies = build_question_copies(

@@ -14,7 +14,7 @@ use correspondence_service::platform::LookupOutcome;
 use correspondence_service::platform::academic_lookup::{
     AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
 };
-use correspondence_service::platform::hr_lookup::{EmployeeDirectoryRow, HrLookupPort};
+use correspondence_service::platform::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
 use correspondence_service::platform::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
@@ -130,10 +130,10 @@ impl AcademicLookupPort for StubAcademicLookup {
     }
 }
 
-struct StubHrLookup;
+struct StubEmployeeLookup;
 
 #[async_trait]
-impl HrLookupPort for StubHrLookup {
+impl EmployeeLookupPort for StubEmployeeLookup {
     async fn list_employees(&self) -> LookupOutcome<Vec<EmployeeDirectoryRow>> {
         LookupOutcome::ok(Vec::new())
     }
@@ -167,7 +167,7 @@ impl TestHarness {
             storage: Arc::new(StubStorage),
             identity_lookup: Arc::new(StubIdentityLookup),
             academic_lookup: Arc::new(StubAcademicLookup),
-            hr_lookup: Arc::new(StubHrLookup),
+            employee_lookup: Arc::new(StubEmployeeLookup),
             student_lookup: Arc::new(StubStudentLookup),
         };
         let app = categories::router()

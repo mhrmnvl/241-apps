@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { affectedApps } from './affected-apps.mjs'
 
-const all = ['library-web', 'hr-web']
-const sorted = ['hr-web', 'library-web']
+const all = ['library-web', 'employee-web']
+const sorted = ['employee-web', 'library-web']
 const script = path.join(import.meta.dir, 'affected-apps.mjs')
 
-async function cli(input, args = [], apps = ['hr-web', 'new-web']) {
+async function cli(input, args = [], apps = ['employee-web', 'new-web']) {
   const cwd = await mkdtemp(path.join(tmpdir(), 'affected-'))
   for (const app of [...apps, 'not-an-app']) {
     await mkdir(path.join(cwd, 'apps', app), { recursive: true })
@@ -28,12 +28,14 @@ async function cli(input, args = [], apps = ['hr-web', 'new-web']) {
 
 describe('affectedApps', () => {
   test('returns only the app that changed', () => {
-    expect(affectedApps(['apps/hr-web/src/x.ts'], all)).toEqual(['hr-web'])
+    expect(affectedApps(['apps/employee-web/src/x.ts'], all)).toEqual([
+      'employee-web',
+    ])
   })
 
   test.each([
     'packages/ui/a.vue',
-    'contracts/hr/openapi.json',
+    'contracts/employee/openapi.json',
     'package.json',
     'bun.lock',
     'bunfig.toml',
@@ -47,21 +49,27 @@ describe('affectedApps', () => {
 
   test('ignores backend changes and unknown apps', () => {
     const changed = [
-      'services/hr-service/src/a.rs',
+      'services/employee-service/src/a.rs',
       'apps/removed-web/x',
-      'apps/hr-web-old/x',
-      'services/hr-service/package.json',
+      'apps/employee-web-old/x',
+      'services/employee-service/package.json',
       '',
     ]
     expect(affectedApps(changed, all)).toEqual([])
   })
 
   test('handles spaces in names', () => {
-    expect(affectedApps(['apps/hr-web/a b.ts'], all)).toEqual(['hr-web'])
+    expect(affectedApps(['apps/employee-web/a b.ts'], all)).toEqual([
+      'employee-web',
+    ])
   })
 
   test('returns sorted unique names', () => {
-    const changed = ['apps/library-web/a', 'apps/hr-web/b', 'apps/hr-web/c']
+    const changed = [
+      'apps/library-web/a',
+      'apps/employee-web/b',
+      'apps/employee-web/c',
+    ]
     expect(affectedApps(changed, all)).toEqual(sorted)
   })
 })
@@ -72,9 +80,12 @@ describe('affected-apps CLI', () => {
   })
 
   test('reads names with quotes, backslashes and line breaks', async () => {
-    const names = ['apps/hr-web/say "hi".ts', 'apps/new-web/a\\b\nc.ts']
-    expect(await cli(`${names.join('\0')}\0`)).toEqual(['hr-web', 'new-web'])
-    expect(await cli('docs/a\napps/hr-web/b.md\0')).toEqual([])
+    const names = ['apps/employee-web/say "hi".ts', 'apps/new-web/a\\b\nc.ts']
+    expect(await cli(`${names.join('\0')}\0`)).toEqual([
+      'employee-web',
+      'new-web',
+    ])
+    expect(await cli('docs/a\napps/employee-web/b.md\0')).toEqual([])
   })
 
   test('ignores a leftover directory without package.json', async () => {
@@ -86,6 +97,6 @@ describe('affected-apps CLI', () => {
   })
 
   test('prints every app with --all', async () => {
-    expect(await cli('', ['--all'])).toEqual(['hr-web', 'new-web'])
+    expect(await cli('', ['--all'])).toEqual(['employee-web', 'new-web'])
   })
 })

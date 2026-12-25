@@ -9,7 +9,7 @@ pub use client::HttpSchoolSnapshot;
 pub use models::{
     SchoolAcademicExtracurricularSnapshot, SchoolAcademicGradeSnapshot, SchoolAcademicSnapshot,
     SchoolAcademicSubjectGroupSnapshot, SchoolAcademicSubjectSnapshot, SchoolAcademicYearSnapshot,
-    SchoolAddressPartsSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot,
+    SchoolAddressPartsSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
     SchoolLeadershipMemberDto, SchoolLiveSnapshotDto, SchoolSnapshot, SchoolSocialMediaSnapshot,
     SchoolStudentSnapshot,
 };
