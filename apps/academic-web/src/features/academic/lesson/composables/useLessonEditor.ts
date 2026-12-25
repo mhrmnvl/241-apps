@@ -43,6 +43,7 @@ export function useLessonEditor(classroomId: string) {
   const allOrderedSlots = ref<LessonEditorTimeSlot[]>([])
   const subjects = ref<LessonEditorSubject[]>([])
   const loading = ref(true)
+  const loadFailed = ref(false)
   const isSaving = ref<Partial<Record<Day, boolean>>>({})
   const schedule = ref<Record<Day, BatchScheduleLesson[]>>(
     emptyScheduleRecord(),
@@ -52,6 +53,7 @@ export function useLessonEditor(classroomId: string) {
 
   async function fetchData() {
     loading.value = true
+    loadFailed.value = false
     try {
       const [classroom, rawSlots, subjectList, schedules] = await Promise.all([
         can('classrooms.read')
@@ -92,9 +94,8 @@ export function useLessonEditor(classroomId: string) {
         })
       }
       schedule.value = fresh
-    } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal memuat jadwal kelas.'))
-      schedule.value = emptyScheduleRecord()
+    } catch {
+      loadFailed.value = true
     } finally {
       loading.value = false
     }
@@ -205,6 +206,7 @@ export function useLessonEditor(classroomId: string) {
     subjects,
     schedule,
     loading,
+    loadFailed,
     isSaving,
     days: WEEK_DAYS,
     fetchData,
