@@ -252,7 +252,7 @@ struct ScheduleSeed<'a> {
     makeup_of_id: Option<Uuid>,
     event_id: Option<Uuid>,
     exam_type: &'a str,
-    created_by: Uuid,
+    created_by_id: Uuid,
 }
 
 struct SessionSeed<'a> {
@@ -409,7 +409,7 @@ async fn seed_schedule(pool: &PgPool, s: &ScheduleSeed<'_>) -> Result<Uuid, sqlx
     .bind(s.exam_type)
     .bind(s.kind)
     .bind(s.makeup_of_id)
-    .bind(s.created_by)
+    .bind(s.created_by_id)
     .execute(pool)
     .await?;
     Ok(id)
@@ -593,7 +593,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
             makeup_of_id: None,
             event_id: None,
             exam_type: "DAILY",
-            created_by: teacher_id,
+            created_by_id: teacher_id,
         },
     )
     .await?;
@@ -607,7 +607,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
             makeup_of_id: Some(sched_a),
             event_id: None,
             exam_type: "DAILY",
-            created_by: teacher_id,
+            created_by_id: teacher_id,
         },
     )
     .await?;
@@ -621,7 +621,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
             makeup_of_id: None,
             event_id: None,
             exam_type: "DAILY",
-            created_by: principal_id,
+            created_by_id: principal_id,
         },
     )
     .await?;
@@ -898,7 +898,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
             makeup_of_id: None,
             event_id: None,
             exam_type: "MIDTERM",
-            created_by: user_id,
+            created_by_id: user_id,
         },
     )
     .await?;
@@ -1091,7 +1091,7 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
             makeup_of_id: None,
             event_id: None,
             exam_type: "FINAL",
-            created_by: admin_id,
+            created_by_id: admin_id,
         },
     )
     .await?;
@@ -1283,7 +1283,7 @@ async fn grade_answer_rejects_objective_answer_inserted_before_session_lock(
             makeup_of_id: None,
             event_id: None,
             exam_type: "DAILY",
-            created_by: admin_id,
+            created_by_id: admin_id,
         },
     )
     .await?;
@@ -1398,7 +1398,7 @@ async fn adjust_key_revert_deletes_publication_and_publish_skips_ungraded(
             makeup_of_id: None,
             event_id: None,
             exam_type: "MIDTERM",
-            created_by: admin_id,
+            created_by_id: admin_id,
         },
     )
     .await?;

@@ -12,6 +12,7 @@ use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::shared::types::CocurricularLevel;
+use crate::shared::unsent_scores::SubmissionStatus;
 use crate::state::AssessmentState;
 
 pub(super) const PERM_MANAGE: &str = "cocurricular-scores.manage";
@@ -107,15 +108,16 @@ fn assemble_activities(
         .map(|act| {
             let submitted_at = act.submitted_at.map(jiff_sqlx::Timestamp::to_jiff);
             let updated_at = act.scores_updated_at.map(jiff_sqlx::Timestamp::to_jiff);
-            let has_unsent_changes =
-                matches!((submitted_at, updated_at), (Some(s), Some(u)) if u > s);
             CocurricularActivityDto {
                 id: act.id,
                 dimension: act.dimension,
                 description: act.description,
-                can_edit: manage_all || act.created_by_user_id == caller_id,
+                can_edit: manage_all || act.created_by_id == caller_id,
                 submitted_at,
-                has_unsent_changes,
+                submission_status: SubmissionStatus::of(
+                    submitted_at.is_some(),
+                    submitted_at < updated_at,
+                ),
             }
         })
         .collect()

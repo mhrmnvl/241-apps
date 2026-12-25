@@ -202,7 +202,7 @@ pub(in crate::modules::waves) async fn find_by_code(
     code: &str,
 ) -> Result<Option<WaveRow>, AppError> {
     let sql = sqlx::AssertSqlSafe(format!(
-        "SELECT {WAVE_COLS} FROM admission_waves WHERE code = $1"
+        "SELECT {WAVE_COLS} FROM admission_waves WHERE code = $1 AND deleted_at IS NULL"
     ));
     let row: Option<WaveDbRow> = sqlx::query_as(sql).bind(code).fetch_optional(pool).await?;
     Ok(row.map(WaveRow::from))

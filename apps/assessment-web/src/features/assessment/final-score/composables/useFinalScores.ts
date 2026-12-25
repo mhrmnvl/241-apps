@@ -84,7 +84,7 @@ export function useFinalScores() {
       canEditManual: subject.canEditManual,
       teachingAssignmentId: subject.teachingAssignmentId ?? null,
       submission: subject.submission ?? null,
-      hasUnsentChanges: subject.hasUnsentChanges,
+      submissionStatus: subject.submissionStatus,
       students:
         !subject.canEditManual && !subject.submission ? [] : subject.students,
     }
@@ -95,8 +95,7 @@ export function useFinalScores() {
     if (!target) return null
     return formatFinalScoreSendStatus(
       target.submission,
-      target.canEditManual,
-      target.hasUnsentChanges,
+      target.submissionStatus,
     )
   })
 

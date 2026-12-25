@@ -77,7 +77,7 @@ const sample = [
     id: 'id-1',
     name: 'Ujian Semester',
     configKey: 'abcdef1234567890abcdef1234567890',
-    active: true,
+    isActive: true,
     createdAt: '2026-11-13T00:00:00.000Z',
     updatedAt: '2026-11-13T00:00:00.000Z',
   },
@@ -203,14 +203,14 @@ describe('SebSettingsView', () => {
   })
 
   it('toggles active with a PATCH body of { active }', async () => {
-    update.mockResolvedValue({ ...sample[0], active: false })
+    update.mockResolvedValue({ ...sample[0], isActive: false })
     const wrapper = mount(SebSettingsView, { global: { stubs } })
     await flushPromises()
 
     await wrapper.get('[role="switch"]').trigger('click')
     await flushPromises()
 
-    expect(update).toHaveBeenCalledWith('id-1', { active: false })
+    expect(update).toHaveBeenCalledWith('id-1', { isActive: false })
     wrapper.unmount()
   })
 

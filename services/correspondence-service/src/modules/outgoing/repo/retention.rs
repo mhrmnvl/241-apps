@@ -15,7 +15,7 @@ pub(in crate::modules::outgoing) async fn set_archive_file(
     let existing = lock_by_id_for_update(&mut tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
-    if existing.status == OutgoingLetterStatus::Void {
+    if existing.status == OutgoingLetterStatus::Voided {
         return Err(AppError::conflict("LETTER_CANCELLED"));
     }
     let previous_key = existing.archive_file_storage_key;

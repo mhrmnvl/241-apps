@@ -67,8 +67,7 @@ const classroomOptions = computed<ComboboxOption[]>(() =>
 const semesterOptions = computed<ComboboxOption[]>(() =>
   props.semesters.map((sem) => ({
     value: sem.id,
-    label:
-      `${sem.type.name === 'ODD' ? 'Ganjil' : 'Genap'} ${sem.academicYear.name}`.trim(),
+    label: `${sem.type.name} ${sem.academicYear.name}`,
   })),
 )
 

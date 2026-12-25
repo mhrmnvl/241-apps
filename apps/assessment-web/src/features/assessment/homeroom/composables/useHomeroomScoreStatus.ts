@@ -106,17 +106,12 @@ export function useHomeroomScoreStatus() {
 
     for (const entry of arranged) {
       const sub = entry.subject
-      const status: ScoreStatusRow['status'] = sub.hasUnsentChanges
-        ? 'UNSENT_CHANGES'
-        : sub.submission
-          ? 'SENT'
-          : 'NOT_SENT'
       const leaf: ScoreStatusRow = {
         key: sub.subjectId,
         no: '',
         name: sub.name,
         teacher: sub.teacherName ?? sub.submission?.submittedByName ?? '-',
-        status,
+        status: sub.submissionStatus,
         isGroup: false,
         isChild: false,
         children: [],

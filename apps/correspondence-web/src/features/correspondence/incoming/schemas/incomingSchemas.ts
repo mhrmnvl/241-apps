@@ -4,7 +4,7 @@ import { validateArchiveUpload } from '@/features/correspondence/outgoing/schema
 import type {
   DispositionStatus,
   DispositionStatusFilter,
-  IncomingLetterDisposition,
+  IncomingLetter,
   IncomingLetterUrgency,
 } from '../types'
 
@@ -28,7 +28,7 @@ export const INCOMING_URGENCY_VARIANTS: Record<
 export const DISPOSITION_STATUS_LABELS: Record<DispositionStatus, string> = {
   PENDING: 'Menunggu',
   IN_PROGRESS: 'Diproses',
-  DONE: 'Selesai',
+  COMPLETED: 'Selesai',
 }
 
 export const DISPOSITION_STATUS_VARIANTS: Record<
@@ -37,7 +37,7 @@ export const DISPOSITION_STATUS_VARIANTS: Record<
 > = {
   PENDING: 'warning',
   IN_PROGRESS: 'info',
-  DONE: 'success',
+  COMPLETED: 'success',
 }
 
 export const DISPOSITION_FILTER_LABELS: Record<
@@ -47,35 +47,26 @@ export const DISPOSITION_FILTER_LABELS: Record<
   NONE: 'Belum Disposisi',
   PENDING: 'Menunggu',
   IN_PROGRESS: 'Diproses',
-  DONE: 'Selesai',
+  COMPLETED: 'Selesai',
 }
 
 export function formatAgendaNumber(year: number, number: number): string {
   return `${String(number).padStart(3, '0')}/${year}`
 }
 
-export function summarizeDispositionStatus(
-  dispositions: readonly IncomingLetterDisposition[],
+export function dispositionBadge(
+  letter: Pick<IncomingLetter, 'dispositionStatus' | 'dispositions'>,
 ): {
   label: string
   variant: 'secondary' | 'warning' | 'info' | 'success'
 } {
-  if (dispositions.length === 0) {
-    return { label: 'Belum Disposisi', variant: 'secondary' }
+  const status = letter.dispositionStatus
+  const count = letter.dispositions.length
+  return {
+    label: `${DISPOSITION_FILTER_LABELS[status]}${count > 1 ? ` (${count})` : ''}`,
+    variant:
+      status === 'NONE' ? 'secondary' : DISPOSITION_STATUS_VARIANTS[status],
   }
-  const hasInProgress = dispositions.some(
-    (item) => item.status === 'IN_PROGRESS',
-  )
-  const hasPending = dispositions.some((item) => item.status === 'PENDING')
-  const suffix = dispositions.length > 1 ? ` (${dispositions.length})` : ''
-
-  if (hasInProgress) {
-    return { label: `Diproses${suffix}`, variant: 'info' }
-  }
-  if (hasPending) {
-    return { label: `Menunggu${suffix}`, variant: 'warning' }
-  }
-  return { label: `Selesai${suffix}`, variant: 'success' }
 }
 
 export function formatFileSize(bytes: number | null | undefined): string {
@@ -139,7 +130,7 @@ export const dispositionFormZod = z
   })
 
 export const dispositionStatusZod = z.object({
-  status: z.enum(['PENDING', 'IN_PROGRESS', 'DONE']),
+  status: z.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED']),
   completionNote: z.string().trim().max(2000, 'Maksimal 2000 karakter'),
 })
 

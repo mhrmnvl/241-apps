@@ -112,7 +112,7 @@ async fn mount_signer_mocks(
     mount_signer_profile_mocks(server, cls_id, principal_uid, wali_uid).await;
     Mock::given(method("GET")).and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": sem_id, "academicYearId": Uuid::new_v4(), "typeName": "Genap", "academicYearName": "2026/2027" }
+            "data": { "id": sem_id, "academicYearId": Uuid::new_v4(), "typeCode": "EVEN", "typeName": "Genap", "academicYearName": "2026/2027" }
         })))
         .mount(server).await;
     Mock::given(method("GET"))

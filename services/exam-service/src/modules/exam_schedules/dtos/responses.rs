@@ -5,8 +5,9 @@ use uuid::Uuid;
 
 use crate::modules::exam_activities::ExamDeliveryMode;
 use crate::modules::exam_schedules::domain::{
-    AbsenteeRow, AccessCodeResult, ExamSchedule, ExamScheduleKind, ExamScheduleStatus,
-    ExamScheduleView, MakeupReason, MakeupRefusal, ParticipantRow, ParticipantStatus,
+    AbsenteeRow, AccessCodeResult, ExamLifecycle, ExamSchedule, ExamScheduleKind,
+    ExamScheduleStatus, ExamScheduleView, MakeupReason, MakeupRefusal, ParticipantRow,
+    ParticipantStatus,
 };
 use crate::shared::policy::{ExamCategory, ExamType, category_of};
 
@@ -33,6 +34,7 @@ pub struct ExamScheduleDto {
     pub makeup_of_id: Option<Uuid>,
     pub activity_id: Option<Uuid>,
     pub status: ExamScheduleStatus,
+    pub lifecycle: ExamLifecycle,
     pub created_by_id: Uuid,
     pub has_sessions: bool,
     pub created_at: Timestamp,
@@ -62,6 +64,7 @@ impl From<ExamScheduleView> for ExamScheduleDto {
             makeup_of_id: s.makeup_of_id,
             activity_id: s.activity_id,
             status: s.status,
+            lifecycle: ExamLifecycle::at(Timestamp::now(), s.starts_at, s.ends_at),
             created_by_id: s.created_by_id,
             has_sessions: value.has_sessions,
             created_at: s.created_at,

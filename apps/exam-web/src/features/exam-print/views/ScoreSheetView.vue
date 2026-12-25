@@ -53,7 +53,7 @@ async function loadSheet(schedule: OfflineSchedule): Promise<LoadedSheet> {
       studentId: row.studentId,
       participantNumber: row.participantNumber ?? null,
       name: row.name ?? null,
-      absent: row.state === 'ABSENT',
+      absent: row.status === 'ABSENT',
     })),
   }
 }

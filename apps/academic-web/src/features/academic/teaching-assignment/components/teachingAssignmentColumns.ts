@@ -51,7 +51,7 @@ export function createTeachingAssignmentColumns(
   if (actions.showActions !== false) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) => {
         const item = row.original
         return h(ActionCell, {

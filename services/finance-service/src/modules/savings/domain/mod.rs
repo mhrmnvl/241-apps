@@ -45,7 +45,7 @@ pub struct SavingsTransactionRow {
     pub note: Option<String>,
     pub status: SavingsTxStatus,
     pub void_reason: Option<String>,
-    pub processed_by: Uuid,
+    pub processed_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

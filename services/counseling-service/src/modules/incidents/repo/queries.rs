@@ -31,7 +31,7 @@ const INCIDENT_COLUMNS: &str = "
     si.occurred_on, si.occurred_time, si.severity, si.points,
     si.summary, si.chronology, si.location, si.action_taken, si.status,
     (SELECT COUNT(*) FROM incident_evidences ie WHERE ie.incident_id = si.id) AS evidence_count,
-    si.reported_by_user_id, si.recorded_by_user_id,
+    si.reported_by_id, si.recorded_by_id,
     si.created_at, si.updated_at
 ";
 
@@ -119,8 +119,8 @@ async fn count_filtered(
         .bind(filter.semester_id)
         .bind(filter.severity.map(EthicsSeverity::as_db))
         .bind(filter.status.map(IncidentStatus::as_db))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(pattern)
         .fetch_one(pool)
         .await?;
@@ -149,8 +149,8 @@ pub(in crate::modules::incidents) async fn list_paged(
         .bind(filter.semester_id)
         .bind(filter.severity.map(EthicsSeverity::as_db))
         .bind(filter.status.map(IncidentStatus::as_db))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(pattern.as_deref())
         .bind(page.limit)
         .bind(page.offset)
@@ -195,7 +195,7 @@ mod tests {
             "INSERT INTO student_incidents
                 (kind, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
                  classroom_id, classroom_name_snapshot, semester_id, ethics_rule_id, occurred_on,
-                 occurred_time, severity, points, summary, status, reported_by_user_id, recorded_by_user_id)
+                 occurred_time, severity, points, summary, status, reported_by_id, recorded_by_id)
              VALUES ($1, $2, $3, '2026100', 'Budi Santoso', $4, 'VIII-B', $5, $6, $7,
                      '07:10', $8, 10, $9, $10, $3, $3)
              RETURNING id",
@@ -309,8 +309,8 @@ mod tests {
             semester_id: Some(sem_a),
             severity: Some(EthicsSeverity::Moderate),
             status: Some(IncidentStatus::FollowUp),
-            date_from: Some(jiff::civil::date(2026, 8, 14)),
-            date_to: Some(jiff::civil::date(2026, 8, 16)),
+            from_date: Some(jiff::civil::date(2026, 8, 14)),
+            to_date: Some(jiff::civil::date(2026, 8, 16)),
             search: Some("seragam".to_owned()),
             sort_by: IncidentSortBy::OccurredOn,
             sort_order: SortOrder::Desc,

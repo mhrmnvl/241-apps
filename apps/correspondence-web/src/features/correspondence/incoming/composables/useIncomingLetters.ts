@@ -30,7 +30,7 @@ const DISPOSITION_FILTER_VALUES = [
   'NONE',
   'PENDING',
   'IN_PROGRESS',
-  'DONE',
+  'COMPLETED',
 ] as const
 
 const yearCodec: QueryCodec<number | 'ALL'> = {

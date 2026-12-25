@@ -81,7 +81,7 @@ const sampleAssignments: SalaryAssignment[] = [
     rate: null,
     effectiveFrom: '2026-01-01',
     effectiveTo: null,
-    createdBy: 'admin-1',
+    createdById: 'admin-1',
     holder: { id: 'u-1', displayName: 'Budi Santoso' },
     component: {
       id: 'c-1',
@@ -99,7 +99,7 @@ const sampleAssignments: SalaryAssignment[] = [
     rate: null,
     effectiveFrom: '2025-01-01',
     effectiveTo: '2025-12-31',
-    createdBy: 'admin-1',
+    createdById: 'admin-1',
     holder: { id: 'u-1', displayName: 'Budi Santoso' },
     component: {
       id: 'c-1',

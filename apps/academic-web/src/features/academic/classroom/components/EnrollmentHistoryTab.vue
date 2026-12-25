@@ -44,12 +44,6 @@ const outage = computed(() => {
     ? serviceUnavailableMessage(err)
     : null
 })
-
-function semesterLabel(name?: string) {
-  if (name === 'ODD') return 'Ganjil'
-  if (name === 'EVEN') return 'Genap'
-  return name ?? ''
-}
 </script>
 
 <template>
@@ -106,7 +100,7 @@ function semesterLabel(name?: string) {
             <TableCell class="py-2 text-xs">
               {{ row.semester?.academicYear?.name ?? '-' }}
               <span class="block text-xs text-muted-foreground">
-                {{ semesterLabel(row.semester?.type?.name) }}
+                {{ row.semester?.type?.name }}
               </span>
             </TableCell>
             <TableCell class="py-2 text-xs">

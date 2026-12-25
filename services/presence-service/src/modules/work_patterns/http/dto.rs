@@ -148,8 +148,8 @@ pub struct NonWorkingDayImportDto {
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
 pub struct ListNonWorkingDaysQuery {
-    pub from: Option<String>,
-    pub to: Option<String>,
+    pub from_date: Option<String>,
+    pub to_date: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

@@ -18,7 +18,7 @@ struct AbsenceRow {
     schedule_id: Uuid,
     reason: String,
     note: Option<String>,
-    recorded_by: Uuid,
+    recorded_by_id: Uuid,
     updated_at: jiff_sqlx::Timestamp,
 }
 
@@ -33,7 +33,7 @@ impl TryFrom<AbsenceRow> for ExamRoomReportAbsence {
             schedule_id: r.schedule_id,
             reason: MakeupReason::from_str(&r.reason)?,
             note: r.note,
-            recorded_by: r.recorded_by,
+            recorded_by_id: r.recorded_by_id,
             updated_at: r.updated_at.to_jiff(),
         })
     }
@@ -62,21 +62,21 @@ pub(crate) async fn record_absence(
     assert_draft_report_tx(&mut tx, input.report_id).await?;
     let row: AbsenceRow = sqlx::query_as(
         "INSERT INTO exam_room_report_absences
-         (report_id, student_id, schedule_id, reason, note, recorded_by)
+         (report_id, student_id, schedule_id, reason, note, recorded_by_id)
          VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT (report_id, student_id, schedule_id) DO UPDATE
          SET reason = EXCLUDED.reason,
              note = EXCLUDED.note,
-             recorded_by = EXCLUDED.recorded_by,
+             recorded_by_id = EXCLUDED.recorded_by_id,
              updated_at = NOW()
-         RETURNING id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at",
+         RETURNING id, report_id, student_id, schedule_id, reason, note, recorded_by_id, updated_at",
     )
     .bind(input.report_id)
     .bind(input.student_id)
     .bind(input.schedule_id)
     .bind(input.reason.as_str())
     .bind(&input.note)
-    .bind(input.recorded_by)
+    .bind(input.recorded_by_id)
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -88,7 +88,7 @@ pub(crate) async fn list_absences_by_report(
     report_id: Uuid,
 ) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     let rows: Vec<AbsenceRow> = sqlx::query_as(
-        "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at
+        "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by_id, updated_at
          FROM exam_room_report_absences WHERE report_id = $1
          ORDER BY updated_at ASC, id ASC",
     )
@@ -104,7 +104,7 @@ pub(crate) async fn list_absences_by_schedule_student(
     student_id: Uuid,
 ) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     let rows: Vec<AbsenceRow> = sqlx::query_as(
-        "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at
+        "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by_id, updated_at
          FROM exam_room_report_absences
          WHERE schedule_id = $1 AND student_id = $2
          ORDER BY updated_at ASC, id ASC",
@@ -121,7 +121,7 @@ pub(crate) async fn list_absences_by_schedules(
     schedule_ids: &[Uuid],
 ) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     let rows: Vec<AbsenceRow> = sqlx::query_as(
-        "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at
+        "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by_id, updated_at
          FROM exam_room_report_absences
          WHERE schedule_id = ANY($1)
          ORDER BY updated_at ASC, id ASC",

@@ -106,7 +106,7 @@ async fn insert_validated_letter(
         use_digital_signature: validated.use_digital_signature.unwrap_or(false),
         use_digital_stamp: validated.use_digital_stamp.unwrap_or(false),
         notes: validated.notes.as_deref(),
-        created_by_user_id: actor_uuid,
+        created_by_id: actor_uuid,
     };
     repo::commands::insert_letter(&state.pool, &row, &subj.subjects).await
 }

@@ -50,7 +50,7 @@ describe('finalScoreApi', () => {
         name: 'Matematika',
         passingScore: 75,
         canEditManual: true,
-        hasUnsentChanges: false,
+        submissionStatus: 'NOT_SUBMITTED',
         students: [],
       },
     }

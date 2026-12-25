@@ -40,12 +40,12 @@ export function useOutgoingEditorData(
 
   const categoriesQuery = useQuery({
     queryKey: ['correspondence', 'categories', 'outgoing'],
-    queryFn: () => templatesService.listCategories({ includeInactive: true }),
+    queryFn: () => templatesService.listCategories(),
   })
 
   const templatesQuery = useQuery({
     queryKey: ['correspondence', 'templates', 'outgoing'],
-    queryFn: () => templatesService.listTemplates({ includeInactive: true }),
+    queryFn: () => templatesService.listTemplates(),
   })
 
   const settingQuery = useQuery({
@@ -55,7 +55,7 @@ export function useOutgoingEditorData(
 
   const signersQuery = useQuery({
     queryKey: ['correspondence', 'signers'],
-    queryFn: () => settingsService.listSigners(true),
+    queryFn: () => settingsService.listSigners(),
   })
 
   const contextQuery = useQuery({
@@ -65,7 +65,7 @@ export function useOutgoingEditorData(
 
   const isFrozenSnapshot = computed(() => {
     const status = letterQuery.data.value?.status
-    return status === 'ISSUED' || status === 'VOID'
+    return status === 'ISSUED' || status === 'VOIDED'
   })
 
   const activeSigner = computed(

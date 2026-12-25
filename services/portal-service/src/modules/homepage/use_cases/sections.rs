@@ -25,7 +25,7 @@ pub(crate) async fn update_section(
         &state.pool,
         trimmed_key,
         input.item_count,
-        input.is_enabled,
+        input.is_active,
         input.display_order,
     )
     .await?

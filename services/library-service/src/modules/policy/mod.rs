@@ -36,8 +36,8 @@ pub async fn update_policy(
     pool: &PgPool,
     borrower_type: BorrowerType,
     input: UpdatePolicyInput,
-    updated_by: Uuid,
+    updated_by_id: Uuid,
 ) -> Result<LibraryPolicy, AppError> {
     input.validate()?;
-    repo::update_one(pool, borrower_type, &input, updated_by).await
+    repo::update_one(pool, borrower_type, &input, updated_by_id).await
 }

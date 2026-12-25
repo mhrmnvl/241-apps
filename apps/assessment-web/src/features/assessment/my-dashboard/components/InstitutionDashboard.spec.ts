@@ -52,7 +52,7 @@ describe('InstitutionDashboard', () => {
         perm === 'assessment-items.rdm-push-all',
     )
     getInstitutionDashboardMock.mockResolvedValue({
-      semester: { id: 's1', name: 'ODD', academicYearName: '2026/2027' },
+      semester: { id: 's1', name: 'Ganjil', academicYearName: '2026/2027' },
       scoreCompleteness: [
         { classroomId: 'c1', classroomName: 'VII-A', filled: 15, expected: 20 },
       ],
@@ -73,6 +73,7 @@ describe('InstitutionDashboard', () => {
         teacherName: 'Guru A',
         accountVerified: true,
         hasSnapshot: true,
+        status: 'SUCCESS',
         lastPush: {
           status: 'SUCCESS',
           pushedAt: '2026-12-14T00:00:00Z',
@@ -87,6 +88,7 @@ describe('InstitutionDashboard', () => {
         teacherName: 'Guru B',
         accountVerified: true,
         hasSnapshot: true,
+        status: 'READY',
         lastPush: null,
       },
     ] as never)

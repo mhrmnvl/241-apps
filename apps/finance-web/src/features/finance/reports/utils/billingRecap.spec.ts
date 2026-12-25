@@ -29,12 +29,13 @@ function makeBill(overrides: Partial<StudentBillItem>): StudentBillItem {
     writtenOffAmount: 0,
     paidAmount: 150000,
     remainingAmount: 0,
+    scheduleStatus: 'SETTLED',
     status: 'PAID',
     maxInstallmentSemesters: null,
     note: null,
     voidReason: null,
     issueJournalEntryId: 'je-1',
-    createdBy: 'admin',
+    createdById: 'admin',
     createdAt: '2026-07-01T00:00:00.000Z',
     updatedAt: '2026-07-01T00:00:00.000Z',
     items: [],
@@ -52,6 +53,7 @@ describe('billingRecap utils', () => {
         totalAmount: 150000,
         paidAmount: 150000,
         remainingAmount: 0,
+        scheduleStatus: 'SETTLED',
         status: 'PAID',
       }),
       makeBill({
@@ -60,6 +62,7 @@ describe('billingRecap utils', () => {
         totalAmount: 150000,
         paidAmount: 50000,
         remainingAmount: 100000,
+        scheduleStatus: 'RUNNING',
         status: 'PARTIAL',
       }),
       makeBill({
@@ -68,6 +71,7 @@ describe('billingRecap utils', () => {
         totalAmount: 150000,
         paidAmount: 0,
         remainingAmount: 150000,
+        scheduleStatus: 'RUNNING',
         status: 'OPEN',
       }),
       makeBill({
@@ -85,6 +89,7 @@ describe('billingRecap utils', () => {
         totalAmount: 500000,
         paidAmount: 200000,
         remainingAmount: 300000,
+        scheduleStatus: 'RUNNING',
         status: 'PARTIAL',
       }),
     ])
@@ -130,6 +135,7 @@ describe('billingRecap utils', () => {
         totalAmount: 200000,
         paidAmount: 200000,
         remainingAmount: 0,
+        scheduleStatus: 'SETTLED',
         status: 'PAID',
         items: [
           {
@@ -161,6 +167,7 @@ describe('billingRecap utils', () => {
         totalAmount: 200000,
         paidAmount: 100000,
         remainingAmount: 100000,
+        scheduleStatus: 'RUNNING',
         status: 'PARTIAL',
         items: [
           {
@@ -193,6 +200,7 @@ describe('billingRecap utils', () => {
         totalAmount: 500000,
         paidAmount: 0,
         remainingAmount: 500000,
+        scheduleStatus: 'RUNNING',
         status: 'OPEN',
         items: [
           {

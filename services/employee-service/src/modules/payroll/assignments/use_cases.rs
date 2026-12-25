@@ -15,7 +15,7 @@ fn to_dto(rec: AssignmentRecord, display_name: Option<String>) -> SalaryAssignme
         rate: rec.rate,
         effective_from: rec.effective_from,
         effective_to: rec.effective_to,
-        created_by: rec.created_by,
+        created_by_id: rec.created_by_id,
         component: rec.component,
         holder: SalaryAssignmentHolderDto {
             id: rec.user_id,
@@ -62,7 +62,7 @@ pub(super) async fn list(
 pub(super) async fn create(
     state: &EmployeeState,
     input: CreateSalaryAssignmentInput,
-    created_by: Uuid,
+    created_by_id: Uuid,
 ) -> Result<SalaryAssignmentDto, AppError> {
     let effective_from = require_date(&input.effective_from)?;
     let day_before = effective_from
@@ -77,7 +77,7 @@ pub(super) async fn create(
             rate: input.rate,
             effective_from,
             day_before,
-            created_by,
+            created_by_id,
         },
     )
     .await?;

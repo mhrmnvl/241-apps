@@ -19,7 +19,7 @@ export const SCHEDULE_KINDS = ['REGULAR', 'MAKEUP'] as const
 
 export type ExamScheduleKind = Schemas['ExamScheduleDto']['kind']
 
-export type SchedulePhase = 'CANCELLED' | 'UPCOMING' | 'RUNNING' | 'ENDED'
+export type SchedulePhase = 'CANCELLED' | ExamSchedule['lifecycle']
 
 export type ExamSchedule = Schemas['ExamScheduleDto']
 
@@ -34,8 +34,6 @@ export interface ScheduleQueryParams {
   packageId?: string
   status?: ExamScheduleStatus
   category?: ExamCategory
-  from?: string
-  to?: string
 }
 
 export type AccessCode = Schemas['AccessCodeDto']

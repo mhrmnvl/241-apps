@@ -9,7 +9,7 @@ export const landingApi = {
   search: (q: string): Promise<PublicSearchResult> =>
     unwrap(
       portalClient.GET('/portal/public/search', {
-        params: { query: { q } },
+        params: { query: { search: q } },
       }),
     ),
 }

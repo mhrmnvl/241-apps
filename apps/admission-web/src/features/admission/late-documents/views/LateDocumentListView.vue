@@ -28,15 +28,15 @@ import LateDocumentDialogs from '../components/LateDocumentDialogs.vue'
 import LateDocumentFilterControls from '../components/LateDocumentFilterControls.vue'
 import LateDocumentSummaryTiles from '../components/LateDocumentSummaryTiles.vue'
 import { useLateDocumentList } from '../composables/useLateDocumentList'
-import type { LateDocumentRowDto, LateDocumentStateFilter } from '../types'
+import type { LateDocumentRowDto, LateDocumentStatusFilter } from '../types'
 
 const { can } = useRoleGuard()
 const preview = useFilePreview()
 const canUpload = computed(() => can('admission-late-documents.upload'))
 const canVerify = computed(() => can('admission-late-documents.verify'))
 
-const stateFilter = useQueryState<LateDocumentStateFilter>(
-  'state',
+const statusFilter = useQueryState<LateDocumentStatusFilter>(
+  'status',
   queryEnum(
     ['OPEN', 'MISSING', 'PENDING', 'REJECTED', 'APPROVED'] as const,
     'OPEN',
@@ -50,17 +50,17 @@ const limit = useQueryState('limit', queryPageSize())
 const filterOpen = ref(false)
 const activeFilterCount = computed(
   () =>
-    (stateFilter.value !== 'OPEN' ? 1 : 0) +
+    (statusFilter.value !== 'OPEN' ? 1 : 0) +
     (typeFilter.value !== 'ALL' ? 1 : 0) +
     (waveFilter.value !== 'ALL' ? 1 : 0),
 )
 
-watch([stateFilter, typeFilter, waveFilter, search], () => {
+watch([statusFilter, typeFilter, waveFilter, search], () => {
   page.value = 1
 })
 
 const queryParams = computed(() => ({
-  state: stateFilter.value,
+  status: statusFilter.value,
   documentTypeId: typeFilter.value === 'ALL' ? undefined : typeFilter.value,
   waveId: waveFilter.value === 'ALL' ? undefined : waveFilter.value,
   search: search.value.trim() || undefined,
@@ -164,7 +164,7 @@ const loadError = computed(() =>
         >
           <template #filters>
             <LateDocumentFilterControls
-              v-model:state-filter="stateFilter"
+              v-model:status-filter="statusFilter"
               v-model:type-filter="typeFilter"
               v-model:wave-filter="waveFilter"
               :late-types="lateTypes"
@@ -200,7 +200,7 @@ const loadError = computed(() =>
     <template #dialogs>
       <LateDocumentDialogs
         v-model:filter-open="filterOpen"
-        v-model:state-filter="stateFilter"
+        v-model:status-filter="statusFilter"
         v-model:type-filter="typeFilter"
         v-model:wave-filter="waveFilter"
         v-model:preview-open="preview.open.value"
@@ -212,7 +212,7 @@ const loadError = computed(() =>
         :acting="acting"
         :preview-file="preview.file.value"
         @reset-filters="
-          ((stateFilter = 'OPEN'), (typeFilter = 'ALL'), (waveFilter = 'ALL'))
+          ((statusFilter = 'OPEN'), (typeFilter = 'ALL'), (waveFilter = 'ALL'))
         "
         @close-upload="uploadRow = null"
         @upload="handleUpload"

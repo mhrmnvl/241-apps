@@ -34,7 +34,7 @@ struct ActivityDocJoinRow {
     mime_type: String,
     size_bytes: i64,
     sha256: String,
-    uploaded_by_user_id: Uuid,
+    uploaded_by_id: Uuid,
     attachment_created_at: jiff_sqlx::Timestamp,
 }
 
@@ -58,7 +58,7 @@ impl TryFrom<ActivityDocJoinRow> for ActivityDocumentRecord {
                 mime_type: row.mime_type,
                 size_bytes: row.size_bytes,
                 sha256: row.sha256,
-                uploaded_by_user_id: row.uploaded_by_user_id,
+                uploaded_by_id: row.uploaded_by_id,
                 created_at: row.attachment_created_at.to_jiff(),
             },
         })
@@ -82,7 +82,7 @@ pub(in crate::modules::activities) async fn list_for_activity(
         "SELECT ad.id, ad.activity_id, ad.doc_type, ad.title, ad.notes, ad.sort_order, ad.created_at,
                 ca.id AS attachment_id, ca.owner_module, ca.storage_key, ca.original_name,
                 ca.mime_type, ca.size_bytes, TRIM(ca.sha256) AS sha256,
-                ca.uploaded_by_user_id, ca.created_at AS attachment_created_at
+                ca.uploaded_by_id, ca.created_at AS attachment_created_at
          FROM activity_documents ad
          JOIN counseling_attachments ca ON ca.id = ad.attachment_id
          WHERE ad.activity_id = $1 AND ca.deleted_at IS NULL
@@ -276,7 +276,7 @@ mod tests {
         user_id: Uuid,
     ) -> Result<(Uuid, AttachmentRecord), Box<dyn std::error::Error>> {
         let act_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO student_activities (title, category, start_date, end_date, created_by_user_id)
+            "INSERT INTO student_activities (title, category, start_date, end_date, created_by_id)
              VALUES ('LDKS 2026', 'LDKS', '2026-09-10', '2026-09-12', $1)
              RETURNING id",
         )

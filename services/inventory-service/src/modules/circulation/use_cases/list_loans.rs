@@ -18,7 +18,7 @@ pub(in crate::modules::circulation) async fn execute(
     }
     .normalize();
     let filter = LoanFilter {
-        keyword_pattern: contains_pattern(query.keyword.as_deref()),
+        search_pattern: contains_pattern(query.search.as_deref()),
         status_id: parse_optional_uuid_filter("statusId", query.status_id.as_deref())?,
         requester_id: parse_optional_uuid_filter("requesterId", query.requester_id.as_deref())?,
     };

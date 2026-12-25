@@ -65,7 +65,7 @@ function handleStatusChange(value: AcceptableValue): void {
     value === 'DRAFT' ||
     value === 'RESERVED' ||
     value === 'ISSUED' ||
-    value === 'VOID'
+    value === 'VOIDED'
   ) {
     emit('update:statusFilter', value)
   }

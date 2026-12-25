@@ -1,10 +1,30 @@
 use std::collections::HashSet;
 use std::hash::BuildHasher;
 
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::submission_rows::{ScoreSubmissionRecord, SubmittedScoreRow, to_submitted_rows};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum SubmissionStatus {
+    NotSubmitted,
+    Submitted,
+    Outdated,
+}
+
+impl SubmissionStatus {
+    pub const fn of(is_submitted: bool, has_unsent_changes: bool) -> Self {
+        match (is_submitted, has_unsent_changes) {
+            (false, _) => Self::NotSubmitted,
+            (true, true) => Self::Outdated,
+            (true, false) => Self::Submitted,
+        }
+    }
+}
 
 fn sort_submitted_rows(rows: &mut [SubmittedScoreRow]) {
     rows.sort_by(|a, b| {

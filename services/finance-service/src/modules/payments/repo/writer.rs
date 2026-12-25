@@ -14,7 +14,7 @@ pub(in crate::modules::payments) async fn insert_payment_tx(
     sqlx::query(
         "INSERT INTO student_payments \
             (id, receipt_number, payment_date, payer_user_id, cash_account_id, payment_method, \
-             total_amount, proof_file_id, note, status, received_by, journal_entry_id) \
+             total_amount, proof_file_id, note, status, received_by_id, journal_entry_id) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'POSTED', $10, $11)",
     )
     .bind(input.id)
@@ -26,7 +26,7 @@ pub(in crate::modules::payments) async fn insert_payment_tx(
     .bind(input.total_amount)
     .bind(input.proof_file_id)
     .bind(input.note.as_deref())
-    .bind(input.received_by)
+    .bind(input.received_by_id)
     .bind(input.journal_entry_id)
     .execute(&mut **tx)
     .await?;

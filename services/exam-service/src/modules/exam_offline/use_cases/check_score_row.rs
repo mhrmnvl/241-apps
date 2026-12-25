@@ -5,7 +5,7 @@ use platform_core::error::Refusal;
 use regex::Regex;
 
 use crate::modules::exam_offline::domain::{
-    OFFLINE_NOTE_MAX, OfflineImportSkipReason, OfflineRosterRow, OfflineStudentState,
+    OFFLINE_NOTE_MAX, OfflineImportSkipReason, OfflineRosterRow, OfflineStudentStatus,
     SCORE_SHEET_ABSENT, from_sheet_text, offline_score_problem,
 };
 use crate::modules::exam_offline::sheet_parser::ScoreSheetRow;
@@ -56,7 +56,7 @@ pub(super) fn check_row<'a>(
     if line.score.is_empty() {
         return RowCheck::Skip(OfflineImportSkipReason::Empty);
     }
-    if student.state == OfflineStudentState::Absent {
+    if student.status == OfflineStudentStatus::Absent {
         if line.score.eq_ignore_ascii_case(SCORE_SHEET_ABSENT) {
             return RowCheck::Skip(OfflineImportSkipReason::Absent);
         }

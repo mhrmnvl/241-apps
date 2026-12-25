@@ -73,7 +73,7 @@ pub struct ConcessionRow {
     pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

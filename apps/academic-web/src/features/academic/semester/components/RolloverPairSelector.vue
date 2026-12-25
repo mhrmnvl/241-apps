@@ -10,7 +10,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import type { Semester } from '../types'
-import { formatSemesterTypeLabel } from './semesterColumns'
 
 defineProps<{
   sourceSemesterId: string
@@ -28,7 +27,7 @@ const emit = defineEmits<{
 }>()
 
 function formatSemesterLabel(semester: Semester): string {
-  return `${formatSemesterTypeLabel(semester.type.name)} – ${semester.academicYear.name}`
+  return `${semester.type.name} – ${semester.academicYear.name}`
 }
 </script>
 

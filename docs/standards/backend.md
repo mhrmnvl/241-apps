@@ -19,6 +19,16 @@ Code that two services need belongs in `crates/platform-core`, one module per co
 - Services communicate only over HTTP using `x-provisioning-token` through narrow trait ports under `src/platform/` with `reqwest` (`rustls-tls`) adapters.
 - Every cross-service call fails closed with `503` on network/timeout/non-2xx/schema mismatch.
 
+## Tables
+
+`crates/platform-core/tests/table_rules.rs` checks these rules against the migrations of every service.
+
+- **Who:** a column that points to a person is a verb and `_by_id`: `created_by_id`, `approved_by_id`, `voided_by_id`. The API field is `createdById`. A row that only says "this person did this action" uses `actor_id` next to `action`. A response that adds the name sends an object (`createdBy: { id, displayName }`) or a second field (`createdByName`).
+- **When:** every table with an `id` has `created_at` and `updated_at`, both `timestamptz NOT NULL DEFAULT now()`. The trigger `set_updated_at` moves `updated_at` with every change, so a query does not have to. A new table creates that trigger in its own migration. Rows from before 26 December 2026 got the best known moment: their own (`uploaded_at`), that of the row they belong to, or the day of the migration when nothing was known.
+- **References:** every foreign key is the first column of an index, named `<table>_<column>_idx`.
+- **Status:** one word per meaning in every service: `DRAFT`, `PENDING`, `IN_PROGRESS`, `SUBMITTED`, `APPROVED`, `REJECTED`, `COMPLETED`, `CANCELLED`, `VOIDED`. The word is a state, not a command, and matches its time and person columns (`VOIDED`, `voided_at`, `voided_by_id`). What follows from other data, such as overdue, is computed by the service and never stored.
+- **Code:** a table gets a `code` only when people type or print it, or when a program decides by it. Every other table has `id` and `name`. A program never decides by a `name`. The code of a deleted row can be used again: `CREATE UNIQUE INDEX ... (code) WHERE deleted_at IS NULL`. Only `presence_credentials.code` stays taken, because an old card may still exist.
+
 ## Data, Time, and Money
 
 - Soft-deletable tables filter `deleted_at IS NULL` by default.

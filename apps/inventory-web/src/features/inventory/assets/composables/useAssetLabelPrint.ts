@@ -17,12 +17,12 @@ import type { AssetListQuery, InventoryAsset, LabelUnit } from '../types'
 export function useAssetLabelPrint() {
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
-  const keyword = useQueryState('keyword', queryString(''))
+  const search = useQueryState('search', queryString(''))
   const categoryId = useQueryState('categoryId', queryString('all'))
 
-  const debouncedKeyword = refDebounced(keyword, 350)
+  const debouncedSearch = refDebounced(search, 350)
 
-  watch([debouncedKeyword, categoryId, pageSize], () => {
+  watch([debouncedSearch, categoryId, pageSize], () => {
     page.value = 1
   })
 
@@ -30,7 +30,7 @@ export function useAssetLabelPrint() {
     page: page.value,
     limit: pageSize.value,
     includeUnits: false,
-    keyword: debouncedKeyword.value.trim() || undefined,
+    search: debouncedSearch.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
   }))
 
@@ -86,7 +86,7 @@ export function useAssetLabelPrint() {
   return {
     page,
     pageSize,
-    keyword,
+    search,
     categoryId,
     assets,
     totalItems,

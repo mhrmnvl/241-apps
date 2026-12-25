@@ -38,7 +38,7 @@ function handleStatusChange(value: AcceptableValue): void {
     value === 'ALL' ||
     value === 'PENDING' ||
     value === 'IN_PROGRESS' ||
-    value === 'DONE'
+    value === 'COMPLETED'
   ) {
     emit('update:statusFilter', value)
   }

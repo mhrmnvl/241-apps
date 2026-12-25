@@ -24,7 +24,7 @@ export function createLessonColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) => {
         const cls = row.original
         return h(

@@ -4,8 +4,7 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::incoming::domain::{
-    IncomingDispositionStatusFilter, IncomingLetter, IncomingLetterUrgency,
-    ListIncomingLettersFilter,
+    IncomingDispositionStatus, IncomingLetter, IncomingLetterUrgency, ListIncomingLettersFilter,
 };
 use crate::modules::incoming::repo::{INCOMING_COLS, list_by_incoming_ids, map_incoming_letter};
 
@@ -14,17 +13,17 @@ const FILTER_WHERE: &str = "deleted_at IS NULL
    AND ($2::varchar IS NULL OR urgency = $2)
    AND (
        $3::varchar IS NULL
-       OR ($3 = 'NONE' AND NOT EXISTS (
-           SELECT 1 FROM letter_dispositions d
+       OR $3 = (
+           SELECT CASE
+               WHEN count(*) = 0 THEN 'NONE'
+               WHEN bool_or(d.status = 'IN_PROGRESS') THEN 'IN_PROGRESS'
+               WHEN bool_or(d.status = 'PENDING') THEN 'PENDING'
+               ELSE 'COMPLETED'
+           END
+           FROM letter_dispositions d
            WHERE d.incoming_letter_id = incoming_letters.id
              AND d.deleted_at IS NULL
-       ))
-       OR ($3 <> 'NONE' AND EXISTS (
-           SELECT 1 FROM letter_dispositions d
-           WHERE d.incoming_letter_id = incoming_letters.id
-             AND d.deleted_at IS NULL
-             AND d.status = $3
-       ))
+       )
    )
    AND (
        $4::text IS NULL
@@ -60,7 +59,7 @@ pub(in crate::modules::incoming) async fn list_paginated(
     let urgency_str = filter.urgency.map(IncomingLetterUrgency::as_db);
     let disp_filter_str = filter
         .disposition_status
-        .map(IncomingDispositionStatusFilter::as_db);
+        .map(IncomingDispositionStatus::as_db);
     let total = count_filtered(
         pool,
         filter,
@@ -96,7 +95,7 @@ pub(in crate::modules::incoming) async fn list_paginated(
         let ids: Vec<Uuid> = items.iter().map(|item| item.id).collect();
         let mut by_letter = list_by_incoming_ids(pool, &ids).await?;
         for item in &mut items {
-            item.dispositions = by_letter.remove(&item.id).unwrap_or_default();
+            item.set_dispositions(by_letter.remove(&item.id).unwrap_or_default());
         }
     }
     Ok((items, total))
@@ -117,7 +116,7 @@ pub(in crate::modules::incoming) async fn find_by_id(
         return Ok(None);
     };
     let mut by_letter = list_by_incoming_ids(pool, &[id]).await?;
-    letter.dispositions = by_letter.remove(&id).unwrap_or_default();
+    letter.set_dispositions(by_letter.remove(&id).unwrap_or_default());
     Ok(Some(letter))
 }
 

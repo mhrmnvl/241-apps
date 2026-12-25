@@ -44,7 +44,7 @@ export function createCurriculumColumns(
   if (actions.showActions !== false) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) => {
         const curriculum = row.original
         return h(ActionCell, {

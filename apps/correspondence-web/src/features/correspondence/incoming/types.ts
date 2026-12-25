@@ -24,7 +24,7 @@ export type IncomingLetterUrgency =
   components['schemas']['IncomingLetterUrgency']
 export type DispositionStatus = components['schemas']['DispositionStatus']
 export type DispositionStatusFilter =
-  components['schemas']['IncomingDispositionStatusFilter']
+  components['schemas']['IncomingDispositionStatus']
 export type IncomingLetterSortField =
   components['schemas']['IncomingLetterSortBy']
 

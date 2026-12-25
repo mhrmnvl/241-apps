@@ -11,8 +11,9 @@ pub use journal_policy::{
     build_bill_adjustment_journal_lines, build_bill_issue_journal_lines,
 };
 pub use policy::{
-    assert_bill_adjustable, assert_bill_voidable, compute_bill_item_remaining,
-    compute_bill_remaining, compute_bill_status, select_active_concession_for_date,
+    assert_bill_adjustable, assert_bill_voidable, bill_schedule_status,
+    compute_bill_item_remaining, compute_bill_remaining, compute_bill_status,
+    select_active_concession_for_date,
 };
 
 use crate::shared::enums::{BillAdjustmentKind, BillStatus, PayerKind};
@@ -51,7 +52,7 @@ pub struct BillAdjustmentRow {
     pub kind: BillAdjustmentKind,
     pub amount: i64,
     pub reason: String,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
 }
@@ -83,7 +84,7 @@ pub struct BillRow {
     pub note: Option<String>,
     pub void_reason: Option<String>,
     pub issue_journal_entry_id: Option<Uuid>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub items: Vec<BillItemRow>,

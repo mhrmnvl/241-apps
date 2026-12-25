@@ -3,7 +3,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::modules::exam_activities::ExamOfflineKind;
 
-use super::{OfflinePublicationStatus, OfflineStudentState};
+use super::{OfflinePublicationStatus, OfflineStudentStatus};
 
 pub const SCORE_SHEET_NAME: &str = "Score Sheet";
 pub const SCORE_SHEET_HEADERS: [&str; 4] = ["No. Peserta", "Nama", "Score", "Note"];
@@ -45,13 +45,13 @@ pub fn offline_score_problem(value: f64, max_score: f64) -> Option<Refusal> {
     None
 }
 
-pub const fn offline_state_of(absent: bool, raw_score: Option<f64>) -> OfflineStudentState {
+pub const fn offline_status_of(absent: bool, raw_score: Option<f64>) -> OfflineStudentStatus {
     if absent {
-        OfflineStudentState::Absent
+        OfflineStudentStatus::Absent
     } else if raw_score.is_some() {
-        OfflineStudentState::Scored
+        OfflineStudentStatus::Scored
     } else {
-        OfflineStudentState::Missing
+        OfflineStudentStatus::Missing
     }
 }
 

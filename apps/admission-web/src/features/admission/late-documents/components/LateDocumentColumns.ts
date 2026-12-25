@@ -8,13 +8,13 @@ import { h } from 'vue'
 import { jakartaDaysUntil } from '@/shared/format'
 import type {
   LateDocumentRowDto,
-  LateDocumentState,
+  LateDocumentStatus,
   LateDocumentUrgency,
 } from '../types'
 
 type BadgeVariant = NonNullable<BadgeVariants['variant']>
 
-const STATE_LABELS: Record<LateDocumentState, string> = {
+const STATUS_LABELS: Record<LateDocumentStatus, string> = {
   MISSING: 'Belum diunggah',
   PENDING: 'Menunggu pemeriksaan',
   REJECTED: 'Ditolak',
@@ -34,7 +34,7 @@ const BADGE_URGENCY_CLASS: Record<LateDocumentUrgency, string> = {
 }
 
 function stateVariant(row: LateDocumentRowDto): BadgeVariant {
-  if (row.state === 'APPROVED') return 'default'
+  if (row.status === 'APPROVED') return 'default'
   return row.urgency === 'OVERDUE' ? 'destructive' : 'outline'
 }
 
@@ -65,9 +65,9 @@ export function buildLateDocumentColumns(
   options: BuildLateDocumentColumnsOptions,
 ): TableColumn<LateDocumentRowDto>[] {
   const canUploadRow = (row: LateDocumentRowDto) =>
-    options.canUpload && (row.state === 'MISSING' || row.state === 'REJECTED')
+    options.canUpload && (row.status === 'MISSING' || row.status === 'REJECTED')
   const canDecideRow = (row: LateDocumentRowDto) =>
-    options.canVerify && row.state === 'PENDING'
+    options.canVerify && row.status === 'PENDING'
 
   return [
     {
@@ -117,11 +117,11 @@ export function buildLateDocumentColumns(
             ),
     },
     {
-      id: 'state',
+      id: 'status',
       header: 'Status',
       meta: {
         align: 'center',
-        mobileValue: (row: LateDocumentRowDto) => STATE_LABELS[row.state],
+        mobileValue: (row: LateDocumentRowDto) => STATUS_LABELS[row.status],
       },
       cell: ({ row }) =>
         h(
@@ -130,7 +130,7 @@ export function buildLateDocumentColumns(
             variant: stateVariant(row.original),
             class: BADGE_URGENCY_CLASS[row.original.urgency],
           },
-          () => STATE_LABELS[row.original.state],
+          () => STATUS_LABELS[row.original.status],
         ),
     },
     {

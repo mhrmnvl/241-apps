@@ -13,10 +13,10 @@ struct FiscalPeriodRow {
     year: i32,
     month: i32,
     status: String,
-    closed_by: Option<Uuid>,
+    closed_by_id: Option<Uuid>,
     closed_at: Option<jiff_sqlx::Timestamp>,
     reopen_reason: Option<String>,
-    reopened_by: Option<Uuid>,
+    reopened_by_id: Option<Uuid>,
     reopened_at: Option<jiff_sqlx::Timestamp>,
     created_at: jiff_sqlx::Timestamp,
     updated_at: jiff_sqlx::Timestamp,
@@ -35,10 +35,10 @@ impl TryFrom<FiscalPeriodRow> for FiscalPeriod {
             year: row.year,
             month: row.month,
             status,
-            closed_by: row.closed_by,
+            closed_by_id: row.closed_by_id,
             closed_at: row.closed_at.map(jiff_sqlx::Timestamp::to_jiff),
             reopen_reason: row.reopen_reason,
-            reopened_by: row.reopened_by,
+            reopened_by_id: row.reopened_by_id,
             reopened_at: row.reopened_at.map(jiff_sqlx::Timestamp::to_jiff),
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),
@@ -46,7 +46,7 @@ impl TryFrom<FiscalPeriodRow> for FiscalPeriod {
     }
 }
 
-const SELECT_COLS: &str = "id, year, month, status, closed_by, closed_at, reopen_reason, reopened_by, reopened_at, created_at, updated_at";
+const SELECT_COLS: &str = "id, year, month, status, closed_by_id, closed_at, reopen_reason, reopened_by_id, reopened_at, created_at, updated_at";
 
 pub(super) async fn find_all(
     pool: &PgPool,
@@ -118,7 +118,7 @@ async fn upsert_closed_period_tx(
     if let Some(id) = existing_id {
         let sql = format!(
             "UPDATE fiscal_periods \
-             SET status = 'CLOSED', closed_by = $1, closed_at = NOW(), updated_at = NOW() \
+             SET status = 'CLOSED', closed_by_id = $1, closed_at = NOW(), updated_at = NOW() \
              WHERE id = $2 RETURNING {SELECT_COLS}"
         );
         return Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -128,7 +128,7 @@ async fn upsert_closed_period_tx(
             .await?);
     }
     let sql = format!(
-        "INSERT INTO fiscal_periods (id, year, month, status, closed_by, closed_at) \
+        "INSERT INTO fiscal_periods (id, year, month, status, closed_by_id, closed_at) \
          VALUES ($1, $2, $3, 'CLOSED', $4, NOW()) RETURNING {SELECT_COLS}"
     );
     Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -166,7 +166,7 @@ pub(super) async fn reopen(
 
     let sql = format!(
         "UPDATE fiscal_periods \
-         SET status = 'OPEN', reopen_reason = $1, reopened_by = $2, reopened_at = NOW(), updated_at = NOW() \
+         SET status = 'OPEN', reopen_reason = $1, reopened_by_id = $2, reopened_at = NOW(), updated_at = NOW() \
          WHERE id = $3 RETURNING {SELECT_COLS}"
     );
     let row: FiscalPeriodRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))

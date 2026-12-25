@@ -16,7 +16,7 @@ pub(crate) async fn update(
     let name = request.name.as_deref().map(validate_seb_name).transpose()?;
     let patch = SebConfigPatch {
         name,
-        active: request.active,
+        is_active: request.is_active,
     };
     let updated = repo::update(&state.pool, id, &patch)
         .await?
@@ -26,7 +26,7 @@ pub(crate) async fn update(
         actor_id,
         "exam.seb_config.update",
         updated.id,
-        json!({ "name": updated.name, "active": updated.active }),
+        json!({ "name": updated.name, "isActive": updated.is_active }),
     )
     .await;
     Ok(updated)

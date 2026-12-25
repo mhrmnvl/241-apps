@@ -429,7 +429,7 @@ async fn mark_absent(
     .execute(pool)
     .await?;
     sqlx::query(
-        "INSERT INTO exam_room_report_absences (report_id, student_id, schedule_id, reason, recorded_by)
+        "INSERT INTO exam_room_report_absences (report_id, student_id, schedule_id, reason, recorded_by_id)
          VALUES ($1, $2, $3, 'SICK', $4)",
     )
     .bind(report_id)
@@ -659,7 +659,7 @@ async fn offline_endpoints_cover_all_6_ops_and_legacy_conflict_and_limit_codes(
     )
     .await?;
     assert_eq!(st, StatusCode::OK);
-    assert_eq!(saved_ani["data"]["state"], "SCORED");
+    assert_eq!(saved_ani["data"]["status"], "SCORED");
     assert_eq!(saved_ani["data"]["rawScore"], 42.5);
     assert_eq!(saved_ani["data"]["note"], "rapi");
 

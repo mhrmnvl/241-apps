@@ -14,9 +14,9 @@ use super::super::repo::types::{
 
 pub(crate) async fn list(
     pool: &PgPool,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<LeaveTypeDto>, AppError> {
-    let rows = list_leave_types(pool, include_inactive).await?;
+    let rows = list_leave_types(pool, is_active).await?;
     Ok(rows.into_iter().map(LeaveTypeDto::from).collect())
 }
 

@@ -19,7 +19,6 @@ import {
 } from '../schemas/semesterSchema'
 import type { SemesterFormValues } from '../schemas/semesterSchema'
 import type { AcademicYearRef, Semester } from '../types'
-import { formatSemesterTypeLabel } from './semesterColumns'
 import SemesterDateFields from './SemesterDateFields.vue'
 
 const props = withDefaults(
@@ -164,7 +163,7 @@ const onSubmit = handleSubmit((submitted) => {
             :key="type.id"
             :value="type.id"
           >
-            {{ formatSemesterTypeLabel(type.name) }}
+            {{ type.name }}
           </SelectItem>
         </SelectContent>
       </Select>

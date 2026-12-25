@@ -5,6 +5,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::shared::types::{AssessmentType, PredicateLetter, PrintSchoolHeader};
+use crate::shared::unsent_scores::SubmissionStatus;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -66,7 +67,7 @@ pub(crate) struct FinalScoreSubjectDto {
     pub teaching_assignment_id: Option<Uuid>,
     pub teacher_name: Option<String>,
     pub submission: Option<FinalScoreSubmissionDto>,
-    pub has_unsent_changes: bool,
+    pub submission_status: SubmissionStatus,
     pub students: Vec<FinalScoreStudentDto>,
 }
 

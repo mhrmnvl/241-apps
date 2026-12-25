@@ -13,7 +13,7 @@ export type InventoryTransactionType = Schemas['InventoryTransactionTypeDto']
 export interface LoanListQuery {
   page?: number
   limit?: number
-  keyword?: string
+  search?: string
   statusId?: string
   requesterId?: string
 }

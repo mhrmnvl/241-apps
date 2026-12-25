@@ -12,7 +12,7 @@
                   "null"
                 ]
               },
-              "closedBy": {
+              "closedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -178,7 +178,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "issuedBy": {
+              "issuedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -264,7 +264,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "issuedBy": {
+              "issuedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -355,7 +355,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "issuedBy": {
+              "issuedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1326,7 +1326,7 @@
                     "null"
                   ]
                 },
-                "closedBy": {
+                "closedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -1449,7 +1449,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "issuedBy": {
+                "issuedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -2279,7 +2279,7 @@
               "null"
             ]
           },
-          "closedBy": {
+          "closedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2697,7 +2697,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "issuedBy": {
+          "issuedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2801,7 +2801,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "issuedBy": {
+          "issuedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2874,7 +2874,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "issuedBy": {
+          "issuedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -3947,7 +3947,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "issuedBy": {
+                "issuedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -7324,7 +7324,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -7592,7 +7592,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "from",
+            "name": "fromDate",
             "required": false,
             "schema": {
               "type": "string"
@@ -7600,7 +7600,7 @@
           },
           {
             "in": "query",
-            "name": "to",
+            "name": "toDate",
             "required": false,
             "schema": {
               "type": "string"
@@ -8085,7 +8085,7 @@
           },
           {
             "in": "query",
-            "name": "dateFrom",
+            "name": "fromDate",
             "required": false,
             "schema": {
               "type": "string"
@@ -8093,7 +8093,7 @@
           },
           {
             "in": "query",
-            "name": "dateTo",
+            "name": "toDate",
             "required": false,
             "schema": {
               "type": "string"

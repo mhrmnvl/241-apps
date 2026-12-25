@@ -33,7 +33,7 @@ export function createAttendancePeriodColumns(
   if (canClose) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         if (row.original.status === 'CLOSED') return null

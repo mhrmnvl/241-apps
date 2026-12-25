@@ -1,14 +1,7 @@
-use std::collections::HashSet;
-
 use platform_core::error::AppError;
-use uuid::Uuid;
 
 use super::dtos_final::ManualScoreInput;
-use crate::shared::grading::{
-    ReportCardScoreRow, SubjectGradeInput, calculate_subject_score, round2,
-};
-use crate::shared::submission_rows::ScoreSubmissionRecord;
-use crate::shared::unsent_scores::has_unsent_scores;
+use crate::shared::grading::{SubjectGradeInput, calculate_subject_score, round2};
 
 pub(crate) const MANUAL_SCORE_ITEM_NAME: &str = "Nilai Akhir Manual";
 const MAX_MANUAL_SCORES: usize = 200;
@@ -36,17 +29,10 @@ pub(crate) fn calculated_of(input: &SubjectGradeInput) -> Option<f64> {
     calculate_subject_score(&plain).map(round2)
 }
 
-pub(crate) fn has_unsent_changes(
-    live: &[ReportCardScoreRow],
-    submission: Option<&ScoreSubmissionRecord>,
-    listed: &HashSet<Uuid>,
-) -> bool {
-    has_unsent_scores(live, submission, listed)
-}
-
 #[cfg(test)]
 mod tests {
     use platform_core::patch::PatchField;
+    use uuid::Uuid;
 
     use super::*;
 

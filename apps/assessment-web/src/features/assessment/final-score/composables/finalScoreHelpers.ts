@@ -12,15 +12,14 @@ import type { FinalScoreSubjectDto, ManualScoreInput } from '../types'
 
 export function formatFinalScoreSendStatus(
   submission: FinalScoreSubjectDto['submission'],
-  canEditManual: boolean,
-  hasUnsentChanges: boolean,
+  status: FinalScoreSubjectDto['submissionStatus'],
 ): string {
   if (!submission) return 'Belum dikirim ke wali kelas'
   const by = submission.submittedByName
     ? ` oleh ${submission.submittedByName}`
     : ''
   const sent = `Dikirim ${formatDateTime(submission.submittedAt)}${by}`
-  return canEditManual && hasUnsentChanges
+  return status === 'OUTDATED'
     ? `${sent} · Ada perubahan yang belum dikirim`
     : sent
 }

@@ -668,33 +668,28 @@ async fn seed_filter_letters(
         .await?;
         ids.push(item["id"].as_str().ok_or("missing id")?.to_owned());
     }
-    create_disposition_with_status(
-        &harness.app,
-        &ids[1],
-        harness.alice_id,
-        "Alice",
-        "Pending",
-        None,
-    )
-    .await?;
-    create_disposition_with_status(
-        &harness.app,
-        &ids[2],
-        harness.alice_id,
-        "Alice",
-        "In progress",
-        Some("IN_PROGRESS"),
-    )
-    .await?;
-    create_disposition_with_status(
-        &harness.app,
-        &ids[3],
-        harness.bob_id,
-        "Bob",
-        "Done",
-        Some("DONE"),
-    )
-    .await?;
+    for (letter, assignee, name, instruction, status) in [
+        (1, harness.alice_id, "Alice", "Pending", None),
+        (
+            2,
+            harness.alice_id,
+            "Alice",
+            "In progress",
+            Some("IN_PROGRESS"),
+        ),
+        (2, harness.bob_id, "Bob", "Pending", None),
+        (3, harness.bob_id, "Bob", "Done", Some("COMPLETED")),
+    ] {
+        create_disposition_with_status(
+            &harness.app,
+            &ids[letter],
+            assignee,
+            name,
+            instruction,
+            status,
+        )
+        .await?;
+    }
     Ok(ids)
 }
 
@@ -726,7 +721,7 @@ async fn incoming_search_matches_numeric_agenda_and_disposition_status_filters(
         ("NONE", 0_usize),
         ("PENDING", 1),
         ("IN_PROGRESS", 2),
-        ("DONE", 3),
+        ("COMPLETED", 3),
     ] {
         let (st, resp) = send_json(
             &harness.app,
@@ -739,6 +734,7 @@ async fn incoming_search_matches_numeric_agenda_and_disposition_status_filters(
         assert_eq!(st, StatusCode::OK);
         assert_eq!(resp["meta"]["total"], 1);
         assert_eq!(resp["data"][0]["id"], ids[expected_idx]);
+        assert_eq!(resp["data"][0]["dispositionStatus"], filter);
     }
 
     let (st_tie, tie_resp) = send_json(
@@ -840,7 +836,7 @@ async fn soft_deleting_incoming_cascades_to_active_dispositions(pool: PgPool) ->
             Method::PATCH,
             &format!("/correspondence/dispositions/{disp_id}"),
             "staff",
-            Some(json!({ "status": "DONE" })),
+            Some(json!({ "status": "COMPLETED" })),
         )
         .await?;
         assert_eq!(st, StatusCode::NOT_FOUND);
@@ -1028,7 +1024,7 @@ async fn disposition_status_transitions_manage_completed_at_and_preserve_on_repe
         Method::PATCH,
         &format!("/correspondence/dispositions/{disp_id}"),
         "staff",
-        Some(json!({ "status": "DONE", "completionNote": "Sudah beres" })),
+        Some(json!({ "status": "COMPLETED", "completionNote": "Sudah beres" })),
     )
     .await?;
     assert_eq!(st2, StatusCode::OK);
@@ -1043,7 +1039,7 @@ async fn disposition_status_transitions_manage_completed_at_and_preserve_on_repe
         Method::PATCH,
         &format!("/correspondence/dispositions/{disp_id}"),
         "staff",
-        Some(json!({ "status": "DONE", "completionNote": "Catatan revisi" })),
+        Some(json!({ "status": "COMPLETED", "completionNote": "Catatan revisi" })),
     )
     .await?;
     assert_eq!(st3, StatusCode::OK);
@@ -1106,7 +1102,7 @@ async fn assert_alice_cannot_access_bob(app: &Router, bob_disp_id: &str) -> Test
         Method::PATCH,
         &format!("/correspondence/me/dispositions/{bob_disp_id}"),
         "alice",
-        Some(json!({ "status": "DONE" })),
+        Some(json!({ "status": "COMPLETED" })),
     )
     .await?;
     assert_eq!(st_patch, StatusCode::NOT_FOUND);
@@ -1204,11 +1200,11 @@ async fn me_dispositions_strict_ownership_returns_404_for_other_users_and_delete
         Method::PATCH,
         &format!("/correspondence/me/dispositions/{alice_disp_id}"),
         "alice",
-        Some(json!({ "status": "DONE", "completionNote": "Sudah dihadiri" })),
+        Some(json!({ "status": "COMPLETED", "completionNote": "Sudah dihadiri" })),
     )
     .await?;
     assert_eq!(st_patch, StatusCode::OK);
-    assert_eq!(patched["data"]["status"], "DONE");
+    assert_eq!(patched["data"]["status"], "COMPLETED");
     assert!(patched["data"]["completedAt"].is_string());
 
     sqlx::query("UPDATE incoming_letters SET deleted_at = now() WHERE id = $1::uuid")
@@ -1414,7 +1410,7 @@ async fn dashboard_counts_match_year_scoped_outgoing_incoming_and_pending_dispos
         (2026, "ISSUED", false),
         (2026, "ISSUED", false),
         (2026, "ISSUED", false),
-        (2026, "VOID", false),
+        (2026, "VOIDED", false),
         (2026, "ISSUED", true),
         (2027, "ISSUED", false),
     ];
@@ -1504,7 +1500,7 @@ async fn dashboard_counts_match_year_scoped_outgoing_incoming_and_pending_dispos
         Method::PATCH,
         &format!("/correspondence/dispositions/{p3_id}"),
         "staff",
-        Some(json!({ "status": "DONE" })),
+        Some(json!({ "status": "COMPLETED" })),
     )
     .await?;
     assert_eq!(st_done, StatusCode::OK);

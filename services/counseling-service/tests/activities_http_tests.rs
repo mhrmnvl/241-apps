@@ -643,7 +643,7 @@ async fn activities_crud_documents_linked_letters_and_cleanup(pool: PgPool) -> T
     let letter_id: Uuid = sqlx::query_scalar(
         "INSERT INTO counseling_letters
             (letter_type, status, letter_year, letter_date, city, subject, subject_kind,
-             letter_number, body_text, activity_id, created_by_user_id)
+             letter_number, body_text, activity_id, created_by_id)
          VALUES ('DISPENSATION', 'ISSUED', 2026, '2026-09-08', 'Bandung',
                  'Dispensasi Peserta LDKS', 'STUDENT', '001/MTs-241/SDIS/IX/2026', 'Isi', $1, $2)
          RETURNING id",

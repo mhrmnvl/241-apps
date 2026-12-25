@@ -22,8 +22,8 @@ pub(crate) struct ListIncidentsFilter {
     pub semester_id: Option<Uuid>,
     pub severity: Option<EthicsSeverity>,
     pub status: Option<IncidentStatus>,
-    pub date_from: Option<Date>,
-    pub date_to: Option<Date>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub search: Option<String>,
     pub sort_by: IncidentSortBy,
     pub sort_order: SortOrder,
@@ -54,9 +54,9 @@ pub(crate) struct IncidentDto {
     pub action_taken: Option<String>,
     pub status: IncidentStatus,
     pub evidence_count: i64,
-    pub reported_by_user_id: Uuid,
+    pub reported_by_id: Uuid,
     pub reported_by_name: Option<String>,
-    pub recorded_by_user_id: Uuid,
+    pub recorded_by_id: Uuid,
     pub recorded_by_name: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -91,10 +91,10 @@ fn map_incident_dto(record: IncidentRecord, names: &HashMap<Uuid, String>) -> In
         action_taken: record.action_taken,
         status: record.status,
         evidence_count: record.evidence_count,
-        reported_by_user_id: record.reported_by_user_id,
-        reported_by_name: names.get(&record.reported_by_user_id).cloned(),
-        recorded_by_user_id: record.recorded_by_user_id,
-        recorded_by_name: names.get(&record.recorded_by_user_id).cloned(),
+        reported_by_id: record.reported_by_id,
+        reported_by_name: names.get(&record.reported_by_id).cloned(),
+        recorded_by_id: record.recorded_by_id,
+        recorded_by_name: names.get(&record.recorded_by_id).cloned(),
         created_at: record.created_at,
         updated_at: record.updated_at,
     }
@@ -108,7 +108,7 @@ pub(crate) async fn execute(
     let (records, total) = repo::queries::list_paged(&state.pool, filter, page).await?;
     let user_ids: Vec<Uuid> = records
         .iter()
-        .flat_map(|r| [r.reported_by_user_id, r.recorded_by_user_id])
+        .flat_map(|r| [r.reported_by_id, r.recorded_by_id])
         .collect();
     let names = resolve_user_names(state, &user_ids).await?;
     let items = records

@@ -46,7 +46,7 @@ pub(crate) async fn execute(
         .await?
         .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     let storage_key = match letter.status {
-        OutgoingLetterStatus::Issued | OutgoingLetterStatus::Void => {
+        OutgoingLetterStatus::Issued | OutgoingLetterStatus::Voided => {
             resolve_frozen_key(&letter, slot)
         }
         OutgoingLetterStatus::Draft | OutgoingLetterStatus::Reserved => {

@@ -42,7 +42,7 @@ export function useLetters() {
   const status = useQueryState(
     'status',
     queryEnum(
-      ['ALL', 'DRAFT', 'ISSUED', 'SIGNED_ARCHIVED', 'VOID'] as const,
+      ['ALL', 'DRAFT', 'ISSUED', 'SIGNED_ARCHIVED', 'VOIDED'] as const,
       'ALL',
     ),
   )

@@ -4,6 +4,7 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::reports::RoomReportStatus;
+use crate::modules::exam_schedules::ExamLifecycle;
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -59,6 +60,7 @@ pub struct RoomReportSummaryDto {
     pub slot_id: Uuid,
     pub starts_at: Timestamp,
     pub ends_at: Timestamp,
+    pub lifecycle: ExamLifecycle,
     pub status: RoomReportStatus,
     pub registered_count: i64,
     pub report_id: Option<Uuid>,

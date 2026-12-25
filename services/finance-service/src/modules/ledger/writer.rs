@@ -60,7 +60,7 @@ pub async fn post_journal_tx(
             source_id: input.source_id,
             source_ref: input.source_ref,
             reverses_entry_id: None,
-            created_by: input.created_by,
+            created_by_id: input.created_by_id,
             lines,
         },
     )
@@ -75,7 +75,7 @@ pub(super) struct InsertJournalParams {
     pub source_id: Option<Uuid>,
     pub source_ref: Option<String>,
     pub reverses_entry_id: Option<Uuid>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub lines: Vec<JournalLineCandidate>,
 }
 
@@ -86,7 +86,7 @@ pub(super) async fn insert_journal_entry_tx(
     let entry_id = Uuid::new_v4();
     let created_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "INSERT INTO journal_entries \
-         (id, entry_number, entry_date, description, source_type, source_id, source_ref, status, reverses_entry_id, created_by) \
+         (id, entry_number, entry_date, description, source_type, source_id, source_ref, status, reverses_entry_id, created_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, 'POSTED', $8, $9) \
          RETURNING created_at",
     )
@@ -98,7 +98,7 @@ pub(super) async fn insert_journal_entry_tx(
     .bind(params.source_id)
     .bind(&params.source_ref)
     .bind(params.reverses_entry_id)
-    .bind(params.created_by)
+    .bind(params.created_by_id)
     .fetch_one(&mut **tx)
     .await
     .map_err(|err| map_insert_error(err, params.source_ref.as_deref()))?;
@@ -115,7 +115,7 @@ pub(super) async fn insert_journal_entry_tx(
         status: JournalStatus::Posted,
         reverses_entry_id: params.reverses_entry_id,
         reversed_by_entry_id: None,
-        created_by: params.created_by,
+        created_by_id: params.created_by_id,
         created_at: created_at.to_jiff(),
         lines: posted_lines,
     })

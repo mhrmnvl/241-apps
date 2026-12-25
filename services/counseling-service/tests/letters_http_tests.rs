@@ -930,7 +930,7 @@ async fn verify_archive_and_void_lifecycle(
     )
     .await?;
     assert_eq!(void_200, StatusCode::OK);
-    assert_eq!(voided["data"]["status"], "VOID");
+    assert_eq!(voided["data"]["status"], "VOIDED");
     assert_eq!(voided["data"]["letterNumber"], issued_num);
     assert_eq!(voided["data"]["voidReason"], "Salah tanggal pertemuan");
 

@@ -51,6 +51,16 @@
                   "null"
                 ]
               },
+              "gradingStatus": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/GradingStatus"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
@@ -2606,6 +2616,9 @@
                     }
                   ]
                 },
+                "status": {
+                  "$ref": "#/components/schemas/RdmRowStatus"
+                },
                 "subjectName": {
                   "type": "string"
                 },
@@ -2625,7 +2638,8 @@
                 "className",
                 "subjectName",
                 "accountVerified",
-                "hasSnapshot"
+                "hasSnapshot",
+                "status"
               ],
               "type": "object"
             },
@@ -2940,6 +2954,16 @@
             "type": [
               "integer",
               "null"
+            ]
+          },
+          "gradingStatus": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GradingStatus"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "id": {
@@ -3904,12 +3928,12 @@
           "dimension": {
             "type": "string"
           },
-          "hasUnsentChanges": {
-            "type": "boolean"
-          },
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "submissionStatus": {
+            "$ref": "#/components/schemas/SubmissionStatus"
           },
           "submittedAt": {
             "format": "date-time",
@@ -3924,7 +3948,7 @@
           "dimension",
           "description",
           "canEdit",
-          "hasUnsentChanges"
+          "submissionStatus"
         ],
         "type": "object"
       },
@@ -5145,9 +5169,6 @@
               "null"
             ]
           },
-          "hasUnsentChanges": {
-            "type": "boolean"
-          },
           "name": {
             "type": "string"
           },
@@ -5175,6 +5196,9 @@
               }
             ]
           },
+          "submissionStatus": {
+            "$ref": "#/components/schemas/SubmissionStatus"
+          },
           "teacherName": {
             "type": [
               "string",
@@ -5194,7 +5218,7 @@
           "name",
           "passingScore",
           "canEditManual",
-          "hasUnsentChanges",
+          "submissionStatus",
           "students"
         ],
         "type": "object"
@@ -5257,6 +5281,15 @@
           "enrollmentId"
         ],
         "type": "object"
+      },
+      "GradingStatus": {
+        "enum": [
+          "NO_STUDENTS",
+          "NOT_STARTED",
+          "IN_PROGRESS",
+          "COMPLETED"
+        ],
+        "type": "string"
       },
       "HealthInfo": {
         "properties": {
@@ -6193,6 +6226,16 @@
                   "type": [
                     "integer",
                     "null"
+                  ]
+                },
+                "gradingStatus": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GradingStatus"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "id": {
@@ -7660,6 +7703,9 @@
               }
             ]
           },
+          "status": {
+            "$ref": "#/components/schemas/RdmRowStatus"
+          },
           "subjectName": {
             "type": "string"
           },
@@ -7679,7 +7725,8 @@
           "className",
           "subjectName",
           "accountVerified",
-          "hasSnapshot"
+          "hasSnapshot",
+          "status"
         ],
         "type": "object"
       },
@@ -7696,6 +7743,16 @@
           "snapshot",
           "match",
           "compare"
+        ],
+        "type": "string"
+      },
+      "RdmRowStatus": {
+        "enum": [
+          "NOT_READY",
+          "READY",
+          "SUCCESS",
+          "FAILED",
+          "SKIPPED"
         ],
         "type": "string"
       },
@@ -9153,6 +9210,14 @@
           "subject"
         ],
         "type": "object"
+      },
+      "SubmissionStatus": {
+        "enum": [
+          "NOT_SUBMITTED",
+          "SUBMITTED",
+          "OUTDATED"
+        ],
+        "type": "string"
       },
       "SupervisedClassroom": {
         "properties": {

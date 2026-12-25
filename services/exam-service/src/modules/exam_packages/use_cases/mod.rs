@@ -76,7 +76,7 @@ pub(crate) struct CopyTarget {
     pub(crate) subject: Uuid,
     pub(crate) grade: Uuid,
     pub(crate) author_employee: Uuid,
-    pub(crate) created_by: Uuid,
+    pub(crate) created_by_id: Uuid,
 }
 
 pub(crate) async fn build_question_copies(
@@ -116,7 +116,7 @@ pub(crate) async fn build_question_copies(
             grade_id: target.grade,
             author_employee_id: target.author_employee,
             question_type: row.question_type,
-            created_by_id: target.created_by,
+            created_by_id: target.created_by_id,
             body_html: row.body_html.clone(),
             content: row.content.clone(),
             points: row.points,

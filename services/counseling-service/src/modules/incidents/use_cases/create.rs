@@ -108,8 +108,8 @@ pub(crate) async fn execute(
     let rule = resolve_rule_defaults(state, validated.ethics_rule_id).await?;
     let student = resolve_student_snapshot(state, validated.student_id).await?;
     let semester_id = resolve_semester_id(state, validated.semester_id).await?;
-    let reported_by = validated.reported_by_user_id.unwrap_or(actor_uuid);
-    let names = resolve_user_names(state, &[student.user_id, reported_by, actor_uuid]).await?;
+    let reported_by_id = validated.reported_by_id.unwrap_or(actor_uuid);
+    let names = resolve_user_names(state, &[student.user_id, reported_by_id, actor_uuid]).await?;
     let student_name = pick_student_name(&names, student.user_id, &student.nis);
     let student_nis =
         (!student.nis.trim().is_empty()).then(|| truncate_chars(student.nis.trim(), 30));
@@ -131,7 +131,7 @@ pub(crate) async fn execute(
         semester_id,
         severity,
         points,
-        reported_by,
+        reported_by_id,
         actor_uuid,
     );
     let created = repo::commands::insert(&state.pool, &row).await?;

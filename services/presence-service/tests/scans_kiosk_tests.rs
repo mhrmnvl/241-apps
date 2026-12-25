@@ -828,7 +828,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
     assert_eq!(bf["data"]["recordedAt"], "2026-08-10T00:00:00Z");
 
     sqlx::query(
-        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by) \
+        "INSERT INTO attendance_periods (year, month, status, closed_at, closed_by_id) \
          VALUES (2026, 8, 'CLOSED', now(), $1)",
     )
     .bind(Uuid::new_v4())
@@ -1250,7 +1250,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
     let (ok_bounds, b_bounds) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/scans?dateFrom=2026-08-10&dateTo=2026-08-10",
+        "/presence/scans?fromDate=2026-08-10&toDate=2026-08-10",
         Some("scan-reader"),
         None,
         None,
@@ -1271,7 +1271,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
         &harness.router,
         Method::GET,
         &format!(
-            "/presence/scans?deviceId={dev_a}&credentialId={cred_a}&outcome=ACCEPTED&dateFrom=2026-08-10T01:00:00Z"
+            "/presence/scans?deviceId={dev_a}&credentialId={cred_a}&outcome=ACCEPTED&fromDate=2026-08-10T01:00:00Z"
         ),
         Some("scan-reader"),
         None,
@@ -1285,7 +1285,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
     let (bad_date, _) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/scans?dateFrom=not-a-date",
+        "/presence/scans?fromDate=not-a-date",
         Some("scan-reader"),
         None,
         None,

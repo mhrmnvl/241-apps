@@ -16,10 +16,10 @@ pub(super) struct RunBaseRow {
     pub status: String,
     pub rounding_rule: String,
     pub note: Option<String>,
-    pub created_by: Uuid,
-    pub submitted_by: Option<Uuid>,
+    pub created_by_id: Uuid,
+    pub submitted_by_id: Option<Uuid>,
     pub submitted_at: Option<jiff_sqlx::Timestamp>,
-    pub approved_by: Option<Uuid>,
+    pub approved_by_id: Option<Uuid>,
     pub approved_at: Option<jiff_sqlx::Timestamp>,
     pub created_at: jiff_sqlx::Timestamp,
 }
@@ -51,10 +51,10 @@ pub(in super::super) struct RunWithTotalsRecord {
     pub status: PayrollRunStatus,
     pub rounding_rule: String,
     pub note: Option<String>,
-    pub created_by: Uuid,
-    pub submitted_by: Option<Uuid>,
+    pub created_by_id: Uuid,
+    pub submitted_by_id: Option<Uuid>,
     pub submitted_at: Option<Timestamp>,
-    pub approved_by: Option<Uuid>,
+    pub approved_by_id: Option<Uuid>,
     pub approved_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub totals: PayrollRunTotalsDto,
@@ -79,10 +79,10 @@ pub(super) fn from_base_and_totals(
         status: PayrollRunStatus::parse_db(&row.status)?,
         rounding_rule: row.rounding_rule,
         note: row.note,
-        created_by: row.created_by,
-        submitted_by: row.submitted_by,
+        created_by_id: row.created_by_id,
+        submitted_by_id: row.submitted_by_id,
         submitted_at: row.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
-        approved_by: row.approved_by,
+        approved_by_id: row.approved_by_id,
         approved_at: row.approved_at.map(jiff_sqlx::Timestamp::to_jiff),
         created_at: row.created_at.to_jiff(),
         totals,
@@ -108,8 +108,8 @@ pub(in super::super) async fn list_runs(
 ) -> Result<Vec<RunWithTotalsRecord>, AppError> {
     let rows: Vec<RunWithTotalsRow> = sqlx::query_as(
         "SELECT r.id, r.year, r.month, r.kind, r.sequence, r.status, \
-                r.rounding_rule, r.note, r.created_by, r.submitted_by, \
-                r.submitted_at, r.approved_by, r.approved_at, r.created_at, \
+                r.rounding_rule, r.note, r.created_by_id, r.submitted_by_id, \
+                r.submitted_at, r.approved_by_id, r.approved_at, r.created_at, \
                 COUNT(p.id)::BIGINT AS employee_count, \
                 COALESCE(SUM(p.gross_amount), 0)::BIGINT AS gross_total, \
                 COALESCE(SUM(p.deduction_amount), 0)::BIGINT AS deduction_total, \
@@ -137,8 +137,8 @@ pub(in super::super) async fn find_run_with_totals(
 ) -> Result<Option<RunWithTotalsRecord>, AppError> {
     let row: Option<RunWithTotalsRow> = sqlx::query_as(
         "SELECT r.id, r.year, r.month, r.kind, r.sequence, r.status, \
-                r.rounding_rule, r.note, r.created_by, r.submitted_by, \
-                r.submitted_at, r.approved_by, r.approved_at, r.created_at, \
+                r.rounding_rule, r.note, r.created_by_id, r.submitted_by_id, \
+                r.submitted_at, r.approved_by_id, r.approved_at, r.created_at, \
                 COUNT(p.id)::BIGINT AS employee_count, \
                 COALESCE(SUM(p.gross_amount), 0)::BIGINT AS gross_total, \
                 COALESCE(SUM(p.deduction_amount), 0)::BIGINT AS deduction_total, \

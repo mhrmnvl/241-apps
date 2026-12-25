@@ -11,8 +11,8 @@ use crate::modules::credentials::domain::{
 };
 use crate::shared::date::jakarta_day_range;
 
-pub(in crate::modules::credentials) const CREDENTIAL_COLUMNS: &str = "id, user_id, subject_type, status, issued_at, issued_by, revoked_at, revoked_reason, replaced_by_id, created_at, updated_at";
-pub(in crate::modules::credentials) const CREDENTIAL_CODE_COLUMNS: &str = "id, user_id, subject_type, code, status, issued_at, issued_by, revoked_at, revoked_reason, replaced_by_id, created_at, updated_at";
+pub(in crate::modules::credentials) const CREDENTIAL_COLUMNS: &str = "id, user_id, subject_type, status, issued_at, issued_by_id, revoked_at, revoked_reason, replaced_by_id, created_at, updated_at";
+pub(in crate::modules::credentials) const CREDENTIAL_CODE_COLUMNS: &str = "id, user_id, subject_type, code, status, issued_at, issued_by_id, revoked_at, revoked_reason, replaced_by_id, created_at, updated_at";
 
 const LIST_WHERE: &str = "
     WHERE deleted_at IS NULL

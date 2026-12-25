@@ -25,7 +25,7 @@ pub(crate) struct LetterSettingsDto {
     pub stamp_attachment_id: Option<Uuid>,
     pub logo_attachment: Option<AttachmentSummaryDto>,
     pub stamp_attachment: Option<AttachmentSummaryDto>,
-    pub updated_by_user_id: Option<Uuid>,
+    pub updated_by_id: Option<Uuid>,
     pub updated_at: Timestamp,
 }
 

@@ -231,7 +231,7 @@ const sampleJournals = [
     status: 'POSTED' as const,
     reversesEntryId: null,
     reversedByEntryId: null,
-    createdBy: 'u-1',
+    createdById: 'u-1',
     createdAt: '2026-12-04T00:00:00.000Z',
     lines: [
       {
@@ -267,7 +267,7 @@ const sampleJournals = [
     status: 'POSTED' as const,
     reversesEntryId: null,
     reversedByEntryId: null,
-    createdBy: 'u-1',
+    createdById: 'u-1',
     createdAt: '2026-12-04T00:00:00.000Z',
     lines: [
       {
@@ -303,7 +303,7 @@ const sampleJournals = [
     status: 'POSTED' as const,
     reversesEntryId: null,
     reversedByEntryId: null,
-    createdBy: 'u-1',
+    createdById: 'u-1',
     createdAt: '2026-11-30T00:00:00.000Z',
     lines: [
       {

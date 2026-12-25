@@ -1297,6 +1297,9 @@
               "kind": {
                 "$ref": "#/components/schemas/ExamScheduleKind"
               },
+              "lifecycle": {
+                "$ref": "#/components/schemas/ExamLifecycle"
+              },
               "makeupOfId": {
                 "format": "uuid",
                 "type": [
@@ -1360,6 +1363,7 @@
               "category",
               "kind",
               "status",
+              "lifecycle",
               "createdById",
               "hasSessions",
               "createdAt",
@@ -1992,8 +1996,8 @@
                   "null"
                 ]
               },
-              "state": {
-                "$ref": "#/components/schemas/OfflineStudentState"
+              "status": {
+                "$ref": "#/components/schemas/OfflineStudentStatus"
               },
               "studentId": {
                 "format": "uuid",
@@ -2002,7 +2006,7 @@
             },
             "required": [
               "studentId",
-              "state"
+              "status"
             ],
             "type": "object"
           },
@@ -2803,9 +2807,6 @@
         "properties": {
           "data": {
             "properties": {
-              "active": {
-                "type": "boolean"
-              },
               "configKey": {
                 "type": "string"
               },
@@ -2816,6 +2817,9 @@
               "id": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "isActive": {
+                "type": "boolean"
               },
               "name": {
                 "type": "string"
@@ -2829,7 +2833,7 @@
               "id",
               "name",
               "configKey",
-              "active",
+              "isActive",
               "createdAt",
               "updatedAt"
             ],
@@ -3102,6 +3106,9 @@
                 "format": "date-time",
                 "type": "string"
               },
+              "lifecycle": {
+                "$ref": "#/components/schemas/ExamLifecycle"
+              },
               "roomId": {
                 "format": "uuid",
                 "type": "string"
@@ -3126,7 +3133,8 @@
               "slotId",
               "roomId",
               "startsAt",
-              "endsAt"
+              "endsAt",
+              "lifecycle"
             ],
             "type": "object"
           },
@@ -3996,8 +4004,8 @@
                     "null"
                   ]
                 },
-                "state": {
-                  "$ref": "#/components/schemas/OfflineStudentState"
+                "status": {
+                  "$ref": "#/components/schemas/OfflineStudentStatus"
                 },
                 "studentId": {
                   "format": "uuid",
@@ -4006,7 +4014,7 @@
               },
               "required": [
                 "studentId",
-                "state"
+                "status"
               ],
               "type": "object"
             },
@@ -4463,6 +4471,9 @@
                 "hasAttachment": {
                   "type": "boolean"
                 },
+                "lifecycle": {
+                  "$ref": "#/components/schemas/ExamLifecycle"
+                },
                 "registeredCount": {
                   "format": "int64",
                   "type": "integer"
@@ -4515,6 +4526,7 @@
                 "slotId",
                 "startsAt",
                 "endsAt",
+                "lifecycle",
                 "status",
                 "registeredCount",
                 "hasAttachment",
@@ -4582,9 +4594,6 @@
           "data": {
             "items": {
               "properties": {
-                "active": {
-                  "type": "boolean"
-                },
                 "configKey": {
                   "type": "string"
                 },
@@ -4595,6 +4604,9 @@
                 "id": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "isActive": {
+                  "type": "boolean"
                 },
                 "name": {
                   "type": "string"
@@ -4608,7 +4620,7 @@
                 "id",
                 "name",
                 "configKey",
-                "active",
+                "isActive",
                 "createdAt",
                 "updatedAt"
               ],
@@ -4735,6 +4747,9 @@
                   "format": "date-time",
                   "type": "string"
                 },
+                "lifecycle": {
+                  "$ref": "#/components/schemas/ExamLifecycle"
+                },
                 "roomId": {
                   "format": "uuid",
                   "type": "string"
@@ -4759,7 +4774,8 @@
                 "slotId",
                 "roomId",
                 "startsAt",
-                "endsAt"
+                "endsAt",
+                "lifecycle"
               ],
               "type": "object"
             },
@@ -6552,6 +6568,9 @@
           "kind": {
             "$ref": "#/components/schemas/ExamScheduleKind"
           },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ExamLifecycle"
+          },
           "makeupOfId": {
             "format": "uuid",
             "type": [
@@ -6615,6 +6634,7 @@
           "category",
           "kind",
           "status",
+          "lifecycle",
           "createdById",
           "hasSessions",
           "createdAt",
@@ -8073,8 +8093,8 @@
               "null"
             ]
           },
-          "state": {
-            "$ref": "#/components/schemas/OfflineStudentState"
+          "status": {
+            "$ref": "#/components/schemas/OfflineStudentStatus"
           },
           "studentId": {
             "format": "uuid",
@@ -8083,7 +8103,7 @@
         },
         "required": [
           "studentId",
-          "state"
+          "status"
         ],
         "type": "object"
       },
@@ -8169,7 +8189,7 @@
         ],
         "type": "object"
       },
-      "OfflineStudentState": {
+      "OfflineStudentStatus": {
         "enum": [
           "SCORED",
           "ABSENT",
@@ -8222,7 +8242,7 @@
           "action": {
             "$ref": "#/components/schemas/PackageReviewAction"
           },
-          "byUserId": {
+          "actorId": {
             "format": "uuid",
             "type": "string"
           },
@@ -8250,7 +8270,7 @@
         "required": [
           "id",
           "action",
-          "byUserId",
+          "actorId",
           "questionNotes",
           "createdAt"
         ],
@@ -8477,6 +8497,9 @@
                 "kind": {
                   "$ref": "#/components/schemas/ExamScheduleKind"
                 },
+                "lifecycle": {
+                  "$ref": "#/components/schemas/ExamLifecycle"
+                },
                 "makeupOfId": {
                   "format": "uuid",
                   "type": [
@@ -8540,6 +8563,7 @@
                 "category",
                 "kind",
                 "status",
+                "lifecycle",
                 "createdById",
                 "hasSessions",
                 "createdAt",
@@ -10798,6 +10822,9 @@
           "hasAttachment": {
             "type": "boolean"
           },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ExamLifecycle"
+          },
           "registeredCount": {
             "format": "int64",
             "type": "integer"
@@ -10850,6 +10877,7 @@
           "slotId",
           "startsAt",
           "endsAt",
+          "lifecycle",
           "status",
           "registeredCount",
           "hasAttachment",
@@ -11330,9 +11358,6 @@
       },
       "SebConfigDto": {
         "properties": {
-          "active": {
-            "type": "boolean"
-          },
           "configKey": {
             "type": "string"
           },
@@ -11343,6 +11368,9 @@
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -11356,7 +11384,7 @@
           "id",
           "name",
           "configKey",
-          "active",
+          "isActive",
           "createdAt",
           "updatedAt"
         ],
@@ -11916,6 +11944,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ExamLifecycle"
+          },
           "roomId": {
             "format": "uuid",
             "type": "string"
@@ -11940,7 +11971,8 @@
           "slotId",
           "roomId",
           "startsAt",
-          "endsAt"
+          "endsAt",
+          "lifecycle"
         ],
         "type": "object"
       },
@@ -12346,7 +12378,7 @@
       },
       "UpdateSebConfigRequest": {
         "properties": {
-          "active": {
+          "isActive": {
             "type": [
               "boolean",
               "null"
@@ -18862,7 +18894,7 @@
           },
           {
             "in": "query",
-            "name": "from",
+            "name": "fromDate",
             "required": false,
             "schema": {
               "format": "date-time",
@@ -18874,7 +18906,7 @@
           },
           {
             "in": "query",
-            "name": "to",
+            "name": "toDate",
             "required": false,
             "schema": {
               "format": "date-time",

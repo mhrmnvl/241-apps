@@ -19,8 +19,17 @@ The first release with `employee-service` needs these steps. A deploy without th
    sudo /root/241-apps-next/infra/host/install-site.sh
    ```
 
-4. Approve the job `deploy`. When it is green: `sudo /opt/241-apps/infra/host/maintenance.sh off`.
-5. A kiosk for attendance opens `employee.mts241alikhlash.sch.id/attendance/kiosk` and is paired again with a new token, because a browser keeps the pairing per address.
+4. Make a backup while the site is closed, and read in the log that it ended well:
+
+   ```bash
+   sudo systemctl start 241-apps-backup.service
+   journalctl -u 241-apps-backup.service -n 20
+   ```
+
+   This release also renames columns in almost every database, so after the next step the release before it cannot run any more. Going back then means restoring this backup, see [backup and restore](backup-restore.md).
+
+5. Approve the job `deploy`. When it is green: `sudo /opt/241-apps/infra/host/maintenance.sh off`.
+6. A kiosk for attendance opens `employee.mts241alikhlash.sch.id/attendance/kiosk` and is paired again with a new token, because a browser keeps the pairing per address.
 
 `rename-hr.sh` stops the service, renames the database, the settings file and the names in the other settings, and keeps the old settings in `/etc/241-apps/services-before-employee`. To go back before the deploy:
 

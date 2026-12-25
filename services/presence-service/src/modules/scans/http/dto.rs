@@ -198,6 +198,6 @@ pub(crate) struct ScanQuery {
     pub device_id: Option<Uuid>,
     pub credential_id: Option<Uuid>,
     pub outcome: Option<ScanOutcome>,
-    pub date_from: Option<String>,
-    pub date_to: Option<String>,
+    pub from_date: Option<String>,
+    pub to_date: Option<String>,
 }

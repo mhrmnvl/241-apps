@@ -25,7 +25,7 @@ pub async fn replace_avatar_file(
             .await?;
 
     let new_file_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO files (category_id, uploaded_by, filename, original_name, mime_type, size_bytes, storage_key)
+        "INSERT INTO files (category_id, uploaded_by_id, filename, original_name, mime_type, size_bytes, storage_key)
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
     )
     .bind(category_id)

@@ -12,7 +12,7 @@ use crate::modules::exam_rooms::domain::reports::{ExamRoomReport, RoomReportStat
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
 use crate::modules::exam_rooms::dtos::RoomReportSummaryDto;
 use crate::modules::exam_rooms::repo;
-use crate::modules::exam_schedules::ExamSchedule;
+use crate::modules::exam_schedules::{ExamLifecycle, ExamSchedule};
 
 use super::RoomAccessService;
 
@@ -40,6 +40,7 @@ pub(crate) fn slot_summary_row(
             slot_id: slot.id,
             starts_at: slot.starts_at,
             ends_at: slot.ends_at,
+            lifecycle: ExamLifecycle::at(Timestamp::now(), slot.starts_at, slot.ends_at),
             status: report.map_or(RoomReportStatus::Draft, |r| r.status),
             registered_count: reg_count,
             report_id: report.map(|r| r.id),

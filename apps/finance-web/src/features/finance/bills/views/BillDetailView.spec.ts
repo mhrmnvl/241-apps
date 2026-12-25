@@ -112,12 +112,13 @@ const sampleBill = {
   writtenOffAmount: 0,
   paidAmount: 0,
   remainingAmount: 250000,
+  scheduleStatus: 'RUNNING' as const,
   status: 'OPEN' as const,
   maxInstallmentSemesters: null,
   note: 'Tagihan semester ganjil',
   voidReason: null,
   issueJournalEntryId: 'je-1',
-  createdBy: 'u-1',
+  createdById: 'u-1',
   createdAt: '2026-12-01T00:00:00.000Z',
   updatedAt: '2026-12-01T00:00:00.000Z',
   items: [
@@ -151,7 +152,7 @@ const sampleBill = {
       kind: 'WAIVER' as const,
       amount: 50000,
       reason: 'Keringanan awal',
-      approvedBy: 'u-2',
+      approvedById: 'u-2',
       journalEntryId: 'je-adj-1',
       createdAt: '2026-12-02T00:00:00.000Z',
     },
@@ -271,6 +272,7 @@ describe('BillDetailView', () => {
       ...sampleBill,
       paidAmount: 50000,
       remainingAmount: 200000,
+      scheduleStatus: 'RUNNING',
       status: 'PARTIAL',
     })
     const paidView = mountView()

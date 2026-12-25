@@ -126,7 +126,7 @@ pub struct ReturnLoanItemInput {
 pub struct LoanListQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
-    pub keyword: Option<String>,
+    pub search: Option<String>,
     pub status_id: Option<String>,
     pub requester_id: Option<String>,
 }

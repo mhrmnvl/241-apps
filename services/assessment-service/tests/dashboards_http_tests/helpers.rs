@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use crate::common::semesters::active_semester;
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
     AcademicSettingSummary, ActiveSemester, ClassroomSummary, SemesterSummary, SupervisedClassroom,
@@ -396,12 +397,7 @@ pub fn day_name(date: Date) -> &'static str {
 }
 
 pub fn make_semester(id: Uuid, name: &str) -> ActiveSemester {
-    ActiveSemester {
-        id,
-        academic_year_id: Uuid::new_v4(),
-        type_name: Some(name.to_owned()),
-        academic_year_name: Some("2026/2027".to_owned()),
-    }
+    active_semester(id, Uuid::new_v4(), name, "2026/2027")
 }
 
 pub fn make_enrollment(id: Uuid, student: Uuid, classroom: Uuid, sem: Uuid) -> EnrollmentSummary {

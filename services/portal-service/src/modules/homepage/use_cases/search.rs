@@ -12,7 +12,7 @@ pub(crate) async fn search_public(
     state: &PortalState,
     query: PublicSearchQuery,
 ) -> Result<PublicSearchResponseDto, AppError> {
-    let trimmed = normalize_search_query(query.q.as_deref())?;
+    let trimmed = normalize_search_query(query.search.as_deref())?;
     if trimmed.chars().count() < MIN_SEARCH_QUERY_LEN {
         return Ok(PublicSearchResponseDto::empty());
     }

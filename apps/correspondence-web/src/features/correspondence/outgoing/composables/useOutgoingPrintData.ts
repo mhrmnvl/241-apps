@@ -22,7 +22,7 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
 
   const isFrozenSnapshot = computed(() => {
     const status = letterQuery.data.value?.status
-    return status === 'ISSUED' || status === 'VOID'
+    return status === 'ISSUED' || status === 'VOIDED'
   })
 
   const settingQuery = useQuery({
@@ -35,7 +35,7 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
 
   const signersQuery = useQuery({
     queryKey: ['correspondence', 'signers'],
-    queryFn: () => settingsService.listSigners(true),
+    queryFn: () => settingsService.listSigners(),
     enabled: computed(
       () => Boolean(letterQuery.data.value) && !isFrozenSnapshot.value,
     ),

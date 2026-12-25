@@ -7,7 +7,7 @@ use utoipa::OpenApi;
 use crate::modules::late_documents::domain::dto::{
     DecideLateDocumentRequest, DecideLateDocumentStatus, LateDocumentCountsDto,
     LateDocumentMetaDto, LateDocumentMissingDate, LateDocumentRowDto, LateDocumentSavedDto,
-    LateDocumentState, LateDocumentStateFilter, LateDocumentUrgency, LateDocumentYearDto,
+    LateDocumentStatus, LateDocumentStatusFilter, LateDocumentUrgency, LateDocumentYearDto,
     UploadLateDocumentForm,
 };
 use crate::state::AdmissionState;
@@ -20,9 +20,9 @@ use crate::state::AdmissionState;
         handlers::handle_decide_late_document
     ),
     components(schemas(
-        LateDocumentState,
+        LateDocumentStatus,
         LateDocumentUrgency,
-        LateDocumentStateFilter,
+        LateDocumentStatusFilter,
         DecideLateDocumentStatus,
         DecideLateDocumentRequest,
         UploadLateDocumentForm,

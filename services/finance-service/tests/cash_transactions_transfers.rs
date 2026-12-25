@@ -1237,7 +1237,7 @@ async fn cash_tx_workflow_list_void_and_deposit_lock_guard(pool: PgPool) -> Test
 
     let deposit_id = Uuid::new_v4();
     sqlx::query(
-        "INSERT INTO cashier_deposits (id, deposit_number, deposit_date, submitted_by, total_amount, status) \
+        "INSERT INTO cashier_deposits (id, deposit_number, deposit_date, submitted_by_id, total_amount, status) \
          VALUES ($1, 'STR-202612-0001', '2026-12-04', $2, 400000, 'SUBMITTED')",
     )
     .bind(deposit_id)

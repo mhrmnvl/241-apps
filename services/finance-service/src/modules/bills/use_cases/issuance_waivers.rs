@@ -110,7 +110,7 @@ async fn maybe_apply_concession_tx(
         kind: BillAdjustmentKind::Waiver,
         amount: computed,
         reason: concession.reason.clone(),
-        approved_by: concession.approved_by,
+        approved_by_id: concession.approved_by_id,
         journal_entry_id: waiver_je,
     }))
 }
@@ -162,7 +162,7 @@ async fn post_waiver_journal_tx(
             source_type: JournalSourceType::BillWaiver,
             source_id: Some(bill_id),
             source_ref: None,
-            created_by: input.actor_id,
+            created_by_id: input.actor_id,
             entry_number: None,
             doc_prefix: Some(DocPrefix::Ju),
             lines,

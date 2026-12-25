@@ -10,7 +10,7 @@ struct SebConfigRow {
     name: String,
     config_key: String,
     storage_key: String,
-    active: bool,
+    is_active: bool,
     created_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
     updated_at: jiff_sqlx::Timestamp,
@@ -23,7 +23,7 @@ impl From<SebConfigRow> for SebConfigRecord {
             name: row.name,
             config_key: row.config_key,
             storage_key: row.storage_key,
-            active: row.active,
+            is_active: row.is_active,
             created_by_id: row.created_by_id,
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),
@@ -36,18 +36,18 @@ pub(super) struct NewSebConfig<'a> {
     pub name: &'a str,
     pub config_key: &'a str,
     pub storage_key: &'a str,
-    pub active: bool,
+    pub is_active: bool,
     pub created_by_id: Uuid,
 }
 
 pub(super) struct SebConfigPatch {
     pub name: Option<String>,
-    pub active: Option<bool>,
+    pub is_active: Option<bool>,
 }
 
 pub(super) async fn list(pool: &PgPool) -> Result<Vec<SebConfigRecord>, AppError> {
     let rows: Vec<SebConfigRow> = sqlx::query_as(
-        "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
+        "SELECT id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at \
          FROM seb_configs \
          ORDER BY created_at ASC, id ASC",
     )
@@ -58,9 +58,9 @@ pub(super) async fn list(pool: &PgPool) -> Result<Vec<SebConfigRecord>, AppError
 
 pub(super) async fn list_active(pool: &PgPool) -> Result<Vec<SebConfigRecord>, AppError> {
     let rows: Vec<SebConfigRow> = sqlx::query_as(
-        "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
+        "SELECT id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at \
          FROM seb_configs \
-         WHERE active = TRUE \
+         WHERE is_active = TRUE \
          ORDER BY created_at ASC, id ASC",
     )
     .fetch_all(pool)
@@ -73,7 +73,7 @@ pub(super) async fn find_by_id(
     id: Uuid,
 ) -> Result<Option<SebConfigRecord>, AppError> {
     let row: Option<SebConfigRow> = sqlx::query_as(
-        "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
+        "SELECT id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at \
          FROM seb_configs \
          WHERE id = $1",
     )
@@ -88,7 +88,7 @@ pub(super) async fn find_by_config_key(
     config_key: &str,
 ) -> Result<Option<SebConfigRecord>, AppError> {
     let row: Option<SebConfigRow> = sqlx::query_as(
-        "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
+        "SELECT id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at \
          FROM seb_configs \
          WHERE config_key = $1",
     )
@@ -103,15 +103,15 @@ pub(super) async fn insert(
     input: &NewSebConfig<'_>,
 ) -> Result<SebConfigRecord, AppError> {
     let res: Result<SebConfigRow, sqlx::Error> = sqlx::query_as(
-        "INSERT INTO seb_configs (id, name, config_key, storage_key, active, created_by_id) \
+        "INSERT INTO seb_configs (id, name, config_key, storage_key, is_active, created_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6) \
-         RETURNING id, name, config_key, storage_key, active, created_by_id, created_at, updated_at",
+         RETURNING id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at",
     )
     .bind(input.id)
     .bind(input.name)
     .bind(input.config_key)
     .bind(input.storage_key)
-    .bind(input.active)
+    .bind(input.is_active)
     .bind(input.created_by_id)
     .fetch_one(pool)
     .await;
@@ -132,14 +132,14 @@ pub(super) async fn update(
     let row: Option<SebConfigRow> = sqlx::query_as(
         "UPDATE seb_configs \
          SET name = COALESCE($2, name), \
-             active = COALESCE($3, active), \
+             is_active = COALESCE($3, is_active), \
              updated_at = NOW() \
          WHERE id = $1 \
-         RETURNING id, name, config_key, storage_key, active, created_by_id, created_at, updated_at",
+         RETURNING id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at",
     )
     .bind(id)
     .bind(&patch.name)
-    .bind(patch.active)
+    .bind(patch.is_active)
     .fetch_optional(pool)
     .await?;
     Ok(row.map(Into::into))
@@ -149,7 +149,7 @@ pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<Option<SebConfigRe
     let row: Option<SebConfigRow> = sqlx::query_as(
         "DELETE FROM seb_configs \
          WHERE id = $1 \
-         RETURNING id, name, config_key, storage_key, active, created_by_id, created_at, updated_at",
+         RETURNING id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at",
     )
     .bind(id)
     .fetch_optional(pool)
@@ -182,7 +182,7 @@ mod tests {
                 name: "High",
                 config_key: &key_a,
                 storage_key: "seb-configs/high.seb",
-                active: true,
+                is_active: true,
                 created_by_id: actor,
             },
         )
@@ -194,7 +194,7 @@ mod tests {
                 name: "Low",
                 config_key: &key_b,
                 storage_key: "seb-configs/low.seb",
-                active: true,
+                is_active: true,
                 created_by_id: actor,
             },
         )
@@ -219,7 +219,7 @@ mod tests {
                 name: "Dup",
                 config_key: &key_a,
                 storage_key: "seb-configs/dup.seb",
-                active: true,
+                is_active: true,
                 created_by_id: actor,
             },
         )
@@ -233,13 +233,13 @@ mod tests {
             id_high,
             &SebConfigPatch {
                 name: Some("High Updated".to_owned()),
-                active: Some(false),
+                is_active: Some(false),
             },
         )
         .await?
         .ok_or("expected updated row")?;
         assert_eq!(updated.name, "High Updated");
-        assert!(!updated.active);
+        assert!(!updated.is_active);
         assert!(find_by_id(&pool, id_high).await?.is_some());
 
         let active_rows = list_active(&pool).await?;

@@ -629,6 +629,7 @@ export interface components {
                 /** Format: uuid */
                 createdById: string;
                 dispositions: components["schemas"]["DispositionDto"][];
+                dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
                 fileMimeType?: string | null;
                 fileOriginalName?: string | null;
                 /** Format: int32 */
@@ -1110,7 +1111,7 @@ export interface components {
             updatedById?: string | null;
         };
         /** @enum {string} */
-        DispositionStatus: "PENDING" | "IN_PROGRESS" | "DONE";
+        DispositionStatus: "PENDING" | "IN_PROGRESS" | "COMPLETED";
         EmployeeLookupItem: {
             /** Format: uuid */
             id: string;
@@ -1138,7 +1139,7 @@ export interface components {
             status: string;
         };
         /** @enum {string} */
-        IncomingDispositionStatusFilter: "NONE" | "PENDING" | "IN_PROGRESS" | "DONE";
+        IncomingDispositionStatus: "NONE" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
         IncomingLetter: {
             /** Format: int32 */
             agendaNumber: number;
@@ -1149,6 +1150,7 @@ export interface components {
             /** Format: uuid */
             createdById: string;
             dispositions: components["schemas"]["DispositionDto"][];
+            dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
             fileMimeType?: string | null;
             fileOriginalName?: string | null;
             /** Format: int32 */
@@ -1420,7 +1422,7 @@ export interface components {
         /** @enum {string} */
         OutgoingLetterSortBy: "letterDate" | "letterNumber" | "createdAt";
         /** @enum {string} */
-        OutgoingLetterStatus: "DRAFT" | "RESERVED" | "ISSUED" | "VOID";
+        OutgoingLetterStatus: "DRAFT" | "RESERVED" | "ISSUED" | "VOIDED";
         PaginatedResponse_IncomingLetter: {
             data: {
                 /** Format: int32 */
@@ -1432,6 +1434,7 @@ export interface components {
                 /** Format: uuid */
                 createdById: string;
                 dispositions: components["schemas"]["DispositionDto"][];
+                dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
                 fileMimeType?: string | null;
                 fileOriginalName?: string | null;
                 /** Format: int32 */
@@ -1764,7 +1767,7 @@ export interface operations {
     handle_list_categories: {
         parameters: {
             query?: {
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
                 year?: number | null;
             };
             header?: never;
@@ -2121,7 +2124,7 @@ export interface operations {
     handle_list_incoming_letters: {
         parameters: {
             query?: {
-                dispositionStatus?: components["schemas"]["IncomingDispositionStatusFilter"] | null;
+                dispositionStatus?: components["schemas"]["IncomingDispositionStatus"] | null;
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
@@ -3471,7 +3474,7 @@ export interface operations {
     handle_list_signers: {
         parameters: {
             query?: {
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -3712,7 +3715,7 @@ export interface operations {
         parameters: {
             query?: {
                 categoryId?: string | null;
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
                 layoutType?: components["schemas"]["LetterLayoutType"] | null;
                 search?: string | null;
             };

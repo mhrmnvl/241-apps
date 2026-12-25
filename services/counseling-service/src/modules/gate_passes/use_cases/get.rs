@@ -7,6 +7,6 @@ use crate::state::CounselingState;
 
 pub(crate) async fn execute(state: &CounselingState, id: Uuid) -> Result<GatePassDto, AppError> {
     let record = repo::queries::find_by_id(&state.pool, id).await?;
-    let names = resolve_user_names(state, &[record.approved_by_user_id]).await?;
+    let names = resolve_user_names(state, &[record.approved_by_id]).await?;
     Ok(map_gate_pass_dto(record, &names))
 }

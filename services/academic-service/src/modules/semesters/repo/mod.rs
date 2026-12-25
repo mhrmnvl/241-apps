@@ -5,6 +5,8 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::modules::reference_data::SemesterTypeCode;
+
 use super::domain::{
     SemesterAcademicYearRefDto, SemesterContextDto, SemesterDto, SemesterSummaryDto,
     SemesterTypeRefDto,
@@ -16,6 +18,7 @@ pub(super) const SEMESTER_DETAIL_SELECT: &str = "SELECT s.id,
             s.academic_year_id,
             ay.name AS academic_year_name,
             s.type_id,
+            st.code AS type_code,
             st.name AS type_name,
             st.sequence AS type_sequence,
             s.is_active,
@@ -54,6 +57,7 @@ pub(super) struct SemesterDetailRow {
     pub academic_year_id: Uuid,
     pub academic_year_name: String,
     pub type_id: Uuid,
+    pub type_code: SemesterTypeCode,
     pub type_name: String,
     pub type_sequence: i32,
     pub is_active: bool,
@@ -69,6 +73,7 @@ impl From<SemesterDetailRow> for SemesterDto {
             type_id: row.type_id,
             semester_type: SemesterTypeRefDto {
                 id: row.type_id,
+                code: row.type_code,
                 name: row.type_name,
                 sequence: row.type_sequence,
             },
@@ -91,6 +96,7 @@ impl From<SemesterDetailRow> for SemesterContextDto {
             academic_year_id: row.academic_year_id,
             academic_year_name: row.academic_year_name,
             type_id: row.type_id,
+            type_code: row.type_code,
             type_name: row.type_name,
             is_active: row.is_active,
             start_date: row.start_date.map(jiff_sqlx::Date::to_jiff),
@@ -104,6 +110,7 @@ impl From<SemesterDetailRow> for SemesterSummaryDto {
     fn from(row: SemesterDetailRow) -> Self {
         Self {
             id: row.id,
+            type_code: row.type_code,
             type_name: row.type_name,
             academic_year_name: row.academic_year_name,
         }

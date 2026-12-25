@@ -72,7 +72,7 @@ describe('LateDocumentListView', () => {
           fileId: 'file-9',
           fileName: 'ijazah.pdf',
           fileMimeType: 'application/pdf',
-          state: 'PENDING',
+          status: 'PENDING',
           urgency: 'LATE',
           limitDate: '2026-09-01T00:00:00Z',
           note: null,
@@ -107,7 +107,7 @@ describe('LateDocumentListView', () => {
         { path: '/admin/late-documents', component: LateDocumentListView },
       ],
     })
-    await router.push('/admin/late-documents?state=OPEN')
+    await router.push('/admin/late-documents?status=OPEN')
     await router.isReady()
 
     const Host = defineComponent({
@@ -121,7 +121,7 @@ describe('LateDocumentListView', () => {
     await flushPromises()
 
     expect(mocks.getLateDocuments).toHaveBeenCalledWith(
-      expect.objectContaining({ state: 'OPEN' }),
+      expect.objectContaining({ status: 'OPEN' }),
     )
     expect(wrapper.text()).toContain('2026/2027')
     expect(wrapper.text()).toContain('Tanggal akhir semester belum diisi')
@@ -150,7 +150,7 @@ describe('LateDocumentListView', () => {
           fileId: null,
           fileName: null,
           fileMimeType: null,
-          state: 'MISSING',
+          status: 'MISSING',
           urgency: 'ON_TIME',
           limitDate: '2026-10-01T00:00:00Z',
           note: null,
@@ -183,7 +183,7 @@ describe('LateDocumentListView', () => {
         { path: '/admin/late-documents', component: LateDocumentListView },
       ],
     })
-    await router.push('/admin/late-documents?state=MISSING')
+    await router.push('/admin/late-documents?status=MISSING')
     await router.isReady()
 
     const Host = defineComponent({

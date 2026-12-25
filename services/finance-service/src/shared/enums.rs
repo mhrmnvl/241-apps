@@ -158,6 +158,12 @@ define_finance_enum!(DiscountType {
     FixedAmount => "FIXED_AMOUNT",
 });
 
+define_finance_enum!(BillScheduleStatus {
+    Settled => "SETTLED",
+    Running => "RUNNING",
+    Overdue => "OVERDUE",
+});
+
 define_finance_enum!(BillStatus {
     Open => "OPEN",
     Partial => "PARTIAL",

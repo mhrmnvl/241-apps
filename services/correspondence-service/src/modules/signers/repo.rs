@@ -54,15 +54,15 @@ async fn clear_other_defaults(
 
 pub(super) async fn list(
     pool: &PgPool,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<CorrespondenceSigner>, AppError> {
     let sql = format!(
         "SELECT {SIGNER_COLS} FROM correspondence_signers
-         WHERE deleted_at IS NULL AND ($1::bool OR is_active = true)
+         WHERE deleted_at IS NULL AND ($1::boolean IS NULL OR is_active = $1)
          ORDER BY is_default DESC, is_active DESC, name ASC, id ASC"
     );
     let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
-        .bind(include_inactive)
+        .bind(is_active)
         .fetch_all(pool)
         .await?;
     rows.iter()

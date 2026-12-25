@@ -70,7 +70,7 @@ export function createTimeSlotTypeColumns(
   if (actions.showActions !== false) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       enableHiding: false,
       cell: ({ row }) => {
         const item = row.original

@@ -1,5 +1,7 @@
 #![allow(dead_code, reason = "shared across integration tests")]
 
+pub mod semesters;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};

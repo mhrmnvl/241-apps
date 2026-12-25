@@ -63,6 +63,6 @@ fn build_update_input(
         effective_to,
         reason,
         is_active: req.is_active.unwrap_or(existing.is_active),
-        approved_by: actor_id,
+        approved_by_id: actor_id,
     })
 }

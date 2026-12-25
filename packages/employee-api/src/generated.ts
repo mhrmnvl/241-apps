@@ -954,7 +954,7 @@ export interface components {
                 /** Format: uuid */
                 componentId: string;
                 /** Format: uuid */
-                createdBy: string;
+                createdById: string;
                 /** Format: date */
                 effectiveFrom: string;
                 /** Format: date */
@@ -1078,7 +1078,7 @@ export interface components {
                 /** Format: uuid */
                 componentId: string;
                 /** Format: uuid */
-                createdBy: string;
+                createdById: string;
                 /** Format: date */
                 effectiveFrom: string;
                 /** Format: date */
@@ -1614,7 +1614,7 @@ export interface components {
             /** Format: uuid */
             componentId: string;
             /** Format: uuid */
-            createdBy: string;
+            createdById: string;
             /** Format: date */
             effectiveFrom: string;
             /** Format: date */
@@ -3338,7 +3338,7 @@ export interface operations {
     handle_list_components: {
         parameters: {
             query?: {
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
             };
             header?: never;
             path?: never;

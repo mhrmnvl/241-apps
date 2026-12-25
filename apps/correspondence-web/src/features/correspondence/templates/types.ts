@@ -22,12 +22,12 @@ export type UpdateTemplatePayload = components['schemas']['UpdateTemplateInput']
 
 export interface ListCategoriesQuery {
   year?: number
-  includeInactive?: boolean
+  isActive?: boolean
 }
 
 export interface ListTemplatesQuery {
   categoryId?: string
   layoutType?: LetterLayoutType
-  includeInactive?: boolean
+  isActive?: boolean
   search?: string
 }

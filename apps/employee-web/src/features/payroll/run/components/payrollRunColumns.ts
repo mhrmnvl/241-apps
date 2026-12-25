@@ -71,7 +71,7 @@ export function createPayrollRunColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const run = row.original

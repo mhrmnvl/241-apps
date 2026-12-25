@@ -58,7 +58,7 @@ pub async fn execute(
         status: payment.status,
         note: payment.note,
         void_reason: payment.void_reason,
-        received_by: payment.received_by,
+        received_by_id: payment.received_by_id,
         journal_entry_id: payment.journal_entry_id,
         created_at: payment.created_at,
         items,

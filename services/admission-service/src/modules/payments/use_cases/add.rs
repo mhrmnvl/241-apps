@@ -15,7 +15,7 @@ pub(in crate::modules::payments) async fn execute(
         return Err(AppError::bad_request("PAYMENT_PROOF_REQUIRED"));
     }
     let application_id = input.application_id;
-    let admin_id = input.uploaded_by;
+    let admin_id = input.uploaded_by_id;
     let _uploaded = upload_payment_proof_for_application(state, input).await?;
     let verified = verify_with_audit(
         state,

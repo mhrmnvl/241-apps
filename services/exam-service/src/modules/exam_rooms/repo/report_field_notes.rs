@@ -16,7 +16,7 @@ struct FieldNoteRow {
     session_id: Option<Uuid>,
     category: String,
     note: String,
-    recorded_by: Uuid,
+    recorded_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
 }
 
@@ -29,7 +29,7 @@ impl From<FieldNoteRow> for ExamRoomFieldNote {
             session_id: r.session_id,
             category: r.category,
             note: r.note,
-            recorded_by: r.recorded_by,
+            recorded_by_id: r.recorded_by_id,
             created_at: r.created_at.to_jiff(),
         }
     }
@@ -43,7 +43,7 @@ struct FieldNoteWithSlotRow {
     session_id: Option<Uuid>,
     category: String,
     note: String,
-    recorded_by: Uuid,
+    recorded_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
     room_id: Uuid,
     supervisor_slot_id: Uuid,
@@ -57,16 +57,16 @@ pub(crate) async fn record_field_note(
     assert_draft_report_tx(&mut tx, input.report_id).await?;
     let row: FieldNoteRow = sqlx::query_as(
         "INSERT INTO exam_room_field_notes
-         (report_id, student_id, session_id, category, note, recorded_by)
+         (report_id, student_id, session_id, category, note, recorded_by_id)
          VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING id, report_id, student_id, session_id, category, note, recorded_by, created_at",
+         RETURNING id, report_id, student_id, session_id, category, note, recorded_by_id, created_at",
     )
     .bind(input.report_id)
     .bind(input.student_id)
     .bind(input.session_id)
     .bind(&input.category)
     .bind(&input.note)
-    .bind(input.recorded_by)
+    .bind(input.recorded_by_id)
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -78,7 +78,7 @@ pub(crate) async fn list_field_notes_by_report(
     report_id: Uuid,
 ) -> Result<Vec<ExamRoomFieldNote>, AppError> {
     let rows: Vec<FieldNoteRow> = sqlx::query_as(
-        "SELECT id, report_id, student_id, session_id, category, note, recorded_by, created_at
+        "SELECT id, report_id, student_id, session_id, category, note, recorded_by_id, created_at
          FROM exam_room_field_notes WHERE report_id = $1
          ORDER BY created_at ASC, id ASC",
     )
@@ -97,7 +97,7 @@ pub(crate) async fn list_field_notes_for_slots(
     }
     let rows: Vec<FieldNoteWithSlotRow> = sqlx::query_as(
         "SELECT fn.id, fn.report_id, fn.student_id, fn.session_id, fn.category,
-                fn.note, fn.recorded_by, fn.created_at,
+                fn.note, fn.recorded_by_id, fn.created_at,
                 r.room_id, r.supervisor_slot_id
          FROM exam_room_field_notes fn
          JOIN exam_room_reports r ON r.id = fn.report_id
@@ -117,7 +117,7 @@ pub(crate) async fn list_field_notes_for_slots(
                 session_id: r.session_id,
                 category: r.category,
                 note: r.note,
-                recorded_by: r.recorded_by,
+                recorded_by_id: r.recorded_by_id,
                 created_at: r.created_at.to_jiff(),
             },
             room_id: r.room_id,

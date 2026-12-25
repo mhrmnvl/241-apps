@@ -19,7 +19,7 @@ const ORDERED_TYPES: [ExamType; 4] = [
 #[derive(FromRow)]
 struct PresetRow {
     id: Uuid,
-    name: String,
+    r#type: String,
     policy: Value,
     updated_at: jiff_sqlx::Timestamp,
 }
@@ -29,7 +29,7 @@ pub(crate) async fn find_preset(
     exam_type: ExamType,
 ) -> Result<Option<(Uuid, Value)>, AppError> {
     let row: Option<(Uuid, Value)> =
-        sqlx::query_as("SELECT id, policy FROM exam_policy_presets WHERE name = $1")
+        sqlx::query_as("SELECT id, policy FROM exam_policy_presets WHERE type = $1")
             .bind(exam_type.as_str())
             .fetch_optional(pool)
             .await?;
@@ -37,17 +37,17 @@ pub(crate) async fn find_preset(
 }
 
 pub(crate) async fn list_presets(pool: &PgPool) -> Result<Vec<PolicyPresetRecord>, AppError> {
-    let names: Vec<&str> = ORDERED_TYPES.iter().map(|t| t.as_str()).collect();
+    let types: Vec<&str> = ORDERED_TYPES.iter().map(|t| t.as_str()).collect();
     let rows: Vec<PresetRow> = sqlx::query_as(
-        "SELECT id, name, policy, updated_at FROM exam_policy_presets WHERE name = ANY($1)",
+        "SELECT id, type, policy, updated_at FROM exam_policy_presets WHERE type = ANY($1)",
     )
-    .bind(&names)
+    .bind(&types)
     .fetch_all(pool)
     .await?;
     let mut by_type = HashMap::with_capacity(rows.len());
     for row in rows {
-        let exam_type = ExamType::from_str(&row.name)
-            .map_err(|err| AppError::internal(format!("corrupt preset name: {err}")))?;
+        let exam_type = ExamType::from_str(&row.r#type)
+            .map_err(|err| AppError::internal(format!("corrupt preset type: {err}")))?;
         by_type.insert(exam_type, row);
     }
     let mut out = Vec::with_capacity(ORDERED_TYPES.len());
@@ -72,7 +72,7 @@ pub(crate) async fn update_preset(
 ) -> Result<Option<PolicyPresetRecord>, AppError> {
     let mut tx = pool.begin().await?;
     let Some(locked) = sqlx::query_as::<_, PresetRow>(
-        "SELECT id, name, policy, updated_at FROM exam_policy_presets WHERE name = $1 FOR UPDATE",
+        "SELECT id, type, policy, updated_at FROM exam_policy_presets WHERE type = $1 FOR UPDATE",
     )
     .bind(exam_type.as_str())
     .fetch_optional(&mut *tx)
@@ -87,8 +87,8 @@ pub(crate) async fn update_preset(
         serde_json::to_value(merged).map_err(|e| AppError::internal(e.to_string()))?;
     let updated: PresetRow = sqlx::query_as(
         "UPDATE exam_policy_presets SET policy = $2, updated_at = NOW()
-         WHERE name = $1
-         RETURNING id, name, policy, updated_at",
+         WHERE type = $1
+         RETURNING id, type, policy, updated_at",
     )
     .bind(exam_type.as_str())
     .bind(&policy_json)
@@ -128,7 +128,7 @@ mod tests {
         assert_eq!(bad_patch.status_code(), StatusCode::BAD_REQUEST);
 
         sqlx::query(
-            "UPDATE exam_policy_presets SET policy = '{\"violationLimit\": 0}'::jsonb WHERE name = 'DAILY'",
+            "UPDATE exam_policy_presets SET policy = '{\"violationLimit\": 0}'::jsonb WHERE type = 'DAILY'",
         )
         .execute(&pool)
         .await?;

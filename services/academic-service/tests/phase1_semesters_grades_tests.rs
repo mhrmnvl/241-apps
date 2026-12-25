@@ -1,6 +1,7 @@
 mod common;
 
 use axum::http::{Method, StatusCode};
+use common::semester_types::insert_semester_type;
 use common::{TestApp, TestResult, send_json};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -61,14 +62,6 @@ async fn insert_year(
     .bind(is_active)
     .fetch_one(pool)
     .await
-}
-
-async fn insert_sem_type(pool: &PgPool, name: &str, sequence: i32) -> Result<Uuid, sqlx::Error> {
-    sqlx::query_scalar("INSERT INTO semester_types (name, sequence) VALUES ($1, $2) RETURNING id")
-        .bind(name)
-        .bind(sequence)
-        .fetch_one(pool)
-        .await
 }
 
 async fn insert_semester(
@@ -183,9 +176,8 @@ async fn semester_by_academic_year_ordered_sequence_desc_without_student_service
 ) -> TestResult {
     let app = TestApp::new(pool.clone());
     let year_id = insert_year(&pool, "2025/2026", 2025, true).await?;
-    let odd_type = insert_sem_type(&pool, "ODD", 1).await?;
-    let even_type = insert_sem_type(&pool, "EVEN", 2).await?;
-    let alpha_type = insert_sem_type(&pool, "ALPHA", 2).await?;
+    let odd_type = insert_semester_type(&pool, "ODD", 1).await?;
+    let even_type = insert_semester_type(&pool, "EVEN", 2).await?;
     let odd_id = insert_semester(
         &pool,
         year_id,
@@ -204,7 +196,6 @@ async fn semester_by_academic_year_ordered_sequence_desc_without_student_service
         Some("2026-06-20"),
     )
     .await?;
-    let alpha_id = insert_semester(&pool, year_id, alpha_type, false, None, None).await?;
 
     let path = format!("/semesters/by-academic-year/{year_id}");
     assert_eq!(
@@ -218,10 +209,10 @@ async fn semester_by_academic_year_ordered_sequence_desc_without_student_service
     assert_eq!(st, StatusCode::OK);
     let items: Vec<StudentSemesterWire> = serde_json::from_value(body["data"].clone())?;
     let ids: Vec<Uuid> = items.iter().map(|item| item.id).collect();
-    assert_eq!(ids, vec![alpha_id, even_id, odd_id]);
-    assert_eq!(items[1].start_date.as_deref(), Some("2026-01-05"));
-    assert_eq!(items[1].end_date.as_deref(), Some("2026-06-20"));
-    assert_eq!(items[2].start_date.as_deref(), Some("2025-07-14"));
+    assert_eq!(ids, vec![even_id, odd_id]);
+    assert_eq!(items[0].start_date.as_deref(), Some("2026-01-05"));
+    assert_eq!(items[0].end_date.as_deref(), Some("2026-06-20"));
+    assert_eq!(items[1].start_date.as_deref(), Some("2025-07-14"));
     assert_eq!(app.student_lookup.call_count(), 0);
     Ok(())
 }
@@ -266,6 +257,7 @@ async fn assert_semester_context_and_summary(
         sum_body["data"],
         json!({
             "id": active_id,
+            "typeCode": "EVEN",
             "typeName": "EVEN",
             "academicYearName": "2026/2027"
         })
@@ -324,8 +316,8 @@ async fn semester_list_and_active_wire_compat_library_counseling_student(
     let app = TestApp::new(pool.clone());
     let y2025 = insert_year(&pool, "2025/2026", 2025, false).await?;
     let y2026 = insert_year(&pool, "2026/2027", 2026, true).await?;
-    let odd = insert_sem_type(&pool, "ODD", 1).await?;
-    let even = insert_sem_type(&pool, "EVEN", 2).await?;
+    let odd = insert_semester_type(&pool, "ODD", 1).await?;
+    let even = insert_semester_type(&pool, "EVEN", 2).await?;
 
     let s_old = insert_semester(&pool, y2025, even, false, None, None).await?;
     let s_odd = insert_semester(
@@ -650,8 +642,8 @@ async fn semester_lifecycle_date_validation_and_dependent_guard(pool: PgPool) ->
     grant_semester_perms(&app).await;
     let active_year = insert_year(&pool, "2025/2026", 2025, true).await?;
     let inactive_year = insert_year(&pool, "2024/2025", 2024, false).await?;
-    let odd_type = insert_sem_type(&pool, "ODD", 1).await?;
-    let even_type = insert_sem_type(&pool, "EVEN", 2).await?;
+    let odd_type = insert_semester_type(&pool, "ODD", 1).await?;
+    let even_type = insert_semester_type(&pool, "EVEN", 2).await?;
 
     let sem_id =
         assert_semester_create_validation(&app, active_year, inactive_year, odd_type).await?;
@@ -669,7 +661,7 @@ async fn semester_delete_blocks_for_supervisor_structure_and_calendar_dependents
     let app = TestApp::new(pool.clone());
     grant_semester_perms(&app).await;
     let year_id = insert_year(&pool, "2025/2026", 2025, true).await?;
-    let odd_type = insert_sem_type(&pool, "ODD", 1).await?;
+    let odd_type = insert_semester_type(&pool, "ODD", 1).await?;
     let sem_id = insert_semester(&pool, year_id, odd_type, false, None, None).await?;
     let classroom_id = seed_classroom(&pool, year_id, 8, "8A").await?;
     let path = format!("/semesters/{sem_id}");
@@ -736,8 +728,8 @@ async fn semester_public_list_enriches_counts_and_clamps_pagination(pool: PgPool
     grant_semester_perms(&app).await;
     let y2025 = insert_year(&pool, "2025/2026", 2025, true).await?;
     let y2024 = insert_year(&pool, "2024/2025", 2024, false).await?;
-    let odd = insert_sem_type(&pool, "ODD", 1).await?;
-    let even = insert_sem_type(&pool, "EVEN", 2).await?;
+    let odd = insert_semester_type(&pool, "ODD", 1).await?;
+    let even = insert_semester_type(&pool, "EVEN", 2).await?;
 
     let s2025_odd = insert_semester(&pool, y2025, odd, true, None, None).await?;
     let s2025_even = insert_semester(&pool, y2025, even, false, None, None).await?;
@@ -1150,8 +1142,8 @@ async fn semester_parallel_activate_idempotency_and_fail_closed_503(pool: PgPool
     grant_semester_perms(&app).await;
     let active_year = insert_year(&pool, "2025/2026", 2025, true).await?;
     let inactive_year = insert_year(&pool, "2024/2025", 2024, false).await?;
-    let odd = insert_sem_type(&pool, "ODD", 1).await?;
-    let even = insert_sem_type(&pool, "EVEN", 2).await?;
+    let odd = insert_semester_type(&pool, "ODD", 1).await?;
+    let even = insert_semester_type(&pool, "EVEN", 2).await?;
     let sem_a = insert_semester(&pool, active_year, odd, false, None, None).await?;
     let sem_b = insert_semester(&pool, active_year, even, false, None, None).await?;
     let sem_inactive_year = insert_semester(&pool, inactive_year, odd, false, None, None).await?;

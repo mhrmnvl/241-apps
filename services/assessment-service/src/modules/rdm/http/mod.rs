@@ -18,7 +18,7 @@ use super::dtos::{
 use super::dtos_push::{
     PushRdmAllRequest, PushRdmRequest, RdmAccountResponseDto, RdmLastPushDto,
     RdmPushBatchResponseDto, RdmPushDifferenceDto, RdmPushResponseDto, RdmPushStatus,
-    RdmPushStatusRowDto, RdmPushStep, SaveRdmAccountRequest,
+    RdmPushStatusRowDto, RdmPushStep, RdmRowStatus, SaveRdmAccountRequest,
 };
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
@@ -67,6 +67,7 @@ use crate::state::AssessmentState;
         RdmPushDifferenceDto,
         RdmPushResponseDto,
         RdmLastPushDto,
+        RdmRowStatus,
         RdmPushStatusRowDto,
     ))
 )]

@@ -10,7 +10,7 @@ use crate::modules::exam_rooms::domain::reports::{
 };
 
 pub(crate) const REPORT_COLS: &str = "id, room_id, supervisor_slot_id, condition, incident_notes,
-    submitted_by_user_id, submitted_at, verified_by_user_id, verified_at, status,
+    submitted_by_id, submitted_at, verified_by_id, verified_at, status,
     attachment_storage_key, attachment_mime_type, attachment_size_bytes,
     attachment_original_name, attachment_uploaded_by_id, attachment_uploaded_at,
     created_at, updated_at";
@@ -22,9 +22,9 @@ pub(crate) struct ReportRow {
     supervisor_slot_id: Uuid,
     condition: String,
     incident_notes: Option<String>,
-    submitted_by_user_id: Option<Uuid>,
+    submitted_by_id: Option<Uuid>,
     submitted_at: Option<jiff_sqlx::Timestamp>,
-    verified_by_user_id: Option<Uuid>,
+    verified_by_id: Option<Uuid>,
     verified_at: Option<jiff_sqlx::Timestamp>,
     status: String,
     attachment_storage_key: Option<String>,
@@ -72,9 +72,9 @@ impl TryFrom<ReportRow> for ExamRoomReport {
             supervisor_slot_id: r.supervisor_slot_id,
             condition: RoomExecutionCondition::from_str(&r.condition)?,
             incident_notes: r.incident_notes,
-            submitted_by_user_id: r.submitted_by_user_id,
+            submitted_by_id: r.submitted_by_id,
             submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
-            verified_by_user_id: r.verified_by_user_id,
+            verified_by_id: r.verified_by_id,
             verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
             status: RoomReportStatus::from_str(&r.status)?,
             attachment,

@@ -130,7 +130,7 @@ async fn update_draft_body_in_tx(
              use_digital_signature = COALESCE($18, use_digital_signature),
              use_digital_stamp = COALESCE($19, use_digital_stamp),
              notes = CASE WHEN $20 THEN $21 ELSE notes END,
-             updated_by_user_id = $22,
+             updated_by_id = $22,
              updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL",
     )

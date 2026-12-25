@@ -19,7 +19,7 @@ use crate::state::EmployeeState;
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListComponentsQuery {
-    pub include_inactive: Option<bool>,
+    pub is_active: Option<bool>,
 }
 
 pub(super) fn router() -> Router<EmployeeState> {
@@ -51,7 +51,7 @@ pub(crate) async fn handle_list_components(
     Query(query): Query<ListComponentsQuery>,
 ) -> Result<ApiResponse<Vec<SalaryComponentDto>>, AppError> {
     assert_permissions(&user, &["payroll-components.read"])?;
-    let items = use_cases::list(&state.pool, query.include_inactive.unwrap_or(false)).await?;
+    let items = use_cases::list(&state.pool, query.is_active).await?;
     Ok(ApiResponse::ok(items))
 }
 

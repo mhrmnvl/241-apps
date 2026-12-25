@@ -67,7 +67,7 @@ export function createClassroomColumns(
   if (actions.showActions !== false) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) => {
         const classroom = row.original
         return h(ActionCell, {

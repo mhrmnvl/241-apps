@@ -14,7 +14,7 @@ describe('CocurricularActivityDialog', () => {
           description: 'Kajian rutin',
           canEdit: true,
           submittedAt: null,
-          hasUnsentChanges: false,
+          submissionStatus: 'NOT_SUBMITTED',
         },
         dimensions: [{ group: 'Panca Cinta', label: 'Keimanan' }],
         saving: false,

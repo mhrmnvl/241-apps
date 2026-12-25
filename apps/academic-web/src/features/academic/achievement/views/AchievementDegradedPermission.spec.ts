@@ -75,7 +75,7 @@ describe('AchievementView degraded permission handling', () => {
       {
         id: 's1',
         isActive: true,
-        type: { name: 'ODD' },
+        type: { name: 'Ganjil' },
         academicYear: { id: 'y1', name: '2025/2026' },
       },
     ])

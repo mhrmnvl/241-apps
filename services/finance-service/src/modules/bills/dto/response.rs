@@ -1,13 +1,15 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::time::{jakarta_tz, today_jakarta};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::bills::domain::{
-    BillAdjustmentRow, BillItemRow, BillRow, compute_bill_item_remaining, compute_bill_remaining,
+    BillAdjustmentRow, BillItemRow, BillRow, bill_schedule_status, compute_bill_item_remaining,
+    compute_bill_remaining,
 };
-use crate::shared::enums::{BillAdjustmentKind, BillStatus, PayerKind};
+use crate::shared::enums::{BillAdjustmentKind, BillScheduleStatus, BillStatus, PayerKind};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -42,7 +44,7 @@ pub struct BillAdjustmentDto {
     pub kind: BillAdjustmentKind,
     pub amount: i64,
     pub reason: String,
-    pub approved_by: Uuid,
+    pub approved_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
 }
@@ -72,11 +74,12 @@ pub struct StudentBillDto {
     pub paid_amount: i64,
     pub remaining_amount: i64,
     pub status: BillStatus,
+    pub schedule_status: BillScheduleStatus,
     pub max_installment_semesters: Option<i32>,
     pub note: Option<String>,
     pub void_reason: Option<String>,
     pub issue_journal_entry_id: Option<Uuid>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub items: Vec<BillItemDto>,
@@ -127,7 +130,7 @@ impl From<BillAdjustmentRow> for BillAdjustmentDto {
             kind: adj.kind,
             amount: adj.amount,
             reason: adj.reason,
-            approved_by: adj.approved_by,
+            approved_by_id: adj.approved_by_id,
             journal_entry_id: adj.journal_entry_id,
             created_at: adj.created_at,
         }
@@ -160,11 +163,16 @@ impl From<BillRow> for StudentBillDto {
             paid_amount: bill.paid_amount,
             remaining_amount,
             status: bill.status,
+            schedule_status: bill_schedule_status(
+                remaining_amount,
+                bill.due_date,
+                today_jakarta(&jakarta_tz()),
+            ),
             max_installment_semesters: bill.max_installment_semesters,
             note: bill.note,
             void_reason: bill.void_reason,
             issue_journal_entry_id: bill.issue_journal_entry_id,
-            created_by: bill.created_by,
+            created_by_id: bill.created_by_id,
             created_at: bill.created_at,
             updated_at: bill.updated_at,
             items: bill.items.into_iter().map(BillItemDto::from).collect(),

@@ -7,7 +7,7 @@ use utoipa::OpenApi;
 
 use crate::modules::exam_activities::ExamOfflineKind;
 use crate::modules::exam_offline::domain::{
-    OfflineImportSkipReason, OfflinePublicationStatus, OfflineStudentState,
+    OfflineImportSkipReason, OfflinePublicationStatus, OfflineStudentStatus,
 };
 use crate::modules::exam_offline::dtos::{
     OfflineImportForm, OfflineImportRejectionDto, OfflineImportResultDto, OfflineImportSkipDto,
@@ -36,7 +36,7 @@ pub(super) const GRADE_PERMS: &[&str] = &["exam-grading.grade", "exam-grading.ma
     components(schemas(
         ExamOfflineKind,
         OfflinePublicationStatus,
-        OfflineStudentState,
+        OfflineStudentStatus,
         OfflineImportSkipReason,
         SaveOfflineScoreRequest,
         RequestOfflinePublicationRequest,

@@ -28,7 +28,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
         limit: pagination.limit,
         offset: pagination.offset,
         status: query.status,
-        submitted_by: query.submitted_by,
+        submitted_by_id: query.submitted_by_id,
         from_date: query.from_date,
         to_date: query.to_date,
         search_pattern,

@@ -97,7 +97,7 @@ pub(crate) async fn handle_add_payment(
         .map_err(|_| AppError::bad_request("INVALID_BANK_ACCOUNT"))?;
     let input = UploadPaymentProofInput {
         application_id,
-        uploaded_by: admin_id,
+        uploaded_by_id: admin_id,
         bank_name: parts.fields.remove("bankName").unwrap_or_default(),
         bank_account_id,
         sender_account_name: parts.fields.remove("senderAccountName").unwrap_or_default(),

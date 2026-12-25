@@ -14,7 +14,6 @@ export {
   compareAssessmentItems,
   isAssessmentType,
   isTypeInCategory,
-  summarizeGradingStatus,
 } from './constants/category'
 export { assessmentItemQueryKeys } from './queryKeys'
 export { assessmentItemRoutes } from './routes'

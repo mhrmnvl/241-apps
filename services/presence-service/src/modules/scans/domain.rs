@@ -81,8 +81,8 @@ pub struct ListScansFilter {
     pub device_id: Option<Uuid>,
     pub credential_id: Option<Uuid>,
     pub outcome: Option<ScanOutcome>,
-    pub date_from: Option<Timestamp>,
-    pub date_to: Option<Timestamp>,
+    pub from_date: Option<Timestamp>,
+    pub to_date: Option<Timestamp>,
 }
 
 pub fn validate_scan_code(raw: &str) -> Result<String, AppError> {

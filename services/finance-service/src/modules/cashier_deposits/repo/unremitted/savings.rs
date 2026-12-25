@@ -9,7 +9,7 @@ use crate::shared::enums::CashierDepositSourceType;
 const QUERY_SQL: &str = "\
     SELECT sst.id, sst.slip_number, sst.transaction_date, ssa.user_id, \
            sst.cash_account_id, ca.name AS cash_account_name, \
-           sst.amount, sst.processed_by, sst.note, sst.created_at \
+           sst.amount, sst.processed_by_id, sst.note, sst.created_at \
     FROM student_savings_transactions sst \
     JOIN student_savings_accounts ssa ON ssa.id = sst.savings_account_id \
     JOIN cash_accounts ca ON ca.id = sst.cash_account_id \
@@ -20,7 +20,7 @@ const QUERY_SQL: &str = "\
           SELECT 1 FROM cashier_deposit_items cdi \
           WHERE cdi.savings_transaction_id = sst.id AND cdi.is_active = true \
       ) \
-      AND ($1::uuid IS NULL OR sst.processed_by = $1) \
+      AND ($1::uuid IS NULL OR sst.processed_by_id = $1) \
       AND ($2::uuid IS NULL OR sst.cash_account_id = $2) \
       AND ($3::date IS NULL OR sst.transaction_date >= $3) \
       AND ($4::date IS NULL OR sst.transaction_date <= $4) \
@@ -38,7 +38,7 @@ struct SavingsUnremittedRow {
     cash_account_id: Uuid,
     cash_account_name: String,
     amount: i64,
-    processed_by: Uuid,
+    processed_by_id: Uuid,
     note: Option<String>,
     created_at: jiff_sqlx::Timestamp,
 }
@@ -49,7 +49,7 @@ pub(super) async fn query(
 ) -> Result<Vec<UnremittedCashReceiptRow>, AppError> {
     let matched_ids: &[Uuid] = filter.savings_search_user_ids.as_deref().unwrap_or(&[]);
     let rows: Vec<SavingsUnremittedRow> = sqlx::query_as(QUERY_SQL)
-        .bind(filter.received_by)
+        .bind(filter.received_by_id)
         .bind(filter.cash_account_id)
         .bind((filter.from_date).map(jiff_sqlx::Date::from))
         .bind((filter.to_date).map(jiff_sqlx::Date::from))
@@ -79,7 +79,7 @@ fn map_row(row: SavingsUnremittedRow) -> UnremittedCashReceiptRow {
         cash_account_id: row.cash_account_id,
         cash_account_name: row.cash_account_name,
         amount: row.amount,
-        actor_id: row.processed_by,
+        actor_id: row.processed_by_id,
         note: row.note,
         created_at: row.created_at.to_jiff(),
     }

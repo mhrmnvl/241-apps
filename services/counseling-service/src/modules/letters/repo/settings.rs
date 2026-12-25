@@ -10,7 +10,7 @@ const SETTINGS_COLS: &str = "
     id, institution_code, academic_year_code, number_pattern, default_city,
     arabic_institution_name, institution_title, address_lines, phone, email,
     accreditation_bar, closing_motto_arabic, logo_attachment_id, stamp_attachment_id,
-    updated_by_user_id, updated_at
+    updated_by_id, updated_at
 ";
 
 pub(in crate::modules::letters) async fn get_settings(
@@ -42,7 +42,7 @@ pub(in crate::modules::letters) async fn update_settings(
              email = $9,
              accreditation_bar = $10,
              closing_motto_arabic = $11,
-             updated_by_user_id = $12,
+             updated_by_id = $12,
              updated_at = now()
          WHERE key = 'default'
          RETURNING {SETTINGS_COLS}"
@@ -89,7 +89,7 @@ pub(in crate::modules::letters) async fn update_asset(
     };
     let sql = format!(
         "UPDATE counseling_letter_settings
-         SET {column} = $1, updated_by_user_id = $2, updated_at = now()
+         SET {column} = $1, updated_by_id = $2, updated_at = now()
          WHERE key = 'default'
          RETURNING {SETTINGS_COLS}"
     );

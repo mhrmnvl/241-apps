@@ -1030,7 +1030,7 @@ async fn late_documents_handles_dates_missing_upload_and_decide(pool: PgPool) ->
     let (s_list, list) = send_json(
         &h.router,
         Method::GET,
-        "/admissions/late-documents?state=OPEN",
+        "/admissions/late-documents?status=OPEN",
         Some("admin-token"),
         None,
     )
@@ -1038,7 +1038,7 @@ async fn late_documents_handles_dates_missing_upload_and_decide(pool: PgPool) ->
     assert_eq!(s_list, StatusCode::OK);
     assert_eq!(list["meta"]["datesMissing"], json!(["start", "end"]));
     assert_eq!(list["meta"]["counts"]["onTime"], 1);
-    assert_eq!(list["data"][0]["state"], "MISSING");
+    assert_eq!(list["data"][0]["status"], "MISSING");
 
     let (s_up, up) = send_file_upload(
         &h.router,

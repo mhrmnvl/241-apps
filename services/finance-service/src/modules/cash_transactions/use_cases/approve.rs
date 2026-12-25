@@ -80,7 +80,7 @@ async fn approve_in_tx(
         tx,
         ApproveCashTxParams {
             id: existing.id,
-            approved_by: actor_id,
+            approved_by_id: actor_id,
             approved_at: Timestamp::now(),
             journal_entry_id: entry.id,
             budget_warning_confirmed: confirm_over_budget,

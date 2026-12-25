@@ -9,7 +9,7 @@ struct HomepageSectionDbRow {
     id: Uuid,
     key: String,
     item_count: i32,
-    is_enabled: bool,
+    is_active: bool,
     display_order: i32,
 }
 
@@ -19,7 +19,7 @@ impl HomepageSectionDbRow {
             id: self.id,
             key: self.key,
             item_count: self.item_count,
-            is_enabled: self.is_enabled,
+            is_active: self.is_active,
             display_order: self.display_order,
         }
     }
@@ -27,7 +27,7 @@ impl HomepageSectionDbRow {
 
 pub(crate) async fn list_sections(pool: &PgPool) -> Result<Vec<HomepageSectionRecord>, AppError> {
     let rows: Vec<HomepageSectionDbRow> = sqlx::query_as(
-        "SELECT id, key, item_count, is_enabled, display_order
+        "SELECT id, key, item_count, is_active, display_order
          FROM portal_homepage_sections
          ORDER BY display_order ASC, id ASC",
     )
@@ -43,9 +43,9 @@ pub(crate) async fn list_enabled_sections(
     pool: &PgPool,
 ) -> Result<Vec<HomepageSectionRecord>, AppError> {
     let rows: Vec<HomepageSectionDbRow> = sqlx::query_as(
-        "SELECT id, key, item_count, is_enabled, display_order
+        "SELECT id, key, item_count, is_active, display_order
          FROM portal_homepage_sections
-         WHERE is_enabled = TRUE
+         WHERE is_active = TRUE
          ORDER BY display_order ASC, id ASC",
     )
     .fetch_all(pool)
@@ -60,21 +60,21 @@ pub(crate) async fn update_section(
     pool: &PgPool,
     key: &str,
     item_count: Option<i32>,
-    is_enabled: Option<bool>,
+    is_active: Option<bool>,
     display_order: Option<i32>,
 ) -> Result<Option<HomepageSectionRecord>, AppError> {
     let row: Option<HomepageSectionDbRow> = sqlx::query_as(
         "UPDATE portal_homepage_sections
          SET item_count = COALESCE($2, item_count),
-             is_enabled = COALESCE($3, is_enabled),
+             is_active = COALESCE($3, is_active),
              display_order = COALESCE($4, display_order),
              updated_at = NOW()
          WHERE key = $1
-         RETURNING id, key, item_count, is_enabled, display_order",
+         RETURNING id, key, item_count, is_active, display_order",
     )
     .bind(key)
     .bind(item_count)
-    .bind(is_enabled)
+    .bind(is_active)
     .bind(display_order)
     .fetch_optional(pool)
     .await?;

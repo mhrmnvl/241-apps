@@ -181,7 +181,7 @@ async fn creates_all_29_tables_and_idempotent_reference_seed(pool: PgPool) -> Te
     sqlx::query(
         "INSERT INTO accounts (code, name, type, normal_balance, is_posting, is_system, is_active) \
          VALUES ('1100', 'Kas dan Setara Kas', 'ASSET', 'DEBIT', false, true, true) \
-         ON CONFLICT (code) DO NOTHING",
+         ON CONFLICT (code) WHERE deleted_at IS NULL DO NOTHING",
     )
     .execute(&pool)
     .await?;
@@ -198,7 +198,7 @@ async fn enforces_journal_lines_debit_or_credit_check(pool: PgPool) -> TestResul
         .await?;
     sqlx::query(
         "INSERT INTO journal_entries \
-         (id, entry_number, entry_date, description, source_type, created_by) \
+         (id, entry_number, entry_date, description, source_type, created_by_id) \
          VALUES ($1, 'JU-202612-0001', '2026-12-08', 'test', 'MANUAL_ADJUSTMENT', $2)",
     )
     .bind(entry_id)
@@ -253,7 +253,7 @@ async fn enforces_concession_discount_and_date_range_checks(pool: PgPool) -> Tes
     ] {
         let res = sqlx::query(
             "INSERT INTO student_fee_concessions \
-             (user_id, fee_type_id, discount_type, discount_value, effective_from, effective_to, reason, approved_by) \
+             (user_id, fee_type_id, discount_type, discount_value, effective_from, effective_to, reason, approved_by_id) \
              VALUES ($1, $2, $3, $4, $5::date, $6::date, 'invalid', $1)",
         )
         .bind(actor)
@@ -269,7 +269,7 @@ async fn enforces_concession_discount_and_date_range_checks(pool: PgPool) -> Tes
 
     sqlx::query(
         "INSERT INTO student_fee_concessions \
-         (user_id, fee_type_id, discount_type, discount_value, effective_from, effective_to, reason, approved_by) \
+         (user_id, fee_type_id, discount_type, discount_value, effective_from, effective_to, reason, approved_by_id) \
          VALUES ($1, $2, 'PERCENTAGE', 50, '2026-07-01', '2027-06-30', 'beasiswa', $1)",
     )
     .bind(actor)
@@ -286,7 +286,7 @@ async fn enforces_cashier_deposit_item_source_check_and_active_unique(pool: PgPo
     let entry_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO journal_entries \
-         (id, entry_number, entry_date, description, source_type, created_by) \
+         (id, entry_number, entry_date, description, source_type, created_by_id) \
          VALUES ($1, 'JU-202612-0002', '2026-12-08', 'pay', 'BILL_PAYMENT', $2)",
     )
     .bind(entry_id)
@@ -296,7 +296,7 @@ async fn enforces_cashier_deposit_item_source_check_and_active_unique(pool: PgPo
     let payment_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO student_payments \
-         (id, receipt_number, payment_date, payer_user_id, cash_account_id, payment_method, total_amount, received_by, journal_entry_id) \
+         (id, receipt_number, payment_date, payer_user_id, cash_account_id, payment_method, total_amount, received_by_id, journal_entry_id) \
          VALUES ($1, 'KWT-202612-0001', '2026-12-08', $2, $3, 'CASH', 150000, $2, $4)",
     )
     .bind(payment_id)
@@ -308,7 +308,7 @@ async fn enforces_cashier_deposit_item_source_check_and_active_unique(pool: PgPo
     let cash_tx_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO cash_transactions \
-         (id, document_number, direction, transaction_date, cash_account_id, fund_id, category_id, amount, description, status, created_by) \
+         (id, document_number, direction, transaction_date, cash_account_id, fund_id, category_id, amount, description, status, created_by_id) \
          VALUES ($1, 'KM-202612-0001', 'INFLOW', '2026-12-08', $2, $3, $4, 50000, 'inflow', 'APPROVED', $5)",
     )
     .bind(cash_tx_id)
@@ -321,7 +321,7 @@ async fn enforces_cashier_deposit_item_source_check_and_active_unique(pool: PgPo
     let (d1, d2) = (Uuid::new_v4(), Uuid::new_v4());
     for (did, num) in [(d1, "STR-202612-0001"), (d2, "STR-202612-0002")] {
         sqlx::query(
-            "INSERT INTO cashier_deposits (id, deposit_number, deposit_date, submitted_by, total_amount) \
+            "INSERT INTO cashier_deposits (id, deposit_number, deposit_date, submitted_by_id, total_amount) \
              VALUES ($1, $2, $3, $4, 150000)",
         )
         .bind(did)
@@ -393,7 +393,7 @@ async fn enforces_partial_unique_indexes_on_journals_budgets_and_monthly_bills(
 
     sqlx::query(
         "INSERT INTO journal_entries \
-         (entry_number, entry_date, description, source_type, source_ref, status, created_by) \
+         (entry_number, entry_date, description, source_type, source_ref, status, created_by_id) \
          VALUES ('JU-202612-0010', '2026-12-08', 'p1', 'PAYROLL_IMPORT', 'REF-1', 'POSTED', $1)",
     )
     .bind(actor)
@@ -401,7 +401,7 @@ async fn enforces_partial_unique_indexes_on_journals_budgets_and_monthly_bills(
     .await?;
     let dup_ref = sqlx::query(
         "INSERT INTO journal_entries \
-         (entry_number, entry_date, description, source_type, source_ref, status, created_by) \
+         (entry_number, entry_date, description, source_type, source_ref, status, created_by_id) \
          VALUES ('JU-202612-0011', '2026-12-08', 'p2', 'PAYROLL_IMPORT', 'REF-1', 'POSTED', $1)",
     )
     .bind(actor)
@@ -448,7 +448,7 @@ async fn assert_monthly_bill_unique(
     let bill_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO student_bills \
-         (id, bill_number, payer_user_id, payer_kind, payer_name_snapshot, payer_code_snapshot, academic_year_id, issue_date, total_amount, created_by) \
+         (id, bill_number, payer_user_id, payer_kind, payer_name_snapshot, payer_code_snapshot, academic_year_id, issue_date, total_amount, created_by_id) \
          VALUES ($1, 'INV-202612-0001', $2, 'STUDENT', 'Ahmad', '241001', $3, '2026-12-01', 150000, $2)",
     )
     .bind(bill_id)

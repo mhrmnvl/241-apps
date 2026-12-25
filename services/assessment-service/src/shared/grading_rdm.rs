@@ -154,3 +154,23 @@ pub fn rdm_parts(input: &SubjectGradeInput) -> RdmParts {
         missing_item_ids,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn report_scores_equal_the_exact_fraction() {
+        for weight in 1_i32..100 {
+            for sumatif in 0..=100 {
+                for sas in 0..=100 {
+                    let hundredths = sumatif * weight + sas * (100 - weight);
+                    let mean = (f64::from(sumatif) * f64::from(weight)
+                        + f64::from(sas) * f64::from(100 - weight))
+                        / 100.0;
+                    assert_eq!(round_half_up(mean), (hundredths + 50) / 100);
+                }
+            }
+        }
+    }
+}

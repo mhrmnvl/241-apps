@@ -33,12 +33,12 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 - **Penandatangan** — `CorrespondenceSigner` (`correspondence_signers`) — authorized correspondence signatory (`name`, `title`, optional `nip`, digital signature image) with at most one active default signer.
 - **Kategori Surat** — `LetterCategory` (`letter_categories`) & `letter_sequence_counters` — letter classification with unique active `code` (e.g., `SKep`, `SPem`, `SUnd`), `defaultLayout` (`FORMAL_LETTER` or `DECREE`), optional numbering pattern override, and per-year sequence counter.
 - **Template Surat** — `LetterTemplate` (`letter_templates`) — reusable correspondence blueprint tied to a category, specifying `layoutType`, `entitySource` (`NONE`, `STUDENT`, `EMPLOYEE`, `EMPLOYEES_MULTI`), sanitized HTML body, optional `decreeSections`, and optional appendix.
-- **Surat Keluar** — `OutgoingLetter` (`outgoing_letters`) — official outgoing correspondence (`COMPOSED`, `EXTERNAL_UPLOAD`, `RESERVED_ONLY`) moving through `DRAFT`, `RESERVED`, `ISSUED`, and `VOID`, freezing immutable `letterheadSnapshot` and `signerSnapshot` at issuance and supporting signed archive scans.
+- **Surat Keluar** — `OutgoingLetter` (`outgoing_letters`) — official outgoing correspondence (`COMPOSED`, `EXTERNAL_UPLOAD`, `RESERVED_ONLY`) moving through `DRAFT`, `RESERVED`, `ISSUED`, and `VOIDED`, freezing immutable `letterheadSnapshot` and `signerSnapshot` at issuance and supporting signed archive scans.
 - **Surat Keputusan / SK** — `LetterLayoutType::Decree` & `DecreeSections` — formal decision letter layout structured into `headerTitle`, `aboutTitle`, `considering` (Menimbang), `recalling` (Mengingat), `noticing` (Memperhatikan), `decisions` (Memutuskan), and `copies` (Tembusan).
 - **Reservasi Nomor** — `OutgoingLetterStatus::Reserved` (`POST /correspondence/outgoing-letters/reserve`) — pre-allocated official letter sequence and formatted `letterNumber` without issuing the final document yet.
 - **Surat Masuk** — `IncomingLetter` (`incoming_letters`) — logged external correspondence with sender, origin letter number, `urgency` (`NORMAL`, `IMPORTANT`, `URGENT`), summary, and optional scanned PDF/image file.
 - **Agenda Masuk** — `incoming_agenda_counters` (`agendaYear`, `agendaNumber`) — sequential per-year incoming mail registry number allocated atomically in PostgreSQL.
-- **Disposisi** — `DispositionDto` / `MyDisposition` (`letter_dispositions`) — staff follow-up assignment on an incoming letter (`PENDING`, `IN_PROGRESS`, `DONE`) with assignee snapshot, instruction, due date, completion note, and self-service `/correspondence/me/dispositions` routes.
+- **Disposisi** — `DispositionDto` / `MyDisposition` (`letter_dispositions`) — staff follow-up assignment on an incoming letter (`PENDING`, `IN_PROGRESS`, `COMPLETED`) with assignee snapshot, instruction, due date, completion note, and self-service `/correspondence/me/dispositions` routes.
 
 ## Identity & Account (`identity-service`)
 
@@ -80,7 +80,7 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 
 - **Pengaturan Akademik** — `AcademicSettingDto` (`academic_settings`) — singleton (`singleton = true`) madrasah academic configuration with `defaultPassingScore`, `weeklyHolidays`, `schoolName`, and `schoolAddress`.
 - **Tahun Ajaran** — `AcademicYearDto` (`academic_years`) — school year record (`name` in `YYYY/YYYY`, `startYear`, `isActive`) where at most one academic year is active at a time.
-- **Semester** — `SemesterDto` (`semesters`) & `SemesterTypeDto` (`semester_types`) — term (`Ganjil` / `Genap`, `startDate`, `endDate`) within an academic year where at most one semester is active, supporting atomic rollover via `POST /semester-rollovers`.
+- **Semester** — `SemesterDto` (`semesters`) & `SemesterTypeDto` (`semester_types`) — term (`Ganjil` / `Genap` on screen, `code` `ODD` / `EVEN` for programs, `startDate`, `endDate`) within an academic year where at most one semester is active, supporting atomic rollover via `POST /semester-rollovers`.
 - **Tingkat** — `GradeDto` (`grades`) & `GradeAcademicYearDto` (`grade_academic_years`) — grade level (e.g., VII, VIII, IX) mapped to an active curriculum per academic year.
 - **Kelas** — `ClassroomDto` (`classrooms`) — homeroom class section (`code`, `name`, `capacity`) tied to a grade and academic year, supporting copy-across-year and rich context lookups.
 - **Wali Kelas** — `ClassroomContextSupervisorDto` (`classroom_supervisors`) — homeroom teacher assignment linking an employee to a classroom for a semester.

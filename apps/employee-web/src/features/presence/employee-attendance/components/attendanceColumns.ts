@@ -105,7 +105,7 @@ export function createAttendanceColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const day = row.original

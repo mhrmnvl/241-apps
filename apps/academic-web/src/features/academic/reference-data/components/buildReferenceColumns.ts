@@ -39,7 +39,7 @@ export function buildReferenceColumns<T extends ReferenceRecord>(
             h(Badge, { variant: active ? 'outline' : 'secondary' }, () =>
               active
                 ? (field.trueLabel ?? 'Aktif')
-                : (field.falseLabel ?? 'Tidak Aktif'),
+                : (field.falseLabel ?? 'Nonaktif'),
             ),
           )
         },
@@ -55,6 +55,18 @@ export function buildReferenceColumns<T extends ReferenceRecord>(
           const value = row.original[field.key]
           return value === null || value === undefined ? '-' : String(value)
         },
+      }
+    }
+
+    const { options: choices } = field
+    if (choices) {
+      return {
+        accessorKey: field.key,
+        header: field.label,
+        meta: { align: 'center', mobileLabel: field.label },
+        cell: ({ row }) =>
+          choices.find((choice) => choice.value === row.original[field.key])
+            ?.label ?? '-',
       }
     }
 

@@ -30,8 +30,7 @@ export interface InstitutionKpiItem {
 export function formatSemesterName(
   semester?: { name?: string | null; academicYearName?: string | null } | null,
 ): string {
-  const raw = semester?.name?.trim() ?? ''
-  const term = raw === 'ODD' ? 'Ganjil' : raw === 'EVEN' ? 'Genap' : raw
+  const term = semester?.name?.trim() ?? ''
   const year = semester?.academicYearName?.trim() ?? ''
   if (term && year && !term.includes(year)) return `${term} ${year}`
   return term || year || '-'
@@ -41,17 +40,15 @@ export function summarizeRdmStatus(
   rows?: RdmPushStatusRowDto[],
 ): InstitutionRdmStats | null {
   if (!rows) return null
-  let success = 0
-  let ready = 0
-  let failed = 0
-  let notReady = 0
-  for (const row of rows) {
-    if (row.lastPush?.status === 'SUCCESS') success += 1
-    else if (row.lastPush?.status === 'FAILED') failed += 1
-    else if (!row.lastPush && row.accountVerified && row.hasSnapshot) ready += 1
-    else notReady += 1
+  const count = (...statuses: RdmPushStatusRowDto['status'][]) =>
+    rows.filter((row) => statuses.includes(row.status)).length
+  return {
+    total: rows.length,
+    success: count('SUCCESS'),
+    ready: count('READY'),
+    failed: count('FAILED'),
+    notReady: count('NOT_READY', 'SKIPPED'),
   }
-  return { total: rows.length, success, ready, failed, notReady }
 }
 
 export function buildInstitutionKpis(input: {

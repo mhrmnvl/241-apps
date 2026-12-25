@@ -39,8 +39,7 @@ export function buildScheduleColumns(
   const subjectOf = (schedule: ExamSchedule) =>
     options.subjectName?.(schedule) ?? schedule.packageTitle ?? '-'
 
-  const phase = (schedule: ExamSchedule) =>
-    schedulePhase(schedule, options.now())
+  const phase = (schedule: ExamSchedule) => schedulePhase(schedule)
 
   return [
     {
@@ -152,11 +151,7 @@ export function buildScheduleColumns(
       header: 'Aksi',
       enableSorting: false,
       cell: ({ row }) => {
-        const { canEdit, items } = scheduleActions(
-          row.original,
-          options,
-          options.now(),
-        )
+        const { canEdit, items } = scheduleActions(row.original, options)
         if (!canEdit && items.length === 0) return null
         return h(ActionCell, {
           editLabel: 'Ubah',

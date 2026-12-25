@@ -413,6 +413,9 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "dispositionStatus": {
+                "$ref": "#/components/schemas/IncomingDispositionStatus"
+              },
               "dispositions": {
                 "items": {
                   "$ref": "#/components/schemas/DispositionDto"
@@ -496,6 +499,7 @@
               "senderName",
               "subject",
               "urgency",
+              "dispositionStatus",
               "dispositions",
               "createdById",
               "createdAt",
@@ -2339,7 +2343,7 @@
         "enum": [
           "PENDING",
           "IN_PROGRESS",
-          "DONE"
+          "COMPLETED"
         ],
         "type": "string"
       },
@@ -2438,12 +2442,12 @@
         ],
         "type": "object"
       },
-      "IncomingDispositionStatusFilter": {
+      "IncomingDispositionStatus": {
         "enum": [
           "NONE",
           "PENDING",
           "IN_PROGRESS",
-          "DONE"
+          "COMPLETED"
         ],
         "type": "string"
       },
@@ -2464,6 +2468,9 @@
           "createdById": {
             "format": "uuid",
             "type": "string"
+          },
+          "dispositionStatus": {
+            "$ref": "#/components/schemas/IncomingDispositionStatus"
           },
           "dispositions": {
             "items": {
@@ -2548,6 +2555,7 @@
           "senderName",
           "subject",
           "urgency",
+          "dispositionStatus",
           "dispositions",
           "createdById",
           "createdAt",
@@ -3526,7 +3534,7 @@
           "DRAFT",
           "RESERVED",
           "ISSUED",
-          "VOID"
+          "VOIDED"
         ],
         "type": "string"
       },
@@ -3550,6 +3558,9 @@
                 "createdById": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "dispositionStatus": {
+                  "$ref": "#/components/schemas/IncomingDispositionStatus"
                 },
                 "dispositions": {
                   "items": {
@@ -3634,6 +3645,7 @@
                 "senderName",
                 "subject",
                 "urgency",
+                "dispositionStatus",
                 "dispositions",
                 "createdById",
                 "createdAt",
@@ -5004,7 +5016,7 @@
           },
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": [
@@ -5514,7 +5526,7 @@
             "schema": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/IncomingDispositionStatusFilter"
+                  "$ref": "#/components/schemas/IncomingDispositionStatus"
                 },
                 {
                   "type": "null"
@@ -7381,7 +7393,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": [
@@ -7711,7 +7723,7 @@
           },
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": [

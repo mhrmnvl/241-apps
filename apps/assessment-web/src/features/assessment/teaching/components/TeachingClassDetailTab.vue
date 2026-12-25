@@ -89,11 +89,7 @@ const semesterName = computed(() => {
   const match = semestersQuery.data.value?.find(
     (s) => s.id === props.assignment.semesterId,
   )
-  const raw = match?.type?.name?.trim()
-  if (!raw) return '-'
-  if (raw.toUpperCase() === 'ODD') return 'Ganjil'
-  if (raw.toUpperCase() === 'EVEN') return 'Genap'
-  return raw
+  return match?.type?.name ?? '-'
 })
 </script>
 

@@ -41,8 +41,7 @@ export const settingsService = {
     }
   },
 
-  listSigners: (includeInactive = true): Promise<CorrespondenceSigner[]> =>
-    settingsApi.listSigners(includeInactive),
+  listSigners: (): Promise<CorrespondenceSigner[]> => settingsApi.listSigners(),
 
   createSigner: (payload: CreateSignerPayload): Promise<CorrespondenceSigner> =>
     settingsApi.createSigner(payload),
