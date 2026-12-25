@@ -27,8 +27,32 @@ const STATUS_WORDS: &str = "
       AND pg_get_constraintdef(oid) ~ '''(VOID|DONE|FINISHED|CANCELED)'''
     ORDER BY 1";
 
+const MOMENTS: &str = "
+    SELECT c.relname || ' needs ' || needed.name
+    FROM pg_class c
+    CROSS JOIN (VALUES ('created_at'), ('updated_at')) needed (name)
+    WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace
+      AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'id')
+      AND NOT EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = needed.name
+                      AND a.attnotnull AND a.atthasdef AND a.atttypid = 'timestamptz'::regtype)
+    ORDER BY 1";
+
+const CHANGE_TRIGGER: &str = "
+    SELECT c.relname || ' needs the trigger set_updated_at'
+    FROM pg_class c
+    JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'updated_at'
+    WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace
+      AND NOT EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid = c.oid AND t.tgname = 'set_updated_at')
+    ORDER BY 1";
+
 async fn check(pool: PgPool) -> TestResult {
-    for rule in [PERSON_COLUMNS, REUSABLE_CODES, STATUS_WORDS] {
+    for rule in [
+        PERSON_COLUMNS,
+        REUSABLE_CODES,
+        STATUS_WORDS,
+        MOMENTS,
+        CHANGE_TRIGGER,
+    ] {
         let broken: Vec<String> = sqlx::query_scalar(rule).fetch_all(&pool).await?;
         assert!(broken.is_empty(), "{broken:#?}");
     }
@@ -103,4 +127,40 @@ async fn presence_follows_the_table_rules(pool: PgPool) -> TestResult {
 #[sqlx::test(migrations = "../../services/student-service/migrations")]
 async fn student_follows_the_table_rules(pool: PgPool) -> TestResult {
     check(pool).await
+}
+
+#[sqlx::test(migrations = "../../services/identity-service/migrations")]
+async fn a_change_moves_updated_at_unless_the_change_sets_it(pool: PgPool) -> TestResult {
+    let old = "2020-01-01T00:00:00Z";
+    let religion: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO religions (name, created_at, updated_at)
+         VALUES ('Contoh', $1::timestamptz, $1::timestamptz) RETURNING id",
+    )
+    .bind(old)
+    .fetch_one(&pool)
+    .await?;
+    let moved = "SELECT updated_at > created_at FROM religions WHERE id = $1";
+
+    sqlx::query("UPDATE religions SET name = 'Contoh 2' WHERE id = $1")
+        .bind(religion)
+        .execute(&pool)
+        .await?;
+    assert!(
+        sqlx::query_scalar::<_, bool>(moved)
+            .bind(religion)
+            .fetch_one(&pool)
+            .await?
+    );
+
+    sqlx::query("UPDATE religions SET updated_at = created_at WHERE id = $1")
+        .bind(religion)
+        .execute(&pool)
+        .await?;
+    assert!(
+        !sqlx::query_scalar::<_, bool>(moved)
+            .bind(religion)
+            .fetch_one(&pool)
+            .await?
+    );
+    Ok(())
 }
