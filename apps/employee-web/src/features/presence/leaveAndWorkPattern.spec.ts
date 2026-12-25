@@ -233,6 +233,7 @@ describe('Leave & work-pattern views', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Semua (Kalender Akademik)')
     const deleteButtons = wrapper
+      .get('table')
       .findAll('button')
       .filter((button) => button.text() === 'Hapus')
     expect(deleteButtons).toHaveLength(1)
