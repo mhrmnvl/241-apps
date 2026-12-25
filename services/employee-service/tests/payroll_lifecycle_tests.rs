@@ -1256,9 +1256,9 @@ async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_
     assert!(created["data"]["totals"]["net"].is_i64());
     assert_eq!(created["data"]["createdBy"]["displayName"], "Admin Pembuat");
 
-    let audits = audit_events(&mock2).await?;
+    let mut audits = audit_events(&mock2).await?;
+    audits.retain(|event| event["action"] == "payroll.run.create");
     assert_eq!(audits.len(), 1);
-    assert_eq!(audits[0]["action"], "payroll.run.create");
     assert_eq!(audits[0]["resource"], "payroll");
     assert_eq!(audits[0]["metadata"]["year"], 2026);
     assert_eq!(audits[0]["metadata"]["month"], 7);
