@@ -176,9 +176,6 @@ export function useMyFinance() {
     transferConfirmations: computed(
       () => transferConfirmationsQuery.data.value?.data ?? [],
     ),
-    transferConfirmationsTotal: computed(
-      () => transferConfirmationsQuery.data.value?.meta.total ?? 0,
-    ),
     transferConfirmationsTotalItems: computed(
       () => transferConfirmationsQuery.data.value?.meta.total ?? 0,
     ),

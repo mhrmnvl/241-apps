@@ -30,8 +30,8 @@ const emit = defineEmits<{
     <ServiceUnavailable
       v-else-if="isError"
       data-testid="withdraw-balance-retry"
-      subject="Saldo tabungan atau rekening belum aktif"
-      message="Terjadi gangguan saat mengambil data."
+      subject="Saldo tabungan"
+      message="Terjadi gangguan saat mengambil saldo, atau rekening tabungan ini belum aktif."
       :retry="() => emit('retry')"
     />
     <div
