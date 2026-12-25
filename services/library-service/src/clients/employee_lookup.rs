@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-pub use service_clients::hr::HrClient as HttpEmployeeLookup;
+pub use service_clients::employee::EmployeeClient as HttpEmployeeLookup;
 
 #[async_trait]
 pub trait EmployeeLookupPort: Send + Sync {

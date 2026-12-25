@@ -9,7 +9,7 @@ Port `3200` locally; database `academic` (41 tables, idempotent baseline seed fo
 ## Depends on
 
 - Workspace crate: `platform-core`.
-- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `hr-service`, `student-service`.
+- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `employee-service`, `student-service`.
 - PostgreSQL 16 (its own `academic` database).
 
 ## Rules specific to this package

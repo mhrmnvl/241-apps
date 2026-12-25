@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use assessment_service::clients::academic_lookup::HttpAcademicLookup;
 use assessment_service::clients::enrollment_lookup::HttpEnrollmentLookup;
-use assessment_service::clients::hr_lookup::HttpHrLookup;
+use assessment_service::clients::employee_lookup::HttpEmployeeLookup;
 use assessment_service::clients::presence_lookup::HttpPresenceLookup;
 use assessment_service::clients::profile_lookup::HttpProfileLookup;
 use assessment_service::clients::student_identity::HttpStudentIdentity;
@@ -129,7 +129,7 @@ pub(crate) fn build_wiremock_state(
     identity_uri: &str,
     academic_uri: &str,
     student_uri: &str,
-    hr_uri: &str,
+    employee_uri: &str,
     presence_uri: &str,
     identity: Arc<dyn IdentityPort>,
 ) -> Result<AssessmentState, Box<dyn std::error::Error>> {
@@ -160,7 +160,7 @@ pub(crate) fn build_wiremock_state(
             client.clone(),
             student_uri.to_owned(),
         )),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), hr_uri.to_owned())),
+        employee: Arc::new(HttpEmployeeLookup::new(client.clone(), employee_uri.to_owned())),
         profiles: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
             identity_uri.to_owned(),

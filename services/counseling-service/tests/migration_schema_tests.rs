@@ -6,7 +6,7 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use counseling_service::app::build_router;
 use counseling_service::clients::academic_lookup::HttpAcademicLookup;
-use counseling_service::clients::hr_lookup::HttpHrLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
 use counseling_service::clients::profile_lookup::HttpProfileLookup;
 use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
@@ -88,7 +88,7 @@ fn build_test_state(pool: PgPool) -> Result<CounselingState, Box<dyn std::error:
             client.clone(),
             "http://127.0.0.1:3200".to_owned(),
         )),
-        hr_lookup: Arc::new(HttpHrLookup::new(
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(
             client.clone(),
             "http://127.0.0.1:3800".to_owned(),
         )),

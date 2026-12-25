@@ -143,7 +143,7 @@ mod tests {
     use uuid::Uuid;
 
     use crate::clients::academic_lookup::HttpAcademicLookup;
-    use crate::clients::hr_lookup::HttpHrLookup;
+    use crate::clients::employee_lookup::HttpEmployeeLookup;
     use crate::clients::profile_lookup::HttpProfileLookup;
     use crate::clients::student_lookup::HttpStudentLookup;
     use crate::modules::attachments::{
@@ -229,7 +229,7 @@ mod tests {
                 client.clone(),
                 "http://127.0.0.1:1".to_owned(),
             )),
-            hr_lookup: Arc::new(HttpHrLookup::new(
+            employee_lookup: Arc::new(HttpEmployeeLookup::new(
                 client.clone(),
                 "http://127.0.0.1:1".to_owned(),
             )),

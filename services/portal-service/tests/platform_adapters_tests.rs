@@ -31,7 +31,7 @@ use portal_service::clients::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
 };
 use portal_service::clients::school_snapshot::{
-    HttpSchoolSnapshot, SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot,
+    HttpSchoolSnapshot, SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
     SchoolLiveSnapshotDto, SchoolSnapshot, SchoolSnapshotPort, SchoolStudentSnapshot,
 };
 use portal_service::config::PortalConfig;
@@ -190,7 +190,7 @@ fn sample_academic_json() -> Value {
     })
 }
 
-fn sample_hr_json(leader_a: Uuid, leader_b: Uuid) -> Value {
+fn sample_employee_json(leader_a: Uuid, leader_b: Uuid) -> Value {
     json!({
         "totalEmployees": 32,
         "teacherCount": 24,
@@ -241,7 +241,7 @@ async fn mount_all_snapshot_mocks(
         ("/academic-public/summary", sample_academic_json()),
         (
             "/employees/public-summary",
-            sample_hr_json(leader_a, leader_b),
+            sample_employee_json(leader_a, leader_b),
         ),
         ("/students/public-summary", sample_student_json()),
     ];
@@ -383,11 +383,11 @@ fn assert_snapshot_slices_populated(snap: &SchoolSnapshot) -> TestResult {
     assert_eq!(academic.grades.len(), 1);
     assert_eq!(academic.grades[0].subject_groups[0].subjects.len(), 1);
 
-    let hr: &SchoolHrSnapshot = snap.hr.as_ref().ok_or("missing hr")?;
-    assert_eq!(hr.total_employees, 32);
-    assert_eq!(hr.leadership.len(), 2);
-    assert_eq!(hr.leadership[0].name.as_deref(), Some("Ustadz Ahmad"));
-    assert_eq!(hr.leadership[1].name, None);
+    let employee: &SchoolEmployeeSnapshot = snap.employee.as_ref().ok_or("missing employee")?;
+    assert_eq!(employee.total_employees, 32);
+    assert_eq!(employee.leadership.len(), 2);
+    assert_eq!(employee.leadership[0].name.as_deref(), Some("Ustadz Ahmad"));
+    assert_eq!(employee.leadership[1].name, None);
 
     let student: &SchoolStudentSnapshot = snap.student.as_ref().ok_or("missing student")?;
     assert_eq!(student.active_student_count, 240);
@@ -396,7 +396,7 @@ fn assert_snapshot_slices_populated(snap: &SchoolSnapshot) -> TestResult {
 }
 
 #[tokio::test]
-async fn school_snapshot_aggregates_four_upstreams_and_enriches_hr_leadership() -> TestResult {
+async fn school_snapshot_aggregates_four_upstreams_and_enriches_employee_leadership() -> TestResult {
     let server = MockServer::start().await;
     let leader_a = Uuid::new_v4();
     let leader_b = Uuid::new_v4();
@@ -428,7 +428,7 @@ async fn school_snapshot_aggregates_four_upstreams_and_enriches_hr_leadership() 
     let dto: SchoolLiveSnapshotDto = snap.clone();
     let encoded = serde_json::to_value(&dto)?;
     assert!(encoded.get("syncedAt").is_some());
-    assert!(encoded["hr"]["leadership"][0]["positionName"].is_string());
+    assert!(encoded["employee"]["leadership"][0]["positionName"].is_string());
     let _schema = <SchoolLiveSnapshotDto as ToSchema>::name();
     assert_eq!(snapshot_port.get_snapshot().await, snap);
     Ok(())
@@ -461,7 +461,7 @@ async fn mount_stale_recovery_mocks(server: &MockServer, leader_a: Uuid, leader_
     mount_ok_then_500(
         server,
         "/employees/public-summary",
-        sample_hr_json(leader_a, leader_b),
+        sample_employee_json(leader_a, leader_b),
     )
     .await;
     Mock::given(method("POST"))
@@ -486,16 +486,16 @@ fn assert_stale_snapshot_values(
 ) {
     assert!(first.identity.is_some());
     assert!(first.academic.is_some());
-    assert!(first.hr.is_some());
+    assert!(first.employee.is_some());
     assert_eq!(first.student, None);
     assert_eq!(cached_hit, first);
     assert!(degraded.identity.is_some());
     assert_eq!(degraded.academic, first.academic);
-    assert_eq!(degraded.hr, first.hr);
+    assert_eq!(degraded.employee, first.employee);
     assert_eq!(degraded.student, None);
 }
 
-async fn assert_stale_if_error_recovery_and_hr_profile_fallback() -> TestResult {
+async fn assert_stale_if_error_recovery_and_employee_profile_fallback() -> TestResult {
     let server = MockServer::start().await;
     mount_stale_recovery_mocks(&server, Uuid::new_v4(), Uuid::new_v4()).await;
 
@@ -540,7 +540,7 @@ async fn mount_profile_ok_then_500(server: &MockServer, leader_a: Uuid) {
         .await;
 }
 
-async fn assert_stale_hr_preserved_on_profile_batch_outage() -> TestResult {
+async fn assert_stale_employee_preserved_on_profile_batch_outage() -> TestResult {
     let server = MockServer::start().await;
     let leader_a = Uuid::new_v4();
     let leader_b = Uuid::new_v4();
@@ -555,7 +555,7 @@ async fn assert_stale_hr_preserved_on_profile_batch_outage() -> TestResult {
     mount_get_data_mock(
         &server,
         "/employees/public-summary",
-        sample_hr_json(leader_a, leader_b),
+        sample_employee_json(leader_a, leader_b),
         2,
         Duration::ZERO,
     )
@@ -581,10 +581,10 @@ async fn assert_stale_hr_preserved_on_profile_batch_outage() -> TestResult {
     let first = snapshot_port.get_snapshot().await;
     tokio::time::sleep(Duration::from_millis(35)).await;
     let second = snapshot_port.get_snapshot().await;
-    assert_eq!(second.hr, first.hr);
+    assert_eq!(second.employee, first.employee);
     assert_eq!(
         second
-            .hr
+            .employee
             .as_ref()
             .and_then(|h| h.leadership[0].name.as_deref()),
         Some("Ustadz Ahmad")
@@ -647,57 +647,57 @@ async fn assert_stale_expiry_drops_to_null() -> TestResult {
 #[tokio::test]
 async fn school_snapshot_degrades_unconfigured_to_null_and_uses_stale_if_error_on_outage()
 -> TestResult {
-    assert_stale_if_error_recovery_and_hr_profile_fallback().await?;
-    assert_stale_hr_preserved_on_profile_batch_outage().await?;
+    assert_stale_if_error_recovery_and_employee_profile_fallback().await?;
+    assert_stale_employee_preserved_on_profile_batch_outage().await?;
     assert_stale_expiry_drops_to_null().await?;
 
-    let hr_fail_server = MockServer::start().await;
+    let employee_fail_server = MockServer::start().await;
     let leader_a = Uuid::new_v4();
     let leader_b = Uuid::new_v4();
     Mock::given(method("GET"))
         .and(path("/school-units/profile"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": null })))
-        .mount(&hr_fail_server)
+        .mount(&employee_fail_server)
         .await;
     Mock::given(method("GET"))
         .and(path("/employees/public-summary"))
         .respond_with(
             ResponseTemplate::new(200)
-                .set_body_json(json!({ "data": sample_hr_json(leader_a, leader_b) })),
+                .set_body_json(json!({ "data": sample_employee_json(leader_a, leader_b) })),
         )
-        .mount(&hr_fail_server)
+        .mount(&employee_fail_server)
         .await;
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
-        .mount(&hr_fail_server)
+        .mount(&employee_fail_server)
         .await;
 
     let client = make_client(Duration::from_secs(3))?;
     let profiles: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
         client.clone(),
-        hr_fail_server.uri(),
+        employee_fail_server.uri(),
         Duration::from_secs(60),
         1_000,
     ));
     let snapshot_port = HttpSchoolSnapshot::new(
         client,
-        hr_fail_server.uri(),
+        employee_fail_server.uri(),
         None,
-        Some(hr_fail_server.uri()),
+        Some(employee_fail_server.uri()),
         Some("   ".to_owned()),
         profiles,
         Duration::from_millis(10),
     )
     .with_stale_ttl(Duration::from_millis(40));
 
-    let no_stale_hr = snapshot_port.get_snapshot().await;
-    assert_eq!(no_stale_hr.identity, None);
-    assert_eq!(no_stale_hr.academic, None);
-    assert_eq!(no_stale_hr.student, None);
-    let hr = no_stale_hr.hr.ok_or("expected degraded hr slice")?;
-    assert_eq!(hr.total_employees, 32);
-    assert!(hr.leadership.iter().all(|m| m.name.is_none()));
+    let no_stale_employee = snapshot_port.get_snapshot().await;
+    assert_eq!(no_stale_employee.identity, None);
+    assert_eq!(no_stale_employee.academic, None);
+    assert_eq!(no_stale_employee.student, None);
+    let employee = no_stale_employee.employee.ok_or("expected degraded employee slice")?;
+    assert_eq!(employee.total_employees, 32);
+    assert!(employee.leadership.iter().all(|m| m.name.is_none()));
     Ok(())
 }
 
@@ -739,7 +739,7 @@ async fn school_snapshot_coalesces_concurrent_inflight_requests() -> TestResult 
     }
     assert!(results[0].identity.is_some());
     assert!(results[0].academic.is_some());
-    assert!(results[0].hr.is_some());
+    assert!(results[0].employee.is_some());
     assert!(results[0].student.is_some());
     Ok(())
 }
@@ -769,7 +769,7 @@ fn build_test_state(pool: PgPool) -> Result<PortalState, Box<dyn std::error::Err
         client,
         cfg.platform.identity_service_url.clone(),
         cfg.academic_service_url.clone(),
-        cfg.hr_service_url.clone(),
+        cfg.employee_service_url.clone(),
         cfg.student_service_url.clone(),
         Arc::clone(&profile_lookup),
         cfg.school_snapshot_cache_ttl,

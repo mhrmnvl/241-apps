@@ -88,7 +88,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
   })
 
   const employeesQuery = useQuery({
-    queryKey: queryKeys.hrEmployeesActive,
+    queryKey: queryKeys.employeeEmployeesActive,
     queryFn: () => employeeRosterApi.list({ isActive: true }),
     enabled: canReadEmployees,
   })

@@ -22,7 +22,7 @@ impl SignerPeople {
         if employee_ids.is_empty() {
             return Ok(Self::default());
         }
-        let mut employees = state.hr_lookup.list_employees().await.answered()?;
+        let mut employees = state.employee_lookup.list_employees().await.answered()?;
         employees.retain(|row| employee_ids.contains(&row.id));
         let user_ids: Vec<Uuid> = employees.iter().map(|row| row.user_id).collect();
         let profiles = state

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use correspondence_service::app::build_router;
 use correspondence_service::clients::academic_lookup::HttpAcademicLookup;
-use correspondence_service::clients::hr_lookup::HttpHrLookup;
+use correspondence_service::clients::employee_lookup::HttpEmployeeLookup;
 use correspondence_service::clients::identity_lookup::HttpIdentityLookup;
 use correspondence_service::clients::student_lookup::HttpStudentLookup;
 use correspondence_service::config::{CorrespondenceConfig, DEFAULT_PORT};
@@ -73,9 +73,9 @@ async fn build_state(
             cfg.academic_service_url,
             cache_ttl,
         )),
-        hr_lookup: Arc::new(HttpHrLookup::new(
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(
             lookup_client.clone(),
-            cfg.hr_service_url,
+            cfg.employee_service_url,
             cache_ttl,
         )),
         student_lookup: Arc::new(HttpStudentLookup::new(

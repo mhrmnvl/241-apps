@@ -5,7 +5,7 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use platform_core::service_client::ServiceClient;
 use service_clients::academic::AcademicClient;
-use service_clients::hr::HrClient;
+use service_clients::employee::EmployeeClient;
 use service_clients::identity::IdentityClient;
 use service_clients::student::StudentClient;
 use tokio::sync::{Mutex, watch};
@@ -14,7 +14,7 @@ use crate::clients::normalize_optional_url;
 use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::school_snapshot::SchoolSnapshotPort;
 use crate::clients::school_snapshot::fetch::{
-    fetch_academic, fetch_hr, fetch_identity, fetch_student,
+    fetch_academic, fetch_employee, fetch_identity, fetch_student,
 };
 use crate::clients::school_snapshot::models::SchoolSnapshot;
 use crate::clients::school_snapshot::store::SnapshotStore;
@@ -24,7 +24,7 @@ const DEFAULT_STALE_IF_ERROR_TTL: Duration = Duration::from_secs(3_600);
 struct SnapshotInner {
     identity: Option<IdentityClient>,
     academic: Option<AcademicClient>,
-    hr: Option<HrClient>,
+    employee: Option<EmployeeClient>,
     student: Option<StudentClient>,
     profile_lookup: Arc<dyn ProfileLookupPort>,
     ttl: Duration,
@@ -64,7 +64,7 @@ impl SnapshotInner {
         let outcomes = tokio::join!(
             fetch_identity(self.identity.as_ref()),
             fetch_academic(self.academic.as_ref()),
-            fetch_hr(self.hr.as_ref(), self.profile_lookup.as_ref()),
+            fetch_employee(self.employee.as_ref(), self.profile_lookup.as_ref()),
             fetch_student(self.student.as_ref()),
         );
         let now_mono = Instant::now();
@@ -93,7 +93,7 @@ impl SnapshotInner {
             .unwrap_or_else(|| SchoolSnapshot {
                 identity: None,
                 academic: None,
-                hr: None,
+                employee: None,
                 student: None,
                 synced_at: Timestamp::now(),
             })
@@ -109,7 +109,7 @@ impl HttpSchoolSnapshot {
         client: ServiceClient,
         identity_url: String,
         academic_url: Option<String>,
-        hr_url: Option<String>,
+        employee_url: Option<String>,
         student_url: Option<String>,
         profile_lookup: Arc<dyn ProfileLookupPort>,
         ttl: Duration,
@@ -120,7 +120,7 @@ impl HttpSchoolSnapshot {
                     .map(|url| IdentityClient::new(client.clone(), url)),
                 academic: normalize_optional_url(academic_url)
                     .map(|url| AcademicClient::new(client.clone(), url)),
-                hr: normalize_optional_url(hr_url).map(|url| HrClient::new(client.clone(), url)),
+                employee: normalize_optional_url(employee_url).map(|url| EmployeeClient::new(client.clone(), url)),
                 student: normalize_optional_url(student_url)
                     .map(|url| StudentClient::new(client, url)),
                 profile_lookup,

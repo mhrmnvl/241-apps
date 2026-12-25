@@ -9,7 +9,7 @@ use platform_core::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
 use crate::clients::academic_lookup::AcademicLookupPort;
-use crate::clients::hr_lookup::HrLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
 use crate::clients::identity_lookup::IdentityLookupPort;
 use crate::clients::student_lookup::StudentLookupPort;
 
@@ -23,7 +23,7 @@ pub struct CorrespondenceState {
     pub storage: Arc<dyn ObjectStoragePort>,
     pub identity_lookup: Arc<dyn IdentityLookupPort>,
     pub academic_lookup: Arc<dyn AcademicLookupPort>,
-    pub hr_lookup: Arc<dyn HrLookupPort>,
+    pub employee_lookup: Arc<dyn EmployeeLookupPort>,
     pub student_lookup: Arc<dyn StudentLookupPort>,
 }
 

@@ -8,7 +8,7 @@ export const APP_NAMES = {
   counseling: 'BK & Kesantrian',
   exam: 'Istiqra',
   finance: 'Keuangan',
-  hr: 'Kepegawaian',
+  employee: 'Kepegawaian',
   inventory: 'Inventaris',
   library: 'Perpustakaan',
   portal: 'Website Sekolah',

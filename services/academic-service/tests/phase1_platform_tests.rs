@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use academic_service::clients::hr_lookup::{EmployeeRef, HrLookupPort, HttpHrLookup};
+use academic_service::clients::employee_lookup::{EmployeeRef, EmployeeLookupPort, HttpEmployeeLookup};
 use academic_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use academic_service::clients::student_lookup::{
     HttpStudentLookup, RolloverCounts, StudentLookupPort, StudentRef,
@@ -257,7 +257,7 @@ async fn profile_lookup_expires_ttl_and_chunks_by_200() -> TestResult {
     Ok(())
 }
 
-async fn mount_hr_mocks(server: &MockServer, user_id: Uuid, missing_user: Uuid, emp_id: Uuid) {
+async fn mount_employee_mocks(server: &MockServer, user_id: Uuid, missing_user: Uuid, emp_id: Uuid) {
     let by_user = format!("/employees/by-user/{user_id}");
     let by_missing = format!("/employees/by-user/{missing_user}");
     let exists_path = format!("/employees/{emp_id}/exists");
@@ -275,18 +275,18 @@ async fn mount_hr_mocks(server: &MockServer, user_id: Uuid, missing_user: Uuid, 
 }
 
 #[tokio::test]
-async fn hr_lookup_endpoints_and_fail_closed_503() -> TestResult {
+async fn employee_lookup_endpoints_and_fail_closed_503() -> TestResult {
     let server = MockServer::start().await;
     let (user_id, missing_user, emp_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
-    mount_hr_mocks(&server, user_id, missing_user, emp_id).await;
+    mount_employee_mocks(&server, user_id, missing_user, emp_id).await;
 
-    let hr = HttpHrLookup::new(default_client()?, server.uri());
-    assert_eq!(hr.find_employee_id_by_user_id(user_id).await?, Some(emp_id));
-    assert_eq!(hr.find_employee_id_by_user_id(missing_user).await?, None);
-    assert!(hr.employee_exists(emp_id).await?);
-    assert_eq!(hr.list_employees_by_ids(&[]).await?, vec![]);
+    let employee = HttpEmployeeLookup::new(default_client()?, server.uri());
+    assert_eq!(employee.find_employee_id_by_user_id(user_id).await?, Some(emp_id));
+    assert_eq!(employee.find_employee_id_by_user_id(missing_user).await?, None);
+    assert!(employee.employee_exists(emp_id).await?);
+    assert_eq!(employee.list_employees_by_ids(&[]).await?, vec![]);
     assert_eq!(
-        hr.list_employees_by_ids(&[emp_id, emp_id]).await?,
+        employee.list_employees_by_ids(&[emp_id, emp_id]).await?,
         vec![EmployeeRef {
             id: emp_id,
             user_id,
@@ -300,7 +300,7 @@ async fn hr_lookup_endpoints_and_fail_closed_503() -> TestResult {
         .respond_with(ResponseTemplate::new(502))
         .mount(&err_server)
         .await;
-    let failing = HttpHrLookup::new(default_client()?, err_server.uri());
+    let failing = HttpEmployeeLookup::new(default_client()?, err_server.uri());
     let err = failing
         .employee_exists(emp_id)
         .await
@@ -311,7 +311,7 @@ async fn hr_lookup_endpoints_and_fail_closed_503() -> TestResult {
 }
 
 #[tokio::test]
-async fn hr_lookup_chunks_by_500() -> TestResult {
+async fn employee_lookup_chunks_by_500() -> TestResult {
     let server = MockServer::start().await;
     let ids: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
     let (u0, u500) = (Uuid::new_v4(), Uuid::new_v4());
@@ -332,8 +332,8 @@ async fn hr_lookup_chunks_by_500() -> TestResult {
     )
     .await;
 
-    let hr = HttpHrLookup::new(default_client()?, server.uri());
-    let rows = hr.list_employees_by_ids(&ids).await?;
+    let employee = HttpEmployeeLookup::new(default_client()?, server.uri());
+    let rows = employee.list_employees_by_ids(&ids).await?;
     assert_eq!(rows.len(), 2);
     assert_eq!(rows[0].nip, None);
     assert_eq!(rows[1].nip.as_deref(), Some("999"));
@@ -618,11 +618,11 @@ async fn person_refs_resolves_employees() -> TestResult {
     )
     .await;
 
-    let hr = HttpHrLookup::new(default_client()?, server.uri());
+    let employee = HttpEmployeeLookup::new(default_client()?, server.uri());
     let profile = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
-    assert!(resolve_employee_refs(&[], &hr, &profile).await?.is_empty());
+    assert!(resolve_employee_refs(&[], &employee, &profile).await?.is_empty());
 
-    let map = resolve_employee_refs(&[emp1, emp2], &hr, &profile).await?;
+    let map = resolve_employee_refs(&[emp1, emp2], &employee, &profile).await?;
     assert_eq!(
         map.get(&emp1),
         Some(&EmployeePersonRef {
@@ -745,7 +745,7 @@ async fn academic_state_implements_identity_and_provisioning_traits() -> TestRes
             "http://127.0.0.1:1".to_owned(),
             Duration::from_secs(60),
         )),
-        hr_lookup: Arc::new(HttpHrLookup::new(
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(
             client.clone(),
             "http://127.0.0.1:1".to_owned(),
         )),

@@ -4,14 +4,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use academic_service::app::build_router;
-use academic_service::clients::hr_lookup::{EmployeeRef, HrLookupPort};
+use academic_service::clients::employee_lookup::{EmployeeRef, EmployeeLookupPort};
 use academic_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use academic_service::clients::student_lookup::{StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use common::{
-    MockHrLookup, MockProfileLookup, MockStudentLookup, StubIdentityPort, TEST_PROV_TOKEN, TestApp,
+    MockEmployeeLookup, MockProfileLookup, MockStudentLookup, StubIdentityPort, TEST_PROV_TOKEN, TestApp,
     TestResult, send_json,
 };
 use platform_core::identity::IdentityPort;
@@ -157,7 +157,7 @@ async fn insert_classroom(
 async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> (Uuid, Uuid) {
     let employee_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
-    app.hr_lookup
+    app.employee_lookup
         .insert(EmployeeRef {
             id: employee_id,
             user_id,
@@ -928,7 +928,7 @@ async fn classrooms_11_internal_endpoints_wire_compat_and_zero_overfetch(
     assert_eq!(st_no_active, StatusCode::OK);
     let across: Vec<ClassroomDetailWire> = serde_json::from_value(body_no_active["data"].clone())?;
     assert_eq!(across.len(), 3);
-    assert_eq!(app.hr_lookup.call_count(), 0);
+    assert_eq!(app.employee_lookup.call_count(), 0);
     assert_eq!(app.profile_lookup.call_count(), 0);
 
     sqlx::query("UPDATE academic_years SET is_active = true WHERE id = $1")
@@ -954,7 +954,7 @@ async fn app_router_mounts_health_request_id_body_limit_and_classrooms_openapi(
         identity: identity as Arc<dyn IdentityPort>,
         audit_log: Arc::new(common::RecordedAudit::default()),
         profile_lookup: Arc::new(MockProfileLookup::new()) as Arc<dyn ProfileLookupPort>,
-        hr_lookup: Arc::new(MockHrLookup::new()) as Arc<dyn HrLookupPort>,
+        employee_lookup: Arc::new(MockEmployeeLookup::new()) as Arc<dyn EmployeeLookupPort>,
         student_lookup: Arc::new(MockStudentLookup::new()) as Arc<dyn StudentLookupPort>,
     };
     let router = build_router(state);
@@ -1035,7 +1035,7 @@ async fn classrooms_public_list_returns_empty_supervisors_when_no_semester_is_ac
         .await?;
     assert_eq!(st_one, StatusCode::OK);
     assert_eq!(body_one["data"]["classroomSupervisors"], json!([]));
-    assert_eq!(app.hr_lookup.call_count(), 0);
+    assert_eq!(app.employee_lookup.call_count(), 0);
     assert_eq!(app.profile_lookup.call_count(), 0);
     Ok(())
 }

@@ -133,7 +133,7 @@ struct TestServers {
     identity: MockServer,
     academic: MockServer,
     student: MockServer,
-    hr: MockServer,
+    employee: MockServer,
     admission: Option<MockServer>,
 }
 
@@ -148,7 +148,7 @@ impl TestServers {
             identity: MockServer::start().await,
             academic: MockServer::start().await,
             student: MockServer::start().await,
-            hr: MockServer::start().await,
+            employee: MockServer::start().await,
             admission,
         }
     }
@@ -191,7 +191,7 @@ async fn make_harness(
             identity_lookup.clone(),
         )),
         identity_lookup,
-        payroll_runs: Arc::new(HttpPayrollRuns::new(client.clone(), servers.hr.uri())),
+        payroll_runs: Arc::new(HttpPayrollRuns::new(client.clone(), servers.employee.uri())),
         admission_lookup: Arc::new(HttpAdmissionLookup::new(
             client.clone(),
             admission_url.clone(),
@@ -319,7 +319,7 @@ async fn fund_opening_balance(
     Ok(())
 }
 
-fn hr_run_json(
+fn employee_run_json(
     id: Uuid,
     year: i32,
     month: i32,
@@ -727,11 +727,11 @@ async fn payroll_positive_delta_superseded_and_validations(pool: PgPool) -> Test
         .and(wm_header("x-provisioning-token", PROV_TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                hr_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
-                hr_run_json(run_draft, 2026, 11, "ADJUSTMENT", 1, "DRAFT", 1_100_000)
+                employee_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
+                employee_run_json(run_draft, 2026, 11, "ADJUSTMENT", 1, "DRAFT", 1_100_000)
             ]
         })))
-        .mount_as_scoped(&h.servers.hr)
+        .mount_as_scoped(&h.servers.employee)
         .await;
 
     assert_eq!(
@@ -797,7 +797,7 @@ async fn payroll_positive_delta_superseded_and_validations(pool: PgPool) -> Test
     );
     drop(g1);
 
-    assert_payroll_adjustment_and_superseded(&h.app, &h.servers.hr, &ids, run_orig, run_adj1).await
+    assert_payroll_adjustment_and_superseded(&h.app, &h.servers.employee, &ids, run_orig, run_adj1).await
 }
 
 async fn post_payroll(
@@ -882,7 +882,7 @@ async fn assert_payroll_balance_and_alloc_errors(
 
 async fn assert_payroll_adjustment_and_superseded(
     app: &Router,
-    hr: &MockServer,
+    employee: &MockServer,
     ids: &SeedIds,
     run_orig: Uuid,
     run_adj1: Uuid,
@@ -892,12 +892,12 @@ async fn assert_payroll_adjustment_and_superseded(
         .and(path("/payroll/internal/runs"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                hr_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
-                hr_run_json(run_adj1, 2026, 11, "ADJUSTMENT", 1, "APPROVED", 1_200_000),
-                hr_run_json(run_zero, 2026, 12, "ORIGINAL", 1, "APPROVED", 0)
+                employee_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
+                employee_run_json(run_adj1, 2026, 11, "ADJUSTMENT", 1, "APPROVED", 1_200_000),
+                employee_run_json(run_zero, 2026, 12, "ORIGINAL", 1, "APPROVED", 0)
             ]
         })))
-        .mount_as_scoped(hr)
+        .mount_as_scoped(employee)
         .await;
 
     assert_november_payroll_queue(app, run_adj1).await?;
@@ -996,9 +996,9 @@ async fn payroll_negative_delta_default_5101_and_revenue_recovery(pool: PgPool) 
     let g1 = Mock::given(method("GET"))
         .and(path("/payroll/internal/runs"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [hr_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000)]
+            "data": [employee_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000)]
         })))
-        .mount_as_scoped(&h.servers.hr)
+        .mount_as_scoped(&h.servers.employee)
         .await;
     assert_eq!(
         send_json(
@@ -1023,11 +1023,11 @@ async fn payroll_negative_delta_default_5101_and_revenue_recovery(pool: PgPool) 
         .and(path("/payroll/internal/runs"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                hr_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
-                hr_run_json(run_neg1, 2026, 11, "ADJUSTMENT", 1, "APPROVED", 900_000)
+                employee_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
+                employee_run_json(run_neg1, 2026, 11, "ADJUSTMENT", 1, "APPROVED", 900_000)
             ]
         })))
-        .mount_as_scoped(&h.servers.hr)
+        .mount_as_scoped(&h.servers.employee)
         .await;
     let (st_d, b_d) = send_json(
         &h.app,
@@ -1078,12 +1078,12 @@ async fn assert_revenue_recovery_and_invalid_contra(
         .and(path("/payroll/internal/runs"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                hr_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
-                hr_run_json(run_neg1, 2026, 11, "ADJUSTMENT", 1, "APPROVED", 900_000),
-                hr_run_json(run_neg2, 2026, 11, "ADJUSTMENT", 2, "APPROVED", 750_000)
+                employee_run_json(run_orig, 2026, 11, "ORIGINAL", 1, "APPROVED", 1_000_000),
+                employee_run_json(run_neg1, 2026, 11, "ADJUSTMENT", 1, "APPROVED", 900_000),
+                employee_run_json(run_neg2, 2026, 11, "ADJUSTMENT", 2, "APPROVED", 750_000)
             ]
         })))
-        .mount(&h.servers.hr)
+        .mount(&h.servers.employee)
         .await;
 
     assert_invalid_recovery_contras(&h.app, ids, run_neg2).await?;
@@ -1192,9 +1192,9 @@ async fn payroll_permissions_concurrency_race_and_bulk_timeout(pool: PgPool) -> 
     Mock::given(method("GET"))
         .and(path("/payroll/internal/runs"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [hr_run_json(run_race, 2026, 12, "ORIGINAL", 1, "APPROVED", 500_000)]
+            "data": [employee_run_json(run_race, 2026, 12, "ORIGINAL", 1, "APPROVED", 500_000)]
         })))
-        .mount(&h.servers.hr)
+        .mount(&h.servers.employee)
         .await;
     let payload = json!({
         "payrollRunId": run_race,
@@ -1255,7 +1255,7 @@ async fn assert_bulk_router_timeout(pool: PgPool, ids: &SeedIds) -> TestResult {
     Mock::given(method("GET"))
         .and(path("/payroll/internal/runs"))
         .respond_with(slow)
-        .mount(&h.servers.hr)
+        .mount(&h.servers.employee)
         .await;
 
     let adm_payload = json!({

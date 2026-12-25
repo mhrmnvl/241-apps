@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
 use counseling_service::clients::academic_lookup::HttpAcademicLookup;
-use counseling_service::clients::hr_lookup::HttpHrLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
 use counseling_service::clients::profile_lookup::HttpProfileLookup;
 use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
@@ -110,7 +110,7 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
         storage: Arc::new(DummyStorage::default()),
         student_lookup: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         academic_lookup: Arc::new(HttpAcademicLookup::new(client.clone(), mock_uri.to_owned())),
-        hr_lookup: Arc::new(HttpHrLookup::new(client.clone(), mock_uri.to_owned())),
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(client.clone(), mock_uri.to_owned())),
         profile_lookup: Arc::new(HttpProfileLookup::new(
             client,
             mock_uri.to_owned(),

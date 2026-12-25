@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use counseling_service::app::build_router;
 use counseling_service::clients::academic_lookup::HttpAcademicLookup;
-use counseling_service::clients::hr_lookup::HttpHrLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
 use counseling_service::clients::profile_lookup::HttpProfileLookup;
 use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::config::CounselingConfig;
@@ -68,9 +68,9 @@ async fn build_state(cfg: CounselingConfig) -> Result<CounselingState, Box<dyn s
             service_client.clone(),
             cfg.academic_service_url,
         )),
-        hr_lookup: Arc::new(HttpHrLookup::new(
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(
             service_client.clone(),
-            cfg.hr_service_url,
+            cfg.employee_service_url,
         )),
         profile_lookup: Arc::new(HttpProfileLookup::new(
             service_client,

@@ -36,7 +36,7 @@ pub(crate) async fn bulk_upsert_assigned(
 ) -> Result<StudentScoreBulkResultDto, AppError> {
     let user_uuid = user.user_uuid()?;
     let employee_id = state
-        .hr
+        .employee
         .find_employee_id_by_user_id(user_uuid)
         .await?
         .ok_or_else(|| AppError::forbidden("CLASS_TEACHERS_ONLY"))?;

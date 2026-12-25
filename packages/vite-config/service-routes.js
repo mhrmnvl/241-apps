@@ -64,7 +64,7 @@ export const SERVICE_ROUTES = {
   presence: { port: 3400, prefixes: ['/presence'] },
   portal: { port: 3600, prefixes: ['/files', '/portal'] },
   admission: { port: 3700, prefixes: ['/admissions'] },
-  hr: {
+  employee: {
     port: 3800,
     prefixes: [
       '/employee-positions',
@@ -173,7 +173,7 @@ export const SERVICE_ROUTES = {
 }
 
 export const APP_SERVICES = {
-  academic: { port: 5173, services: ['identity', 'academic', 'student', 'hr'] },
+  academic: { port: 5173, services: ['identity', 'academic', 'student', 'employee'] },
   account: { port: 5180, services: ['identity', 'portal'] },
   admin: { port: 5178, services: ['identity', 'portal', 'inventory'] },
   admission: { port: 5175, services: ['identity', 'academic', 'admission'] },
@@ -185,13 +185,13 @@ export const APP_SERVICES = {
   counseling: { port: 5185, services: ['identity', 'counseling'] },
   exam: {
     port: 5181,
-    services: ['identity', 'exam', 'academic', 'student', 'hr'],
+    services: ['identity', 'exam', 'academic', 'student', 'employee'],
   },
   finance: { port: 5182, services: ['identity', 'finance'] },
   games: { port: 5186, services: [] },
-  hr: {
+  employee: {
     port: 5177,
-    services: ['identity', 'presence', 'academic', 'hr', 'student'],
+    services: ['identity', 'presence', 'academic', 'employee', 'student'],
   },
   inventory: { port: 5174, services: ['identity', 'inventory'] },
   library: { port: 5183, services: ['identity', 'library'] },

@@ -7,7 +7,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
 use counseling_service::clients::academic_lookup::HttpAcademicLookup;
-use counseling_service::clients::hr_lookup::HttpHrLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
 use counseling_service::clients::profile_lookup::HttpProfileLookup;
 use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
@@ -73,7 +73,7 @@ fn build_app(pool: PgPool, uri: &str) -> Result<Router, Box<dyn std::error::Erro
         storage: Arc::new(EmptyStorage),
         student_lookup: Arc::new(HttpStudentLookup::new(client.clone(), uri.to_owned())),
         academic_lookup: Arc::new(HttpAcademicLookup::new(client.clone(), uri.to_owned())),
-        hr_lookup: Arc::new(HttpHrLookup::new(client.clone(), uri.to_owned())),
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(client.clone(), uri.to_owned())),
         profile_lookup: Arc::new(HttpProfileLookup::new(client, uri.to_owned(), ttl)),
     }))
 }
@@ -207,7 +207,7 @@ async fn a_signer_shows_the_name_and_nip_of_the_employee(pool: PgPool) -> TestRe
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn a_letter_is_not_issued_with_an_old_name_while_hr_is_away(pool: PgPool) -> TestResult {
+async fn a_letter_is_not_issued_with_an_old_name_while_employee_is_away(pool: PgPool) -> TestResult {
     let server = MockServer::start().await;
     mount_school(&server, Uuid::new_v4()).await;
     let signer_id = insert_signer(&pool, Some(Uuid::new_v4()), "Nama Lama").await?;

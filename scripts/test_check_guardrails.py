@@ -295,7 +295,7 @@ class GuardrailsTest(unittest.TestCase):
             "paths": {path: {"get": {"responses": answer}}},
             "components": {"schemas": {"Row": {"properties": row}}},
         }
-        self.write("contracts/hr/openapi.json", json.dumps(contract))
+        self.write("contracts/employee/openapi.json", json.dumps(contract))
 
     def test_a_setting_for_a_duration_has_the_unit_in_its_value(self):
         self.write("services/x-service/.env.example", "PORT=1\nUPSTREAM_TIMEOUT_MS=10\n# KEEP_DAYS=3\nCACHE_TTL=60s\n")
@@ -307,7 +307,7 @@ class GuardrailsTest(unittest.TestCase):
     def test_rejects_a_list_that_shows_personal_fields_to_every_reader(self):
         self.write_list_contract("/employees", {"name": {}, "nik": {"type": "string"}})
         errors = self.mod.check_personal_lists(self.root)
-        self.assertEqual(errors, ["hr GET /employees: a list must not return nik outside personal"])
+        self.assertEqual(errors, ["employee GET /employees: a list must not return nik outside personal"])
 
     def test_accepts_personal_fields_behind_their_own_permission(self):
         personal = {"properties": {"nik": {}, "birthDate": {}}}
@@ -318,14 +318,14 @@ class GuardrailsTest(unittest.TestCase):
         self.write_list_contract("/employees/me", {"nik": {}}, listed=False)
         self.assertEqual(self.mod.check_personal_lists(self.root), [])
         self.write_list_contract("/employees", {"nik": {}})
-        allowed = {("hr", "/employees"): {"nik"}}
+        allowed = {("employee", "/employees"): {"nik"}}
         self.assertEqual(self.mod.check_personal_lists(self.root, allowed), [])
 
     def test_an_exception_that_is_no_longer_needed_must_go(self):
         self.write_list_contract("/employees", {"name": {}})
-        allowed = {("hr", "/employees"): {"nik"}}
+        allowed = {("employee", "/employees"): {"nik"}}
         errors = self.mod.check_personal_lists(self.root, allowed)
-        self.assertEqual(errors, ["hr /employees no longer returns nik: remove the exception"])
+        self.assertEqual(errors, ["employee /employees no longer returns nik: remove the exception"])
 
 
 if __name__ == "__main__":

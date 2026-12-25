@@ -21,10 +21,10 @@ class ServiceGraphTest(unittest.TestCase):
         self.mod = load_module()
         self.tmp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.tmp.name)
-        for name in ("identity", "presence", "academic", "student", "assessment", "hr"):
+        for name in ("identity", "presence", "academic", "student", "assessment", "employee"):
             self.write(name, "main.rs", "fn main() {}\n")
         self.write("academic", "student.rs", "use service_clients::student::StudentClient;\n")
-        self.write("academic", "hr.rs", "use service_clients::hr::HrClient;\n")
+        self.write("academic", "employee.rs", "use service_clients::employee::EmployeeClient;\n")
         self.write("student", "academic.rs", "use service_clients::academic::AcademicClient;\n")
         self.write("student", "scores.rs", "use service_clients::assessment::AssessmentClient;\n")
         self.write("assessment", "student.rs", "use service_clients::student::StudentClient;\n")
@@ -54,24 +54,24 @@ class ServiceGraphTest(unittest.TestCase):
         self.write("presence", "academic.rs", "use service_clients::academic::AcademicClient;\n")
         self.assertEqual(self.mod.check(self.root), [])
 
-    def test_payroll_calls_do_not_count_for_hr(self):
-        self.write("hr", "academic.rs", "use service_clients::academic::AcademicClient;\n")
-        self.write("hr", "presence.rs", "use service_clients::presence::PresenceClient;\n")
+    def test_payroll_calls_do_not_count_for_employee(self):
+        self.write("employee", "academic.rs", "use service_clients::academic::AcademicClient;\n")
+        self.write("employee", "presence.rs", "use service_clients::presence::PresenceClient;\n")
         self.assertEqual(self.mod.check(self.root), [])
 
     def test_an_address_in_the_configuration_counts_as_a_call(self):
-        self.write("hr", "config.rs", 'const URL: &str = "STUDENT_SERVICE_URL";\n')
+        self.write("employee", "config.rs", 'const URL: &str = "STUDENT_SERVICE_URL";\n')
         self.write("student", "academic.rs", "fn none() {}\n")
-        self.write("student", "config.rs", 'const URL: &str = "HR_SERVICE_URL";\n')
+        self.write("student", "config.rs", 'const URL: &str = "EMPLOYEE_SERVICE_URL";\n')
         errors = self.mod.check(self.root)
-        self.assertEqual(errors, ["services call each other in a circle: hr -> student -> hr"])
+        self.assertEqual(errors, ["services call each other in a circle: employee -> student -> employee"])
 
     def test_a_longer_cycle_is_printed_whole(self):
         self.write("presence", "academic.rs", "use service_clients::academic::AcademicClient;\n")
-        self.write("hr", "student.rs", "use service_clients::student::StudentClient;\n")
+        self.write("employee", "student.rs", "use service_clients::student::StudentClient;\n")
         errors = self.mod.check(self.root)
         self.assertEqual(
-            errors, ["services call each other in a circle: academic -> hr -> student -> academic"]
+            errors, ["services call each other in a circle: academic -> employee -> student -> academic"]
         )
 
     def test_a_known_edge_that_is_gone_must_leave_the_list(self):

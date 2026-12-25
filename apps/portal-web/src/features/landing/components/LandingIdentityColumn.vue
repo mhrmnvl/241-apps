@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type {
   SchoolAcademicSnapshot,
-  SchoolHrSnapshot,
+  SchoolEmployeeSnapshot,
   SchoolIdentitySnapshot,
 } from '../types'
 
@@ -10,13 +10,13 @@ const props = withDefaults(
   defineProps<{
     identity?: SchoolIdentitySnapshot | null
     academic?: SchoolAcademicSnapshot | null
-    hr?: SchoolHrSnapshot | null
+    employee?: SchoolEmployeeSnapshot | null
     serviceHours?: string | null
   }>(),
   {
     identity: null,
     academic: null,
-    hr: null,
+    employee: null,
     serviceHours: null,
   },
 )
@@ -64,7 +64,7 @@ const identityRows = computed(() => {
   return rows
 })
 
-const leadershipList = computed(() => props.hr?.leadership ?? [])
+const leadershipList = computed(() => props.employee?.leadership ?? [])
 </script>
 
 <template>

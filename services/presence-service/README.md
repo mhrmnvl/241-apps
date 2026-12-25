@@ -12,11 +12,11 @@ Port `3400` locally; database `presence` (14 tables, idempotent 8-row baseline s
 - Upstream service over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service` (`POST /auth/introspect`, `POST /audit-logs`, `POST /profiles/names`).
 - School holidays from `academic-service` (`GET /academic-calendars/holidays`, `ACADEMIC_SERVICE_URL`), kept for 60 seconds; when it does not answer, the last known days are used for 24 hours.
 - PostgreSQL 16 (its own `presence` database).
-- Downstream consumers (`x-provisioning-token`): `hr-service` and `assessment-service`.
+- Downstream consumers (`x-provisioning-token`): `employee-service` and `assessment-service`.
 
 ## Rules specific to this package
 
-- Strict roster independence: zero calls to `hr-service` or `student-service`, `academic-service` only for school holidays, zero HR/academic table or role identifiers, and zero role-name branching.
+- Strict roster independence: zero calls to `employee-service` or `student-service`, `academic-service` only for school holidays, zero employee/academic table or role identifiers, and zero role-name branching.
 - A holiday of the academic calendar counts for staff without a copy; `non_working_days` holds only days HR adds for staff. A row with `source_calendar_id` is an old copy: it counts until the same entry is read from the calendar. Work patterns decide the weekdays, not `weeklyHolidays` of the academic settings.
 - Without the calendar and without last known days, a scan is judged by the work pattern and the staff days, the recap answers `workingDays: null`, and a leave request answers 503. Closing a period keeps its number of working days.
 - Closed attendance periods reject manual daily record writes, leave approvals, and student absences (`409 ATTENDANCE_PERIOD_CLOSED`), and record gate scans as `REJECTED_STALE`.

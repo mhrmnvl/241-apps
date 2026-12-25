@@ -1,6 +1,6 @@
 mod common;
 
-use academic_service::clients::hr_lookup::EmployeeRef;
+use academic_service::clients::employee_lookup::EmployeeRef;
 use academic_service::clients::profile_lookup::ProfileSummary;
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
@@ -128,7 +128,7 @@ async fn assignment_body(
         "subjectId": subject,
         "semesterId": period.semester
     });
-    app.hr_lookup.insert(employee).await;
+    app.employee_lookup.insert(employee).await;
     app.profile_lookup.insert(profile).await;
     Ok(body)
 }

@@ -13,7 +13,7 @@
       "label": "Presensi"
     },
     {
-      "key": "hr",
+      "key": "employee",
       "label": "Kepegawaian"
     },
     {
@@ -279,11 +279,11 @@
       "label": "Pendidikan"
     },
     "employees": {
-      "app": "hr",
+      "app": "employee",
       "label": "Pegawai"
     },
     "employment-types": {
-      "app": "hr",
+      "app": "employee",
       "label": "Status Kepegawaian"
     },
     "enrollments": {
@@ -535,7 +535,7 @@
       "label": "Tag Berita"
     },
     "positions": {
-      "app": "hr",
+      "app": "employee",
       "label": "Jabatan"
     },
     "presence-credentials": {
@@ -690,9 +690,9 @@
       "permissionApps": ["finance"]
     },
     {
-      "key": "hr",
+      "key": "employee",
       "label": "Kepegawaian",
-      "permissionApps": ["hr", "presence", "payroll"]
+      "permissionApps": ["employee", "presence", "payroll"]
     },
     {
       "key": "inventory",

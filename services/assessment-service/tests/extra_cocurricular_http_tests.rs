@@ -456,14 +456,14 @@ async fn assert_extra_save(pool: &PgPool, fx: &ExtraFixture) -> TestResult {
     assert_eq!(rows[1]["grade"], "A");
     assert_eq!(rows[1]["description"], "Juara latihan");
 
-    let hr_json: Value = sqlx::query_scalar(
+    let employee_json: Value = sqlx::query_scalar(
         "SELECT extracurriculars FROM homeroom_records WHERE enrollment_id = $1",
     )
     .bind(fx.enr_zaki)
     .fetch_one(pool)
     .await?;
     assert_eq!(
-        hr_json,
+        employee_json,
         json!([
             { "name": "Silat", "score": null, "grade": "A" },
             { "name": "Pramuka", "score": null, "grade": "A", "description": "Juara latihan" }
@@ -490,14 +490,14 @@ async fn assert_extra_clear(pool: &PgPool, fx: &ExtraFixture) -> TestResult {
     assert!(cleared[1]["grade"].is_null());
     assert!(cleared[1]["description"].is_null());
 
-    let hr_after: Value = sqlx::query_scalar(
+    let employee_after: Value = sqlx::query_scalar(
         "SELECT extracurriculars FROM homeroom_records WHERE enrollment_id = $1",
     )
     .bind(fx.enr_zaki)
     .fetch_one(pool)
     .await?;
     assert_eq!(
-        hr_after,
+        employee_after,
         json!([{ "name": "Silat", "score": null, "grade": "A" }])
     );
 
@@ -548,7 +548,7 @@ async fn cocurricular_dimensions_returns_all_13_entries(pool: PgPool) -> TestRes
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn cocurricular_teachers_require_manage_all_validate_hr_and_replace_atomically(
+async fn cocurricular_teachers_require_manage_all_validate_employee_and_replace_atomically(
     pool: PgPool,
 ) -> TestResult {
     let fx = setup_cocurr_fixture(pool).await?;
@@ -583,14 +583,14 @@ async fn cocurricular_teachers_require_manage_all_validate_hr_and_replace_atomic
 }
 
 async fn assert_teacher_validation_and_replace(fx: &CocurrFixture, url: &str) -> TestResult {
-    let (st_bad_hr, _) = put(
+    let (st_bad_employee, _) = put(
         &fx.ctx.app,
         url,
         Some("admin"),
         json!({ "employeeIds": [fx.emp_first, Uuid::new_v4()] }),
     )
     .await?;
-    assert_eq!(st_bad_hr, StatusCode::BAD_REQUEST);
+    assert_eq!(st_bad_employee, StatusCode::BAD_REQUEST);
 
     let (st_get, get_body) = get(&fx.ctx.app, url, Some("admin")).await?;
     assert_eq!(st_get, StatusCode::OK);
@@ -660,16 +660,16 @@ async fn cocurricular_classrooms_and_detail_enforce_access_scope(pool: PgPool) -
 }
 
 async fn assert_classroom_list_homeroom_and_outsider(fx: &CocurrFixture) -> TestResult {
-    let (st_hr, hr_body) = get(
+    let (st_employee, employee_body) = get(
         &fx.ctx.app,
         "/cocurricular-scores/classrooms",
         Some("homeroom"),
     )
     .await?;
-    assert_eq!(st_hr, StatusCode::OK);
-    assert_eq!(hr_body["data"].as_array().map(Vec::len), Some(1));
-    assert_eq!(hr_body["data"][0]["id"], fx.room_alpha.to_string());
-    assert_eq!(hr_body["data"][0]["canManage"], false);
+    assert_eq!(st_employee, StatusCode::OK);
+    assert_eq!(employee_body["data"].as_array().map(Vec::len), Some(1));
+    assert_eq!(employee_body["data"][0]["id"], fx.room_alpha.to_string());
+    assert_eq!(employee_body["data"][0]["canManage"], false);
 
     let (st_out, out_body) = get(
         &fx.ctx.app,
@@ -695,12 +695,12 @@ async fn assert_detail_access(fx: &CocurrFixture) -> TestResult {
     let (st_alpha_denied, _) = get(&fx.ctx.app, &alpha_url, Some("teacher1")).await?;
     assert_eq!(st_alpha_denied, StatusCode::FORBIDDEN);
 
-    let (st_hr_ok, alpha_body) = get(&fx.ctx.app, &alpha_url, Some("homeroom")).await?;
-    assert_eq!(st_hr_ok, StatusCode::OK);
+    let (st_employee_ok, alpha_body) = get(&fx.ctx.app, &alpha_url, Some("homeroom")).await?;
+    assert_eq!(st_employee_ok, StatusCode::OK);
     assert_eq!(alpha_body["data"]["canManage"], false);
 
-    let (st_hr_denied, _) = get(&fx.ctx.app, &beta_url, Some("homeroom")).await?;
-    assert_eq!(st_hr_denied, StatusCode::FORBIDDEN);
+    let (st_employee_denied, _) = get(&fx.ctx.app, &beta_url, Some("homeroom")).await?;
+    assert_eq!(st_employee_denied, StatusCode::FORBIDDEN);
 
     let (st_out_denied, _) = get(&fx.ctx.app, &alpha_url, Some("outsider")).await?;
     assert_eq!(st_out_denied, StatusCode::FORBIDDEN);

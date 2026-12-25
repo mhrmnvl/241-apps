@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::clients::hr_lookup::EmployeeDirectoryRow;
+use crate::clients::employee_lookup::EmployeeDirectoryRow;
 use crate::modules::incoming::domain::{
     CreateDispositionInput, DispositionDto, resolve_assignee_snapshot,
     validate_create_disposition_instruction,
@@ -42,7 +42,7 @@ pub(crate) async fn execute(
     let assignee_ids = [input.assignee_user_id];
     let (profiles_outcome, employees_outcome) = tokio::join!(
         state.identity_lookup.resolve_profiles(&assignee_ids),
-        state.hr_lookup.list_employees()
+        state.employee_lookup.list_employees()
     );
     let upstream_name = profiles_outcome
         .data

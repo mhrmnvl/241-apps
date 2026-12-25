@@ -86,7 +86,7 @@
     "UpdateSignerInput",
     "VoidLetterInput"
   ],
-  "hr": [
+  "employee": [
     "CreateEmployeeInput",
     "CreateEmployeePositionInput",
     "CreateEmploymentTypeInput",

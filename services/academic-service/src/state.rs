@@ -8,7 +8,7 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
-use crate::clients::hr_lookup::HrLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
 use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::student_lookup::StudentLookupPort;
 
@@ -21,7 +21,7 @@ pub struct AcademicState {
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
     pub profile_lookup: Arc<dyn ProfileLookupPort>,
-    pub hr_lookup: Arc<dyn HrLookupPort>,
+    pub employee_lookup: Arc<dyn EmployeeLookupPort>,
     pub student_lookup: Arc<dyn StudentLookupPort>,
 }
 

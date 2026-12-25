@@ -10,7 +10,7 @@ use service_clients::admission::{
     AdmissionStatusFilter,
 };
 use service_clients::assessment::AssessmentClient;
-use service_clients::hr::{HrClient, PayrollRunStatus, PayrollRunsQuery};
+use service_clients::employee::{EmployeeClient, PayrollRunStatus, PayrollRunsQuery};
 use service_clients::identity::{AccountLookupInput, IdentityClient, UpdateAccountProfileInput};
 use service_clients::presence::PresenceClient;
 use uuid::Uuid;
@@ -63,9 +63,9 @@ async fn identity_answers_what_its_client_reads() -> TestResult {
 }
 
 #[tokio::test]
-async fn hr_answers_what_its_client_reads() -> TestResult {
-    let provider = Provider::start(read_contract("hr")?).await;
-    let client = HrClient::new(Provider::client()?, provider.url());
+async fn employee_answers_what_its_client_reads() -> TestResult {
+    let provider = Provider::start(read_contract("employee")?).await;
+    let client = EmployeeClient::new(Provider::client()?, provider.url());
     let runs = PayrollRunsQuery {
         year: Some(2026),
         status: Some(PayrollRunStatus::Approved),
@@ -150,12 +150,12 @@ fn rename_field(value: &mut Value, from: &str, to: &str) {
 
 #[tokio::test]
 async fn a_changed_contract_is_noticed() -> TestResult {
-    let mut renamed = read_contract("hr")?;
+    let mut renamed = read_contract("employee")?;
     rename_field(&mut renamed, "nip", "employeeNumber");
-    let mut removed = read_contract("hr")?;
+    let mut removed = read_contract("employee")?;
     let paths = removed["paths"].as_object_mut().ok_or("no paths")?;
     paths.remove("/employees/by-ids").ok_or("no such path")?;
-    let mut stricter = read_contract("hr")?;
+    let mut stricter = read_contract("employee")?;
     stricter["components"]["schemas"]["EmployeeIdsInput"]["required"] = json!(["ids", "reason"]);
 
     let mut found = HashMap::new();
@@ -165,7 +165,7 @@ async fn a_changed_contract_is_noticed() -> TestResult {
         ("stricter", stricter),
     ] {
         let provider = Provider::start(contract).await;
-        let client = HrClient::new(Provider::client()?, provider.url());
+        let client = EmployeeClient::new(Provider::client()?, provider.url());
         provider.check("employees", &client.employees_by_ids(&[ID]).await);
         found.insert(name, provider.problems().join("; "));
     }

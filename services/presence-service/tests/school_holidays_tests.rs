@@ -150,7 +150,7 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
     let harness = TestHarness::new(pool);
     harness
         .identity
-        .grant("hr", &["non-working-days.read"])
+        .grant("employee", &["non-working-days.read"])
         .await;
     harness
         .calendar
@@ -159,7 +159,7 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
     let get = |query: &'static str| {
         let uri = format!("/presence/non-working-days{query}");
         let router = harness.router.clone();
-        async move { send_json(&router, Method::GET, &uri, Some("hr"), None, None).await }
+        async move { send_json(&router, Method::GET, &uri, Some("employee"), None, None).await }
     };
     let (status, body) = get("?dateFrom=2026-08-01&dateTo=2026-08-31").await?;
     assert_eq!(status, StatusCode::OK, "{body}");
@@ -194,7 +194,7 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
 async fn working_days(harness: &TestHarness) -> Result<Value, Box<dyn std::error::Error>> {
     let uri = "/presence/daily-records/recap?year=2026&month=8";
     let (status, body) =
-        send_json(&harness.router, Method::GET, uri, Some("hr"), None, None).await?;
+        send_json(&harness.router, Method::GET, uri, Some("employee"), None, None).await?;
     assert_eq!(status, StatusCode::OK, "{body}");
     Ok(body["data"]["period"]["workingDays"].clone())
 }
@@ -204,7 +204,7 @@ async fn a_closed_period_keeps_its_working_days(pool: PgPool) -> TestResult {
     seed_staff(&pool).await?;
     let harness = TestHarness::new(pool);
     let permissions = ["presence-records.read", "presence-periods.close"];
-    harness.identity.grant("hr", &permissions).await;
+    harness.identity.grant("employee", &permissions).await;
     let independence = school_holiday(Uuid::new_v4(), "HUT RI", MONDAY, MONDAY);
     harness.calendar.set(vec![independence]);
     assert_eq!(working_days(&harness).await?, 20);
@@ -212,7 +212,7 @@ async fn a_closed_period_keeps_its_working_days(pool: PgPool) -> TestResult {
 
     let close = "/presence/periods/2026/8/close";
     let (status, body) =
-        send_json(&harness.router, Method::POST, close, Some("hr"), None, None).await?;
+        send_json(&harness.router, Method::POST, close, Some("employee"), None, None).await?;
     assert_eq!(status, StatusCode::OK, "{body}");
 
     harness.calendar.set(Vec::new());
@@ -232,7 +232,7 @@ async fn without_the_calendar_nobody_is_marked_absent(pool: PgPool) -> TestResul
 
     let staff = harness
         .identity
-        .grant("hr", &["presence-records.read"])
+        .grant("employee", &["presence-records.read"])
         .await;
     assert_eq!(working_days(&harness).await?, Value::Null);
 

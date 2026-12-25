@@ -41,10 +41,10 @@ pub(crate) async fn authorize_offline_schedule(
     let schedule = find_schedule_by_id(&state.pool, schedule_id).await?;
     let mut scope = match access {
         OfflineAccess::Read => {
-            GradingScope::for_read(Arc::clone(&state.hr), Arc::clone(&state.academic), user).await?
+            GradingScope::for_read(Arc::clone(&state.employee), Arc::clone(&state.academic), user).await?
         }
         OfflineAccess::Write => {
-            GradingScope::for_write(Arc::clone(&state.hr), Arc::clone(&state.academic), user)
+            GradingScope::for_write(Arc::clone(&state.employee), Arc::clone(&state.academic), user)
                 .await?
         }
     };

@@ -70,7 +70,7 @@ describe('AppShellLayout', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
     sso.list = []
-    configureAuth({ ssoApp: 'hr', logoSrc: '/logo.webp' })
+    configureAuth({ ssoApp: 'employee', logoSrc: '/logo.webp' })
   })
 
   it('renders menu sections from an array and the fallback switcher name', async () => {

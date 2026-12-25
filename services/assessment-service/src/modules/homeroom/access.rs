@@ -56,7 +56,7 @@ pub(crate) async fn ensure_homeroom_access(
         return Ok(());
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
         return Err(AppError::forbidden("HOMEROOM_TEACHER_ONLY"));
     };
     let supervises = state
@@ -98,7 +98,7 @@ pub(crate) async fn assert_may_write_subject(
         return Ok(());
     }
     let user_uuid = user.user_uuid()?;
-    let employee_id = state.hr.find_employee_id_by_user_id(user_uuid).await?;
+    let employee_id = state.employee.find_employee_id_by_user_id(user_uuid).await?;
     let taught = match employee_id {
         Some(emp_id) => {
             state

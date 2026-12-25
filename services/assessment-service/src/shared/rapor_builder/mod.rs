@@ -162,7 +162,7 @@ pub(super) async fn build_live_rapor_scoped(
     let signers = resolve_signers(
         academic,
         state.profiles.as_ref(),
-        state.hr.as_ref(),
+        state.employee.as_ref(),
         Some(classroom_id),
         Some(semester.id),
     )

@@ -14,7 +14,7 @@ use axum::http::{Method, Request, StatusCode};
 use exam_service::app::build_router;
 use exam_service::clients::academic::HttpAcademicLookup;
 use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::employee::HttpEmployeeLookup;
 use exam_service::clients::identity::HttpIdentityDirectory;
 use exam_service::clients::student::HttpStudentLookup;
 use exam_service::jobs::{
@@ -274,7 +274,7 @@ fn make_state(
         )),
         storage: Arc::new(NoopStorage),
         academic: Arc::new(HttpAcademicLookup::new(client.clone(), mock_uri.to_owned())),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), mock_uri.to_owned())),
+        employee: Arc::new(HttpEmployeeLookup::new(client.clone(), mock_uri.to_owned())),
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher,

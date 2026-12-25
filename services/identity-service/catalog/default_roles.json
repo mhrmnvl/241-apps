@@ -295,7 +295,7 @@
       ]
     },
     {
-      "code": "HR_ADMIN",
+      "code": "EMPLOYEE_ADMIN",
       "name": "Admin Kepegawaian",
       "description": "Mengelola data pegawai dan jabatan",
       "structural": false,

@@ -1,5 +1,5 @@
-import type { components } from '@mts241alikhlash/hr-api'
-import { hrClient, unwrap } from '@/shared/api/clients'
+import type { components } from '@mts241alikhlash/employee-api'
+import { employeeClient, unwrap } from '@/shared/api/clients'
 
 export interface SchoolSigners {
   principal: string | null
@@ -17,7 +17,7 @@ const SIGNER_OF: Partial<
 
 export async function loadSchoolSigners(): Promise<SchoolSigners> {
   const officials = await unwrap(
-    hrClient.GET('/employees/officials', {
+    employeeClient.GET('/employees/officials', {
       params: { query: { codes: Object.keys(SIGNER_OF).join(',') } },
     }),
   )

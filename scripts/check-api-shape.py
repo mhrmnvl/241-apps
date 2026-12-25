@@ -16,7 +16,7 @@ EXCEPTIONS = {
     "counseling LetterDetailDto.birthPlaceDate: a date without a format": "a line of the letter, place and date in words",
     "counseling UpdateLetterInput.birthPlaceDate: a date without a format": "a line of the letter, place and date in words",
     "exam DELETE /exam-packages/{id}/questions/{questionId}: answers with a body": "the page shows the package that is left",
-    "hr BulkImportEmployeeRowDto.birthDate: a date without a format": "the cell of the file as typed, valid or not",
+    "employee BulkImportEmployeeRowDto.birthDate: a date without a format": "the cell of the file as typed, valid or not",
     "identity DELETE /profiles/me/photo: answers with a body": "the page shows the profile that is left",
     "portal GET /portal/public/search: search parameter q": "public address of the search page",
     "student BulkImportStudentRowDto.birthDate: a date without a format": "the cell of the file as typed, valid or not",

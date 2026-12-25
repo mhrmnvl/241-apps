@@ -26,7 +26,7 @@
     "@event-calendar/vue": "~5.24.2",
     "@lucide/vue": "catalog:",
     "@mts241alikhlash/academic-api": "workspace:*",
-    "@mts241alikhlash/hr-api": "workspace:*",
+    "@mts241alikhlash/employee-api": "workspace:*",
     "@mts241alikhlash/platform": "workspace:*",
     "@mts241alikhlash/student-api": "workspace:*",
     "@mts241alikhlash/ui": "workspace:*",

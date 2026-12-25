@@ -6,7 +6,7 @@ use std::sync::Arc;
 use assessment_service::app::build_router;
 use assessment_service::clients::academic_lookup::HttpAcademicLookup;
 use assessment_service::clients::enrollment_lookup::HttpEnrollmentLookup;
-use assessment_service::clients::hr_lookup::HttpHrLookup;
+use assessment_service::clients::employee_lookup::HttpEmployeeLookup;
 use assessment_service::clients::presence_lookup::HttpPresenceLookup;
 use assessment_service::clients::profile_lookup::HttpProfileLookup;
 use assessment_service::clients::student_identity::HttpStudentIdentity;
@@ -96,7 +96,7 @@ async fn build_state(cfg: AssessmentConfig) -> Result<AssessmentState, Box<dyn s
             client.clone(),
             cfg.student_service_url,
         )),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), cfg.hr_service_url)),
+        employee: Arc::new(HttpEmployeeLookup::new(client.clone(), cfg.employee_service_url)),
         profiles: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
             cfg.platform.identity_service_url,

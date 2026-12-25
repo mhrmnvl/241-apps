@@ -267,8 +267,8 @@ fn config_optional_urls_handle_unset_and_whitespace() {
     assert_eq!(parse_optional_url(Some("")), None);
     assert_eq!(parse_optional_url(Some("   \t\n ")), None);
     assert_eq!(
-        parse_optional_url(Some("https://hr.example.com")),
-        Some("https://hr.example.com".to_owned())
+        parse_optional_url(Some("https://employee.example.com")),
+        Some("https://employee.example.com".to_owned())
     );
     assert_eq!(
         parse_optional_url(Some("  https://academic.example.com/  ")),

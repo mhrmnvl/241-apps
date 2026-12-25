@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use crate::common::{TestResult, make_service_client as make_client};
 use assessment_service::clients::academic_lookup::HttpAcademicLookup;
-use assessment_service::clients::hr_lookup::HttpHrLookup;
+use assessment_service::clients::employee_lookup::HttpEmployeeLookup;
 use assessment_service::clients::profile_lookup::HttpProfileLookup;
 use assessment_service::shared::signers::{
     DEFAULT_PASSING_SCORE, resolve_default_passing_score, resolve_homeroom_semester,
@@ -26,15 +26,15 @@ async fn signers_and_homeroom_helpers_resolve_and_fallback() -> TestResult {
     let client = make_client(Duration::from_secs(3))?;
     let acad = HttpAcademicLookup::new(client.clone(), server.uri());
     let prof = HttpProfileLookup::new(client.clone(), server.uri(), Duration::ZERO);
-    let hr = HttpHrLookup::new(client, server.uri());
-    verify_signers_cases(&acad, &prof, &hr, cls_id, sem_id).await?;
+    let employee = HttpEmployeeLookup::new(client, server.uri());
+    verify_signers_cases(&acad, &prof, &employee, cls_id, sem_id).await?;
     verify_homeroom_and_header(&acad, &prof, sem_id).await
 }
 
 async fn verify_signers_cases(
     acad: &HttpAcademicLookup,
     prof: &HttpProfileLookup,
-    hr: &HttpHrLookup,
+    employee: &HttpEmployeeLookup,
     cls_id: Uuid,
     sem_id: Uuid,
 ) -> TestResult {
@@ -43,7 +43,7 @@ async fn verify_signers_cases(
         number_label: "NIP".to_owned(),
         number: None,
     };
-    let signers = resolve_signers(acad, prof, hr, Some(cls_id), Some(sem_id)).await;
+    let signers = resolve_signers(acad, prof, employee, Some(cls_id), Some(sem_id)).await;
     assert_eq!(signers.homeroom.number_label, "NIP");
     assert_eq!(signers.homeroom.number.as_deref(), None);
     assert_eq!(signers.principal.name.as_deref(), Some("Ustadz Kepala"));
@@ -52,8 +52,8 @@ async fn verify_signers_cases(
 
     let vacant = MockServer::start().await;
     mount_officials(&vacant, json!([])).await;
-    let vacant_hr = HttpHrLookup::new(make_client(Duration::from_secs(3))?, vacant.uri());
-    let without_principal = resolve_signers(acad, prof, &vacant_hr, None, None).await;
+    let vacant_employee = HttpEmployeeLookup::new(make_client(Duration::from_secs(3))?, vacant.uri());
+    let without_principal = resolve_signers(acad, prof, &vacant_employee, None, None).await;
     assert_eq!(without_principal.principal, blank);
 
     let err_server = MockServer::start().await;
@@ -61,7 +61,7 @@ async fn verify_signers_cases(
     let err_signers = resolve_signers(
         &HttpAcademicLookup::new(err_client.clone(), err_server.uri()),
         &HttpProfileLookup::new(err_client.clone(), err_server.uri(), Duration::ZERO),
-        &HttpHrLookup::new(err_client, err_server.uri()),
+        &HttpEmployeeLookup::new(err_client, err_server.uri()),
         Some(cls_id),
         Some(sem_id),
     )

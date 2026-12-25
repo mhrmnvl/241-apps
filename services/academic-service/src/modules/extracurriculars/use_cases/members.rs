@@ -36,7 +36,7 @@ pub(crate) async fn sync_members(
                 .await?
                 .ok_or_else(|| AppError::not_found("EXTRACURRICULAR_NOT_FOUND"))?;
         let user_id = user.user_uuid()?;
-        let employee_id = state.hr_lookup.find_employee_id_by_user_id(user_id).await?;
+        let employee_id = state.employee_lookup.find_employee_id_by_user_id(user_id).await?;
         let Some(emp_id) = employee_id else {
             return Err(AppError::forbidden("EXTRACURRICULAR_MEMBERS_COACH_ONLY"));
         };

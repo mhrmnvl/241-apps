@@ -9,7 +9,7 @@ Port `4000` locally; database `assessment` (19 tables, idempotent baseline seed 
 ## Depends on
 
 - Workspace crate: `platform-core`.
-- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `academic-service`, `student-service`, `hr-service`, and `presence-service` (gracefully degrades to `available: false` on `/attendances/suggestions`).
+- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `academic-service`, `student-service`, `employee-service`, and `presence-service` (gracefully degrades to `available: false` on `/attendances/suggestions`).
 - PostgreSQL 16 (its own `assessment` database).
 
 ## Rules specific to this package
@@ -20,7 +20,7 @@ Port `4000` locally; database `assessment` (19 tables, idempotent baseline seed 
 - Excel files that came from outside are changed cell by cell with `shared/xlsx`, never rebuilt, so protection and formulas stay.
 - Bulk, RDM, homeroom, final-score, rapor-format, report-card lifecycle, and institution dashboard routes run under `BULK_REQUEST_TIMEOUT` (default 60s, clamped `15..=300`s); local pagination allows `limit` `1..=1000` (default 10).
 - Report card publish/unpublish operations freeze or clear `rapor_snapshot` and emit post-commit audit logs via `platform_core::audit_log::audit`.
-- Zero role-name branching or role literals in `.rs` files; permissions are checked via `platform_core::access_control::assert_permissions`, and the principal who signs report cards comes from hr-service (`GET /employees/officials`, position code `PRINCIPAL`); a vacant position gives an empty signer.
+- Zero role-name branching or role literals in `.rs` files; permissions are checked via `platform_core::access_control::assert_permissions`, and the principal who signs report cards comes from employee-service (`GET /employees/officials`, position code `PRINCIPAL`); a vacant position gives an empty signer.
 
 ## Gotchas
 

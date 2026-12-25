@@ -22,7 +22,7 @@ pub struct SchoolLeadershipMemberDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SchoolHrSnapshot {
+pub struct SchoolEmployeeSnapshot {
     pub total_employees: i64,
     pub teacher_count: i64,
     pub staff_count: i64,
@@ -35,7 +35,7 @@ pub struct SchoolHrSnapshot {
 pub struct SchoolSnapshot {
     pub identity: Option<SchoolIdentitySnapshot>,
     pub academic: Option<SchoolAcademicSnapshot>,
-    pub hr: Option<SchoolHrSnapshot>,
+    pub employee: Option<SchoolEmployeeSnapshot>,
     pub student: Option<SchoolStudentSnapshot>,
     pub synced_at: Timestamp,
 }

@@ -20,7 +20,7 @@ def read_edges(root: pathlib.Path) -> set[tuple[str, str]]:
             found = set(CLIENT_RE.findall(text))
             found |= {name.lower() for name in URL_RE.findall(text)}
             for provider in found & (names - {caller}):
-                payroll = caller == "hr" and provider in PAYROLL_PROVIDERS
+                payroll = caller == "employee" and provider in PAYROLL_PROVIDERS
                 edges.add(("payroll" if payroll else caller, provider))
     return edges
 

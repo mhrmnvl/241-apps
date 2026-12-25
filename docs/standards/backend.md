@@ -74,7 +74,7 @@ Business rules stay in their service, also when two services have a similar one.
 - Services communicate only over HTTP with `x-provisioning-token`, through the clients of [`service-clients`](../../crates/service-clients/README.md). Its README holds the limits, the caching and the time limits. A service may keep a narrow port trait under `src/clients/` for its tests; the adapter only maps. `scripts/check-guardrails.py` fails when a service calls `ServiceClient` itself.
 - When the data decides something (exists, belongs to, amount, permission), a failed call fails the request with `503`. When it only decorates a list, such as a name or a class code, the row shows `-` and the log gets a warning.
 - Data that a write depends on is read fresh. Scores, money, permissions, counts used as guards and existence checks are never cached.
-- Services do not call each other in a circle, and identity calls no service. `scripts/check-service-graph.py` reads the calls from the source and prints the circle. It knows two edges that stay for now, academic to student and student to assessment, and counts what hr needs from academic and presence as payroll. Do not add an edge to that list; pass the value in the request or move the question to the service that owns the answer.
+- Services do not call each other in a circle, and identity calls no service. `scripts/check-service-graph.py` reads the calls from the source and prints the circle. It knows two edges that stay for now, academic to student and student to assessment, and counts what employee needs from academic and presence as payroll. Do not add an edge to that list; pass the value in the request or move the question to the service that owns the answer.
 
 ## Data, Time, and Money
 

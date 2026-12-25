@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
-pub use service_clients::hr::{
-    HrClient as HttpPayrollRuns, PayrollRunKind, PayrollRunRef, PayrollRunStatus,
+pub use service_clients::employee::{
+    EmployeeClient as HttpPayrollRuns, PayrollRunKind, PayrollRunRef, PayrollRunStatus,
     PayrollRunTotalsRef, PayrollRunsQuery,
 };
 

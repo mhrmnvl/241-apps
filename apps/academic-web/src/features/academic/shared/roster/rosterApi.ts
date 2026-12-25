@@ -1,10 +1,10 @@
-import type { components as HrComponents } from '@mts241alikhlash/hr-api'
+import type { components as EmployeeComponents } from '@mts241alikhlash/employee-api'
 import type { components as StudentComponents } from '@mts241alikhlash/student-api'
-import { hrClient, studentClient, unwrapPage } from '@/shared/api/clients'
+import { employeeClient, studentClient, unwrapPage } from '@/shared/api/clients'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
 export type StudentRosterItem = StudentComponents['schemas']['StudentOptionDto']
-export type EmployeeRosterItem = HrComponents['schemas']['EmployeeOptionDto']
+export type EmployeeRosterItem = EmployeeComponents['schemas']['EmployeeOptionDto']
 
 export const studentRosterApi = {
   list: (params?: {
@@ -42,7 +42,7 @@ export const employeeRosterApi = {
   }): Promise<EmployeeRosterItem[]> =>
     fetchAllPages((page, limit) =>
       unwrapPage<EmployeeRosterItem>(
-        hrClient.GET('/employees/options', {
+        employeeClient.GET('/employees/options', {
           params: {
             query: {
               page,

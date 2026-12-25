@@ -25,7 +25,7 @@ use uuid::Uuid;
 use portal_service::app::build_router;
 use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use portal_service::clients::school_snapshot::{
-    SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto, SchoolSnapshot,
+    SchoolEmployeeSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto, SchoolSnapshot,
     SchoolSnapshotPort, SchoolStudentSnapshot,
 };
 use portal_service::config::PortalConfig;
@@ -196,7 +196,7 @@ impl SchoolSnapshotPort for FakeSchoolSnapshot {
                 social_medias: Vec::new(),
             }),
             academic: None,
-            hr: Some(SchoolHrSnapshot {
+            employee: Some(SchoolEmployeeSnapshot {
                 total_employees: 30,
                 teacher_count: 24,
                 staff_count: 6,
@@ -1096,7 +1096,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
         assert!(default_slides[idx]["fileId"].is_null());
     }
     assert_eq!(
-        adm0["data"]["liveSnapshot"]["hr"]["leadership"][0]["userId"],
+        adm0["data"]["liveSnapshot"]["employee"]["leadership"][0]["userId"],
         h.leader_id.to_string()
     );
     assert!(adm0["data"]["liveSnapshot"]["syncedAt"].is_string());

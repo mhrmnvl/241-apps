@@ -4,12 +4,12 @@ One typed client per service that other services call. A service never builds th
 
 | Client | Used by |
 | --- | --- |
-| `AcademicClient` | admission, assessment, correspondence, counseling, exam, finance, hr, library, portal, student |
+| `AcademicClient` | admission, assessment, correspondence, counseling, exam, finance, employee, library, portal, student |
 | `AdmissionClient` | finance |
 | `AssessmentClient` | exam, student |
-| `HrClient` | academic, assessment, correspondence, counseling, exam, finance, library, portal |
-| `IdentityClient` | admission, assessment, correspondence, counseling, exam, finance, hr, portal, student |
-| `PresenceClient` | assessment, hr |
+| `EmployeeClient` | academic, assessment, correspondence, counseling, exam, finance, library, portal |
+| `IdentityClient` | admission, assessment, correspondence, counseling, exam, finance, employee, portal, student |
+| `PresenceClient` | assessment, employee |
 | `StudentClient` | academic, admission, assessment, correspondence, counseling, exam, finance, library, portal |
 
 Names and photos of people come from `platform_core::profiles`, which keeps its own cache.

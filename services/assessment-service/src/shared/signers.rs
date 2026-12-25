@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::AcademicLookupPort;
-use crate::clients::hr_lookup::HrLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
 use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::shared::types::{PrintSchoolHeader, SignerDto, SignersDto};
 
@@ -24,15 +24,15 @@ fn blank_signer() -> SignerDto {
 
 async fn resolve_signer_by_user(
     profiles: &dyn ProfileLookupPort,
-    hr: &dyn HrLookupPort,
+    employee: &dyn EmployeeLookupPort,
     user_id: Uuid,
 ) -> SignerDto {
     let user_ids = [user_id];
     let Ok((profile_map, numbers)) = tokio::try_join!(
         profiles.find_by_user_ids(&user_ids),
-        hr.find_numbers(user_id),
+        employee.find_numbers(user_id),
     ) else {
-        tracing::warn!(%user_id, "report card signers: profile or hr lookup failed");
+        tracing::warn!(%user_id, "report card signers: profile or employee lookup failed");
         return blank_signer();
     };
     let nip = numbers
@@ -48,8 +48,8 @@ async fn resolve_signer_by_user(
     }
 }
 
-async fn resolve_principal_signer(hr: &dyn HrLookupPort) -> SignerDto {
-    let Ok(principal) = hr.find_principal().await else {
+async fn resolve_principal_signer(employee: &dyn EmployeeLookupPort) -> SignerDto {
+    let Ok(principal) = employee.find_principal().await else {
         tracing::warn!("report card signers: principal lookup failed");
         return blank_signer();
     };
@@ -63,7 +63,7 @@ async fn resolve_principal_signer(hr: &dyn HrLookupPort) -> SignerDto {
 async fn resolve_homeroom_signer(
     academic: &dyn AcademicLookupPort,
     profiles: &dyn ProfileLookupPort,
-    hr: &dyn HrLookupPort,
+    employee: &dyn EmployeeLookupPort,
     classroom_id: Option<Uuid>,
     semester_id: Option<Uuid>,
 ) -> SignerDto {
@@ -77,19 +77,19 @@ async fn resolve_homeroom_signer(
     let Some(supervisor) = supervisor else {
         return blank_signer();
     };
-    resolve_signer_by_user(profiles, hr, supervisor.user_id).await
+    resolve_signer_by_user(profiles, employee, supervisor.user_id).await
 }
 
 pub async fn resolve_signers(
     academic: &dyn AcademicLookupPort,
     profiles: &dyn ProfileLookupPort,
-    hr: &dyn HrLookupPort,
+    employee: &dyn EmployeeLookupPort,
     classroom_id: Option<Uuid>,
     semester_id: Option<Uuid>,
 ) -> SignersDto {
     let (principal, homeroom) = tokio::join!(
-        resolve_principal_signer(hr),
-        resolve_homeroom_signer(academic, profiles, hr, classroom_id, semester_id),
+        resolve_principal_signer(employee),
+        resolve_homeroom_signer(academic, profiles, employee, classroom_id, semester_id),
     );
     SignersDto {
         principal,

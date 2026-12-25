@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use academic_service::app::build_router;
-use academic_service::clients::hr_lookup::{EmployeeRef, HrLookupPort};
+use academic_service::clients::employee_lookup::{EmployeeRef, EmployeeLookupPort};
 use academic_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use academic_service::clients::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
@@ -82,7 +82,7 @@ impl ProfileLookupPort for MockProfileLookup {
 }
 
 #[derive(Default)]
-pub(crate) struct MockHrLookup {
+pub(crate) struct MockEmployeeLookup {
     by_user: RwLock<HashMap<Uuid, Uuid>>,
     existing: RwLock<HashSet<Uuid>>,
     employees: RwLock<HashMap<Uuid, EmployeeRef>>,
@@ -90,7 +90,7 @@ pub(crate) struct MockHrLookup {
     calls: AtomicUsize,
 }
 
-impl MockHrLookup {
+impl MockEmployeeLookup {
     pub(crate) fn new() -> Self {
         Self::default()
     }
@@ -114,7 +114,7 @@ impl MockHrLookup {
 }
 
 #[async_trait]
-impl HrLookupPort for MockHrLookup {
+impl EmployeeLookupPort for MockEmployeeLookup {
     async fn find_employee_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
@@ -342,7 +342,7 @@ pub(crate) struct TestApp {
     pub audit_log: Arc<RecordedAudit>,
     pub identity: Arc<StubIdentityPort>,
     pub profile_lookup: Arc<MockProfileLookup>,
-    pub hr_lookup: Arc<MockHrLookup>,
+    pub employee_lookup: Arc<MockEmployeeLookup>,
     pub student_lookup: Arc<MockStudentLookup>,
 }
 
@@ -351,7 +351,7 @@ impl TestApp {
         let identity = Arc::new(StubIdentityPort::new());
         let audit_log = Arc::new(RecordedAudit::default());
         let profile_lookup = Arc::new(MockProfileLookup::new());
-        let hr_lookup = Arc::new(MockHrLookup::new());
+        let employee_lookup = Arc::new(MockEmployeeLookup::new());
         let student_lookup = Arc::new(MockStudentLookup::new());
         let state = AcademicState {
             pool,
@@ -361,7 +361,7 @@ impl TestApp {
             identity: Arc::clone(&identity) as Arc<dyn IdentityPort>,
             audit_log: Arc::clone(&audit_log) as Arc<dyn AuditLogClient>,
             profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookupPort>,
-            hr_lookup: Arc::clone(&hr_lookup) as Arc<dyn HrLookupPort>,
+            employee_lookup: Arc::clone(&employee_lookup) as Arc<dyn EmployeeLookupPort>,
             student_lookup: Arc::clone(&student_lookup) as Arc<dyn StudentLookupPort>,
         };
         let router = build_router(state);
@@ -370,7 +370,7 @@ impl TestApp {
             audit_log,
             identity,
             profile_lookup,
-            hr_lookup,
+            employee_lookup,
             student_lookup,
         }
     }

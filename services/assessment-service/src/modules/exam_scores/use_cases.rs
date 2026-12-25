@@ -71,7 +71,7 @@ pub(super) async fn resolve_read_scope(
         return Ok((None, Some(Vec::new())));
     };
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
         return Ok((Some(sem_id), Some(Vec::new())));
     };
     let assignments = state

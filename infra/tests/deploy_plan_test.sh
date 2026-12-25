@@ -49,7 +49,7 @@ git -C "$tmp/origin" add -A
 git -C "$tmp/origin" commit -q -m one
 git -C "$tmp/origin" tag deploy-2026-12-22-abcdef0
 one="$(git -C "$tmp/origin" rev-parse HEAD)"
-echo change >>"$tmp/origin/services/hr-service/.env.example"
+echo change >>"$tmp/origin/services/employee-service/.env.example"
 git -C "$tmp/origin" commit -q -am two
 two="$(git -C "$tmp/origin" rev-parse HEAD)"
 git -C "$tmp/origin" switch -q -c side
@@ -81,7 +81,7 @@ expect "missing apps" "$(output images | jq -r '.[]' | sort)" "$( (wanted -web &
   echo "$IMAGE_PREFIX/${name//_/-}:$tag"
 done >"$PRESENT"
 plan main || fail "plan failed: $(<"$tmp/out")"
-expect "only the changed service" "$(output services)" hr-service
+expect "only the changed service" "$(output services)" employee-service
 expect "no other image" "$(output images)" "[]"
 for ref in deploy-2026-12-22-abcdef0 "$one"; do
   plan "$ref" || fail "plan failed for $ref: $(<"$tmp/out")"

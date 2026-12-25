@@ -1,6 +1,6 @@
 mod common;
 
-use academic_service::clients::hr_lookup::EmployeeRef;
+use academic_service::clients::employee_lookup::EmployeeRef;
 use axum::http::{Method, StatusCode};
 use common::{TestApp, TestResult, send_json};
 use platform_core::identity::Identity;
@@ -463,7 +463,7 @@ async fn grant_member_identities(app: &TestApp) -> (Uuid, Uuid) {
         .await;
     let emp_a = Uuid::new_v4();
     let emp_b = Uuid::new_v4();
-    app.hr_lookup
+    app.employee_lookup
         .insert(EmployeeRef {
             id: emp_a,
             user_id: coach_a_user,
@@ -576,7 +576,7 @@ async fn assert_members_guards(app: &TestApp, fx: &MembersFixture) -> TestResult
     Ok(())
 }
 
-async fn assert_manager_and_super_admin_skip_hr(
+async fn assert_manager_and_super_admin_skip_employee(
     app: &TestApp,
     fx: &MembersFixture,
 ) -> Result<(Uuid, Uuid, Uuid), Box<dyn std::error::Error>> {
@@ -607,7 +607,7 @@ async fn assert_manager_and_super_admin_skip_hr(
     let mut expected_12 = vec![e1, e2];
     expected_12.sort();
     assert_eq!(b_mgr["data"], json!(expected_12));
-    assert_eq!(app.hr_lookup.call_count(), 0);
+    assert_eq!(app.employee_lookup.call_count(), 0);
 
     let (st_sa, b_sa) = app
         .bearer(
@@ -619,7 +619,7 @@ async fn assert_manager_and_super_admin_skip_hr(
         .await?;
     assert_eq!(st_sa, StatusCode::OK);
     assert_eq!(b_sa["data"], json!([e_other]));
-    assert_eq!(app.hr_lookup.call_count(), 0);
+    assert_eq!(app.employee_lookup.call_count(), 0);
     Ok((e1, e3, e_other))
 }
 
@@ -653,7 +653,7 @@ async fn assert_coach_own_and_denied_scopes(
     let mut expected_13 = vec![e1, e3];
     expected_13.sort();
     assert_eq!(b_own["data"], json!(expected_13));
-    assert_eq!(app.hr_lookup.call_count(), 1);
+    assert_eq!(app.employee_lookup.call_count(), 1);
 
     let payload = json!({ "enrollmentIds": [e1] });
     let (s1, _) = app
@@ -712,12 +712,12 @@ async fn assert_coach_clearing_preserves_other_semester(
     Ok(())
 }
 
-async fn assert_hr_503_fail_closed(app: &TestApp, fx: &MembersFixture, e1: Uuid) -> TestResult {
+async fn assert_employee_503_fail_closed(app: &TestApp, fx: &MembersFixture, e1: Uuid) -> TestResult {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
         fx.extracurricular_a, fx.sem_id
     );
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     let (st_coach, _) = app
         .bearer(
             Method::PUT,
@@ -726,7 +726,7 @@ async fn assert_hr_503_fail_closed(app: &TestApp, fx: &MembersFixture, e1: Uuid)
             Some(json!({ "enrollmentIds": [e1] })),
         )
         .await?;
-    let calls_after_coach = app.hr_lookup.call_count();
+    let calls_after_coach = app.employee_lookup.call_count();
     let (st_sa, b_sa) = app
         .bearer(
             Method::PUT,
@@ -743,7 +743,7 @@ async fn assert_hr_503_fail_closed(app: &TestApp, fx: &MembersFixture, e1: Uuid)
             Some(json!({ "enrollmentIds": [e1] })),
         )
         .await?;
-    app.hr_lookup.set_fail_503(false);
+    app.employee_lookup.set_fail_503(false);
 
     assert_eq!(
         (st_coach, st_sa, st_mgr),
@@ -757,7 +757,7 @@ async fn assert_hr_503_fail_closed(app: &TestApp, fx: &MembersFixture, e1: Uuid)
         (&b_sa["data"], &b_mgr["data"]),
         (&json!([e1]), &json!([e1]))
     );
-    assert_eq!(app.hr_lookup.call_count(), calls_after_coach);
+    assert_eq!(app.employee_lookup.call_count(), calls_after_coach);
     Ok(())
 }
 
@@ -767,9 +767,9 @@ async fn extracurricular_members_authz_matrix(pool: PgPool) -> TestResult {
     let fx = setup_members_fixture(&app, &pool).await?;
     assert_get_members_authz(&app, &fx).await?;
     assert_members_guards(&app, &fx).await?;
-    let (e1, e3, e_other) = assert_manager_and_super_admin_skip_hr(&app, &fx).await?;
+    let (e1, e3, e_other) = assert_manager_and_super_admin_skip_employee(&app, &fx).await?;
     assert_coach_own_and_denied_scopes(&app, &fx, e1, e3).await?;
-    assert_hr_503_fail_closed(&app, &fx, e1).await?;
+    assert_employee_503_fail_closed(&app, &fx, e1).await?;
     assert_coach_clearing_preserves_other_semester(&app, &fx, e_other).await
 }
 

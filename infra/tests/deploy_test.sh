@@ -121,7 +121,7 @@ second="$(commit second)"
 tags >"$tmp/second"
 fails "failed: pull" FAIL_ON="pull"
 expect "after a failing pull" "$(steps)" "pull ps -a"
-fails "failed: migrate hr" FAIL_ON="hr-service --migrate"
+fails "failed: migrate employee" FAIL_ON="employee-service --migrate"
 expect "after a failing migration" "$(steps)" "pull --migrate ps -a"
 fails "failed: start" FAIL_ON="up -d"
 expect "after a failing start" "$(steps)" "pull --migrate up ps -a"
@@ -158,17 +158,17 @@ git clone -q "$code" "$tmp/241-apps-dev"
 code="$tmp/241-apps-dev"
 mkdir -p "$tmp/etc-dev/services"
 settings() {
-  printf 'DATABASE_URL=postgresql://user:made-up@db:5432/%s\nS3_BUCKET=%s\n' "$1" "$2" >"$tmp/etc-dev/services/hr-service.env"
+  printf 'DATABASE_URL=postgresql://user:made-up@db:5432/%s\nS3_BUCKET=%s\n' "$1" "$2" >"$tmp/etc-dev/services/employee-service.env"
 }
 settings academic_dev files-dev
-cp "$tmp/etc-dev/services/hr-service.env" "$tmp/etc-dev/services/academic-service.env"
-settings hr files-dev
+cp "$tmp/etc-dev/services/employee-service.env" "$tmp/etc-dev/services/academic-service.env"
+settings employee files-dev
 fails "1 settings files have a DATABASE_URL that does not end with _dev"
 expect "calls with a production database" "$(steps)" ""
 if grep -q made-up "$tmp/out"; then fail "a value of a settings file is in the log"; fi
-settings hr_dev files
+settings employee_dev files
 fails "1 settings files have a S3_BUCKET that does not end with -dev"
-settings hr_dev "'files-dev'"
+settings employee_dev "'files-dev'"
 fails "8083 is used by another program" LISTENS="LISTEN 0 511 127.0.0.1:8083"
 fails "holder, which is not part of 241-apps-dev" HOLDER=241-apps-platform
 cp "$STATE/images" "$tmp/before"

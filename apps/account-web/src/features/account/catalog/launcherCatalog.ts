@@ -74,7 +74,7 @@ export const LAUNCHER_DETAILS: Record<string, LauncherAppDetail> = {
     description:
       'Kas harian, akuntansi, periode pembukuan, dan laporan keuangan',
   },
-  hr: {
+  employee: {
     icon: Users,
     tile: 'bg-chart-1',
     wash: 'from-chart-1/8',
@@ -111,7 +111,7 @@ export const LAUNCHER_GROUPS: readonly LauncherGroup[] = [
   },
   {
     title: 'Administrasi dan Keuangan',
-    keys: ['hr', 'finance', 'inventory', 'correspondence'],
+    keys: ['employee', 'finance', 'inventory', 'correspondence'],
   },
   {
     title: 'Penerimaan dan Publikasi',

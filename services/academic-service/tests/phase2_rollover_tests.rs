@@ -5,14 +5,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use academic_service::app::build_router;
-use academic_service::clients::hr_lookup::HrLookupPort;
+use academic_service::clients::employee_lookup::EmployeeLookupPort;
 use academic_service::clients::profile_lookup::ProfileLookupPort;
 use academic_service::clients::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::{Method, StatusCode};
 use common::{
-    MockHrLookup, MockProfileLookup, RolloverCall, StubIdentityPort, TEST_PROV_TOKEN, TestApp,
+    MockEmployeeLookup, MockProfileLookup, RolloverCall, StubIdentityPort, TEST_PROV_TOKEN, TestApp,
     TestResult, send_json,
 };
 use platform_core::error::AppError;
@@ -703,7 +703,7 @@ async fn semester_rollover_uses_rollover_timeout_subrouter(pool: PgPool) -> Test
         identity: identity as Arc<dyn IdentityPort>,
         audit_log: Arc::new(common::RecordedAudit::default()),
         profile_lookup: Arc::new(MockProfileLookup::new()) as Arc<dyn ProfileLookupPort>,
-        hr_lookup: Arc::new(MockHrLookup::new()) as Arc<dyn HrLookupPort>,
+        employee_lookup: Arc::new(MockEmployeeLookup::new()) as Arc<dyn EmployeeLookupPort>,
         student_lookup: Arc::new(SlowRolloverStudentLookup {
             delay: Duration::from_millis(200),
         }) as Arc<dyn StudentLookupPort>,

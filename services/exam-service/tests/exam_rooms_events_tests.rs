@@ -7,7 +7,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
 use exam_service::clients::academic::HttpAcademicLookup;
 use exam_service::clients::assessment::HttpScorePublisher;
-use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::employee::HttpEmployeeLookup;
 use exam_service::clients::identity::HttpIdentityDirectory;
 use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_rooms::{
@@ -83,7 +83,7 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
         )),
         storage: Arc::new(NoopStorage),
         academic: Arc::new(HttpAcademicLookup::new(client.clone(), mock_uri.to_owned())),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), mock_uri.to_owned())),
+        employee: Arc::new(HttpEmployeeLookup::new(client.clone(), mock_uri.to_owned())),
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(

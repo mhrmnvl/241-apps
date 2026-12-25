@@ -47,7 +47,7 @@ async fn load_editable_package(
     let pkg = find_package_detail(&state.pool, package_id)
         .await?
         .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
-    let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
+    let scope = TeacherScope::for_user(&*state.employee, &*state.academic, user).await?;
     scope.assert_covers(pkg.package.subject_id, pkg.package.grade_id)?;
     let manage_all = scope == TeacherScopeResult::All;
     let user_id = user.user_uuid()?;
@@ -70,7 +70,7 @@ async fn resolve_nik_author(
     }
     let nik_user_id = state.identity_directory.find_user_id_by_nik(nik).await?;
     let nik_emp_id = match nik_user_id {
-        Some(uid) => state.hr.find_employee_id_by_user_id(uid).await?,
+        Some(uid) => state.employee.find_employee_id_by_user_id(uid).await?,
         None => None,
     };
     let Some(emp_id) = nik_emp_id else {
@@ -81,12 +81,12 @@ async fn resolve_nik_author(
         return Ok(None);
     };
     if !manage_all {
-        let own = state.hr.find_employee_id_by_user_id(user_id).await?;
+        let own = state.employee.find_employee_id_by_user_id(user_id).await?;
         if own != Some(emp_id) {
             return Err(AppError::forbidden("NIK_IN_FILE_NOT_YOURS"));
         }
     }
-    let resolved = resolve_author(&*state.hr, user, manage_all, Some(emp_id)).await?;
+    let resolved = resolve_author(&*state.employee, user, manage_all, Some(emp_id)).await?;
     Ok(Some(resolved))
 }
 

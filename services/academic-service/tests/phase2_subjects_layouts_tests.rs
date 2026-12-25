@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::clients::hr_lookup::EmployeeRef;
+use academic_service::clients::employee_lookup::EmployeeRef;
 use academic_service::clients::profile_lookup::ProfileSummary;
 
 async fn grant_subject_perms(app: &TestApp) {
@@ -24,7 +24,7 @@ async fn seed_employee(
 ) -> (Uuid, Uuid) {
     let emp_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
-    app.hr_lookup
+    app.employee_lookup
         .insert(EmployeeRef {
             id: emp_id,
             user_id,
@@ -384,11 +384,11 @@ async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid) -> TestResult {
     assert!(body_fetch["data"].get("description").is_none());
     assert!(body_fetch["data"].get("isActive").is_none());
 
-    let hr_before = app.hr_lookup.call_count();
+    let employee_before = app.employee_lookup.call_count();
     let prof_before = app.profile_lookup.call_count();
     let (st_del, _) = app.bearer(Method::DELETE, &path, "delete", None).await?;
     assert_eq!(st_del, StatusCode::NO_CONTENT);
-    assert_eq!(app.hr_lookup.call_count(), hr_before);
+    assert_eq!(app.employee_lookup.call_count(), employee_before);
     assert_eq!(app.profile_lookup.call_count(), prof_before);
 
     let (st_missing, _) = app.bearer(Method::GET, &path, "read", None).await?;
@@ -406,7 +406,7 @@ async fn subjects_crud_active_semester_enrichment_and_zero_write_overfetch(
     let (fiqh_id, mtk_id) = assert_subject_auth_and_create_guards(&app).await?;
     assert_patch_set_keep_conflict(&app, mtk_id).await?;
     assert_patch_clear_and_blank(&app, fiqh_id, mtk_id).await?;
-    assert_eq!(app.hr_lookup.call_count(), 0);
+    assert_eq!(app.employee_lookup.call_count(), 0);
     assert_eq!(app.profile_lookup.call_count(), 0);
 
     let year = insert_year(&pool, "2025/2026", 2025, true).await?;
@@ -457,14 +457,14 @@ async fn subjects_no_active_semester_skips_upstream_and_fails_closed_when_active
         .await?;
     assert_eq!(st_one, StatusCode::OK);
     assert_eq!(body_one["data"]["_count"]["teachingAssignments"], json!(0));
-    assert_eq!(app.hr_lookup.call_count(), 0);
+    assert_eq!(app.employee_lookup.call_count(), 0);
     assert_eq!(app.profile_lookup.call_count(), 0);
 
     sqlx::query("UPDATE semesters SET is_active = true WHERE id = $1")
         .bind(sem_inactive)
         .execute(&pool)
         .await?;
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     let (st_503, _) = app.bearer(Method::GET, "/subjects", "read", None).await?;
     assert_eq!(st_503, StatusCode::SERVICE_UNAVAILABLE);
     Ok(())

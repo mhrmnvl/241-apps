@@ -1,0 +1,60 @@
+{
+  "name": "employee-web",
+  "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
+  "version": "0.1.0",
+  "description": "Kepegawaian: kepegawaian, presensi, izin & cuti, pola kerja, kartu & kiosk presensi, dan penggajian",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint \"src/**/*.{ts,vue,js}\" \"scripts/**/*.ts\" --max-warnings=0",
+    "lint:fix": "eslint \"src/**/*.{ts,vue,js}\" \"scripts/**/*.ts\" --fix --max-warnings=0",
+    "typecheck": "vue-tsc -b --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "bun run lint",
+    "check:comments": "bun ../../scripts/check-no-comments.mjs",
+    "check:ui": "bunx check-card-overrides src && bunx check-field-style src",
+    "validate": "bun run check:comments && bun run check:ui && bun run lint && bun run typecheck && bun run test && bun run build"
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@mts241alikhlash/employee-api": "workspace:*",
+    "@mts241alikhlash/platform": "workspace:*",
+    "@mts241alikhlash/presence-api": "workspace:*",
+    "@mts241alikhlash/student-api": "workspace:*",
+    "@mts241alikhlash/ui": "workspace:*",
+    "@mts241alikhlash/web-shared": "workspace:*",
+    "@tanstack/vue-query": "catalog:",
+    "@tanstack/vue-table": "catalog:",
+    "@vueuse/core": "catalog:",
+    "pinia": "catalog:",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "vue-sonner": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@mts241alikhlash/eslint-config": "workspace:*",
+    "@mts241alikhlash/typescript-config": "workspace:*",
+    "@mts241alikhlash/vite-config": "workspace:*",
+    "@mts241alikhlash/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/qrcode": "^1.5.5",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

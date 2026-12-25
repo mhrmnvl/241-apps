@@ -102,7 +102,7 @@ function makeProfile(
         { id: 'ex2', name: 'Tahfidz Club', description: 'Hafalan Al-Quran' },
       ],
     },
-    hr: {
+    employee: {
       totalEmployees: 30,
       teacherCount: 22,
       staffCount: 8,

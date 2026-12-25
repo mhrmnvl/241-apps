@@ -8,7 +8,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic::{AcademicLookupPort, TeachingAssignmentRef};
-use crate::clients::hr::HrLookupPort;
+use crate::clients::employee::EmployeeLookupPort;
 use crate::shared::policy::{ExamCategory, ExamType, category_of};
 use crate::shared::teacher_scope::has_permission;
 
@@ -41,7 +41,7 @@ pub(crate) struct ScheduleScopeTarget {
 pub(crate) struct ScheduleScope {
     access: ScopeAccess,
     pub(super) user_id: Uuid,
-    hr: Arc<dyn HrLookupPort>,
+    employee: Arc<dyn EmployeeLookupPort>,
     academic: Arc<dyn AcademicLookupPort>,
     employee_id: CachedEmployee,
     assignments: HashMap<Uuid, Vec<TeachingAssignmentRef>>,
@@ -50,7 +50,7 @@ pub(crate) struct ScheduleScope {
 
 impl ScheduleScope {
     pub(crate) fn for_user(
-        hr: Arc<dyn HrLookupPort>,
+        employee: Arc<dyn EmployeeLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
     ) -> Result<Self, AppError> {
@@ -66,7 +66,7 @@ impl ScheduleScope {
         Ok(Self {
             access,
             user_id: user.user_uuid()?,
-            hr,
+            employee,
             academic,
             employee_id: CachedEmployee::Unloaded,
             assignments: HashMap::new(),
@@ -99,7 +99,7 @@ impl ScheduleScope {
         let emp_id = match self.employee_id {
             CachedEmployee::Loaded(id) => id,
             CachedEmployee::Unloaded => {
-                let fetched = self.hr.find_employee_id_by_user_id(self.user_id).await?;
+                let fetched = self.employee.find_employee_id_by_user_id(self.user_id).await?;
                 self.employee_id = CachedEmployee::Loaded(fetched);
                 fetched
             }

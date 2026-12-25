@@ -60,7 +60,7 @@ function makeProfile(): PublicSchoolProfile {
       ],
       extracurriculars: [{ id: 'e1', name: 'Pramuka', description: null }],
     },
-    hr: null,
+    employee: null,
     student: null,
     syncedAt: '2026-12-12T00:00:00Z',
   }

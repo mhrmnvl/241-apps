@@ -12,7 +12,7 @@ export const queryKeys = {
   competitionFieldsAll: ['academic', 'competition-fields', 'all'] as const,
   competitionLevelsAll: ['academic', 'competition-levels', 'all'] as const,
   gradesActive: ['academic', 'grades', 'active'] as const,
-  hrEmployeesActive: ['hr', 'employees', 'active'] as const,
+  employeeEmployeesActive: ['employee', 'employees', 'active'] as const,
   infoCalendars: ['academic', 'info', 'calendars'] as const,
   infoMySchedules: ['academic', 'info', 'my-schedules'] as const,
   infoTimeSlots: ['academic', 'info', 'time-slots'] as const,

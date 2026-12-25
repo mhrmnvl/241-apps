@@ -28,7 +28,7 @@ export type SchoolAcademicSubject =
   components['schemas']['SchoolAcademicSubjectSnapshot']
 export type SchoolAcademicExtracurricular =
   components['schemas']['SchoolAcademicExtracurricularSnapshot']
-export type SchoolHrSnapshot = components['schemas']['SchoolHrSnapshot']
+export type SchoolEmployeeSnapshot = components['schemas']['SchoolEmployeeSnapshot']
 export type SchoolLeadershipMember =
   components['schemas']['SchoolLeadershipMemberDto']
 export type SchoolStudentSnapshot =

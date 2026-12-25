@@ -9,7 +9,7 @@ use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, ExtracurricularRoster, HomeroomSupervisor, StudentAchievement,
     SubjectPlacementRef, SubjectSummary,
 };
-use assessment_service::clients::hr_lookup::{EmployeeNumbers, Official};
+use assessment_service::clients::employee_lookup::{EmployeeNumbers, Official};
 use assessment_service::clients::student_identity::{
     StudentPersonalDataParty, StudentPersonalDataSummary,
 };

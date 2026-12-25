@@ -48,7 +48,7 @@ export function searchLocalProfile(
     }
   }
 
-  for (const leader of profile.hr?.leadership ?? []) {
+  for (const leader of profile.employee?.leadership ?? []) {
     const label = leader.name ?? 'Pimpinan Madrasah'
     const haystack = `${label} ${leader.positionName}`.toLowerCase()
     if (haystack.includes(needle)) {

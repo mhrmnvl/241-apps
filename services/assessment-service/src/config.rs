@@ -47,7 +47,7 @@ pub struct AssessmentConfig {
     pub platform: PlatformConfig,
     pub academic_service_url: String,
     pub student_service_url: String,
-    pub hr_service_url: String,
+    pub employee_service_url: String,
     pub presence_service_url: String,
     pub profile_lookup_cache_ttl: Duration,
     pub profile_lookup_cache_max_entries: usize,
@@ -71,7 +71,7 @@ impl AssessmentConfig {
             platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
             academic_service_url: env.required("ACADEMIC_SERVICE_URL")?,
             student_service_url: env.required("STUDENT_SERVICE_URL")?,
-            hr_service_url: env.required("HR_SERVICE_URL")?,
+            employee_service_url: env.required("EMPLOYEE_SERVICE_URL")?,
             presence_service_url: env.required("PRESENCE_SERVICE_URL")?,
             profile_lookup_cache_ttl: env
                 .duration("PROFILE_LOOKUP_CACHE_TTL", DEFAULT_PROFILE_LOOKUP_CACHE_TTL)?,

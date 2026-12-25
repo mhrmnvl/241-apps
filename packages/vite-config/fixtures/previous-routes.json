@@ -57,7 +57,7 @@
       "/student-promotions",
       "/parents"
     ],
-    "hr": ["/employees"]
+    "employee": ["/employees"]
   },
   "account": {
     "identity": [
@@ -253,7 +253,7 @@
       "/me/finance"
     ]
   },
-  "hr": {
+  "employee": {
     "identity": [
       "/auth",
       "/sso",
@@ -269,7 +269,7 @@
       "/academic-calendar-types",
       "/academic-calendars"
     ],
-    "hr": [
+    "employee": [
       "/employees",
       "/employee-positions",
       "/positions",

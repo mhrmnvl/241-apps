@@ -129,7 +129,7 @@ fn only_office_roles_read_personal_data_by_default() {
     assert_eq!(
         holders("employees.read-personal"),
         [
-            "HR_ADMIN",
+            "EMPLOYEE_ADMIN",
             "PAYROLL_ADMIN",
             "OPERATOR",
             "PRINCIPAL",

@@ -3,7 +3,7 @@ use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use academic_service::app::build_router;
-use academic_service::clients::hr_lookup::HttpHrLookup;
+use academic_service::clients::employee_lookup::HttpEmployeeLookup;
 use academic_service::clients::profile_lookup::HttpProfileLookup;
 use academic_service::clients::student_lookup::HttpStudentLookup;
 use academic_service::config::{AcademicConfig, DEFAULT_PORT};
@@ -108,9 +108,9 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
             cfg.profile_lookup_cache_ttl,
             cfg.profile_lookup_cache_max_entries,
         )),
-        hr_lookup: Arc::new(HttpHrLookup::new(
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(
             service_client.clone(),
-            cfg.hr_service_url,
+            cfg.employee_service_url,
         )),
         student_lookup: Arc::new(HttpStudentLookup::new(
             service_client,

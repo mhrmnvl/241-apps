@@ -16,7 +16,7 @@ pub const MIN_ACCESS_CODE_SECRET_LEN: usize = 32;
 pub struct ExamConfig {
     pub platform: PlatformConfig,
     pub academic_service_url: String,
-    pub hr_service_url: String,
+    pub employee_service_url: String,
     pub student_service_url: String,
     pub assessment_service_url: String,
     pub access_code_secret: String,
@@ -46,7 +46,7 @@ impl fmt::Debug for ExamConfig {
             .field("identity_cache_max_entries", &p.identity_cache_max_entries)
             .field("identity_max_concurrent", &p.identity_max_concurrent)
             .field("academic_service_url", &self.academic_service_url)
-            .field("hr_service_url", &self.hr_service_url)
+            .field("employee_service_url", &self.employee_service_url)
             .field("student_service_url", &self.student_service_url)
             .field("assessment_service_url", &self.assessment_service_url)
             .field("access_code_secret", &"[REDACTED]")
@@ -88,7 +88,7 @@ impl ExamConfig {
         Ok(Self {
             platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
             academic_service_url: env.required("ACADEMIC_SERVICE_URL")?,
-            hr_service_url: env.required("HR_SERVICE_URL")?,
+            employee_service_url: env.required("EMPLOYEE_SERVICE_URL")?,
             student_service_url: env.required("STUDENT_SERVICE_URL")?,
             assessment_service_url: env.required("ASSESSMENT_SERVICE_URL")?,
             access_code_secret,
@@ -149,7 +149,7 @@ mod tests {
             ),
             ("IDENTITY_SERVICE_URL", "http://identity:3001".to_owned()),
             ("ACADEMIC_SERVICE_URL", "http://academic:3002".to_owned()),
-            ("HR_SERVICE_URL", "http://hr:3003".to_owned()),
+            ("EMPLOYEE_SERVICE_URL", "http://employee:3003".to_owned()),
             ("STUDENT_SERVICE_URL", "http://student:3004".to_owned()),
             (
                 "ASSESSMENT_SERVICE_URL",

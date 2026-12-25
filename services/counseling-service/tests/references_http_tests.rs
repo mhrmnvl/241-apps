@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
 use counseling_service::clients::academic_lookup::HttpAcademicLookup;
-use counseling_service::clients::hr_lookup::HttpHrLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
 use counseling_service::clients::profile_lookup::HttpProfileLookup;
 use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
@@ -116,7 +116,7 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
         storage: Arc::new(DummyStorage::default()),
         student_lookup: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         academic_lookup: Arc::new(HttpAcademicLookup::new(client.clone(), mock_uri.to_owned())),
-        hr_lookup: Arc::new(HttpHrLookup::new(client.clone(), mock_uri.to_owned())),
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(client.clone(), mock_uri.to_owned())),
         profile_lookup: Arc::new(HttpProfileLookup::new(
             client,
             mock_uri.to_owned(),
@@ -206,7 +206,7 @@ async fn mount_student_personal_data_mocks(server: &MockServer, ids: &RefTestIds
         .await;
 }
 
-async fn mount_hr_and_profile_mocks(server: &MockServer, ids: &RefTestIds) {
+async fn mount_employee_and_profile_mocks(server: &MockServer, ids: &RefTestIds) {
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -273,7 +273,7 @@ async fn references_require_permission_and_proxy_all_resources(pool: PgPool) -> 
     mount_tokens(&server, &ids).await;
     mount_student_mocks(&server, &ids).await;
     mount_student_personal_data_mocks(&server, &ids).await;
-    mount_hr_and_profile_mocks(&server, &ids).await;
+    mount_employee_and_profile_mocks(&server, &ids).await;
     let app = make_app(pool, &server.uri())?;
 
     let (unauth, _) = send_get(&app, "/counseling-references/students", None).await?;
@@ -344,7 +344,7 @@ async fn student_context_aggregates_personal_data_and_fails_closed_on_upstream_e
     mount_tokens(&server, &ids).await;
     mount_student_mocks(&server, &ids).await;
     mount_student_personal_data_mocks(&server, &ids).await;
-    mount_hr_and_profile_mocks(&server, &ids).await;
+    mount_employee_and_profile_mocks(&server, &ids).await;
     let app = make_app(pool, &server.uri())?;
 
     let (ok_st, body) = send_get(

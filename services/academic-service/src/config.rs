@@ -12,7 +12,7 @@ pub const MAX_ROLLOVER_REQUEST_TIMEOUT: Duration = Duration::from_mins(5);
 #[derive(Debug, Clone)]
 pub struct AcademicConfig {
     pub platform: PlatformConfig,
-    pub hr_service_url: String,
+    pub employee_service_url: String,
     pub student_service_url: String,
     pub profile_lookup_cache_ttl: Duration,
     pub profile_lookup_cache_max_entries: usize,
@@ -28,7 +28,7 @@ impl AcademicConfig {
     pub fn from_env() -> Result<Self, ConfigError> {
         let env = EnvReader::process();
         let platform = PlatformConfig::from_reader(&env, DEFAULT_PORT)?;
-        let hr_service_url = env.required("HR_SERVICE_URL")?;
+        let employee_service_url = env.required("EMPLOYEE_SERVICE_URL")?;
         let student_service_url = env.required("STUDENT_SERVICE_URL")?;
         let profile_lookup_cache_ttl =
             env.duration("PROFILE_LOOKUP_CACHE_TTL", DEFAULT_PROFILE_LOOKUP_CACHE_TTL)?;
@@ -41,7 +41,7 @@ impl AcademicConfig {
             env.duration("ROLLOVER_REQUEST_TIMEOUT", DEFAULT_ROLLOVER_REQUEST_TIMEOUT)?;
         Ok(Self {
             platform,
-            hr_service_url,
+            employee_service_url,
             student_service_url,
             profile_lookup_cache_ttl,
             profile_lookup_cache_max_entries,

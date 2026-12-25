@@ -59,7 +59,7 @@ pub(crate) async fn load_owned_editable(
     let pkg = repo::read::find_by_id(&state.pool, package_id)
         .await?
         .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
-    let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
+    let scope = TeacherScope::for_user(&*state.employee, &*state.academic, user).await?;
     scope.assert_covers(pkg.package.subject_id, pkg.package.grade_id)?;
     let user_id = user.user_uuid()?;
     assert_can_change(pkg.package.created_by_id, user_id, can_manage_all(user))?;

@@ -88,7 +88,7 @@ fn build_snapshot_port(
         client,
         cfg.platform.identity_service_url.clone(),
         cfg.academic_service_url.clone(),
-        cfg.hr_service_url.clone(),
+        cfg.employee_service_url.clone(),
         cfg.student_service_url.clone(),
         Arc::clone(profile_lookup),
         cfg.school_snapshot_cache_ttl,

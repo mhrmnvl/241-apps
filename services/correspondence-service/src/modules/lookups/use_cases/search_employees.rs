@@ -22,14 +22,14 @@ pub(crate) async fn execute(
     limit: Option<usize>,
 ) -> Result<(Vec<EmployeeLookupItem>, bool), AppError> {
     let (needle, clamped_limit) = normalize_lookup_search(search, limit)?;
-    let hr_outcome = state.hr_lookup.list_employees().await;
-    if hr_outcome.data.is_empty() {
-        return Ok((Vec::new(), hr_outcome.degraded));
+    let employee_outcome = state.employee_lookup.list_employees().await;
+    if employee_outcome.data.is_empty() {
+        return Ok((Vec::new(), employee_outcome.degraded));
     }
-    let user_ids: Vec<Uuid> = hr_outcome.data.iter().map(|row| row.user_id).collect();
+    let user_ids: Vec<Uuid> = employee_outcome.data.iter().map(|row| row.user_id).collect();
     let profiles_outcome = state.identity_lookup.resolve_profiles(&user_ids).await;
-    let degraded = hr_outcome.degraded || profiles_outcome.degraded;
-    let mut items: Vec<EmployeeLookupItem> = hr_outcome
+    let degraded = employee_outcome.degraded || profiles_outcome.degraded;
+    let mut items: Vec<EmployeeLookupItem> = employee_outcome
         .data
         .into_iter()
         .map(|row| {

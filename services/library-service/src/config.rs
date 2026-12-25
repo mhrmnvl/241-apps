@@ -4,7 +4,7 @@ use platform_core::config::{ConfigError, PlatformConfig, required_string};
 pub struct LibraryConfig {
     pub platform: PlatformConfig,
     pub student_service_url: String,
-    pub hr_service_url: String,
+    pub employee_service_url: String,
     pub academic_service_url: String,
 }
 
@@ -13,7 +13,7 @@ impl LibraryConfig {
         Ok(Self {
             platform: PlatformConfig::from_env(4300)?,
             student_service_url: required_string("STUDENT_SERVICE_URL")?,
-            hr_service_url: required_string("HR_SERVICE_URL")?,
+            employee_service_url: required_string("EMPLOYEE_SERVICE_URL")?,
             academic_service_url: required_string("ACADEMIC_SERVICE_URL")?,
         })
     }

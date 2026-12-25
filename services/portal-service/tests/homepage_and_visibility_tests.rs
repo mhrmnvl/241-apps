@@ -209,7 +209,7 @@ impl SchoolSnapshotPort for NoopSchoolSnapshot {
         SchoolSnapshot {
             identity: None,
             academic: None,
-            hr: None,
+            employee: None,
             student: None,
             synced_at: Timestamp::now(),
         }

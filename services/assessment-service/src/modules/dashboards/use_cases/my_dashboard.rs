@@ -13,7 +13,7 @@ pub(crate) async fn get_my_dashboard(
 ) -> Result<MyDashboardDto, AppError> {
     let (student_id, employee_id, active_semester, setting) = tokio::try_join!(
         state.students.find_student_id_by_user_id(user_id),
-        state.hr.find_employee_id_by_user_id(user_id),
+        state.employee.find_employee_id_by_user_id(user_id),
         state.academic.find_active_semester(),
         state.academic.find_setting(),
     )?;

@@ -22,7 +22,7 @@ pub(crate) async fn list_homeroom_classrooms(
         return state.academic.list_semester_classrooms(semester.id).await;
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
         return Ok(Vec::new());
     };
     state
@@ -44,7 +44,7 @@ pub(crate) async fn list_final_score_classrooms(
         return Ok(all);
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
         return Ok(Vec::new());
     };
     let (supervised, taught) = tokio::try_join!(

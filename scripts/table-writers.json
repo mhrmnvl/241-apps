@@ -123,7 +123,7 @@
       "ledger": "opens the month of the first journal"
     }
   },
-  "hr-service/employee_positions": {
+  "employee-service/employee_positions": {
     "owner": "employee_positions",
     "also": {
       "employees": "stores the first position with a new employee"

@@ -10,7 +10,7 @@ use sqlx::PgPool;
 
 use crate::clients::academic_lookup::AcademicLookupPort;
 use crate::clients::enrollment_lookup::EnrollmentLookupPort;
-use crate::clients::hr_lookup::HrLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
 use crate::clients::presence_lookup::PresenceLookupPort;
 use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::student_identity::StudentIdentityPort;
@@ -29,7 +29,7 @@ pub struct AssessmentState {
     pub academic: Arc<dyn AcademicLookupPort>,
     pub enrollments: Arc<dyn EnrollmentLookupPort>,
     pub students: Arc<dyn StudentIdentityPort>,
-    pub hr: Arc<dyn HrLookupPort>,
+    pub employee: Arc<dyn EmployeeLookupPort>,
     pub profiles: Arc<dyn ProfileLookupPort>,
     pub presence: Arc<dyn PresenceLookupPort>,
     pub rdm_config: RdmPushConfig,

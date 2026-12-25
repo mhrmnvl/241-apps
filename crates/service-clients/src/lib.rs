@@ -2,7 +2,7 @@ pub mod academic;
 pub mod admission;
 pub mod assessment;
 mod batch;
-pub mod hr;
+pub mod employee;
 pub mod identity;
 pub mod presence;
 mod provider;

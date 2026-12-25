@@ -4,7 +4,7 @@ import { loadSchoolSigners } from './schoolSigners'
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 
 vi.mock('@/shared/api/clients', () => ({
-  hrClient: { GET: get },
+  employeeClient: { GET: get },
   unwrap: async (request: Promise<unknown>) => request,
 }))
 

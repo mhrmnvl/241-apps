@@ -92,8 +92,8 @@ describe('names', () => {
   })
 
   test('a missing key stops Compose', () => {
-    expect(() => composeConfig({ ...TAGS, HR_WEB_TAG: '' })).toThrow(
-      'HR_WEB_TAG',
+    expect(() => composeConfig({ ...TAGS, EMPLOYEE_WEB_TAG: '' })).toThrow(
+      'EMPLOYEE_WEB_TAG',
     )
   })
 })

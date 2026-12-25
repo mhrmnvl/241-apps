@@ -23,7 +23,7 @@ async fn ensure_homeroom_read_access(
         return Ok(());
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
         return Err(AppError::forbidden("HOMEROOM_TEACHER_ONLY"));
     };
     let supervises = state

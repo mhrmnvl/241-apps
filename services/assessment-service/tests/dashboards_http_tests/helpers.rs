@@ -79,7 +79,7 @@ impl Respond for WorldResponder {
         let verb = req.method.as_str();
         route_academic_get(&world, verb, path, &query)
             .or_else(|| route_academic_post(&world, verb, path, &body))
-            .or_else(|| route_student_hr_profile(&world, verb, path, &query, &body))
+            .or_else(|| route_student_employee_profile(&world, verb, path, &query, &body))
             .unwrap_or_else(|| ResponseTemplate::new(404))
     }
 }
@@ -200,7 +200,7 @@ fn route_academic_post(
     }
 }
 
-fn route_student_hr_profile(
+fn route_student_employee_profile(
     world: &DashboardsWorld,
     verb: &str,
     path: &str,

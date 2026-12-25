@@ -531,7 +531,7 @@ async fn setup_scores_ctx(
         TEACHER_PERMS,
     );
     let id = full_identity(id, "mgr", Uuid::new_v4(), MANAGER_PERMS);
-    let id = full_identity(id, "hr", homeroom_user, &["student-scores.manage-assigned"]);
+    let id = full_identity(id, "homeroom", homeroom_user, &["student-scores.manage-assigned"]);
     let id = full_identity(id, "stu1", stu_1_user, &["student-scores.read-own"]);
     let id = full_identity(id, "nonstu", Uuid::new_v4(), &["student-scores.read-own"]);
     let ctx = setup_app(pool, world, id).await?;
@@ -637,8 +637,8 @@ async fn student_scores_bulk_tristate_roster_and_assigned_homeroom(pool: PgPool)
     .await?;
     assert!(roster_clr["data"]["items"][1]["adjustedScore"].is_null());
     assert_eq!(roster_clr["data"]["items"][1]["score"], 72.0);
-    assert_eq!(post(&ctx, "/student-scores/assigned/bulk", "hr", json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_2, "score": 88 }] })).await?.0, StatusCode::CREATED);
-    assert_eq!(post(&ctx, "/student-scores/assigned/bulk", "hr", json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_other, "score": 88 }] })).await?.0, StatusCode::FORBIDDEN);
+    assert_eq!(post(&ctx, "/student-scores/assigned/bulk", "homeroom", json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_2, "score": 88 }] })).await?.0, StatusCode::CREATED);
+    assert_eq!(post(&ctx, "/student-scores/assigned/bulk", "homeroom", json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_other, "score": 88 }] })).await?.0, StatusCode::FORBIDDEN);
     let (_, all) = get(
         &ctx,
         &format!(
@@ -997,7 +997,7 @@ async fn setup_other_semester_scores_ctx(
         TEACHER_PERMS,
     );
     let id = full_identity(id, "mgr", Uuid::new_v4(), MANAGER_PERMS);
-    let id = full_identity(id, "hr", homeroom_user, &["student-scores.manage-assigned"]);
+    let id = full_identity(id, "homeroom", homeroom_user, &["student-scores.manage-assigned"]);
     let ctx = setup_app(pool, world, id).await?;
     let (_, item) = post(
         &ctx,
@@ -1019,7 +1019,7 @@ async fn student_scores_bulk_reject_same_classroom_different_semester_enrollment
     for (uri, token) in [
         ("/student-scores/bulk", "mgr"),
         ("/student-scores/assigned/bulk", "t1"),
-        ("/student-scores/assigned/bulk", "hr"),
+        ("/student-scores/assigned/bulk", "homeroom"),
     ] {
         assert_eq!(
             post(&ctx, uri, token, bulk_bad.clone()).await?.0,
