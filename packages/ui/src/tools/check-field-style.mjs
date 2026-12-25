@@ -26,7 +26,8 @@ export function findPlainLabelFields(source) {
   return found
 }
 
-const STUCK_LABEL = /<FloatingLabelField\b[^>]*?\s:?always-?float\b/gi
+const STUCK_LABEL =
+  /<FloatingLabelField\b[^>]*?\s:?(?:always-?float|has-?value)\b/gi
 
 export function findStuckLabelFields(source) {
   return [...source.matchAll(STUCK_LABEL)].map((match) => ({
@@ -64,7 +65,7 @@ if (
       }
       for (const hit of findStuckLabelFields(source)) {
         console.log(
-          `${file}:${hit.line}: FloatingLabelField has no always-float; use floating`,
+          `${file}:${hit.line}: FloatingLabelField has no always-float or has-value; use floating`,
         )
         count += 1
       }

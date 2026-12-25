@@ -8,3 +8,4 @@ export function findRawPalette(
   source: string,
   options?: { exempt?: boolean },
 ): { value: string }[]
+export function findPageFrames(source: string): { value: string }[]

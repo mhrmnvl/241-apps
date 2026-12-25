@@ -6,8 +6,8 @@ Apply to new or changed user journeys. Reuse the existing shared UI components, 
 
 | Surface | Required behavior | Check |
 |---|---|---|
-| Page or card | Give each section a meaningful heading. Build a page on `PageCard` and use shared card variants. Keep primary actions reachable on narrow screens. | Long names, text wrapping, zoom and keyboard order |
-| Data view | Distinguish first load, no records, no matches, failed refresh and permission denial. Mark stale data visibly. | A failed refresh never looks like a successful empty result. |
+| Page or card | Give each section a meaningful heading. Build a page on `PageCard` (`subtitle` for the line under the title, `badge` for a status) and use shared card variants; `check:ui` refuses a hand-made page frame. Keep primary actions reachable on narrow screens. | Long names, text wrapping, zoom and keyboard order |
+| Data view | Distinguish first load, no records, no matches, failed refresh and permission denial. Mark stale data visibly. Show a failed load with `ServiceUnavailable` and its retry. | A failed refresh never looks like a successful empty result. |
 | Form | Use shared fields with persistent accessible names, associated errors and an explicit submit action. Retain valid input after failure. | Keyboard submit, invalid input, retry and two rapid clicks |
 | Dialog | Provide a title, intentional initial focus, keyboard navigation, safe dismissal and focus return. If closing risks losing work, explain the consequence. | Open, cancel, reopen with cached data, switch context during a request |
 | Table | Use semantic headers, stable row identity, visible sort and page state, and named row actions. Keep essential actions reachable when columns overflow. Put search in `#header-right` and `SelectFilter` in `#filters`: `DataTable` shows both on phones. | Reorder equal values, change page, return with Back, open an action by keyboard |

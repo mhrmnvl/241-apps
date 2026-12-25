@@ -54,6 +54,15 @@ describe('findStuckLabelFields', () => {
     ).toEqual([{ line: 2 }])
   })
 
+  it('flags has-value, which the field does not have either', () => {
+    expect(
+      findStuckLabelFields(`<FloatingLabelField
+  label="Nama"
+  :has-value="Boolean(name)"
+>`),
+    ).toEqual([{ line: 1 }])
+  })
+
   it('accepts floating here and always-float on a FloatingField', () => {
     expect(
       findStuckLabelFields(
