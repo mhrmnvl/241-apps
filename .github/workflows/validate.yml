@@ -63,7 +63,7 @@ jobs:
           if grep -zEq '^(apps/|packages/|contracts/|docs/standards/field-rules\.json$|package\.json|bun\.lock|bunfig\.toml|\.prettierrc|\.prettierignore|scripts/(.*\.mjs|.*clone.*|.*error.codes.*|.*english.names.*|gate\.sh)|\.github/workflows/validate\.yml)' "$changed"; then
             run_fe=true
           fi
-          if grep -zEq '^(infra/|packages/vite-config/|services/Dockerfile$|services/[^/]+/migrations/|services/[^/]+/\.env\.example$|services/[^/]+/src/(main\.rs$|config)|package\.json$|apps/Dockerfile$|apps/nginx\.conf$|\.dockerignore$|\.github/workflows/)' "$changed"; then
+          if grep -zEq '^(infra/|packages/vite-config/|services/Dockerfile$|services/[^/]+/migrations/|services/[^/]+/\.env\.example$|services/[^/]+/src/(main\.rs$|config)|package\.json$|rust-toolchain\.toml$|apps/Dockerfile$|apps/nginx\.conf$|\.dockerignore$|\.github/workflows/)' "$changed"; then
             run_infra=true
           fi
           echo "run_infra=$run_infra" >> "$GITHUB_OUTPUT"
