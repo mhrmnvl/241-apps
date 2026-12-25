@@ -5,7 +5,7 @@ export const landingRoutes: RouteRecordRaw[] = [
     path: '/',
     name: 'landing',
     component: () => import('./views/LandingView.vue'),
-    meta: { title: 'Penerimaan Siswa Baru' },
+    meta: { isPublic: true, title: 'Penerimaan Siswa Baru' },
   },
   {
     path: '/admin/landing/preview',

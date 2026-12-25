@@ -1,13 +1,13 @@
 import { computed, ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
-import type { QuestionContent, QuestionDraft } from '@/features/exam-bank/types'
+import type { QuestionDraft } from '@/features/exam-bank/types'
 import { plainExcerpt } from '@/features/exam-bank/utils/plainText'
 import {
   cleanContent,
   validateDraft,
 } from '@/features/exam-bank/utils/questionDraft'
 import { examPackageService } from '../services/examPackageService'
-import type { EditCard, EditChange, ExamPackageView } from '../types'
+import type { EditCard, EditChange, ExamPackagePrintItem } from '../types'
 
 export function isEditCardChanged(card: EditCard): boolean {
   return (
@@ -17,10 +17,7 @@ export function isEditCardChanged(card: EditCard): boolean {
   )
 }
 
-export function usePackageBulkEdit(
-  packageId: Ref<string>,
-  pkg: Ref<ExamPackageView | null>,
-) {
+export function usePackageBulkEdit(packageId: Ref<string>) {
   const router = useRouter()
   const cards = ref<EditCard[]>([])
   const activeIndex = ref(0)
@@ -34,13 +31,13 @@ export function usePackageBulkEdit(
   const changedCards = computed(() => cards.value.filter(isEditCardChanged))
   const dirtyCount = computed(() => changedCards.value.length)
 
-  function toCard(
-    questionId: string,
-    type: EditCard['type'],
-    bodyHtml: string,
-    content: QuestionContent,
-    points: number,
-  ): EditCard {
+  function toCard({
+    questionId,
+    type,
+    bodyHtml,
+    content,
+    points,
+  }: ExamPackagePrintItem): EditCard {
     cardSeq += 1
     return {
       key: `ubah-${cardSeq}`,
@@ -55,26 +52,15 @@ export function usePackageBulkEdit(
   }
 
   async function loadCards() {
-    const items = pkg.value?.items ?? []
-    const loaded: EditCard[] = []
-    for (const item of items) {
-      const detail = await examPackageService.loadQuestion(
-        packageId.value,
-        item.questionId,
-      )
-      if (detail === null) continue
-      loaded.push(
-        toCard(
-          item.questionId,
-          detail.type,
-          detail.current.bodyHtml,
-          detail.current.content,
-          detail.current.points,
-        ),
-      )
-    }
-    cards.value = loaded
+    cards.value = []
     activeIndex.value = 0
+    formError.value = null
+    try {
+      const questions = await examPackageService.loadQuestions(packageId.value)
+      cards.value = questions.map(toCard)
+    } catch {
+      formError.value = 'Soal tidak dapat dimuat. Muat ulang halaman.'
+    }
   }
 
   function snippetOf(card: EditCard): string {

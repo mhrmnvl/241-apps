@@ -39,7 +39,10 @@ watch(
   [open, () => props.teachingAssignmentId],
   async ([isOpen, assignmentId]) => {
     if (!isOpen || !assignmentId) return
-    await state.fetch(assignmentId)
+    if (!(await state.fetch(assignmentId))) {
+      open.value = false
+      return
+    }
     resetForm({ values: { ...state.weights.value } })
   },
   { immediate: true },

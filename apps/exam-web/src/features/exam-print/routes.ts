@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { PRINT_DOCUMENTS } from './documents'
+import { PRINT_DOCUMENT_TITLES } from './documents'
 import { PRINT_DOCUMENT_KEYS } from './types'
 
 const crumbs = (title: string, href: string) => [
@@ -11,7 +11,7 @@ const crumbs = (title: string, href: string) => [
 const documentRoutes: RouteRecordRaw[] = PRINT_DOCUMENT_KEYS.filter(
   (doc) => doc !== 'schedule',
 ).map((doc) => {
-  const { title } = PRINT_DOCUMENTS[doc]
+  const title = PRINT_DOCUMENT_TITLES[doc]
   const basePath = `/exam/print/${doc}`
   return {
     path: `${basePath}/:eventId?/:roomId?`,

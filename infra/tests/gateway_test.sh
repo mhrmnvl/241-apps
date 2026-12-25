@@ -51,7 +51,7 @@ for pair in "/_app/x.js=public, max-age=31536000, immutable" "/index.html=no-cac
   expect "$path cache" "$(header cache-control)" "${pair#*=}"
   expect "$path frame header" "$(header x-frame-options)" SAMEORIGIN
   expect "$path type header" "$(header x-content-type-options)" nosniff
-  expect "$path policy" "$(header content-security-policy)" "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+  expect "$path policy" "$(header content-security-policy)" "script-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
 done
 expect "missing script" "$(status -H "Host: $academic" "$gateway/_app/missing.js")" 404
 

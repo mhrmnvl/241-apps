@@ -52,9 +52,11 @@ const slides = [
 ]
 
 const current = ref(0)
+const opened = ref(new Set([0]))
 
 function go(step: number) {
   current.value = (current.value + step + slides.length) % slides.length
+  opened.value.add(current.value)
 }
 </script>
 
@@ -64,7 +66,8 @@ function go(step: number) {
       <img
         v-for="(slide, index) in slides"
         :key="slide.src"
-        :src="slide.src"
+        loading="lazy"
+        :src="opened.has(index) ? slide.src : undefined"
         alt=""
         class="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
         :class="index === current ? 'opacity-100' : 'opacity-0'"

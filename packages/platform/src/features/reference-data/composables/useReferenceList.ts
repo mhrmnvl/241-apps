@@ -11,6 +11,7 @@ export function useReferenceList() {
       queryKey: referenceQueryKey(key),
       queryFn: fetcher,
       staleTime: REFERENCE_EXPIRY_MS[key],
+      gcTime: Infinity,
     })
   }
 

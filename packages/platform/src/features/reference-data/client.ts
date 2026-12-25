@@ -6,7 +6,6 @@ export const queryClient = new QueryClient({
     queries: {
       retry: 1,
       retryDelay: 400,
-      gcTime: Infinity,
       refetchOnWindowFocus: false,
     },
   },

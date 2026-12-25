@@ -134,7 +134,6 @@ export function usePrintDocumentView(doc: Ref<PrintDocumentKey>) {
   usePrintDocumentNav({
     ...data,
     doc,
-    definitionTitle: computed(() => data.definition.value.title),
     goTo,
   })
   void data.loadEvents()
