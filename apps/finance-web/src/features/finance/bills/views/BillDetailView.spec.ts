@@ -110,6 +110,7 @@ const sampleBill = {
   writtenOffAmount: 0,
   paidAmount: 0,
   remainingAmount: 250000,
+  scheduleStatus: 'RUNNING' as const,
   status: 'OPEN' as const,
   maxInstallmentSemesters: null,
   note: 'Tagihan semester ganjil',
@@ -269,6 +270,7 @@ describe('BillDetailView', () => {
       ...sampleBill,
       paidAmount: 50000,
       remainingAmount: 200000,
+      scheduleStatus: 'RUNNING',
       status: 'PARTIAL',
     })
     const paidView = mountView()

@@ -12,7 +12,7 @@ mod grading_sumatif;
 mod grading_summary;
 pub(crate) mod rapor_assemble;
 pub(crate) mod rapor_biodata;
-pub(crate) mod rapor_builder;
+pub mod rapor_builder;
 pub mod rapor_layout;
 mod rapor_layout_words;
 pub mod rapor_types;

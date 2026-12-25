@@ -25,7 +25,7 @@ const firstSubject: ClassFinalScoresDto['subjects'][number] = {
   code: 'MTK',
   passingScore: 75,
   canEditManual: true,
-  hasUnsentChanges: true,
+  submissionStatus: 'OUTDATED',
   teachingAssignmentId: 'ta-1',
   submission: null,
   students: [

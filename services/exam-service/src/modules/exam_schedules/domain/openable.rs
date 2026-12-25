@@ -16,6 +16,19 @@ pub enum ExamLifecycle {
     Finished,
 }
 
+impl ExamLifecycle {
+    #[must_use]
+    pub fn at(now: Timestamp, starts_at: Timestamp, ends_at: Timestamp) -> Self {
+        if now < starts_at {
+            Self::Upcoming
+        } else if now < ends_at {
+            Self::Open
+        } else {
+            Self::Finished
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct OpenableSchedule {
     pub status: ExamScheduleStatus,
@@ -35,13 +48,7 @@ pub fn exam_lifecycle(
     if activity_status != ActivityStatus::Active {
         return ExamLifecycle::Finished;
     }
-    if now < starts_at {
-        return ExamLifecycle::Upcoming;
-    }
-    if now < ends_at {
-        return ExamLifecycle::Open;
-    }
-    ExamLifecycle::Finished
+    ExamLifecycle::at(now, starts_at, ends_at)
 }
 
 pub const fn lifecycle_window(
@@ -167,6 +174,20 @@ mod tests {
             ..sched
         };
         assert!(assert_openable(&makeup, Some(ActivityStatus::Closed), inside).is_ok());
+    }
+
+    #[test]
+    fn an_exam_is_open_from_its_first_moment_until_its_end() {
+        let start = ts(2026, 11, 27, 2, 0, 0);
+        let end = ts(2026, 11, 27, 3, 30, 0);
+        for (now, expected) in [
+            (ts(2026, 11, 27, 1, 59, 59), ExamLifecycle::Upcoming),
+            (start, ExamLifecycle::Open),
+            (ts(2026, 11, 27, 3, 29, 59), ExamLifecycle::Open),
+            (end, ExamLifecycle::Finished),
+        ] {
+            assert_eq!(ExamLifecycle::at(now, start, end), expected);
+        }
     }
 
     #[test]

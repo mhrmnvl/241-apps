@@ -4,7 +4,7 @@ import { validateArchiveUpload } from '@/features/correspondence/outgoing/schema
 import type {
   DispositionStatus,
   DispositionStatusFilter,
-  IncomingLetterDisposition,
+  IncomingLetter,
   IncomingLetterUrgency,
 } from '../types'
 
@@ -54,28 +54,19 @@ export function formatAgendaNumber(year: number, number: number): string {
   return `${String(number).padStart(3, '0')}/${year}`
 }
 
-export function summarizeDispositionStatus(
-  dispositions: readonly IncomingLetterDisposition[],
+export function dispositionBadge(
+  letter: Pick<IncomingLetter, 'dispositionStatus' | 'dispositions'>,
 ): {
   label: string
   variant: 'secondary' | 'warning' | 'info' | 'success'
 } {
-  if (dispositions.length === 0) {
-    return { label: 'Belum Disposisi', variant: 'secondary' }
+  const status = letter.dispositionStatus
+  const count = letter.dispositions.length
+  return {
+    label: `${DISPOSITION_FILTER_LABELS[status]}${count > 1 ? ` (${count})` : ''}`,
+    variant:
+      status === 'NONE' ? 'secondary' : DISPOSITION_STATUS_VARIANTS[status],
   }
-  const hasInProgress = dispositions.some(
-    (item) => item.status === 'IN_PROGRESS',
-  )
-  const hasPending = dispositions.some((item) => item.status === 'PENDING')
-  const suffix = dispositions.length > 1 ? ` (${dispositions.length})` : ''
-
-  if (hasInProgress) {
-    return { label: `Diproses${suffix}`, variant: 'info' }
-  }
-  if (hasPending) {
-    return { label: `Menunggu${suffix}`, variant: 'warning' }
-  }
-  return { label: `Selesai${suffix}`, variant: 'success' }
 }
 
 export function formatFileSize(bytes: number | null | undefined): string {

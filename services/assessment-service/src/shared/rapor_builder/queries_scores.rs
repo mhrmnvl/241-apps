@@ -73,7 +73,7 @@ pub(crate) async fn load_cocurriculars(
     Ok(out)
 }
 
-pub(crate) async fn find_submitted_scores_batch(
+pub async fn find_submitted_scores_batch(
     pool: &PgPool,
     academic: &dyn AcademicLookupPort,
     enrollment_ids: &[Uuid],

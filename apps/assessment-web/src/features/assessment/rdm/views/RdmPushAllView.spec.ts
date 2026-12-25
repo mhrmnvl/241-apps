@@ -28,6 +28,7 @@ const makeRow = (id: string, batchId?: string): RdmPushStatusRowDto => ({
   teacherName: 'Noval',
   accountVerified: true,
   hasSnapshot: true,
+  status: batchId ? 'SUCCESS' : 'READY',
   lastPush: batchId
     ? {
         status: 'SUCCESS',

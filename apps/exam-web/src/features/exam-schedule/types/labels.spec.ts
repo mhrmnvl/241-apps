@@ -18,15 +18,15 @@ describe('schedule labels', () => {
   it('names every phase', () => {
     expect(phaseLabel('CANCELLED')).toBe('Dibatalkan')
     expect(phaseLabel('UPCOMING')).toBe('Belum mulai')
-    expect(phaseLabel('RUNNING')).toBe('Berlangsung')
-    expect(phaseLabel('ENDED')).toBe('Selesai')
+    expect(phaseLabel('OPEN')).toBe('Berlangsung')
+    expect(phaseLabel('FINISHED')).toBe('Selesai')
   })
 
   it('warns for a cancelled schedule and marks a running one as success', () => {
     expect(phaseTone('CANCELLED')).toBe('warning')
-    expect(phaseTone('RUNNING')).toBe('success')
+    expect(phaseTone('OPEN')).toBe('success')
     expect(phaseTone('UPCOMING')).toBe('info')
-    expect(phaseTone('ENDED')).toBe('neutral')
+    expect(phaseTone('FINISHED')).toBe('neutral')
   })
 
   it('names every session status', () => {

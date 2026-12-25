@@ -2959,6 +2959,9 @@
                 "format": "int64",
                 "type": "integer"
               },
+              "scheduleStatus": {
+                "$ref": "#/components/schemas/BillScheduleStatus"
+              },
               "semesterId": {
                 "format": "uuid",
                 "type": [
@@ -3015,6 +3018,7 @@
               "paidAmount",
               "remainingAmount",
               "status",
+              "scheduleStatus",
               "createdById",
               "createdAt",
               "updatedAt",
@@ -5474,6 +5478,14 @@
           "updatedAt"
         ],
         "type": "object"
+      },
+      "BillScheduleStatus": {
+        "enum": [
+          "SETTLED",
+          "RUNNING",
+          "OVERDUE"
+        ],
+        "type": "string"
       },
       "BillSortBy": {
         "enum": [
@@ -9991,6 +10003,9 @@
                   "format": "int64",
                   "type": "integer"
                 },
+                "scheduleStatus": {
+                  "$ref": "#/components/schemas/BillScheduleStatus"
+                },
                 "semesterId": {
                   "format": "uuid",
                   "type": [
@@ -10047,6 +10062,7 @@
                 "paidAmount",
                 "remainingAmount",
                 "status",
+                "scheduleStatus",
                 "createdById",
                 "createdAt",
                 "updatedAt",
@@ -11773,6 +11789,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "scheduleStatus": {
+            "$ref": "#/components/schemas/BillScheduleStatus"
+          },
           "semesterId": {
             "format": "uuid",
             "type": [
@@ -11829,6 +11848,7 @@
           "paidAmount",
           "remainingAmount",
           "status",
+          "scheduleStatus",
           "createdById",
           "createdAt",
           "updatedAt",

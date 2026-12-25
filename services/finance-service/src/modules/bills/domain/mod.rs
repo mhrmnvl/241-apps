@@ -11,8 +11,9 @@ pub use journal_policy::{
     build_bill_adjustment_journal_lines, build_bill_issue_journal_lines,
 };
 pub use policy::{
-    assert_bill_adjustable, assert_bill_voidable, compute_bill_item_remaining,
-    compute_bill_remaining, compute_bill_status, select_active_concession_for_date,
+    assert_bill_adjustable, assert_bill_voidable, bill_schedule_status,
+    compute_bill_item_remaining, compute_bill_remaining, compute_bill_status,
+    select_active_concession_for_date,
 };
 
 use crate::shared::enums::{BillAdjustmentKind, BillStatus, PayerKind};

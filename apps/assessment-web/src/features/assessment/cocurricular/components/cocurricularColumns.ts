@@ -5,23 +5,11 @@ import {
   type DataTableColumnDef,
   confirmedDelete,
 } from '@mts241alikhlash/ui'
-import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
+import { Badge } from '@mts241alikhlash/ui/badge'
+import { SUBMISSION_STATUS_BADGES } from '@/shared/submissionStatus'
 import type { CocurricularActivity } from '../types'
 
 export { createCocurricularStudentColumns } from './cocurricularStudentColumns'
-
-function activityStatus(activity: CocurricularActivity): {
-  label: string
-  variant: BadgeVariants['variant']
-} {
-  if (activity.hasUnsentChanges) {
-    return { label: 'Perlu Kirim Ulang', variant: 'warning' }
-  }
-  if (activity.submittedAt) {
-    return { label: 'Terkirim', variant: 'success' }
-  }
-  return { label: 'Belum Terkirim', variant: 'destructive' }
-}
 
 export function createCocurricularActivityColumns(options: {
   canManage: () => boolean
@@ -77,10 +65,11 @@ export function createCocurricularActivityColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: CocurricularActivity) => activityStatus(row).label,
+        mobileValue: (row: CocurricularActivity) =>
+          SUBMISSION_STATUS_BADGES[row.submissionStatus].label,
       },
       cell: ({ row }) => {
-        const badge = activityStatus(row.original)
+        const badge = SUBMISSION_STATUS_BADGES[row.original.submissionStatus]
         return h(Badge, { variant: badge.variant }, () => badge.label)
       },
     },

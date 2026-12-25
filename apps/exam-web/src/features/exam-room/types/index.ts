@@ -77,6 +77,7 @@ export type RoomFieldNotePayload = Schemas['RecordRoomFieldNoteRequest']
 export type Letterhead = IdentitySchemas['SchoolUnitLetterheadResponseDto']
 
 export type SupervisorSlotRow = Schemas['SupervisorSlotDto']
+export type RoomSlotPhase = Schemas['ExamLifecycle']
 
 export type RecoveryAction =
   'release' | 'reopen' | 'reset' | 'extend-time' | 'allow-late'

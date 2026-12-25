@@ -18,6 +18,7 @@ import {
 } from '@/features/assessment/final-score'
 import { raporApi } from '@/features/assessment/rapor/api/raporApi'
 import { raporKeys } from '@/features/assessment/rapor/queryKeys'
+import type { SubmissionStatus } from '@/shared/submissionStatus'
 import type { MyDashboardSupervisedClassroom } from '../types'
 
 const props = defineProps<{
@@ -65,13 +66,13 @@ const raporsQuery = useQuery({
 const subjectStats = computed(() => {
   const subjects = scoresQuery.data.value?.subjects
   if (!subjects) return null
-  let sent = 0
-  let unsentChanges = 0
-  for (const sub of subjects) {
-    if (sub.hasUnsentChanges) unsentChanges += 1
-    else if (sub.submission) sent += 1
+  const count = (status: SubmissionStatus) =>
+    subjects.filter((subject) => subject.submissionStatus === status).length
+  return {
+    total: subjects.length,
+    sent: count('SUBMITTED'),
+    unsentChanges: count('OUTDATED'),
   }
-  return { total: subjects.length, sent, unsentChanges }
 })
 
 const isLocked = computed(() => scoresQuery.data.value?.isLocked ?? null)

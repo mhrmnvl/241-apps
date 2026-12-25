@@ -12,7 +12,8 @@ pub(crate) use queries::{
     RAPOR_FORMAT_SETTINGS_KEY, load_extracurricular_scores, load_homeroom_records,
     load_rapor_format_settings,
 };
-pub(crate) use queries_scores::{find_submitted_scores_batch, load_cocurriculars};
+pub use queries_scores::find_submitted_scores_batch;
+pub(crate) use queries_scores::load_cocurriculars;
 pub(crate) use snapshots::{apply_published_snapshots, build_frozen_snapshots, read_stored_rapor};
 
 use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};

@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::super::dtos_push::{RdmLastPushDto, RdmPushStatusRowDto};
+use super::super::dtos_push::{RdmLastPushDto, RdmPushStatus, RdmPushStatusRowDto, RdmRowStatus};
 use super::super::repo::{account_repo, push_repo};
 use super::push_rdm_helpers::list_rdm_targets;
 use crate::shared::grading_query::find_latest_submissions;
@@ -33,13 +33,22 @@ fn map_status_row(
     let account_verified = target
         .employee_user_id
         .is_some_and(|uid| verified.contains(&uid));
+    let has_snapshot = snapshots.contains_key(&target.id);
+    let status = match last_push.as_ref().map(|push| push.status) {
+        Some(RdmPushStatus::Success) => RdmRowStatus::Success,
+        Some(RdmPushStatus::Failed) => RdmRowStatus::Failed,
+        Some(RdmPushStatus::Skipped) => RdmRowStatus::Skipped,
+        None if account_verified && has_snapshot => RdmRowStatus::Ready,
+        None => RdmRowStatus::NotReady,
+    };
     RdmPushStatusRowDto {
         teaching_assignment_id: target.id,
         class_name: target.classroom_name.unwrap_or(target.classroom_code),
         subject_name: target.subject_name,
         teacher_name,
         account_verified,
-        has_snapshot: snapshots.contains_key(&target.id),
+        has_snapshot,
+        status,
         last_push,
     }
 }

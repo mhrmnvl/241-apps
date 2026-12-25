@@ -31,6 +31,7 @@ const original: ExamSchedule = {
   endsAt: toInstant('2026-11-02', '11:00'),
   durationMinutes: 90,
   status: 'SCHEDULED',
+  lifecycle: 'FINISHED',
   hasSessions: true,
   createdById: 'u1',
   deliveryMode: 'ONLINE',

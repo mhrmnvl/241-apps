@@ -11,9 +11,8 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 use crate::modules::incoming::domain::{
-    CreateIncomingLetterInput, IncomingDispositionStatusFilter, IncomingLetter,
-    IncomingLetterSortBy, IncomingLetterUrgency, ListIncomingLettersFilter,
-    UpdateIncomingLetterInput,
+    CreateIncomingLetterInput, IncomingDispositionStatus, IncomingLetter, IncomingLetterSortBy,
+    IncomingLetterUrgency, ListIncomingLettersFilter, UpdateIncomingLetterInput,
 };
 use crate::modules::incoming::use_cases::{
     create_incoming, delete_incoming, get_incoming, list_incoming, update_incoming,
@@ -27,7 +26,7 @@ pub(crate) struct ListIncomingLettersQuery {
     pub limit: Option<i64>,
     pub year: Option<i32>,
     pub urgency: Option<IncomingLetterUrgency>,
-    pub disposition_status: Option<IncomingDispositionStatusFilter>,
+    pub disposition_status: Option<IncomingDispositionStatus>,
     pub search: Option<String>,
     pub sort_by: Option<IncomingLetterSortBy>,
     pub sort_order: Option<SortOrder>,

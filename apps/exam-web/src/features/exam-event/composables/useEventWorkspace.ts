@@ -76,16 +76,13 @@ export function useEventWorkspace() {
 
   async function loadSupervisedRooms() {
     const found = new Set<string>()
-    const now = Date.now()
     await Promise.all(
       rooms.value.map(async (room) => {
         const result = await examEventService.loadSupervisors(room.id)
         if (!result.success) return
         const onDuty = result.data.some(
           (slot) =>
-            slot.actualUserId === userId.value &&
-            new Date(slot.startsAt).getTime() <= now &&
-            new Date(slot.endsAt).getTime() > now,
+            slot.actualUserId === userId.value && slot.lifecycle === 'OPEN',
         )
         if (onDuty) found.add(room.id)
       }),

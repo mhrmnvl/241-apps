@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use crate::modules::categories::domain::validate_year;
 use crate::modules::incoming::domain::enums::{
-    DispositionStatus, IncomingDispositionStatusFilter, IncomingLetterSortBy, IncomingLetterUrgency,
+    DispositionStatus, IncomingDispositionStatus, IncomingLetterSortBy, IncomingLetterUrgency,
 };
 use crate::modules::incoming::domain::validation::parse_positive_agenda_number;
 
@@ -50,11 +50,20 @@ pub struct IncomingLetter {
     pub file_original_name: Option<String>,
     pub file_mime_type: Option<String>,
     pub file_size_bytes: Option<i32>,
+    pub disposition_status: IncomingDispositionStatus,
     pub dispositions: Vec<DispositionDto>,
     pub created_by_id: Uuid,
     pub updated_by_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl IncomingLetter {
+    pub(crate) fn set_dispositions(&mut self, dispositions: Vec<DispositionDto>) {
+        self.disposition_status =
+            IncomingDispositionStatus::of(dispositions.iter().map(|item| item.status));
+        self.dispositions = dispositions;
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -72,7 +81,7 @@ pub struct ListIncomingLettersFilter {
     pub offset: i64,
     pub year: Option<i32>,
     pub urgency: Option<IncomingLetterUrgency>,
-    pub disposition_status: Option<IncomingDispositionStatusFilter>,
+    pub disposition_status: Option<IncomingDispositionStatus>,
     pub search: Option<String>,
     pub search_agenda_number: Option<i32>,
     pub sort_by: IncomingLetterSortBy,

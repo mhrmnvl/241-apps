@@ -12,7 +12,7 @@ export type PrintPack = Omit<Schemas['PrintPackDto'], 'rooms'> & {
   rooms: PrintPackRoom[]
 }
 export type PrintPackSupervisor = Schemas['PrintPackSupervisorDto']
-export type PrintSchedule = Schemas['ExamScheduleDto']
+export type PrintSchedule = Omit<Schemas['ExamScheduleDto'], 'lifecycle'>
 export type ResetCredentials = Schemas['ResetCredentialsDto']
 
 export const PRINT_DOCUMENT_KEYS = ['cards', 'desks', 'schedule'] as const

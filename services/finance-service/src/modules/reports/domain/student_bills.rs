@@ -6,9 +6,9 @@ use super::stage2_types::{
     PayerDirectoryEntry, StudentBillsPaymentsSummary, StudentBillsReport,
     StudentBillsReportSummary, StudentLedgerBillItem,
 };
-use crate::modules::bills::BillRow;
+use crate::modules::bills::{BillRow, bill_schedule_status};
 use crate::modules::payments::PaymentRow;
-use crate::shared::enums::{BillStatus, PaymentStatus};
+use crate::shared::enums::{BillScheduleStatus, BillStatus, PaymentStatus};
 
 #[must_use]
 pub(crate) fn build_student_bills_report(
@@ -70,9 +70,8 @@ fn accumulate_student_bill(
     summary: &mut StudentBillsReportSummary,
 ) -> StudentLedgerBillItem {
     let remaining_amount = effective_bill_remaining(&bill, fund_id);
-    let is_overdue = bill.status != BillStatus::Voided
-        && remaining_amount > 0
-        && bill.due_date.is_some_and(|due| due < as_of_date);
+    let is_overdue = bill_schedule_status(remaining_amount, bill.due_date, as_of_date)
+        == BillScheduleStatus::Overdue;
     if bill.status != BillStatus::Voided {
         summary.bill_count += 1;
         add_bill_amounts(&bill, fund_id, summary);

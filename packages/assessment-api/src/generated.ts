@@ -1231,6 +1231,7 @@ export interface components {
                 assessmentDate?: string | null;
                 /** Format: int64 */
                 gradedCount?: number | null;
+                gradingStatus?: components["schemas"]["GradingStatus"] | null;
                 /** Format: uuid */
                 id: string;
                 /** Format: int32 */
@@ -1901,6 +1902,7 @@ export interface components {
                 className: string;
                 hasSnapshot: boolean;
                 lastPush?: components["schemas"]["RdmLastPushDto"] | null;
+                status: components["schemas"]["RdmRowStatus"];
                 subjectName: string;
                 teacherName?: string | null;
                 /** Format: uuid */
@@ -1988,6 +1990,7 @@ export interface components {
             assessmentDate?: string | null;
             /** Format: int64 */
             gradedCount?: number | null;
+            gradingStatus?: components["schemas"]["GradingStatus"] | null;
             /** Format: uuid */
             id: string;
             /** Format: int32 */
@@ -2258,9 +2261,9 @@ export interface components {
             canEdit: boolean;
             description: string;
             dimension: string;
-            hasUnsentChanges: boolean;
             /** Format: uuid */
             id: string;
+            submissionStatus: components["schemas"]["SubmissionStatus"];
             /** Format: date-time */
             submittedAt?: string | null;
         };
@@ -2596,7 +2599,6 @@ export interface components {
         FinalScoreSubjectDto: {
             canEditManual: boolean;
             code?: string | null;
-            hasUnsentChanges: boolean;
             name: string;
             /** Format: int32 */
             passingScore: number;
@@ -2604,6 +2606,7 @@ export interface components {
             /** Format: uuid */
             subjectId: string;
             submission?: components["schemas"]["FinalScoreSubmissionDto"] | null;
+            submissionStatus: components["schemas"]["SubmissionStatus"];
             teacherName?: string | null;
             /** Format: uuid */
             teachingAssignmentId?: string | null;
@@ -2625,6 +2628,8 @@ export interface components {
             enrollmentId: string;
             skipRanking?: boolean | null;
         };
+        /** @enum {string} */
+        GradingStatus: "NO_STUDENTS" | "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED";
         HealthInfo: {
             database: components["schemas"]["HealthStatusDetail"];
         };
@@ -2827,6 +2832,7 @@ export interface components {
                 assessmentDate?: string | null;
                 /** Format: int64 */
                 gradedCount?: number | null;
+                gradingStatus?: components["schemas"]["GradingStatus"] | null;
                 /** Format: uuid */
                 id: string;
                 /** Format: int32 */
@@ -3250,6 +3256,7 @@ export interface components {
             className: string;
             hasSnapshot: boolean;
             lastPush?: components["schemas"]["RdmLastPushDto"] | null;
+            status: components["schemas"]["RdmRowStatus"];
             subjectName: string;
             teacherName?: string | null;
             /** Format: uuid */
@@ -3257,6 +3264,8 @@ export interface components {
         };
         /** @enum {string} */
         RdmPushStep: "login" | "classes" | "template" | "import" | "rows" | "send" | "cancel" | "weights" | "snapshot" | "match" | "compare";
+        /** @enum {string} */
+        RdmRowStatus: "NOT_READY" | "READY" | "SUCCESS" | "FAILED" | "SKIPPED";
         RdmSettingDto: {
             sasType: components["schemas"]["AssessmentType"];
             sumatifTypes: components["schemas"]["AssessmentType"][];
@@ -3629,6 +3638,8 @@ export interface components {
             semesterName: string;
             subject: components["schemas"]["FinalScoreSubjectDto"];
         };
+        /** @enum {string} */
+        SubmissionStatus: "NOT_SUBMITTED" | "SUBMITTED" | "OUTDATED";
         SupervisedClassroom: {
             code: string;
             /** Format: uuid */

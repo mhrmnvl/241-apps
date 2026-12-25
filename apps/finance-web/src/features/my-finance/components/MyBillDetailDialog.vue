@@ -22,10 +22,8 @@ import {
   BILL_STATUS_VARIANTS,
 } from '@/features/finance/shared/config'
 import type { StudentBillItem } from '@/features/finance/shared/types'
-import {
-  classifyInstallmentSchedule,
-  formatMyBillPeriod,
-} from '../services/myFinanceService'
+import { formatMyBillPeriod } from '../services/myFinanceService'
+import { SCHEDULE_LABELS, SCHEDULE_VARIANTS } from './myBillColumnRenderers'
 import MyBillDetailItemsTable from './MyBillDetailItemsTable.vue'
 
 const props = defineProps<{
@@ -36,10 +34,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:open': [value: boolean]
 }>()
-
-const scheduleStatus = computed(() =>
-  props.bill ? classifyInstallmentSchedule(props.bill) : 'SETTLED',
-)
 
 const activeItems = computed(() =>
   (props.bill?.items ?? []).filter((item) => !item.isVoided),
@@ -95,22 +89,8 @@ const itemsById = computed(
           <div class="flex flex-col gap-0.5">
             <dt class="text-control text-muted-foreground">Jadwal</dt>
             <dd>
-              <Badge
-                :variant="
-                  scheduleStatus === 'OVERDUE'
-                    ? 'destructive'
-                    : scheduleStatus === 'RUNNING'
-                      ? 'info'
-                      : 'secondary'
-                "
-              >
-                {{
-                  scheduleStatus === 'OVERDUE'
-                    ? 'Menunggak'
-                    : scheduleStatus === 'RUNNING'
-                      ? 'Cicilan Berjalan'
-                      : 'Selesai'
-                }}
+              <Badge :variant="SCHEDULE_VARIANTS[bill.scheduleStatus]">
+                {{ SCHEDULE_LABELS[bill.scheduleStatus] }}
               </Badge>
             </dd>
           </div>

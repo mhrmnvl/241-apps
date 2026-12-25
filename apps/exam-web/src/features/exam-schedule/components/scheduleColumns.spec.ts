@@ -21,6 +21,7 @@ const schedule = (overrides: Partial<ExamSchedule> = {}): ExamSchedule => ({
   endsAt: toInstant('2026-11-02', '11:00'),
   durationMinutes: 90,
   status: 'SCHEDULED',
+  lifecycle: 'OPEN',
   kind: 'REGULAR' as const,
   makeupOfId: null,
   hasSessions: false,
@@ -43,7 +44,6 @@ function columns(
 ) {
   return buildScheduleColumns({
     ...allowed,
-    now: () => new Date(toInstant('2026-11-02', '09:00')),
     onEdit: vi.fn(),
     onCancel: vi.fn(),
     onAccessCode: vi.fn(),
@@ -116,10 +116,7 @@ describe('buildScheduleColumns', () => {
   })
 
   it('offers change, access code and cancel before the exam starts', () => {
-    const props = actionProps(
-      { now: () => new Date(toInstant('2026-11-02', '07:00')) },
-      schedule(),
-    )
+    const props = actionProps({}, schedule({ lifecycle: 'UPCOMING' }))
 
     expect(props.hideEdit).toBe(false)
     expect(props.editLabel).toBe('Ubah')
@@ -134,17 +131,13 @@ describe('buildScheduleColumns', () => {
   })
 
   it('follows the permissions of the user', () => {
-    const before = { now: () => new Date(toInstant('2026-11-02', '07:00')) }
+    const before = schedule({ lifecycle: 'UPCOMING' })
 
-    expect(
-      actionProps({ ...before, canUpdate: false }, schedule()).hideEdit,
-    ).toBe(true)
-    expect(
-      labels(actionProps({ ...before, canAccessCode: false }, schedule())),
-    ).toEqual(['Batalkan'])
-    expect(
-      labels(actionProps({ ...before, canCancel: false }, schedule())),
-    ).toEqual(['Token'])
+    expect(actionProps({ canUpdate: false }, before).hideEdit).toBe(true)
+    expect(labels(actionProps({ canAccessCode: false }, before))).toEqual([
+      'Batalkan',
+    ])
+    expect(labels(actionProps({ canCancel: false }, before))).toEqual(['Token'])
   })
 
   it('lets a running exam be extended, its code and sessions shown, but not be cancelled', () => {
@@ -155,24 +148,19 @@ describe('buildScheduleColumns', () => {
   })
 
   it('offers nothing once the exam has ended', () => {
-    const props = actionProps(
-      { now: () => new Date(toInstant('2026-11-02', '12:00')) },
-      schedule(),
-    )
+    const props = actionProps({}, schedule({ lifecycle: 'FINISHED' }))
 
     expect(props.hideEdit).toBe(true)
     expect(labels(props)).toEqual([])
   })
 
   it('offers the sessions of a schedule that has any, and no cancel once students started', () => {
-    const upcoming = {
-      now: () => new Date(toInstant('2026-11-02', '07:00')),
-    }
+    const lifecycle = 'UPCOMING'
 
     expect(
-      labels(actionProps(upcoming, schedule({ hasSessions: true }))),
+      labels(actionProps({}, schedule({ lifecycle, hasSessions: true }))),
     ).toEqual(['Token', 'Sesi'])
-    expect(labels(actionProps(upcoming, schedule()))).toEqual([
+    expect(labels(actionProps({}, schedule({ lifecycle })))).toEqual([
       'Token',
       'Batalkan',
     ])
@@ -195,66 +183,60 @@ describe('buildScheduleColumns', () => {
   it('offers the sessions while the exam is running even before the list knows of any', () => {
     expect(labels(actionProps({}, schedule()))).toContain('Sesi')
     expect(
-      labels(
-        actionProps(
-          { now: () => new Date(toInstant('2026-11-02', '07:00')) },
-          schedule(),
-        ),
-      ),
+      labels(actionProps({}, schedule({ lifecycle: 'UPCOMING' }))),
     ).not.toContain('Sesi')
   })
 
   describe('makeups', () => {
-    const ended = { now: () => new Date(toInstant('2026-11-02', '12:00')) }
+    const ended = (overrides: Partial<ExamSchedule> = {}) =>
+      schedule({ lifecycle: 'FINISHED', ...overrides })
 
     it('offers a makeup of a regular schedule, even after it ended', () => {
+      expect(labels(actionProps({ canMakeup: true }, ended()))).toEqual([
+        'Susulan',
+      ])
       expect(
-        labels(actionProps({ ...ended, canMakeup: true }, schedule())),
-      ).toEqual(['Susulan'])
-      expect(
-        labels(
-          actionProps({ canMakeup: true }, schedule({ hasSessions: true })),
-        ),
+        labels(actionProps({ canMakeup: true }, ended({ hasSessions: true }))),
       ).toContain('Susulan')
     })
 
     it('does not offer a makeup of an offline schedule or of one without a package', () => {
-      const options = { ...ended, canMakeup: true }
+      const options = { canMakeup: true }
 
       expect(
         labels(
           actionProps(
             options,
-            schedule({ deliveryMode: 'OFFLINE', packageId: null }),
+            ended({ deliveryMode: 'OFFLINE', packageId: null }),
           ),
         ),
       ).not.toContain('Susulan')
       expect(
-        labels(actionProps(options, schedule({ packageId: null }))),
+        labels(actionProps(options, ended({ packageId: null }))),
       ).not.toContain('Susulan')
     })
 
     it('does not offer a makeup of a makeup, of a cancelled schedule, or without the permission', () => {
-      const options = { ...ended, canMakeup: true }
+      const options = { canMakeup: true }
 
       expect(
         labels(
-          actionProps(options, schedule({ kind: 'MAKEUP', makeupOfId: 's0' })),
+          actionProps(options, ended({ kind: 'MAKEUP', makeupOfId: 's0' })),
         ),
       ).not.toContain('Susulan')
       expect(
-        labels(actionProps(options, schedule({ status: 'CANCELLED' }))),
+        labels(actionProps(options, ended({ status: 'CANCELLED' }))),
       ).not.toContain('Susulan')
-      expect(labels(actionProps(ended, schedule()))).not.toContain('Susulan')
+      expect(labels(actionProps({}, ended()))).not.toContain('Susulan')
     })
 
     it('offers the participants of a makeup', () => {
-      const makeup = schedule({ kind: 'MAKEUP', makeupOfId: 's0' })
+      const makeup = ended({ kind: 'MAKEUP', makeupOfId: 's0' })
 
-      expect(
-        labels(actionProps({ ...ended, canParticipants: true }, makeup)),
-      ).toEqual(['Peserta'])
-      expect(labels(actionProps(ended, makeup))).toEqual([])
+      expect(labels(actionProps({ canParticipants: true }, makeup))).toEqual([
+        'Peserta',
+      ])
+      expect(labels(actionProps({}, makeup))).toEqual([])
     })
 
     it('calls the handlers with the row', () => {

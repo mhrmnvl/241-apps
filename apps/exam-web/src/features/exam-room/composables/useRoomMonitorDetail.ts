@@ -102,21 +102,16 @@ export function useRoomMonitorDetail() {
 
   async function loadActiveSlot() {
     const slots = await examRoomService.loadSupervisors(roomId.value)
-    const now = Date.now()
-    const current = slots.find(
-      (slot) =>
-        new Date(slot.startsAt).getTime() <= now &&
-        new Date(slot.endsAt).getTime() > now,
-    )
+    const current = slots.find((slot) => slot.lifecycle === 'OPEN')
     const mine = slots.filter(
       (slot) =>
         slot.actualUserId === user.value?.id ||
         slot.scheduledUserId === user.value?.id,
     )
     const mineNow = mine.find((slot) => slot.slotId === current?.slotId)
-    const next = mine.find((slot) => new Date(slot.startsAt).getTime() > now)
+    const next = mine.find((slot) => slot.lifecycle === 'UPCOMING')
     const past = mine
-      .filter((slot) => new Date(slot.endsAt).getTime() <= now)
+      .filter((slot) => slot.lifecycle === 'FINISHED')
       .sort(
         (a, b) =>
           new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime(),
@@ -124,11 +119,9 @@ export function useRoomMonitorDetail() {
     const byStart = [...slots].sort(
       (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
     )
-    const upcoming = byStart.find(
-      (slot) => new Date(slot.startsAt).getTime() > now,
-    )
+    const upcoming = byStart.find((slot) => slot.lifecycle === 'UPCOMING')
     const latest = byStart
-      .filter((slot) => new Date(slot.endsAt).getTime() <= now)
+      .filter((slot) => slot.lifecycle === 'FINISHED')
       .at(-1)
     const overview =
       abilities.value.recover || can('exam-rooms.read-all')

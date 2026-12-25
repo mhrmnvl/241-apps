@@ -73,6 +73,7 @@ describe('InstitutionDashboard', () => {
         teacherName: 'Guru A',
         accountVerified: true,
         hasSnapshot: true,
+        status: 'SUCCESS',
         lastPush: {
           status: 'SUCCESS',
           pushedAt: '2026-12-14T00:00:00Z',
@@ -87,6 +88,7 @@ describe('InstitutionDashboard', () => {
         teacherName: 'Guru B',
         accountVerified: true,
         hasSnapshot: true,
+        status: 'READY',
         lastPush: null,
       },
     ] as never)

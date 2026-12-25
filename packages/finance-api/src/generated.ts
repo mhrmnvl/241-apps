@@ -2446,6 +2446,7 @@ export interface components {
                 periodYear?: number | null;
                 /** Format: int64 */
                 remainingAmount: number;
+                scheduleStatus: components["schemas"]["BillScheduleStatus"];
                 /** Format: uuid */
                 semesterId?: string | null;
                 status: components["schemas"]["BillStatus"];
@@ -3209,6 +3210,8 @@ export interface components {
             /** Format: int64 */
             writtenOffAmount: number;
         };
+        /** @enum {string} */
+        BillScheduleStatus: "SETTLED" | "RUNNING" | "OVERDUE";
         /** @enum {string} */
         BillSortBy: "issueDate" | "dueDate" | "billNumber" | "totalAmount" | "createdAt";
         /** @enum {string} */
@@ -4522,6 +4525,7 @@ export interface components {
                 periodYear?: number | null;
                 /** Format: int64 */
                 remainingAmount: number;
+                scheduleStatus: components["schemas"]["BillScheduleStatus"];
                 /** Format: uuid */
                 semesterId?: string | null;
                 status: components["schemas"]["BillStatus"];
@@ -5010,6 +5014,7 @@ export interface components {
             periodYear?: number | null;
             /** Format: int64 */
             remainingAmount: number;
+            scheduleStatus: components["schemas"]["BillScheduleStatus"];
             /** Format: uuid */
             semesterId?: string | null;
             status: components["schemas"]["BillStatus"];

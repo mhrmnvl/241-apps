@@ -162,6 +162,7 @@ const schedule = (overrides: Partial<ExamSchedule> = {}): ExamSchedule => ({
   endsAt: toInstant('2030-11-02', '11:00'),
   durationMinutes: 90,
   status: 'SCHEDULED',
+  lifecycle: 'UPCOMING',
   kind: 'REGULAR' as const,
   makeupOfId: null,
   hasSessions: false,

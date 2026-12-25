@@ -413,6 +413,9 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "dispositionStatus": {
+                "$ref": "#/components/schemas/IncomingDispositionStatus"
+              },
               "dispositions": {
                 "items": {
                   "$ref": "#/components/schemas/DispositionDto"
@@ -496,6 +499,7 @@
               "senderName",
               "subject",
               "urgency",
+              "dispositionStatus",
               "dispositions",
               "createdById",
               "createdAt",
@@ -2438,7 +2442,7 @@
         ],
         "type": "object"
       },
-      "IncomingDispositionStatusFilter": {
+      "IncomingDispositionStatus": {
         "enum": [
           "NONE",
           "PENDING",
@@ -2464,6 +2468,9 @@
           "createdById": {
             "format": "uuid",
             "type": "string"
+          },
+          "dispositionStatus": {
+            "$ref": "#/components/schemas/IncomingDispositionStatus"
           },
           "dispositions": {
             "items": {
@@ -2548,6 +2555,7 @@
           "senderName",
           "subject",
           "urgency",
+          "dispositionStatus",
           "dispositions",
           "createdById",
           "createdAt",
@@ -3552,6 +3560,9 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "dispositionStatus": {
+                  "$ref": "#/components/schemas/IncomingDispositionStatus"
+                },
                 "dispositions": {
                   "items": {
                     "$ref": "#/components/schemas/DispositionDto"
@@ -3635,6 +3646,7 @@
                 "senderName",
                 "subject",
                 "urgency",
+                "dispositionStatus",
                 "dispositions",
                 "createdById",
                 "createdAt",
@@ -5498,7 +5510,7 @@
             "schema": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/IncomingDispositionStatusFilter"
+                  "$ref": "#/components/schemas/IncomingDispositionStatus"
                 },
                 {
                   "type": "null"

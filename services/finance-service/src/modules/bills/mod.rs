@@ -8,7 +8,7 @@ use axum::Router;
 
 pub use domain::{
     BillAdjustmentRow, BillItemPaidUpdate, BillItemRow, BillPaidUpdate, BillRow,
-    PayerReceivablesSummary, ReceivablesSummary, compute_bill_item_remaining,
+    PayerReceivablesSummary, ReceivablesSummary, bill_schedule_status, compute_bill_item_remaining,
     compute_bill_remaining, compute_bill_status,
 };
 pub use repo::{

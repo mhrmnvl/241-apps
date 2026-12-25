@@ -187,6 +187,16 @@ pub struct RdmLastPushDto {
     pub created_at: Timestamp,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum RdmRowStatus {
+    NotReady,
+    Ready,
+    Success,
+    Failed,
+    Skipped,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct RdmPushStatusRowDto {
@@ -196,5 +206,6 @@ pub struct RdmPushStatusRowDto {
     pub teacher_name: Option<String>,
     pub account_verified: bool,
     pub has_snapshot: bool,
+    pub status: RdmRowStatus,
     pub last_push: Option<RdmLastPushDto>,
 }

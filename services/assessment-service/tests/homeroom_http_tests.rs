@@ -890,7 +890,7 @@ async fn final_scores_classrooms_and_scopes_for_teacher_homeroom_and_subject_pri
     assert_eq!(t_subs[0]["subjectId"], fx.sub_mtk.to_string());
     assert_eq!(t_subs[0]["teachingAssignmentId"], fx.ta_mtk.to_string());
     assert_eq!(t_subs[0]["canEditManual"], true);
-    assert_eq!(t_subs[0]["hasUnsentChanges"], true);
+    assert_eq!(t_subs[0]["submissionStatus"], "NOT_SUBMITTED");
     let ali = &t_subs[0]["students"][0];
     assert_eq!(ali["sumatif"], 80);
     assert_eq!(ali["sas"], 90);
@@ -934,7 +934,7 @@ async fn assert_homeroom_and_subject_print(fx: &Fixture, class_url: &str) -> Tes
         .find(|s| s["subjectId"] == fx.sub_qh.to_string())
         .ok_or("qh")?;
     assert_eq!(qh["canEditManual"], false);
-    assert_eq!(qh["hasUnsentChanges"], false);
+    assert_eq!(qh["submissionStatus"], "SUBMITTED");
     assert_eq!(qh["submission"]["submittedByName"], "Ustadz Ahmad");
     assert_eq!(qh["students"][0]["score"], 88.0);
     let mtk = hr_subs
@@ -1121,10 +1121,10 @@ async fn submit_scores_snapshots_active_preserves_inactive_and_resets_has_unsent
     assert_eq!(st_201, StatusCode::CREATED);
     assert!(sub_body["data"]["submittedAt"].is_string());
 
-    let (_, after_submit) = get(&fx.ctx.app, &subject_url, Some("teacher")).await?;
-    assert_eq!(after_submit["data"]["subject"]["hasUnsentChanges"], false);
+    let (_, sent) = get(&fx.ctx.app, &subject_url, Some("teacher")).await?;
+    assert_eq!(sent["data"]["subject"]["submissionStatus"], "SUBMITTED");
     assert_eq!(
-        after_submit["data"]["subject"]["submission"]["submittedByName"],
+        sent["data"]["subject"]["submission"]["submittedByName"],
         "Ustadz Ahmad"
     );
 
@@ -1182,8 +1182,8 @@ async fn assert_inactive_student_preserved(
         let mut world = fx.ctx.world.write().await;
         world.enrollments.remove(&fx.enr_budi);
     }
-    let (_, after_leave) = get(&fx.ctx.app, subject_url, Some("teacher")).await?;
-    assert_eq!(after_leave["data"]["subject"]["hasUnsentChanges"], false);
+    let (_, left) = get(&fx.ctx.app, subject_url, Some("teacher")).await?;
+    assert_eq!(left["data"]["subject"]["submissionStatus"], "SUBMITTED");
     sqlx::query(
         "UPDATE student_scores SET score = 92.0 WHERE enrollment_id = $1 AND assessment_item_id = $2",
     )
@@ -1191,12 +1191,12 @@ async fn assert_inactive_student_preserved(
     .bind(item)
     .execute(pool)
     .await?;
-    let (_, after_edit) = get(&fx.ctx.app, subject_url, Some("teacher")).await?;
-    assert_eq!(after_edit["data"]["subject"]["hasUnsentChanges"], true);
+    let (_, edited) = get(&fx.ctx.app, subject_url, Some("teacher")).await?;
+    assert_eq!(edited["data"]["subject"]["submissionStatus"], "OUTDATED");
     let (st_resubmit, _) = post_empty(&fx.ctx.app, submit_url, Some("teacher")).await?;
     assert_eq!(st_resubmit, StatusCode::CREATED);
-    let (_, after_resubmit) = get(&fx.ctx.app, subject_url, Some("teacher")).await?;
-    assert_eq!(after_resubmit["data"]["subject"]["hasUnsentChanges"], false);
+    let (_, resent) = get(&fx.ctx.app, subject_url, Some("teacher")).await?;
+    assert_eq!(resent["data"]["subject"]["submissionStatus"], "SUBMITTED");
     assert_latest_snapshot_has_active_and_inactive(pool, fx, item).await?;
     assert_empty_classroom_submit_rejected(fx).await
 }
@@ -1254,7 +1254,7 @@ async fn operator_sees_live_draft_only_for_own_subjects_and_submitted_for_others
         .ok_or("qh")?;
     assert_eq!(qh["teachingAssignmentId"], fx.ta_qh.to_string());
     assert_eq!(qh["canEditManual"], false);
-    assert_eq!(qh["hasUnsentChanges"], false);
+    assert_eq!(qh["submissionStatus"], "SUBMITTED");
     assert_eq!(qh["students"][0]["score"], 88.0);
     let mtk = subs
         .iter()
@@ -1262,7 +1262,7 @@ async fn operator_sees_live_draft_only_for_own_subjects_and_submitted_for_others
         .ok_or("mtk")?;
     assert_eq!(mtk["teachingAssignmentId"], fx.ta_mtk.to_string());
     assert_eq!(mtk["canEditManual"], true);
-    assert_eq!(mtk["hasUnsentChanges"], true);
+    assert_eq!(mtk["submissionStatus"], "NOT_SUBMITTED");
     assert_eq!(mtk["students"][0]["score"], 86.0);
     Ok(())
 }

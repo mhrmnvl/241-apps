@@ -12,19 +12,17 @@ import {
   BILL_STATUS_VARIANTS,
 } from '@/features/finance/shared/config'
 import type { StudentBillItem } from '@/features/finance/shared/types'
-import {
-  classifyInstallmentSchedule,
-  type InstallmentScheduleStatus,
-} from '../services/myFinanceService'
 
-export const SCHEDULE_LABELS: Record<InstallmentScheduleStatus, string> = {
+type BillScheduleStatus = StudentBillItem['scheduleStatus']
+
+export const SCHEDULE_LABELS: Record<BillScheduleStatus, string> = {
   OVERDUE: 'Menunggak',
   RUNNING: 'Cicilan Berjalan',
   SETTLED: 'Selesai',
 }
 
 export const SCHEDULE_VARIANTS: Record<
-  InstallmentScheduleStatus,
+  BillScheduleStatus,
   'destructive' | 'info' | 'secondary'
 > = {
   OVERDUE: 'destructive',
@@ -33,11 +31,10 @@ export const SCHEDULE_VARIANTS: Record<
 }
 
 export function renderScheduleBadge(row: StudentBillItem) {
-  const schedule = classifyInstallmentSchedule(row)
   return h(
     Badge,
-    { variant: SCHEDULE_VARIANTS[schedule] },
-    () => SCHEDULE_LABELS[schedule],
+    { variant: SCHEDULE_VARIANTS[row.scheduleStatus] },
+    () => SCHEDULE_LABELS[row.scheduleStatus],
   )
 }
 

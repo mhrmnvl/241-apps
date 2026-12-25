@@ -1,32 +1,32 @@
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { RoomOverview } from '../types'
+import type { RoomOverview, RoomSlotPhase } from '../types'
 
-export type RoomSlotPhase = 'ACTIVE' | 'WAITING' | 'FINISHED'
+export type { RoomSlotPhase }
 
 export interface RoomOverviewRow extends RoomOverview {
   slotId?: string
   slotPhase?: RoomSlotPhase
 }
 
-export const ROOM_PHASE_LABELS: Record<RoomSlotPhase, string> = {
-  ACTIVE: 'Berlangsung',
-  WAITING: 'Menunggu',
+export const SLOT_PHASE_LABELS: Record<RoomSlotPhase, string> = {
+  OPEN: 'Berlangsung',
+  UPCOMING: 'Menunggu',
   FINISHED: 'Selesai',
 }
 
-export const ROOM_PHASE_VARIANTS: Record<
+export const SLOT_PHASE_VARIANTS: Record<
   RoomSlotPhase,
   'default' | 'outline' | 'secondary'
 > = {
-  ACTIVE: 'default',
-  WAITING: 'outline',
+  OPEN: 'default',
+  UPCOMING: 'outline',
   FINISHED: 'secondary',
 }
 
 const statusOf = (row: RoomOverviewRow): RoomSlotPhase =>
-  row.slotPhase ?? (row.isActiveNow ? 'ACTIVE' : 'WAITING')
+  row.slotPhase ?? (row.isActiveNow ? 'OPEN' : 'UPCOMING')
 
 export interface RoomOverviewColumnOptions {
   onOpen: (room: RoomOverviewRow) => void
@@ -92,14 +92,14 @@ export function buildRoomOverviewColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: RoomOverviewRow) => ROOM_PHASE_LABELS[statusOf(row)],
+        mobileValue: (row: RoomOverviewRow) => SLOT_PHASE_LABELS[statusOf(row)],
       },
       cell: ({ row }) => {
         const phase = statusOf(row.original)
         return h(
           Badge,
-          { variant: ROOM_PHASE_VARIANTS[phase] },
-          () => ROOM_PHASE_LABELS[phase],
+          { variant: SLOT_PHASE_VARIANTS[phase] },
+          () => SLOT_PHASE_LABELS[phase],
         )
       },
     },

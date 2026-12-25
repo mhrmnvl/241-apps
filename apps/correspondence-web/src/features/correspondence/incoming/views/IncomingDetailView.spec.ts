@@ -127,6 +127,7 @@ const sampleLetter: IncomingLetter = {
   fileOriginalName: 'scan-surat.png',
   fileMimeType: 'image/png',
   fileSizeBytes: 24576,
+  dispositionStatus: 'PENDING',
   dispositions: [
     {
       id: 'disp-1',

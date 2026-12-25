@@ -2192,6 +2192,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 kind: components["schemas"]["ExamScheduleKind"];
+                lifecycle: components["schemas"]["ExamLifecycle"];
                 /** Format: uuid */
                 makeupOfId?: string | null;
                 /** Format: int32 */
@@ -2678,6 +2679,7 @@ export interface components {
                 actualUserId?: string | null;
                 /** Format: date-time */
                 endsAt: string;
+                lifecycle: components["schemas"]["ExamLifecycle"];
                 /** Format: uuid */
                 roomId: string;
                 /** Format: uuid */
@@ -3045,6 +3047,7 @@ export interface components {
                 /** Format: date-time */
                 endsAt: string;
                 hasAttachment: boolean;
+                lifecycle: components["schemas"]["ExamLifecycle"];
                 /** Format: int64 */
                 registeredCount: number;
                 /** Format: uuid */
@@ -3117,6 +3120,7 @@ export interface components {
                 actualUserId?: string | null;
                 /** Format: date-time */
                 endsAt: string;
+                lifecycle: components["schemas"]["ExamLifecycle"];
                 /** Format: uuid */
                 roomId: string;
                 /** Format: uuid */
@@ -3659,6 +3663,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             kind: components["schemas"]["ExamScheduleKind"];
+            lifecycle: components["schemas"]["ExamLifecycle"];
             /** Format: uuid */
             makeupOfId?: string | null;
             /** Format: int32 */
@@ -4153,6 +4158,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 kind: components["schemas"]["ExamScheduleKind"];
+                lifecycle: components["schemas"]["ExamLifecycle"];
                 /** Format: uuid */
                 makeupOfId?: string | null;
                 /** Format: int32 */
@@ -4788,6 +4794,7 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             hasAttachment: boolean;
+            lifecycle: components["schemas"]["ExamLifecycle"];
             /** Format: int64 */
             registeredCount: number;
             /** Format: uuid */
@@ -5085,6 +5092,7 @@ export interface components {
             actualUserId?: string | null;
             /** Format: date-time */
             endsAt: string;
+            lifecycle: components["schemas"]["ExamLifecycle"];
             /** Format: uuid */
             roomId: string;
             /** Format: uuid */

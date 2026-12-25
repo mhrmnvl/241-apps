@@ -5,7 +5,7 @@ import {
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { ROOM_PHASE_LABELS, ROOM_PHASE_VARIANTS } from './roomOverviewColumns'
+import { SLOT_PHASE_LABELS, SLOT_PHASE_VARIANTS } from './roomOverviewColumns'
 import {
   formatAssignedTime,
   type MyAssignedRoomRow,
@@ -124,13 +124,13 @@ export function buildMyAssignedRoomColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: MyAssignedRoomRow) => ROOM_PHASE_LABELS[row.phase],
+        mobileValue: (row: MyAssignedRoomRow) => SLOT_PHASE_LABELS[row.phase],
       },
       cell: ({ row }) =>
         h(
           Badge,
-          { variant: ROOM_PHASE_VARIANTS[row.original.phase] },
-          () => ROOM_PHASE_LABELS[row.original.phase],
+          { variant: SLOT_PHASE_VARIANTS[row.original.phase] },
+          () => SLOT_PHASE_LABELS[row.original.phase],
         ),
     },
     {

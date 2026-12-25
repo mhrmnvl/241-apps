@@ -13,6 +13,7 @@ use crate::shared::grading::{
     calculate_subject_grades, final_weights_of, group_scores_by_subject, rdm_parts,
     to_rdm_item_value,
 };
+use crate::shared::unsent_scores::SubmissionStatus;
 
 pub(super) struct ScoreAccumulators {
     pub subjects: HashMap<Uuid, FinalScoreSubjectDto>,
@@ -36,7 +37,7 @@ pub(super) fn blank_subject_shell(
         teaching_assignment_id: None,
         teacher_name: None,
         submission: None,
-        has_unsent_changes: false,
+        submission_status: SubmissionStatus::NotSubmitted,
         students: Vec::new(),
     }
 }

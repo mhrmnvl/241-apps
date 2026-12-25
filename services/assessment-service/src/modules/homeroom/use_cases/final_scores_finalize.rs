@@ -6,12 +6,12 @@ use super::final_scores_build::ScoreAccumulators;
 use super::final_scores_scope::EditableScope;
 use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::homeroom::domain::cmp_name;
-use crate::modules::homeroom::domain_final::has_unsent_changes;
 use crate::modules::homeroom::dtos_final::{
     FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
 };
 use crate::shared::grading::{DEFAULT_SAS_WEIGHT, DEFAULT_SUMATIF_WEIGHT};
 use crate::shared::submission_rows::ScoreSubmissionRecord;
+use crate::shared::unsent_scores::{SubmissionStatus, has_unsent_scores};
 
 fn empty_student_row(enrollment: &EnrollmentSummary) -> FinalScoreStudentDto {
     FinalScoreStudentDto {
@@ -68,7 +68,10 @@ pub(super) fn finalize_subjects(
                     .submitted_by_id
                     .and_then(|uid| user_names.get(&uid).cloned()),
             });
-            subject.has_unsent_changes = can_edit && has_unsent_changes(live_slice, sub, &listed);
+            subject.submission_status = SubmissionStatus::of(
+                sub.is_some(),
+                can_edit && has_unsent_scores(live_slice, sub, &listed),
+            );
             let rows = acc.rows_by_subject.get(&subject.subject_id);
             let mut students: Vec<FinalScoreStudentDto> = enrollments
                 .iter()
