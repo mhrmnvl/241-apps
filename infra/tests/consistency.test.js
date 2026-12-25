@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import {
+  existsSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -102,13 +103,11 @@ describe('ports', () => {
   test.each(SERVICES)('%s-service has one port everywhere', (name) => {
     const folder = `services/${name}-service`
     const example = read(`${folder}/.env.example`).match(/^PORT=(\d+)$/m)?.[1]
-    const main = read(`${folder}/src/main.rs`).match(/dispatch\((\w+),/)?.[1]
-    const code =
-      main === 'DEFAULT_PORT'
-        ? read(`${folder}/src/config.rs`).match(
-            /DEFAULT_PORT: u16 = (\d+);/,
-          )?.[1]
-        : main
+    const config = ['config.rs', 'config/mod.rs']
+      .map((file) => `${folder}/src/${file}`)
+      .find((file) => existsSync(path.join(ROOT, file)))
+    const code = read(config).match(/DEFAULT_PORT: u16 = (\d+);/)?.[1]
+    expect(read(`${folder}/src/main.rs`)).toContain('dispatch(DEFAULT_PORT,')
     expect(example).toBeString()
     expect(code).toBe(example)
   })
