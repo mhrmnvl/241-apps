@@ -8,7 +8,7 @@ import { billsApi } from '../../bills/api/billsApi'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
-import { pageOf } from '@/features/finance/shared/testing/pageOf'
+import { pageOf } from '@/test/pageOf'
 import { reportsApi } from '../api/reportsApi'
 import ArrearsReportView from './ArrearsReportView.vue'
 

@@ -4,7 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
-import { makeTestUser } from '@/__tests__/fixtures'
+import { makeTestUser } from '@/test/fixtures'
 import { homepageApi } from '../api/homepageApi'
 import HomepageSectionSettingsView from './HomepageSectionSettingsView.vue'
 

@@ -7,7 +7,11 @@ import { examEventService } from '@/features/exam-event/services/examEventServic
 import type { ExamSchedule } from '../types'
 import { toInstant } from '../utils/instant'
 import { ActionCell } from '@mts241alikhlash/ui'
-import { CARDS, cardRows, rowActionProps } from '@/test/dataTableCards'
+import {
+  CARDS,
+  cardRows,
+  rowActionProps,
+} from '@mts241alikhlash/ui/test/data-table-cards'
 
 const { filters, refresh, permissions, cancelSchedule, push, routeMeta } =
   vi.hoisted(() => ({

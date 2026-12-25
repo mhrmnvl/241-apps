@@ -11,7 +11,7 @@ export const GENERATED = [
   'eslint.config.mjs',
 ]
 
-export const TEST_FILES = ['**/*.spec.ts', '**/*.test.ts', '**/__tests__/**']
+export const TEST_FILES = ['**/*.spec.ts', '**/src/test/**']
 
 export const BOUNDARY_PATTERNS = [
   {

@@ -8,7 +8,7 @@ import { billsApi } from '../../bills/api/billsApi'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
-import { pageOf } from '@/features/finance/shared/testing/pageOf'
+import { pageOf } from '@/test/pageOf'
 import { paymentsApi } from '../api/paymentsApi'
 import PaymentFormView from './PaymentFormView.vue'
 
