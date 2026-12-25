@@ -8,17 +8,11 @@ import {
   DataTable,
   DataTableEmpty,
   FilterDialog,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import CatalogFilterControls from '../components/CatalogFilterControls.vue'
 import { createTitleColumns } from '../components/titleColumns'
 import TitleFormDialog from '../components/TitleFormDialog.vue'
@@ -95,134 +89,111 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Katalog Buku</CardTitle>
-        <Button
-          v-if="canManage"
-          type="button"
-          data-testid="add-title-button"
-          @click="openForm(null)"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Katalog Buku">
+    <template #actions>
+      <Button
+        v-if="canManage"
+        type="button"
+        data-testid="add-title-button"
+        @click="openForm(null)"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat katalog buku</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar katalog.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus aria-hidden="true" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="titles"
-          :total-items="totalItems"
-          :page="page"
-          :page-size="pageSize"
-          :sort="sort"
-          :is-loading="isPending"
-          item-label="judul"
-          @update:page="page = $event"
-          @update:page-size="pageSize = $event"
-          @update:sort="sort = $event"
-          @row-click="openDetail"
-        >
-          <template #filters>
-            <CatalogFilterControls
-              v-model:category-id="categoryId"
-              v-model:available-only="availableOnly"
-              :categories="categories"
-              checkbox-id="available-only"
-            />
-          </template>
-
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              placeholder="Cari judul, pengarang, ISBN..."
-              class="w-40"
-            />
-          </template>
-
-          <template #mobile-filter>
-            <Button
-              type="button"
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter aria-hidden="true" />
-              Filter
-            </Button>
-          </template>
-
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              placeholder="Cari judul, pengarang, ISBN..."
-              class="w-full"
-            />
-          </template>
-
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada judul buku yang sesuai filter."
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Katalog"
-      description="Saring daftar katalog menurut kategori dan ketersediaan."
-      @reset="resetFilters"
-    >
-      <CatalogFilterControls
-        v-model:category-id="categoryId"
-        v-model:available-only="availableOnly"
-        :categories="categories"
-        checkbox-id="available-only-mobile"
-        full-width
-      />
-    </FilterDialog>
-
-    <TitleFormDialog
-      v-if="canManage"
-      v-model:open="dialogOpen"
-      :editing="editing"
-      :categories="categories"
-      :submitting="
-        createMutation.isPending.value || updateMutation.isPending.value
-      "
-      :error-message="formError"
-      @create="handleCreate"
-      @update="handleUpdate"
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Katalog buku"
+      message="Terjadi kesalahan saat mengambil daftar katalog."
+      :retry="() => void refetch()"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="titles"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :sort="sort"
+      :is-loading="isPending"
+      item-label="judul"
+      @update:page="page = $event"
+      @update:page-size="pageSize = $event"
+      @update:sort="sort = $event"
+      @row-click="openDetail"
+    >
+      <template #filters>
+        <CatalogFilterControls
+          v-model:category-id="categoryId"
+          v-model:available-only="availableOnly"
+          :categories="categories"
+          checkbox-id="available-only"
+        />
+      </template>
+
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          placeholder="Cari judul, pengarang, ISBN..."
+          class="w-40"
+        />
+      </template>
+
+      <template #mobile-filter>
+        <Button
+          type="button"
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
+        >
+          <Filter aria-hidden="true" />
+          Filter
+        </Button>
+      </template>
+
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          placeholder="Cari judul, pengarang, ISBN..."
+          class="w-full"
+        />
+      </template>
+
+      <template #empty>
+        <DataTableEmpty message="Belum ada judul buku yang sesuai filter." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Katalog"
+        description="Saring daftar katalog menurut kategori dan ketersediaan."
+        @reset="resetFilters"
+      >
+        <CatalogFilterControls
+          v-model:category-id="categoryId"
+          v-model:available-only="availableOnly"
+          :categories="categories"
+          checkbox-id="available-only-mobile"
+          full-width
+        />
+      </FilterDialog>
+      <TitleFormDialog
+        v-if="canManage"
+        v-model:open="dialogOpen"
+        :editing="editing"
+        :categories="categories"
+        :submitting="
+          createMutation.isPending.value || updateMutation.isPending.value
+        "
+        :error-message="formError"
+        @create="handleCreate"
+        @update="handleUpdate"
+      />
+    </template>
+  </PageCard>
 </template>

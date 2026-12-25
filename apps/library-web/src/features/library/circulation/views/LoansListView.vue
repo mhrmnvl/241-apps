@@ -7,17 +7,11 @@ import {
   DataTable,
   DataTableEmpty,
   FilterDialog,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { createLoanColumns } from '../components/loanColumns'
 import LoanFilterBar from '../components/LoanFilterBar.vue'
 import MarkLostDialog from '../components/MarkLostDialog.vue'
@@ -100,126 +94,102 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Daftar Pinjaman</CardTitle>
-      </CardHeader>
+  <PageCard title="Daftar Pinjaman">
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Daftar pinjaman"
+      message="Terjadi kesalahan saat mengambil data peminjaman."
+      :retry="() => void refetch()"
+    />
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="loans"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :sort="sort"
+      :is-loading="isPending"
+      item-label="pinjaman"
+      @update:page="page = $event"
+      @update:page-size="pageSize = $event"
+      @update:sort="sort = $event"
+    >
+      <template #filters>
+        <LoanFilterBar
+          v-model:status="status"
+          v-model:borrower-type="borrowerType"
+          v-model:overdue-only="overdueOnly"
+        />
+      </template>
+
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          placeholder="Cari judul atau kode..."
+          class="w-40"
+        />
+      </template>
+
+      <template #mobile-filter>
+        <Button
+          type="button"
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
+        >
+          <Filter aria-hidden="true" />
+          Filter
+        </Button>
+      </template>
+
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          placeholder="Cari judul atau kode..."
+          class="w-full"
+        />
+      </template>
+
+      <template #empty>
+        <DataTableEmpty
+          message="Belum ada data peminjaman yang sesuai filter."
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Pinjaman"
+        description="Saring pinjaman berdasarkan status, tipe peminjam, dan keterlambatan."
+        @reset="resetFilters"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat daftar pinjaman</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil data peminjaman.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="loans"
-          :total-items="totalItems"
-          :page="page"
-          :page-size="pageSize"
-          :sort="sort"
-          :is-loading="isPending"
-          item-label="pinjaman"
-          @update:page="page = $event"
-          @update:page-size="pageSize = $event"
-          @update:sort="sort = $event"
-        >
-          <template #filters>
-            <LoanFilterBar
-              v-model:status="status"
-              v-model:borrower-type="borrowerType"
-              v-model:overdue-only="overdueOnly"
-            />
-          </template>
-
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              placeholder="Cari judul atau kode..."
-              class="w-40"
-            />
-          </template>
-
-          <template #mobile-filter>
-            <Button
-              type="button"
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter aria-hidden="true" />
-              Filter
-            </Button>
-          </template>
-
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              placeholder="Cari judul atau kode..."
-              class="w-full"
-            />
-          </template>
-
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada data peminjaman yang sesuai filter."
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Pinjaman"
-      description="Saring pinjaman berdasarkan status, tipe peminjam, dan keterlambatan."
-      @reset="resetFilters"
-    >
-      <LoanFilterBar
-        v-model:status="status"
-        v-model:borrower-type="borrowerType"
-        v-model:overdue-only="overdueOnly"
-        full-width
+        <LoanFilterBar
+          v-model:status="status"
+          v-model:borrower-type="borrowerType"
+          v-model:overdue-only="overdueOnly"
+          full-width
+        />
+      </FilterDialog>
+      <ReturnLoanDialog
+        v-if="canManage"
+        v-model:open="returnDialogOpen"
+        :loan="activeLoan"
+        :submitting="returnMutation.isPending.value"
+        :error-message="dialogError"
+        @submit="handleReturn"
       />
-    </FilterDialog>
-
-    <ReturnLoanDialog
-      v-if="canManage"
-      v-model:open="returnDialogOpen"
-      :loan="activeLoan"
-      :submitting="returnMutation.isPending.value"
-      :error-message="dialogError"
-      @submit="handleReturn"
-    />
-    <MarkLostDialog
-      v-if="canManage"
-      v-model:open="lostDialogOpen"
-      :loan="activeLoan"
-      :submitting="markLostMutation.isPending.value"
-      :error-message="dialogError"
-      @submit="handleMarkLost"
-    />
-  </div>
+      <MarkLostDialog
+        v-if="canManage"
+        v-model:open="lostDialogOpen"
+        :loan="activeLoan"
+        :submitting="markLostMutation.isPending.value"
+        :error-message="dialogError"
+        @submit="handleMarkLost"
+      />
+    </template>
+  </PageCard>
 </template>

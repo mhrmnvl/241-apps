@@ -2,16 +2,13 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { createCategoryColumns } from '../components/categoryColumns'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import { useCategories } from '../composables/useCategories'
@@ -79,71 +76,51 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Kategori Buku</CardTitle>
-        <Button
-          type="button"
-          data-testid="add-category-button"
-          @click="openCreate"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Kategori Buku">
+    <template #actions>
+      <Button
+        type="button"
+        data-testid="add-category-button"
+        @click="openCreate"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat kategori buku</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar kategori.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus aria-hidden="true" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="categories"
-          :is-loading="isPending"
-          hide-pagination
-          hide-per-page
-          item-label="kategori"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada kategori buku terdaftar." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <CategoryFormDialog
-      v-model:open="dialogOpen"
-      :editing="editing"
-      :submitting="
-        createMutation.isPending.value || updateMutation.isPending.value
-      "
-      :error-message="formError"
-      @create="handleCreate"
-      @update="handleUpdate"
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Kategori buku"
+      message="Terjadi kesalahan saat mengambil daftar kategori."
+      :retry="() => void refetch()"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="categories"
+      :is-loading="isPending"
+      hide-pagination
+      hide-per-page
+      item-label="kategori"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada kategori buku terdaftar." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <CategoryFormDialog
+        v-model:open="dialogOpen"
+        :editing="editing"
+        :submitting="
+          createMutation.isPending.value || updateMutation.isPending.value
+        "
+        :error-message="formError"
+        @create="handleCreate"
+        @update="handleUpdate"
+      />
+    </template>
+  </PageCard>
 </template>
