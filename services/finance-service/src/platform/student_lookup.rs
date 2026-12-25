@@ -15,6 +15,7 @@ pub use crate::platform::student_types::{
 };
 
 const STUDENT_BATCH_LIMIT: usize = 500;
+const GRADE_STUDENT_LIMIT: i64 = 1000;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -40,6 +41,22 @@ pub trait StudentLookupPort: Send + Sync {
         &self,
         query: &EnrollmentSearchQuery,
     ) -> Result<Vec<StudentEnrollmentRef>, AppError>;
+}
+
+pub async fn payer_ids_of_grade(
+    students: &dyn StudentLookupPort,
+    grade_id: Option<Uuid>,
+) -> Result<Option<Vec<Uuid>>, AppError> {
+    if grade_id.is_none() {
+        return Ok(None);
+    }
+    let query = StudentSearchQuery {
+        grade_id,
+        limit: Some(GRADE_STUDENT_LIMIT),
+        ..StudentSearchQuery::default()
+    };
+    let rows = students.search_students(&query).await?;
+    Ok(Some(rows.into_iter().map(|row| row.user_id).collect()))
 }
 
 pub struct HttpStudentLookup {

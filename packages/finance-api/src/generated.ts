@@ -5863,6 +5863,7 @@ export interface operations {
             query?: {
                 academicYearId?: string;
                 fundId?: string;
+                gradeId?: string;
                 isOpeningBalance?: boolean;
                 limit?: number;
                 overdueOnly?: boolean;
@@ -8874,9 +8875,11 @@ export interface operations {
             query?: {
                 cashAccountId?: string;
                 fromDate?: string;
+                gradeId?: string;
                 limit?: number;
                 page?: number;
                 payerUserId?: string;
+                search?: string;
                 sortBy?: components["schemas"]["PaymentSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["PaymentStatus"];

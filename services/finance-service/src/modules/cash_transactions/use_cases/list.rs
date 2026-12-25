@@ -1,11 +1,10 @@
 use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::PaginatedResponse;
-use platform_core::sql::contains_pattern;
 
-use crate::modules::cash_transactions::domain::MAX_SEARCH_LEN;
 use crate::modules::cash_transactions::dto::{CashTransactionDto, ListCashTransactionsQuery};
 use crate::modules::cash_transactions::repo::{ListCashTransactionsFilter, reader};
+use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
 
 pub(in crate::modules::cash_transactions) async fn execute(
@@ -18,7 +17,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
 
-    let search_pattern = normalize_search(query.search.as_deref())?;
+    let search_pattern = search_pattern(query.search.as_deref())?;
     let pagination = PaginationParams {
         page: query.page,
         limit: query.limit,
@@ -48,14 +47,4 @@ pub(in crate::modules::cash_transactions) async fn execute(
         pagination.page,
         pagination.limit,
     ))
-}
-
-fn normalize_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
-    }
-    Ok(contains_pattern(Some(trimmed)))
 }

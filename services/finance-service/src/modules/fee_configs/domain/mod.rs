@@ -6,7 +6,6 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
-use platform_core::sql::contains_pattern;
 use uuid::Uuid;
 
 pub use concession_policy::{assert_valid_concession_rule, compute_concession_amount};
@@ -22,7 +21,6 @@ pub const MAX_CODE_LEN: usize = 50;
 pub const MAX_NAME_LEN: usize = 150;
 pub const MAX_DESCRIPTION_LEN: usize = 1000;
 pub const MAX_REASON_LEN: usize = 1000;
-pub const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FeeTypeRow {
@@ -127,16 +125,6 @@ pub fn apply_optional_text_patch(
             Ok(Some(value))
         }
     }
-}
-
-pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
-    }
-    Ok(contains_pattern(Some(trimmed)))
 }
 
 pub fn assert_non_negative_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {

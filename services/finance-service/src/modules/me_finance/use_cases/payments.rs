@@ -24,6 +24,8 @@ pub(in crate::modules::me_finance) async fn execute(
             to_date: query.to_date,
             cash_account_id: None,
             status: query.status,
+            grade_id: None,
+            search: None,
         },
     )
     .await

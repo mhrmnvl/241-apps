@@ -5,7 +5,7 @@ mod transitions;
 pub use model::{
     ActiveDepositRef, CashTransactionRecord, CashTxJournalInput, CashTxRefsInput,
     FinanceProofFileRecord, MAX_COUNTERPARTY_LEN, MAX_DESCRIPTION_LEN, MAX_REASON_LEN,
-    MAX_SEARCH_LEN, ValidatedCashTxRefs,
+    ValidatedCashTxRefs,
 };
 pub use policy::{
     apply_counterparty_patch, build_cash_tx_journal_lines, normalize_counterparty,

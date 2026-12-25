@@ -1,16 +1,16 @@
 use platform_core::error::AppError;
 use platform_core::sql::contains_pattern;
 
-use crate::modules::accounts::domain::validate_search;
 use crate::modules::accounts::dto::{AccountDto, ListAccountsQuery};
 use crate::modules::accounts::repo::{self, ListAccountsFilter};
+use crate::shared::search::search_term;
 use crate::state::FinanceState;
 
 pub(crate) async fn execute(
     state: &FinanceState,
     query: ListAccountsQuery,
 ) -> Result<Vec<AccountDto>, AppError> {
-    let search = validate_search(query.search.as_deref())?;
+    let search = search_term(query.search.as_deref())?;
     let filter = ListAccountsFilter {
         account_type: query.account_type,
         is_posting: query.is_posting,

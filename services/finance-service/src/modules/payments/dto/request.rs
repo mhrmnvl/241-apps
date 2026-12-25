@@ -29,6 +29,8 @@ pub struct ListPaymentsQuery {
     pub to_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub status: Option<PaymentStatus>,
+    pub grade_id: Option<Uuid>,
+    pub search: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

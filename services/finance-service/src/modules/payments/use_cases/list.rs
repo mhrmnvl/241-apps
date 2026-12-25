@@ -4,6 +4,8 @@ use platform_core::response::PaginatedResponse;
 
 use crate::modules::payments::dto::{ListPaymentsQuery, StudentPaymentDto};
 use crate::modules::payments::repo::{ListPaymentsFilter, reader};
+use crate::platform::student_lookup::payer_ids_of_grade;
+use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
 
 pub(crate) async fn execute(
@@ -16,6 +18,8 @@ pub(crate) async fn execute(
     }
     .normalize();
 
+    let search_pattern = search_pattern(query.search.as_deref())?;
+    let grade_payer_ids = payer_ids_of_grade(state.student_lookup.as_ref(), query.grade_id).await?;
     let filter = ListPaymentsFilter {
         limit: pagination.limit,
         offset: pagination.offset,
@@ -26,6 +30,8 @@ pub(crate) async fn execute(
         to_date: query.to_date,
         cash_account_id: query.cash_account_id,
         status: query.status,
+        grade_payer_ids,
+        search_pattern,
     };
 
     let (rows, total) = reader::find_paginated(&state.pool, &filter).await?;

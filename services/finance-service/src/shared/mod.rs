@@ -6,3 +6,4 @@ pub mod journal_validation;
 pub mod lock_keys;
 pub mod money;
 pub mod proof_upload;
+pub mod search;

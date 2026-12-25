@@ -1,5 +1,6 @@
 pub(super) mod proof_repo;
 pub(super) mod reader;
+mod summary_reader;
 pub(super) mod writer;
 
 use jiff::civil::Date;
@@ -8,7 +9,8 @@ use platform_core::pagination::SortOrder;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-pub use reader::{get_payer_payment_summary, list_payments_for_payer};
+pub use reader::list_payments_for_payer;
+pub use summary_reader::get_payer_payment_summary;
 
 use crate::modules::payments::domain::{PaymentAllocationRow, PaymentProofFileRow, PaymentRow};
 use crate::modules::payments::dto::PaymentSortBy;
@@ -133,6 +135,8 @@ pub(in crate::modules::payments) struct ListPaymentsFilter {
     pub to_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub status: Option<PaymentStatus>,
+    pub grade_payer_ids: Option<Vec<Uuid>>,
+    pub search_pattern: Option<String>,
 }
 
 pub(in crate::modules::payments) struct CreatePaymentAllocationRepoInput {
