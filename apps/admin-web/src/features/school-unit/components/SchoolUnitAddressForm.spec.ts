@@ -25,7 +25,7 @@ describe('SchoolUnitAddressForm', () => {
       },
     })
 
-    await wrapper.get('[data-testid="save-address-button"]').trigger('click')
+    await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.emitted('save')).toBeUndefined()
@@ -35,7 +35,7 @@ describe('SchoolUnitAddressForm', () => {
 
     const inputs = wrapper.findAll('input')
     await inputs[inputs.length - 1].setValue('107.6191')
-    await wrapper.get('[data-testid="save-address-button"]').trigger('click')
+    await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     const emitted = wrapper.emitted('save')
@@ -73,7 +73,7 @@ describe('SchoolUnitAddressForm', () => {
     const inputs = wrapper.findAll('input')
     await inputs[inputs.length - 2].setValue('   ')
     await inputs[inputs.length - 1].setValue('   ')
-    await wrapper.get('[data-testid="save-address-button"]').trigger('click')
+    await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     const emitted = wrapper.emitted('save')

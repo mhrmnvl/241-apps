@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
-import { AlertCircle, Loader2 } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { AlertCircle } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { roleFormSchema } from '../schemas/roleSchema'
 import type {
@@ -15,6 +14,8 @@ import type {
 import PermissionMatrixPicker from './PermissionMatrixPicker.vue'
 import RoleInfoCard from './RoleInfoCard.vue'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{
   editData: Role | null
   isSaving: boolean
@@ -25,7 +26,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   save: [payload: CreateRolePayload | UpdateRolePayload]
-  cancel: []
 }>()
 
 const isEditing = computed(() => Boolean(props.editData))
@@ -84,55 +84,32 @@ function confirmSave() {
 
 <template>
   <form
-    class="flex flex-col"
+    v-bind="$attrs"
+    class="space-y-4"
     @submit.prevent="onSubmit"
   >
-    <div class="p-4 sm:p-6 space-y-6">
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <RoleInfoCard
-          :is-editing="isEditing"
-          :is-system-role="isSystemRole"
-          :is-saving="isSaving"
-          @code-input="(code) => setValues({ code })"
-        />
+    <Alert
+      v-if="formError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ formError }}</AlertDescription>
+    </Alert>
 
-        <PermissionMatrixPicker
-          v-model="permissionIds"
-          :permissions="permissions"
-          :loading="isLoadingPermissions"
-        />
-      </div>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <RoleInfoCard
+        :is-editing="isEditing"
+        :is-system-role="isSystemRole"
+        :is-saving="isSaving"
+        @code-input="(code) => setValues({ code })"
+      />
 
-      <Alert
-        v-if="formError"
-        variant="destructive"
-        role="alert"
-      >
-        <AlertCircle class="size-4" />
-        <AlertTitle>Kesalahan Sistem</AlertTitle>
-        <AlertDescription>{{ formError }}</AlertDescription>
-      </Alert>
-    </div>
-
-    <div class="flex items-center justify-between border-t px-6 py-4">
-      <Button
-        type="button"
-        variant="outline"
-        :disabled="isSaving"
-        @click="emit('cancel')"
-      >
-        Batal
-      </Button>
-      <Button
-        type="submit"
-        :disabled="isSaving || isLoadingPermissions"
-      >
-        <Loader2
-          v-if="isSaving"
-          class="size-4 animate-spin"
-        />
-        {{ isSaving ? 'Menyimpan...' : 'Simpan Role & Hak Akses' }}
-      </Button>
+      <PermissionMatrixPicker
+        v-model="permissionIds"
+        :permissions="permissions"
+        :loading="isLoadingPermissions"
+      />
     </div>
   </form>
 

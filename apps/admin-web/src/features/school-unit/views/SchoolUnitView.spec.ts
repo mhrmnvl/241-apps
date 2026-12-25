@@ -83,6 +83,8 @@ describe('SchoolUnitView', () => {
     const { wrapper } = await mountView()
     const editBtn = wrapper.get('[data-testid="edit-school-unit-button"]')
     expect(editBtn.attributes('disabled')).toBeUndefined()
+    expect(wrapper.text()).toContain('Profil sekolah belum diisi.')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
   })
 
   it('renders school unit detail, type name, address, and map preview when configured', async () => {
@@ -125,5 +127,22 @@ describe('SchoolUnitView', () => {
     expect(wrapper.text()).toContain('Swasta')
     expect(wrapper.text()).toContain('Jl. Madrasah No. 1')
     expect(wrapper.find('[data-testid="mock-map"]').exists()).toBe(true)
+  })
+
+  it('blocks editing and offers a retry when the profile fails to load', async () => {
+    vi.mocked(schoolUnitApi.getSchoolUnit).mockRejectedValue(
+      new Error('offline'),
+    )
+    vi.mocked(schoolUnitApi.getSchoolUnitAddress).mockResolvedValue(null)
+
+    const { wrapper } = await mountView()
+    expect(
+      wrapper
+        .get('[data-testid="edit-school-unit-button"]')
+        .attributes('disabled'),
+    ).toBeDefined()
+
+    await wrapper.get('[role="alert"] button').trigger('click')
+    expect(schoolUnitApi.getSchoolUnit).toHaveBeenCalledTimes(2)
   })
 })

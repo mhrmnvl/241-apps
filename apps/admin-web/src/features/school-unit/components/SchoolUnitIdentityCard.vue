@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Building2, ExternalLink } from '@lucide/vue'
+import { ExternalLink } from '@lucide/vue'
 import {
   Card,
   CardContent,
@@ -21,7 +21,17 @@ const statusLabel = computed(
       ?.label ?? props.schoolUnit.status,
 )
 
-const typeLabel = computed(() => props.schoolUnit.type?.name ?? '-')
+const rows = computed(() => [
+  ['Nama Resmi', props.schoolUnit.name],
+  ['Nama Alias', props.schoolUnit.surname],
+  ['Nomor Pokok Sekolah Nasional (NPSN)', props.schoolUnit.npsn],
+  ['Nomor Statistik Madrasah (NSM)', props.schoolUnit.nsm],
+  ['Status', statusLabel.value],
+  ['Jenjang', props.schoolUnit.type?.name],
+  ['Nomor Pokok Wajib Pajak (NPWP)', props.schoolUnit.npwp],
+  ['Nomor Telepon', props.schoolUnit.phone],
+  ['Email Resmi', props.schoolUnit.email],
+])
 
 const websiteHref = computed(() => {
   const site = props.schoolUnit.website.trim()
@@ -31,110 +41,34 @@ const websiteHref = computed(() => {
 </script>
 
 <template>
-  <Card
-    gap="none"
-    class="shadow-xs"
-  >
+  <Card gap="none">
     <CardHeader standard>
-      <div class="flex items-center gap-3">
-        <Building2 class="size-4 text-primary shrink-0" />
-        <CardTitle size="md">Identitas, Legalitas &amp; Kontak</CardTitle>
-      </div>
+      <CardTitle size="md">Identitas, Legalitas &amp; Kontak</CardTitle>
     </CardHeader>
-
     <CardContent variant="standard">
-      <dl class="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">Nama Resmi</dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(schoolUnit.name) }}
-          </dd>
+      <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          v-for="[label, value] in rows"
+          :key="label"
+          class="flex min-w-0 flex-col gap-0.5"
+        >
+          <dt class="text-muted-foreground">{{ label }}</dt>
+          <dd class="font-medium wrap-break-word">{{ formatValue(value) }}</dd>
         </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">Nama Alias</dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(schoolUnit.surname) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">
-            Nomor Pokok Sekolah Nasional (NPSN)
-          </dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(schoolUnit.npsn) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">
-            Nomor Statistik Madrasah (NSM)
-          </dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(schoolUnit.nsm) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">Status</dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(statusLabel) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">Jenjang</dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(typeLabel) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">
-            Nomor Pokok Wajib Pajak (NPWP)
-          </dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(schoolUnit.npwp) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">
-            Nomor Telepon
-          </dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(schoolUnit.phone) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">Email Resmi</dt>
-          <dd class="font-semibold text-foreground mt-0.5">
-            {{ formatValue(schoolUnit.email) }}
-          </dd>
-        </div>
-
-        <div>
-          <dt class="text-xs font-medium text-muted-foreground">
-            Situs Web Resmi
-          </dt>
-          <dd class="mt-0.5">
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <dt class="text-muted-foreground">Situs Web Resmi</dt>
+          <dd class="font-medium">
             <a
               v-if="websiteHref"
               :href="websiteHref"
               target="_blank"
               rel="noreferrer"
-              class="inline-flex items-center gap-1.5 font-medium text-primary hover:underline break-all"
+              class="inline-flex items-center gap-1.5 break-all text-primary hover:underline"
             >
               {{ schoolUnit.website }}
-              <ExternalLink class="size-3 shrink-0 opacity-70" />
+              <ExternalLink class="size-3 shrink-0" />
             </a>
-            <span
-              v-else
-              class="font-semibold text-foreground"
-              >-</span
-            >
+            <template v-else>-</template>
           </dd>
         </div>
       </dl>

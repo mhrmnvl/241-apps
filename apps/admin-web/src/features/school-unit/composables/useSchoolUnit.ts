@@ -65,13 +65,14 @@ export function useSchoolUnit() {
   )
 
   const loadError = computed<string | null>(() => {
-    if (unitQuery.isError.value) {
+    if (isNotSetUp.value) return null
+    if (unitQuery.isLoadingError.value) {
       return readServiceError(
         unitQuery.error.value,
         'Gagal memuat data unit sekolah dari backend.',
       )
     }
-    if (addressQuery.isError.value) {
+    if (addressQuery.isLoadingError.value) {
       return readServiceError(
         addressQuery.error.value,
         'Gagal memuat alamat unit sekolah.',
@@ -79,6 +80,15 @@ export function useSchoolUnit() {
     }
     return null
   })
+
+  const isFetching = computed(
+    () => unitQuery.isFetching.value || addressQuery.isFetching.value,
+  )
+
+  function reload() {
+    void unitQuery.refetch()
+    void addressQuery.refetch()
+  }
 
   const saveUnitMutation = useMutation({
     mutationFn: (payload: CreateSchoolUnitPayload) =>
@@ -118,11 +128,11 @@ export function useSchoolUnit() {
   return {
     schoolUnit,
     address,
-    isSetUp,
     isNotSetUp,
-    hasAddress,
     isLoading,
+    isFetching,
     loadError,
+    reload,
     saveUnitMutation,
     saveAddressMutation,
   }

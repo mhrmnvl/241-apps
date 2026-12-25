@@ -3,7 +3,10 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { toast } from 'vue-sonner'
+import { ActionCell } from '@mts241alikhlash/ui'
+import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import type * as ClientsModule from '@/shared/api/clients'
 import FilesView from './FilesView.vue'
@@ -67,7 +70,10 @@ function mountView(permissions: string[]) {
     permissions,
   })
 
-  const wrapper = mount(FilesView, {
+  const Host = defineComponent({
+    render: () => h(TooltipProvider, null, () => h(FilesView)),
+  })
+  const wrapper = mount(Host, {
     attachTo: document.body,
     global: {
       plugins: [
@@ -127,7 +133,7 @@ describe('FilesView', () => {
     expect(wrapper.text()).toContain('Brosur PPDB 2026.pdf')
     expect(wrapper.text()).toContain('200 KB')
     expect(wrapper.text()).toContain('PDF')
-    const download = wrapper.get('a[aria-label="Unduh berkas"]')
+    const download = wrapper.get('a[aria-label="Unduh Brosur PPDB 2026.pdf"]')
     expect(download.attributes('href')).toBe(SAMPLE_FILE.url)
   })
 
@@ -187,9 +193,7 @@ describe('FilesView', () => {
     expect(wrapper.find('[data-testid="file-upload-dropzone"]').exists()).toBe(
       false,
     )
-    expect(wrapper.find('button[aria-label="Hapus berkas"]').exists()).toBe(
-      false,
-    )
+    expect(wrapper.findComponent(ActionCell).exists()).toBe(false)
   })
 
   it('shows inline destructive Alert listing all references on 409 FILE_IN_USE and keeps file', async () => {
@@ -212,13 +216,13 @@ describe('FilesView', () => {
     const wrapper = mountView(['files.read', 'files.delete'])
     await flushPromises()
 
-    await wrapper.get('button[aria-label="Hapus berkas"]').trigger('click')
+    const closeAlert = vi.fn()
+    wrapper
+      .getComponent(ActionCell)
+      .vm.$emit('delete', { closeAlert, setLoading: vi.fn() })
     await flushPromises()
 
-    await wrapper
-      .get('[data-testid="confirm-delete-file-button"]')
-      .trigger('click')
-    await flushPromises()
+    expect(closeAlert).toHaveBeenCalled()
 
     expect(clientMocks.del).toHaveBeenCalledWith('/files/{id}', {
       params: { path: { id: 'file-1' } },
