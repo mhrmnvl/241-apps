@@ -4188,6 +4188,7 @@ export interface operations {
         parameters: {
             query?: {
                 classroomId?: string | null;
+                gradeId?: string | null;
                 isActive?: boolean | null;
                 limit?: number | null;
                 page?: number | null;
@@ -4813,6 +4814,7 @@ export interface operations {
         parameters: {
             query?: {
                 classroomId?: string | null;
+                gradeId?: string | null;
                 isActive?: boolean | null;
                 search?: string | null;
             };
