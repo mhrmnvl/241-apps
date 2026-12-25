@@ -1996,8 +1996,8 @@
                   "null"
                 ]
               },
-              "state": {
-                "$ref": "#/components/schemas/OfflineStudentState"
+              "status": {
+                "$ref": "#/components/schemas/OfflineStudentStatus"
               },
               "studentId": {
                 "format": "uuid",
@@ -2006,7 +2006,7 @@
             },
             "required": [
               "studentId",
-              "state"
+              "status"
             ],
             "type": "object"
           },
@@ -2807,9 +2807,6 @@
         "properties": {
           "data": {
             "properties": {
-              "active": {
-                "type": "boolean"
-              },
               "configKey": {
                 "type": "string"
               },
@@ -2820,6 +2817,9 @@
               "id": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "isActive": {
+                "type": "boolean"
               },
               "name": {
                 "type": "string"
@@ -2833,7 +2833,7 @@
               "id",
               "name",
               "configKey",
-              "active",
+              "isActive",
               "createdAt",
               "updatedAt"
             ],
@@ -4004,8 +4004,8 @@
                     "null"
                   ]
                 },
-                "state": {
-                  "$ref": "#/components/schemas/OfflineStudentState"
+                "status": {
+                  "$ref": "#/components/schemas/OfflineStudentStatus"
                 },
                 "studentId": {
                   "format": "uuid",
@@ -4014,7 +4014,7 @@
               },
               "required": [
                 "studentId",
-                "state"
+                "status"
               ],
               "type": "object"
             },
@@ -4594,9 +4594,6 @@
           "data": {
             "items": {
               "properties": {
-                "active": {
-                  "type": "boolean"
-                },
                 "configKey": {
                   "type": "string"
                 },
@@ -4607,6 +4604,9 @@
                 "id": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "isActive": {
+                  "type": "boolean"
                 },
                 "name": {
                   "type": "string"
@@ -4620,7 +4620,7 @@
                 "id",
                 "name",
                 "configKey",
-                "active",
+                "isActive",
                 "createdAt",
                 "updatedAt"
               ],
@@ -8093,8 +8093,8 @@
               "null"
             ]
           },
-          "state": {
-            "$ref": "#/components/schemas/OfflineStudentState"
+          "status": {
+            "$ref": "#/components/schemas/OfflineStudentStatus"
           },
           "studentId": {
             "format": "uuid",
@@ -8103,7 +8103,7 @@
         },
         "required": [
           "studentId",
-          "state"
+          "status"
         ],
         "type": "object"
       },
@@ -8189,7 +8189,7 @@
         ],
         "type": "object"
       },
-      "OfflineStudentState": {
+      "OfflineStudentStatus": {
         "enum": [
           "SCORED",
           "ABSENT",
@@ -11358,9 +11358,6 @@
       },
       "SebConfigDto": {
         "properties": {
-          "active": {
-            "type": "boolean"
-          },
           "configKey": {
             "type": "string"
           },
@@ -11371,6 +11368,9 @@
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -11384,7 +11384,7 @@
           "id",
           "name",
           "configKey",
-          "active",
+          "isActive",
           "createdAt",
           "updatedAt"
         ],
@@ -12378,7 +12378,7 @@
       },
       "UpdateSebConfigRequest": {
         "properties": {
-          "active": {
+          "isActive": {
             "type": [
               "boolean",
               "null"
@@ -18894,7 +18894,7 @@
           },
           {
             "in": "query",
-            "name": "dateFrom",
+            "name": "fromDate",
             "required": false,
             "schema": {
               "format": "date-time",
@@ -18906,7 +18906,7 @@
           },
           {
             "in": "query",
-            "name": "dateTo",
+            "name": "toDate",
             "required": false,
             "schema": {
               "format": "date-time",

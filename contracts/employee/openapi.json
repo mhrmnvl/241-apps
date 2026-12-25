@@ -6273,7 +6273,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": [

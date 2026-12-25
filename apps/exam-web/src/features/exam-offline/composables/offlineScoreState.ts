@@ -68,7 +68,7 @@ export function payloadForRow(
   draft: RowDraft | undefined,
   maxScore: number,
 ): SaveOfflineScorePayload | null | string {
-  if (!row || !draft || row.state === 'ABSENT') return null
+  if (!row || !draft || row.status === 'ABSENT') return null
   const parsed = parseScore(draft.score, maxScore)
   if (!parsed.ok) return parsed.error
   const noteChanged = draft.note !== (row.note ?? '')
@@ -80,11 +80,11 @@ export function payloadForRow(
 
 export function offlineRosterCounts(rows: OfflineRosterRow[]) {
   return {
-    scored: rows.filter((item) => item.state === 'SCORED').length,
-    absent: rows.filter((item) => item.state === 'ABSENT').length,
-    missing: rows.filter((item) => item.state === 'MISSING').length,
+    scored: rows.filter((item) => item.status === 'SCORED').length,
+    absent: rows.filter((item) => item.status === 'ABSENT').length,
+    missing: rows.filter((item) => item.status === 'MISSING').length,
     sent: rows.filter(
-      (item) => item.state === 'SCORED' && item.publication === 'SENT',
+      (item) => item.status === 'SCORED' && item.publication === 'SENT',
     ).length,
   }
 }

@@ -22,7 +22,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  save: [payload: { key: string; itemCount: number; isEnabled: boolean }]
+  save: [payload: { key: string; itemCount: number; isActive: boolean }]
 }>()
 
 const { values, setFieldValue, resetForm, handleSubmit } =
@@ -30,7 +30,7 @@ const { values, setFieldValue, resetForm, handleSubmit } =
     validationSchema: toTypedSchema(homepageSectionSchema),
     initialValues: {
       itemCount: String(props.section.itemCount),
-      isEnabled: props.section.isEnabled,
+      isActive: props.section.isActive,
     },
   })
 
@@ -40,7 +40,7 @@ watch(
     resetForm({
       values: {
         itemCount: String(next.itemCount),
-        isEnabled: next.isEnabled,
+        isActive: next.isActive,
       },
     })
   },
@@ -50,7 +50,7 @@ const onSubmit = handleSubmit((formValues) => {
   emit('save', {
     key: props.section.key,
     itemCount: Number(formValues.itemCount),
-    isEnabled: formValues.isEnabled,
+    isActive: formValues.isActive,
   })
 })
 </script>
@@ -92,9 +92,9 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="flex h-[var(--control-h-md,2rem)] items-center">
         <Switch
           :id="`enabled-${section.key}`"
-          :model-value="values.isEnabled"
+          :model-value="values.isActive"
           :disabled="disabled"
-          @update:model-value="setFieldValue('isEnabled', Boolean($event))"
+          @update:model-value="setFieldValue('isActive', Boolean($event))"
         />
       </div>
     </div>

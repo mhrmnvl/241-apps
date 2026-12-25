@@ -18,7 +18,7 @@ use crate::state::PresenceState;
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListLeaveTypesQuery {
-    pub include_inactive: Option<bool>,
+    pub is_active: Option<bool>,
 }
 
 pub(super) fn router() -> Router<PresenceState> {
@@ -47,7 +47,7 @@ pub(crate) async fn handle_list_leave_types(
 ) -> Result<ApiResponse<Vec<LeaveTypeDto>>, AppError> {
     assert_permissions(&user, &["leave-types.read"])?;
     Ok(ApiResponse::ok(
-        use_cases::types::list(&state.pool, query.include_inactive.unwrap_or(false)).await?,
+        use_cases::types::list(&state.pool, query.is_active).await?,
     ))
 }
 

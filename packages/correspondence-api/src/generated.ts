@@ -1766,7 +1766,7 @@ export interface operations {
     handle_list_categories: {
         parameters: {
             query?: {
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
                 year?: number | null;
             };
             header?: never;
@@ -3473,7 +3473,7 @@ export interface operations {
     handle_list_signers: {
         parameters: {
             query?: {
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -3714,7 +3714,7 @@ export interface operations {
         parameters: {
             query?: {
                 categoryId?: string | null;
-                includeInactive?: boolean | null;
+                isActive?: boolean | null;
                 layoutType?: components["schemas"]["LetterLayoutType"] | null;
                 search?: string | null;
             };

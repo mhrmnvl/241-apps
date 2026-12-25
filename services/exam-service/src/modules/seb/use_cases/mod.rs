@@ -45,7 +45,7 @@ pub(super) async fn read_active_file(
 ) -> Result<(SebConfigRecord, StoredObject), AppError> {
     let config = repo::find_by_id(&state.pool, id)
         .await?
-        .filter(|cfg| cfg.active)
+        .filter(|cfg| cfg.is_active)
         .ok_or_else(|| AppError::not_found("SEB_CONFIG_NOT_FOUND"))?;
     let stored = state.storage.get(&config.storage_key).await?;
     Ok((config, stored))

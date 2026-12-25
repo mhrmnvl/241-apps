@@ -1571,57 +1571,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_HolidayDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "date": {
-                  "format": "date",
-                  "type": "string"
-                },
-                "id": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "sourceCalendarId": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "date",
-                "name"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_Vec_LeaveBalanceDto": {
         "properties": {
           "data": {
@@ -1927,6 +1876,65 @@
                 "earlyLeaveCount",
                 "leaveDays",
                 "officialDutyDays"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_NonWorkingDayDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "createdAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sourceCalendarId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "name",
+                "createdAt",
+                "updatedAt"
               ],
               "type": "object"
             },
@@ -2374,11 +2382,17 @@
       "BulkNonWorkingDayItemInput": {
         "properties": {
           "date": {
-            "format": "date",
             "type": "string"
           },
           "name": {
             "type": "string"
+          },
+          "sourceCalendarId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2404,7 +2418,6 @@
       "ByUsersDailyPresencesInput": {
         "properties": {
           "date": {
-            "format": "date",
             "type": "string"
           },
           "userIds": {
@@ -2469,7 +2482,6 @@
             ]
           },
           "date": {
-            "format": "date",
             "type": "string"
           },
           "note": {
@@ -2528,7 +2540,6 @@
             ]
           },
           "endDate": {
-            "format": "date",
             "type": "string"
           },
           "leaveTypeId": {
@@ -2539,7 +2550,6 @@
             "type": "string"
           },
           "startDate": {
-            "format": "date",
             "type": "string"
           }
         },
@@ -2599,7 +2609,6 @@
             ]
           },
           "endDate": {
-            "format": "date",
             "type": [
               "string",
               "null"
@@ -2613,7 +2622,6 @@
             "type": "string"
           },
           "startDate": {
-            "format": "date",
             "type": "string"
           },
           "studentUserId": {
@@ -3431,36 +3439,6 @@
         },
         "required": [
           "status"
-        ],
-        "type": "object"
-      },
-      "HolidayDto": {
-        "properties": {
-          "date": {
-            "format": "date",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "sourceCalendarId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "date",
-          "name"
         ],
         "type": "object"
       },
@@ -4567,10 +4545,7 @@
           },
           "workingDays": {
             "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": "integer"
           },
           "year": {
             "format": "int32",
@@ -4580,7 +4555,8 @@
         "required": [
           "year",
           "month",
-          "status"
+          "status",
+          "workingDays"
         ],
         "type": "object"
       },
@@ -6555,7 +6531,15 @@
           }
         ],
         "responses": {
-          "204": {},
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DeviceDto"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -7340,7 +7324,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "includeInactive",
+            "name": "isActive",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -7468,7 +7452,15 @@
           }
         ],
         "responses": {
-          "204": {},
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LeaveTypeDto"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -7600,19 +7592,17 @@
         "parameters": [
           {
             "in": "query",
-            "name": "dateFrom",
-            "required": true,
+            "name": "fromDate",
+            "required": false,
             "schema": {
-              "format": "date",
               "type": "string"
             }
           },
           {
             "in": "query",
-            "name": "dateTo",
-            "required": true,
+            "name": "toDate",
+            "required": false,
             "schema": {
-              "format": "date",
               "type": "string"
             }
           }
@@ -7622,7 +7612,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_HolidayDto"
+                  "$ref": "#/components/schemas/ApiResponse_Vec_NonWorkingDayDto"
                 }
               }
             }
@@ -7646,15 +7636,6 @@
             }
           },
           "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7740,7 +7721,15 @@
           }
         ],
         "responses": {
-          "204": {},
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NonWorkingDayDto"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -8096,7 +8085,7 @@
           },
           {
             "in": "query",
-            "name": "dateFrom",
+            "name": "fromDate",
             "required": false,
             "schema": {
               "type": "string"
@@ -8104,7 +8093,7 @@
           },
           {
             "in": "query",
-            "name": "dateTo",
+            "name": "toDate",
             "required": false,
             "schema": {
               "type": "string"
@@ -8663,7 +8652,15 @@
           }
         ],
         "responses": {
-          "204": {},
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkPatternDto"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {

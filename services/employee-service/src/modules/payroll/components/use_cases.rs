@@ -10,9 +10,9 @@ use crate::modules::payroll::domain::{
 
 pub(super) async fn list(
     pool: &PgPool,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<SalaryComponentDto>, AppError> {
-    repo::list(pool, include_inactive).await
+    repo::list(pool, is_active).await
 }
 
 pub(super) async fn create(

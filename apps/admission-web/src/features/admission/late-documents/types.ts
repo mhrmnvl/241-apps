@@ -1,8 +1,8 @@
 import type { components } from '@mts241alikhlash/admission-api'
 
-export type LateDocumentState = components['schemas']['LateDocumentState']
-export type LateDocumentStateFilter =
-  components['schemas']['LateDocumentStateFilter']
+export type LateDocumentStatus = components['schemas']['LateDocumentStatus']
+export type LateDocumentStatusFilter =
+  components['schemas']['LateDocumentStatusFilter']
 export type LateDocumentUrgency = components['schemas']['LateDocumentUrgency']
 export type LateDocumentRowDto = components['schemas']['LateDocumentRowDto']
 export type LateDocumentMetaDto = components['schemas']['LateDocumentMetaDto']
@@ -18,7 +18,7 @@ export type DecideLateDocumentStatus =
 export type LateDocumentSavedDto = components['schemas']['LateDocumentSavedDto']
 
 export interface LateDocumentQuery {
-  state?: LateDocumentStateFilter
+  status?: LateDocumentStatusFilter
   documentTypeId?: string
   waveId?: string
   search?: string

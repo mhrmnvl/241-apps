@@ -9,7 +9,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  toggleActive: [item: SebConfig, active: boolean]
+  toggleActive: [item: SebConfig, isActive: boolean]
   requestDelete: [item: SebConfig]
 }>()
 </script>
@@ -28,7 +28,7 @@ const emit = defineEmits<{
         </p>
       </div>
       <Switch
-        :model-value="item.active"
+        :model-value="item.isActive"
         :aria-label="`Aktifkan ${item.name}`"
         :data-test="`seb-active-${item.id}`"
         @update:model-value="

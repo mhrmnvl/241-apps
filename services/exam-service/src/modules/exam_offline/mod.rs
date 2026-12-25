@@ -10,10 +10,10 @@ pub use domain::{
     OFFLINE_IMPORT_MAX_BYTES, OFFLINE_IMPORT_MAX_ROWS, OFFLINE_NOTE_MAX, OFFLINE_PUBLISH_BATCH,
     OFFLINE_PUBLISH_MAX_ROUNDS, OfflineImportRejection, OfflineImportResult, OfflineImportSkip,
     OfflineImportSkipReason, OfflinePublicationCounts, OfflinePublicationStatus, OfflineResult,
-    OfflineRosterRow, OfflineScheduleRow, OfflineStudentState, PublicationEdit, SCORE_SHEET_ABSENT,
-    SCORE_SHEET_HEADERS, SCORE_SHEET_MIME, SCORE_SHEET_NAME, as_sheet_text, compare_roster_rows,
-    from_sheet_text, offline_kind_label, offline_score_problem, offline_state_of,
-    publication_after_edit, score_sheet_filename,
+    OfflineRosterRow, OfflineScheduleRow, OfflineStudentStatus, PublicationEdit,
+    SCORE_SHEET_ABSENT, SCORE_SHEET_HEADERS, SCORE_SHEET_MIME, SCORE_SHEET_NAME, as_sheet_text,
+    compare_roster_rows, from_sheet_text, offline_kind_label, offline_score_problem,
+    offline_status_of, publication_after_edit, score_sheet_filename,
 };
 pub use dto::{
     NotePatch, OfflineImportForm, OfflineImportRejectionDto, OfflineImportResultDto,

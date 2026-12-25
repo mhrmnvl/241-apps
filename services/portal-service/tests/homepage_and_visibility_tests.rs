@@ -796,7 +796,7 @@ async fn homepage_sections_admin_and_public_oneof_aggregation(pool: PgPool) -> T
         Method::PATCH,
         "/portal/homepage/sections/pengumuman",
         Some("tok-admin"),
-        Some(json!({ "isEnabled": false })),
+        Some(json!({ "isActive": false })),
     )
     .await?;
     assert_eq!(st_p2, StatusCode::OK);
@@ -957,7 +957,7 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
     let (st_short, _, short_res) = send_json(
         &app,
         Method::GET,
-        "/portal/public/search?q=%20a%20",
+        "/portal/public/search?search=%20a%20",
         None,
         None,
     )
@@ -970,7 +970,7 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
     let (st_long, _, _) = send_json(
         &app,
         Method::GET,
-        &format!("/portal/public/search?q={long_q}"),
+        &format!("/portal/public/search?search={long_q}"),
         None,
         None,
     )
@@ -980,7 +980,7 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
     let (st_search, _, search_res) = send_json(
         &app,
         Method::GET,
-        "/portal/public/search?q=Khataman",
+        "/portal/public/search?search=Khataman",
         None,
         None,
     )
@@ -1644,7 +1644,7 @@ async fn fetch_item_probes(
     let (st_s, _, s_res) = send_json(
         app,
         Method::GET,
-        &format!("/portal/public/search?q={}", item.marker),
+        &format!("/portal/public/search?search={}", item.marker),
         None,
         None,
     )

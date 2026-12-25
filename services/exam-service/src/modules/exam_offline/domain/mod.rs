@@ -17,7 +17,7 @@ pub use policy::{
     OFFLINE_IMPORT_MAX_BYTES, OFFLINE_IMPORT_MAX_ROWS, OFFLINE_NOTE_MAX, OFFLINE_PUBLISH_BATCH,
     OFFLINE_PUBLISH_MAX_ROUNDS, PublicationEdit, SCORE_SHEET_ABSENT, SCORE_SHEET_HEADERS,
     SCORE_SHEET_MIME, SCORE_SHEET_NAME, as_sheet_text, from_sheet_text, offline_kind_label,
-    offline_score_problem, offline_state_of, publication_after_edit, score_sheet_filename,
+    offline_score_problem, offline_status_of, publication_after_edit, score_sheet_filename,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -55,7 +55,7 @@ impl FromStr for OfflinePublicationStatus {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum OfflineStudentState {
+pub enum OfflineStudentStatus {
     Scored,
     Absent,
     Missing,
@@ -90,7 +90,7 @@ pub struct OfflineRosterRow {
     pub student_id: Uuid,
     pub participant_number: Option<String>,
     pub name: Option<String>,
-    pub state: OfflineStudentState,
+    pub status: OfflineStudentStatus,
     pub raw_score: Option<f64>,
     pub note: Option<String>,
     pub publication: Option<OfflinePublicationStatus>,
@@ -213,7 +213,7 @@ mod tests {
             student_id: Uuid::from_u128(id),
             participant_number: num.map(str::to_owned),
             name: Some(name.to_owned()),
-            state: OfflineStudentState::Missing,
+            status: OfflineStudentStatus::Missing,
             raw_score: None,
             note: None,
             publication: None,

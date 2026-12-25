@@ -23,7 +23,7 @@ use crate::state::CorrespondenceState;
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListCategoriesQuery {
     pub year: Option<i32>,
-    pub include_inactive: Option<bool>,
+    pub is_active: Option<bool>,
 }
 
 pub(crate) fn router() -> Router<CorrespondenceState> {
@@ -65,9 +65,7 @@ pub(crate) async fn handle_list_categories(
             "correspondence-letters.read",
         ],
     )?;
-    let categories =
-        list_categories::execute(&state, query.year, query.include_inactive.unwrap_or(false))
-            .await?;
+    let categories = list_categories::execute(&state, query.year, query.is_active).await?;
     Ok(ApiResponse::ok(categories))
 }
 

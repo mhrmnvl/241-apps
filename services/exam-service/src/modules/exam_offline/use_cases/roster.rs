@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::modules::exam_activities::{ExamActivity, ExamDeliveryMode, find_activity_by_id};
 use crate::modules::exam_offline::domain::{
-    OfflineResult, OfflineRosterRow, OfflineStudentState, compare_roster_rows, offline_state_of,
+    OfflineResult, OfflineRosterRow, OfflineStudentStatus, compare_roster_rows, offline_status_of,
 };
 use crate::modules::exam_offline::repo::results::list_by_schedules;
 use crate::modules::exam_offline::repo::seats::list_seats_by_event;
@@ -94,16 +94,16 @@ fn build_roster_rows(
         .into_iter()
         .map(|student_id| {
             let result = results.get(&student_id);
-            let state = offline_state_of(
+            let status = offline_status_of(
                 absent.contains(&student_id),
                 result.and_then(|r| r.raw_score),
             );
-            let is_absent = state == OfflineStudentState::Absent;
+            let is_absent = status == OfflineStudentStatus::Absent;
             OfflineRosterRow {
                 student_id,
                 participant_number: numbers.get(&student_id).cloned(),
                 name: refs.get(&student_id).and_then(|l| l.name.clone()),
-                state,
+                status,
                 raw_score: if is_absent {
                     None
                 } else {

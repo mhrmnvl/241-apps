@@ -47,11 +47,11 @@ describe('examSebApi', () => {
   })
 
   it('patches only the given fields', async () => {
-    PATCH.mockResolvedValue(ok({ id: 'a', active: false }))
-    await examSebApi.update('a', { active: false })
+    PATCH.mockResolvedValue(ok({ id: 'a', isActive: false }))
+    await examSebApi.update('a', { isActive: false })
     expect(PATCH).toHaveBeenCalledWith('/seb-configs/{id}', {
       params: { path: { id: 'a' } },
-      body: { active: false },
+      body: { isActive: false },
     })
   })
 

@@ -1266,7 +1266,7 @@ export interface components {
                 displayOrder: number;
                 /** Format: uuid */
                 id: string;
-                isEnabled: boolean;
+                isActive: boolean;
                 /** Format: int32 */
                 itemCount: number;
                 key: string;
@@ -1531,7 +1531,7 @@ export interface components {
                 displayOrder: number;
                 /** Format: uuid */
                 id: string;
-                isEnabled: boolean;
+                isActive: boolean;
                 /** Format: int32 */
                 itemCount: number;
                 key: string;
@@ -1917,7 +1917,7 @@ export interface components {
             displayOrder: number;
             /** Format: uuid */
             id: string;
-            isEnabled: boolean;
+            isActive: boolean;
             /** Format: int32 */
             itemCount: number;
             key: string;
@@ -2605,7 +2605,7 @@ export interface components {
         UpdateHomepageSectionInput: {
             /** Format: int32 */
             displayOrder?: number | null;
-            isEnabled?: boolean | null;
+            isActive?: boolean | null;
             /** Format: int32 */
             itemCount?: number | null;
         };
@@ -5895,7 +5895,7 @@ export interface operations {
     handle_public_search: {
         parameters: {
             query?: {
-                q?: string;
+                search?: string;
             };
             header?: never;
             path?: never;

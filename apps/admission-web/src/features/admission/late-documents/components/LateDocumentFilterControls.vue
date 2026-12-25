@@ -11,7 +11,7 @@ import {
 import { useId } from 'vue'
 import type { DocumentTypeDto } from '../../document-types/types'
 import type { WaveDto } from '../../waves/types'
-import type { LateDocumentStateFilter } from '../types'
+import type { LateDocumentStatusFilter } from '../types'
 
 withDefaults(
   defineProps<{
@@ -22,7 +22,7 @@ withDefaults(
   { fullWidth: false },
 )
 
-const stateFilter = defineModel<LateDocumentStateFilter>('stateFilter', {
+const statusFilter = defineModel<LateDocumentStatusFilter>('statusFilter', {
   required: true,
 })
 const typeFilter = defineModel<string>('typeFilter', { required: true })
@@ -32,7 +32,7 @@ const stateId = useId()
 const typeId = useId()
 const waveId = useId()
 
-const STATE_FILTERS: { value: LateDocumentStateFilter; label: string }[] = [
+const STATUS_FILTERS: { value: LateDocumentStatusFilter; label: string }[] = [
   { value: 'OPEN', label: 'Belum lengkap' },
   { value: 'MISSING', label: STATE_LABELS.MISSING },
   { value: 'PENDING', label: STATE_LABELS.PENDING },
@@ -48,7 +48,7 @@ const STATE_FILTERS: { value: LateDocumentStateFilter; label: string }[] = [
     :class="fullWidth ? 'w-full' : 'w-fit min-w-36'"
     floating
   >
-    <Select v-model="stateFilter">
+    <Select v-model="statusFilter">
       <SelectTrigger
         :id="stateId"
         class="w-full"
@@ -57,7 +57,7 @@ const STATE_FILTERS: { value: LateDocumentStateFilter; label: string }[] = [
       </SelectTrigger>
       <SelectContent>
         <SelectItem
-          v-for="item in STATE_FILTERS"
+          v-for="item in STATUS_FILTERS"
           :key="item.value"
           :value="item.value"
         >

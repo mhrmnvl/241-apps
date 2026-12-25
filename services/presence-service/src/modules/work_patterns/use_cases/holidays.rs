@@ -44,10 +44,7 @@ pub(super) async fn dates_in_months(
     Ok(days.into_iter().map(|day| day.date).collect())
 }
 
-pub(super) async fn is_non_working_day(
-    state: &PresenceState,
-    date: Date,
-) -> Result<bool, AppError> {
+pub(super) async fn is_non_working_day(state: &PresenceState, date: Date) -> Result<bool, AppError> {
     let (first, last) = (date.first_of_month(), date.last_of_month());
     let calendar = state.school_calendar.holidays(first, last).await;
     let calendar = calendar.unwrap_or_else(|error| {

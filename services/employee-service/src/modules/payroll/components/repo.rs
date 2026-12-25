@@ -92,16 +92,16 @@ fn merge_component(
 
 pub(super) async fn list(
     pool: &PgPool,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<SalaryComponentDto>, AppError> {
     let sql = format!(
         "SELECT {SELECT_COLS} FROM salary_components \
-         WHERE deleted_at IS NULL AND ($1::bool OR is_active = true) \
+         WHERE deleted_at IS NULL AND ($1::boolean IS NULL OR is_active = $1) \
          ORDER BY CASE type WHEN 'BASE' THEN 1 WHEN 'ALLOWANCE' THEN 2 \
          WHEN 'ATTENDANCE_DRIVEN' THEN 3 WHEN 'DEDUCTION' THEN 4 ELSE 5 END, name ASC, id ASC"
     );
     let rows: Vec<ComponentRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(include_inactive)
+        .bind(is_active)
         .fetch_all(pool)
         .await?;
     rows.into_iter().map(SalaryComponentDto::try_from).collect()

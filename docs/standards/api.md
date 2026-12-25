@@ -51,6 +51,19 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 - Exceptions: `/admissions/internal/payments` takes up to 1,000 rows because the finance queue shows its own notice at 500. The pickers of library and counseling and the blocks of the public site have smaller fixed sizes.
 - `sortBy` is a fixed Rust enum mapped to explicit static SQL columns, never raw user strings.
 - Every sorted query ends with `id ASC` as a deterministic tie-breaker.
+- One filter has one name in every service, checked by `scripts/check-guardrails.py`:
+
+| Filter                    | Name                                                                    |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Free text                 | `search`                                                                |
+| First and last day        | `fromDate`, `toDate`, both included                                     |
+| One day                   | `date`, or `asOfDate` for a balance on that day                         |
+| State of a record         | `status`                                                                |
+| In use or not             | `isActive`. Left out means all. A choice list in a form asks for `true` |
+| A record of another table | `<table>Id`                                                             |
+| Order                     | `sortBy`, `sortOrder`                                                   |
+
+- A filter that changes which rows count runs in the query of the service, before paging. The web never filters a page it already received.
 
 ## OpenAPI Emission
 

@@ -7,9 +7,9 @@ use crate::state::CorrespondenceState;
 
 pub(crate) async fn execute(
     state: &CorrespondenceState,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<CorrespondenceSigner>, AppError> {
-    let signers = repo::list(&state.pool, include_inactive).await?;
+    let signers = repo::list(&state.pool, is_active).await?;
     let people = SignerPeople::load(state).await?;
     Ok(signers
         .into_iter()

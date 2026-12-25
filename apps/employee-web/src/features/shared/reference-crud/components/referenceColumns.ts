@@ -40,7 +40,7 @@ export function createReferenceColumns(
   if (options.canUpdate || options.canDelete) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) => {
         const item = row.original
         return h(ActionCell, {

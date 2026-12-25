@@ -46,7 +46,7 @@ pub struct LetterTemplate {
 pub struct ListTemplatesFilter {
     pub category_id: Option<Uuid>,
     pub layout_type: Option<LetterLayoutType>,
-    pub include_inactive: bool,
+    pub is_active: Option<bool>,
     pub search: Option<String>,
 }
 

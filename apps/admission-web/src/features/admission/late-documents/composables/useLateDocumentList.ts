@@ -19,7 +19,7 @@ export function useLateDocumentList(params: Ref<LateDocumentQuery>) {
   const listQuery = useQuery({
     queryKey: computed(() =>
       admissionKeys.lateDocuments.queue({
-        state: params.value.state,
+        status: params.value.status,
         documentTypeId: params.value.documentTypeId,
         waveId: params.value.waveId,
         search: params.value.search,

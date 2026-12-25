@@ -45,13 +45,12 @@ export function useTemplates() {
     queryFn: () =>
       templatesService.listCategories({
         year: selectedYear.value,
-        includeInactive: true,
       }),
   })
 
   const templatesQuery = useQuery({
     queryKey: queryKeys.templates,
-    queryFn: () => templatesService.listTemplates({ includeInactive: true }),
+    queryFn: () => templatesService.listTemplates(),
   })
 
   function invalidateCategories(): void {

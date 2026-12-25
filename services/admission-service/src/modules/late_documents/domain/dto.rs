@@ -11,7 +11,7 @@ use crate::shared::http_utils::{deserialize_optional_from_str, deserialize_optio
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub(crate) enum LateDocumentState {
+pub(crate) enum LateDocumentStatus {
     Missing,
     Pending,
     Rejected,
@@ -28,7 +28,7 @@ pub(crate) enum LateDocumentUrgency {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub(crate) enum LateDocumentStateFilter {
+pub(crate) enum LateDocumentStatusFilter {
     Open,
     Missing,
     Pending,
@@ -36,7 +36,7 @@ pub(crate) enum LateDocumentStateFilter {
     Approved,
 }
 
-impl LateDocumentStateFilter {
+impl LateDocumentStatusFilter {
     pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Open => "OPEN",
@@ -48,13 +48,13 @@ impl LateDocumentStateFilter {
     }
 }
 
-impl fmt::Display for LateDocumentStateFilter {
+impl fmt::Display for LateDocumentStatusFilter {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.as_str())
     }
 }
 
-impl FromStr for LateDocumentStateFilter {
+impl FromStr for LateDocumentStatusFilter {
     type Err = &'static str;
 
     fn from_str(raw: &str) -> Result<Self, Self::Err> {
@@ -83,8 +83,8 @@ pub(crate) struct LateDocumentQuery {
     #[param(value_type = Option<Uuid>)]
     pub wave_id: Option<Uuid>,
     #[serde(default, deserialize_with = "deserialize_optional_from_str")]
-    #[param(value_type = Option<LateDocumentStateFilter>)]
-    pub state: Option<LateDocumentStateFilter>,
+    #[param(value_type = Option<LateDocumentStatusFilter>)]
+    pub status: Option<LateDocumentStatusFilter>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -124,7 +124,7 @@ pub(crate) struct LateDocumentRowDto {
     pub file_id: Option<Uuid>,
     pub file_name: Option<String>,
     pub file_mime_type: Option<String>,
-    pub state: LateDocumentState,
+    pub status: LateDocumentStatus,
     pub urgency: LateDocumentUrgency,
     pub limit_date: Option<Timestamp>,
     pub note: Option<String>,

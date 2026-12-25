@@ -2355,7 +2355,7 @@ export interface components {
                 publication?: components["schemas"]["OfflinePublicationStatus"] | null;
                 /** Format: double */
                 rawScore?: number | null;
-                state: components["schemas"]["OfflineStudentState"];
+                status: components["schemas"]["OfflineStudentStatus"];
                 /** Format: uuid */
                 studentId: string;
             };
@@ -2586,12 +2586,12 @@ export interface components {
         };
         ApiResponse_SebConfigDto: {
             data: {
-                active: boolean;
                 configKey: string;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
                 id: string;
+                isActive: boolean;
                 name: string;
                 /** Format: date-time */
                 updatedAt: string;
@@ -2917,7 +2917,7 @@ export interface components {
                 publication?: components["schemas"]["OfflinePublicationStatus"] | null;
                 /** Format: double */
                 rawScore?: number | null;
-                state: components["schemas"]["OfflineStudentState"];
+                status: components["schemas"]["OfflineStudentStatus"];
                 /** Format: uuid */
                 studentId: string;
             }[];
@@ -3080,12 +3080,12 @@ export interface components {
         };
         ApiResponse_Vec_SebConfigDto: {
             data: {
-                active: boolean;
                 configKey: string;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
                 id: string;
+                isActive: boolean;
                 name: string;
                 /** Format: date-time */
                 updatedAt: string;
@@ -4033,7 +4033,7 @@ export interface components {
             publication?: components["schemas"]["OfflinePublicationStatus"] | null;
             /** Format: double */
             rawScore?: number | null;
-            state: components["schemas"]["OfflineStudentState"];
+            status: components["schemas"]["OfflineStudentStatus"];
             /** Format: uuid */
             studentId: string;
         };
@@ -4061,7 +4061,7 @@ export interface components {
             subjectName?: string | null;
         };
         /** @enum {string} */
-        OfflineStudentState: "SCORED" | "ABSENT" | "MISSING";
+        OfflineStudentStatus: "SCORED" | "ABSENT" | "MISSING";
         PackageQuestionNoteRequest: {
             note: string;
             /** Format: uuid */
@@ -4937,12 +4937,12 @@ export interface components {
         /** @enum {string} */
         SeatSide: "LEFT" | "RIGHT";
         SebConfigDto: {
-            active: boolean;
             configKey: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             id: string;
+            isActive: boolean;
             name: string;
             /** Format: date-time */
             updatedAt: string;
@@ -5196,7 +5196,7 @@ export interface components {
             reopen?: boolean | null;
         };
         UpdateSebConfigRequest: {
-            active?: boolean | null;
+            isActive?: boolean | null;
             name?: string | null;
         };
         ViolationCountDto: {
@@ -9866,12 +9866,12 @@ export interface operations {
             query?: {
                 category?: components["schemas"]["ExamCategory"] | null;
                 classroomId?: string | null;
-                dateFrom?: string | null;
-                dateTo?: string | null;
+                fromDate?: string | null;
                 limit?: number | null;
                 packageId?: string | null;
                 page?: number | null;
                 status?: components["schemas"]["ExamScheduleStatus"] | null;
+                toDate?: string | null;
             };
             header?: never;
             path?: never;

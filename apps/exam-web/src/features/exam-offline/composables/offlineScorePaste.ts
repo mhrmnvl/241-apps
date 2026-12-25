@@ -40,7 +40,7 @@ export function applyPastedScores(options: {
     const numeric = NUMBER_LINE.test(line)
     if (target === undefined) {
       if (numeric) overflow += 1
-    } else if (target.state === 'ABSENT') {
+    } else if (target.status === 'ABSENT') {
       if (numeric) onAbsent.push(target)
     } else if (!numeric) {
       if (line !== '') textLines += 1

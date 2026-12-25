@@ -1151,20 +1151,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_HolidayDto: {
-            data: {
-                /** Format: date */
-                date: string;
-                /** Format: uuid */
-                id?: string | null;
-                name: string;
-                /** Format: uuid */
-                sourceCalendarId?: string | null;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_Vec_LeaveBalanceDto: {
             data: {
                 code: string;
@@ -1256,6 +1242,24 @@ export interface components {
                 presentDays: number;
                 /** Format: uuid */
                 userId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_NonWorkingDayDto: {
+            data: {
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date */
+                date: string;
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** Format: uuid */
+                sourceCalendarId?: string | null;
+                /** Format: date-time */
+                updatedAt: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -1396,15 +1400,15 @@ export interface components {
             outcome: components["schemas"]["ScanOutcome"];
         };
         BulkNonWorkingDayItemInput: {
-            /** Format: date */
             date: string;
             name: string;
+            /** Format: uuid */
+            sourceCalendarId?: string | null;
         };
         BulkNonWorkingDaysInput: {
             days: components["schemas"]["BulkNonWorkingDayItemInput"][];
         };
         ByUsersDailyPresencesInput: {
-            /** Format: date */
             date: string;
             userIds: string[];
         };
@@ -1423,7 +1427,6 @@ export interface components {
             checkInAt?: string | null;
             /** Format: date-time */
             checkOutAt?: string | null;
-            /** Format: date */
             date: string;
             note?: string | null;
             reason: string;
@@ -1439,12 +1442,10 @@ export interface components {
         CreateLeaveRequestInput: {
             /** Format: uuid */
             documentFileId?: string | null;
-            /** Format: date */
             endDate: string;
             /** Format: uuid */
             leaveTypeId: string;
             reason: string;
-            /** Format: date */
             startDate: string;
         };
         CreateLeaveTypeInput: {
@@ -1460,12 +1461,10 @@ export interface components {
         CreateStudentAbsenceInput: {
             /** Format: uuid */
             documentFileId?: string | null;
-            /** Format: date */
             endDate?: string | null;
             /** Format: uuid */
             leaveTypeId: string;
             reason: string;
-            /** Format: date */
             startDate: string;
             /** Format: uuid */
             studentUserId: string;
@@ -1701,15 +1700,6 @@ export interface components {
         };
         HealthStatusDetail: {
             status: string;
-        };
-        HolidayDto: {
-            /** Format: date */
-            date: string;
-            /** Format: uuid */
-            id?: string | null;
-            name: string;
-            /** Format: uuid */
-            sourceCalendarId?: string | null;
         };
         IssueCredentialInput: {
             subjectType: components["schemas"]["PresenceSubjectType"];
@@ -2039,7 +2029,7 @@ export interface components {
             month: number;
             status: components["schemas"]["AttendancePeriodStatus"];
             /** Format: int32 */
-            workingDays?: number | null;
+            workingDays: number;
             /** Format: int32 */
             year: number;
         };
@@ -3221,11 +3211,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DeviceDto"];
+                };
             };
             401: {
                 headers: {
@@ -3833,7 +3825,7 @@ export interface operations {
     handle_list_leave_types: {
         parameters: {
             query?: {
-                includeInactive?: boolean;
+                isActive?: boolean;
             };
             header?: never;
             path?: never;
@@ -3941,11 +3933,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_LeaveTypeDto"];
+                };
             };
             401: {
                 headers: {
@@ -4048,9 +4042,9 @@ export interface operations {
     };
     handle_list_non_working_days: {
         parameters: {
-            query: {
-                dateFrom: string;
-                dateTo: string;
+            query?: {
+                fromDate?: string;
+                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -4063,7 +4057,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_HolidayDto"];
+                    "application/json": components["schemas"]["ApiResponse_Vec_NonWorkingDayDto"];
                 };
             };
             400: {
@@ -4090,14 +4084,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
         };
     };
     handle_delete_non_working_day: {
@@ -4111,11 +4097,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NonWorkingDayDto"];
+                };
             };
             401: {
                 headers: {
@@ -4396,12 +4384,12 @@ export interface operations {
         parameters: {
             query?: {
                 credentialId?: string;
-                dateFrom?: string;
-                dateTo?: string;
                 deviceId?: string;
+                fromDate?: string;
                 limit?: number;
                 outcome?: components["schemas"]["ScanOutcome"];
                 page?: number;
+                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -4896,11 +4884,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkPatternDto"];
+                };
             };
             401: {
                 headers: {

@@ -4,7 +4,7 @@ import { Input } from '@mts241alikhlash/ui/input'
 import type { RowDraft, RowState } from '../composables/useOfflineScoreEntry'
 import {
   PUBLICATION_LABELS,
-  SCORE_STATE_LABELS,
+  SCORE_STATUS_LABELS,
   type OfflineRosterRow,
 } from '../types'
 
@@ -27,14 +27,14 @@ const SAVE_LABELS: Partial<Record<RowState['status'], string>> = {
 
 const nameText = (row: OfflineRosterRow) => row.name ?? 'Siswa tidak ditemukan'
 const numberText = (row: OfflineRosterRow) => row.participantNumber ?? '-'
-const absent = (row: OfflineRosterRow) => row.state === 'ABSENT'
+const absent = (row: OfflineRosterRow) => row.status === 'ABSENT'
 const muted = (row: OfflineRosterRow, text: string) =>
   h('span', { class: absent(row) ? 'text-muted-foreground' : undefined }, text)
 
-export const stateText = (row: OfflineRosterRow) =>
+export const statusText = (row: OfflineRosterRow) =>
   row.publication == null
-    ? SCORE_STATE_LABELS[row.state]
-    : `${SCORE_STATE_LABELS[row.state]} · ${PUBLICATION_LABELS[row.publication]}`
+    ? SCORE_STATUS_LABELS[row.status]
+    : `${SCORE_STATUS_LABELS[row.status]} · ${PUBLICATION_LABELS[row.publication]}`
 
 export function buildOfflineEntryColumns(
   options: EntryColumnOptions,
@@ -127,7 +127,7 @@ export function buildOfflineEntryColumns(
       cell: ({ row }) => {
         const save = SAVE_LABELS[stateOf(row.original).status]
         return h('div', { 'data-test': 'row-status', class: 'flex flex-col' }, [
-          muted(row.original, stateText(row.original)),
+          muted(row.original, statusText(row.original)),
           save
             ? h(
                 'span',

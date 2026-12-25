@@ -6,10 +6,10 @@ import type {
 } from '../types'
 
 export const leaveTypeApi = {
-  list(includeInactive = true): Promise<LeaveType[]> {
+  list(isActive?: boolean): Promise<LeaveType[]> {
     return unwrap(
       presenceClient.GET('/presence/leave-types', {
-        params: { query: { includeInactive } },
+        params: { query: { isActive } },
       }),
     )
   },

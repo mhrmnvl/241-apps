@@ -10479,7 +10479,7 @@
           },
           {
             "in": "query",
-            "name": "dateFrom",
+            "name": "fromDate",
             "required": false,
             "schema": {
               "format": "date",
@@ -10491,7 +10491,7 @@
           },
           {
             "in": "query",
-            "name": "dateTo",
+            "name": "toDate",
             "required": false,
             "schema": {
               "format": "date",
@@ -10914,7 +10914,7 @@
           },
           {
             "in": "query",
-            "name": "dateFrom",
+            "name": "fromDate",
             "required": false,
             "schema": {
               "format": "date",
@@ -10926,7 +10926,7 @@
           },
           {
             "in": "query",
-            "name": "dateTo",
+            "name": "toDate",
             "required": false,
             "schema": {
               "format": "date",

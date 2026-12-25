@@ -138,7 +138,7 @@ defineProps<{
         </FormControl>
         <SelectContent>
           <SelectItem value="true">Aktif</SelectItem>
-          <SelectItem value="false">Tidak Aktif</SelectItem>
+          <SelectItem value="false">Nonaktif</SelectItem>
         </SelectContent>
       </Select>
     </FloatingField>

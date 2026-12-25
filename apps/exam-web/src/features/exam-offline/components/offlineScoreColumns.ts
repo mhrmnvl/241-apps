@@ -1,6 +1,6 @@
 export { buildOfflineScheduleColumns } from './offlineScheduleColumns'
 export {
   buildOfflineEntryColumns,
-  stateText,
+  statusText,
   type EntryColumnOptions,
 } from './offlineEntryColumns'

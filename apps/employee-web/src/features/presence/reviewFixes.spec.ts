@@ -112,7 +112,7 @@ describe('Whole-branch review regression checks', () => {
       },
     })
     await flushPromises()
-    expect(posWrapper.text()).toContain('Tidak Aktif')
+    expect(posWrapper.text()).toContain('Nonaktif')
     posWrapper.unmount()
 
     const compWrapper = mount(SalaryComponentFormDialog, {

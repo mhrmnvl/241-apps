@@ -49,7 +49,7 @@ pub(crate) struct HomepageSectionSettingDto {
     pub id: Uuid,
     pub key: String,
     pub item_count: i32,
-    pub is_enabled: bool,
+    pub is_active: bool,
     pub display_order: i32,
 }
 
@@ -57,7 +57,7 @@ pub(crate) struct HomepageSectionSettingDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UpdateHomepageSectionInput {
     pub item_count: Option<i32>,
-    pub is_enabled: Option<bool>,
+    pub is_active: Option<bool>,
     pub display_order: Option<i32>,
 }
 
@@ -95,7 +95,7 @@ pub(crate) struct HomepageResponseDto {
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct PublicSearchQuery {
-    pub q: Option<String>,
+    pub search: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -156,7 +156,7 @@ pub(crate) struct HomepageSectionRecord {
     pub id: Uuid,
     pub key: String,
     pub item_count: i32,
-    pub is_enabled: bool,
+    pub is_active: bool,
     pub display_order: i32,
 }
 
@@ -165,7 +165,7 @@ pub(crate) fn to_setting_dto(row: HomepageSectionRecord) -> HomepageSectionSetti
         id: row.id,
         key: row.key,
         item_count: row.item_count,
-        is_enabled: row.is_enabled,
+        is_active: row.is_active,
         display_order: row.display_order,
     }
 }

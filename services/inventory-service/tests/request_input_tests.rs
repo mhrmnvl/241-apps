@@ -144,7 +144,7 @@ async fn the_asset_list_counts_units_and_can_leave_them_out(pool: PgPool) -> Tes
         .await?;
     let app = app(&pool);
 
-    let uri = "/inventory/assets?keyword=AST-COUNT";
+    let uri = "/inventory/assets?search=AST-COUNT";
     let (status, full) = send(&app, Method::GET, uri, None).await?;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(full["data"][0]["units"].as_array().map(Vec::len), Some(3));

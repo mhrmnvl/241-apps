@@ -30,12 +30,8 @@ export const settingsApi = {
       }),
     ),
 
-  listSigners: (includeInactive = true) =>
-    unwrap(
-      correspondenceClient.GET('/correspondence/signers', {
-        params: { query: { includeInactive } },
-      }),
-    ),
+  listSigners: () =>
+    unwrap(correspondenceClient.GET('/correspondence/signers')),
 
   createSigner: (body: CreateSignerPayload) =>
     unwrap(correspondenceClient.POST('/correspondence/signers', { body })),

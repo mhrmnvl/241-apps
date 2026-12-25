@@ -859,7 +859,7 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "isEnabled": {
+              "isActive": {
                 "type": "boolean"
               },
               "itemCount": {
@@ -874,7 +874,7 @@
               "id",
               "key",
               "itemCount",
-              "isEnabled",
+              "isActive",
               "displayOrder"
             ],
             "type": "object"
@@ -1853,7 +1853,7 @@
                   "format": "uuid",
                   "type": "string"
                 },
-                "isEnabled": {
+                "isActive": {
                   "type": "boolean"
                 },
                 "itemCount": {
@@ -1868,7 +1868,7 @@
                 "id",
                 "key",
                 "itemCount",
-                "isEnabled",
+                "isActive",
                 "displayOrder"
               ],
               "type": "object"
@@ -3286,7 +3286,7 @@
             "format": "uuid",
             "type": "string"
           },
-          "isEnabled": {
+          "isActive": {
             "type": "boolean"
           },
           "itemCount": {
@@ -3301,7 +3301,7 @@
           "id",
           "key",
           "itemCount",
-          "isEnabled",
+          "isActive",
           "displayOrder"
         ],
         "type": "object"
@@ -5932,7 +5932,7 @@
               "null"
             ]
           },
-          "isEnabled": {
+          "isActive": {
             "type": [
               "boolean",
               "null"
@@ -10365,7 +10365,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "q",
+            "name": "search",
             "required": false,
             "schema": {
               "type": "string"

@@ -7,7 +7,7 @@ export const homepageSectionSchema = z.object({
     const parsed = Number(text)
     return parsed >= 1 && parsed <= 12
   }, 'Jumlah item harus antara 1 sampai 12.'),
-  isEnabled: z.boolean(),
+  isActive: z.boolean(),
 })
 
 export type HomepageSectionFormValues = z.infer<typeof homepageSectionSchema>

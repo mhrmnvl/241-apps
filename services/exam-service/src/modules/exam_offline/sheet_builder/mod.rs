@@ -3,7 +3,7 @@ use rust_xlsxwriter::{Color, Format, FormatPattern, ProtectionOptions, Workbook,
 
 use crate::modules::exam_activities::ExamOfflineKind;
 use crate::modules::exam_offline::domain::{
-    OfflineRosterRow, OfflineStudentState, SCORE_SHEET_ABSENT, SCORE_SHEET_HEADERS,
+    OfflineRosterRow, OfflineStudentStatus, SCORE_SHEET_ABSENT, SCORE_SHEET_HEADERS,
     SCORE_SHEET_NAME, as_sheet_text, offline_kind_label,
 };
 
@@ -34,7 +34,7 @@ fn write_roster_row(
     let name = as_sheet_text(row.name.as_deref().unwrap_or(""));
     ws.write_string(row_idx, 0, &number)?;
     ws.write_string(row_idx, 1, &name)?;
-    if row.state == OfflineStudentState::Absent {
+    if row.status == OfflineStudentStatus::Absent {
         ws.write_string_with_format(row_idx, 2, SCORE_SHEET_ABSENT, absent_fmt)?;
     } else if let Some(score) = row.raw_score {
         ws.write_number_with_format(row_idx, 2, score, unlocked)?;
@@ -121,7 +121,7 @@ mod tests {
                     student_id: Uuid::from_u128(1),
                     participant_number: Some("7-001".to_owned()),
                     name: Some("=HYPERLINK(\"http://x\",\"klik\")".to_owned()),
-                    state: OfflineStudentState::Scored,
+                    status: OfflineStudentStatus::Scored,
                     raw_score: Some(42.5),
                     note: Some("rapi".to_owned()),
                     publication: None,
@@ -130,7 +130,7 @@ mod tests {
                     student_id: Uuid::from_u128(2),
                     participant_number: Some("7-002".to_owned()),
                     name: Some("Budi".to_owned()),
-                    state: OfflineStudentState::Absent,
+                    status: OfflineStudentStatus::Absent,
                     raw_score: None,
                     note: None,
                     publication: None,

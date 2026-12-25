@@ -8,7 +8,7 @@ use crate::modules::categories::repo::{CATEGORY_COLS, map_category, map_category
 pub(in crate::modules::categories) async fn list_with_sequence(
     pool: &PgPool,
     year: i32,
-    include_inactive: bool,
+    is_active: Option<bool>,
 ) -> Result<Vec<LetterCategoryWithSequence>, AppError> {
     let rows = sqlx::query(
         "SELECT c.id, c.name, c.code, c.default_layout, c.number_pattern, c.sequence_padding,
@@ -18,11 +18,11 @@ pub(in crate::modules::categories) async fn list_with_sequence(
          LEFT JOIN letter_sequence_counters s
            ON s.category_id = c.id AND s.year = $1
          WHERE c.deleted_at IS NULL
-           AND ($2::bool OR c.is_active = true)
+           AND ($2::boolean IS NULL OR c.is_active = $2)
          ORDER BY c.sort_order ASC, c.name ASC, c.id ASC",
     )
     .bind(year)
-    .bind(include_inactive)
+    .bind(is_active)
     .fetch_all(pool)
     .await?;
     rows.iter().map(map_category_with_sequence).collect()

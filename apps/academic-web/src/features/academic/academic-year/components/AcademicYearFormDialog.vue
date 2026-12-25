@@ -110,7 +110,7 @@ function confirmSave() {
 
     <div class="flex items-center justify-between rounded-md border px-3 py-2">
       <Label for="academic-year-is-active">
-        Status ({{ values.isActive ? 'Aktif' : 'Tidak Aktif' }})
+        Status ({{ values.isActive ? 'Aktif' : 'Nonaktif' }})
       </Label>
       <Switch
         id="academic-year-is-active"

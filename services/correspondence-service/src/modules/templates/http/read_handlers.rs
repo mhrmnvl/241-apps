@@ -17,7 +17,7 @@ use crate::state::CorrespondenceState;
 pub(crate) struct ListTemplatesQuery {
     pub category_id: Option<Uuid>,
     pub layout_type: Option<LetterLayoutType>,
-    pub include_inactive: Option<bool>,
+    pub is_active: Option<bool>,
     pub search: Option<String>,
 }
 
@@ -47,7 +47,7 @@ pub(crate) async fn handle_list_templates(
     let filter = ListTemplatesFilter {
         category_id: query.category_id,
         layout_type: query.layout_type,
-        include_inactive: query.include_inactive.unwrap_or(false),
+        is_active: query.is_active,
         search: query.search,
     };
     let templates = list_templates::execute(&state, filter).await?;

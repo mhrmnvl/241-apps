@@ -80,7 +80,7 @@ export function createEmployeeColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       cell: ({ row }) => {
         const employee = row.original
         return h(ActionCell, {

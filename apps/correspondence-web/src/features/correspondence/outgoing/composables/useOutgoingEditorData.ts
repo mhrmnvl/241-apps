@@ -37,12 +37,12 @@ export function useOutgoingEditorData(
 
   const categoriesQuery = useQuery({
     queryKey: queryKeys.categoriesOutgoing,
-    queryFn: () => templatesService.listCategories({ includeInactive: true }),
+    queryFn: () => templatesService.listCategories(),
   })
 
   const templatesQuery = useQuery({
     queryKey: queryKeys.templatesOutgoing,
-    queryFn: () => templatesService.listTemplates({ includeInactive: true }),
+    queryFn: () => templatesService.listTemplates(),
   })
 
   const settingQuery = useQuery({
@@ -52,7 +52,7 @@ export function useOutgoingEditorData(
 
   const signersQuery = useQuery({
     queryKey: queryKeys.signers,
-    queryFn: () => settingsService.listSigners(true),
+    queryFn: () => settingsService.listSigners(),
   })
 
   const contextQuery = useQuery({

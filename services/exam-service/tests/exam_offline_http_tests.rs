@@ -659,7 +659,7 @@ async fn offline_endpoints_cover_all_6_ops_and_legacy_conflict_and_limit_codes(
     )
     .await?;
     assert_eq!(st, StatusCode::OK);
-    assert_eq!(saved_ani["data"]["state"], "SCORED");
+    assert_eq!(saved_ani["data"]["status"], "SCORED");
     assert_eq!(saved_ani["data"]["rawScore"], 42.5);
     assert_eq!(saved_ani["data"]["note"], "rapi");
 

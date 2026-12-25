@@ -72,7 +72,7 @@ export function createCurrentSalaryAssignmentColumns(
   if (canUpdate) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const item = row.original

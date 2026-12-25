@@ -287,7 +287,7 @@ async fn full_seb_lifecycle_and_audit_mirror(pool: PgPool) -> TestResult {
     .await?;
     assert_eq!(status, StatusCode::CREATED);
     assert_eq!(created["data"]["configKey"], lower_key);
-    assert_eq!(created["data"]["active"], true);
+    assert_eq!(created["data"]["isActive"], true);
     let id = created["data"]["id"].as_str().ok_or("missing id")?;
     let expected_key = format!("seb-configs/{id}.seb");
     assert!(storage.objects.lock().await.contains_key(&expected_key));
@@ -385,12 +385,12 @@ async fn full_seb_lifecycle_and_audit_mirror(pool: PgPool) -> TestResult {
         &format!("/seb-configs/{id}"),
         Some("tok-mgr"),
         None,
-        Some(&json!({"name": "Lab Lama", "active": false})),
+        Some(&json!({"name": "Lab Lama", "isActive": false})),
     )
     .await?;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(updated["data"]["name"], "Lab Lama");
-    assert_eq!(updated["data"]["active"], false);
+    assert_eq!(updated["data"]["isActive"], false);
 
     let inactive_pub = Request::builder()
         .method(Method::GET)
@@ -645,7 +645,7 @@ async fn enforces_permissions_validation_limits_and_audit_outage_resilience(
             &format!("/seb-configs/{unknown}"),
             Some("tok-mgr"),
             None,
-            Some(&json!({"active": false})),
+            Some(&json!({"isActive": false})),
         )
         .await?
         .0,

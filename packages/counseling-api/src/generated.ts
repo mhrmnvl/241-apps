@@ -3874,9 +3874,8 @@ export interface operations {
         parameters: {
             query?: {
                 classroomId?: string | null;
-                dateFrom?: string | null;
-                dateTo?: string | null;
                 direction?: components["schemas"]["GatePassDirection"] | null;
+                fromDate?: string | null;
                 limit?: number | null;
                 page?: number | null;
                 passDate?: string | null;
@@ -3886,6 +3885,7 @@ export interface operations {
                 sortOrder?: components["schemas"]["SortOrder"] | null;
                 status?: components["schemas"]["GatePassStatus"] | null;
                 studentId?: string | null;
+                toDate?: string | null;
             };
             header?: never;
             path?: never;
@@ -4083,8 +4083,7 @@ export interface operations {
         parameters: {
             query?: {
                 classroomId?: string | null;
-                dateFrom?: string | null;
-                dateTo?: string | null;
+                fromDate?: string | null;
                 kind?: components["schemas"]["IncidentKind"] | null;
                 limit?: number | null;
                 page?: number | null;
@@ -4095,6 +4094,7 @@ export interface operations {
                 sortOrder?: components["schemas"]["SortOrder"] | null;
                 status?: components["schemas"]["IncidentStatus"] | null;
                 studentId?: string | null;
+                toDate?: string | null;
             };
             header?: never;
             path?: never;

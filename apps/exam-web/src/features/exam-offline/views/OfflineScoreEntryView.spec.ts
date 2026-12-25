@@ -74,7 +74,7 @@ const row = (overrides: Partial<OfflineRosterRow>): OfflineRosterRow => ({
   studentId: 'x',
   participantNumber: null,
   name: null,
-  state: 'MISSING',
+  status: 'MISSING',
   rawScore: null,
   note: null,
   publication: null,
@@ -86,7 +86,7 @@ const roster = (): OfflineRosterRow[] => [
     studentId: 'a',
     participantNumber: '25-001',
     name: 'Ahmad',
-    state: 'SCORED',
+    status: 'SCORED',
     rawScore: 40,
     publication: 'SENT',
   }),
@@ -94,21 +94,21 @@ const roster = (): OfflineRosterRow[] => [
     studentId: 'b',
     participantNumber: '25-002',
     name: 'Budi',
-    state: 'ABSENT',
+    status: 'ABSENT',
     publication: 'SENT',
   }),
   row({
     studentId: 'e',
     participantNumber: '25-005',
     name: 'Eko',
-    state: 'ABSENT',
+    status: 'ABSENT',
   }),
   row({ studentId: 'c', participantNumber: '25-003', name: 'Citra' }),
   row({
     studentId: 'f',
     participantNumber: '25-006',
     name: 'Fajar',
-    state: 'SCORED',
+    status: 'SCORED',
     rawScore: 30,
     publication: 'FAILED',
   }),
@@ -144,7 +144,7 @@ beforeEach(() => {
         success: true,
         data: {
           ...roster().find((item) => item.studentId === studentId)!,
-          state: 'SCORED',
+          status: 'SCORED',
           rawScore: body.rawScore,
           publication: null,
         },
@@ -313,7 +313,7 @@ describe('OfflineScoreEntryView', () => {
   it('sends without confirming anything when every present student has a score', async () => {
     service.loadRoster.mockResolvedValue({
       success: true,
-      data: roster().filter((item) => item.state !== 'MISSING'),
+      data: roster().filter((item) => item.status !== 'MISSING'),
     })
     service.publish.mockResolvedValue({
       success: true,
@@ -332,7 +332,7 @@ describe('OfflineScoreEntryView', () => {
   it('reopens the dialog with the server message when scores went missing meanwhile', async () => {
     service.loadRoster.mockResolvedValueOnce({
       success: true,
-      data: roster().filter((item) => item.state !== 'MISSING'),
+      data: roster().filter((item) => item.status !== 'MISSING'),
     })
     service.publish.mockResolvedValue({
       success: false,

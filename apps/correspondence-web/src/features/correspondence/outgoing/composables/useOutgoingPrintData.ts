@@ -36,7 +36,7 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
 
   const signersQuery = useQuery({
     queryKey: queryKeys.signers,
-    queryFn: () => settingsService.listSigners(true),
+    queryFn: () => settingsService.listSigners(),
     enabled: computed(
       () => Boolean(letterQuery.data.value) && !isFrozenSnapshot.value,
     ),

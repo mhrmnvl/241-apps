@@ -38,7 +38,7 @@ const row = (overrides: Partial<OfflineRosterRow>): OfflineRosterRow => ({
   studentId: 'x',
   participantNumber: null,
   name: null,
-  state: 'MISSING',
+  status: 'MISSING',
   rawScore: null,
   note: null,
   publication: null,
@@ -50,7 +50,7 @@ const roster = (): OfflineRosterRow[] => [
     studentId: 'a',
     participantNumber: '25-001',
     name: 'Ahmad',
-    state: 'SCORED',
+    status: 'SCORED',
     rawScore: 40,
     note: 'rapi',
     publication: 'SENT',
@@ -59,7 +59,7 @@ const roster = (): OfflineRosterRow[] => [
     studentId: 'b',
     participantNumber: '25-002',
     name: 'Budi',
-    state: 'ABSENT',
+    status: 'ABSENT',
   }),
   row({ studentId: 'c', participantNumber: '25-003', name: 'Citra' }),
   row({ studentId: 'd', participantNumber: '25-004', name: 'Dewi' }),
@@ -83,7 +83,7 @@ beforeEach(() => {
         success: true,
         data: row({
           studentId,
-          state: body.rawScore === null ? 'MISSING' : 'SCORED',
+          status: body.rawScore === null ? 'MISSING' : 'SCORED',
           rawScore: body.rawScore,
         }),
       }),
@@ -134,9 +134,9 @@ describe('useOfflineScoreEntry', () => {
     expect(service.save).toHaveBeenCalledWith('s1', 'c', { rawScore: 45.5 })
     expect(entry.rowStates.c.status).toBe('saved')
     expect(entry.pending.value).toBe(false)
-    expect(entry.rows.value.find((item) => item.studentId === 'c')?.state).toBe(
-      'SCORED',
-    )
+    expect(
+      entry.rows.value.find((item) => item.studentId === 'c')?.status,
+    ).toBe('SCORED')
   })
 
   it('waits for the typing to settle before it saves', async () => {
@@ -333,7 +333,7 @@ describe('useOfflineScoreEntry', () => {
 
   it('names at most five absent students that a number fell on', async () => {
     const absentees = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'].map((name) =>
-      row({ studentId: name, name, state: 'ABSENT' }),
+      row({ studentId: name, name, status: 'ABSENT' }),
     )
     service.loadRoster.mockResolvedValue({
       success: true,
@@ -375,7 +375,7 @@ describe('useOfflineScoreEntry', () => {
       success: true,
       data: row({
         studentId: 'a',
-        state: 'SCORED',
+        status: 'SCORED',
         rawScore: 45,
         note: 'rapi',
       }),

@@ -41,9 +41,12 @@ export function useSebSettings() {
     configs.value = [...configs.value, created]
   }
 
-  async function toggleActive(item: SebConfig, active: boolean): Promise<void> {
+  async function toggleActive(
+    item: SebConfig,
+    isActive: boolean,
+  ): Promise<void> {
     try {
-      const updated = await examSebApi.update(item.id, { active })
+      const updated = await examSebApi.update(item.id, { isActive })
       configs.value = configs.value.map((row) =>
         row.id === item.id ? updated : row,
       )
