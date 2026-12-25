@@ -27,6 +27,7 @@ pub(crate) async fn list_paged(
     pool: &PgPool,
     filter: &TeachingAssignmentListFilter,
     resolved_semester_id: Option<Uuid>,
+    teacher_ids: Option<&[Uuid]>,
     page: NormalizedPagination,
 ) -> Result<(Vec<TeachingAssignmentRow>, i64), AppError> {
     let count_sql = format!(
@@ -41,13 +42,15 @@ pub(crate) async fn list_paged(
            AND ($1::uuid IS NULL OR ta.employee_id = $1)
            AND ($2::uuid IS NULL OR ta.classroom_id = $2)
            AND ($3::uuid IS NULL OR ta.subject_id = $3)
-           AND ($4::uuid IS NULL OR ta.semester_id = $4)"
+           AND ($4::uuid IS NULL OR ta.semester_id = $4)
+           AND ($5::uuid[] IS NULL OR ta.employee_id = ANY($5))"
     );
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.employee_id)
         .bind(filter.classroom_id)
         .bind(filter.subject_id)
         .bind(resolved_semester_id)
+        .bind(teacher_ids)
         .fetch_one(pool)
         .await?;
 
@@ -58,14 +61,16 @@ pub(crate) async fn list_paged(
            AND ($2::uuid IS NULL OR ta.classroom_id = $2)
            AND ($3::uuid IS NULL OR ta.subject_id = $3)
            AND ($4::uuid IS NULL OR ta.semester_id = $4)
+           AND ($5::uuid[] IS NULL OR ta.employee_id = ANY($5))
          ORDER BY c.name ASC NULLS LAST, c.code ASC, ta.id ASC
-         LIMIT $5 OFFSET $6"
+         LIMIT $6 OFFSET $7"
     );
     let rows: Vec<TeachingAssignmentRow> = sqlx::query_as(sqlx::AssertSqlSafe(rows_sql))
         .bind(filter.employee_id)
         .bind(filter.classroom_id)
         .bind(filter.subject_id)
         .bind(resolved_semester_id)
+        .bind(teacher_ids)
         .bind(page.limit)
         .bind(page.offset)
         .fetch_all(pool)

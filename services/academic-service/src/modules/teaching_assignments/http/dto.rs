@@ -5,6 +5,7 @@ use uuid::Uuid;
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListTeachingAssignmentsQuery {
+    pub search: Option<String>,
     pub employee_id: Option<Uuid>,
     pub classroom_id: Option<Uuid>,
     pub subject_id: Option<Uuid>,

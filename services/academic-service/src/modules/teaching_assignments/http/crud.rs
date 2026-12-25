@@ -45,7 +45,7 @@ pub(crate) async fn handle_list_teaching_assignments(
         subject_id: query.subject_id,
         semester_id: query.semester_id,
     };
-    let res = crud::list_paged(&state, &filter, page).await?;
+    let res = crud::list_paged(&state, &filter, query.search.as_deref(), page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))
