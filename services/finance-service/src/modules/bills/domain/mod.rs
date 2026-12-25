@@ -4,7 +4,6 @@ pub mod policy;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use platform_core::error::AppError;
-use platform_core::sql::contains_pattern;
 use uuid::Uuid;
 
 pub use journal_policy::{
@@ -21,7 +20,6 @@ use crate::shared::enums::{BillAdjustmentKind, BillStatus, PayerKind};
 pub const MAX_NOTE_LEN: usize = 1000;
 pub const MAX_REASON_LEN: usize = 1000;
 pub const MAX_VOID_REASON_LEN: usize = 500;
-pub const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BillItemRow {
@@ -187,16 +185,6 @@ pub fn validate_required_period(year: i32, month: i32) -> Result<(), AppError> {
             .with("max", 12));
     }
     Ok(())
-}
-
-pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
-    }
-    Ok(contains_pattern(Some(trimmed)))
 }
 
 #[must_use]

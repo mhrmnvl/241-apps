@@ -4,8 +4,6 @@ use platform_core::error::AppError;
 
 use crate::shared::date::today_jakarta;
 
-const MAX_SEARCH_LENGTH: usize = 100;
-
 pub(crate) fn resolve_date_range(
     from_date: Option<Date>,
     to_date: Option<Date>,
@@ -22,16 +20,6 @@ pub(crate) fn resolve_date_range(
 #[must_use]
 pub(crate) fn resolve_as_of_date(as_of_date: Option<Date>, tz: &TimeZone) -> Date {
     as_of_date.unwrap_or_else(|| today_jakarta(tz))
-}
-
-pub(crate) fn validate_optional_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LENGTH {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", 100));
-    }
-    Ok(Some(trimmed.to_owned()))
 }
 
 #[cfg(test)]
@@ -51,18 +39,6 @@ mod tests {
 
         let after = jiff::civil::date(2026, 12, 20);
         assert!(resolve_date_range(Some(after), Some(to), &jakarta_tz()).is_err());
-        Ok(())
-    }
-
-    #[test]
-    fn validates_optional_search_length() -> TestResult {
-        assert_eq!(validate_optional_search(Some("   "))?, None);
-        assert_eq!(
-            validate_optional_search(Some(" Ahmad "))?,
-            Some("Ahmad".to_owned())
-        );
-        let long = "a".repeat(101);
-        assert!(validate_optional_search(Some(&long)).is_err());
         Ok(())
     }
 }

@@ -35,6 +35,7 @@ pub struct ListBillsQuery {
     pub is_opening_balance: Option<bool>,
     pub period_year: Option<i32>,
     pub period_month: Option<i32>,
+    pub grade_id: Option<Uuid>,
     pub search: Option<String>,
 }
 

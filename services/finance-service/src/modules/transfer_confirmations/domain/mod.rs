@@ -5,16 +5,15 @@ use jiff::civil::Date;
 use uuid::Uuid;
 
 pub(crate) use policy::{
-    assert_pending_status, normalize_search_pattern, resolve_override_note, sort_bank_accounts,
-    validate_create_bills, validate_create_items, validate_optional_note,
-    validate_rejection_reason, validate_target_bank_account,
+    assert_pending_status, resolve_override_note, sort_bank_accounts, validate_create_bills,
+    validate_create_items, validate_optional_note, validate_rejection_reason,
+    validate_target_bank_account,
 };
 
 use crate::shared::enums::{PayerKind, TransferConfirmationStatus};
 
 pub(crate) const MAX_NOTE_LEN: usize = 1000;
 pub(crate) const MAX_REJECTION_REASON_LEN: usize = 500;
-pub(crate) const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct TransferConfirmationProofFileRow {

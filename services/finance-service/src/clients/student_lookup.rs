@@ -48,6 +48,21 @@ pub async fn find_students_fail_soft(
     }
 }
 
+pub(crate) async fn payer_ids_of_grade(
+    students: &dyn StudentLookupPort,
+    grade_id: Option<Uuid>,
+) -> Result<Option<Vec<Uuid>>, AppError> {
+    if grade_id.is_none() {
+        return Ok(None);
+    }
+    let query = StudentSearchQuery {
+        grade_id,
+        ..StudentSearchQuery::default()
+    };
+    let rows = students.search_students(&query).await?;
+    Ok(Some(rows.into_iter().map(|row| row.user_id).collect()))
+}
+
 pub struct HttpStudentLookup {
     students: StudentClient,
     identity_lookup: Arc<dyn IdentityLookupPort>,

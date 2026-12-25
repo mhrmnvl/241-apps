@@ -11,8 +11,7 @@ pub use balance_policy::{
 };
 pub use policy::{
     assert_not_in_locked_deposit, assert_savings_tx_voidable, validate_optional_note,
-    validate_savings_deposit_context, validate_savings_withdrawal_context, validate_search_term,
-    validate_void_reason,
+    validate_savings_deposit_context, validate_savings_withdrawal_context, validate_void_reason,
 };
 
 use crate::modules::accounts::AccountRow;
@@ -22,7 +21,6 @@ use crate::shared::enums::{CashierDepositStatus, SavingsTxStatus, SavingsTxType}
 
 pub const MAX_NOTE_LEN: usize = 1000;
 pub const MAX_VOID_REASON_LEN: usize = 500;
-pub const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SavingsAccountRow {

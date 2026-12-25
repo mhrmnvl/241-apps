@@ -7,7 +7,6 @@ use crate::shared::enums::{AccountType, FundRestriction, NormalBalance};
 
 pub const MAX_CODE_LEN: usize = 20;
 pub const MAX_NAME_LEN: usize = 150;
-pub const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccountRow {
@@ -83,16 +82,6 @@ pub fn validate_name(raw: &str) -> Result<String, AppError> {
             .with("max", MAX_NAME_LEN));
     }
     Ok(trimmed.to_owned())
-}
-
-pub fn validate_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
-    }
-    Ok(Some(trimmed.to_owned()))
 }
 
 pub fn apply_patch_field<T: Copy>(current: Option<T>, patch: &PatchField<T>) -> Option<T> {
@@ -268,6 +257,5 @@ mod tests {
         assert!(validate_code(" 1105 ").is_ok());
         assert!(validate_name("").is_err());
         assert!(validate_name(&"a".repeat(151)).is_err());
-        assert!(validate_search(Some(&"x".repeat(101))).is_err());
     }
 }

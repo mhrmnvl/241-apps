@@ -17,7 +17,7 @@ pub(crate) use arrears::build_arrears_report;
 pub(crate) use balance_sheet::build_balance_sheet_report;
 pub(crate) use cash_flow::{RawCashFlowAggregate, build_cash_flow_report};
 pub(crate) use cashbook::{RawCashbookLine, build_cashbook_report, build_fund_cashbook_report};
-pub(crate) use date_policy::{resolve_as_of_date, resolve_date_range, validate_optional_search};
+pub(crate) use date_policy::{resolve_as_of_date, resolve_date_range};
 pub(crate) use export_policy::{build_export_filename, parse_export_format, parse_report_type};
 pub(crate) use general_ledger::{
     RawGeneralLedgerAccountInput, RawGeneralLedgerLine, build_general_ledger_report,

@@ -1,4 +1,3 @@
-use platform_core::sql::contains_pattern;
 use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;
 
@@ -6,9 +5,7 @@ use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
 
-use super::{
-    MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN, MAX_SEARCH_LEN, TransferConfirmationItemInput,
-};
+use super::{MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN, TransferConfirmationItemInput};
 use crate::modules::bills::{BillRow, compute_bill_item_remaining};
 use crate::modules::cash_accounts::CashAccountRow;
 use crate::shared::enums::{BillStatus, CashAccountType, TransferConfirmationStatus};
@@ -135,16 +132,6 @@ pub(crate) fn sort_bank_accounts(accounts: &mut [CashAccountRow]) {
             .then_with(|| a.name.cmp(&b.name))
             .then_with(|| a.id.cmp(&b.id))
     });
-}
-
-pub(crate) fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
-    }
-    Ok(contains_pattern(Some(trimmed)))
 }
 
 #[cfg(test)]

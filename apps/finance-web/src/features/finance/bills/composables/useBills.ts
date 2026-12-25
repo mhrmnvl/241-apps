@@ -84,6 +84,7 @@ export function useBills() {
       ...(openingBalanceFilter.value === 'REGULAR' && {
         isOpeningBalance: false,
       }),
+      ...(gradeFilter.value !== 'ALL' && { gradeId: gradeFilter.value }),
       ...(search.value.trim() && { search: search.value.trim() }),
     }
   })
@@ -145,16 +146,6 @@ export function useBills() {
     return count
   })
 
-  const visibleBills = computed(() => {
-    const list = billsQuery.data.value?.data ?? []
-    if (gradeFilter.value === 'ALL') return list
-    return list.filter(
-      (bill) =>
-        references.studentGradeByUserId.value.get(bill.payerUserId)?.gradeId ===
-        gradeFilter.value,
-    )
-  })
-
   return {
     canRead,
     canCreate,
@@ -171,12 +162,8 @@ export function useBills() {
     search,
     activeFiltersCount,
     resetFilters,
-    bills: visibleBills,
-    totalItems: computed(() =>
-      gradeFilter.value === 'ALL'
-        ? (billsQuery.data.value?.meta.total ?? 0)
-        : visibleBills.value.length,
-    ),
+    bills: computed(() => billsQuery.data.value?.data ?? []),
+    totalItems: computed(() => billsQuery.data.value?.meta.total ?? 0),
     isPending: billsQuery.isPending,
     isError: billsQuery.isError,
     refetch: billsQuery.refetch,

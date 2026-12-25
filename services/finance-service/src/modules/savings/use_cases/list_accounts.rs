@@ -6,19 +6,20 @@ use uuid::Uuid;
 
 use super::refs::search_students_by_query;
 use crate::clients::student_lookup::{StudentLookupRef, find_students_fail_soft};
-use crate::modules::savings::domain::{SavingsAccountRow, validate_search_term};
+use crate::modules::savings::domain::SavingsAccountRow;
 use crate::modules::savings::dto::{
     ListSavingsAccountsQuery, StudentSavingsAccountDto, StudentSavingsAccountListMetaDto,
     StudentSavingsAccountListResponse,
 };
 use crate::modules::savings::repo::{ListSavingsAccountsFilter, reader};
+use crate::shared::search::search_term;
 use crate::state::FinanceState;
 
 pub(in crate::modules::savings) async fn execute(
     state: &FinanceState,
     query: ListSavingsAccountsQuery,
 ) -> Result<StudentSavingsAccountListResponse, AppError> {
-    let search = validate_search_term(query.search.as_deref())?;
+    let search = search_term(query.search.as_deref())?;
     let pagination = PaginationParams {
         page: query.page,
         limit: query.limit,

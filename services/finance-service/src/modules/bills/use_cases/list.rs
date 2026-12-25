@@ -2,10 +2,12 @@ use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::PaginatedResponse;
 
-use crate::modules::bills::domain::{normalize_search_pattern, validate_required_period};
+use crate::modules::bills::domain::validate_required_period;
 use crate::modules::bills::dto::{ListBillsQuery, StudentBillDto};
 use crate::modules::bills::repo::{ListBillsFilter, reader};
+use crate::clients::student_lookup::payer_ids_of_grade;
 use crate::shared::date::today_jakarta;
+use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
 
 pub(crate) async fn execute(
@@ -24,7 +26,8 @@ pub(crate) async fn execute(
         validate_required_period(query.period_year.unwrap_or(2026), m)?;
     }
 
-    let search_pattern = normalize_search_pattern(query.search.as_deref())?;
+    let search_pattern = search_pattern(query.search.as_deref())?;
+    let grade_payer_ids = payer_ids_of_grade(state.student_lookup.as_ref(), query.grade_id).await?;
     let pagination = PaginationParams {
         page: query.page,
         limit: query.limit,
@@ -47,6 +50,7 @@ pub(crate) async fn execute(
         is_opening_balance: query.is_opening_balance,
         period_year: query.period_year,
         period_month: query.period_month,
+        grade_payer_ids,
         search_pattern,
     };
 

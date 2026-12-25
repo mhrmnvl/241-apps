@@ -5,10 +5,10 @@ use uuid::Uuid;
 
 use super::enrich_unremitted_receipts;
 use crate::clients::student_lookup::StudentSearchQuery;
-use crate::modules::cashier_deposits::domain::normalize_search_pattern;
 use crate::modules::cashier_deposits::dto::{ListUnremittedQuery, UnremittedCashReceiptDto};
 use crate::modules::cashier_deposits::repo::{ListUnremittedFilter, unremitted};
 use crate::shared::enums::CashierDepositSourceType;
+use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
 
 pub(in crate::modules::cashier_deposits) async fn execute(
@@ -20,7 +20,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
-    let search_pattern = normalize_search_pattern(query.search.as_deref())?;
+    let search_pattern = search_pattern(query.search.as_deref())?;
     let savings_search_user_ids =
         resolve_savings_search_users(state, query.source_type, query.search.as_deref()).await;
 

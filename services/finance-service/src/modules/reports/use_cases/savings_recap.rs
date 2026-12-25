@@ -6,9 +6,9 @@ use super::payer_directory::resolve_students_by_user_ids;
 use super::payer_single::search_students_by_query;
 use crate::modules::reports::domain::{
     SavingsRecapReport, SavingsRecapTotals, build_savings_recap_report, resolve_as_of_date,
-    validate_optional_search,
 };
 use crate::modules::reports::repo::stage2_savings_reader::read_savings_accounts_with_totals;
+use crate::shared::search::search_term;
 use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
@@ -23,7 +23,7 @@ pub(crate) async fn execute(
     input: GetSavingsRecapInput,
 ) -> Result<SavingsRecapReport, AppError> {
     let as_of_date = resolve_as_of_date(input.as_of_date, &state.tz);
-    let search = validate_optional_search(input.search.as_deref())?;
+    let search = search_term(input.search.as_deref())?;
 
     let search_match = match search.as_deref() {
         Some(term) => {

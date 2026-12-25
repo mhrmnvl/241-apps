@@ -7,3 +7,4 @@ pub mod lock_keys;
 pub(crate) mod money;
 pub(crate) mod proof_store;
 pub mod proof_upload;
+pub mod search;
