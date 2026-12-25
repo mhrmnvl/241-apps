@@ -1,9 +1,11 @@
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::profiles::{
-    ActorName, HasActorNames, HasUserId, ProfileBatchClient, ProfileView, add_actor_names,
-};
+use platform_core::actor_names;
+use platform_core::auth::HasIdentityPort;
+use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
+use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView, with_actor_names};
+use platform_core::response::ApiResponse;
 use platform_core::service_client::ServiceClient;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -125,14 +127,7 @@ struct Payment {
     voided_by_name: Option<String>,
 }
 
-impl HasActorNames for Payment {
-    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
-        vec![
-            (Some(self.received_by_id), &mut self.received_by_name),
-            (self.voided_by_id, &mut self.voided_by_name),
-        ]
-    }
-}
+actor_names!(Payment { received_by_id => received_by_name, voided_by_id => voided_by_name });
 
 fn payment(received_by: u128, voided_by: Option<u128>) -> Payment {
     Payment {
@@ -143,13 +138,21 @@ fn payment(received_by: u128, voided_by: Option<u128>) -> Payment {
     }
 }
 
-fn identity(server: &MockServer) -> Result<HttpIdentityClient, reqwest::Error> {
-    Ok(HttpIdentityClient::new(
+struct Service(Arc<dyn IdentityPort>);
+
+impl HasIdentityPort for Service {
+    fn identity_port(&self) -> Arc<dyn IdentityPort> {
+        Arc::clone(&self.0)
+    }
+}
+
+fn service(server: &MockServer) -> Result<Service, reqwest::Error> {
+    Ok(Service(Arc::new(HttpIdentityClient::new(
         ServiceClient::build_http_client()?,
         &server.uri(),
         "token".to_owned(),
         IdentityCacheConfig::default(),
-    ))
+    ))))
 }
 
 fn named(request: &Request) -> ResponseTemplate {
@@ -173,11 +176,11 @@ async fn one_request_names_the_people_of_a_whole_page() -> TestResult {
         .respond_with(named)
         .mount(&server)
         .await;
-    let identity = identity(&server)?;
+    let service = service(&server)?;
     let mut page: Vec<Payment> = (0..50).map(|_| payment(1, Some(2))).collect();
     page.push(payment(9, None));
 
-    add_actor_names(&identity, &mut page).await;
+    let page = with_actor_names(&service, ApiResponse::ok(page)).await.data;
     let name = |id: u128| Some(format!("Name {}", Uuid::from_u128(id)));
     assert_eq!(page[0].received_by_name, name(1));
     assert_eq!(page[49].voided_by_name, name(2));
@@ -185,8 +188,8 @@ async fn one_request_names_the_people_of_a_whole_page() -> TestResult {
     assert_eq!(page[50].voided_by_name, None);
     assert_eq!(sizes(&server).await, vec![3]);
 
-    add_actor_names(&identity, &mut page).await;
-    add_actor_names::<Payment>(&identity, &mut []).await;
+    with_actor_names(&service, page).await;
+    with_actor_names(&service, Vec::<Payment>::new()).await;
     assert_eq!(sizes(&server).await.len(), 1);
     Ok(())
 }
@@ -205,14 +208,13 @@ async fn a_page_stays_readable_when_names_cannot_be_loaded() -> TestResult {
         .respond_with(ResponseTemplate::new(200).set_delay(Duration::from_secs(30)))
         .mount(&server)
         .await;
-    let identity = identity(&server)?;
-    add_actor_names(&identity, &mut [payment(1, None)]).await;
+    let service = service(&server)?;
+    with_actor_names(&service, payment(1, None)).await;
 
-    let mut page = [payment(1, Some(2))];
-    let started = std::time::Instant::now();
-    add_actor_names(&identity, &mut page).await;
-    assert!(page[0].received_by_name.is_some());
-    assert_eq!(page[0].voided_by_name, None);
+    let started = Instant::now();
+    let shown = with_actor_names(&service, payment(1, Some(2))).await;
+    assert!(shown.received_by_name.is_some());
+    assert_eq!(shown.voided_by_name, None);
     assert!(started.elapsed() < Duration::from_secs(2));
     Ok(())
 }
