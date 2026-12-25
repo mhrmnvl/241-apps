@@ -1,6 +1,9 @@
 use std::time::Duration;
 
-use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
+use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
+use platform_core::profiles::{
+    ActorName, HasActorNames, HasUserId, ProfileBatchClient, ProfileView, add_actor_names,
+};
 use platform_core::service_client::ServiceClient;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -112,5 +115,104 @@ async fn upstream_failure_returns_the_error_and_caches_nothing() -> TestResult {
     assert_eq!(profiles.find_by_user_ids(&[id]).await?.len(), 1);
     assert_eq!(profiles.cached_by_user_ids(&[id]).await.len(), 1);
     assert_eq!(sizes(&server).await.len(), 2);
+    Ok(())
+}
+
+struct Payment {
+    received_by_id: Uuid,
+    received_by_name: Option<String>,
+    voided_by_id: Option<Uuid>,
+    voided_by_name: Option<String>,
+}
+
+impl HasActorNames for Payment {
+    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
+        vec![
+            (Some(self.received_by_id), &mut self.received_by_name),
+            (self.voided_by_id, &mut self.voided_by_name),
+        ]
+    }
+}
+
+fn payment(received_by: u128, voided_by: Option<u128>) -> Payment {
+    Payment {
+        received_by_id: Uuid::from_u128(received_by),
+        received_by_name: None,
+        voided_by_id: voided_by.map(Uuid::from_u128),
+        voided_by_name: None,
+    }
+}
+
+fn identity(server: &MockServer) -> Result<HttpIdentityClient, reqwest::Error> {
+    Ok(HttpIdentityClient::new(
+        ServiceClient::build_http_client()?,
+        &server.uri(),
+        "token".to_owned(),
+        IdentityCacheConfig::default(),
+    ))
+}
+
+fn named(request: &Request) -> ResponseTemplate {
+    let body: Value = request.body_json().unwrap_or_default();
+    let rows: Vec<Value> = body["userIds"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|id| **id != json!(Uuid::from_u128(9)))
+        .map(|id| json!({ "userId": id, "name": format!("Name {}", id.as_str().unwrap_or_default()) }))
+        .collect();
+    ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
+}
+
+#[tokio::test]
+async fn one_request_names_the_people_of_a_whole_page() -> TestResult {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .and(header("x-provisioning-token", "token"))
+        .respond_with(named)
+        .mount(&server)
+        .await;
+    let identity = identity(&server)?;
+    let mut page: Vec<Payment> = (0..50).map(|_| payment(1, Some(2))).collect();
+    page.push(payment(9, None));
+
+    add_actor_names(&identity, &mut page).await;
+    let name = |id: u128| Some(format!("Name {}", Uuid::from_u128(id)));
+    assert_eq!(page[0].received_by_name, name(1));
+    assert_eq!(page[49].voided_by_name, name(2));
+    assert_eq!(page[50].received_by_name, None);
+    assert_eq!(page[50].voided_by_name, None);
+    assert_eq!(sizes(&server).await, vec![3]);
+
+    add_actor_names(&identity, &mut page).await;
+    add_actor_names::<Payment>(&identity, &mut []).await;
+    assert_eq!(sizes(&server).await.len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_page_stays_readable_when_names_cannot_be_loaded() -> TestResult {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .respond_with(named)
+        .up_to_n_times(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .respond_with(ResponseTemplate::new(200).set_delay(Duration::from_secs(30)))
+        .mount(&server)
+        .await;
+    let identity = identity(&server)?;
+    add_actor_names(&identity, &mut [payment(1, None)]).await;
+
+    let mut page = [payment(1, Some(2))];
+    let started = std::time::Instant::now();
+    add_actor_names(&identity, &mut page).await;
+    assert!(page[0].received_by_name.is_some());
+    assert_eq!(page[0].voided_by_name, None);
+    assert!(started.elapsed() < Duration::from_secs(2));
     Ok(())
 }

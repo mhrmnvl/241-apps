@@ -1,18 +1,53 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::cache::TtlCache;
 use crate::error::AppError;
+use crate::identity::IdentityPort;
 use crate::service_client::ServiceClient;
 
 const BATCH_LIMIT: usize = 200;
 
 pub trait HasUserId {
     fn user_id(&self) -> Uuid;
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ProfileName {
+    user_id: Uuid,
+    pub(crate) name: String,
+}
+
+impl HasUserId for ProfileName {
+    fn user_id(&self) -> Uuid {
+        self.user_id
+    }
+}
+
+pub type ActorName<'a> = (Option<Uuid>, &'a mut Option<String>);
+
+pub trait HasActorNames {
+    fn actor_names(&mut self) -> Vec<ActorName<'_>>;
+}
+
+pub async fn add_actor_names<T: HasActorNames + Send>(identity: &dyn IdentityPort, rows: &mut [T]) {
+    let ids: Vec<Uuid> = rows
+        .iter_mut()
+        .flat_map(HasActorNames::actor_names)
+        .filter_map(|(id, _)| id)
+        .collect();
+    if ids.is_empty() {
+        return;
+    }
+    let names = identity.names(&ids).await;
+    for (id, name) in rows.iter_mut().flat_map(HasActorNames::actor_names) {
+        *name = id.and_then(|id| names.get(&id).cloned());
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
