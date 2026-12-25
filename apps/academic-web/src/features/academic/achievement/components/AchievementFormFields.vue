@@ -109,7 +109,7 @@ function asStr(val: AcceptableValue): string {
     label="Nama prestasi"
     :for="`${idPrefix}-name`"
     :error="nameError"
-    :has-value="Boolean(name)"
+    :floating="Boolean(name)"
     class="sm:col-span-2"
     required
   >
@@ -180,7 +180,7 @@ function asStr(val: AcceptableValue): string {
   <FloatingLabelField
     label="Peringkat"
     :for="`${idPrefix}-rank`"
-    :has-value="Boolean(rank)"
+    :floating="Boolean(rank)"
   >
     <Input
       :id="`${idPrefix}-rank`"

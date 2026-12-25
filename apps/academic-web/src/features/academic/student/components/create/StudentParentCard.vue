@@ -96,7 +96,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="Nama Lengkap"
         :for="`parent-name-${index}`"
-        :has-value="Boolean(parent.name)"
+        :floating="Boolean(parent.name)"
       >
         <Input
           :id="`parent-name-${index}`"
@@ -109,7 +109,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="NIK (16 digit)"
         :for="`parent-nik-${index}`"
-        :has-value="Boolean(parent.nik)"
+        :floating="Boolean(parent.nik)"
       >
         <Input
           :id="`parent-nik-${index}`"
@@ -123,7 +123,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="Tempat Lahir"
         :for="`parent-bplace-${index}`"
-        :has-value="Boolean(parent.birthPlace)"
+        :floating="Boolean(parent.birthPlace)"
       >
         <Input
           :id="`parent-bplace-${index}`"
@@ -200,7 +200,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       <FloatingLabelField
         label="No. HP (opsional)"
         :for="`parent-phone-${index}`"
-        :has-value="Boolean(parent.phone)"
+        :floating="Boolean(parent.phone)"
       >
         <Input
           :id="`parent-phone-${index}`"

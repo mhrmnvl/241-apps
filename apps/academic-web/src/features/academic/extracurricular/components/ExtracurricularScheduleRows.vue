@@ -110,7 +110,7 @@ const emit = defineEmits<{
         <FloatingLabelField
           label="Tempat"
           :for="`${idPrefix}-place-${index}`"
-          :has-value="Boolean(schedule.place)"
+          :floating="Boolean(schedule.place)"
         >
           <Input
             :id="`${idPrefix}-place-${index}`"

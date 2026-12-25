@@ -50,7 +50,7 @@ const emit = defineEmits<{
     <FloatingLabelField
       label="Nama ekstrakurikuler"
       :for="`${idPrefix}-name`"
-      :has-value="Boolean(name)"
+      :floating="Boolean(name)"
       :error="nameError"
       required
     >
@@ -96,7 +96,7 @@ const emit = defineEmits<{
   <FloatingLabelField
     label="Deskripsi"
     :for="`${idPrefix}-desc`"
-    :has-value="Boolean(description)"
+    :floating="Boolean(description)"
     :error="descriptionError"
   >
     <Textarea
