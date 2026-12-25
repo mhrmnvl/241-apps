@@ -25,6 +25,7 @@ const emit = defineEmits<{
 <template>
   <Dialog
     :open="open"
+    :busy="acting"
     @update:open="(next) => !next && emit('close')"
   >
     <DialogContent size="md">

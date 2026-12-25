@@ -66,6 +66,7 @@ const {
 <template>
   <Dialog
     :open="open"
+    :busy="submitting"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent

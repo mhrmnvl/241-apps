@@ -39,6 +39,7 @@ const emit = defineEmits<{
 <template>
   <Dialog
     :open="open"
+    :busy="isPromoting"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent

@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
-import { FileDropzone } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FileDropzone, FormDialog } from '@mts241alikhlash/ui'
 import type { LetterDetail } from '../types'
 
 const props = defineProps<{
@@ -59,66 +48,31 @@ async function submitUpload() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="
+      replacing
+        ? 'Ganti Scan Surat Bertanda Tangan'
+        : 'Unggah Scan Surat Bertanda Tangan'
+    "
+    description="Unggah pindaian surat fisik yang sudah ditandatangani dan distempel sebagai arsip digital resmi."
+    submit-label="Simpan Arsip Scan"
+    submitting-label="Mengunggah..."
+    :submitting="uploading"
+    :submit-disabled="!selectedFile"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="submitUpload"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{
-            replacing
-              ? 'Ganti Scan Surat Bertanda Tangan'
-              : 'Unggah Scan Surat Bertanda Tangan'
-          }}
-        </DialogTitle>
-        <DialogDescription>
-          Unggah pindaian surat fisik yang sudah ditandatangani dan distempel
-          sebagai arsip digital resmi.
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody class="space-y-4">
-        <Alert
-          v-if="errorMessage"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription>{{ errorMessage }}</AlertDescription>
-        </Alert>
-
-        <FileDropzone
-          accept=".pdf,.jpg,.jpeg,.png,.webp"
-          hint="Format PDF, JPG, PNG, atau WebP maksimal 10 MB"
-          :file-name="selectedFile?.name ?? null"
-          clearable
-          :disabled="uploading"
-          aria-label="Unggah scan bertanda tangan"
-          @change="onFileChange"
-          @clear="selectedFile = null"
-        />
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="uploading"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          :disabled="!selectedFile || uploading"
-          @click="() => void submitUpload()"
-        >
-          {{ uploading ? 'Mengunggah...' : 'Simpan Arsip Scan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <FileDropzone
+      accept=".pdf,.jpg,.jpeg,.png,.webp"
+      hint="Format PDF, JPG, PNG, atau WebP maksimal 10 MB"
+      :file-name="selectedFile?.name ?? null"
+      clearable
+      :disabled="uploading"
+      aria-label="Unggah scan bertanda tangan"
+      @change="onFileChange"
+      @clear="selectedFile = null"
+    />
+  </FormDialog>
 </template>

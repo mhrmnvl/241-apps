@@ -53,7 +53,10 @@ const saveMutation = useMutation({
 </script>
 
 <template>
-  <Dialog v-model:open="open">
+  <Dialog
+    v-model:open="open"
+    :busy="saveMutation.isPending.value"
+  >
     <DialogContent
       size="md"
       @open-auto-focus.prevent

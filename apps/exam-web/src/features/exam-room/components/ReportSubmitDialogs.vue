@@ -47,8 +47,8 @@ function pick(row: RoomReportSummary, event: Event) {
 
 <template>
   <Dialog
-    :open="confirmOpen"
-    @update:open="(open) => !running && (confirmOpen = open)"
+    v-model:open="confirmOpen"
+    :busy="running"
   >
     <DialogContent size="xl">
       <DialogHeader standard>

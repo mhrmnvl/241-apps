@@ -79,9 +79,8 @@ function pick(key: string, event: Event) {
 <template>
   <Dialog
     :open="open"
-    @update:open="
-      (value) => !running && (value ? emit('update:open', true) : close())
-    "
+    :busy="running"
+    @update:open="close"
   >
     <DialogContent size="xl">
       <DialogHeader standard>

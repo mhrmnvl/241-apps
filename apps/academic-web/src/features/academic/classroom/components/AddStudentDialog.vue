@@ -95,6 +95,7 @@ function toggleAll(checked: boolean) {
 <template>
   <Dialog
     :open="open"
+    :busy="enrolling"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="xl">

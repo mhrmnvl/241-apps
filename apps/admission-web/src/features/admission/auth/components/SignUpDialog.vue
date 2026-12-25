@@ -68,7 +68,8 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
   <Dialog
     :open="modelValue"
-    @update:open="(value) => !isPending && emit('update:modelValue', value)"
+    :busy="isPending"
+    @update:open="emit('update:modelValue', $event)"
   >
     <DialogContent size="md">
       <DialogHeader standard>

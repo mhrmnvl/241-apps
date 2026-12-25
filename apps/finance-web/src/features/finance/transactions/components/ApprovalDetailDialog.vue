@@ -41,6 +41,7 @@ const emit = defineEmits<{
 <template>
   <Dialog
     :open="open"
+    :busy="approving || rejecting"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent

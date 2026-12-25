@@ -52,6 +52,7 @@ async function copy() {
 <template>
   <Dialog
     :open="open"
+    :busy="take.saving.value"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="xl">
@@ -148,6 +149,7 @@ async function copy() {
         <Button
           type="button"
           variant="outline"
+          :disabled="take.saving.value"
           @click="emit('update:open', false)"
         >
           Batal

@@ -1,17 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { FileDropzone } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FileDropzone, FormDialog } from '@mts241alikhlash/ui'
 import { validateProofFileSelection } from '../../shared/schemas/proofSchema'
 import type { StudentPaymentItem } from '../../shared/types'
 
@@ -70,77 +59,37 @@ function submitProof() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`Unggah Bukti${payment ? ` (${payment.receiptNumber})` : ''}`"
+    description="Unggah atau ganti berkas bukti pembayaran berformat PDF, JPG, atau PNG maksimal 5 MB."
+    submit-label="Unggah Bukti"
+    submitting-label="Mengunggah..."
+    submit-test-id="submit-payment-proof-button"
+    :submitting="submitting"
+    :error-message="errorMessage"
+    data-testid="payment-proof-upload-dialog"
     @update:open="emit('update:open', $event)"
+    @submit="submitProof"
   >
-    <DialogContent
-      size="md"
-      data-testid="payment-proof-upload-dialog"
+    <FileDropzone
+      accept=".pdf,.jpg,.jpeg,.png"
+      hint="Format PDF, JPG, atau PNG (maks. 5 MB)"
+      :file-name="proofFile?.name ?? payment?.proofFile?.originalName ?? null"
+      :clearable="Boolean(proofFile)"
+      :invalid="Boolean(proofError)"
+      :disabled="submitting"
+      aria-label="Unggah berkas bukti pembayaran"
+      @change="handleProofChange"
+      @clear="clearProof"
+    />
+
+    <p
+      v-if="proofError"
+      role="alert"
+      class="text-control text-destructive"
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          Unggah Bukti{{ payment ? ` (${payment.receiptNumber})` : '' }}
-        </DialogTitle>
-        <DialogDescription>
-          Unggah atau ganti berkas bukti pembayaran berformat PDF, JPG, atau PNG
-          maksimal 5 MB.
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody class="space-y-3">
-        <Alert
-          v-if="errorMessage"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription>{{ errorMessage }}</AlertDescription>
-        </Alert>
-
-        <FileDropzone
-          accept=".pdf,.jpg,.jpeg,.png"
-          hint="Format PDF, JPG, atau PNG (maks. 5 MB)"
-          :file-name="
-            proofFile?.name ?? payment?.proofFile?.originalName ?? null
-          "
-          :clearable="Boolean(proofFile)"
-          :invalid="Boolean(proofError)"
-          :disabled="submitting"
-          aria-label="Unggah berkas bukti pembayaran"
-          @change="handleProofChange"
-          @clear="clearProof"
-        />
-
-        <p
-          v-if="proofError"
-          role="alert"
-          class="text-control text-destructive"
-        >
-          {{ proofError }}
-        </p>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="submitting"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          :disabled="submitting"
-          data-testid="submit-payment-proof-button"
-          @click="submitProof"
-        >
-          {{ submitting ? 'Mengunggah...' : 'Unggah Bukti' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+      {{ proofError }}
+    </p>
+  </FormDialog>
 </template>

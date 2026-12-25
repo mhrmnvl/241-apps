@@ -106,6 +106,7 @@ function close() {
 <template>
   <Dialog
     :open="open"
+    :busy="busy"
     @update:open="(value: boolean) => !value && close()"
   >
     <DialogContent
@@ -164,6 +165,7 @@ function close() {
         <Button
           type="button"
           variant="outline"
+          :disabled="busy"
           @click="close"
         >
           Batal

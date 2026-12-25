@@ -44,6 +44,7 @@ const {
 <template>
   <Dialog
     :open="open"
+    :busy="isSaving"
     @update:open="open = $event"
   >
     <DialogContent class="sm:max-w-xl flex flex-col gap-0 p-0 overflow-hidden">

@@ -71,6 +71,7 @@ function handleTransfer() {
 <template>
   <Dialog
     :open="open"
+    :busy="loading"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">

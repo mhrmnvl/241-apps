@@ -87,6 +87,7 @@ function handleConfirmRollover() {
 <template>
   <Dialog
     :open="open"
+    :busy="isRollingOver"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">

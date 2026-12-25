@@ -79,6 +79,7 @@ function submitSelection() {
 <template>
   <Dialog
     :open="open"
+    :busy="submitting"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="xl">

@@ -87,17 +87,13 @@ async function upload() {
   result.value = outcome.data
   emit('imported')
 }
-
-function close(open: boolean) {
-  if (!open && uploading.value) return
-  emit('update:open', open)
-}
 </script>
 
 <template>
   <Dialog
     :open="open"
-    @update:open="close"
+    :busy="uploading"
+    @update:open="emit('update:open', $event)"
   >
     <DialogContent size="xl">
       <DialogHeader standard>
@@ -148,7 +144,7 @@ function close(open: boolean) {
           <Button
             variant="outline"
             :disabled="uploading"
-            @click="close(false)"
+            @click="emit('update:open', false)"
           >
             Batal
           </Button>
@@ -161,7 +157,7 @@ function close(open: boolean) {
         </template>
         <Button
           v-else
-          @click="close(false)"
+          @click="emit('update:open', false)"
         >
           Tutup
         </Button>

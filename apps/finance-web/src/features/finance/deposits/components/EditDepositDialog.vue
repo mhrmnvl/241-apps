@@ -47,6 +47,7 @@ function onToggle(key: string, event: Event) {
 <template>
   <Dialog
     :open="target !== null"
+    :busy="submitting"
     @update:open="(val) => val || emit('close')"
   >
     <DialogContent

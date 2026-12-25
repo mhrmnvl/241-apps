@@ -625,9 +625,7 @@ describe('PaymentsView', () => {
     await proofInput.trigger('change')
     await flushPromises()
 
-    await proofDialog
-      .get('[data-testid="submit-payment-proof-button"]')
-      .trigger('click')
+    await proofDialog.get('form').trigger('submit')
     await flushPromises()
 
     expect(paymentsApi.uploadProof).toHaveBeenCalledWith('pay-1', nextFile)
