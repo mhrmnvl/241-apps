@@ -13,7 +13,7 @@ use uuid::Uuid;
 use wiremock::matchers::{method, path, path_regex};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-use crate::common::{MockIdentityPort, build_single_server_state};
+use crate::common::{MockIdentityPort, RecordedAuditLog, build_single_server_state};
 
 pub(crate) type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
@@ -72,6 +72,7 @@ pub(crate) struct World {
     pub pool: PgPool,
     pub server: MockServer,
     pub app: Router,
+    pub audit_log: Arc<RecordedAuditLog>,
     pub rooms: Vec<Room>,
     pub source_year: Uuid,
     pub target_year: Uuid,
@@ -115,11 +116,9 @@ impl World {
                 "semesters.create",
             ],
         ));
-        let app = build_router(build_single_server_state(
-            pool.clone(),
-            &server.uri(),
-            identity,
-        )?);
+        let audit_log = RecordedAuditLog::shared();
+        let mut state = build_single_server_state(pool.clone(), &server.uri(), identity)?;
+        state.audit_log = audit_log.clone();
         let rooms = (0..=NO_SEATS)
             .map(|index| Room {
                 id: Uuid::new_v4(),
@@ -134,7 +133,8 @@ impl World {
         let world = Self {
             pool,
             server,
-            app,
+            app: build_router(state),
+            audit_log,
             rooms,
             source_year: Uuid::new_v4(),
             target_year: Uuid::new_v4(),

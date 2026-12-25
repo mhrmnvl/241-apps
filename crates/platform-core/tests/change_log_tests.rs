@@ -9,7 +9,7 @@ use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, safe_write_audit};
 use platform_core::auth::{AuthenticatedUser, HasIdentityPort};
-use platform_core::change_log::{add_change_detail, skip_change_log, with_change_log};
+use platform_core::change_log::{skip_change_log, with_change_log};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use serde_json::{Value, json};
@@ -69,7 +69,6 @@ async fn create(_user: AuthenticatedUser) -> (StatusCode, Json<Value>) {
 }
 
 async fn change(_user: AuthenticatedUser, Path(_id): Path<String>) -> StatusCode {
-    add_change_detail("reason", "moved");
     StatusCode::NO_CONTENT
 }
 
@@ -176,7 +175,6 @@ async fn records_who_changed_which_record() -> TestResult {
         assert_eq!(entry.resource_id.as_deref(), Some(RECORD));
         assert_eq!(entry.user_agent.as_deref(), Some("test-browser"));
         let metadata = entry.metadata.as_ref().ok_or("no metadata")?;
-        assert_eq!(metadata["reason"], "moved");
         assert!(
             !serde_json::to_string(&entry.metadata)?.contains("private"),
             "query values stay out of the history"

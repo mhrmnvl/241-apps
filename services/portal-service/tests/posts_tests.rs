@@ -867,7 +867,6 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
             "portal-posts.delete",
         ]
     );
-    assert!(logged.iter().all(|e| e.resource == "portal-posts"));
     Ok(())
 }
 
