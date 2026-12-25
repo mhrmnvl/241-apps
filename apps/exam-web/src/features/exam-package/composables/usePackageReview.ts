@@ -1,16 +1,13 @@
 import { computed, ref, toValue, type MaybeRefOrGetter, type Ref } from 'vue'
-import type { QuestionDetail } from '@/features/exam-bank/types'
 import {
   examPackageService,
   type ChangeResult,
 } from '../services/examPackageService'
-import type { ExamPackageView } from '../types'
-
-const BATCH = 8
+import type { ExamPackagePrintItem, ExamPackageView } from '../types'
 
 export function usePackageReview(id: MaybeRefOrGetter<string>) {
   const pkg = ref<ExamPackageView | null>(null)
-  const questions = ref<Record<string, QuestionDetail>>({})
+  const questions = ref<Record<string, ExamPackagePrintItem>>({})
   const notes = ref<Record<string, string>>({})
   const loading = ref(true)
   const loadFailed = ref(false)
@@ -26,18 +23,6 @@ export function usePackageReview(id: MaybeRefOrGetter<string>) {
     () => canReview.value && !loading.value && unreadable.value.size === 0,
   )
 
-  async function readQuestion(questionId: string) {
-    try {
-      const question = await examPackageService.loadQuestion(
-        toValue(id),
-        questionId,
-      )
-      return question ?? undefined
-    } catch {
-      return undefined
-    }
-  }
-
   async function load() {
     const ticket = ++latest
     loading.value = true
@@ -50,21 +35,18 @@ export function usePackageReview(id: MaybeRefOrGetter<string>) {
       if (ticket !== latest) return
       pkg.value = found
       notFound.value = found === null
-      const items = found?.items ?? []
-      for (let start = 0; start < items.length; start += BATCH) {
-        const slice = items.slice(start, start + BATCH)
-        const read = await Promise.all(
-          slice.map((item) => readQuestion(item.questionId)),
-        )
+      if (found) {
+        const read = await examPackageService
+          .loadQuestions(toValue(id))
+          .catch(() => [])
         if (ticket !== latest) return
-        read.forEach((question, index) => {
-          const questionId = slice[index].questionId
-          if (question) {
-            questions.value = { ...questions.value, [questionId]: question }
-          } else {
-            unreadable.value = new Set([...unreadable.value, questionId])
-          }
-        })
+        const byId = new Map(read.map((item) => [item.questionId, item]))
+        questions.value = Object.fromEntries(byId)
+        unreadable.value = new Set(
+          found.items
+            .map((item) => item.questionId)
+            .filter((questionId) => !byId.has(questionId)),
+        )
       }
     } catch {
       if (ticket !== latest) return

@@ -4,16 +4,16 @@ import { ref } from 'vue'
 import type { ExamPackageView } from '../types'
 import { usePackageReview } from './usePackageReview'
 
-const { loadPackage, loadQuestion, approve, returnPackage } = vi.hoisted(
+const { loadPackage, loadQuestions, approve, returnPackage } = vi.hoisted(
   () => ({
     loadPackage: vi.fn(),
-    loadQuestion: vi.fn(),
+    loadQuestions: vi.fn(),
     approve: vi.fn(),
     returnPackage: vi.fn(),
   }),
 )
 vi.mock('../services/examPackageService', () => ({
-  examPackageService: { loadPackage, loadQuestion, approve, returnPackage },
+  examPackageService: { loadPackage, loadQuestions, approve, returnPackage },
 }))
 
 const view = (count = 3, status: ExamPackageView['status'] = 'SUBMITTED') =>
@@ -39,22 +39,21 @@ const view = (count = 3, status: ExamPackageView['status'] = 'SUBMITTED') =>
     })),
   }) satisfies ExamPackageView
 
+const questions = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    questionId: `q${index + 1}`,
+    type: 'TRUE_FALSE',
+    bodyHtml: `<p>q${index + 1}</p>`,
+    content: { answer: { value: true } },
+    points: 2,
+  }))
+
 async function loaded(
   count = 3,
   status: ExamPackageView['status'] = 'SUBMITTED',
 ) {
   loadPackage.mockResolvedValue(view(count, status))
-  loadQuestion.mockImplementation((_id: string, questionId: string) =>
-    Promise.resolve({
-      id: questionId,
-      type: 'TRUE_FALSE',
-      current: {
-        bodyHtml: `<p>${questionId}</p>`,
-        content: { answer: { value: true } },
-        points: 2,
-      },
-    }),
-  )
+  loadQuestions.mockResolvedValue(questions(count))
   const review = usePackageReview(ref('p1'))
   await review.load()
   return review
@@ -63,31 +62,12 @@ async function loaded(
 describe('usePackageReview', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('loads the package and every question of it', async () => {
+  it('loads the package and every question of it with one request', async () => {
     const review = await loaded(3)
 
     expect(review.pkg.value?.items).toHaveLength(3)
     expect(Object.keys(review.questions.value)).toEqual(['q1', 'q2', 'q3'])
-    expect(loadQuestion).toHaveBeenCalledWith('p1', 'q2')
-  })
-
-  it('never asks for more than eight questions at a time', async () => {
-    let running = 0
-    let peak = 0
-    loadPackage.mockResolvedValue(view(20))
-    loadQuestion.mockImplementation(async (_id: string, questionId: string) => {
-      running += 1
-      peak = Math.max(peak, running)
-      await new Promise((resolve) => setTimeout(resolve, 1))
-      running -= 1
-      return { id: questionId, type: 'TRUE_FALSE', current: {} }
-    })
-    const review = usePackageReview(ref('p1'))
-
-    await review.load()
-
-    expect(peak).toBeLessThanOrEqual(8)
-    expect(Object.keys(review.questions.value)).toHaveLength(20)
+    expect(loadQuestions).toHaveBeenCalledExactlyOnceWith('p1')
   })
 
   it('can only review a package that waits for it', async () => {
@@ -165,11 +145,7 @@ describe('usePackageReview', () => {
 
   it('keeps the page when one question cannot be read, and holds back the decision', async () => {
     const review = await loaded(3)
-    loadQuestion.mockImplementation((_id: string, questionId: string) =>
-      questionId === 'q2'
-        ? Promise.reject(new Error('down'))
-        : Promise.resolve({ id: questionId, type: 'TRUE_FALSE', current: {} }),
-    )
+    loadQuestions.mockResolvedValue([questions(3)[0], questions(3)[2]])
 
     await review.load()
 
@@ -177,18 +153,25 @@ describe('usePackageReview', () => {
     expect(review.pkg.value?.items).toHaveLength(3)
     expect([...review.unreadable.value]).toEqual(['q2'])
     expect(review.canDecide.value).toBe(false)
+
+    loadQuestions.mockRejectedValue(new Error('down'))
+    await review.load()
+
+    expect(review.loadFailed.value).toBe(false)
+    expect(review.unreadable.value.size).toBe(3)
+    expect(review.canDecide.value).toBe(false)
   })
 
   it('holds back the decision while the questions are still loading', async () => {
     loadPackage.mockResolvedValue(view(2))
     let release: (value: unknown) => void = () => undefined
-    loadQuestion.mockReturnValue(new Promise((resolve) => (release = resolve)))
+    loadQuestions.mockReturnValue(new Promise((resolve) => (release = resolve)))
     const review = usePackageReview(ref('p1'))
     const loading = review.load()
     await flushPromises()
 
     expect(review.canDecide.value).toBe(false)
-    release({ id: 'x', type: 'TRUE_FALSE', current: {} })
+    release(questions(2))
     await loading
     expect(review.canDecide.value).toBe(true)
   })
