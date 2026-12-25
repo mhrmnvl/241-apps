@@ -69,7 +69,7 @@ server {
     listen 9999;
     default_type application/json;
     location / {
-        return 200 '{"port":"\$http_x_port","uri":"\$request_uri","host":"\$host","forwardedFor":"\$http_x_forwarded_for","proto":"\$http_x_forwarded_proto","size":"\$http_content_length"}';
+        return 200 '{"port":"\$http_x_port","uri":"\$request_uri","host":"\$host","forwardedFor":"\$http_x_forwarded_for","proto":"\$http_x_forwarded_proto","serviceKey":"\$http_x_provisioning_token","size":"\$http_content_length"}';
     }
     location = /auth/broken {
         return 503 '{"statusCode":503,"message":"from the service"}';

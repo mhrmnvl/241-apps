@@ -35,10 +35,11 @@ expect "type of the refusal" "$(header content-type)" application/json
 expect "refusal" "$(json statusCode <"$tmp/body")" 404
 
 academic="$(host_of academic)"
-expect "service" "$(status -H "Host: $academic" -H 'Sec-Fetch-Mode: cors' -H 'X-Forwarded-For: 9.9.9.9, 1.2.3.4, 5.6.7.8' "$gateway/students/1?page=2")" 200
+expect "service" "$(status -H "Host: $academic" -H 'Sec-Fetch-Mode: cors' -H 'X-Forwarded-For: 9.9.9.9, 1.2.3.4, 5.6.7.8' -H 'X-Provisioning-Token: leaked' "$gateway/students/1?page=2")" 200
 expect "service port" "$(json port <"$tmp/body")" 3900
 expect "path" "$(json uri <"$tmp/body")" "/students/1?page=2"
 expect "host" "$(json host <"$tmp/body")" "$academic"
+expect "service key from outside" "$(json serviceKey <"$tmp/body")" ""
 expect "protocol" "$(json proto <"$tmp/body")" https
 expect "address third from the end" "$(json forwardedFor <"$tmp/body" | awk -F', ' '{ print $(NF - 2) }')" 1.2.3.4
 expect "health" "$(status -H "Host: $academic" "$gateway/health/student")" 200
