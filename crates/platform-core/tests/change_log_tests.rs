@@ -175,6 +175,7 @@ async fn records_who_changed_which_record() -> TestResult {
         assert_eq!(entry.resource_id.as_deref(), Some(RECORD));
         assert_eq!(entry.user_agent.as_deref(), Some("test-browser"));
         let metadata = entry.metadata.as_ref().ok_or("no metadata")?;
+        assert!(metadata["path"].is_string());
         assert!(
             !serde_json::to_string(&entry.metadata)?.contains("private"),
             "query values stay out of the history"
