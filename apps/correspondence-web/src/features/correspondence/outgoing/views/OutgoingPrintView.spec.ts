@@ -311,4 +311,44 @@ describe('OutgoingPrintView', () => {
     expect(mockRouterPush).toHaveBeenCalledWith('/outgoing/letter-reserved-1')
     wrapper.unmount()
   })
+
+  it('warns before printing when the logo, stamp or signature fails to load', async () => {
+    vi.mocked(outgoingService.downloadSnapshotAssetOrNull).mockImplementation(
+      (_id, slot) =>
+        slot === 'signature'
+          ? Promise.reject(new Error('offline'))
+          : Promise.resolve(null),
+    )
+    const wrapper = mountPrintView()
+    await flushPromises()
+
+    const warning = wrapper.get('[data-testid="letter-parts-failed"]')
+    expect(warning.classes()).toContain('no-print')
+    expect(warning.text()).toContain('sebelum mencetak')
+
+    vi.mocked(outgoingService.downloadSnapshotAssetOrNull).mockResolvedValue(
+      null,
+    )
+    await warning.get('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="letter-parts-failed"]').exists()).toBe(
+      false,
+    )
+  })
+
+  it('warns before printing a draft when the letterhead settings fail to load', async () => {
+    vi.mocked(outgoingService.getById).mockResolvedValue({
+      ...issuedLetter,
+      status: 'DRAFT',
+    })
+    vi.mocked(settingsService.getSetting).mockRejectedValue(
+      new Error('offline'),
+    )
+    const wrapper = mountPrintView()
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="letter-parts-failed"]').text()).toContain(
+      'sebelum mencetak',
+    )
+  })
 })

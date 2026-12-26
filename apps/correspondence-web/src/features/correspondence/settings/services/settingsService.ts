@@ -34,11 +34,7 @@ export const settingsService = {
     hasAssetKey: boolean,
   ): Promise<Blob | null> => {
     if (!hasAssetKey) return null
-    try {
-      return await settingsApi.downloadAsset(slot)
-    } catch {
-      return null
-    }
+    return settingsApi.downloadAsset(slot)
   },
 
   listSigners: (): Promise<CorrespondenceSigner[]> => settingsApi.listSigners(),
@@ -63,10 +59,6 @@ export const settingsService = {
     hasSignatureKey: boolean,
   ): Promise<Blob | null> => {
     if (!hasSignatureKey) return null
-    try {
-      return await settingsApi.downloadSignature(id)
-    } catch {
-      return null
-    }
+    return settingsApi.downloadSignature(id)
   },
 }

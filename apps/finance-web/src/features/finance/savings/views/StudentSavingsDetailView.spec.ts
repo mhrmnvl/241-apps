@@ -348,4 +348,19 @@ describe('StudentSavingsDetailView', () => {
     )
     wrapper.unmount()
   })
+
+  it('says on the slip that the letterhead failed to load', async () => {
+    vi.mocked(identityClient.GET).mockRejectedValue(new Error('offline'))
+    const { wrapper } = mountView()
+    await flushPromises()
+
+    await wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Cetak Slip'))!
+      .trigger('click')
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-testid="savings-slip-print-dialog"]')
+    expect(dialog.get('[role="alert"]').text()).toContain('Kop slip')
+  })
 })

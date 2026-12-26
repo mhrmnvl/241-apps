@@ -72,7 +72,7 @@ export function useOutgoingEditorData(
       ) ?? null,
   )
 
-  const assetUrls = useLetterSnapshotAssets({
+  const { assetUrls } = useLetterSnapshotAssets({
     mode: 'editor',
     letter: computed(() => letterQuery.data.value),
     setting: computed(() => settingQuery.data.value),

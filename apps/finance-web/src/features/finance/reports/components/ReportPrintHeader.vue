@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { formatDate, todayWib } from '@mts241alikhlash/web-shared/utils/format'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
 import { reportsService } from '../services/reportsService'
 import { queryKeys } from '@/shared/queryKeys'
 
@@ -11,11 +12,22 @@ defineProps<{
   fundLabel?: string
 }>()
 
-const { data: letterhead } = useQuery({
+const { data: letterhead, isError } = useQuery({
   queryKey: queryKeys.reportsLetterhead,
   queryFn: () => reportsService.getLetterhead(),
   staleTime: 5 * 60_000,
 })
+
+watch(
+  isError,
+  (failed) => {
+    if (!failed) return
+    toast.error(
+      'Kop laporan gagal dimuat. Muat ulang halaman sebelum mencetak.',
+    )
+  },
+  { immediate: true },
+)
 
 const codesLine = computed(() => {
   const parts: string[] = []

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { Printer } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -66,6 +67,14 @@ const letterhead = computed(() => letterheadQuery.data.value ?? null)
       </DialogHeader>
 
       <DialogBody>
+        <ServiceUnavailable
+          v-if="letterheadQuery.isError.value"
+          class="no-print"
+          subject="Kop slip"
+          message="Slip di bawah ini belum memakai kop madrasah. Muat ulang dulu sebelum mencetak."
+          :retry="() => void letterheadQuery.refetch()"
+          :is-retrying="letterheadQuery.isFetching.value"
+        />
         <SavingsSlipPrintContent
           v-if="transaction"
           :transaction="transaction"

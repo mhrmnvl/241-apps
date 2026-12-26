@@ -84,11 +84,7 @@ export const outgoingService = {
     hasAssetKey: boolean,
   ): Promise<Blob | null> => {
     if (!hasAssetKey) return null
-    try {
-      return await outgoingApi.downloadSnapshotAsset(id, slot)
-    } catch {
-      return null
-    }
+    return outgoingApi.downloadSnapshotAsset(id, slot)
   },
 
   getContext: (): Promise<LookupContext> => outgoingApi.getContext(),

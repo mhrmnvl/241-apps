@@ -420,4 +420,15 @@ describe('CounselingLetterPrintDocument & CounselingLetterEvidenceAppendix', () 
     ).toBe(false)
     emptyWrapper.unmount()
   })
+
+  it('shows on the letter which picture failed to load', async () => {
+    vi.mocked(counselingClient.GET).mockRejectedValue(new Error('offline'))
+
+    const wrapper = mount(CounselingLetterPrintDocument, {
+      props: { letter: createBaseLetter() },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Stempel Madrasah gagal dimuat')
+  })
 })

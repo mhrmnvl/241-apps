@@ -112,30 +112,15 @@ export const reportsService = {
   ): Promise<SavingsCardReport> => reportsApi.getSavingsCard(userId, query),
 
   async getLetterhead(): Promise<SchoolUnitLetterhead | null> {
-    try {
-      const result = await reportsApi.getLetterhead()
-      return result ?? null
-    } catch {
-      return null
-    }
+    return (await reportsApi.getLetterhead()) ?? null
   },
 
   async listAcademicYears(): Promise<AcademicYearRefItem[]> {
-    try {
-      const result = await reportsApi.listAcademicYears()
-      return result ?? []
-    } catch {
-      return []
-    }
+    return (await reportsApi.listAcademicYears()) ?? []
   },
 
   async listSemesters(): Promise<SemesterRefItem[]> {
-    try {
-      const result = await reportsApi.listSemesters()
-      return result ?? []
-    } catch {
-      return []
-    }
+    return (await reportsApi.listSemesters()) ?? []
   },
 
   async exportExcel(

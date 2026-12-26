@@ -50,7 +50,7 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
     )
   })
 
-  const assetUrls = useLetterSnapshotAssets({
+  const { assetUrls, failedAssets } = useLetterSnapshotAssets({
     mode: 'print',
     letter: computed(() => letterQuery.data.value),
     setting: computed(() => settingQuery.data.value),
@@ -74,6 +74,15 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
     ),
   )
 
+  const failedQueries = computed(() =>
+    [settingQuery, signersQuery].filter((query) => query.isError.value),
+  )
+
+  function reloadFailedParts() {
+    for (const query of failedQueries.value) void query.refetch()
+    for (const asset of failedAssets.value) void asset.reload()
+  }
+
   return {
     letter: letterQuery.data,
     isPending: letterQuery.isPending,
@@ -84,6 +93,10 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
     resolvedLetterhead,
     resolvedSigner,
     assetUrls,
+    hasFailedParts: computed(
+      () => failedQueries.value.length + failedAssets.value.length > 0,
+    ),
+    reloadFailedParts,
     downloadArchive: downloadLetterArchiveWithToast,
   }
 }
