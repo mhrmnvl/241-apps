@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
 use service_kit::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
 pub use super::session_repo::{
@@ -10,14 +10,14 @@ pub use super::session_repo::{
 };
 
 pub async fn update_user_password(
-    pool: &PgPool,
+    executor: impl PgExecutor<'_>,
     user_id: Uuid,
     password_hash: &str,
 ) -> Result<(), AppError> {
     sqlx::query("UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2")
         .bind(password_hash)
         .bind(user_id)
-        .execute(pool)
+        .execute(executor)
         .await?;
     Ok(())
 }

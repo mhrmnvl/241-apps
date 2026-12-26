@@ -164,7 +164,7 @@ pub async fn revoke_user_sessions(
 }
 
 pub async fn revoke_all_other_sessions(
-    pool: &PgPool,
+    executor: impl PgExecutor<'_>,
     user_id: Uuid,
     keep_session_id: Uuid,
 ) -> Result<(), AppError> {
@@ -175,7 +175,7 @@ pub async fn revoke_all_other_sessions(
     )
     .bind(user_id)
     .bind(keep_session_id)
-    .execute(pool)
+    .execute(executor)
     .await?;
     Ok(())
 }

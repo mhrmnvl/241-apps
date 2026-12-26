@@ -29,7 +29,9 @@ pub async fn execute(
         return Err(AppError::bad_request("PASSWORD_UNCHANGED"));
     }
     let new_hash = state.password.hash(&dto.new_password).await?;
-    commands::update_user_password(&state.pool, user_id, &new_hash).await?;
-    commands::revoke_all_other_sessions(&state.pool, user_id, current_session_id).await?;
+    let mut tx = state.pool.begin().await?;
+    commands::update_user_password(&mut *tx, user_id, &new_hash).await?;
+    commands::revoke_all_other_sessions(&mut *tx, user_id, current_session_id).await?;
+    tx.commit().await?;
     Ok(())
 }
