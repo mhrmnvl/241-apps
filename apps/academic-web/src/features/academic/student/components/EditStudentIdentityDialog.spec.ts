@@ -91,4 +91,32 @@ describe('EditStudentIdentityDialog', () => {
       }),
     )
   })
+
+  it('refuses to empty the NIS and NISN instead of keeping the old one silently', async () => {
+    await openDialog({ id: 's1', nis: '1001', nisn: '2002' })
+    for (const name of ['nis', 'nisn']) {
+      const input = document.querySelector<HTMLInputElement>(
+        `input[name="${name}"]`,
+      )!
+      input.value = ' '
+      input.dispatchEvent(new Event('input'))
+    }
+    await flushPromises()
+    document.querySelector('form')!.dispatchEvent(new Event('submit'))
+    await flushPromises()
+
+    expect(document.body.textContent).toContain('NIS tidak boleh dikosongkan.')
+    expect(document.body.textContent).toContain('NISN tidak boleh dikosongkan.')
+    expect(api.updateStudent).not.toHaveBeenCalled()
+  })
+
+  it('saves a student who has no NIS yet', async () => {
+    await openDialog({ id: 's1', nis: null, nisn: '2002' })
+    await submitForm()
+
+    expect(api.updateStudent).toHaveBeenCalledWith(
+      's1',
+      expect.objectContaining({ nis: undefined, nisn: '2002' }),
+    )
+  })
 })
