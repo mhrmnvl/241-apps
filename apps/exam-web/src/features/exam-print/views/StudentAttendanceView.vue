@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
-import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
+import {
+  formatDate,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Printer } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
+import AttendanceUploadDialog from '../components/AttendanceUploadDialog.vue'
 import PrintPreviewDialog from '../components/PrintPreviewDialog.vue'
 import StudentAttendanceTables from '../components/StudentAttendanceTables.vue'
+import { useAttendanceScans } from '../composables/useAttendanceScans'
 import { useStudentAttendanceView } from '../composables/useStudentAttendanceView'
 import AttendanceSheet from '../documents/AttendanceSheet.vue'
+import type { AttendanceRoom } from '../utils/attendanceUnits'
 
 const {
+  eventId,
   activeEvent,
   activeDay,
   activeSubject,
@@ -39,6 +46,17 @@ const {
   printEvent,
   printSheet,
 } = useStudentAttendanceView()
+
+const scans = useAttendanceScans('STUDENT', eventId)
+const { canUpload, targets, uploadOpen } = scans
+
+const scanTarget = (room: AttendanceRoom) => ({
+  key: room.key,
+  label: `${room.roomName}, ${room.subject}`,
+  day: toDateInput(room.startsAt),
+  roomId: room.roomId,
+  slotId: room.slotId ?? undefined,
+})
 </script>
 
 <template>
@@ -82,13 +100,26 @@ const {
       :filtered-subjects="filteredSubjects"
       :filtered-rooms="filteredRooms"
       :loading="loading"
+      :can-upload="canUpload"
+      :scan-of="(room) => scans.scanOf(scanTarget(room))"
       @navigate="(e, d, s) => goTo(e, d ?? null, s ?? null)"
       @preview="openPreview"
       @print-event="(e) => void printEvent(e)"
       @print-rooms="(r) => void printRooms(r)"
+      @upload="scans.startUpload(scanTarget($event))"
+      @download="scans.download"
     />
 
     <template #dialogs>
+      <AttendanceUploadDialog
+        v-if="eventId"
+        v-model:open="uploadOpen"
+        :event-id="eventId"
+        kind="STUDENT"
+        title="Unggah Daftar Hadir Peserta"
+        :targets="targets"
+        @done="scans.load"
+      />
       <PrintPreviewDialog
         v-model:open="previewOpen"
         title="Pratinjau Daftar Hadir Peserta"

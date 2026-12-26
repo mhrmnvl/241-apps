@@ -63,6 +63,7 @@ fn build_pack_room(
     let supervisors = slots
         .iter()
         .map(|slot| PrintPackSupervisorDto {
+            slot_id: slot.id,
             starts_at: slot.starts_at,
             ends_at: slot.ends_at,
             name: slot

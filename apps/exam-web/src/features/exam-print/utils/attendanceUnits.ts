@@ -14,6 +14,7 @@ export interface AttendanceRoom {
   roomId: string
   roomCode: string
   roomName: string
+  slotId: string | null
   startsAt: string
   endsAt: string
   subject: string
@@ -133,6 +134,7 @@ export function buildAttendanceDays(
           roomId: room.id,
           roomCode: room.code,
           roomName: room.name,
+          slotId: duty?.slotId ?? null,
           startsAt: group.items[0].startsAt,
           endsAt: group.items[0].endsAt,
           subject: group.subject,

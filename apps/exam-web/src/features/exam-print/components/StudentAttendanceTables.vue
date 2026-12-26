@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { ExamEvent } from '@/features/exam-event/types'
+import type { AttendanceFile } from '../attendanceFileTypes'
 import type {
   AttendanceDay,
   AttendanceRoom,
@@ -28,6 +30,8 @@ const props = defineProps<{
   search: string
   page: number
   pageSize: number
+  canUpload: boolean
+  scanOf: (room: AttendanceRoom) => AttendanceFile | undefined
 }>()
 
 const emit = defineEmits<{
@@ -44,6 +48,8 @@ const emit = defineEmits<{
   preview: [room: AttendanceRoom]
   printEvent: [event: ExamEvent]
   printRooms: [rooms: AttendanceRoom[]]
+  upload: [room: AttendanceRoom]
+  download: [file: AttendanceFile]
 }>()
 
 const eventColumns = buildPrintEventColumns({
@@ -63,10 +69,15 @@ const subjectColumns = buildAttendanceSubjectColumns({
     emit('navigate', props.activeEvent?.id ?? null, subject.dayKey, subject.id),
   onPrint: (subject) => emit('printRooms', subject.rooms),
 })
-const roomColumns = buildAttendanceRoomColumns({
-  onPreview: (room) => emit('preview', room),
-  onPrint: (room) => emit('printRooms', [room]),
-})
+const roomColumns = computed(() =>
+  buildAttendanceRoomColumns({
+    onPreview: (room) => emit('preview', room),
+    onPrint: (room) => emit('printRooms', [room]),
+    scanOf: props.scanOf,
+    onDownload: (file) => emit('download', file),
+    onUpload: props.canUpload ? (room) => emit('upload', room) : undefined,
+  }),
+)
 </script>
 
 <template>
