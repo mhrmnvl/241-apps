@@ -17,7 +17,7 @@ export async function runPool(tasks, limit) {
   return results
 }
 
-async function forward(stream, prefix, write) {
+export async function forward(stream, prefix, write) {
   const decoder = new TextDecoder()
   let pending = ''
   for await (const chunk of stream) {
