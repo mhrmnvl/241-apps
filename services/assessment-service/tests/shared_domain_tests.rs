@@ -9,6 +9,8 @@ mod competency;
 mod exam_sync;
 #[path = "shared_domain_tests/grading.rs"]
 mod grading;
+#[path = "shared_domain_tests/grading_limits.rs"]
+mod grading_limits;
 #[path = "shared_domain_tests/layout.rs"]
 mod layout;
 #[path = "shared_domain_tests/signers.rs"]
