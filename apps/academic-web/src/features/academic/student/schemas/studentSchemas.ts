@@ -52,14 +52,20 @@ const smallCount = z
   .string()
   .regex(/^([0-9]|[12][0-9]|30)?$/, 'Isi angka 0 sampai 30.')
 
-type StoredCodes = Pick<Partial<Student>, 'nisn' | 'previousSchoolNpsn'>
+type StoredCodes = Pick<Partial<Student>, 'nis' | 'nisn' | 'previousSchoolNpsn'>
 
 export const studentPersonalSchema = (
   stored: () => StoredCodes | undefined = () => undefined,
 ) =>
   z.object({
-    nis: limitedText(20),
-    nisn: optionalField('nisn', () => stored()?.nisn),
+    nis: limitedText(20).refine(
+      (value) => value.trim() || !stored()?.nis,
+      'NIS tidak boleh dikosongkan.',
+    ),
+    nisn: optionalField('nisn', () => stored()?.nisn).refine(
+      (value) => value || !stored()?.nisn,
+      'NISN tidak boleh dikosongkan.',
+    ),
     childOrder: smallCount.refine((value) => value !== '0', 'Mulai dari 1.'),
     siblingCount: smallCount,
     familyStatus: z.union([
@@ -104,7 +110,7 @@ export function toStudentUpdatePayload(
   const optional = (value: string) => value.trim() || null
   const num = (value: string) => (value === '' ? null : Number(value))
   return {
-    nis: values.nis || undefined,
+    nis: values.nis.trim() || undefined,
     nisn: values.nisn || undefined,
     childOrder: num(values.childOrder),
     siblingCount: num(values.siblingCount),

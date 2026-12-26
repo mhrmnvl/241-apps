@@ -48,13 +48,7 @@ async fn lock_and_validate_units(
     if !repo::loan_commands::all_assets_active(tx, &asset_ids).await? {
         return Err(AppError::bad_request("PARENT_ASSET_DELETED"));
     }
-    let status_ids: Vec<Uuid> = locked
-        .iter()
-        .map(|u| u.status_id)
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
-    if !repo::loan_commands::all_statuses_lendable(tx, &status_ids).await? {
+    if !repo::loan_commands::all_units_lendable(tx, unit_ids).await? {
         return Err(AppError::bad_request("UNIT_NOT_LENDABLE"));
     }
     Ok(locked)

@@ -156,7 +156,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
         records: inputRows.value.map((row) => ({
           enrollmentId: row.enrollmentId,
           status: row.status,
-          ...(row.note ? { note: row.note } : {}),
+          note: row.note.trim() || null,
         })),
       })
       return { success: true }

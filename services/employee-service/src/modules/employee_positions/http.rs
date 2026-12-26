@@ -74,6 +74,9 @@ pub(crate) async fn handle_assign_employee_position(
     Json(input): Json<CreateEmployeePositionInput>,
 ) -> Result<ApiResponse<EmployeePositionDto>, AppError> {
     assert_permissions(&user, &["employees.create"])?;
+    if input.replaces_id.is_some() {
+        assert_permissions(&user, &["employees.delete"])?;
+    }
     Ok(ApiResponse::created(
         use_cases::assign(&state.pool, query.employee_id, &input).await?,
     ))

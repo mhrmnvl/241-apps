@@ -2,12 +2,15 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
+import { toast } from 'vue-sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const clientMocks = vi.hoisted(() => ({
   financeGet: vi.fn(),
   identityGet: vi.fn(),
 }))
+
+vi.mock('vue-sonner', () => ({ toast: { error: vi.fn() } }))
 
 vi.mock('@/shared/api/clients', () => ({
   financeClient: { GET: clientMocks.financeGet },
@@ -84,6 +87,9 @@ describe('ReportPrintHeader & usePrintReport', () => {
 
     expect(wrapper.text()).not.toContain('MTs')
     expect(wrapper.text()).toContain('Laporan Neraca ISAK 35')
+    expect(toast.error).toHaveBeenCalledWith(
+      'Kop laporan gagal dimuat. Muat ulang halaman sebelum mencetak.',
+    )
     wrapper.unmount()
   })
 

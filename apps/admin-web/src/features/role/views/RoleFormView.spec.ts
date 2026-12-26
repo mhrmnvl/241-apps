@@ -159,6 +159,22 @@ describe('RoleFormView', () => {
     expect(router.currentRoute.value.path).toBe('/setting/role')
   })
 
+  it('clears the description of a role', async () => {
+    const { wrapper } = await mountFormView('/setting/role/r-1/edit')
+
+    await wrapper.get('[name="description"]').setValue(' ')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    await wrapper.get('[data-testid="confirm-save-role"]').trigger('click')
+    await flushPromises()
+
+    expect(rolesApi.updateRole).toHaveBeenCalledWith('r-1', {
+      name: 'Inventaris',
+      description: null,
+      permissionIds: ['p-1'],
+    })
+  })
+
   it('offers a retry instead of an empty form when the role fails to load', async () => {
     vi.mocked(rolesApi.getRoleById).mockRejectedValueOnce(new Error('offline'))
     const { wrapper } = await mountFormView('/setting/role/r-1/edit')

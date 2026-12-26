@@ -66,7 +66,6 @@ struct SeedRefs {
     category_electronics: Uuid,
     condition_good: Uuid,
     condition_minor: Uuid,
-    condition_major: Uuid,
     funding_bos: Uuid,
     location_a: Uuid,
     location_b: Uuid,
@@ -83,10 +82,6 @@ async fn seed_refs(pool: &PgPool) -> Result<SeedRefs, Box<dyn std::error::Error>
             .await?;
     let condition_minor: Uuid =
         sqlx::query_scalar("SELECT id FROM inventory_conditions WHERE code = 'MINOR_DAMAGE'")
-            .fetch_one(pool)
-            .await?;
-    let condition_major: Uuid =
-        sqlx::query_scalar("SELECT id FROM inventory_conditions WHERE code = 'MAJOR_DAMAGE'")
             .fetch_one(pool)
             .await?;
     let funding_bos: Uuid =
@@ -107,7 +102,6 @@ async fn seed_refs(pool: &PgPool) -> Result<SeedRefs, Box<dyn std::error::Error>
         category_electronics,
         condition_good,
         condition_minor,
-        condition_major,
         funding_bos,
         location_a,
         location_b,
@@ -823,7 +817,7 @@ async fn list_asset_units_supports_lendable_and_search_ordered_by_name_unit_id(
             "purchasePrice": 1_000_000,
             "locationId": refs.location_a,
             "statusId": AVAILABLE_STATUS_ID,
-            "conditionId": refs.condition_major
+            "conditionId": refs.condition_minor
         })),
     )
     .await?;

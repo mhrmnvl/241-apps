@@ -74,11 +74,7 @@ export const examRoomMonitorService = {
   },
 
   async loadSupervisors(roomId: string): Promise<SupervisorSlotRow[]> {
-    try {
-      return (await examRoomApi.getSupervisors(roomId)) ?? []
-    } catch {
-      return []
-    }
+    return (await examRoomApi.getSupervisors(roomId)) ?? []
   },
 
   async loadTimeline(

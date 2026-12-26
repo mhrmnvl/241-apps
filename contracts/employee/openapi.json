@@ -2039,6 +2039,13 @@
           "positionId": {
             "format": "uuid",
             "type": "string"
+          },
+          "replacesId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

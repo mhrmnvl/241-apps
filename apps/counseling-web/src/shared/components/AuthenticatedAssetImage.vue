@@ -34,9 +34,9 @@ const { url, loading, error } = useCounselingAttachment(
     :class="imgClass"
   />
   <span
-    v-else-if="error && fallbackText"
+    v-else-if="error"
     class="text-xs text-muted-foreground"
   >
-    {{ fallbackText }}
+    {{ fallbackText || `${alt} gagal dimuat` }}
   </span>
 </template>

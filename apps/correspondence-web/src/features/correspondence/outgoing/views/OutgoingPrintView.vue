@@ -26,6 +26,8 @@ const {
   resolvedLetterhead,
   resolvedSigner,
   assetUrls,
+  hasFailedParts,
+  reloadFailedParts,
   downloadArchive,
 } = useOutgoingPrintData(letterId)
 
@@ -56,6 +58,15 @@ function goBack(): void {
       @back="goBack"
       @print="triggerPrint"
       @download-archive="(item) => void downloadArchive(item)"
+    />
+
+    <ServiceUnavailable
+      v-if="hasFailedParts"
+      class="no-print"
+      data-testid="letter-parts-failed"
+      subject="Kop, cap, atau tanda tangan surat"
+      message="Surat di bawah ini belum lengkap. Muat ulang dulu sebelum mencetak."
+      :retry="reloadFailedParts"
     />
 
     <div

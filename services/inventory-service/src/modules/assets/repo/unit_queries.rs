@@ -102,7 +102,7 @@ const UNIT_SELECT_FROM: &str = "
 const UNIT_LIST_WHERE: &str = "
     WHERE u.deleted_at IS NULL
       AND a.deleted_at IS NULL
-      AND ($1::boolean IS NOT TRUE OR s.allow_transactions = true)
+      AND ($1::boolean IS NOT TRUE OR (s.allow_transactions AND c.is_usable))
       AND ($2::text IS NULL
            OR u.unit_number ILIKE $2 ESCAPE '\\'
            OR COALESCE(u.barcode, '') ILIKE $2 ESCAPE '\\'
@@ -120,6 +120,7 @@ pub(in crate::modules::assets) async fn list_units(
          FROM inventory_asset_units u
          JOIN inventory_assets a ON a.id = u.asset_id
          JOIN inventory_statuses s ON s.id = u.status_id
+         JOIN inventory_conditions c ON c.id = u.condition_id
          {UNIT_LIST_WHERE}"
     )))
     .bind(lendable)

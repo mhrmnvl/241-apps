@@ -189,6 +189,7 @@ describe('AttendanceInputView', () => {
 
     const resetInput = wrapper.find('input[placeholder="Catatan..."]')
     expect((resetInput.element as HTMLInputElement).value).toBe('')
+    await resetInput.setValue(' ')
 
     const saveBtn = wrapper
       .findAll('button')
@@ -198,6 +199,9 @@ describe('AttendanceInputView', () => {
     await flushPromises()
 
     expect(mockedBulkSave).toHaveBeenCalledTimes(1)
+    expect(mockedBulkSave.mock.calls[0]?.[0].records).toEqual([
+      { enrollmentId: 'enr-1', status: 'PRESENT', note: null },
+    ])
   })
 
   it('offers the classes the person may record, with the number of students when known', async () => {

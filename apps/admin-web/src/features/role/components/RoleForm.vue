@@ -59,17 +59,17 @@ watch(
 )
 
 const onSubmit = handleSubmit((values) => {
-  const description = values.description?.trim() || undefined
+  const description = values.description?.trim() ?? ''
   pendingPayload.value = isEditing.value
     ? {
         name: values.name,
-        description,
+        description: description || null,
         permissionIds: [...permissionIds.value],
       }
     : {
         name: values.name,
         code: values.code.toUpperCase(),
-        description,
+        description: description || undefined,
         permissionIds: [...permissionIds.value],
       }
   showConfirmAlert.value = true

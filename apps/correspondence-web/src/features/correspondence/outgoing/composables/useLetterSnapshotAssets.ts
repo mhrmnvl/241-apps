@@ -109,9 +109,7 @@ function fetchSlotBlob(
   return settingsService.downloadAssetOrNull(slot, hasKey)
 }
 
-export function useLetterSnapshotAssets(
-  source: SnapshotAssetSource,
-): ComputedRef<LetterPrintAssetUrls> {
+export function useLetterSnapshotAssets(source: SnapshotAssetSource) {
   function bindSlot(slot: SnapshotAssetSlot) {
     const asset = useAuthenticatedAsset(() => fetchSlotBlob(slot, source), {
       immediate: false,
@@ -146,10 +144,17 @@ export function useLetterSnapshotAssets(
   const basmalah = bindSlot('basmalah')
   const signature = bindSlot('signature')
 
-  return computed<LetterPrintAssetUrls>(() => ({
-    logoUrl: logo.objectUrl.value,
-    stampUrl: stamp.objectUrl.value,
-    basmalahUrl: basmalah.objectUrl.value,
-    signatureUrl: signature.objectUrl.value,
-  }))
+  const failedAssets = computed(() =>
+    [logo, stamp, basmalah, signature].filter((asset) => asset.error.value),
+  )
+
+  return {
+    assetUrls: computed<LetterPrintAssetUrls>(() => ({
+      logoUrl: logo.objectUrl.value,
+      stampUrl: stamp.objectUrl.value,
+      basmalahUrl: basmalah.objectUrl.value,
+      signatureUrl: signature.objectUrl.value,
+    })),
+    failedAssets,
+  }
 }

@@ -11,9 +11,10 @@ pub(in crate::modules::assets) async fn fetch_unit_counts(
     asset_ids: &[Uuid],
 ) -> Result<HashMap<Uuid, InventoryAssetCountDto>, AppError> {
     let rows: Vec<(Uuid, i64, i64)> = sqlx::query_as(
-        "SELECT u.asset_id, COUNT(*), COUNT(*) FILTER (WHERE s.allow_transactions)
+        "SELECT u.asset_id, COUNT(*), COUNT(*) FILTER (WHERE s.allow_transactions AND c.is_usable)
          FROM inventory_asset_units u
          JOIN inventory_statuses s ON s.id = u.status_id
+         JOIN inventory_conditions c ON c.id = u.condition_id
          WHERE u.asset_id = ANY($1) AND u.deleted_at IS NULL
          GROUP BY u.asset_id",
     )

@@ -26,23 +26,17 @@ export function useEmployeeMutations() {
   })
 
   const replacePrimaryPositionMutation = useMutation({
-    mutationFn: async (input: {
+    mutationFn: (input: {
       employeeId: string
       positionId: string
       oldPositionLinkId: string | null
-    }) => {
-      if (input.oldPositionLinkId) {
-        await employeeApi.deletePosition(
-          input.employeeId,
-          input.oldPositionLinkId,
-        )
-      }
-      return employeeApi.createPosition(input.employeeId, {
+    }) =>
+      employeeApi.createPosition(input.employeeId, {
         positionId: input.positionId,
         hireDate: todayWib(),
         isPrimary: true,
-      })
-    },
+        replacesId: input.oldPositionLinkId,
+      }),
     onSuccess: invalidateEmployees,
   })
 

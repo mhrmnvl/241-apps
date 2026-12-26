@@ -751,35 +751,16 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
         }
     }
 
-    let (st, details) = req_json(
-        &app,
-        Method::GET,
-        &format!("/exam-grading/schedules/{sched_a}/sessions/details"),
-        Some("teacher"),
-        None,
-    )
-    .await?;
+    let uri = format!("{sessions_uri}/details");
+    let (st, details) = req_json(&app, Method::GET, &uri, teacher, None).await?;
     assert_eq!(st, StatusCode::OK);
     let detail_arr = details["data"].as_array().ok_or("details array")?;
     assert_eq!(detail_arr.len(), 2);
 
-    let (st, _) = req_json(
-        &app,
-        Method::GET,
-        &format!("/exam-grading/sessions/{in_progress_ses}"),
-        Some("teacher"),
-        None,
-    )
-    .await?;
+    let uri = format!("/exam-grading/sessions/{in_progress_ses}");
+    let (st, _) = req_json(&app, Method::GET, &uri, teacher, None).await?;
     assert_eq!(st, StatusCode::NOT_FOUND);
-    let (st, _) = req_json(
-        &app,
-        Method::GET,
-        &format!("/exam-grading/sessions/{in_progress_ses}"),
-        Some("principal"),
-        None,
-    )
-    .await?;
+    let (st, _) = req_json(&app, Method::GET, &uri, principal, None).await?;
     assert_eq!(st, StatusCode::CONFLICT);
 
     let (st, _) = req_json(
@@ -855,6 +836,15 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
             .fetch_one(&pool)
             .await?;
     assert_eq!(pub_status, "PENDING");
+
+    Mock::given(method("GET"))
+        .and(path(format!("/student-enrollments/by-classroom/{room_a}")))
+        .respond_with(ResponseTemplate::new(503))
+        .with_priority(1)
+        .mount(&server)
+        .await;
+    let (st, _) = req_json(&app, Method::GET, &sessions_uri, teacher, None).await?;
+    assert!(st.is_server_error(), "{st}");
     Ok(())
 }
 

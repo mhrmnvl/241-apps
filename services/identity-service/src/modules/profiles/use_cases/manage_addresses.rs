@@ -8,7 +8,8 @@ use crate::modules::profiles::address_policy::{
     CanonicalRegion, CreateAddressDto, ProfileAddressResponseDto, UpdateAddressDto,
     any_region_name_changed, extract_region_code_tuple, validate_region_chain,
 };
-use crate::modules::profiles::repo::address_repo::{self, AddressFields};
+use crate::modules::profiles::repo::address_commands::{self, AddressFields};
+use crate::modules::profiles::repo::address_repo;
 use crate::modules::reference_data::repo as ref_repo;
 
 async fn require_profile_id(pool: &PgPool, user_id: Uuid) -> Result<Uuid, AppError> {
@@ -61,10 +62,7 @@ pub async fn add(
     if let Some(c) = canonical {
         apply_canonical(&mut fields, c);
     }
-    if fields.is_primary {
-        address_repo::clear_primary(pool, profile_id, None).await?;
-    }
-    address_repo::insert_address(pool, profile_id, &fields).await
+    address_commands::insert_address(pool, profile_id, &fields).await
 }
 
 pub async fn update(
@@ -112,10 +110,7 @@ pub async fn update(
     if let Some(c) = canonical {
         apply_canonical(&mut fields, c);
     }
-    if fields.is_primary {
-        address_repo::clear_primary(pool, profile_id, Some(address_id)).await?;
-    }
-    address_repo::update_address(pool, address_id, &fields).await
+    address_commands::update_address(pool, profile_id, address_id, &fields).await
 }
 
 pub async fn remove(pool: &PgPool, user_id: Uuid, address_id: Uuid) -> Result<(), AppError> {
@@ -126,7 +121,7 @@ pub async fn remove(pool: &PgPool, user_id: Uuid, address_id: Uuid) -> Result<()
     {
         return Err(AppError::not_found("ADDRESS_NOT_FOUND"));
     }
-    address_repo::soft_delete(pool, address_id).await
+    address_commands::soft_delete(pool, address_id).await
 }
 
 fn opt_to_patch(opt: Option<String>) -> PatchField<String> {
