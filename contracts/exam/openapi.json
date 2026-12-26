@@ -5094,8 +5094,7 @@
       "AttendanceKind": {
         "enum": [
           "STUDENT",
-          "SUPERVISOR",
-          "TECHNICIAN"
+          "STAFF"
         ],
         "type": "string"
       },
@@ -9309,12 +9308,17 @@
               "null"
             ]
           },
+          "slotId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "startsAt": {
             "format": "date-time",
             "type": "string"
           }
         },
         "required": [
+          "slotId",
           "startsAt",
           "endsAt"
         ],

@@ -11,8 +11,7 @@ import type {
 
 const KIND_LABEL: Record<AttendanceKind, string> = {
   STUDENT: 'daftar hadir peserta',
-  SUPERVISOR: 'daftar hadir pengawas',
-  TECHNICIAN: 'daftar hadir teknisi',
+  STAFF: 'daftar hadir pengawas dan teknisi',
 }
 
 export const attendanceFileService = {

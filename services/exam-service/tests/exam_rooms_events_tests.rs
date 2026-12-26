@@ -1220,6 +1220,13 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
         pack["data"]["rooms"][0]["supervisors"][0]["name"],
         "Ustadz Ahmad"
     );
+    let slot_id: Uuid = sqlx::query_scalar("SELECT id FROM exam_room_supervisors")
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(
+        pack["data"]["rooms"][0]["supervisors"][0]["slotId"],
+        json!(slot_id)
+    );
     assert_eq!(
         pack["data"]["rooms"][0]["students"][0]["participantNumber"],
         "P-000"

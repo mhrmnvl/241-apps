@@ -31,6 +31,7 @@ pub struct PrintPackTechnicianDto {
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PrintPackSupervisorDto {
+    pub slot_id: Uuid,
     pub starts_at: Timestamp,
     pub ends_at: Timestamp,
     pub name: Option<String>,

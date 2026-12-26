@@ -1,16 +1,24 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Printer } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
+import AttendanceUploadDialog from '../components/AttendanceUploadDialog.vue'
 import PrintDataTable from '../components/PrintDataTable.vue'
 import { buildPrintEventColumns } from '../components/printEventColumns'
 import PrintEventFilters from '../components/PrintEventFilters.vue'
 import PrintPreviewDialog from '../components/PrintPreviewDialog.vue'
-import { buildStaffDayColumns } from '../components/staffAttendanceColumns'
+import {
+  buildStaffDayColumns,
+  type StaffDayEntry,
+} from '../components/staffAttendanceColumns'
+import { useAttendanceScans } from '../composables/useAttendanceScans'
 import { useStaffAttendanceView } from '../composables/useStaffAttendanceView'
 import StaffAttendanceSheet from '../documents/StaffAttendanceSheet.vue'
 
 const {
+  eventId,
   activeEvent,
   filteredEvents,
   filteredDays,
@@ -40,10 +48,26 @@ const eventColumns = buildPrintEventColumns({
   onPrint: (event) => void printEvent(event),
 })
 
-const dayColumns = buildStaffDayColumns({
-  onPreview: openPreview,
-  onPrint: (day) => void printDay(day),
+const scans = useAttendanceScans('STAFF', eventId)
+const { canUpload, targets, uploadOpen } = scans
+
+const scanTarget = (day: StaffDayEntry) => ({
+  key: day.id,
+  label: formatDate(day.startsAt, 'weekdayLong'),
+  day: day.id,
 })
+
+const dayColumns = computed(() =>
+  buildStaffDayColumns({
+    onPreview: openPreview,
+    onPrint: (day) => void printDay(day),
+    scanOf: (day) => scans.scanOf(scanTarget(day)),
+    onDownload: scans.download,
+    onUpload: canUpload.value
+      ? (day) => scans.startUpload(scanTarget(day))
+      : undefined,
+  }),
+)
 </script>
 
 <template>
@@ -117,6 +141,15 @@ const dayColumns = buildStaffDayColumns({
       @row-click="openPreview"
     />
     <template #dialogs>
+      <AttendanceUploadDialog
+        v-if="eventId"
+        v-model:open="uploadOpen"
+        :event-id="eventId"
+        kind="STAFF"
+        title="Unggah Daftar Hadir Pengawas dan Teknisi"
+        :targets="targets"
+        @done="scans.load"
+      />
       <PrintPreviewDialog
         v-model:open="previewOpen"
         title="Pratinjau Daftar Hadir Pengawas dan Teknisi"

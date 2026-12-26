@@ -39,11 +39,7 @@ async fn assert_event_exists(state: &ExamState, event_id: Uuid) -> Result<(), Ap
     Ok(())
 }
 
-async fn validate_supervisor_day(
-    state: &ExamState,
-    event_id: Uuid,
-    day: &str,
-) -> Result<(), AppError> {
+async fn validate_staff_day(state: &ExamState, event_id: Uuid, day: &str) -> Result<(), AppError> {
     let rooms = repo::rooms::list_rooms_by_event(&state.pool, event_id).await?;
     let room_ids: Vec<Uuid> = rooms.into_iter().map(|r| r.id).collect();
     let slots = repo::supervisors::list_supervisors_for_rooms(&state.pool, &room_ids).await?;
@@ -61,11 +57,11 @@ async fn validate_scope(
     if !is_calendar_day(&input.day) {
         return Err(AppError::bad_request("INVALID_DATE"));
     }
-    if input.kind == AttendanceKind::Supervisor {
+    if input.kind == AttendanceKind::Staff {
         if input.room_id.is_some() || input.slot_id.is_some() {
-            return Err(AppError::bad_request("SUPERVISOR_ATTENDANCE_PER_DAY"));
+            return Err(AppError::bad_request("STAFF_ATTENDANCE_PER_DAY"));
         }
-        validate_supervisor_day(state, event_id, &input.day).await?;
+        validate_staff_day(state, event_id, &input.day).await?;
         return Ok((None, None));
     }
     let room_id = input
@@ -75,12 +71,6 @@ async fn validate_scope(
         .await?
         .filter(|r| r.event_id == event_id)
         .ok_or_else(|| AppError::not_found("ROOM_NOT_IN_EVENT"))?;
-    if input.kind == AttendanceKind::Technician {
-        if input.slot_id.is_some() {
-            return Err(AppError::bad_request("TECHNICIAN_ATTENDANCE_PER_ROOM_DAY"));
-        }
-        return Ok((Some(room.id), None));
-    }
     let slot_id = input
         .slot_id
         .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "supervisionTime"))?;
