@@ -64,6 +64,7 @@ async fn school_with_two_lessons_a_day(pool: &PgPool) -> Result<School, AnyError
             Uuid::new_v4(),
             &[
                 "attendances.read",
+                "attendances.read-all",
                 "report-cards.read",
                 "report-cards.create",
                 "homeroom-records.read",

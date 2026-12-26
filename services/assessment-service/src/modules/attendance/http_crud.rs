@@ -6,8 +6,9 @@ use service_kit::pagination::PaginationParams;
 use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use super::dto::AttendanceDto;
-use super::http_dto::AttendanceQuery;
+use super::access::{self, PERM_READ};
+use super::dto::{AttendanceClassroomDto, AttendanceDto};
+use super::http_dto::{AttendanceClassroomsQuery, AttendanceQuery};
 use super::use_cases::{self, AttendanceListFilter};
 use crate::state::AssessmentState;
 
@@ -42,10 +43,10 @@ pub(crate) async fn handle_list_attendances(
     State(state): State<AssessmentState>,
     Query(query): Query<AttendanceQuery>,
 ) -> Result<PaginatedResponse<AttendanceDto>, AppError> {
-    assert_permissions(&user, &["attendances.read"])?;
+    assert_permissions(&user, &[PERM_READ])?;
     let (filter, params) = query_to_filter(query);
     let page = params.validated()?;
-    let (data, total) = use_cases::list_attendances(&state, &filter, page).await?;
+    let (data, total) = use_cases::list_attendances(&state, &user, &filter, page).await?;
     Ok(PaginatedResponse::new(data, total, page.page, page.limit))
 }
 
@@ -85,8 +86,28 @@ pub(crate) async fn handle_get_attendance(
     State(state): State<AssessmentState>,
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<AttendanceDto>, AppError> {
-    assert_permissions(&user, &["attendances.read"])?;
+    assert_permissions(&user, &[PERM_READ])?;
     Ok(ApiResponse::ok(
-        use_cases::get_attendance(&state, id).await?,
+        use_cases::get_attendance(&state, &user, id).await?,
     ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/attendances/classrooms",
+    operation_id = "handle_list_attendance_classrooms",
+    tag = "Attendances",
+    params(AttendanceClassroomsQuery),
+    responses(
+        (status = 200, body = ApiResponse<Vec<AttendanceClassroomDto>>),
+    )
+)]
+pub(crate) async fn handle_list_classrooms(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Query(query): Query<AttendanceClassroomsQuery>,
+) -> Result<ApiResponse<Vec<AttendanceClassroomDto>>, AppError> {
+    assert_permissions(&user, &[PERM_READ])?;
+    let classrooms = access::list_classrooms(&state, &user, query.semester_id).await?;
+    Ok(ApiResponse::ok(classrooms))
 }

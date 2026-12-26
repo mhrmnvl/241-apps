@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use service_kit::access_control::assert_permissions;
+use service_kit::access_control::has_permission;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
@@ -17,10 +17,6 @@ use crate::state::AssessmentState;
 
 const PERM_MANAGE: &str = "extracurricular-scores.manage";
 const PERM_MANAGE_ALL: &str = "extracurricular-scores.manage-all";
-
-fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
-    assert_permissions(user, &[code]).is_ok()
-}
 
 fn can_manage_roster(
     user: &AuthenticatedUser,

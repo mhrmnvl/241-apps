@@ -7,6 +7,10 @@ fn has_break_glass(user: &AuthenticatedUser) -> bool {
     user.roles.iter().any(|role| role == BREAK_GLASS_ROLE)
 }
 
+pub fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
+    assert_permissions(user, &[code]).is_ok()
+}
+
 pub fn assert_permissions(user: &AuthenticatedUser, required: &[&str]) -> Result<(), AppError> {
     if has_break_glass(user) {
         return Ok(());

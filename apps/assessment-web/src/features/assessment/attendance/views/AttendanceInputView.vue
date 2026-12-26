@@ -29,7 +29,6 @@ const activeClassroomRef = ref<string | null>(null)
 
 const input = useAttendanceInput(activeClassroomRef)
 const drill = useAttendanceDrill({
-  semesters: input.semesters,
   classrooms: input.classrooms,
   selectedSemesterId: input.selectedSemesterId,
   canStudents: input.canStudents,
@@ -53,7 +52,7 @@ const drillEmptyMessage = computed(() =>
   drill.level.value === 'classroom'
     ? 'Tidak ada kelas pada tingkat ini.'
     : input.selectedSemesterId.value
-      ? 'Tidak ada kelas pada semester ini.'
+      ? 'Tidak ada kelas yang dapat Anda isi pada semester ini.'
       : 'Pilih tahun ajaran dan semester terlebih dahulu.',
 )
 

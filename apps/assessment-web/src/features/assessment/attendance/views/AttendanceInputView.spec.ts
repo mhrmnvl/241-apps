@@ -4,7 +4,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { classroomApi } from '@/features/lookup/classroom/api/classroomApi'
 import { studentEnrollmentApi } from '@/features/lookup/classroom/api/studentEnrollmentApi'
 import { semesterApi } from '@/features/lookup/semester/api/semesterApi'
 import { studentApi } from '@/features/lookup/student/api/studentApi'
@@ -43,10 +42,6 @@ vi.mock('@/features/lookup/semester/api/semesterApi', () => ({
   semesterApi: { listAll: vi.fn() },
 }))
 
-vi.mock('@/features/lookup/classroom/api/classroomApi', () => ({
-  classroomApi: { listAll: vi.fn() },
-}))
-
 vi.mock('@/features/lookup/classroom/api/studentEnrollmentApi', () => ({
   studentEnrollmentApi: { listAll: vi.fn() },
 }))
@@ -57,6 +52,7 @@ vi.mock('@/features/lookup/student/api/studentApi', () => ({
 
 vi.mock('../api/attendanceApi', () => ({
   attendanceApi: {
+    listClassrooms: vi.fn(),
     listAttendances: vi.fn(),
     getGateSuggestions: vi.fn(),
     bulkUpsertAttendances: vi.fn(),
@@ -64,11 +60,22 @@ vi.mock('../api/attendanceApi', () => ({
 }))
 
 const mockedSemesters = vi.mocked(semesterApi.listAll)
-const mockedClassrooms = vi.mocked(classroomApi.listAll)
+const mockedClassrooms = vi.mocked(attendanceApi.listClassrooms)
 const mockedEnrollments = vi.mocked(studentEnrollmentApi.listAll)
 const mockedAttendances = vi.mocked(attendanceApi.listAttendances)
 const mockedSuggestions = vi.mocked(attendanceApi.getGateSuggestions)
 const mockedBulkSave = vi.mocked(attendanceApi.bulkUpsertAttendances)
+
+function classroom(id: string, code: string, canManage = true) {
+  return {
+    id,
+    code,
+    gradeId: 'grd-1',
+    gradeName: 'VII',
+    gradeLevel: 7,
+    canManage,
+  }
+}
 
 function mountView() {
   const queryClient = new QueryClient({
@@ -101,7 +108,6 @@ describe('AttendanceInputView', () => {
 
   it('shows inline permission alert when semesters.read or enrollments.read is missing', async () => {
     granted.add('attendances.manage')
-    granted.add('classrooms.read')
     routeQuery.grade = 'grd-1'
     routeQuery.classroom = 'cls-1'
 
@@ -117,7 +123,6 @@ describe('AttendanceInputView', () => {
   it('loads students, resets dirty edits on date switch, and saves bulk attendance', async () => {
     granted.add('attendances.manage')
     granted.add('semesters.read')
-    granted.add('classrooms.read')
     granted.add('enrollments.read')
     routeQuery.grade = 'grd-1'
     routeQuery.classroom = 'cls-1'
@@ -134,20 +139,7 @@ describe('AttendanceInputView', () => {
         type: { id: 'st-1', code: 'ODD', name: 'Ganjil', sequence: 1 },
       },
     ])
-    mockedClassrooms.mockResolvedValue([
-      {
-        id: 'cls-1',
-        code: '7A',
-        displayName: '7A',
-        academicYearId: 'ay-1',
-        academicYear: { id: 'ay-1', name: '2026/2027', isActive: true },
-        gradeId: 'grd-1',
-        grade: { id: 'grd-1', level: 7, name: 'Kelas 7', isActive: true },
-        capacity: 30,
-        isActive: true,
-        classroomSupervisors: [],
-      },
-    ])
+    mockedClassrooms.mockResolvedValue([classroom('cls-1', '7A')])
     mockedEnrollments.mockResolvedValue([
       {
         id: 'enr-1',
@@ -181,6 +173,9 @@ describe('AttendanceInputView', () => {
     const wrapper = mountView()
     await flushPromises()
 
+    expect(mockedAttendances).toHaveBeenCalledWith(
+      expect.objectContaining({ classroomId: 'cls-1', semesterId: 'sem-1' }),
+    )
     const noteInput = wrapper.find('input[placeholder="Catatan..."]')
     expect(noteInput.exists()).toBe(true)
     await noteInput.setValue('Catatan sementara')
@@ -205,10 +200,9 @@ describe('AttendanceInputView', () => {
     expect(mockedBulkSave).toHaveBeenCalledTimes(1)
   })
 
-  it('shows how many students a class has, and nothing when that is unknown', async () => {
+  it('offers the classes the person may record, with the number of students when known', async () => {
     granted.add('attendances.manage')
     granted.add('semesters.read')
-    granted.add('classrooms.read')
     granted.add('enrollments.read')
     granted.add('students.read')
     routeQuery.grade = 'grd-1'
@@ -224,16 +218,11 @@ describe('AttendanceInputView', () => {
         type: { id: 'st-1', code: 'ODD', name: 'Ganjil', sequence: 1 },
       },
     ])
-    mockedClassrooms.mockResolvedValue(
-      ['VII-A', 'VII-B'].map((code) => ({
-        id: code,
-        code,
-        name: code,
-        gradeId: 'grd-1',
-        academicYearId: 'ay-1',
-        grade: { id: 'grd-1', level: 7, name: 'VII', isActive: true },
-      })) as Awaited<ReturnType<typeof classroomApi.listAll>>,
-    )
+    mockedClassrooms.mockResolvedValue([
+      classroom('VII-A', 'VII-A'),
+      classroom('VII-B', 'VII-B'),
+      classroom('VII-C', 'VII-C', false),
+    ])
     vi.mocked(studentApi.count).mockImplementation((query) =>
       query.classroomId === 'VII-A'
         ? Promise.resolve(32)
@@ -243,6 +232,9 @@ describe('AttendanceInputView', () => {
     const wrapper = mountView()
     await flushPromises()
 
+    expect(mockedClassrooms).toHaveBeenCalledWith('sem-1')
+    expect(wrapper.text()).toContain('VII-B')
+    expect(wrapper.text()).not.toContain('VII-C')
     expect(wrapper.text()).toContain('32 siswa')
     expect(new Set(wrapper.text().match(/\d+ siswa/g))).toEqual(
       new Set(['32 siswa']),
@@ -256,7 +248,6 @@ describe('AttendanceInputView', () => {
   it('clears stale rows and shows error alert when new date fetch fails', async () => {
     granted.add('attendances.manage')
     granted.add('semesters.read')
-    granted.add('classrooms.read')
     granted.add('enrollments.read')
     routeQuery.grade = 'grd-1'
     routeQuery.classroom = 'cls-1'
@@ -273,20 +264,7 @@ describe('AttendanceInputView', () => {
         type: { id: 'st-1', code: 'ODD', name: 'Ganjil', sequence: 1 },
       },
     ])
-    mockedClassrooms.mockResolvedValue([
-      {
-        id: 'cls-1',
-        code: '7A',
-        displayName: '7A',
-        academicYearId: 'ay-1',
-        academicYear: { id: 'ay-1', name: '2026/2027', isActive: true },
-        gradeId: 'grd-1',
-        grade: { id: 'grd-1', level: 7, name: 'Kelas 7', isActive: true },
-        capacity: 30,
-        isActive: true,
-        classroomSupervisors: [],
-      },
-    ])
+    mockedClassrooms.mockResolvedValue([classroom('cls-1', '7A')])
     mockedEnrollments.mockResolvedValue([
       {
         id: 'enr-1',

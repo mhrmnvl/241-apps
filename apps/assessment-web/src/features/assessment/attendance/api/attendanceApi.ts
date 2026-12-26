@@ -2,6 +2,7 @@ import { assessmentClient, unwrap, unwrapPage } from '@/shared/api/clients'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type {
   Attendance,
+  AttendanceClassroom,
   AttendanceQueryParams,
   AttendanceRecapQueryParams,
   AttendanceSuggestionResult,
@@ -20,6 +21,13 @@ export const attendanceApi = {
           params: { query: { ...params, page, limit } },
         }),
       ),
+    ),
+
+  listClassrooms: (semesterId: string): Promise<AttendanceClassroom[]> =>
+    unwrap(
+      assessmentClient.GET('/attendances/classrooms', {
+        params: { query: { semesterId } },
+      }),
     ),
 
   listMyAttendances: (params?: AttendanceQueryParams): Promise<Attendance[]> =>

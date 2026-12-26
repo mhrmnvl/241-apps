@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendances/classrooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_attendance_classrooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendances/me": {
         parameters: {
             query?: never;
@@ -1790,6 +1806,22 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_AttendanceClassroomDto: {
+            data: {
+                canManage: boolean;
+                code: string;
+                /** Format: uuid */
+                gradeId?: string | null;
+                /** Format: int32 */
+                gradeLevel?: number | null;
+                gradeName?: string | null;
+                /** Format: uuid */
+                id: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_AttendanceTrendDto: {
             data: {
                 /** Format: int64 */
@@ -2056,6 +2088,17 @@ export interface components {
         AttendanceBulkResultDto: {
             /** Format: int64 */
             saved: number;
+        };
+        AttendanceClassroomDto: {
+            canManage: boolean;
+            code: string;
+            /** Format: uuid */
+            gradeId?: string | null;
+            /** Format: int32 */
+            gradeLevel?: number | null;
+            gradeName?: string | null;
+            /** Format: uuid */
+            id: string;
         };
         AttendanceClassroomRefDto: {
             code: string;
@@ -4374,6 +4417,30 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_list_attendance_classrooms: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_AttendanceClassroomDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_my_attendances: {

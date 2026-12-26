@@ -42,6 +42,13 @@ pub(crate) struct BulkUpsertAttendanceRequest {
     pub records: Vec<BulkAttendanceRecordRequest>,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AttendanceClassroomsQuery {
+    pub semester_id: Option<Uuid>,
+}
+
 #[derive(Debug, Clone, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]

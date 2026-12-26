@@ -1,8 +1,10 @@
 use std::collections::HashMap;
 
+use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
+use super::access::ensure_can_read_classrooms;
 use super::domain::{date_to_utc_midnight, parse_iso_date, validate_recap_range};
 use super::domain_reports::{
     build_recap_rows, build_trend_points, class_percentage, degraded_gate_suggestions,
@@ -43,12 +45,14 @@ async fn find_enrollments(
 
 pub(crate) async fn get_attendance_recap(
     state: &AssessmentState,
+    user: &AuthenticatedUser,
     classroom_ids: &[Uuid],
     semester_id: Uuid,
     month: Option<i32>,
     year: Option<i32>,
 ) -> Result<ClassAttendanceRecapDto, AppError> {
     let date_range = validate_recap_range(month, year)?;
+    ensure_can_read_classrooms(state, user, classroom_ids, semester_id).await?;
     let enrollments = find_enrollments(state, classroom_ids, semester_id).await?;
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
     let classroom_order: HashMap<Uuid, Option<usize>> = enrollments
@@ -75,9 +79,11 @@ pub(crate) async fn get_attendance_recap(
 
 pub(crate) async fn get_attendance_trend(
     state: &AssessmentState,
+    user: &AuthenticatedUser,
     classroom_ids: &[Uuid],
     semester_id: Uuid,
 ) -> Result<Vec<AttendanceTrendDto>, AppError> {
+    ensure_can_read_classrooms(state, user, classroom_ids, semester_id).await?;
     let enrollments = find_enrollments(state, classroom_ids, semester_id).await?;
     if enrollments.is_empty() {
         return Ok(Vec::new());
@@ -89,12 +95,14 @@ pub(crate) async fn get_attendance_trend(
 
 pub(crate) async fn get_attendance_suggestions(
     state: &AssessmentState,
+    user: &AuthenticatedUser,
     classroom_id: Uuid,
     semester_id: Uuid,
     date_raw: &str,
 ) -> Result<AttendanceSuggestionsDto, AppError> {
     let parsed_date = parse_iso_date(date_raw)?;
     let target_utc = date_to_utc_midnight(parsed_date)?;
+    ensure_can_read_classrooms(state, user, &[classroom_id], semester_id).await?;
     let date_label = date_raw.trim().to_owned();
     let roster = state
         .enrollments

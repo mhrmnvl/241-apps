@@ -1,4 +1,4 @@
-use service_kit::access_control::assert_permissions;
+pub(crate) use service_kit::access_control::has_permission;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
@@ -9,10 +9,6 @@ pub(crate) const PERM_SCORES_READ_ALL: &str = "student-scores.read-all";
 
 pub(crate) fn outside_class() -> AppError {
     AppError::forbidden("CLASS_TEACHERS_ONLY")
-}
-
-pub(crate) fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
-    assert_permissions(user, &[code]).is_ok()
 }
 
 pub(crate) async fn may_edit_assignment(
