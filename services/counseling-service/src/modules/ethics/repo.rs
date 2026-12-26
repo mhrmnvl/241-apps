@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::sql::contains_pattern;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -190,7 +190,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use platform_core::pagination::{NormalizedPagination, SortOrder};
+    use service_kit::pagination::{NormalizedPagination, SortOrder};
 
     use super::*;
     use crate::modules::ethics::domain::{EthicsSeverity, EthicsSortBy};

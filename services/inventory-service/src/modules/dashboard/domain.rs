@@ -41,7 +41,7 @@ pub(crate) struct LoanDashboardDto {
 mod tests {
     use jiff::Timestamp;
     use jiff::civil::date;
-    use platform_core::time::{jakarta_date, jakarta_tz};
+    use service_kit::time::{jakarta_date, jakarta_tz};
 
     use super::{AssetDashboardDto, InventoryNamedTotalDto};
 

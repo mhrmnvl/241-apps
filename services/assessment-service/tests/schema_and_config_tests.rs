@@ -14,11 +14,11 @@ use assessment_service::shared::types::{
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state};
-use platform_core::auth::HasIdentityPort;
-use platform_core::config::ConfigError;
-use platform_core::provisioning::HasProvisioningToken;
-use platform_core::time::jakarta_tz;
 use serde_json::Value;
+use service_kit::auth::HasIdentityPort;
+use service_kit::config::ConfigError;
+use service_kit::provisioning::HasProvisioningToken;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use tower::ServiceExt as _;

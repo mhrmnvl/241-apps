@@ -7,8 +7,8 @@ pub(crate) mod settings_inputs;
 pub(crate) mod snapshots;
 pub(crate) mod types;
 
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 
 pub(crate) use details::LetterDetailsDto;
 pub(crate) use letter_inputs::{CreateLetterInput, LetterSubjectInput};

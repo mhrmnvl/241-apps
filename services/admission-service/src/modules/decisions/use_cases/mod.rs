@@ -1,7 +1,7 @@
 mod batch_and_cancel;
 
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::applications::{accept_application, reject_application};

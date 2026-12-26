@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

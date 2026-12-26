@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::{

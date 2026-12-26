@@ -2,13 +2,13 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::cache::TtlCache;
-use platform_core::error::AppError;
-use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 pub use service_clients::identity::SchoolProfileRef;
 use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot};
+use service_kit::cache::TtlCache;
+use service_kit::error::AppError;
+use service_kit::profiles::{Profile, ProfileBatchClient, ProfileView};
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 
 use crate::clients::{LookupOutcome, answer_or_default, normalize_optional_url};

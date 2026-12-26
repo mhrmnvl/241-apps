@@ -4,7 +4,7 @@ pub(crate) mod discovery;
 pub(crate) mod photos;
 pub(crate) mod public;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

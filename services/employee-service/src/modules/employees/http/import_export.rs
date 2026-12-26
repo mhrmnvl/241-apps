@@ -7,12 +7,12 @@ use axum::http::header::{
 };
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::multipart::UploadFileForm;
-use platform_core::multipart::{MultipartFailure, read_single_file};
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::multipart::UploadFileForm;
+use service_kit::multipart::{MultipartFailure, read_single_file};
+use service_kit::response::ApiResponse;
 
 use super::super::domain::{
     BulkImportEmployeesResponseDto, ExportEmployeesFilter, READ_PERSONAL,

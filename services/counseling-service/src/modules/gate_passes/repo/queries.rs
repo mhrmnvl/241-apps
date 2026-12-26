@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::sql::contains_pattern;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -114,7 +114,7 @@ pub(in crate::modules::gate_passes) async fn list_paged(
 #[cfg(test)]
 mod tests {
     use jiff::civil::Date;
-    use platform_core::pagination::{NormalizedPagination, SortOrder};
+    use service_kit::pagination::{NormalizedPagination, SortOrder};
 
     use super::*;
     use crate::modules::gate_passes::domain::{

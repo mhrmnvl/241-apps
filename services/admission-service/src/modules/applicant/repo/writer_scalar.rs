@@ -1,9 +1,9 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use sqlx::{Postgres, Transaction};
 
 use super::models::UpdateApplicationDbInput;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 fn patch_str(field: &PatchField<String>) -> (bool, Option<&str>) {
     (field.is_changed(), field.value().map(String::as_str))

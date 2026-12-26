@@ -4,8 +4,8 @@ use axum::http::{Method, StatusCode};
 use common::{TestHarness, TestResult, send_json};
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::identity::Identity;
 use serde_json::{Value, json};
+use service_kit::identity::Identity;
 use sqlx::PgPool;
 use uuid::Uuid;
 

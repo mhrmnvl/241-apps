@@ -1,10 +1,10 @@
 mod accounts;
 mod types;
 
-use platform_core::cache::TtlCache;
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde::Serialize;
+use service_kit::cache::TtlCache;
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 
 pub use types::*;

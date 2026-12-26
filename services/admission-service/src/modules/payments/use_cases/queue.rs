@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
 
 use crate::modules::payments::domain::dto::{
     PaymentQueueMetaDto, PaymentQueueQuery, PaymentQueueRowDto, PaymentQueueStatus,

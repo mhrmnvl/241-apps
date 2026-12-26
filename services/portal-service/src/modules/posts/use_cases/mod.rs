@@ -9,9 +9,9 @@ pub(crate) mod update_post;
 use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{
@@ -21,7 +21,7 @@ use super::domain::{
 use super::repo::queries;
 use crate::shared::visibility::PostType;
 use crate::state::PortalState;
-use platform_core::profiles::{NameProfile, ProfileLookup};
+use service_kit::profiles::{NameProfile, ProfileLookup};
 
 const FALLBACK_AUTHOR_NAME: &str = "—";
 

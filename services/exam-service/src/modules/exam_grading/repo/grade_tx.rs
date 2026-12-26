@@ -1,6 +1,6 @@
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

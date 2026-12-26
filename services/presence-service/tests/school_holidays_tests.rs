@@ -6,9 +6,6 @@ use axum::http::{Method, StatusCode};
 use common::{TEST_PROVISIONING_TOKEN, TestHarness, TestResult, send_json};
 use jiff::Timestamp;
 use jiff::civil::{Date, date};
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
-use platform_core::time::jakarta_tz;
 use presence_service::clients::school_calendar::{
     HttpSchoolCalendar, SchoolCalendarPort, SchoolHoliday,
 };
@@ -16,6 +13,9 @@ use presence_service::modules::daily_records::{PresenceDayStatus, judge_arrival}
 use presence_service::modules::work_patterns::is_non_working_day;
 use presence_service::state::PresenceState;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{header, method, path, query_param};

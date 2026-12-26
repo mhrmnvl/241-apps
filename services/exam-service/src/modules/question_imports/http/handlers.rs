@@ -9,10 +9,10 @@ use axum::http::header::{
 };
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::question_imports::dto::{

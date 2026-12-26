@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
 use utoipa::IntoParams;
 
 #[derive(Debug, Deserialize, IntoParams)]

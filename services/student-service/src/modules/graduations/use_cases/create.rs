@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::graduations::domain::{CreateStudentGraduationInput, StudentGraduationDto};
 use crate::modules::graduations::repo::commands;

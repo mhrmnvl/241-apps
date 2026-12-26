@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use rust_xlsxwriter::{DataValidation, Formula, Workbook, Worksheet, XlsxError};
+use service_kit::error::AppError;
 
 use super::{EXPORT_HEADERS, ExportStudentRow, TEMPLATE_HEADERS};
 

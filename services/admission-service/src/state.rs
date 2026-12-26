@@ -2,11 +2,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use jiff::tz::TimeZone;
-use platform_core::audit_log::AuditLogClient;
-use platform_core::auth::HasIdentityPort;
-use platform_core::identity::IdentityPort;
-use platform_core::provisioning::HasProvisioningToken;
-use platform_core::storage::ObjectStoragePort;
+use service_kit::audit_log::AuditLogClient;
+use service_kit::auth::HasIdentityPort;
+use service_kit::identity::IdentityPort;
+use service_kit::provisioning::HasProvisioningToken;
+use service_kit::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
 use crate::clients::account_provisioning::AccountProvisioningPort;
@@ -14,7 +14,7 @@ use crate::clients::reference_lookup::ReferenceLookupPort;
 use crate::clients::region_lookup::RegionLookupPort;
 use crate::clients::student_enrollment::StudentEnrollmentPort;
 use crate::shared::rate_limit::RegisterRateLimiter;
-use platform_core::password::PasswordHasher;
+use service_kit::password::PasswordHasher;
 
 #[derive(Clone)]
 pub struct AdmissionState {

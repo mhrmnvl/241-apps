@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::academic_year_map;
@@ -8,7 +8,7 @@ use crate::modules::waves::dto::{CreateWaveRequest, WaveDto};
 use crate::modules::waves::repo::{self, WaveRepoInput};
 use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 fn build_create_input(req: CreateWaveRequest) -> Result<WaveRepoInput, AppError> {
     let name = require_trimmed_non_empty(&req.name, 100, "waveName")?;

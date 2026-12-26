@@ -2,8 +2,8 @@ use identity_service::modules::school_units::domain::CreateSchoolUnitDto;
 use identity_service::modules::school_units::use_cases::{
     get_letterhead, manage_address, manage_social_media, manage_unit,
 };
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 
 fn assert_not_set_up<T>(result: Result<T, AppError>) {

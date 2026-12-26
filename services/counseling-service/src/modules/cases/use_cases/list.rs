@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, SortOrder};
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, SortOrder};
 use uuid::Uuid;
 
 use crate::modules::cases::domain::{CaseCategory, CaseSortBy, CaseStatus};

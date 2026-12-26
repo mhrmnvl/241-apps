@@ -6,7 +6,7 @@ Owns the employees and the payroll for MTs Persis 241 Al-Ikhlash: employment typ
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `academic-service`, `presence-service`.
 - PostgreSQL 16 (its own `employee` database).
 

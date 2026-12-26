@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::clients::employee_lookup::EmployeeLookupPort;
 use crate::clients::student_lookup::StudentLookupPort;
-use platform_core::profiles::{NameProfile, ProfileLookup};
+use service_kit::profiles::{NameProfile, ProfileLookup};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

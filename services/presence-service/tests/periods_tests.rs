@@ -12,10 +12,6 @@ use common::{
 };
 use jiff::civil::{Date, Weekday};
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
-use platform_core::identity::Identity;
-use platform_core::profiles::{NameProfile, ProfileLookup};
-use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
 use presence_service::modules::attendance_periods::{
     AttendancePeriodStatus, any_period_closed, find_status, is_closed,
@@ -23,6 +19,10 @@ use presence_service::modules::attendance_periods::{
 use presence_service::modules::daily_records::find_by_user_and_date;
 use presence_service::shared::device_auth::issue_device_token;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::identity::Identity;
+use service_kit::profiles::{NameProfile, ProfileLookup};
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use tokio::sync::Notify;
 use uuid::Uuid;

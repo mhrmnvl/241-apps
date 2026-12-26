@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::DepositItemJoinRow;
 use crate::modules::cashier_deposits::domain::CashierDepositItemRow;

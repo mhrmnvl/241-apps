@@ -1,5 +1,5 @@
 use jiff::civil::{Date, Weekday};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::letters::domain::details::LetterDetailsDto;
 use crate::modules::letters::domain::{require_text, trim_opt};

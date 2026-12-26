@@ -6,7 +6,7 @@ pub(crate) mod schedule_queries;
 pub(crate) mod time_slot_repo;
 pub(crate) mod time_slot_type_repo;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

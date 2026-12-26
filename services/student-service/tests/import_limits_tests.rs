@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use rust_xlsxwriter::{Workbook, XlsxError};
+use service_kit::error::AppError;
 use student_service::shared::excel::parser::parse_students_xlsx;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

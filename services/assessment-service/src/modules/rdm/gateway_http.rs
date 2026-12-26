@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
 use reqwest::{Client, redirect};
 use serde_json::{Map, Value, json};
+use service_kit::error::AppError;
 
 use super::gateway::{
     RdmClassEntry, RdmClassWeights, RdmGateway, RdmGatewayError, RdmImportResult, RdmReportRow,

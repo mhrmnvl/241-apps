@@ -1,7 +1,7 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde_json::Value;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

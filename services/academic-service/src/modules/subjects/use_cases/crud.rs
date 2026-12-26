@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::patch::PatchField;
 use sqlx::PgPool;
 use uuid::Uuid;
 

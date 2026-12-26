@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 
 use super::model::{
     CashTxJournalInput, CashTxRefsInput, MAX_COUNTERPARTY_LEN, MAX_DESCRIPTION_LEN, MAX_REASON_LEN,

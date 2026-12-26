@@ -1,7 +1,7 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::fields::{optional, parse_nik, parse_nisn, parse_npsn};
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::fields::{optional, parse_nik, parse_nisn, parse_npsn};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -14,7 +14,7 @@ use crate::clients::account_provisioning::PersonAddressInput;
 use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
 use crate::shared::date::require_date;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

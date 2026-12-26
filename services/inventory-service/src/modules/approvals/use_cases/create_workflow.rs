@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde::Deserialize;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use utoipa::ToSchema;
 

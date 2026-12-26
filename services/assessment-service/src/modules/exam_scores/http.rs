@@ -1,14 +1,14 @@
 use axum::extract::{Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
-use platform_core::provisioning::ProvisioningToken;
-use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
 use service_clients::assessment::ReceiveExamScoreRequest;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
+use service_kit::provisioning::ProvisioningToken;
+use service_kit::response::{ApiResponse, PaginatedResponse};
 use utoipa::{IntoParams, OpenApi};
 use uuid::Uuid;
 

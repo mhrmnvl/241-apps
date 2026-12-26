@@ -2,15 +2,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use jiff::tz::TimeZone;
-use platform_core::audit_log::AuditLogClient;
-use platform_core::auth::HasIdentityPort;
-use platform_core::identity::IdentityPort;
-use platform_core::provisioning::HasProvisioningToken;
+use service_kit::audit_log::AuditLogClient;
+use service_kit::auth::HasIdentityPort;
+use service_kit::identity::IdentityPort;
+use service_kit::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
 use crate::clients::school_calendar::SchoolCalendarPort;
 use crate::shared::clock::ClockPort;
-use platform_core::profiles::{NameProfile, ProfileLookup};
+use service_kit::profiles::{NameProfile, ProfileLookup};
 
 #[derive(Clone)]
 pub struct PresenceState {

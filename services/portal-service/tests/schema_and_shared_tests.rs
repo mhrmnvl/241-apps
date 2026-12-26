@@ -8,9 +8,9 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, X_CONTENT_
 use axum::http::{Request, StatusCode};
 use axum::routing::post;
 use jiff::Timestamp;
-use platform_core::config::ConfigError;
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::config::ConfigError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;

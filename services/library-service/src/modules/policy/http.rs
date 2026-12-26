@@ -1,11 +1,11 @@
 use axum::extract::{Path, State};
 use axum::routing::{get, patch};
 use axum::{Json, Router};
-use platform_core::access_control::assert_permissions;
-use platform_core::audit_log::audit;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::audit_log::audit;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use crate::modules::policy::domain::{BorrowerType, LibraryPolicy, UpdatePolicyInput};
 use crate::modules::policy::{list_policies, update_policy};

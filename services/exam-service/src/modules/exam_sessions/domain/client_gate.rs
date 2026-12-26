@@ -1,6 +1,6 @@
 use axum::http::HeaderMap;
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub const WEB_CLIENT_HEADER: &str = "x-client-platform";
 pub const WEB_CLIENT_VALUE: &str = "web";

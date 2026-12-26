@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{LATEST_SCORE_LIMIT, attendance_recap_from_counts};

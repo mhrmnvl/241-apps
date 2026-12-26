@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
+use service_kit::patch::PatchField;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
@@ -10,7 +10,7 @@ use super::super::domain::{
     CorrectableField, PresenceCorrectionRow, PresenceDayStatus, PresenceValueSource,
 };
 use crate::modules::credentials::PresenceSubjectType;
-use platform_core::profiles::NameProfile;
+use service_kit::profiles::NameProfile;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]

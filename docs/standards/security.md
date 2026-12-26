@@ -2,7 +2,7 @@
 
 - `identity-service` owns accounts, login, sessions, roles, and permissions. Rust services only introspect Bearer tokens via `POST /auth/introspect` with `x-provisioning-token`.
 - Introspection uses bounded SHA-256 caching (default TTL 30s) with single-flight coalescing and fails closed with `503 Service Unavailable` when `identity-service` is unreachable, times out, returns non-2xx, or sends invalid JSON.
-- Authorization checks permission codes (`<module>.<action>`) only. `SUPER_ADMIN` bypass exists in `crates/platform-core/src/access_control.rs` alone; enforced by `scripts/check-guardrails.py`.
+- Authorization checks permission codes (`<module>.<action>`) only. `SUPER_ADMIN` bypass exists in `crates/service-kit/src/access_control.rs` alone; enforced by `scripts/check-guardrails.py`.
 - Self-service routes (`/me/...`) use dedicated routes and `.read-own` permissions, scoped strictly to `AuthenticatedUser.user_id`.
 - Inter-service endpoints validate `x-provisioning-token` with constant-time comparison (`subtle::ConstantTimeEq`). The gateway empties this header on every request from outside, so these endpoints answer only calls inside the Docker network.
 - Single-school deployment: no `organizationId`. Never expose secrets or internal stack traces in responses.
@@ -16,7 +16,7 @@
 ## Data handling and trust boundaries
 
 - Validate identifiers, relationships, enums, ranges, dates and payload size on the server. Use bound SQL parameters and allowlisted sort expressions. Scope file retrieval to the authorized record and check content type, encoded size, expanded size, entry count and processing time before accepting imports.
-- A service has 128 MB of memory. Give upload routes their size limit with `platform_core::middleware::with_upload_limits`, which also lets only a few uploads run at once, and read an imported spreadsheet with `platform_core::spreadsheet::read_first_sheet`, which limits the unpacked size, the columns and the rows. Never load a whole sheet as a range: one value in the last cell fills the memory.
+- A service has 128 MB of memory. Give upload routes their size limit with `service_kit::middleware::with_upload_limits`, which also lets only a few uploads run at once, and read an imported spreadsheet with `service_kit::spreadsheet::read_first_sheet`, which limits the unpacked size, the columns and the rows. Never load a whole sheet as a range: one value in the last cell fills the memory.
 - Escape untrusted text for its output context, including generated HTML, print layouts and spreadsheet cells. Test representative special characters and verify that text remains literal. Keep uploaded content separate from trusted application assets.
 - NIK, birth place and date, email and phone of a person travel in one `personal` object. It is `null` without `students.read-personal` or `employees.read-personal`, and a search never matches a hidden value. People still read their own data through `/me`.
 - Limit returned fields and cache lifetime to the purpose. Exclude credentials, session material, student data, grades, answers and document contents from diagnostic output. Check success, failure, retry and export paths with synthetic markers. Preserve required attribution in restricted audit records.

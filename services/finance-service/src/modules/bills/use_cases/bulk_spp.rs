@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::bulk_spp_targets::{TargetStudent, load_and_validate_spp_fee_type, resolve_targets};

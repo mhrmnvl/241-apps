@@ -20,9 +20,9 @@ pub(super) mod telemetry;
 
 use async_trait::async_trait;
 use jiff::Timestamp;
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

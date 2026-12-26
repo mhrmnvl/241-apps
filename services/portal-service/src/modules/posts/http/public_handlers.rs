@@ -2,8 +2,8 @@ use axum::extract::{Path, Query, State};
 use axum::http::header::LOCATION;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::response::{ApiResponse, PaginatedResponse};
+use service_kit::error::AppError;
+use service_kit::response::{ApiResponse, PaginatedResponse};
 
 use super::super::domain::{PostDetailDto, PostSummaryDto, PublicPostListQuery};
 use super::super::use_cases::public_reads::{self, PublicPostLookup};

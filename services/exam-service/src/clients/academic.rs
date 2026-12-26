@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
 pub use service_clients::academic::{
     AcademicClient as HttpAcademicLookup, ClassroomDetail, GradeSummary, SemesterContext,
     SubjectSummary,
 };
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

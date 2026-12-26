@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub(crate) fn assert_positive_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {
     if amount <= 0 {

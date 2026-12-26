@@ -7,13 +7,13 @@ use common::{
     MockIdentityPort, PROVISIONING_TOKEN as TOKEN, TestResult, build_single_server_state,
     make_http_client, make_service_client as make_client, sample_profile_summary,
 };
-use platform_core::auth::HasIdentityPort;
-use platform_core::error::AppError;
-use platform_core::profiles::{FullProfile, ProfileBatchClient};
-use platform_core::provisioning::HasProvisioningToken;
-use platform_core::service_client::ServiceClient;
 use reqwest::StatusCode;
 use serde_json::{Value, json};
+use service_kit::auth::HasIdentityPort;
+use service_kit::error::AppError;
+use service_kit::profiles::{FullProfile, ProfileBatchClient};
+use service_kit::provisioning::HasProvisioningToken;
+use service_kit::service_client::ServiceClient;
 use sqlx::postgres::PgPoolOptions;
 use student_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
 use student_service::clients::account_provisioning::{

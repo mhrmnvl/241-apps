@@ -1,11 +1,11 @@
 use axum::Router;
 use axum::extract::State;
 use axum::routing::get;
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
+use service_kit::response::ApiResponse;
 
 use crate::modules::dashboard::domain::{AssetDashboardDto, LoanDashboardDto};
 use crate::modules::dashboard::use_cases;

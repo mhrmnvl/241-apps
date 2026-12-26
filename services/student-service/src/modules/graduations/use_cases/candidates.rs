@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::ClassroomDetail;
@@ -11,7 +11,7 @@ use crate::modules::graduations::domain::{
 use crate::modules::graduations::repo::{CandidateEnrollmentRow, LatestHoldRow, queries};
 use crate::modules::graduations::use_cases::unique_ids;
 use crate::state::StudentState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) async fn execute(state: &StudentState) -> Result<GraduationCandidateListDto, AppError> {
     let Some(academic_year) = state.academic_lookup.find_active_academic_year().await? else {

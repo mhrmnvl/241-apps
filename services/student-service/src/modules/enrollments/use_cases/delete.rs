@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::ids::unique_batch;
+use service_kit::error::AppError;
+use service_kit::ids::unique_batch;
 use uuid::Uuid;
 
 use crate::modules::enrollments::repo::commands;

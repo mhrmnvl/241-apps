@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use jiff::Timestamp;
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 use sqlx::PgPool;
 use sqlx::types::Json;
 use uuid::Uuid;

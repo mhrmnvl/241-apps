@@ -3,12 +3,12 @@ use axum::http::StatusCode;
 use axum::response::Response;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
-use platform_core::access_control::{assert_any_permission, assert_permissions};
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::multipart::UploadFileForm;
-use platform_core::response::ApiResponse;
 use serde::Deserialize;
+use service_kit::access_control::{assert_any_permission, assert_permissions};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::multipart::UploadFileForm;
+use service_kit::response::ApiResponse;
 use utoipa::IntoParams;
 use uuid::Uuid;
 

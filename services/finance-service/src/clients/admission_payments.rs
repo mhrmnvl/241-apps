@@ -1,11 +1,11 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use service_clients::admission::AdmissionClient;
 pub use service_clients::admission::{
     AdmissionPaymentBankAccountRef, AdmissionPaymentRef, AdmissionPaymentStatus,
     AdmissionPaymentsQuery,
 };
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 
 use crate::clients::normalize_optional_url;
 

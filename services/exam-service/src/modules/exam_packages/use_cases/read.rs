@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::exam_packages::domain::{

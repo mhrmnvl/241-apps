@@ -5,7 +5,7 @@ use uuid::Uuid;
 use super::seat_balance::MulberryRng;
 use super::seat_grid::{Grid, Pair, SeatGroup};
 use super::seat_types::{PlanStudent, SeatRules, by_name};
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 const SWAP_ITERATIONS: usize = 30_000;
 const SAME_GRADE_ORTHOGONAL: i32 = 10;

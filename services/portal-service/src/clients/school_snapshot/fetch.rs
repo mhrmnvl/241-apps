@@ -1,15 +1,15 @@
-use platform_core::error::AppError;
 use service_clients::academic::AcademicClient;
 use service_clients::employee::{EmployeeClient, EmployeePublicSummary};
 use service_clients::identity::IdentityClient;
 use service_clients::student::StudentClient;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::school_snapshot::models::{
     SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
     SchoolLeadershipMemberDto, SchoolStudentSnapshot,
 };
-use platform_core::profiles::{NameProfile, ProfileLookup};
+use service_kit::profiles::{NameProfile, ProfileLookup};
 
 pub(super) enum SliceOutcome<T> {
     Disabled,

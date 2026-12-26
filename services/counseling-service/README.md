@@ -6,7 +6,7 @@ Owns the student guidance and student affairs (BK & Kesantrian) domain for MTs P
 
 ## Depends on
 
-- Workspace crate: `platform-core` (including `platform_core::storage` for SigV4 S3/MinIO uploads and streaming downloads).
+- Workspace crate: `service-kit` (including `service_kit::storage` for SigV4 S3/MinIO uploads and streaming downloads).
 - Other services over HTTP (`x-provisioning-token`, narrow read models under `src/clients/`): `identity-service`, `student-service`, `employee-service`, `academic-service`.
 - PostgreSQL 16 (its own `counseling` database) and S3-compatible object storage (MinIO locally).
 

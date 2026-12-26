@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::settings::domain::{BootstrapSettingValues, CorrespondenceSetting};
 use crate::modules::settings::repo;

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::ops::RangeInclusive;
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, EnvReader};
+use service_kit::config::{ConfigError, EnvReader};
 
 use crate::catalog;
 

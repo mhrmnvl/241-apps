@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use super::auth_scope::{has_permission, may_edit_assignment};

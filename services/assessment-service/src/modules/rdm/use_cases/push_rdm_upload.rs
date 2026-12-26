@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_UNCOMPRESSED_BYTES, RdmKind, RosterStudent, match_students};

@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::document_types::domain::{
@@ -9,7 +9,7 @@ use crate::modules::document_types::dto::{CreateDocumentTypeRequest, DocumentTyp
 use crate::modules::document_types::repo;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::document_types) async fn execute(
     state: &AdmissionState,

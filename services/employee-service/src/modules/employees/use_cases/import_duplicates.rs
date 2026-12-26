@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::Refusal;
+use service_kit::error::Refusal;
 
 use super::super::domain::{BulkImportEmployeeRowDto, normalize_optional};
 

@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::activities::domain::UpdateActivityInput;

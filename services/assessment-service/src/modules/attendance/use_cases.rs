@@ -1,6 +1,6 @@
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use super::decorate::decorate_attendances;

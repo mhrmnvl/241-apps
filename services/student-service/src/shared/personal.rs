@@ -1,7 +1,7 @@
 use jiff::civil::Date;
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
 use serde::{Deserialize, Serialize};
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
 use utoipa::ToSchema;
 
 pub(crate) const READ_PERSONAL: &str = "students.read-personal";

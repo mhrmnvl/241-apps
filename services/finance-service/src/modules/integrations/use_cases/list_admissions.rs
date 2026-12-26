@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::clients::admission_payments::AdmissionPaymentsQuery;
 use crate::modules::integrations::domain::admission::{

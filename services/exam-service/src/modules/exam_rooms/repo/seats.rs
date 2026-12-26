@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 

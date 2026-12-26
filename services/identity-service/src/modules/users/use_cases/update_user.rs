@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::users::domain::{UpdateUserDto, UserPublicResponseDto, validate_username};
@@ -31,7 +31,7 @@ pub async fn execute(
                     .ok_or_else(|| AppError::not_found("USER_NOT_FOUND"))?;
                 &current.username
             };
-            platform_core::password_policy::check_password(raw, Some(effective))?;
+            service_kit::password_policy::check_password(raw, Some(effective))?;
             Some(state.password.hash(raw).await?)
         }
         None => None,

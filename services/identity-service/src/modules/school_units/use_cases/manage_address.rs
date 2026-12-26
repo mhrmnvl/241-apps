@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::fields::{parse_changed, parse_postal_code};
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::fields::{parse_changed, parse_postal_code};
+use service_kit::patch::PatchField;
 use sqlx::PgPool;
 use uuid::Uuid;
 

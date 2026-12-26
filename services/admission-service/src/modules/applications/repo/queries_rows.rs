@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -9,7 +9,7 @@ use crate::modules::applications::domain::dto_summary::{
 use crate::modules::document_types::DocumentTypeSummaryDto;
 use crate::shared::enums::{AdmissionDocumentRequirement, AdmissionPaymentStatus, AdmissionStatus};
 use crate::shared::time::date_to_utc_midnight;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(Debug, FromRow)]
 pub(crate) struct AppSummaryDbRow {

@@ -1,7 +1,7 @@
 pub(super) mod flows;
 pub(super) mod receivables;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 
 use crate::modules::letters::domain::{LetterType, UpdateLetterCounterInput};

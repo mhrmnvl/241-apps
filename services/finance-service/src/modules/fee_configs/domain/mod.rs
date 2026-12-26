@@ -4,8 +4,8 @@ pub mod policy;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 pub use concession_policy::{assert_valid_concession_rule, compute_concession_amount};

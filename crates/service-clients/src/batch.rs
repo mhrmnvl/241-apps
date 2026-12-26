@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::hash::Hash;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub async fn fetch_in_batches<Id, T, F, Fut>(
     ids: &[Id],

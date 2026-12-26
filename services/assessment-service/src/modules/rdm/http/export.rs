@@ -1,10 +1,10 @@
 use axum::extract::{Query, State};
 use axum::http::{HeaderName, HeaderValue};
 use axum::response::Response;
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use super::super::domain::RDM_XLSX_MIME;
 use super::super::dto::{DownloadRdmWorkbookQuery, RdmCandidatesQuery, RdmCandidatesResponseDto};

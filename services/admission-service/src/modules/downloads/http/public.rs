@@ -5,8 +5,8 @@ use axum::http::header::{
 };
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::downloads::dto::ActiveDownloadDto;

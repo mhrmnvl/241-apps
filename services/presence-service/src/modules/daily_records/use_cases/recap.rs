@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{
@@ -11,7 +11,7 @@ use super::super::repo;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::{attendance_periods, credentials, work_patterns};
 use crate::state::PresenceState;
-use platform_core::profiles::NameProfile;
+use service_kit::profiles::NameProfile;
 
 pub(crate) struct RecapFilter {
     pub year: Option<i32>,

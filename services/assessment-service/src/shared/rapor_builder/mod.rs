@@ -5,7 +5,7 @@ mod queries_scores;
 mod rekap;
 mod snapshots;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 pub(crate) use queries::{

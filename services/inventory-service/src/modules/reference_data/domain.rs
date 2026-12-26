@@ -1,7 +1,7 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
@@ -214,7 +214,7 @@ mod tests {
         InventoryStatusKey, bps_to_percent, parse_optional_uuid_filter, percent_to_bps,
         require_trimmed_len,
     };
-    use platform_core::error::AppError;
+    use service_kit::error::AppError;
     use uuid::Uuid;
 
     #[test]

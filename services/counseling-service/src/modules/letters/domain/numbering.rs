@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::letters::domain::types::LetterType;
 

@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
 use academic_service::clients::student_lookup::StudentRef;
-use platform_core::profiles::NameProfile;
+use service_kit::profiles::NameProfile;
 
 fn data_uuid(body: &Value) -> Result<Uuid, Box<dyn std::error::Error>> {
     let raw = body["data"]["id"].as_str().ok_or("missing data.id")?;

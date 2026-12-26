@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::fee_configs::dto::{FeeTypeDto, ListFeeTypesQuery};
 use crate::modules::fee_configs::repo::fee_type_repo::{ListFeeTypesFilter, list_fee_types};

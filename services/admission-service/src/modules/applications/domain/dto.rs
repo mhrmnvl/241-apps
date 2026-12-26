@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
+use service_kit::actor_names;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use serde::Serialize;
 use serde_json::json;
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

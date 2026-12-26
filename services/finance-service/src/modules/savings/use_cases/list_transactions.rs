@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams, SortOrder};
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams, SortOrder};
 use uuid::Uuid;
 
 use super::refs::{find_optional_student_fail_soft, find_optional_student_strict};

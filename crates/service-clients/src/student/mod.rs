@@ -3,11 +3,11 @@ mod types;
 
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::service_client::{Page, ServiceClient};
 use reqwest::{Method, StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::service_client::{Page, ServiceClient};
 use uuid::Uuid;
 
 pub use types::*;

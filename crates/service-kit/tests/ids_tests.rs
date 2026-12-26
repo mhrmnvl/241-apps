@@ -1,5 +1,5 @@
 use axum::http::StatusCode;
-use platform_core::ids::{MAX_BATCH_IDS, check_batch, dedup_uuids, unique_batch};
+use service_kit::ids::{MAX_BATCH_IDS, check_batch, dedup_uuids, unique_batch};
 use uuid::Uuid;
 
 #[test]

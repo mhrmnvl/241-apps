@@ -1,4 +1,4 @@
-use platform_core::service::{dispatch, serve};
+use service_kit::service::{dispatch, serve};
 use sqlx::migrate::Migrator;
 use std::fs::File;
 use std::io::BufReader;
@@ -10,10 +10,10 @@ use identity_service::config::{DEFAULT_PORT, IdentityConfig};
 use identity_service::modules::auth;
 use identity_service::shared::password::hash_argon2id_sync;
 use identity_service::state::IdentityState;
-use platform_core::config::{ConfigError, DbConfig};
-use platform_core::db::{create_command_pool, create_pool};
-use platform_core::middleware::{build_runtime, init_tracing};
-use platform_core::service_client::ServiceClient;
+use service_kit::config::{ConfigError, DbConfig};
+use service_kit::db::{create_command_pool, create_pool};
+use service_kit::middleware::{build_runtime, init_tracing};
+use service_kit::service_client::ServiceClient;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 

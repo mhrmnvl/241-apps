@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::auth::domain::AuthIntrospectionResponseDto;
 use crate::shared::identity_port::introspect_access_token;
@@ -18,7 +18,7 @@ pub async fn execute(
             permissions: None,
         });
     };
-    let platform_core::identity::Identity {
+    let service_kit::identity::Identity {
         user_id,
         username,
         session_id,

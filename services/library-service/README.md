@@ -6,7 +6,7 @@ Owns the school library domain for MTs Persis 241 Al-Ikhlash: book categories, b
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - Other services over HTTP (`x-provisioning-token`, narrow read models under `src/clients/`): `identity-service`, `student-service`, `employee-service`, `academic-service`.
 - PostgreSQL 16 (its own `library` database).
 

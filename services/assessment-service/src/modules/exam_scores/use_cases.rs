@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
 use service_clients::assessment::ReceiveExamScoreRequest;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use super::domain::{ExamScoreDto, ExamScoreReceiptDto, validate_receive_exam_score};

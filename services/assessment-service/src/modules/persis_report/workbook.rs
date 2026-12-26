@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::io::{Cursor, Write as _};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 

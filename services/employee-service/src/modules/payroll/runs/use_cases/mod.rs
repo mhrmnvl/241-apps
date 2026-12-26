@@ -6,7 +6,7 @@ pub(super) mod submit;
 
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::http::dto::{PayrollActorDto, PayrollRunDto};
@@ -18,7 +18,7 @@ use crate::modules::payroll::domain::{
     ComposedPayslip, EffectiveAssignment, blank_presence_summary, compose_payslip, period_end,
 };
 use crate::state::EmployeeState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(super) struct ActiveRosterMember {
     pub user_id: Uuid,

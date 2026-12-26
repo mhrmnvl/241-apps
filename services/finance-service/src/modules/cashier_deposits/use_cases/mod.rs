@@ -7,9 +7,9 @@ pub(in crate::modules::cashier_deposits) mod submit;
 pub(in crate::modules::cashier_deposits) mod unremitted;
 pub(in crate::modules::cashier_deposits) mod update;
 
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::student_lookup::{StudentLookupRef, find_students_fail_soft};

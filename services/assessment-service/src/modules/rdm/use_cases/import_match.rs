@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::super::domain::{
     RDM_MAX_MATERIAL_LENGTH, RDM_MAX_NAME_LENGTH, RdmKind, RdmSetting, same_name,

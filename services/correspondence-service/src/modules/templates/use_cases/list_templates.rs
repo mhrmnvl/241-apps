@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::templates::domain::{LetterTemplate, ListTemplatesFilter};
 use crate::modules::templates::repo;

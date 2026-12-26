@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::get_detail;
@@ -12,7 +12,7 @@ use crate::modules::verification;
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 fn build_plan(context: &DocumentReviewDto, data_note: Option<&str>) -> SendPlan {
     let types: Vec<SendType> = context

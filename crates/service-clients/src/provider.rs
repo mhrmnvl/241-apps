@@ -1,9 +1,9 @@
-use platform_core::error::{AppError, Refusal};
-use platform_core::service_client::{DataEnvelope, Page, ServiceClient, read_refusal};
-use platform_core::text::uri_encode;
 use reqwest::{Method, RequestBuilder, Response, StatusCode};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use service_kit::error::{AppError, Refusal};
+use service_kit::service_client::{DataEnvelope, Page, ServiceClient, read_refusal};
+use service_kit::text::uri_encode;
 use uuid::Uuid;
 
 use crate::{BULK_TIMEOUT, MAX_BATCH_IDS, NESTED_READ_TIMEOUT, READ_TIMEOUT, fetch_in_batches};

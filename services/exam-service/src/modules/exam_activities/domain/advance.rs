@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::{ActivityStatus, ExamActivity, ExamDeliveryMode};

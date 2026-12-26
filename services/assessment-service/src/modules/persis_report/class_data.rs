@@ -1,7 +1,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use platform_core::error::AppError;
-use platform_core::ids::dedup_uuids;
+use service_kit::error::AppError;
+use service_kit::ids::dedup_uuids;
 use uuid::Uuid;
 
 use super::domain::{class_key, name_key};

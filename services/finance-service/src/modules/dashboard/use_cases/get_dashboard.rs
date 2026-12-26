@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::directory::{DashboardDirectory, load_directory_fail_soft, resolve_academic_year_id};

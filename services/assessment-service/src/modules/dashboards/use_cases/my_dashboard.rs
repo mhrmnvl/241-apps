@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::today_context;

@@ -3,11 +3,11 @@ use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use jiff::Timestamp;
-use platform_core::service_client::ServiceClient;
 use service_clients::academic::AcademicClient;
 use service_clients::employee::EmployeeClient;
 use service_clients::identity::IdentityClient;
 use service_clients::student::StudentClient;
+use service_kit::service_client::ServiceClient;
 use tokio::sync::{Mutex, watch};
 
 use crate::clients::normalize_optional_url;
@@ -17,7 +17,7 @@ use crate::clients::school_snapshot::fetch::{
 };
 use crate::clients::school_snapshot::models::SchoolSnapshot;
 use crate::clients::school_snapshot::store::SnapshotStore;
-use platform_core::profiles::{NameProfile, ProfileLookup};
+use service_kit::profiles::{NameProfile, ProfileLookup};
 
 const DEFAULT_STALE_IF_ERROR_TTL: Duration = Duration::from_secs(3_600);
 

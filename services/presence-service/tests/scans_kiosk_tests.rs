@@ -9,12 +9,12 @@ use common::{
 };
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
-use platform_core::identity::Identity;
-use platform_core::profiles::NameProfile;
-use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
 use presence_service::shared::device_auth::{DEVICE_TOKEN_COOKIE, issue_device_token};
 use serde_json::{Value, json};
+use service_kit::identity::Identity;
+use service_kit::profiles::NameProfile;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{method, path};

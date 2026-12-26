@@ -1,8 +1,8 @@
-use platform_core::sql::contains_pattern;
+use service_kit::sql::contains_pattern;
 use std::collections::HashMap;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 

@@ -6,7 +6,7 @@ Owns the letters of the school: outgoing letters from draft to issued or voided,
 
 ## Depends on
 
-- Workspace crates: `platform-core`, `service-clients`.
+- Workspace crates: `service-kit`, `service-clients`.
 - Other services over HTTP (`x-provisioning-token`): `identity-service`, `employee-service`, `student-service`, `academic-service`, all through the lookups of `service-clients`.
 - S3-compatible object storage for scans, signatures and stamps.
 - PostgreSQL 16 (its own `correspondence` database).

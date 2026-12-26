@@ -13,11 +13,11 @@ use employee_service::clients::presence_lookup::{
 };
 use http::StatusCode;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::password::PasswordHasher;
-use platform_core::profiles::{FullProfile, ProfileBatchClient};
-use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::password::PasswordHasher;
+use service_kit::profiles::{FullProfile, ProfileBatchClient};
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 use wiremock::matchers::{body_partial_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};

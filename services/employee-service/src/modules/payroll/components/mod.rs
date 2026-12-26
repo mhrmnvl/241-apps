@@ -3,8 +3,8 @@ mod repo;
 mod use_cases;
 
 use axum::Router;
-use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

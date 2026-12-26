@@ -5,9 +5,9 @@ use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIO
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
 use serde::Deserialize;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use utoipa::IntoParams;
 use uuid::Uuid;
 

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::pagination::{PaginationParams, SortOrder};
+use service_kit::error::AppError;
+use service_kit::pagination::{PaginationParams, SortOrder};
 use uuid::Uuid;
 
 use super::refs::search_students_by_query;

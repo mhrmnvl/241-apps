@@ -75,9 +75,9 @@ class GuardrailsTest(unittest.TestCase):
         self.write("services/a/src/with_tests.rs", "\n".join(prod + tests) + "\n")
         self.assertEqual(self.mod.check_workspace(self.root), [])
 
-    def test_allows_super_admin_only_in_platform_core_access_control(self):
+    def test_allows_super_admin_only_in_service_kit_access_control(self):
         self.write(
-            "crates/platform-core/src/access_control.rs",
+            "crates/service-kit/src/access_control.rs",
             'pub fn is_super(role: &str) -> bool { role == "SUPER_ADMIN" }\n',
         )
         self.assertEqual(self.mod.check_workspace(self.root), [])
@@ -99,7 +99,7 @@ class GuardrailsTest(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("role", errors[0].lower())
 
-    def test_rejects_dot_roles_access_for_student_or_employee_outside_platform_core(self):
+    def test_rejects_dot_roles_access_for_student_or_employee_outside_service_kit(self):
         self.write(
             "services/library-service/src/policy_domain.rs",
             'pub fn as_db(student: bool) -> &\'static str { if student { "STUDENT" } else { "EMPLOYEE" } }\n',

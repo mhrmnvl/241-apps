@@ -2,8 +2,8 @@ pub(crate) mod asset_handlers;
 pub(crate) mod unit_handlers;
 
 use axum::Router;
-use platform_core::audit_log::audit;
-use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
+use service_kit::audit_log::audit;
+use service_kit::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
 use uuid::Uuid;
 
 use crate::state::InventoryState;

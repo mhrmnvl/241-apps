@@ -2,7 +2,7 @@ mod commands;
 mod disposition_repo;
 mod queries;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::Row;
 use sqlx::postgres::PgRow;
 

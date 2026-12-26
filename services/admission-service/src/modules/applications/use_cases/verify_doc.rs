@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::applicant::AdmissionDocumentDto;
@@ -7,7 +7,7 @@ use crate::modules::applications::domain::dto::{VerifyDocumentRequest, VerifyDoc
 use crate::modules::applications::repo::commands::verify_doc_tx;
 use crate::shared::enums::AdmissionDocumentStatus;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::applications) async fn execute(
     state: &AdmissionState,

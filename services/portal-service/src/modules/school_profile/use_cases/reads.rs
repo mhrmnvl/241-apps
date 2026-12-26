@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::super::domain::{
     AdminSchoolProfileDto, PublicSchoolProfileDto, to_admin_dto, to_public_dto,

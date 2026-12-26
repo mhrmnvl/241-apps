@@ -1,8 +1,8 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::pagination::SortOrder;
-use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

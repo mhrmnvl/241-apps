@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::fields::{Parser, optional, parse_changed, parse_email, parse_nik, parse_phone};
-use platform_core::gender::UserGender;
+use service_kit::error::AppError;
+use service_kit::fields::{Parser, optional, parse_changed, parse_email, parse_nik, parse_phone};
+use service_kit::gender::UserGender;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -1,9 +1,9 @@
-use platform_core::error::AppError;
-use platform_core::provisioning::{MAX_ACCOUNT_LOOKUPS, NewAccount, make_account_once};
 use reqwest::{Method, StatusCode};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::provisioning::{MAX_ACCOUNT_LOOKUPS, NewAccount, make_account_once};
 use uuid::Uuid;
 
 use super::{

@@ -1,10 +1,10 @@
-use platform_core::multipart::{MultipartFailure, read_file_and_fields};
+use service_kit::multipart::{MultipartFailure, read_file_and_fields};
 use std::collections::HashMap;
 
 use axum::extract::Multipart;
-use platform_core::error::AppError;
-use platform_core::storage::upload_guard::invalid_file_type;
-use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
+use service_kit::error::AppError;
+use service_kit::storage::upload_guard::invalid_file_type;
+use service_kit::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
 use crate::shared::image_header::{ImageDimensions, parse_image_dimensions};
 

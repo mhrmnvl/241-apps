@@ -1,11 +1,11 @@
 use axum::Router;
 use axum::extract::{Query, State};
 use axum::routing::get;
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
 use serde::{Deserialize, Serialize};
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

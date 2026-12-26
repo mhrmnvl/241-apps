@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::super::domain::{RdmSetting, validate_rdm_setting};
 use super::super::dto::{RdmSettingDto, ReplaceRdmSettingRequest};

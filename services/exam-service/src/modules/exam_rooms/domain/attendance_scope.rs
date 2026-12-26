@@ -3,10 +3,10 @@ use std::str::FromStr;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
-use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
-use platform_core::time::jakarta_tz;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::storage::upload_guard::{file_too_large, invalid_file_type};
+use service_kit::time::jakarta_tz;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -187,7 +187,7 @@ pub fn truncate_original_name(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use crate::shared::upload_magic::{REPORT_FILE_MAX_BYTES, ReportFileMime};
 

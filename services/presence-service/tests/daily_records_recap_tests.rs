@@ -4,9 +4,6 @@ use axum::http::{Method, StatusCode};
 use common::{TestHarness, TestResult, send_json};
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::identity::Identity;
-use platform_core::profiles::NameProfile;
-use platform_core::time::jakarta_tz;
 use presence_service::modules::credentials::PresenceSubjectType;
 use presence_service::modules::daily_records::{
     PresenceDayStatus, PresenceValueSource, UpsertScanCheckInInput, find_by_user_and_date,
@@ -14,6 +11,9 @@ use presence_service::modules::daily_records::{
     record_scan_check_out_in_tx, upsert_leave_day_in_tx, upsert_scan_check_in_in_tx,
 };
 use serde_json::{Value, json};
+use service_kit::identity::Identity;
+use service_kit::profiles::NameProfile;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{method, path};

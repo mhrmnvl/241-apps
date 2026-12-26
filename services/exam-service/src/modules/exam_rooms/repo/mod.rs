@@ -17,7 +17,7 @@ pub(crate) mod supervisor_queries;
 pub(crate) mod supervisor_slots;
 pub(crate) mod supervisors;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgConnection;
 
 pub(crate) async fn acquire_xact_lock(conn: &mut PgConnection, key: &str) -> Result<(), AppError> {

@@ -4,8 +4,8 @@ mod use_cases;
 
 use axum::Router;
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use utoipa::ToSchema;
 use uuid::Uuid;

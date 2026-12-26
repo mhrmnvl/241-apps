@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 
 use super::update_refs::SettledParent;
 use crate::clients::region_lookup::{RegionLookupPort, RegionRef};

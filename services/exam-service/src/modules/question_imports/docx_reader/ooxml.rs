@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, HashMap};
 
-use platform_core::error::AppError;
 use quick_xml::Reader;
 use quick_xml::escape::resolve_xml_entity;
 use quick_xml::events::{BytesRef, BytesStart, Event};
+use service_kit::error::AppError;
 
 use crate::modules::question_imports::docx_reader::UNREADABLE_DOCX;
 

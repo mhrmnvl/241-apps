@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::schemas::collect_image_ids;

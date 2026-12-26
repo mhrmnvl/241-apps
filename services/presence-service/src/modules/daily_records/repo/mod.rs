@@ -3,7 +3,7 @@ pub(super) mod corrections;
 pub(super) mod queries;
 pub(super) mod recap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

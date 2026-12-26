@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
+use service_kit::config::{ConfigError, EnvReader, PlatformConfig};
 
 pub const DEFAULT_PORT: u16 = 3800;
 pub const DEFAULT_PROFILE_CACHE_TTL: Duration = Duration::from_mins(1);

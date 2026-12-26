@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 
 pub use crate::modules::exam_rooms::{ExamSessionAuditLog, ExamSessionStatus, SessionAuditAction};

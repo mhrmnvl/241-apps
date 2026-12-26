@@ -6,8 +6,8 @@ pub(in crate::modules::payments) mod receipt;
 pub(in crate::modules::payments) mod upload_proof;
 pub(in crate::modules::payments) mod void;
 
-use platform_core::audit_log::audit;
 use serde_json::Value;
+use service_kit::audit_log::audit;
 use uuid::Uuid;
 
 use crate::state::FinanceState;

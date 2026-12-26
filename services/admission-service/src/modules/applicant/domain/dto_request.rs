@@ -1,10 +1,10 @@
-use platform_core::patch::PatchField;
 use serde::Deserialize;
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::shared::enums::ParentRelation;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

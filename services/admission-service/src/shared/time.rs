@@ -5,11 +5,11 @@ use jiff::{SignedDuration, Span, Timestamp};
 const JAKARTA_END_OF_DAY_OFFSET_MS: i64 = 17 * 3_600_000 - 1;
 
 pub fn admission_date_at(instant: Timestamp, tz: &TimeZone) -> Date {
-    platform_core::time::jakarta_date(instant, tz)
+    service_kit::time::jakarta_date(instant, tz)
 }
 
 pub fn admission_today(tz: &TimeZone) -> Date {
-    platform_core::time::today_jakarta(tz)
+    service_kit::time::today_jakarta(tz)
 }
 
 pub fn date_to_utc_midnight(date: Date) -> Timestamp {
@@ -31,7 +31,7 @@ pub fn add_months_clamped(date: Date, months: u32) -> Date {
 
 #[cfg(test)]
 mod tests {
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
 

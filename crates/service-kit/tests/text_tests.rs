@@ -1,11 +1,11 @@
 use std::cmp::Ordering;
 
-use platform_core::error::{AppError, Refusal};
-use platform_core::patch::PatchField;
-use platform_core::text::{
+use serde_json::json;
+use service_kit::error::{AppError, Refusal};
+use service_kit::patch::PatchField;
+use service_kit::text::{
     class_cmp, grade_level, natural_cmp, optional_text, patch_text, uri_encode,
 };
-use serde_json::json;
 
 fn assert_too_long(err: Option<AppError>) {
     let refusal = err.map_or_else(Refusal::default, AppError::into_refusal);

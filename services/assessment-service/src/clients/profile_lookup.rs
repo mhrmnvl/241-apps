@@ -1,13 +1,13 @@
-use platform_core::gender::UserGender;
-use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
+use service_kit::gender::UserGender;
+use service_kit::profiles::{Profile, ProfileBatchClient, ProfileView};
 use std::collections::HashMap;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot, UserAddress};
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

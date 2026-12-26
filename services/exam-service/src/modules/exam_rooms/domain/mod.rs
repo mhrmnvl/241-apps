@@ -9,8 +9,8 @@ pub mod reports;
 use std::str::FromStr;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

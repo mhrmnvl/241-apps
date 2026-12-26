@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
 pub use service_clients::student::{
     EnrollmentSummary, IssueParticipantNumbersResult, StudentClient as HttpStudentLookup,
     StudentRef,
 };
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 const MAX_CLASSROOM_STUDENTS: i64 = 500;

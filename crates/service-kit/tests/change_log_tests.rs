@@ -7,12 +7,12 @@ use axum::http::{Method, Request, StatusCode};
 use axum::middleware::from_fn;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry, safe_write_audit};
-use platform_core::auth::{AuthenticatedUser, HasIdentityPort};
-use platform_core::change_log::{skip_change_log, with_change_log};
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
 use serde_json::{Value, json};
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry, safe_write_audit};
+use service_kit::auth::{AuthenticatedUser, HasIdentityPort};
+use service_kit::change_log::{skip_change_log, with_change_log};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
 use tower::ServiceExt;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

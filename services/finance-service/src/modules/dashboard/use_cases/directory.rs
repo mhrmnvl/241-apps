@@ -132,7 +132,7 @@ async fn load_classroom_map(
 }
 
 fn ingest_students(
-    result: Result<Vec<StudentLookupRef>, platform_core::error::AppError>,
+    result: Result<Vec<StudentLookupRef>, service_kit::error::AppError>,
     by_user_id: &mut HashMap<Uuid, StudentLookupRef>,
     by_id: &mut HashMap<Uuid, StudentLookupRef>,
 ) {

@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::actor_names;
 use serde::Serialize;
+use service_kit::actor_names;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

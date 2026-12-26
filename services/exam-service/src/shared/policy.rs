@@ -1,9 +1,9 @@
 use std::fmt;
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
@@ -204,8 +204,8 @@ pub fn try_parse_policy(value: &Value, base: ExamPolicy) -> Option<ExamPolicy> {
 
 #[cfg(test)]
 mod tests {
-    use platform_core::error::Refusal;
     use serde_json::json;
+    use service_kit::error::Refusal;
 
     use super::*;
 

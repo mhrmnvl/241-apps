@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
-use platform_core::text::{class_cmp, natural_cmp};
+use service_kit::error::AppError;
+use service_kit::text::{class_cmp, natural_cmp};
 use uuid::Uuid;
 
 use super::dto::{

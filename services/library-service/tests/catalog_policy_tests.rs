@@ -9,8 +9,8 @@ use library_service::modules::catalog::{
 };
 use library_service::modules::policy::domain::{BorrowerType, UpdatePolicyInput};
 use library_service::modules::policy::{get_policy, list_policies, update_policy};
-use platform_core::pagination::{NormalizedPagination, SortOrder};
-use platform_core::patch::PatchField;
+use service_kit::pagination::{NormalizedPagination, SortOrder};
+use service_kit::patch::PatchField;
 use sqlx::PgPool;
 use uuid::Uuid;
 

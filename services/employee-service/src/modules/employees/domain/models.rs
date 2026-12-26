@@ -1,8 +1,8 @@
 use jiff::civil::Date;
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::gender::UserGender;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -10,7 +10,7 @@ use crate::clients::account_provisioning::{AccountProfile, AccountRecord};
 use crate::modules::employee_positions::domain::EmployeePositionDto;
 use crate::modules::employment_types::domain::EmploymentTypeDto;
 use crate::modules::positions::domain::OfficialCode;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) const READ_PERSONAL: &str = "employees.read-personal";
 

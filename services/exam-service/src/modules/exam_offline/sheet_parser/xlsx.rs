@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::Cursor;
 
 use calamine::{DataRef, Reader, Xlsx};
-use platform_core::error::AppError;
-use platform_core::time::excel_serial_to_iso_datetime;
+use service_kit::error::AppError;
+use service_kit::time::excel_serial_to_iso_datetime;
 
 use crate::modules::exam_offline::domain::{OFFLINE_IMPORT_MAX_BYTES, SCORE_SHEET_NAME};
 use crate::shared::archive_guard::{ArchiveLimits, DEFAULT_XML_BUDGET};

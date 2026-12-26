@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::SortOrder;
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
 use utoipa::IntoParams;
 use uuid::Uuid;
 

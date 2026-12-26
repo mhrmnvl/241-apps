@@ -1,11 +1,11 @@
 use std::fmt::Display;
 
 use async_trait::async_trait;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry, audit};
-use platform_core::auth::AuthenticatedUser;
-use platform_core::change_log::mark_change_recorded;
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry, audit};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::change_log::mark_change_recorded;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

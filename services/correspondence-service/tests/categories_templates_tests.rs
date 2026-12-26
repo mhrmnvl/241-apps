@@ -20,12 +20,12 @@ use correspondence_service::modules::categories::{
 };
 use correspondence_service::modules::templates;
 use correspondence_service::state::CorrespondenceState;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::storage::{ObjectStoragePort, StoredObject};
-use platform_core::time::{jakarta_tz, today_jakarta};
 use serde_json::{Value, json};
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::storage::{ObjectStoragePort, StoredObject};
+use service_kit::time::{jakarta_tz, today_jakarta};
 use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;

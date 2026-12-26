@@ -29,7 +29,7 @@ use fake_gateway::{
     mount_basic_peers, seed_submission, sub_row,
 };
 use jiff::Timestamp;
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 use sqlx::PgPool;
 use tokio::sync::Notify;
 use uuid::Uuid;

@@ -23,7 +23,7 @@ axum.workspace = true
 calamine.workspace = true
 jiff.workspace = true
 jiff-sqlx.workspace = true
-platform-core = { path = "../../crates/platform-core", features = ["spreadsheet"] }
+service-kit = { path = "../../crates/service-kit", features = ["spreadsheet"] }
 reqwest.workspace = true
 rust_xlsxwriter.workspace = true
 serde.workspace = true

@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::auth::domain::ResetPasswordDto;
 use crate::modules::auth::repo::{commands, queries};
@@ -13,7 +13,7 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
             .await?
             .ok_or_else(|| AppError::bad_request("INVALID_RESET_TOKEN"))?;
 
-    platform_core::password_policy::check_password(&dto.new_password, Some(&username))?;
+    service_kit::password_policy::check_password(&dto.new_password, Some(&username))?;
     let new_hash = state.password.hash(&dto.new_password).await?;
     if !commands::consume_reset_token_and_update_password(&state.pool, token_id, user_id, &new_hash)
         .await?

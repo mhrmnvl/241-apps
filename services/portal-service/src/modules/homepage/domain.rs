@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

@@ -1,8 +1,8 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
 pub use service_clients::assessment::{
     AssessmentClient as HttpReportCardLookup, ReportCardAverage,
 };
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 #[async_trait]

@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 
 use crate::modules::categories::domain::models::{LetterLayoutType, validate_year};

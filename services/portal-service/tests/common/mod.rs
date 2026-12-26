@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::profiles::{NameProfile, ProfileLookup};
+use service_kit::error::AppError;
+use service_kit::profiles::{NameProfile, ProfileLookup};
 use uuid::Uuid;
 
 pub(crate) struct FakeProfileLookup {

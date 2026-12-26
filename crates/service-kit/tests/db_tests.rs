@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use platform_core::config::DbConfig;
-use platform_core::db::{create_command_pool, create_pool};
+use service_kit::config::DbConfig;
+use service_kit::db::{create_command_pool, create_pool};
 use sqlx::PgPool;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

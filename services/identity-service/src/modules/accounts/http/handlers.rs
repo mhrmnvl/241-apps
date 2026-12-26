@@ -3,9 +3,9 @@ use axum::extract::{Query, State};
 use axum::http::HeaderValue;
 use axum::http::header::CACHE_CONTROL;
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::provisioning::ProvisioningToken;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::provisioning::ProvisioningToken;
+use service_kit::response::ApiResponse;
 
 use crate::modules::accounts::domain::{
     AccountLookupQuery, AccountLookupResponseDto, AccountLookupsDto,

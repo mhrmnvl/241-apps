@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{
@@ -9,7 +9,7 @@ use super::domain::{
 use super::dto::{BankAccountDto, CreateBankAccountRequest, UpdateBankAccountRequest};
 use super::repo;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 async fn emit_audit(state: &AdmissionState, actor_id: Uuid, action: &str, row: &BankAccountRow) {
     let actor_str = actor_id.to_string();

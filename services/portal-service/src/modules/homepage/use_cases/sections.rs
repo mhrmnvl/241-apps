@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::super::domain::{HomepageSectionSettingDto, UpdateHomepageSectionInput, to_setting_dto};
 use super::super::repo;

@@ -2,7 +2,7 @@ pub(crate) mod enums;
 pub(crate) mod inputs;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub(crate) use enums::{ActivityCategory, ActivityDocType, ActivitySortBy, ActivityStatus};
 pub(crate) use inputs::{
@@ -26,7 +26,7 @@ pub(crate) fn resolve_activity_dates(
 mod tests {
     use axum::http::StatusCode;
 
-    use platform_core::patch::PatchField;
+    use service_kit::patch::PatchField;
 
     use super::*;
 

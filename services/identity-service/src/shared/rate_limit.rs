@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use axum::http::{HeaderMap, HeaderValue};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::shared::jwt::sha256_hex;
 

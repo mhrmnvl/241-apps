@@ -3,7 +3,7 @@ pub(super) mod queries;
 
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{Executor, FromRow, Postgres};
 use uuid::Uuid;
 

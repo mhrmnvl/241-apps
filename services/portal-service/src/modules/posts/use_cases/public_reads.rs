@@ -1,9 +1,9 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
-use platform_core::response::PaginatedResponse;
-use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
+use service_kit::response::PaginatedResponse;
+use service_kit::sql::contains_pattern;
 
 use super::super::domain::{AnnouncementScope, PostDetailDto, PostSummaryDto, PublicPostListQuery};
 use super::super::repo::public_queries::{self, PublicPostFilter};

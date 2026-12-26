@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::assessment::score_writer::ScoreRow;

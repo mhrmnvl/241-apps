@@ -5,10 +5,10 @@ pub(in crate::modules::transfers) mod list_fund;
 pub(in crate::modules::transfers) mod void_cash;
 pub(in crate::modules::transfers) mod void_fund;
 
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams, SortOrder};
 use serde_json::Value;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams, SortOrder};
 use uuid::Uuid;
 
 use crate::modules::transfers::dto::ListTransfersQuery;

@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::ids::unique_batch;
-use platform_core::pagination::NormalizedPagination;
+use service_kit::error::AppError;
+use service_kit::ids::unique_batch;
+use service_kit::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use uuid::Uuid;
 

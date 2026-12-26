@@ -15,7 +15,7 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 fn readable_password_meets_minimum() {
     let password = random_readable_password();
     assert!(password.chars().count() >= 12);
-    assert!(platform_core::password_policy::check_password(&password, None).is_ok());
+    assert!(service_kit::password_policy::check_password(&password, None).is_ok());
 }
 
 #[sqlx::test(migrations = "./migrations")]

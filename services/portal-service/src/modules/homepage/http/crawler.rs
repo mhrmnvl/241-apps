@@ -3,7 +3,7 @@ use axum::extract::State;
 use axum::http::header::{CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
 use axum::http::{HeaderValue, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::super::domain::{default_site_meta, normalize_meta_path};
 use super::super::html_builder::{build_robots_txt, build_sitemap_xml, inject_meta_html};

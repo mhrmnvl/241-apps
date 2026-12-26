@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::shared::enums::DiscountType;
 use crate::shared::money::compute_percentage_half_up;

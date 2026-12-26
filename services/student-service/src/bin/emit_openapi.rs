@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use platform_core::openapi::emit;
+use service_kit::openapi::emit;
 use student_service::openapi::build_openapi_document;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

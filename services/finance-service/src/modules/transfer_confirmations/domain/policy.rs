@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;
 
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use super::{MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN, TransferConfirmationItemInput};

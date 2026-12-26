@@ -15,9 +15,9 @@ use correspondence_service::clients::identity_lookup::{
 use correspondence_service::clients::student_lookup::{
     HttpStudentLookup, StudentLookupPort, StudentRef,
 };
-use platform_core::cache::TtlCache;
-use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
+use service_kit::cache::TtlCache;
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 use wiremock::matchers::{header, method, path, query_param};
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};

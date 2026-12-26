@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use jiff::Timestamp;
-use platform_core::auth::AuthenticatedUser;
+use service_kit::auth::AuthenticatedUser;
 use uuid::Uuid;
 
 use crate::modules::exam_activities::ExamDeliveryMode;

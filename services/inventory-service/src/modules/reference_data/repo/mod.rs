@@ -4,7 +4,7 @@ pub(super) mod funding_sources;
 pub(super) mod locations;
 pub(super) mod statuses;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub(crate) fn map_pg_delete_err(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err

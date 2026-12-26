@@ -3,9 +3,9 @@ use std::time::Duration;
 
 use axum::Router;
 use axum::http::StatusCode;
-use platform_core::change_log::with_change_log;
-use platform_core::health::health_router;
-use platform_core::middleware::{
+use service_kit::change_log::with_change_log;
+use service_kit::health::health_router;
+use service_kit::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
 };
 use tower_http::catch_panic::CatchPanicLayer;

@@ -3,20 +3,20 @@ use std::time::Duration;
 
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
-use platform_core::audit_log::{AuditLogClient, HttpAuditLogClient};
-use platform_core::auth::HasIdentityPort;
-use platform_core::db::create_pool;
-use platform_core::error::AppError;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
-use platform_core::service_client::ServiceClient;
-use platform_core::storage::{HttpS3Storage, ObjectStoragePort};
+use service_kit::audit_log::{AuditLogClient, HttpAuditLogClient};
+use service_kit::auth::HasIdentityPort;
+use service_kit::db::create_pool;
+use service_kit::error::AppError;
+use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
+use service_kit::service_client::ServiceClient;
+use service_kit::storage::{HttpS3Storage, ObjectStoragePort};
 use sqlx::PgPool;
 
 use crate::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::config::PortalConfig;
 use crate::shared::public_cache::{DEFAULT_PUBLIC_CACHE_MAX_ENTRIES, PublicCache};
-use platform_core::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
-use platform_core::storage::{S3StorageConfig, presign_get};
+use service_kit::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
+use service_kit::storage::{S3StorageConfig, presign_get};
 
 #[derive(Debug, Clone)]
 pub struct S3PresignConfig {

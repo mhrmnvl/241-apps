@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -201,7 +201,7 @@ pub(in crate::modules::payments) async fn verify_within_quota(
 #[cfg(test)]
 mod tests {
     use jiff::SignedDuration;
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
     use sqlx::PgPool;
     use uuid::Uuid;
 

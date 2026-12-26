@@ -2,8 +2,8 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use crate::modules::applicant::domain::dto::{
     AdmissionGradeDto, PublicRegisterApplicantRequest, RegisterApplicantInput,

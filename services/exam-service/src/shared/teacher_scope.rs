@@ -1,6 +1,6 @@
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic::{AcademicLookupPort, TeachingPair};
@@ -59,7 +59,7 @@ mod tests {
 
     use async_trait::async_trait;
     use axum::http::StatusCode;
-    use platform_core::error::AppError;
+    use service_kit::error::AppError;
 
     use super::*;
     use crate::clients::academic::{

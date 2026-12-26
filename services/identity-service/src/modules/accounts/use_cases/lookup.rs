@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::provisioning::MAX_ACCOUNT_LOOKUPS;
+use service_kit::error::AppError;
+use service_kit::provisioning::MAX_ACCOUNT_LOOKUPS;
 use sqlx::PgPool;
 
 use crate::modules::accounts::domain::{AccountLookupQuery, AccountLookupResponseDto};

@@ -6,10 +6,10 @@ Owns the public website backend, CMS editorial workflows, media authorization, l
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - PostgreSQL 16 (its own `portal` database).
 - Other services over HTTP (`x-provisioning-token`): required `identity-service` (`IDENTITY_SERVICE_URL`) for token introspection, audit logs, author profile lookup, and unit profile; optional `academic-service` (`ACADEMIC_SERVICE_URL`), `employee-service` (`EMPLOYEE_SERVICE_URL`), and `student-service` (`STUDENT_SERVICE_URL`) for live school profile snapshots (degrading missing/failing slices cleanly to `null` with 5-minute TTL caching and 1-hour stale-if-error fallback).
-- S3-compatible object storage (`platform_core::storage::HttpS3Storage`) plus pure-Rust SigV4 presigned GET URLs (`S3_PUBLIC_ENDPOINT`, `S3_SIGNED_URL_TTL`).
+- S3-compatible object storage (`service_kit::storage::HttpS3Storage`) plus pure-Rust SigV4 presigned GET URLs (`S3_PUBLIC_ENDPOINT`, `S3_SIGNED_URL_TTL`).
 
 ## Rules of this service
 

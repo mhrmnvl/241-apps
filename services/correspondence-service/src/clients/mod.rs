@@ -3,7 +3,7 @@ pub mod employee_lookup;
 pub mod identity_lookup;
 pub mod student_lookup;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LookupOutcome<T> {

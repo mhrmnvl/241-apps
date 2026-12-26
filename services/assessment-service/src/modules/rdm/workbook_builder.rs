@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 use std::fmt::Display;
 
-use platform_core::error::AppError;
 use rust_xlsxwriter::{
     DataValidation, DataValidationRule, Format, FormatAlign, ProtectionOptions, Workbook, Worksheet,
 };
+use service_kit::error::AppError;
 
 use super::domain::{RDM_MAX_SUMATIF_SHEETS, RdmKind};
 

@@ -3,8 +3,8 @@
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::error::AppError;
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::error::AppError;
 
 #[derive(Default)]
 pub(crate) struct RecordedAuditLog(Mutex<Vec<AuditLogEntry>>);

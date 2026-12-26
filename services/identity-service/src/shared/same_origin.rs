@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use axum::http::HeaderMap;
 use axum::http::header::{HOST, ORIGIN};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 #[derive(Clone)]
 pub struct SameOriginChecker {

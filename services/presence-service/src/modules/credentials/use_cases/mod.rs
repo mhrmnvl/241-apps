@@ -5,12 +5,12 @@ pub(super) mod revoke;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use platform_core::error::AppError;
 use rand::Rng;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::credentials::domain::CredentialHolderDto;
-use platform_core::profiles::{NameProfile, ProfileLookup};
+use service_kit::profiles::{NameProfile, ProfileLookup};
 
 pub(super) fn generate_credential_code() -> String {
     let mut raw = [0u8; 16];

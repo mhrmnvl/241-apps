@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
 use service_clients::assessment::ReceiveExamScoreRequest;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 

@@ -1,9 +1,9 @@
-use platform_core::ids::dedup_uuids;
+use service_kit::ids::dedup_uuids;
 
 use jiff::civil::{Date, Time};
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

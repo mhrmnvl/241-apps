@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

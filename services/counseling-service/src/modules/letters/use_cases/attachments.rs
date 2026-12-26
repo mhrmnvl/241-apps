@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::storage::UploadPolicy;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::storage::UploadPolicy;
 use uuid::Uuid;
 
 use crate::modules::attachments::{OwnerModule, delete_if_unreferenced, store_attachment};

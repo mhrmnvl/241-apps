@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 

@@ -1,8 +1,8 @@
 use std::sync::Mutex;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::storage::{ObjectStoragePort, StoredObject, delete_or_log};
+use service_kit::error::AppError;
+use service_kit::storage::{ObjectStoragePort, StoredObject, delete_or_log};
 
 #[derive(Default)]
 struct BrokenStorage {

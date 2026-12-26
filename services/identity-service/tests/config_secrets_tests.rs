@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use identity_service::config::IdentityConfig;
-use platform_core::config::ConfigError;
+use service_kit::config::ConfigError;
 
 fn development_env() -> HashMap<String, String> {
     [

@@ -1,9 +1,9 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::provisioning::ProvisioningToken;
-use platform_core::response::ApiResponse;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::provisioning::ProvisioningToken;
+use service_kit::response::ApiResponse;
 
 use crate::modules::reference_data::domain::{
     BatchIdsDto, BloodTypeResponseDto, RegionCodesDto, RegionNodeResponseDto, ReligionResponseDto,

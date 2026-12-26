@@ -1,19 +1,19 @@
-use platform_core::service::{dispatch, serve};
+use service_kit::service::{dispatch, serve};
 use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
-use platform_core::audit_log::HttpAuditLogClient;
-use platform_core::db::create_pool;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::middleware::build_runtime;
-use platform_core::profiles::{NameProfile, ProfileBatchClient};
-use platform_core::service_client::ServiceClient;
 use presence_service::app::build_router;
 use presence_service::clients::school_calendar::HttpSchoolCalendar;
 use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::shared::clock::SystemClock;
 use presence_service::state::PresenceState;
 use service_clients::REFERENCE_TTL;
+use service_kit::audit_log::HttpAuditLogClient;
+use service_kit::db::create_pool;
+use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig};
+use service_kit::middleware::build_runtime;
+use service_kit::profiles::{NameProfile, ProfileBatchClient};
+use service_kit::service_client::ServiceClient;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 

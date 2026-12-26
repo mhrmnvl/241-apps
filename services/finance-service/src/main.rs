@@ -1,4 +1,4 @@
-use platform_core::service::{dispatch, serve};
+use service_kit::service::{dispatch, serve};
 use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
@@ -11,12 +11,12 @@ use finance_service::clients::payroll_runs::HttpPayrollRuns;
 use finance_service::clients::student_lookup::HttpStudentLookup;
 use finance_service::config::{DEFAULT_PORT, FinanceConfig};
 use finance_service::state::FinanceState;
-use platform_core::audit_log::HttpAuditLogClient;
-use platform_core::db::create_pool;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::middleware::build_runtime;
-use platform_core::service_client::ServiceClient;
-use platform_core::storage::HttpS3Storage;
+use service_kit::audit_log::HttpAuditLogClient;
+use service_kit::db::create_pool;
+use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig};
+use service_kit::middleware::build_runtime;
+use service_kit::service_client::ServiceClient;
+use service_kit::storage::HttpS3Storage;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 

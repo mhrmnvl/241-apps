@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use tokio::task::JoinSet;
 use uuid::Uuid;
 

@@ -1,11 +1,11 @@
 use async_trait::async_trait;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use service_clients::academic::AcademicClient;
 pub use service_clients::academic::GradeSummary as GradeRef;
 use service_clients::identity::IdentityClient;
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 
 use crate::clients::option_lists::{OptionListKey, OptionRef};

@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::reports::domain::{
     BalanceSheetReport, build_balance_sheet_report, resolve_as_of_date,

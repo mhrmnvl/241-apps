@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::verify::verify_with_audit;
 use crate::modules::applicant::{UploadPaymentProofInput, upload_payment_proof_for_application};

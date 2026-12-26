@@ -6,9 +6,6 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use common::{TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, send_json};
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
-use platform_core::identity::Identity;
-use platform_core::profiles::NameProfile;
-use platform_core::time::jakarta_tz;
 use presence_service::modules::credentials::{
     CredentialLookup, CredentialStatus, PresenceSubjectType, count_active_holders,
     find_active_subject_type, find_by_code, list_active_roster_user_ids, was_valid_on_date,
@@ -16,6 +13,9 @@ use presence_service::modules::credentials::{
 use presence_service::modules::devices::touch_last_seen;
 use presence_service::shared::device_auth::hash_device_token;
 use serde_json::json;
+use service_kit::identity::Identity;
+use service_kit::profiles::NameProfile;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{header, method, path};

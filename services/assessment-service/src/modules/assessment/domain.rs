@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::shared::types::AssessmentType;

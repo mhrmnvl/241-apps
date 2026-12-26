@@ -24,7 +24,7 @@ Read the `README.md` of the app, service or crate: it holds only what is special
 - **File size budget:** every production `.rs` file (`**/src/**/*.rs`, excluding `#[cfg(test)]`) must stay at or below 200 non-empty lines. Split by domain responsibility or one operation per file, never artificial `helpers_1.rs` splits.
 - **Strict workspace lints:** `unsafe_code = "forbid"`, `unwrap_used = "deny"`, `expect_used = "deny"`, `panic = "deny"`, `todo = "deny"`, `unimplemented = "deny"`, `too_many_lines = "deny"` (50), `cognitive_complexity = "deny"` (15).
 - **US English only:** source text in `crates/**` and `services/**` is US English, including error messages, response messages and log lines. A refusal carries a stable `SCREAMING_SNAKE_CASE` code; the web shows the Indonesian sentence for that code. Indonesian stays only where it is data or a document people receive: RDM and EMIS fields, Excel headers, printed documents, emails, seeds and database values.
-- **Single role bypass:** `"SUPER_ADMIN"` is checked ONLY in `crates/platform-core/src/access_control.rs`. Never compare role codes in services.
+- **Single role bypass:** `"SUPER_ADMIN"` is checked ONLY in `crates/service-kit/src/access_control.rs`. Never compare role codes in services.
 - **VPS constraints:** default `TOKIO_WORKER_THREADS=1`, DB pool `min_connections=0`, `max_connections=5`, `rustls` only, no `features = ["full"]`. Never compile Rust on the production VPS.
 
 ### Frontend (`apps/**`, `packages/**`)

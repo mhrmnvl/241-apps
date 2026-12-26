@@ -15,7 +15,7 @@ pub(crate) async fn verify_when_ready(
     verified_by_id: Option<Uuid>,
 ) -> bool {
     let mut verified = false;
-    let outcome: Result<(), platform_core::error::AppError> = async {
+    let outcome: Result<(), service_kit::error::AppError> = async {
         let Some(snapshot) = repo::find_snapshot(&state.pool, application_id).await? else {
             return Ok(());
         };

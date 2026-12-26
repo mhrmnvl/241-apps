@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::enrollments::place::load_seats;
 use crate::modules::promotions::domain::{PromotionInput, PromotionPreviewDto, compute_preview};

@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::{Executor, FromRow, PgPool, Postgres};
 use std::collections::HashMap;
 use uuid::Uuid;

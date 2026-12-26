@@ -6,7 +6,7 @@ mod use_cases;
 pub use domain::{LeaveBalanceRow, LeaveRequestStatus, LeaveTreatment};
 
 use axum::Router;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

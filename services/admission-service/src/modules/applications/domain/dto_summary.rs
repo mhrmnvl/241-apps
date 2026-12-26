@@ -4,7 +4,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

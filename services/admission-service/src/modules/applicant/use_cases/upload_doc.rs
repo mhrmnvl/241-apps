@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
+use service_kit::error::AppError;
+use service_kit::storage::{delete_or_log, upload_guard::file_too_large};
 use uuid::Uuid;
 
 use crate::modules::applicant::domain::dto_parts::AdmissionDocumentDto;

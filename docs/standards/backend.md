@@ -1,6 +1,6 @@
 # Backend Standard
 
-Applies to `crates/platform-core` and every service under `services/`.
+Applies to `crates/service-kit` and every service under `services/`.
 
 ## Module Architecture
 
@@ -45,24 +45,24 @@ A function, type or constant has the narrowest visibility that compiles. A modul
 
 Code that two services need belongs in a crate, one module per concern. Look here before writing a helper, and put a new infrastructure helper in the crate, not in the service.
 
-| Need                                                      | Module                                                                        |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Configuration, database pool, start and stop of a service | `platform_core::config`, `db`, `service`, `health`                            |
-| Router layers, time limit, body size, logs                | `platform_core::middleware`                                                   |
-| Success and error answers, reading a refusal              | `platform_core::response`, `error`                                            |
-| Who is calling and what they may do                       | `platform_core::auth`, `identity`, `caller`, `access_control`, `provisioning` |
-| Pages, search text, sort order                            | `platform_core::pagination`, `sql`, `text`                                    |
-| Fields a PATCH may leave out or empty                     | `platform_core::patch`                                                        |
-| Lists of IDs: repeats and the limit of a batch            | `platform_core::ids`                                                          |
-| Values kept in memory for a while                         | `platform_core::cache`                                                        |
-| Names and photos of people                                | `platform_core::profiles`                                                     |
-| Uploads, file checks and object storage                   | `platform_core::multipart`, `storage`                                         |
-| Passwords and secrets                                     | `platform_core::password`, `password_policy`, `secrets`                       |
-| Dates and Excel dates                                     | `platform_core::time`                                                         |
-| HTML written by users                                     | `platform_core::html`                                                         |
-| Audit log                                                 | `platform_core::audit_log`                                                    |
-| Emitting the OpenAPI contract                             | `platform_core::openapi`                                                      |
-| Data of another service                                   | [`service-clients`](../../crates/service-clients/README.md)                   |
+| Need                                                      | Module                                                                      |
+| --------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Configuration, database pool, start and stop of a service | `service_kit::config`, `db`, `service`, `health`                            |
+| Router layers, time limit, body size, logs                | `service_kit::middleware`                                                   |
+| Success and error answers, reading a refusal              | `service_kit::response`, `error`                                            |
+| Who is calling and what they may do                       | `service_kit::auth`, `identity`, `caller`, `access_control`, `provisioning` |
+| Pages, search text, sort order                            | `service_kit::pagination`, `sql`, `text`                                    |
+| Fields a PATCH may leave out or empty                     | `service_kit::patch`                                                        |
+| Lists of IDs: repeats and the limit of a batch            | `service_kit::ids`                                                          |
+| Values kept in memory for a while                         | `service_kit::cache`                                                        |
+| Names and photos of people                                | `service_kit::profiles`                                                     |
+| Uploads, file checks and object storage                   | `service_kit::multipart`, `storage`                                         |
+| Passwords and secrets                                     | `service_kit::password`, `password_policy`, `secrets`                       |
+| Dates and Excel dates                                     | `service_kit::time`                                                         |
+| HTML written by users                                     | `service_kit::html`                                                         |
+| Audit log                                                 | `service_kit::audit_log`                                                    |
+| Emitting the OpenAPI contract                             | `service_kit::openapi`                                                      |
+| Data of another service                                   | [`service-clients`](../../crates/service-clients/README.md)                 |
 
 Business rules stay in their service, also when two services have a similar one.
 
@@ -78,7 +78,7 @@ Business rules stay in their service, also when two services have a similar one.
 
 ## Tables
 
-`crates/platform-core/tests/table_rules_tests.rs` checks these rules against the migrations of every service.
+`crates/service-kit/tests/table_rules_tests.rs` checks these rules against the migrations of every service.
 
 - **Who:** a column that points to a person is a verb and `_by_id`: `created_by_id`, `approved_by_id`, `voided_by_id`. The API field is `createdById`. A row that only says "this person did this action" uses `actor_id` next to `action`. The table keeps the id, not the name. A name is copied only when a printed document must keep it (`assignee_name_snapshot`).
 - **Name of the person:** next to `createdById` a response for staff sends `createdByName`. Declare the pairs once with `actor_names!` and wrap the body in the handler: `with_actor_names(&state, body).await`. It asks the identity service for all ids of the page in one request and keeps the names for ten minutes. A name that cannot be fetched is `null` and never fails the page. Answers for students, parents and applicants keep `null`. In the web, show the names with `ActionTrail` or `createPersonColumn` from `packages/ui`.
@@ -90,18 +90,18 @@ Business rules stay in their service, also when two services have a similar one.
 ## Data, Time, and Money
 
 - Soft-deletable tables filter `deleted_at IS NULL` by default.
-- Store instants as UTC `TIMESTAMPTZ`; derive calendar dates (due dates, overdue days) in `SCHOOL_TIME_ZONE` (`Asia/Jakarta`) via `platform_core::time`.
+- Store instants as UTC `TIMESTAMPTZ`; derive calendar dates (due dates, overdue days) in `SCHOOL_TIME_ZONE` (`Asia/Jakarta`) via `service_kit::time`.
 - Monetary amounts use integer Rupiah (`BIGINT` / `i64`), never floating point.
 - Multi-write invariants use short PostgreSQL transactions with row locks (`SELECT ... FOR UPDATE`) and database unique/partial-unique constraints. Never hold a DB transaction open across HTTP or object storage calls.
 - Advisory locks belong to a transaction (`pg_advisory_xact_lock`, `pg_try_advisory_xact_lock`), never to a session. Take several of them in a fixed order.
-- Write the audit record with `platform_core::audit_log::audit` after the commit. An outage of the audit service is logged and never fails a saved change. The action is `<permission resource>.<verb>`, such as `counseling-cases.delete`; `check-permissions.py` checks it. Metadata holds IDs, counts and the names of changed fields (`PatchBody`), never values such as grades, NIK or notes.
+- Write the audit record with `service_kit::audit_log::audit` after the commit. An outage of the audit service is logged and never fails a saved change. The action is `<permission resource>.<verb>`, such as `counseling-cases.delete`; `check-permissions.py` checks it. Metadata holds IDs, counts and the names of changed fields (`PatchBody`), never values such as grades, NIK or notes.
 
 ## Settings
 
 - A duration in an env file is a whole number with its unit: `500ms`, `60s`, `15m`, `24h`, `7d`. Read it with `EnvReader::duration`; a value without a unit stops the service at the start.
 - Its name ends in `_TTL`, `_TIMEOUT`, `_INTERVAL` or `_WINDOW` and never holds the unit. `check-guardrails.py` checks this.
 - `EnvReader::upstream_timeout`, `bulk_request_timeout` and `signed_url_ttl` hold the defaults and limits that services share.
-- Every service wraps its router in `platform_core::change_log::with_change_log`. Each successful change by a signed-in user becomes one row in the central audit log: who, which action, which record and when. A handler that has more to say (who received a role, which fields changed) writes its own entry with `platform_core::audit_log::audit`, which replaces the general one: never a password, a personal value or the whole body. Only addresses with constant traffic from students during an exam use `skip_change_log`. A `POST` that only reads ends in a word of `READ_ENDINGS`.
+- Every service wraps its router in `service_kit::change_log::with_change_log`. Each successful change by a signed-in user becomes one row in the central audit log: who, which action, which record and when. A handler that has more to say (who received a role, which fields changed) writes its own entry with `service_kit::audit_log::audit`, which replaces the general one: never a password, a personal value or the whole body. Only addresses with constant traffic from students during an exam use `skip_change_log`. A `POST` that only reads ends in a word of `READ_ENDINGS`.
 
 ## VPS and Runtime Budget
 

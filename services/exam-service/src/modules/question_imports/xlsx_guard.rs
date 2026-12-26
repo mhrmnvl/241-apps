@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
-use platform_core::error::AppError;
 use regex::Regex;
+use service_kit::error::AppError;
 
 use crate::shared::archive_guard::{TOO_BIG, XmlBudget};
 pub(super) use crate::shared::xlsx_guard::UNREADABLE_XLSX;

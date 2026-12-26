@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use super::domain::{LeaveRequestRow, LeaveTypeSummary};
 use super::http::dto::{LeaveActorDto, LeaveRequestDto, LeaveRequestTypeSummaryDto};
-use platform_core::profiles::NameProfile;
+use service_kit::profiles::NameProfile;
 
 pub(super) fn build_leave_request_dto(
     row: LeaveRequestRow,

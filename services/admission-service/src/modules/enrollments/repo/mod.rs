@@ -62,7 +62,7 @@ mod tests {
     use sqlx::PgPool;
     use uuid::Uuid;
 
-    use platform_core::error::AppError;
+    use service_kit::error::AppError;
 
     use super::*;
     use crate::modules::enrollments::domain::nis_policy::{NisCandidate, plan_nis};

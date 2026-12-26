@@ -1,10 +1,10 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use platform_core::profiles::NameProfile;
+use service_kit::profiles::NameProfile;
 
 pub const MIN_REASON_LEN: usize = 3;
 pub const MAX_REASON_LEN: usize = 255;

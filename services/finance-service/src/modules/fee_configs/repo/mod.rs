@@ -3,7 +3,7 @@ pub(super) mod fee_type_repo;
 mod package_mapper;
 pub(super) mod package_repo;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

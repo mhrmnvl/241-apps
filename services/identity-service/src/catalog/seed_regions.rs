@@ -1,6 +1,6 @@
 use std::io::BufRead;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 
 const BATCH_SIZE: usize = 2_000;

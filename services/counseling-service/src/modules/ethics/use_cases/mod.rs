@@ -4,8 +4,8 @@ pub(super) mod get;
 pub(super) mod list;
 pub(super) mod update;
 
-use platform_core::audit_log::{AuditLogClient, audit};
 use serde_json::Value;
+use service_kit::audit_log::{AuditLogClient, audit};
 use uuid::Uuid;
 
 pub(super) async fn write_ethics_audit(

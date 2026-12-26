@@ -8,8 +8,8 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use platform_core::identity::Identity;
-use platform_core::profiles::NameProfile;
+use service_kit::identity::Identity;
+use service_kit::profiles::NameProfile;
 
 struct InternalFixture {
     y1: Uuid,

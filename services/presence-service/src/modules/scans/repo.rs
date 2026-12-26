@@ -1,7 +1,7 @@
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::sql::is_unique_violation;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::sql::is_unique_violation;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
 

@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{RDM_MAX_SUMATIF_SHEETS, RdmKind, to_rdm_value};

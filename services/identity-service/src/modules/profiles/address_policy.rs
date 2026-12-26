@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 
 use crate::modules::reference_data::domain::RegionNodeResponseDto;

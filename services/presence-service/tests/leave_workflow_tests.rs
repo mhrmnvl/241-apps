@@ -6,9 +6,9 @@ use common::{
 };
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::profiles::NameProfile;
 use presence_service::modules::leave::{count_pending_requests, find_balances_for_user};
 use serde_json::{Value, json};
+use service_kit::profiles::NameProfile;
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{header, method, path};

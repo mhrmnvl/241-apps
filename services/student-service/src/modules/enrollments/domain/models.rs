@@ -1,9 +1,9 @@
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 use std::fmt;
 
 use jiff::{Timestamp, civil::Date};
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

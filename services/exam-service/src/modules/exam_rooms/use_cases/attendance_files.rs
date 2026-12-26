@@ -1,7 +1,7 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::storage::upload_guard::file_too_large;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::attendance_scope::{

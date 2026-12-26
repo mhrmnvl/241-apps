@@ -2,10 +2,10 @@ use axum::extract::State;
 use axum::routing::post;
 use axum::{Json, Router};
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::provisioning::ProvisioningToken;
-use platform_core::response::ApiResponse;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::provisioning::ProvisioningToken;
+use service_kit::response::ApiResponse;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

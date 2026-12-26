@@ -1,9 +1,9 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
-use platform_core::patch::PatchField;
-use platform_core::response::PaginatedResponse;
-use platform_core::sql::contains_pattern;
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
+use service_kit::patch::PatchField;
+use service_kit::response::PaginatedResponse;
+use service_kit::sql::contains_pattern;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 

@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::{

@@ -2,7 +2,7 @@ mod bill_payments;
 mod cash_inflows;
 mod savings;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 
 use super::ListUnremittedFilter;

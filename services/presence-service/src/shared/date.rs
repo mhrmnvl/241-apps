@@ -1,8 +1,8 @@
 use jiff::Timestamp;
 use jiff::civil::{Date, DateTime};
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
-use platform_core::time::parse_flexible_date;
+use service_kit::error::AppError;
+use service_kit::time::parse_flexible_date;
 
 fn is_iso_date(raw: &str) -> bool {
     let bytes = raw.as_bytes();

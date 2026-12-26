@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use axum::Router;
-use platform_core::change_log::with_change_log;
-use platform_core::health::health_router;
-use platform_core::middleware::{
+use service_kit::change_log::with_change_log;
+use service_kit::health::health_router;
+use service_kit::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
 };
 

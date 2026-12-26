@@ -1,8 +1,8 @@
-use platform_core::audit_log::audit;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde_json::json;
+use service_kit::audit_log::audit;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use super::decorate::decorate_one;

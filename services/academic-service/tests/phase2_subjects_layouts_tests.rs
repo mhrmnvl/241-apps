@@ -8,7 +8,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use platform_core::profiles::NameProfile;
+use service_kit::profiles::NameProfile;
 
 async fn grant_subject_perms(app: &TestApp) {
     app.identity.grant("read", &["subjects.read"]).await;

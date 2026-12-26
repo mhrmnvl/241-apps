@@ -3,9 +3,9 @@ mod example;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use platform_core::service_client::ServiceClient;
 use serde::Serialize;
 use serde_json::Value;
+use service_kit::service_client::ServiceClient;
 use wiremock::matchers::any;
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 

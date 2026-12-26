@@ -12,20 +12,19 @@ use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE, LOCATION};
 use axum::http::{Method, Request, StatusCode};
 use jiff::{SignedDuration, Timestamp};
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::service_client::ServiceClient;
-use platform_core::storage::{ObjectStoragePort, StoredObject};
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::service_client::ServiceClient;
+use service_kit::storage::{ObjectStoragePort, StoredObject};
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
-use platform_core::profiles::{NameProfile, ProfileLookup};
 use portal_service::app::build_router;
 use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
@@ -37,6 +36,7 @@ use portal_service::modules::posts::{
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::visibility::PostType;
 use portal_service::state::{PortalState, S3PresignConfig};
+use service_kit::profiles::{NameProfile, ProfileLookup};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::payments::domain::dto::{EligibleApplicationDto, EligibleApplicationsQuery};
 use crate::modules::payments::repo::queue::find_eligible_applications;

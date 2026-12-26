@@ -1,6 +1,6 @@
 use std::io::{Cursor, Write};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 

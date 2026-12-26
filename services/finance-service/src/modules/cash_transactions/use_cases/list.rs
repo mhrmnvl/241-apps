@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::{PaginationParams, SortOrder};
-use platform_core::response::PaginatedResponse;
+use service_kit::error::AppError;
+use service_kit::pagination::{PaginationParams, SortOrder};
+use service_kit::response::PaginatedResponse;
 
 use crate::modules::cash_transactions::dto::{CashTransactionDto, ListCashTransactionsQuery};
 use crate::modules::cash_transactions::repo::{ListCashTransactionsFilter, reader};

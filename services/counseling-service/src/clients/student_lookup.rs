@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use service_clients::student::StudentOptionsQuery;

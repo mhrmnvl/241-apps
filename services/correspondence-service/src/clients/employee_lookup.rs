@@ -1,10 +1,10 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::cache::TtlCache;
-use platform_core::service_client::ServiceClient;
 use service_clients::employee::EmployeeClient;
 pub use service_clients::employee::EmployeeDirectoryRow;
+use service_kit::cache::TtlCache;
+use service_kit::service_client::ServiceClient;
 
 use crate::clients::{LookupOutcome, answer_or_default, normalize_optional_url};
 

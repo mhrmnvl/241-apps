@@ -9,8 +9,8 @@ pub(crate) mod write;
 
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

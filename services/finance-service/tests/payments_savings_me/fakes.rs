@@ -14,13 +14,13 @@ use finance_service::clients::student_lookup::{
     EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef,
     StudentSearchQuery,
 };
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::pagination::NormalizedPagination;
-use platform_core::service_client::Page;
-use platform_core::storage::{ObjectStoragePort, StoredObject};
 use serde_json::Value;
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::pagination::NormalizedPagination;
+use service_kit::service_client::Page;
+use service_kit::storage::{ObjectStoragePort, StoredObject};
 use sqlx::PgPool;
 use uuid::Uuid;
 

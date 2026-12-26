@@ -4,9 +4,9 @@ pub(super) mod documents;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::pagination::SortOrder;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
+use service_kit::patch::PatchField;
 use sqlx::FromRow;
 use uuid::Uuid;
 

@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::time::today_jakarta;
+use service_kit::error::AppError;
+use service_kit::time::today_jakarta;
 use uuid::Uuid;
 
 use super::super::domain::{
@@ -12,7 +12,7 @@ use crate::clients::account_provisioning::{
     AccountLookupResult, EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
 };
 use crate::state::EmployeeState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 async fn pre_check_references(
     state: &EmployeeState,

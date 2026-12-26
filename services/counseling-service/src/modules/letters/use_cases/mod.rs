@@ -21,9 +21,9 @@ pub(super) mod void_letter;
 
 use std::collections::{HashMap, HashSet};
 
-use platform_core::audit_log::{AuditLogClient, audit};
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::audit_log::{AuditLogClient, audit};
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::state::CounselingState;

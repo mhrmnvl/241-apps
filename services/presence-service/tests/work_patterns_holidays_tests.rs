@@ -5,13 +5,13 @@ use common::{
     TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_neighbours, send_json,
 };
 use jiff::civil::Date;
-use platform_core::identity::Identity;
-use platform_core::profiles::NameProfile;
 use presence_service::modules::work_patterns::{
     ResolvedPattern, count_working_days_in_month, is_non_working_day, load_expansion_context,
     resolve_for_user_and_date,
 };
 use serde_json::{Value, json};
+use service_kit::identity::Identity;
+use service_kit::profiles::NameProfile;
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path};

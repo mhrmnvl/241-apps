@@ -1,7 +1,7 @@
-use platform_core::sql::contains_pattern;
+use service_kit::sql::contains_pattern;
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 

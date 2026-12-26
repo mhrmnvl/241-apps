@@ -2,10 +2,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use jiff::tz::TimeZone;
-use platform_core::audit_log::AuditLogClient;
-use platform_core::auth::HasIdentityPort;
-use platform_core::identity::IdentityPort;
-use platform_core::storage::ObjectStoragePort;
+use service_kit::audit_log::AuditLogClient;
+use service_kit::auth::HasIdentityPort;
+use service_kit::identity::IdentityPort;
+use service_kit::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
 use crate::clients::academic_lookup::AcademicLookupPort;

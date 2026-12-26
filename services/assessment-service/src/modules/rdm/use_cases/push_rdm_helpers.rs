@@ -1,4 +1,4 @@
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::domain::{RosterStudent, match_students};

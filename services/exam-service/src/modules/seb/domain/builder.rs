@@ -4,7 +4,7 @@ use std::io::Write;
 
 use flate2::Compression;
 use flate2::write::GzEncoder;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sha2::{Digest, Sha256};
 
 pub(crate) type SebSettings = BTreeMap<String, SebValue>;

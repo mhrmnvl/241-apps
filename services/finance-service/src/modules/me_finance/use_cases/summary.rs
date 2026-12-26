@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::pagination::SortOrder;
+use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
 use uuid::Uuid;
 
 use crate::modules::bills::get_payer_receivables_summary;

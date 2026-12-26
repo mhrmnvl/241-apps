@@ -1,6 +1,6 @@
 #![cfg(feature = "html")]
 
-use platform_core::html::{LinkPolicy, sanitize_rich_text};
+use service_kit::html::{LinkPolicy, sanitize_rich_text};
 
 #[test]
 fn strips_scripts_handlers_and_unsafe_links() {

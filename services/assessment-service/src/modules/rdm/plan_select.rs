@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{RDM_COMPONENT_NAME_MAX_LENGTH, RDM_MAX_SUMATIF_SHEETS, RdmKind};

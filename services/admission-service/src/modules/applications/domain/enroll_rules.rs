@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::student_enrollment::{
@@ -135,7 +135,7 @@ mod tests {
     };
     use crate::shared::enums::{AdmissionStatus, ParentRelation};
     use crate::shared::time::date_to_utc_midnight;
-    use platform_core::gender::UserGender;
+    use service_kit::gender::UserGender;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 

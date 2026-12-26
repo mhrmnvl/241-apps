@@ -8,7 +8,7 @@ pub(crate) mod supervisors;
 
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::classrooms::domain::{ClassroomDto, ClassroomSupervisorInlineDto};

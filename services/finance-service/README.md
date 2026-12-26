@@ -6,9 +6,9 @@ Owns fund accounting, student billing, collections, savings, RAPBM budgeting, fi
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `academic-service`, `student-service`, `employee-service`, and optional `admission-service` (`ADMISSION_SERVICE_URL`).
-- Object storage over S3 (`platform_core::storage::HttpS3Storage`) for proof attachments (`PDF`, `JPG`, `PNG`, max 5 MiB).
+- Object storage over S3 (`service_kit::storage::HttpS3Storage`) for proof attachments (`PDF`, `JPG`, `PNG`, max 5 MiB).
 - PostgreSQL 16 (its own `finance` database).
 
 ## Rules of this service

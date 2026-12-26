@@ -1,8 +1,8 @@
 use std::fmt;
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
-use platform_core::storage::S3StorageConfig;
+use service_kit::config::{ConfigError, EnvReader, PlatformConfig};
+use service_kit::storage::S3StorageConfig;
 
 pub const DEFAULT_PORT: u16 = 4100;
 pub const MIN_UPSTREAM_TIMEOUT: Duration = Duration::from_secs(1);
@@ -137,7 +137,7 @@ fn parse_allowed_origins(raw: &str) -> Result<Vec<String>, ConfigError> {
 mod tests {
     use std::collections::HashMap;
 
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
 

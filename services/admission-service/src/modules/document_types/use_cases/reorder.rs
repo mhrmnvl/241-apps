@@ -1,12 +1,12 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::document_types::domain::validate_reorder_ids;
 use crate::modules::document_types::dto::{DocumentTypeDto, ReorderDocumentTypesRequest};
 use crate::modules::document_types::repo;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::document_types) async fn execute(
     state: &AdmissionState,

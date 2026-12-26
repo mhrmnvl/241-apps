@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::sql::contains_pattern;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -140,8 +140,8 @@ pub(in crate::modules::letters) async fn list_letters_paged(
 #[cfg(test)]
 mod tests {
 
-    use platform_core::pagination::{NormalizedPagination, SortOrder};
     use serde_json::json;
+    use service_kit::pagination::{NormalizedPagination, SortOrder};
 
     use super::*;
     use crate::modules::letters::domain::LetterSortBy;

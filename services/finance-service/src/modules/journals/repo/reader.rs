@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::pagination::SortOrder;
+use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

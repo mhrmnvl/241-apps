@@ -6,7 +6,7 @@ Owns madrasah gate presence and attendance for MTs Persis 241 Al-Ikhlash: gate s
 
 ## Depends on
 
-- Workspace crates: `platform-core`, `service-clients`.
+- Workspace crates: `service-kit`, `service-clients`.
 - Upstream service over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service` (`POST /auth/introspect`, `POST /audit-logs`, `POST /profiles/names`).
 - School holidays from `academic-service` (`GET /academic-calendars/holidays`, `ACADEMIC_SERVICE_URL`), kept for 60 seconds; when it does not answer, the last known days are used for 24 hours.
 - PostgreSQL 16 (its own `presence` database).

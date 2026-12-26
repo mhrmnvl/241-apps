@@ -4,7 +4,7 @@ pub(super) mod unit_commands;
 pub(super) mod unit_counts;
 pub(super) mod unit_queries;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgConnection;
 use uuid::Uuid;
 

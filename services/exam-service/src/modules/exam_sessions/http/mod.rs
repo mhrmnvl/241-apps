@@ -8,7 +8,7 @@ mod student_exams;
 use axum::Router;
 use axum::middleware::from_fn;
 use axum::routing::{get, post};
-use platform_core::change_log::skip_change_log;
+use service_kit::change_log::skip_change_log;
 use utoipa::OpenApi;
 
 use crate::modules::exam_activities::{ActivityStatus, ExamDeliveryMode, ExamOfflineKind};

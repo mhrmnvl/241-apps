@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::ClassroomDetail;
@@ -12,7 +12,7 @@ use crate::modules::promotions::domain::{
 use crate::modules::promotions::repo::{self, ActivePromotionEnrollmentRow};
 use crate::modules::promotions::use_cases::semester_resolver;
 use crate::state::StudentState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) async fn execute(
     state: &StudentState,

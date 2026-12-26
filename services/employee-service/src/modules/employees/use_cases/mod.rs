@@ -15,7 +15,7 @@ pub(super) mod summary;
 pub(super) mod toggle_active;
 pub(super) mod update;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::domain::{EmployeeDto, EmployeeRecord, attach_profile};
 use crate::state::EmployeeState;

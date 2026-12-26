@@ -1,8 +1,8 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
-use platform_core::text::optional_text;
+use service_kit::error::AppError;
+use service_kit::text::optional_text;
 
 use crate::modules::categories::domain::{LetterLayoutType, validate_year};
 use crate::modules::outgoing::domain::enums::OutgoingLetterMode;

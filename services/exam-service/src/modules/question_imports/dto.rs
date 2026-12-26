@@ -1,5 +1,5 @@
-use platform_core::error::{AppError, Refusal};
 use serde::{Deserialize, Serialize};
+use service_kit::error::{AppError, Refusal};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

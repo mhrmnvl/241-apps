@@ -36,7 +36,7 @@ class ErrorCodesTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
 
-    def core(self, body: str, crate: str = "platform-core"):
+    def core(self, body: str, crate: str = "service-kit"):
         path = self.root / "crates" / crate / "src/core.rs"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
@@ -103,7 +103,7 @@ class ErrorCodesTest(unittest.TestCase):
 
     def test_checks_the_shared_crate_against_the_platform_catalog(self):
         self.core('fn f() { AppError::bad_request("EMPTY_FILE"); }\n')
-        self.assert_one("crates/platform-core/src/core.rs:1", "EMPTY_FILE", "errors/platform.json")
+        self.assert_one("crates/service-kit/src/core.rs:1", "EMPTY_FILE", "errors/platform.json")
         self.catalog("platform", {"EMPTY_FILE": "Pilih berkas."})
         self.assertEqual(self.errors(), [])
 

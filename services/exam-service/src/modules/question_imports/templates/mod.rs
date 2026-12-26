@@ -1,7 +1,7 @@
 pub(super) mod docx;
 pub(super) mod xlsx;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::question_imports::domain::TypeCounts;
 

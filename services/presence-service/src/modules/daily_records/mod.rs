@@ -11,7 +11,7 @@ pub use domain::{
 use axum::Router;
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

@@ -21,12 +21,12 @@ use correspondence_service::clients::student_lookup::{StudentLookupPort, Student
 use correspondence_service::modules::settings::{self, get_or_bootstrap_setting};
 use correspondence_service::modules::signers::{self, find_signer_by_id};
 use correspondence_service::state::CorrespondenceState;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::storage::{ObjectStoragePort, StoredObject};
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::storage::{ObjectStoragePort, StoredObject};
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;

@@ -3,8 +3,8 @@ use axum::extract::State;
 use axum::http::header::{SET_COOKIE, USER_AGENT};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use crate::modules::auth::domain::LoginDto;
 use crate::modules::sso::domain::{SsoExchangeDto, SsoExchangeResponseDto};

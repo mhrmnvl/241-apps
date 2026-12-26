@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
 use serde::Deserialize;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

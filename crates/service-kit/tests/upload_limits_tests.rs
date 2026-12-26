@@ -7,7 +7,7 @@ use axum::body::Body;
 use axum::extract::State;
 use axum::http::{Request, StatusCode};
 use axum::routing::post;
-use platform_core::middleware::{MAX_PARALLEL_UPLOADS, with_upload_limits};
+use service_kit::middleware::{MAX_PARALLEL_UPLOADS, with_upload_limits};
 use tokio::task::JoinSet;
 use tower::ServiceExt;
 

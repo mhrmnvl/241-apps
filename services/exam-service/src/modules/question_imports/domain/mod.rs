@@ -3,9 +3,9 @@ pub(super) mod inline_latex;
 pub(super) mod validate;
 pub(super) mod vertical_lines;
 
-use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use service_kit::error::Refusal;
 use utoipa::ToSchema;
 
 use crate::modules::questions::QuestionType;

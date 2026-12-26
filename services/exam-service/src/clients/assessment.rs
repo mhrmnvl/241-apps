@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use platform_core::service_client::read_refusal;
 pub use service_clients::assessment::AssessmentClient as HttpScorePublisher;
+use service_kit::service_client::read_refusal;
 
 use service_clients::assessment::ReceiveExamScoreRequest;
 

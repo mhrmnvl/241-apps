@@ -3,7 +3,7 @@ pub(crate) mod lifecycle_commands;
 pub(crate) mod public;
 pub(crate) mod queries;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

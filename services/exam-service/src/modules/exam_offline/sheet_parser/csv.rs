@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::{RAW_ROW_LIMIT, Table, too_many_rows};
 

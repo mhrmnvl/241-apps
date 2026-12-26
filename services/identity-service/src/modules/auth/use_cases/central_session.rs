@@ -1,8 +1,8 @@
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
 use rand::Rng;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::auth::domain::SessionRecord;

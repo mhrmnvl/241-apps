@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::detail_enrich::load_admin_detail;
@@ -8,7 +8,7 @@ use crate::modules::applications::repo::decision_commands::set_accepted_tx;
 use crate::modules::notifications;
 use crate::shared::enums::AdmissionNotificationType;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub async fn accept_application(
     state: &AdmissionState,

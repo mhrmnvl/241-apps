@@ -4,8 +4,8 @@ mod policy;
 use std::str::FromStr;
 
 use jiff::Timestamp;
-use platform_core::error::{AppError, Refusal};
 use serde::{Deserialize, Serialize};
+use service_kit::error::{AppError, Refusal};
 use utoipa::ToSchema;
 use uuid::Uuid;
 

@@ -1,6 +1,6 @@
 use axum::extract::State;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use crate::modules::waves::dto::ActiveWavesResponseDto;
 use crate::modules::waves::use_cases;

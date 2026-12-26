@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::{

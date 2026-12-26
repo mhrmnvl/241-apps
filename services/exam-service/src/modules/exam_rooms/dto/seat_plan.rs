@@ -5,7 +5,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::ExamRoom;
 use crate::modules::exam_rooms::seat_generate::{PlanStudent, PlannedSeat, SeatOrder, SeatPlan};
 use crate::modules::exam_rooms::seat_layout::{SeatLayout, SeatSide};
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

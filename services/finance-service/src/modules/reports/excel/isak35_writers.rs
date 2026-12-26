@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
+use service_kit::error::AppError;
 
 use super::builder::SheetCursor;
 use crate::clients::identity_lookup::SchoolProfileRef;

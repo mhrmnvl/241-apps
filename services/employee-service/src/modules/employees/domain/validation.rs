@@ -1,7 +1,7 @@
-use platform_core::error::AppError;
-use platform_core::fields::{optional, parse_email, parse_nik, parse_phone};
-use platform_core::gender::UserGender;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::fields::{optional, parse_email, parse_nik, parse_phone};
+use service_kit::gender::UserGender;
+use service_kit::patch::PatchField;
 
 use super::inputs::{
     CreateEmployeeInput, UpdateEmployeeInput, UpdateEmployeeProfileInput, ValidatedCreateEmployee,
@@ -9,7 +9,7 @@ use super::inputs::{
 };
 use crate::clients::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::require_date;
-use platform_core::password::random_password;
+use service_kit::password::random_password;
 
 const MIN_USERNAME_LEN: usize = 3;
 const MAX_USERNAME_LEN: usize = 50;
@@ -83,12 +83,12 @@ pub(super) fn validate_username(raw: String) -> Result<String, AppError> {
 
 fn validate_optional_password(raw: Option<String>, username: &str) -> Result<String, AppError> {
     let Some(value) = raw.filter(|s| !s.is_empty()) else {
-        return Ok(platform_core::password_policy::generate_password(
+        return Ok(service_kit::password_policy::generate_password(
             Some(username),
             random_password,
         ));
     };
-    platform_core::password_policy::check_password(&value, Some(username))?;
+    service_kit::password_policy::check_password(&value, Some(username))?;
     Ok(value)
 }
 

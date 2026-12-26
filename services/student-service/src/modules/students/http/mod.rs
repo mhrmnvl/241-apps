@@ -34,7 +34,7 @@ use crate::modules::students::http::import_export_dto::{
     ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };
 use crate::state::StudentState;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(OpenApi)]
 #[openapi(

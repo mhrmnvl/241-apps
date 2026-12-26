@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use platform_core::storage::{S3StorageConfig, presign_get};
+use service_kit::storage::{S3StorageConfig, presign_get};
 
 const QUERY: &str = "X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDEXAMPLE%2F20261222%2Fap-southeast-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T010203Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=";
 

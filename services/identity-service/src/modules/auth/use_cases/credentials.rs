@@ -1,6 +1,6 @@
 use crate::modules::auth::lockout;
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::auth::domain::VerifiedUser;
 use crate::modules::auth::repo::{commands, queries};

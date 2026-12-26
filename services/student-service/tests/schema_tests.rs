@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use platform_core::config::ConfigError;
-use platform_core::time::jakarta_tz;
+use service_kit::config::ConfigError;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use student_service::config::StudentConfig;

@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
 use calamine::{Data, DataType};
-use platform_core::error::AppError;
-use platform_core::spreadsheet::read_first_sheet;
-use platform_core::time::excel_serial_to_iso_date;
+use service_kit::error::AppError;
+use service_kit::spreadsheet::read_first_sheet;
+use service_kit::time::excel_serial_to_iso_date;
 
 use super::{MAX_IMPORT_FILE_BYTES, MAX_IMPORT_ROWS, ParsedStudentRow};
 use crate::shared::date::require_date;
-use platform_core::password::random_password;
+use service_kit::password::random_password;
 
 pub fn parse_students_xlsx(bytes: &[u8]) -> Result<Vec<ParsedStudentRow>, AppError> {
     let rows = read_first_sheet(bytes, MAX_IMPORT_FILE_BYTES, MAX_IMPORT_ROWS)?;
@@ -45,7 +45,7 @@ fn map_row(row: &[Data], headers: &HashMap<String, usize>) -> ParsedStudentRow {
         other => other.map_or_default(cell_to_string),
     };
     let password = if raw_password.is_empty() {
-        platform_core::password_policy::generate_password(Some(&username), random_password)
+        service_kit::password_policy::generate_password(Some(&username), random_password)
     } else {
         raw_password
     };

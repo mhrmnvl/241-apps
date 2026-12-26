@@ -1,8 +1,8 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use reqwest::{Method, Response};
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

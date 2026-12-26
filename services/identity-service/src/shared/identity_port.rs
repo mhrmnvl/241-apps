@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 

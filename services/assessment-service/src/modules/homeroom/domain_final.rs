@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::dtos_final::ManualScoreInput;
 use crate::shared::grading::{SubjectGradeInput, calculate_subject_score, round2};
@@ -31,7 +31,7 @@ pub(crate) fn calculated_of(input: &SubjectGradeInput) -> Option<f64> {
 
 #[cfg(test)]
 mod tests {
-    use platform_core::patch::PatchField;
+    use service_kit::patch::PatchField;
     use uuid::Uuid;
 
     use super::*;

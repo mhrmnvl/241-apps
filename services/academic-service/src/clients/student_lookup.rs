@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
 pub use service_clients::student::{
     RolloverCounts, StudentClient as HttpStudentLookup, StudentRef,
 };
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 #[async_trait]

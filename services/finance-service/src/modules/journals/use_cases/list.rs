@@ -1,7 +1,7 @@
-use platform_core::error::AppError;
-use platform_core::pagination::{PaginationParams, SortOrder};
-use platform_core::response::PaginatedResponse;
-use platform_core::sql::contains_pattern;
+use service_kit::error::AppError;
+use service_kit::pagination::{PaginationParams, SortOrder};
+use service_kit::response::PaginatedResponse;
+use service_kit::sql::contains_pattern;
 
 use crate::modules::journals::dto::{JournalEntryDto, ListJournalsQuery};
 use crate::modules::journals::repo::ListJournalsFilter;

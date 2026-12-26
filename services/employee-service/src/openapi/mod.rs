@@ -1,7 +1,7 @@
 mod employees;
 mod payroll;
 
-use platform_core::openapi::document;
+use service_kit::openapi::document;
 use utoipa::OpenApi;
 use utoipa::openapi::OpenApi as OpenApiDoc;
 

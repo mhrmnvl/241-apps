@@ -3,8 +3,8 @@ mod common;
 use academic_service::clients::employee_lookup::EmployeeRef;
 use axum::http::{Method, StatusCode};
 use common::{TestApp, TestResult, send_json};
-use platform_core::identity::Identity;
 use serde_json::{Value, json};
+use service_kit::identity::Identity;
 use sqlx::PgPool;
 use uuid::Uuid;
 

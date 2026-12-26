@@ -2,11 +2,11 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::profiles::{NameProfile, ProfileBatchClient};
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot};
+use service_kit::error::AppError;
+use service_kit::profiles::{NameProfile, ProfileBatchClient};
+use service_kit::service_client::ServiceClient;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

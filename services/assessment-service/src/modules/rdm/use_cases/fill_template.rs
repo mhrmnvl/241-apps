@@ -2,8 +2,8 @@ use std::collections::HashSet;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, Refusal};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_UNCOMPRESSED_BYTES, RdmKind, detect_rdm_kind, match_students};

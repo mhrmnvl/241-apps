@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::fee_configs::dto::{ListStudentFeeConcessionsQuery, StudentFeeConcessionDto};
 use crate::modules::fee_configs::repo::concession_repo::list_concessions;

@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::ids::dedup_uuids;
+use service_kit::error::AppError;
+use service_kit::ids::dedup_uuids;
 use std::collections::HashSet;
 use std::str::FromStr;
 

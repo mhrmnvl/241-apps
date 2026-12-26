@@ -1,7 +1,7 @@
 mod categories;
 mod tags;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub(crate) use categories::{
     CreateCategoryInput, PostCategoryDto, PostCategoryRefDto, PublicPostCategoryDto,

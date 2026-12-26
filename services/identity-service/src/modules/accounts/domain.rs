@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
+use service_kit::gender::UserGender;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

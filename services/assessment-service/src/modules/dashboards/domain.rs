@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use jiff::Timestamp;
 use jiff::civil::{Date, Weekday};
 use jiff::tz::TimeZone;
-use platform_core::time::jakarta_date;
+use service_kit::time::jakarta_date;
 use uuid::Uuid;
 
 use super::dto::{
@@ -174,7 +174,7 @@ pub(crate) fn build_score_completeness(
 
 #[cfg(test)]
 mod tests {
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
 

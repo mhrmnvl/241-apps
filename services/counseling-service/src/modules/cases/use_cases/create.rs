@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::time::today_jakarta;
+use service_kit::error::AppError;
+use service_kit::time::today_jakarta;
 use uuid::Uuid;
 
 use crate::modules::cases::domain::{CaseStatus, CreateCaseInput, resolve_closed_on_on_create};

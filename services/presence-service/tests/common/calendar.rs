@@ -3,9 +3,9 @@ use std::sync::{Mutex, PoisonError};
 
 use async_trait::async_trait;
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use presence_service::clients::school_calendar::{SchoolCalendarPort, SchoolHoliday};
 use serde_json::json;
+use service_kit::error::AppError;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::sql::contains_pattern;
+use service_kit::error::AppError;
+use service_kit::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 

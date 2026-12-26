@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::applications::domain::dto::{AdmissionStatsDto, StatsQuery};
 use crate::modules::applications::repo::queries::{get_stats_waves, get_status_counts};
