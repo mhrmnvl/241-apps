@@ -11,6 +11,7 @@ export const SERVICE_ROUTES = {
       '/religions',
       '/roles',
       '/school-unit-addresses',
+      '/school-unit-social-medias',
       '/school-unit-types',
       '/school-units',
       '/sso',

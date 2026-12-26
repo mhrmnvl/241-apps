@@ -103,7 +103,13 @@ describe('SchoolUnitView', () => {
       website: 'https://mts241.sch.id',
       isActive: true,
       addresses: [],
-      socialMedias: [],
+      socialMedias: [
+        {
+          name: 'YouTube',
+          baseUrl: 'https://www.youtube.com/@',
+          username: 'mts241',
+        },
+      ],
     })
     vi.mocked(schoolUnitApi.getSchoolUnitAddress).mockResolvedValueOnce({
       id: 'addr-1',
@@ -127,6 +133,9 @@ describe('SchoolUnitView', () => {
     expect(wrapper.text()).toContain('Swasta')
     expect(wrapper.text()).toContain('Jl. Madrasah No. 1')
     expect(wrapper.find('[data-testid="mock-map"]').exists()).toBe(true)
+    expect(
+      wrapper.get('a[href="https://www.youtube.com/@mts241"]').text(),
+    ).toContain('mts241')
   })
 
   it('blocks editing and offers a retry when the profile fails to load', async () => {

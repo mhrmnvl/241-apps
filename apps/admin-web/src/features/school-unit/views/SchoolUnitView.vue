@@ -9,6 +9,7 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import SchoolLocationDialog from '../components/SchoolLocationDialog.vue'
 import SchoolUnitAddressCard from '../components/SchoolUnitAddressCard.vue'
 import SchoolUnitIdentityCard from '../components/SchoolUnitIdentityCard.vue'
+import SchoolUnitSocialMediaCard from '../components/SchoolUnitSocialMediaCard.vue'
 import { useSchoolUnit } from '../composables/useSchoolUnit'
 
 const router = useRouter()
@@ -81,6 +82,7 @@ const canEdit = computed(() =>
         :map-title="schoolUnit.surname || schoolUnit.name"
         @open-map="isLocationDialogOpen = true"
       />
+      <SchoolUnitSocialMediaCard :social-medias="schoolUnit.socialMedias" />
     </template>
 
     <template #dialogs>

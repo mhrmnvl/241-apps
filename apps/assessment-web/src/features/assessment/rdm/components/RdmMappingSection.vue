@@ -43,9 +43,12 @@ const {
 
 const isLocked = computed(() => !canUpdate.value || saving.value)
 
-function chooseSasType(value: unknown) {
-  if (typeof value === 'string' && isAssessmentType(value)) setSasType(value)
-}
+const chosenSasType = computed<string>({
+  get: () => sasType.value ?? '',
+  set: (value) => {
+    if (isAssessmentType(value)) setSasType(value)
+  },
+})
 </script>
 
 <template>
@@ -118,10 +121,9 @@ function chooseSasType(value: unknown) {
               </p>
             </div>
             <RadioGroup
-              :model-value="sasType ?? undefined"
+              v-model="chosenSasType"
               :disabled="isLocked"
               class="gap-3"
-              @update:model-value="chooseSasType"
             >
               <label
                 v-for="type in assessmentTypes"

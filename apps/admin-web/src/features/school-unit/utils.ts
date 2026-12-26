@@ -33,6 +33,7 @@ export function toSchoolUnitProfile(
     phone: data.phone,
     email: data.email,
     website: data.website,
+    socialMedias: data.socialMedias,
   }
 }
 

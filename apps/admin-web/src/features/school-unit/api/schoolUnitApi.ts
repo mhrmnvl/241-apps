@@ -2,8 +2,10 @@ import { identityClient, unwrap } from '@/shared/api/clients'
 import type {
   CreateAddressPayload,
   CreateSchoolUnitPayload,
+  ReplaceSocialMediasPayload,
   SchoolUnitAddressRecord,
   SchoolUnitDetail,
+  SocialMediaChoice,
   UpdateAddressPayload,
   UpdateSchoolUnitPayload,
 } from '../types'
@@ -31,5 +33,15 @@ export const schoolUnitApi = {
   updateSchoolUnitAddress: (body: UpdateAddressPayload) =>
     unwrap<SchoolUnitAddressRecord>(
       identityClient.PATCH('/school-unit-addresses', { body }),
+    ),
+
+  getSocialMedias: () =>
+    unwrap<SocialMediaChoice[]>(
+      identityClient.GET('/school-unit-social-medias'),
+    ),
+
+  replaceSocialMedias: (body: ReplaceSocialMediasPayload) =>
+    unwrap<SocialMediaChoice[]>(
+      identityClient.PUT('/school-unit-social-medias', { body }),
     ),
 }

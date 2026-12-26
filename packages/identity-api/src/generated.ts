@@ -876,28 +876,12 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list_school_unit_social_medias"];
-        put?: never;
-        post: operations["create_school_unit_social_media"];
+        put: operations["replace_school_unit_social_medias"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/school-unit-social-medias/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["delete_school_unit_social_media"];
-        options?: never;
-        head?: never;
-        patch: operations["update_school_unit_social_media"];
         trace?: never;
     };
     "/school-unit-types": {
@@ -1454,7 +1438,7 @@ export interface components {
                 npsn?: string | null;
                 nsm?: string | null;
                 phone?: string | null;
-                socialMedias: components["schemas"]["SchoolUnitSocialMediaItemDto"][];
+                socialMedias: components["schemas"]["SchoolUnitSocialMediaDto"][];
                 status?: string | null;
                 surname?: string | null;
                 typeName?: string | null;
@@ -1606,7 +1590,7 @@ export interface components {
                 npwp: string;
                 nsm: string;
                 phone: string;
-                socialMedias: components["schemas"]["SchoolUnitSocialMediaDetailDto"][];
+                socialMedias: components["schemas"]["SchoolUnitSocialMediaDto"][];
                 status: string;
                 surname: string;
                 type?: components["schemas"]["SchoolUnitTypeSummaryDto"] | null;
@@ -1625,17 +1609,6 @@ export interface components {
                 npsn?: string | null;
                 nsm?: string | null;
                 phone?: string | null;
-            };
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_SchoolUnitSocialMediaItemResponseDto: {
-            data: {
-                id: string;
-                schoolUnitId: string;
-                socialMediaId: string;
-                username?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1884,23 +1857,24 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_SchoolUnitSocialMediaItemResponseDto: {
-            data: {
-                id: string;
-                schoolUnitId: string;
-                socialMediaId: string;
-                username?: string | null;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_Vec_SchoolUnitTypeItemResponseDto: {
             data: {
                 code: string;
                 id: string;
                 isActive: boolean;
                 name: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_SocialMediaChoiceDto: {
+            data: {
+                baseUrl: string;
+                name: string;
+                /** Format: uuid */
+                socialMediaId: string;
+                username?: string | null;
             }[];
             message: string;
             /** Format: int32 */
@@ -2078,12 +2052,6 @@ export interface components {
             /** Format: uuid */
             typeId?: string | null;
             website: string;
-        };
-        CreateSchoolUnitSocialMediaDto: {
-            /** Format: uuid */
-            socialMediaId: string;
-            url?: string | null;
-            username?: string | null;
         };
         CreateSchoolUnitTypeDto: {
             code: string;
@@ -2381,6 +2349,9 @@ export interface components {
             isActive: boolean;
             name: string;
         };
+        ReplaceSocialMediasRequest: {
+            socialMedias: components["schemas"]["SaveSocialMediaDto"][];
+        };
         ResetPasswordDto: {
             newPassword: string;
             token: string;
@@ -2417,6 +2388,11 @@ export interface components {
             permissions: components["schemas"]["RolePermissionResponseDto"][];
             /** Format: date-time */
             updatedAt: string;
+        };
+        SaveSocialMediaDto: {
+            /** Format: uuid */
+            socialMediaId: string;
+            username?: string | null;
         };
         SchoolUnitAddressPartsDto: {
             city: string;
@@ -2461,7 +2437,7 @@ export interface components {
             npwp: string;
             nsm: string;
             phone: string;
-            socialMedias: components["schemas"]["SchoolUnitSocialMediaDetailDto"][];
+            socialMedias: components["schemas"]["SchoolUnitSocialMediaDto"][];
             status: string;
             surname: string;
             type?: components["schemas"]["SchoolUnitTypeSummaryDto"] | null;
@@ -2488,28 +2464,16 @@ export interface components {
             npsn?: string | null;
             nsm?: string | null;
             phone?: string | null;
-            socialMedias: components["schemas"]["SchoolUnitSocialMediaItemDto"][];
+            socialMedias: components["schemas"]["SchoolUnitSocialMediaDto"][];
             status?: string | null;
             surname?: string | null;
             typeName?: string | null;
             website?: string | null;
         };
-        SchoolUnitSocialMediaDetailDto: {
-            id: string;
-            socialMedia: components["schemas"]["SocialMediaPlatformDto"];
-            socialMediaId: string;
-            username?: string | null;
-        };
-        SchoolUnitSocialMediaItemDto: {
+        SchoolUnitSocialMediaDto: {
             baseUrl: string;
             name: string;
             username: string;
-        };
-        SchoolUnitSocialMediaItemResponseDto: {
-            id: string;
-            schoolUnitId: string;
-            socialMediaId: string;
-            username?: string | null;
         };
         SchoolUnitTypeItemResponseDto: {
             code: string;
@@ -2524,10 +2488,12 @@ export interface components {
         SetAccountActiveDto: {
             isActive: boolean;
         };
-        SocialMediaPlatformDto: {
+        SocialMediaChoiceDto: {
             baseUrl: string;
-            id: string;
             name: string;
+            /** Format: uuid */
+            socialMediaId: string;
+            username?: string | null;
         };
         /** @enum {string} */
         SortOrder: "asc" | "desc";
@@ -2619,12 +2585,6 @@ export interface components {
             /** Format: uuid */
             typeId?: string | null;
             website?: string | null;
-        };
-        UpdateSchoolUnitSocialMediaDto: {
-            /** Format: uuid */
-            socialMediaId?: string | null;
-            url?: string | null;
-            username?: string | null;
         };
         UpdateSchoolUnitTypeDto: {
             isActive?: boolean | null;
@@ -4885,14 +4845,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_SchoolUnitSocialMediaItemResponseDto"];
+                    "application/json": components["schemas"]["ApiResponse_Vec_SocialMediaChoiceDto"];
                 };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
-    create_school_unit_social_media: {
+    replace_school_unit_social_medias: {
         parameters: {
             query?: never;
             header?: never;
@@ -4901,63 +4862,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateSchoolUnitSocialMediaDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_SchoolUnitSocialMediaItemResponseDto"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-            413: components["responses"]["TooLarge"];
-            422: components["responses"]["InvalidBody"];
-        };
-    };
-    delete_school_unit_social_media: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Social media link UUID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    update_school_unit_social_media: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Social media link UUID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSchoolUnitSocialMediaDto"];
+                "application/json": components["schemas"]["ReplaceSocialMediasRequest"];
             };
         };
         responses: {
@@ -4966,7 +4871,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_SchoolUnitSocialMediaItemResponseDto"];
+                    "application/json": components["schemas"]["ApiResponse_Vec_SocialMediaChoiceDto"];
                 };
             };
             400: components["responses"]["BadRequest"];

@@ -16,6 +16,7 @@ export const EMPTY_SCHOOL_UNIT: SchoolUnitProfile = {
   phone: '',
   email: '',
   website: '',
+  socialMedias: [],
 }
 
 export const EMPTY_ADDRESS: SchoolUnitAddress = {

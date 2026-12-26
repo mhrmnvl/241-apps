@@ -20,6 +20,8 @@ vi.mock('../api/schoolUnitApi', () => ({
     updateSchoolUnit: vi.fn(),
     createSchoolUnitAddress: vi.fn(),
     updateSchoolUnitAddress: vi.fn(),
+    getSocialMedias: vi.fn(),
+    replaceSocialMedias: vi.fn(),
   },
 }))
 
@@ -65,6 +67,20 @@ describe('SchoolUnitEditView', () => {
     vi.clearAllMocks()
     vi.mocked(schoolUnitTypeApi.list).mockResolvedValue([
       { id: 't-1', code: 'MTS', name: 'Madrasah Tsanawiyah', isActive: true },
+    ])
+    vi.mocked(schoolUnitApi.getSocialMedias).mockResolvedValue([
+      {
+        socialMediaId: 'sm-1',
+        name: 'Instagram',
+        baseUrl: 'https://www.instagram.com/',
+        username: null,
+      },
+      {
+        socialMediaId: 'sm-2',
+        name: 'YouTube',
+        baseUrl: 'https://www.youtube.com/@',
+        username: 'mts241',
+      },
     ])
   })
 
@@ -127,7 +143,7 @@ describe('SchoolUnitEditView', () => {
     await flushPromises()
 
     expect(schoolUnitApi.createSchoolUnit).toHaveBeenCalledTimes(1)
-    expect(wrapper.text()).toContain('Langkah 2 dari 2')
+    expect(wrapper.text()).toContain('Langkah 2 dari 3')
 
     await wrapper.get('textarea').setValue('Jl. Madrasah')
     const step2Inputs = wrapper.findAll('input')
@@ -144,7 +160,74 @@ describe('SchoolUnitEditView', () => {
     await flushPromises()
 
     expect(schoolUnitApi.createSchoolUnitAddress).toHaveBeenCalledTimes(1)
+    expect(wrapper.text()).toContain('Langkah 3 dari 3')
+    expect(router.currentRoute.value.path).toBe('/school-unit/edit')
+  })
+
+  async function openSocialMediaStep() {
+    vi.mocked(schoolUnitApi.getSchoolUnit).mockResolvedValue({
+      id: 'su-1',
+      name: 'MTs Persis 241',
+      surname: 'MTs 241',
+      nsm: '121232040001',
+      npsn: '20278901',
+      status: 'PRIVATE',
+      typeId: null,
+      type: null,
+      npwp: '01.234',
+      phone: '022-555',
+      email: 'info@mts241.sch.id',
+      website: 'https://mts241.sch.id',
+      isActive: true,
+      addresses: [],
+      socialMedias: [],
+    })
+    vi.mocked(schoolUnitApi.getSchoolUnitAddress).mockResolvedValue(null)
+    const mounted = await mountEditView()
+    await mounted.wrapper
+      .get('button[aria-label="Media Sosial"]')
+      .trigger('mousedown', { button: 0 })
+    await flushPromises()
+    return mounted
+  }
+
+  it('saves the account names of the school in the last step', async () => {
+    vi.mocked(schoolUnitApi.replaceSocialMedias).mockResolvedValue([])
+    const { wrapper, router } = await openSocialMediaStep()
+
+    const inputs = wrapper.findAll('input')
+    expect(inputs.map((input) => input.element.value)).toEqual(['', 'mts241'])
+    await inputs[0].setValue('@mts241.official')
+    await inputs[1].setValue('')
+    await wrapper.get('#school-unit-social-media-form').trigger('submit')
+    await flushPromises()
+
+    expect(schoolUnitApi.replaceSocialMedias).toHaveBeenCalledWith({
+      socialMedias: [
+        { socialMediaId: 'sm-1', username: '@mts241.official' },
+        { socialMediaId: 'sm-2', username: '' },
+      ],
+    })
     expect(router.currentRoute.value.path).toBe('/school-unit')
+  })
+
+  it('stays on the last step and says why when an account name is refused', async () => {
+    vi.mocked(schoolUnitApi.replaceSocialMedias).mockRejectedValue(
+      new ServiceRequestError(400, {
+        code: 'SOCIAL_MEDIA_USERNAME_INVALID',
+        message: 'Isi nama akunnya saja',
+      }),
+    )
+    const { wrapper, router } = await openSocialMediaStep()
+
+    await wrapper.findAll('input')[0].setValue('https://instagram.com/mts241')
+    await wrapper.get('#school-unit-social-media-form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain(
+      'Isi nama akunnya saja',
+    )
+    expect(router.currentRoute.value.path).toBe('/school-unit/edit')
   })
 
   it('hides the form when the saved profile fails to load', async () => {

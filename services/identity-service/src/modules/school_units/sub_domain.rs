@@ -1,7 +1,10 @@
 use serde::{Deserialize, Serialize};
-use service_kit::patch::PatchField;
+use service_kit::error::AppError;
+use sqlx::FromRow;
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+const MAX_SOCIAL_MEDIA_USERNAME: usize = 100;
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -34,52 +37,46 @@ pub struct SchoolUnitAddressResponseDto {
     pub village_code: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, FromRow, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SocialMediaPlatformDto {
-    pub id: String,
+pub struct SchoolUnitSocialMediaDto {
     pub name: String,
     pub base_url: String,
+    pub username: String,
 }
 
-#[derive(Debug, Clone, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, FromRow, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SchoolUnitSocialMediaDetailDto {
-    pub id: String,
-    pub social_media_id: String,
-    pub username: Option<String>,
-    pub social_media: SocialMediaPlatformDto,
-}
-
-#[derive(Debug, Clone, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SchoolUnitSocialMediaItemResponseDto {
-    pub id: String,
-    pub school_unit_id: String,
-    pub social_media_id: String,
-    pub username: Option<String>,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct CreateSchoolUnitSocialMediaDto {
+pub struct SocialMediaChoiceDto {
     pub social_media_id: Uuid,
-    #[serde(default)]
+    pub name: String,
+    pub base_url: String,
     pub username: Option<String>,
-    #[serde(default)]
-    pub url: Option<String>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateSchoolUnitSocialMediaDto {
-    #[serde(default)]
-    pub social_media_id: Option<Uuid>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub username: PatchField<String>,
-    #[serde(default)]
-    pub url: Option<String>,
+pub struct SaveSocialMediaDto {
+    pub social_media_id: Uuid,
+    pub username: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplaceSocialMediasRequest {
+    pub social_medias: Vec<SaveSocialMediaDto>,
+}
+
+pub fn parse_social_media_username(raw: &str) -> Result<Option<String>, AppError> {
+    let username = raw.trim().trim_start_matches('@');
+    if username.is_empty() {
+        return Ok(None);
+    }
+    let is_allowed = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-');
+    if username.len() > MAX_SOCIAL_MEDIA_USERNAME || !username.chars().all(is_allowed) {
+        return Err(AppError::bad_request("SOCIAL_MEDIA_USERNAME_INVALID"));
+    }
+    Ok(Some(username.to_owned()))
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

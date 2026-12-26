@@ -1,16 +1,14 @@
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum::http::StatusCode;
 use service_kit::access_control::assert_permissions;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
-use uuid::Uuid;
 
 use crate::modules::profiles::address_policy::{CreateAddressDto, UpdateAddressDto};
 use crate::modules::school_units::sub_domain::{
-    CreateSchoolUnitSocialMediaDto, SchoolUnitAddressResponseDto,
-    SchoolUnitSocialMediaItemResponseDto, UpdateSchoolUnitSocialMediaDto,
+    ReplaceSocialMediasRequest, SchoolUnitAddressResponseDto, SocialMediaChoiceDto,
 };
 use crate::modules::school_units::use_cases::{manage_address, manage_social_media};
 use crate::state::IdentityState;
@@ -72,12 +70,12 @@ pub async fn handle_delete_address(
 
 #[utoipa::path(
     get, path = "/school-unit-social-medias", operation_id = "list_school_unit_social_medias", tag = "School Unit Social Media",
-    responses((status = 200, body = ApiResponse<Vec<SchoolUnitSocialMediaItemResponseDto>>),)
+    responses((status = 200, body = ApiResponse<Vec<SocialMediaChoiceDto>>), (status = 404))
 )]
-pub async fn handle_list_socials(
+pub async fn handle_list_social_medias(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
-) -> Result<ApiResponse<Vec<SchoolUnitSocialMediaItemResponseDto>>, AppError> {
+) -> Result<ApiResponse<Vec<SocialMediaChoiceDto>>, AppError> {
     assert_permissions(&user, &["school-units.read"])?;
     Ok(ApiResponse::ok(
         manage_social_media::list(&state.pool).await?,
@@ -85,47 +83,17 @@ pub async fn handle_list_socials(
 }
 
 #[utoipa::path(
-    post, path = "/school-unit-social-medias", operation_id = "create_school_unit_social_media", tag = "School Unit Social Media", request_body = CreateSchoolUnitSocialMediaDto,
-    responses((status = 201, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 409))
+    put, path = "/school-unit-social-medias", operation_id = "replace_school_unit_social_medias", tag = "School Unit Social Media",
+    request_body = ReplaceSocialMediasRequest,
+    responses((status = 200, body = ApiResponse<Vec<SocialMediaChoiceDto>>), (status = 404))
 )]
-pub async fn handle_create_social(
+pub async fn handle_replace_social_medias(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
-    Json(dto): Json<CreateSchoolUnitSocialMediaDto>,
-) -> Result<ApiResponse<SchoolUnitSocialMediaItemResponseDto>, AppError> {
-    assert_permissions(&user, &["school-units.create"])?;
-    Ok(ApiResponse::created(
-        manage_social_media::create(&state.pool, &dto).await?,
-    ))
-}
-
-#[utoipa::path(
-    patch, path = "/school-unit-social-medias/{id}", operation_id = "update_school_unit_social_media", tag = "School Unit Social Media", params(("id" = Uuid, Path, description = "Social media link UUID")),
-    request_body = UpdateSchoolUnitSocialMediaDto,
-    responses((status = 200, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 404))
-)]
-pub async fn handle_update_social(
-    State(state): State<IdentityState>,
-    user: AuthenticatedUser,
-    Path(id): Path<Uuid>,
-    Json(dto): Json<UpdateSchoolUnitSocialMediaDto>,
-) -> Result<ApiResponse<SchoolUnitSocialMediaItemResponseDto>, AppError> {
+    Json(req): Json<ReplaceSocialMediasRequest>,
+) -> Result<ApiResponse<Vec<SocialMediaChoiceDto>>, AppError> {
     assert_permissions(&user, &["school-units.update"])?;
     Ok(ApiResponse::ok(
-        manage_social_media::update(&state.pool, id, &dto).await?,
+        manage_social_media::replace(&state.pool, &req).await?,
     ))
-}
-
-#[utoipa::path(
-    delete, path = "/school-unit-social-medias/{id}", operation_id = "delete_school_unit_social_media", tag = "School Unit Social Media", params(("id" = Uuid, Path, description = "Social media link UUID")),
-    responses((status = 204), (status = 404))
-)]
-pub async fn handle_delete_social(
-    State(state): State<IdentityState>,
-    user: AuthenticatedUser,
-    Path(id): Path<Uuid>,
-) -> Result<StatusCode, AppError> {
-    assert_permissions(&user, &["school-units.delete"])?;
-    manage_social_media::remove(&state.pool, id).await?;
-    Ok(StatusCode::NO_CONTENT)
 }

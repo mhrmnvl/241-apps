@@ -120,7 +120,6 @@
     "CreateReligionDto",
     "CreateRoleDto",
     "CreateSchoolUnitDto",
-    "CreateSchoolUnitSocialMediaDto",
     "CreateSchoolUnitTypeDto",
     "CreateUserDto",
     "ForgotPasswordDto",
@@ -145,7 +144,6 @@
     "UpdateReligionDto",
     "UpdateRoleDto",
     "UpdateSchoolUnitDto",
-    "UpdateSchoolUnitSocialMediaDto",
     "UpdateSchoolUnitTypeDto",
     "UpdateUserDto"
   ],

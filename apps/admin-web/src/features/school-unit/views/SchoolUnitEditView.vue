@@ -15,13 +15,19 @@ import {
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import SchoolUnitAddressForm from '../components/SchoolUnitAddressForm.vue'
 import SchoolUnitInfoForm from '../components/SchoolUnitInfoForm.vue'
+import SchoolUnitSocialMediaForm from '../components/SchoolUnitSocialMediaForm.vue'
 import { useSchoolUnit } from '../composables/useSchoolUnit'
-import type { CreateAddressPayload, CreateSchoolUnitPayload } from '../types'
+import type {
+  CreateAddressPayload,
+  CreateSchoolUnitPayload,
+  ReplaceSocialMediasPayload,
+} from '../types'
 
 const router = useRouter()
 const activeStep = ref(1)
 const unitFormError = ref<string | null>(null)
 const addressFormError = ref<string | null>(null)
+const socialMediaFormError = ref<string | null>(null)
 
 const steps = [
   {
@@ -34,6 +40,12 @@ const steps = [
     value: 2,
     title: 'Lokasi Lembaga',
     form: 'school-unit-address-form',
+    saveLabel: 'Simpan & Lanjutkan',
+  },
+  {
+    value: 3,
+    title: 'Media Sosial',
+    form: 'school-unit-social-media-form',
     saveLabel: 'Simpan',
   },
 ]
@@ -50,10 +62,14 @@ const {
   reload,
   saveUnitMutation,
   saveAddressMutation,
+  saveSocialMediasMutation,
 } = useSchoolUnit()
 
 const isSaving = computed(
-  () => saveUnitMutation.isPending.value || saveAddressMutation.isPending.value,
+  () =>
+    saveUnitMutation.isPending.value ||
+    saveAddressMutation.isPending.value ||
+    saveSocialMediasMutation.isPending.value,
 )
 
 function goBack() {
@@ -62,7 +78,7 @@ function goBack() {
 
 function handleCancel() {
   if (activeStep.value === 1) goBack()
-  else activeStep.value = 1
+  else activeStep.value -= 1
 }
 
 async function handleSaveSchoolUnit(payload: CreateSchoolUnitPayload) {
@@ -82,11 +98,24 @@ async function handleSaveAddress(payload: CreateAddressPayload) {
   addressFormError.value = null
   try {
     await saveAddressMutation.mutateAsync(payload)
-    goBack()
+    activeStep.value = 3
   } catch (error: unknown) {
     addressFormError.value = readServiceError(
       error,
       'Gagal menyimpan alamat unit sekolah.',
+    )
+  }
+}
+
+async function handleSaveSocialMedias(payload: ReplaceSocialMediasPayload) {
+  socialMediaFormError.value = null
+  try {
+    await saveSocialMediasMutation.mutateAsync(payload)
+    goBack()
+  } catch (error: unknown) {
+    socialMediaFormError.value = readServiceError(
+      error,
+      'Gagal menyimpan media sosial sekolah.',
     )
   }
 }
@@ -115,6 +144,7 @@ async function handleSaveAddress(payload: CreateAddressPayload) {
       <div class="space-y-2 text-center">
         <Stepper
           v-model="activeStep"
+          :linear="!schoolUnit.id"
           class="mx-auto flex w-full max-w-md items-center justify-center gap-2"
         >
           <StepperItem
@@ -156,12 +186,19 @@ async function handleSaveAddress(payload: CreateAddressPayload) {
         @save="handleSaveSchoolUnit"
       />
       <SchoolUnitAddressForm
-        v-else
+        v-else-if="activeStep === 2"
         id="school-unit-address-form"
         :address="address"
         :form-error="addressFormError"
         :is-saving="isSaving"
         @save="handleSaveAddress"
+      />
+      <SchoolUnitSocialMediaForm
+        v-else
+        id="school-unit-social-media-form"
+        :form-error="socialMediaFormError"
+        :is-saving="isSaving"
+        @save="handleSaveSocialMedias"
       />
     </template>
 
