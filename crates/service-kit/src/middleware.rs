@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use axum::extract::DefaultBodyLimit;
-use axum::http::StatusCode;
+use axum::extract::{DefaultBodyLimit, MatchedPath, Request};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
+use axum::http::{HeaderName, StatusCode};
 use axum::middleware::map_response;
 use axum::response::{IntoResponse, Response};
 use axum::{Json, Router};
@@ -12,6 +12,7 @@ use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
+use tracing::Span;
 use tracing_subscriber::EnvFilter;
 
 use crate::error::{ErrorEnvelope, Refusal};
@@ -19,6 +20,7 @@ use crate::error::{ErrorEnvelope, Refusal};
 pub const DEFAULT_BODY_LIMIT_BYTES: usize = 1024 * 1024;
 pub const DEFAULT_REQUEST_TIMEOUT_SECS: u64 = 15;
 pub const MAX_PARALLEL_UPLOADS: usize = 6;
+const REQUEST_ID_HEADER: &str = "x-request-id";
 
 pub fn build_runtime(worker_threads: usize) -> std::io::Result<tokio::runtime::Runtime> {
     tokio::runtime::Builder::new_multi_thread()
@@ -31,6 +33,7 @@ pub fn init_tracing() {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     let _ = tracing_subscriber::fmt()
         .json()
+        .with_span_list(false)
         .with_env_filter(filter)
         .try_init();
 }
@@ -75,13 +78,30 @@ pub async fn envelope_rejection(response: Response) -> Response {
     (parts, Json(body)).into_response()
 }
 
-pub fn apply_standard_layers_without_body_limit(router: Router) -> Router {
-    let x_request_id = http::HeaderName::from_static("x-request-id");
+fn request_span(request: &Request) -> Span {
+    let path = request
+        .extensions()
+        .get::<MatchedPath>()
+        .map_or("unknown", MatchedPath::as_str);
+    let request_id = request
+        .headers()
+        .get(REQUEST_ID_HEADER)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default();
+    tracing::error_span!("request", method = %request.method(), path, request_id)
+}
+
+pub fn with_request_log(router: Router) -> Router {
+    let header = HeaderName::from_static(REQUEST_ID_HEADER);
     router
         .layer(map_response(envelope_rejection))
-        .layer(TraceLayer::new_for_http())
-        .layer(PropagateRequestIdLayer::new(x_request_id.clone()))
-        .layer(SetRequestIdLayer::new(x_request_id, MakeRequestUuid))
+        .layer(TraceLayer::new_for_http().make_span_with(request_span))
+        .layer(PropagateRequestIdLayer::new(header.clone()))
+        .layer(SetRequestIdLayer::new(header, MakeRequestUuid))
+}
+
+pub fn apply_standard_layers_without_body_limit(router: Router) -> Router {
+    with_request_log(router)
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS),

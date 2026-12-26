@@ -23,6 +23,10 @@ transforms:
           fields = object!(del(.fields))
           . = merge(., fields)
         }
+        if is_object(.span) {
+          span = object!(del(.span))
+          . = merge(., span)
+        }
       }
       if exists(."x-request-id") {
         .request_id = del(."x-request-id")
