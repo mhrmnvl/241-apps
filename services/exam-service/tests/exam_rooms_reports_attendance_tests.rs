@@ -1744,7 +1744,7 @@ async fn attendance_files_wib_validation_upsert_download_and_s3_rollback(
         &base,
         "tok-read",
         &[
-            ("kind", None, b"SUPERVISOR"),
+            ("kind", None, b"STAFF"),
             ("day", None, b"2026-11-18"),
             ("file", Some("s.pdf"), PDF_BYTES),
         ],
@@ -1788,84 +1788,82 @@ async fn attendance_files_wib_validation_upsert_download_and_s3_rollback(
     assert_eq!(student_saved["data"]["day"], "2026-11-18");
     let student_file_id = student_saved["data"]["id"].as_str().ok_or("file id")?;
 
-    let (st, sup_saved) = req_multipart(
+    let (st, with_room) = req_multipart(
         &app,
         Method::PUT,
         &base,
         "tok-mgr",
         &[
-            ("kind", None, b"SUPERVISOR"),
-            ("day", None, b"2026-11-18"),
-            ("file", Some("pengawas.pdf"), PDF_BYTES),
-        ],
-    )
-    .await?;
-    assert_eq!(st, StatusCode::OK, "supervisor upload: {sup_saved}");
-    assert!(sup_saved["data"]["roomId"].is_null());
-
-    let (st, tech_first) = req_multipart(
-        &app,
-        Method::PUT,
-        &base,
-        "tok-mgr",
-        &[
-            ("kind", None, b"TECHNICIAN"),
+            ("kind", None, b"STAFF"),
             ("day", None, b"2026-11-18"),
             ("roomId", None, room_id.to_string().as_bytes()),
-            ("file", Some("tech-v1.pdf"), PDF_BYTES),
+            ("file", Some("staff.pdf"), PDF_BYTES),
         ],
     )
     .await?;
-    assert_eq!(st, StatusCode::OK, "tech first: {tech_first}");
-    let tech_id_first = tech_first["data"]["id"]
+    assert_eq!(st, StatusCode::BAD_REQUEST, "staff per room: {with_room}");
+    assert_eq!(with_room["code"], "STAFF_ATTENDANCE_PER_DAY");
+
+    let (st, staff_first) = req_multipart(
+        &app,
+        Method::PUT,
+        &base,
+        "tok-mgr",
+        &[
+            ("kind", None, b"STAFF"),
+            ("day", None, b"2026-11-18"),
+            ("file", Some("staff-v1.pdf"), PDF_BYTES),
+        ],
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "staff first: {staff_first}");
+    let staff_id_first = staff_first["data"]["id"]
         .as_str()
-        .ok_or("tech id")?
+        .ok_or("staff id")?
         .to_owned();
-    assert_eq!(storage.keys().await.len(), 3);
+    assert_eq!(storage.keys().await.len(), 2);
 
-    let (st, tech_second) = req_multipart(
+    let (st, staff_second) = req_multipart(
         &app,
         Method::PUT,
         &base,
         "tok-mgr",
         &[
-            ("kind", None, b"TECHNICIAN"),
+            ("kind", None, b"STAFF"),
             ("day", None, b"2026-11-18"),
-            ("roomId", None, room_id.to_string().as_bytes()),
-            ("file", Some("tech-v2.png"), PNG_BYTES),
+            ("file", Some("staff-v2.png"), PNG_BYTES),
         ],
     )
     .await?;
-    assert_eq!(st, StatusCode::OK, "tech second: {tech_second}");
-    assert_eq!(tech_second["data"]["id"], tech_id_first);
-    assert_eq!(tech_second["data"]["originalName"], "tech-v2.png");
-    assert_eq!(storage.keys().await.len(), 3);
+    assert_eq!(st, StatusCode::OK, "staff second: {staff_second}");
+    assert_eq!(staff_second["data"]["id"], staff_id_first);
+    assert_eq!(staff_second["data"]["originalName"], "staff-v2.png");
+    assert_eq!(storage.keys().await.len(), 2);
     assert_eq!(storage.deleted_keys().await.len(), 1);
 
     *storage.fail_delete.lock().await = true;
-    let (st, tech_third) = req_multipart(
+    let (st, staff_third) = req_multipart(
         &app,
         Method::PUT,
         &base,
         "tok-mgr",
         &[
-            ("kind", None, b"TECHNICIAN"),
+            ("kind", None, b"STAFF"),
             ("day", None, b"2026-11-18"),
-            ("roomId", None, room_id.to_string().as_bytes()),
-            ("file", Some("tech-v3.jpg"), JPG_BYTES),
+            ("file", Some("staff-v3.jpg"), JPG_BYTES),
         ],
     )
     .await?;
     *storage.fail_delete.lock().await = false;
-    assert_eq!(st, StatusCode::OK, "delete-tolerant replace: {tech_third}");
-    assert_eq!(tech_third["data"]["id"], tech_id_first);
-    assert_eq!(tech_third["data"]["originalName"], "tech-v3.jpg");
+    assert_eq!(st, StatusCode::OK, "delete-tolerant replace: {staff_third}");
+    assert_eq!(staff_third["data"]["id"], staff_id_first);
+    assert_eq!(staff_third["data"]["originalName"], "staff-v3.jpg");
     assert_eq!(storage.deleted_keys().await.len(), 2);
 
     let (st, listed) = req_json(
         &app,
         Method::GET,
-        &format!("{base}?kind=TECHNICIAN&day=2026-11-18"),
+        &format!("{base}?kind=STAFF&day=2026-11-18"),
         Some("tok-read"),
         None,
     )
@@ -1930,9 +1928,8 @@ async fn attendance_files_wib_validation_upsert_download_and_s3_rollback(
         &base,
         "tok-mgr",
         &[
-            ("kind", None, b"TECHNICIAN"),
-            ("day", None, b"2026-11-19"),
-            ("roomId", None, room_id.to_string().as_bytes()),
+            ("kind", None, b"STAFF"),
+            ("day", None, b"2026-11-18"),
             ("file", Some("rollback.pdf"), PDF_BYTES),
         ],
     )

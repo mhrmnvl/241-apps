@@ -3187,7 +3187,7 @@ export interface components {
             uploadedById: string;
         };
         /** @enum {string} */
-        AttendanceKind: "STUDENT" | "SUPERVISOR" | "TECHNICIAN";
+        AttendanceKind: "STUDENT" | "STAFF";
         AttendanceUploadForm: {
             /** @example 2026-11-18 */
             day: string;
@@ -4345,6 +4345,8 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             name?: string | null;
+            /** Format: uuid */
+            slotId: string;
             /** Format: date-time */
             startsAt: string;
         };

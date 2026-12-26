@@ -8,7 +8,6 @@ export {
   ADMISSION_URL,
   BUILT_IN_HERO_PATHS,
   buildGravityPills,
-  buildSocialUrl,
   DEFAULT_MEDIA_BASE,
   formatIdentityAddress,
   normalizePublicHref,

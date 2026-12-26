@@ -18,6 +18,7 @@ const pack: PrintPack = {
       technician: { name: 'Teknisi' },
       supervisors: [
         {
+          slotId: 'slot-1',
           startsAt: '2026-11-24T00:00:00.000Z',
           endsAt: '2026-11-24T01:15:00.000Z',
           name: 'Pengawas 1',

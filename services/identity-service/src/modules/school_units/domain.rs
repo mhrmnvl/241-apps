@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::sub_domain::{
-    SchoolUnitAddressResponseDto, SchoolUnitSocialMediaDetailDto, SchoolUnitTypeSummaryDto,
+    SchoolUnitAddressResponseDto, SchoolUnitSocialMediaDto, SchoolUnitTypeSummaryDto,
 };
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -19,14 +19,6 @@ pub struct SchoolUnitAddressPartsDto {
     pub city: String,
     pub province: String,
     pub postal_code: String,
-}
-
-#[derive(Debug, Clone, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SchoolUnitSocialMediaItemDto {
-    pub name: String,
-    pub base_url: String,
-    pub username: String,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -45,7 +37,7 @@ pub struct SchoolUnitProfileResponseDto {
     pub latitude: Option<f64>,
     pub longitude: Option<f64>,
     pub address_parts: Option<SchoolUnitAddressPartsDto>,
-    pub social_medias: Vec<SchoolUnitSocialMediaItemDto>,
+    pub social_medias: Vec<SchoolUnitSocialMediaDto>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -66,7 +58,7 @@ pub struct SchoolUnitDetailResponseDto {
     pub website: String,
     pub is_active: bool,
     pub addresses: Vec<SchoolUnitAddressResponseDto>,
-    pub social_medias: Vec<SchoolUnitSocialMediaDetailDto>,
+    pub social_medias: Vec<SchoolUnitSocialMediaDto>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

@@ -97,6 +97,7 @@ const room = (id: string, code: string, students: unknown[]) => ({
   technician: { name: 'Teknisi' },
   supervisors: [
     {
+      slotId: 'slot-1',
       startsAt: '2026-11-23T01:00:00.000Z',
       endsAt: '2026-11-23T02:00:00.000Z',
       name: 'Pengawas',

@@ -16,24 +16,21 @@ use crate::shared::upload_magic::{DetectedReportFile, REPORT_FILE_MAX_BYTES, det
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AttendanceKind {
     Student,
-    Supervisor,
-    Technician,
+    Staff,
 }
 
 impl AttendanceKind {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Student => "STUDENT",
-            Self::Supervisor => "SUPERVISOR",
-            Self::Technician => "TECHNICIAN",
+            Self::Staff => "STAFF",
         }
     }
 
     pub const fn file_label(self) -> &'static str {
         match self {
             Self::Student => "peserta",
-            Self::Supervisor => "pengawas",
-            Self::Technician => "teknisi",
+            Self::Staff => "pengawas-teknisi",
         }
     }
 }
@@ -44,8 +41,7 @@ impl FromStr for AttendanceKind {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "STUDENT" => Ok(Self::Student),
-            "SUPERVISOR" => Ok(Self::Supervisor),
-            "TECHNICIAN" => Ok(Self::Technician),
+            "STAFF" => Ok(Self::Staff),
             _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "attendanceFileKind")),
         }
     }
@@ -221,28 +217,16 @@ mod tests {
             format!("{event_id}:STUDENT:{room_id}:{slot_id}:2026-11-18")
         );
 
-        let supervisor = AttendanceScope {
+        let staff = AttendanceScope {
             event_id,
-            kind: AttendanceKind::Supervisor,
+            kind: AttendanceKind::Staff,
             room_id: None,
             slot_id: None,
             day: "2026-11-18".to_owned(),
         };
         assert_eq!(
-            attendance_scope_key(&supervisor),
-            format!("{event_id}:SUPERVISOR:-:-:2026-11-18")
-        );
-
-        let technician = AttendanceScope {
-            event_id,
-            kind: AttendanceKind::Technician,
-            room_id: Some(room_id),
-            slot_id: None,
-            day: "2026-11-18".to_owned(),
-        };
-        assert_eq!(
-            attendance_scope_key(&technician),
-            format!("{event_id}:TECHNICIAN:{room_id}:-:2026-11-18")
+            attendance_scope_key(&staff),
+            format!("{event_id}:STAFF:-:-:2026-11-18")
         );
     }
 
@@ -282,17 +266,8 @@ mod tests {
             "daftar-hadir-peserta-R-01x-20261102-0905.pdf"
         );
         assert_eq!(
-            attendance_file_name(AttendanceKind::Supervisor, None, uploaded_at, "png"),
-            "daftar-hadir-pengawas-20261102-0905.png"
-        );
-        assert_eq!(
-            attendance_file_name(
-                AttendanceKind::Technician,
-                Some("LAB_1"),
-                uploaded_at,
-                "jpg"
-            ),
-            "daftar-hadir-teknisi-LAB_1-20261102-0905.jpg"
+            attendance_file_name(AttendanceKind::Staff, None, uploaded_at, "png"),
+            "daftar-hadir-pengawas-teknisi-20261102-0905.png"
         );
         assert_eq!(
             report_file_name("R-01/../x", uploaded_at, "pdf"),

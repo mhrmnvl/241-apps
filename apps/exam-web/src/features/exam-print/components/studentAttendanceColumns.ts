@@ -10,6 +10,7 @@ import type {
   AttendanceRoom,
   AttendanceSubject,
 } from '../utils/attendanceUnits'
+import { scanColumn, scanItems, type ScanActions } from './attendanceScanCells'
 
 const printItem = (onClick: () => void) => ({
   label: 'Cetak',
@@ -145,10 +146,12 @@ export function buildAttendanceSubjectColumns(options: {
   ]
 }
 
-export function buildAttendanceRoomColumns(options: {
-  onPreview: (room: AttendanceRoom) => void
-  onPrint: (room: AttendanceRoom) => void
-}): DataTableColumnDef<AttendanceRoom>[] {
+export function buildAttendanceRoomColumns(
+  options: ScanActions<AttendanceRoom> & {
+    onPreview: (room: AttendanceRoom) => void
+    onPrint: (room: AttendanceRoom) => void
+  },
+): DataTableColumnDef<AttendanceRoom>[] {
   return [
     {
       id: 'room',
@@ -177,6 +180,7 @@ export function buildAttendanceRoomColumns(options: {
       },
       cell: ({ row }) => row.original.supervisorName ?? '-',
     },
+    scanColumn(options),
     {
       id: 'actions',
       header: 'Aksi',
@@ -187,7 +191,12 @@ export function buildAttendanceRoomColumns(options: {
           viewLabel: 'Pratinjau',
           hideEdit: true,
           hideDelete: true,
-          items: [printItem(() => options.onPrint(row.original))],
+          items: [
+            printItem(() => options.onPrint(row.original)),
+            ...(row.original.slotId === null
+              ? []
+              : scanItems(row.original, options)),
+          ],
           onView: () => options.onPreview(row.original),
         }),
     },

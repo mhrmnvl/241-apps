@@ -27,8 +27,9 @@ use crate::modules::reference_data::domain::{
     BloodTypeResponseDto, RegionNodeResponseDto, ReligionResponseDto,
 };
 use crate::modules::school_units::domain::{
-    SchoolUnitAddressPartsDto, SchoolUnitProfileResponseDto, SchoolUnitSocialMediaItemDto,
+    SchoolUnitAddressPartsDto, SchoolUnitProfileResponseDto,
 };
+use crate::modules::school_units::sub_domain::SchoolUnitSocialMediaDto;
 use crate::modules::sso::domain::{SsoAppResponseDto, SsoExchangeDto, SsoExchangeResponseDto};
 
 #[derive(OpenApi)]
@@ -112,7 +113,7 @@ use crate::modules::sso::domain::{SsoAppResponseDto, SsoExchangeDto, SsoExchange
         BloodTypeResponseDto,
         RegionNodeResponseDto,
         SchoolUnitAddressPartsDto,
-        SchoolUnitSocialMediaItemDto,
+        SchoolUnitSocialMediaDto,
         SchoolUnitProfileResponseDto,
         ProvisionAccountAddressDto,
         ProvisionAccountProfileDto,

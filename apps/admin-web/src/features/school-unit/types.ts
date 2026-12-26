@@ -11,6 +11,12 @@ export type UpdateSchoolUnitPayload =
 export type CreateAddressPayload = components['schemas']['CreateAddressDto']
 export type UpdateAddressPayload = components['schemas']['UpdateAddressDto']
 
+export type SchoolUnitSocialMedia =
+  components['schemas']['SchoolUnitSocialMediaDto']
+export type SocialMediaChoice = components['schemas']['SocialMediaChoiceDto']
+export type ReplaceSocialMediasPayload =
+  components['schemas']['ReplaceSocialMediasRequest']
+
 export type SchoolUnitStatus = 'PUBLIC' | 'PRIVATE'
 
 export interface SchoolUnitProfile {
@@ -26,6 +32,7 @@ export interface SchoolUnitProfile {
   phone: string
   email: string
   website: string
+  socialMedias: SchoolUnitSocialMedia[]
 }
 
 export interface SchoolUnitAddress {

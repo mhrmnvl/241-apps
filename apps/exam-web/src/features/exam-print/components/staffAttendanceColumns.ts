@@ -8,6 +8,7 @@ import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { RoomReportSummary } from '@/features/exam-room/types'
 import { formatPrintRange } from '../format'
 import type { PrintPackRoom } from '../types'
+import { scanColumn, scanItems, type ScanActions } from './attendanceScanCells'
 
 export interface StaffDayEntry {
   id: string
@@ -132,10 +133,12 @@ export function buildStaffSheet(
   }
 }
 
-export function buildStaffDayColumns(options: {
-  onPreview: (day: StaffDayEntry) => void
-  onPrint: (day: StaffDayEntry) => void
-}): DataTableColumnDef<StaffDayEntry>[] {
+export function buildStaffDayColumns(
+  options: ScanActions<StaffDayEntry> & {
+    onPreview: (day: StaffDayEntry) => void
+    onPrint: (day: StaffDayEntry) => void
+  },
+): DataTableColumnDef<StaffDayEntry>[] {
   return [
     {
       id: 'date',
@@ -165,6 +168,7 @@ export function buildStaffDayColumns(options: {
       },
       cell: ({ row }) => String(row.original.supervisorCount),
     },
+    scanColumn(options),
     {
       id: 'actions',
       header: 'Aksi',
@@ -181,6 +185,7 @@ export function buildStaffDayColumns(options: {
               icon: Printer,
               onClick: () => options.onPrint(row.original),
             },
+            ...scanItems(row.original, options),
           ],
           onManage: () => options.onPreview(row.original),
         }),

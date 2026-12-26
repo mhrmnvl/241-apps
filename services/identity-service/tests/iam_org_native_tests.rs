@@ -324,7 +324,7 @@ async fn school_units_singleton_letterhead_address_socials_and_types(pool: PgPoo
     .await?;
     assert_eq!(st_u2, StatusCode::CONFLICT);
 
-    verify_school_address_letterhead_and_socials(&pool, &app, &admin_tok, &teacher_tok).await?;
+    verify_school_address_letterhead_and_socials(&app, &admin_tok, &teacher_tok).await?;
 
     let (st_dt, del_t) = send_bearer(
         &app,
@@ -340,7 +340,6 @@ async fn school_units_singleton_letterhead_address_socials_and_types(pool: PgPoo
 }
 
 async fn verify_school_address_letterhead_and_socials(
-    pool: &PgPool,
     app: &Router,
     admin_tok: &str,
     teacher_tok: &str,
@@ -375,7 +374,7 @@ async fn verify_school_address_letterhead_and_socials(
     assert_eq!(st_a2, StatusCode::CONFLICT);
 
     verify_letterhead_formats(app, admin_tok, teacher_tok).await?;
-    verify_school_socials(pool, app, admin_tok).await
+    verify_school_socials(app, admin_tok, teacher_tok).await
 }
 
 async fn verify_letterhead_formats(app: &Router, admin_tok: &str, teacher_tok: &str) -> TestResult {
@@ -417,40 +416,21 @@ async fn verify_letterhead_formats(app: &Router, admin_tok: &str, teacher_tok: &
     Ok(())
 }
 
-async fn verify_school_socials(pool: &PgPool, app: &Router, admin_tok: &str) -> TestResult {
-    let platform_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO social_medias (name, base_url) VALUES ('Instagram', 'https://instagram.com/') RETURNING id",
-    )
-    .fetch_one(pool)
-    .await?;
-    let (social_created, created_body) = send_bearer(
-        app,
-        Method::POST,
-        "/school-unit-social-medias",
-        admin_tok,
-        Some(json!({ "socialMediaId": platform_id, "username": "mts241" })),
-    )
-    .await?;
-    assert_eq!(social_created, StatusCode::CREATED);
-    let (social_dup, _) = send_bearer(
-        app,
-        Method::POST,
-        "/school-unit-social-medias",
-        admin_tok,
-        Some(json!({ "socialMediaId": platform_id, "username": "dup" })),
-    )
-    .await?;
-    assert_eq!(social_dup, StatusCode::CONFLICT);
-    let sid = created_body["data"]["id"].as_str().ok_or("sid")?;
-    let (social_del, _) = send_bearer(
-        app,
-        Method::DELETE,
-        &format!("/school-unit-social-medias/{sid}"),
-        admin_tok,
-        None,
-    )
-    .await?;
-    assert_eq!(social_del, StatusCode::NO_CONTENT);
+async fn verify_school_socials(app: &Router, admin_tok: &str, teacher_tok: &str) -> TestResult {
+    let uri = "/school-unit-social-medias";
+    let (_, listed) = send_bearer(app, Method::GET, uri, admin_tok, None).await?;
+    let first = &listed["data"][0];
+    assert_eq!(first["name"], "Facebook");
+    let body = json!({ "socialMedias": [
+        { "socialMediaId": first["socialMediaId"], "username": "mts241" },
+    ] });
+    let (st, _) = send_bearer(app, Method::PUT, uri, teacher_tok, Some(body.clone())).await?;
+    assert_eq!(st, StatusCode::FORBIDDEN);
+    let (st, saved) = send_bearer(app, Method::PUT, uri, admin_tok, Some(body)).await?;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(saved["data"][0]["username"], "mts241");
+    let (_, unit) = send_bearer(app, Method::GET, "/school-units", admin_tok, None).await?;
+    assert_eq!(unit["data"]["socialMedias"][0]["username"], "mts241");
     Ok(())
 }
 

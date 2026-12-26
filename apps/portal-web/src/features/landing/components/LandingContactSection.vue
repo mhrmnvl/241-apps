@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { buildSocialUrl } from '@mts241alikhlash/web-shared/utils/social-url'
 import type { SchoolIdentitySnapshot } from '../types'
-import {
-  buildSocialUrl,
-  formatIdentityAddress,
-  safeWebsiteUrl,
-} from '../utils/publicLinks'
+import { formatIdentityAddress, safeWebsiteUrl } from '../utils/publicLinks'
 import LandingContactMap from './LandingContactMap.vue'
 
 const props = withDefaults(

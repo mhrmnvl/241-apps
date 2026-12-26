@@ -29,6 +29,14 @@ vi.mock('@/features/lookup/semester', () => ({
 vi.mock('@/features/exam-event/services/examEventService', () => ({
   examEventService: { loadAllEvents },
 }))
+vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useRoleGuard: () => ({ can: () => true }),
+}))
+vi.mock('../services/attendanceFileService', () => ({
+  attendanceFileService: {
+    listAttendanceFiles: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  },
+}))
 vi.mock('../services/examPrintService', () => ({
   examPrintService: { loadPack },
 }))
@@ -71,6 +79,7 @@ const stubs = {
   DialogHeader: passthrough,
   DialogTitle: passthrough,
   StaffAttendanceSheet: passthrough,
+  AttendanceUploadDialog: passthrough,
   DataTable: DataTableStub,
 }
 
@@ -111,6 +120,7 @@ beforeEach(() => {
           technician: { name: 'Teknisi 1' },
           supervisors: [
             {
+              slotId: 'slot-1',
               startsAt: '2026-11-24T00:00:00.000Z',
               endsAt: '2026-11-24T01:15:00.000Z',
               name: 'Pengawas 1',
