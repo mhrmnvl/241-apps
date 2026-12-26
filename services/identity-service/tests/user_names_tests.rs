@@ -136,3 +136,26 @@ async fn a_null_character_is_a_bad_request_and_not_a_server_error(pool: PgPool) 
     assert_eq!(body["code"], "INVALID_REQUEST");
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_user_says_until_when_the_account_is_locked(pool: PgPool) -> TestResult {
+    let world = World::start(&pool).await?;
+    let one = format!("/users/{}", world.teacher);
+    assert_eq!(world.get(&one).await?["data"]["lockedUntil"], Value::Null);
+
+    sqlx::query(
+        "INSERT INTO login_lockouts (user_id, lock_level, locked_until) VALUES ($1, 1, now() + interval '15 minutes')",
+    )
+    .bind(world.teacher)
+    .execute(&pool)
+    .await?;
+    assert!(world.get(&one).await?["data"]["lockedUntil"].is_string());
+    let list = world.get("/users?search=budi").await?;
+    assert!(list["data"][0]["lockedUntil"].is_string());
+
+    sqlx::query("UPDATE login_lockouts SET locked_until = now() - interval '1 minute'")
+        .execute(&pool)
+        .await?;
+    assert_eq!(world.get(&one).await?["data"]["lockedUntil"], Value::Null);
+    Ok(())
+}

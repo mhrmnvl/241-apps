@@ -10,6 +10,7 @@ use crate::modules::users::domain::{
 };
 
 const SELECT_USERS: &str = "SELECT u.id, u.username, p.name, u.is_active, u.last_login_at, u.created_at, u.updated_at,
+            (SELECT l.locked_until FROM login_lockouts l WHERE l.user_id = u.id AND l.locked_until > now()) AS locked_until,
             (SELECT COALESCE(json_agg(json_build_object('id', r.id, 'code', r.code, 'name', r.name) ORDER BY r.name), '[]')
              FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id) AS roles
          FROM users u
@@ -44,6 +45,7 @@ struct UserWithRolesRow {
     #[sqlx(flatten)]
     user: UserRow,
     name: Option<String>,
+    locked_until: Option<jiff_sqlx::Timestamp>,
     roles: Json<Vec<UserRoleDto>>,
 }
 
@@ -52,6 +54,7 @@ impl From<UserWithRolesRow> for UserWithRolesDto {
         let UserWithRolesRow {
             user,
             name,
+            locked_until,
             roles: Json(roles),
         } = row;
         let user = UserPublicResponseDto::from(user);
@@ -61,6 +64,7 @@ impl From<UserWithRolesRow> for UserWithRolesDto {
             name,
             roles,
             is_active: user.is_active,
+            locked_until: locked_until.map(jiff_sqlx::Timestamp::to_jiff),
             last_login_at: user.last_login_at,
             created_at: user.created_at,
             updated_at: user.updated_at,

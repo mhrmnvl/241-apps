@@ -2023,6 +2023,13 @@
                   "null"
                 ]
               },
+              "lockedUntil": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "name": {
                 "type": [
                   "string",
@@ -4034,6 +4041,13 @@
                     "null"
                   ]
                 },
+                "lockedUntil": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "name": {
                   "type": [
                     "string",
@@ -5967,6 +5981,13 @@
             "type": "boolean"
           },
           "lastLoginAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lockedUntil": {
             "format": "date-time",
             "type": [
               "string",

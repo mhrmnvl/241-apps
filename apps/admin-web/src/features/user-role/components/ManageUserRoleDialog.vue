@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -87,6 +88,9 @@ const unassignMutation = useMutation({
   },
 })
 
+const heldRoleIds = computed(() => props.user.roles.map(({ id }) => id))
+const isHeld = computed(() => heldRoleIds.value.includes(roleIdModel.value))
+
 const isPending = computed(
   () => assignMutation.isPending.value || unassignMutation.isPending.value,
 )
@@ -120,10 +124,25 @@ function handleUnassign() {
       </DialogHeader>
 
       <DialogBody class="space-y-4">
-        <p class="text-xs text-muted-foreground">
-          Status daftar role aktif per pengguna akan ditampilkan setelah
-          pembaruan layanan identitas.
-        </p>
+        <div
+          class="space-y-1.5"
+          data-testid="held-roles"
+        >
+          <p class="text-control text-muted-foreground">Role saat ini</p>
+          <div
+            v-if="user.roles.length > 0"
+            class="flex flex-wrap gap-1.5"
+          >
+            <Badge
+              v-for="role in user.roles"
+              :key="role.id"
+              variant="secondary"
+            >
+              {{ role.name }}
+            </Badge>
+          </div>
+          <p v-else>Belum memiliki role.</p>
+        </div>
 
         <Alert
           v-if="errorMessage"
@@ -176,7 +195,7 @@ function handleUnassign() {
             type="button"
             variant="destructive"
             data-testid="unassign-role-button"
-            :disabled="isPending || !selectedRoleId"
+            :disabled="isPending || !isHeld"
             @click="handleUnassign"
           >
             {{
@@ -186,7 +205,7 @@ function handleUnassign() {
           <Button
             type="button"
             data-testid="assign-role-button"
-            :disabled="isPending || !selectedRoleId"
+            :disabled="isPending || !selectedRoleId || isHeld"
             @click="handleAssign"
           >
             {{
