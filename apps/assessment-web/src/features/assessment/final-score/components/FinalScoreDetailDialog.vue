@@ -26,7 +26,7 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true })
 
 const PARTS = [
-  ['SUMATIF', 'Sumatif', 'sumatif'],
+  ['SUMMATIVE', 'Sumatif', 'summative'],
   ['FINAL', 'ASAS', 'sas'],
 ] as const
 

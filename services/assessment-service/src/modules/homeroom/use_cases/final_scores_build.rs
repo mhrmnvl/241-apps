@@ -94,7 +94,7 @@ fn build_student_row(
         student_gender: enrollment.student_gender.clone(),
         student_birth_place: enrollment.student_birth_place.clone(),
         student_birth_date: enrollment.student_birth_date.clone(),
-        sumatif: parts.sumatif,
+        summative: parts.summative,
         sas: parts.sas,
         score: grade.as_ref().map(|g| g.score_value),
         predicate: grade.as_ref().map(|g| g.predicate),
@@ -103,7 +103,7 @@ fn build_student_row(
         manual_score: input.manual_score,
         calculated_score: calculated_of(input),
         weights: FinalScoreWeightsDto {
-            sumatif: weights.sumatif,
+            summative: weights.summative,
             sas: weights.sas,
         },
         items: build_item_dtos(input, scores),

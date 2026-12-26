@@ -77,7 +77,7 @@ fn match_one_sheet<'a>(
     active: &ActiveSheet,
     all_items: &'a [RdmItemRow],
     sas_items: &[&'a RdmItemRow],
-    sumatif_items: &[&'a RdmItemRow],
+    summative_items: &[&'a RdmItemRow],
 ) -> Result<Option<&'a RdmItemRow>, AppError> {
     let has_name_clash = all_items
         .iter()
@@ -90,8 +90,8 @@ fn match_one_sheet<'a>(
             }
             Ok(sas_item)
         }
-        RdmKind::Sumatif => {
-            let hits: Vec<&RdmItemRow> = sumatif_items
+        RdmKind::Summative => {
+            let hits: Vec<&RdmItemRow> = summative_items
                 .iter()
                 .copied()
                 .filter(|i| same_name(&i.name, &active.resolved_name))
@@ -117,21 +117,21 @@ pub(super) fn match_existing_items<'a>(
 ) -> Result<(AssessmentType, HashMap<String, Option<&'a RdmItemRow>>), AppError> {
     let create_type = match kind {
         RdmKind::Sas => setting.sas_type,
-        RdmKind::Sumatif => *setting
-            .sumatif_types
+        RdmKind::Summative => *setting
+            .summative_types
             .first()
             .ok_or_else(|| AppError::bad_request("SUMMATIVE_TYPE_NOT_CONFIGURED"))?,
     };
-    let sumatif_set: HashSet<AssessmentType> = setting.sumatif_types.iter().copied().collect();
+    let summative_set: HashSet<AssessmentType> = setting.summative_types.iter().copied().collect();
     let mut sas_items = Vec::new();
-    let mut sumatif_items = Vec::new();
+    let mut summative_items = Vec::new();
     for item in all_items {
         let item_type = item.assessment_type()?;
         if item_type == setting.sas_type {
             sas_items.push(item);
         }
-        if sumatif_set.contains(&item_type) {
-            sumatif_items.push(item);
+        if summative_set.contains(&item_type) {
+            summative_items.push(item);
         }
     }
     if kind == RdmKind::Sas && sas_items.len() > 1 {
@@ -141,7 +141,7 @@ pub(super) fn match_existing_items<'a>(
 
     let mut matched_by_sheet = HashMap::new();
     for active in active_sheets {
-        let matched = match_one_sheet(kind, active, all_items, &sas_items, &sumatif_items)?;
+        let matched = match_one_sheet(kind, active, all_items, &sas_items, &summative_items)?;
         matched_by_sheet.insert(active.sheet.sheet_name.clone(), matched);
     }
     Ok((create_type, matched_by_sheet))

@@ -252,8 +252,8 @@ fn build_fake_gateway_with_rows() -> Result<FakeRdmGateway, Box<dyn std::error::
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;
         st.templates.insert(
-            RdmTemplateKind::Sumatif,
-            build_template_xlsx(RdmTemplateKind::Sumatif, 15, &[("1001", "", "Ahmad")])?,
+            RdmTemplateKind::Summative,
+            build_template_xlsx(RdmTemplateKind::Summative, 15, &[("1001", "", "Ahmad")])?,
         );
         st.templates.insert(
             RdmTemplateKind::Sas,

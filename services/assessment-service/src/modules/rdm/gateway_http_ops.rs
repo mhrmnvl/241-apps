@@ -36,7 +36,7 @@ pub(super) async fn login(
     form.insert("csrf_token".to_owned(), json!(fields.csrf_token));
     form.insert("username".to_owned(), json!(username));
     form.insert("password".to_owned(), json!(password));
-    form.insert("tahunajaran".to_owned(), json!(fields.tahun_ajaran));
+    form.insert("tahunajaran".to_owned(), json!(fields.academic_year));
     form.insert("semester".to_owned(), json!(fields.semester));
     match transport
         .post_form_outcome(RdmStep::Login, "login/dologin", &form, None)

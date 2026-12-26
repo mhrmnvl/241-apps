@@ -61,10 +61,10 @@ fn domain_detect_rdm_kind_valid_and_invalid() -> TestResult {
     assert_eq!(detect_rdm_kind(&["SAS 1".to_owned()])?, RdmKind::Sas);
     assert_eq!(
         detect_rdm_kind(&["SUM 1".to_owned(), "SUM 2".to_owned()])?,
-        RdmKind::Sumatif
+        RdmKind::Summative
     );
     let fifteen: Vec<String> = (1..=15).map(|i| format!("SUM {i}")).collect();
-    assert_eq!(detect_rdm_kind(&fifteen)?, RdmKind::Sumatif);
+    assert_eq!(detect_rdm_kind(&fifteen)?, RdmKind::Summative);
 
     for bad in [
         vec![],
@@ -127,7 +127,7 @@ fn domain_match_students_handles_nis_nisn_ambiguity_and_missing() {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn settings_get_and_put_validates_sumatif_and_sas_types(pool: PgPool) -> TestResult {
+async fn settings_get_and_put_validates_summative_and_sas_types(pool: PgPool) -> TestResult {
     let env = setup_rdm_env(pool, "IX.A", "Informatika", &[]).await?;
 
     let (status, body) = send_json(
@@ -142,7 +142,7 @@ async fn settings_get_and_put_validates_sumatif_and_sas_types(pool: PgPool) -> T
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["data"]["sasType"], "FINAL");
     assert_eq!(
-        body["data"]["sumatifTypes"],
+        body["data"]["summativeTypes"],
         json!(["DAILY", "ASSIGNMENT", "PRACTICAL", "MIDTERM"])
     );
 
@@ -152,7 +152,7 @@ async fn settings_get_and_put_validates_sumatif_and_sas_types(pool: PgPool) -> T
         "/assessment-settings/rdm",
         Some(SETTINGS_TOKEN),
         None,
-        Some(json!({ "sumatifTypes": [], "sasType": "FINAL" })),
+        Some(json!({ "summativeTypes": [], "sasType": "FINAL" })),
     )
     .await?;
     assert_eq!(empty_status, StatusCode::BAD_REQUEST);
@@ -163,7 +163,7 @@ async fn settings_get_and_put_validates_sumatif_and_sas_types(pool: PgPool) -> T
         "/assessment-settings/rdm",
         Some(SETTINGS_TOKEN),
         None,
-        Some(json!({ "sumatifTypes": ["DAILY", "FINAL"], "sasType": "FINAL" })),
+        Some(json!({ "summativeTypes": ["DAILY", "FINAL"], "sasType": "FINAL" })),
     )
     .await?;
     assert_eq!(overlap_status, StatusCode::BAD_REQUEST);
@@ -174,13 +174,13 @@ async fn settings_get_and_put_validates_sumatif_and_sas_types(pool: PgPool) -> T
         "/assessment-settings/rdm",
         Some(SETTINGS_TOKEN),
         None,
-        Some(json!({ "sumatifTypes": ["DAILY", "ASSIGNMENT"], "sasType": "MIDTERM" })),
+        Some(json!({ "summativeTypes": ["DAILY", "ASSIGNMENT"], "sasType": "MIDTERM" })),
     )
     .await?;
     assert_eq!(ok_status, StatusCode::OK);
     assert_eq!(updated["data"]["sasType"], "MIDTERM");
     assert_eq!(
-        updated["data"]["sumatifTypes"],
+        updated["data"]["summativeTypes"],
         json!(["DAILY", "ASSIGNMENT"])
     );
 
@@ -228,12 +228,12 @@ async fn candidates_enforces_strict_assert_teaches_and_groups_items(pool: PgPool
     let (ok_status, body) =
         send_json(&env.app, Method::GET, &uri, Some(TEACHER_TOKEN), None, None).await?;
     assert_eq!(ok_status, StatusCode::OK);
-    let sumatif = body["data"]["sumatif"]
+    let summative = body["data"]["summative"]
         .as_array()
-        .ok_or("missing sumatif array")?;
-    assert_eq!(sumatif.len(), 2);
-    assert_eq!(sumatif[0]["name"], "Tugas 1");
-    assert_eq!(sumatif[1]["name"], "UH 1");
+        .ok_or("missing summative array")?;
+    assert_eq!(summative.len(), 2);
+    assert_eq!(summative[0]["name"], "Tugas 1");
+    assert_eq!(summative[1]["name"], "UH 1");
     let sas = body["data"]["sas"].as_array().ok_or("missing sas array")?;
     assert_eq!(sas.len(), 1);
     assert_eq!(sas[0]["name"], "UAS");
@@ -288,7 +288,7 @@ async fn workbook_export_verified_with_calamine_and_overflow_header(pool: PgPool
     seed_score(&pool, enr_b.id, first_item_id, Some(10.0), Some(18.0)).await?;
 
     let uri = format!(
-        "/assessment-items/rdm/workbook?teachingAssignmentId={}&kind=sumatif",
+        "/assessment-items/rdm/workbook?teachingAssignmentId={}&kind=summative",
         env.ta_id
     );
     let (status, headers, bytes) = send_raw(&env.app, &uri, TEACHER_TOKEN).await?;
@@ -948,7 +948,7 @@ fn plan_rdm_sheets_covers_type_weighted_sheet_count_and_fallbacks() -> TestResul
         (d2, HashMap::from([(enr, 90.0)])),
         (a1, HashMap::from([(enr, 70.0)])),
     ]);
-    let sumatif_types = [AssessmentType::Daily, AssessmentType::Assignment];
+    let summative_types = [AssessmentType::Daily, AssessmentType::Assignment];
     let students = [(7_u32, enr)];
     let equal_w = HashMap::from([
         (AssessmentType::Daily, 30.0),
@@ -956,9 +956,9 @@ fn plan_rdm_sheets_covers_type_weighted_sheet_count_and_fallbacks() -> TestResul
         (AssessmentType::Final, 40.0),
     ]);
     let make_input = |template_sheet_count| PlanRdmSheetsInput {
-        kind: RdmKind::Sumatif,
+        kind: RdmKind::Summative,
         items: &items,
-        sumatif_types: &sumatif_types,
+        summative_types: &summative_types,
         sas_type: AssessmentType::Final,
         score_map: &score_map,
         students: &students,
@@ -994,12 +994,12 @@ fn plan_rdm_sheets_combined_and_unweighted_layouts() -> TestResult {
         (d1, HashMap::from([(enr, 80.0)])),
         (a1, HashMap::from([(enr, 95.0)])),
     ]);
-    let sumatif_types = [AssessmentType::Daily, AssessmentType::Assignment];
+    let summative_types = [AssessmentType::Daily, AssessmentType::Assignment];
     let students = [(7_u32, enr)];
     let unweighted = plan_rdm_sheets(&PlanRdmSheetsInput {
-        kind: RdmKind::Sumatif,
+        kind: RdmKind::Summative,
         items: &items,
-        sumatif_types: &sumatif_types,
+        summative_types: &summative_types,
         sas_type: AssessmentType::Final,
         score_map: &score_map,
         students: &students,
@@ -1015,9 +1015,9 @@ fn plan_rdm_sheets_combined_and_unweighted_layouts() -> TestResult {
         (AssessmentType::Final, 40.0),
     ]);
     let combined = plan_rdm_sheets(&PlanRdmSheetsInput {
-        kind: RdmKind::Sumatif,
+        kind: RdmKind::Summative,
         items: &items,
-        sumatif_types: &sumatif_types,
+        summative_types: &summative_types,
         sas_type: AssessmentType::Final,
         score_map: &score_map,
         students: &students,
@@ -1131,7 +1131,7 @@ async fn seed_type_weighted_fixture(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn fill_and_workbook_support_type_weighted_sumatif_and_zero_weight_unsent(
+async fn fill_and_workbook_support_type_weighted_summative_and_zero_weight_unsent(
     pool: PgPool,
 ) -> TestResult {
     let (env, uh1, asts) = seed_type_weighted_fixture(&pool).await?;
@@ -1181,7 +1181,7 @@ async fn fill_and_workbook_support_type_weighted_sumatif_and_zero_weight_unsent(
 
     let (wb_st, wb_headers, wb_bytes) = send_raw(
         &env.app,
-        &format!("/assessment-items/rdm/workbook?teachingAssignmentId={ta_str}&kind=sumatif"),
+        &format!("/assessment-items/rdm/workbook?teachingAssignmentId={ta_str}&kind=summative"),
         TEACHER_TOKEN,
     )
     .await?;

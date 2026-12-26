@@ -1203,19 +1203,19 @@
     "module": "extracurricular-scores",
     "action": "manage",
     "code": "extracurricular-scores.manage",
-    "description": "Fill the rapor scores of the extracurriculars one supervises"
+    "description": "Fill the report card scores of the extracurriculars one supervises"
   },
   {
     "module": "extracurricular-scores",
     "action": "manage-all",
     "code": "extracurricular-scores.manage-all",
-    "description": "Fill the rapor scores of every extracurricular"
+    "description": "Fill the report card scores of every extracurricular"
   },
   {
     "module": "extracurricular-scores",
     "action": "read",
     "code": "extracurricular-scores.read",
-    "description": "Read the extracurricular scores of the rapor"
+    "description": "Read the extracurricular scores of the report card"
   },
   {
     "module": "extracurriculars",
@@ -1539,13 +1539,13 @@
     "module": "homeroom-records",
     "action": "read",
     "code": "homeroom-records.read",
-    "description": "Read the class legger and homeroom data of own homeroom class"
+    "description": "Read the class ledger and homeroom data of own homeroom class"
   },
   {
     "module": "homeroom-records",
     "action": "read-all",
     "code": "homeroom-records.read-all",
-    "description": "Read the legger and homeroom data of every class"
+    "description": "Read the ledger and homeroom data of every class"
   },
   {
     "module": "income-ranges",

@@ -4,7 +4,7 @@ use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::shared::rapor_types::PrintedAbsenceDto;
+use crate::shared::report_card_types::PrintedAbsenceDto;
 
 macro_rules! attendance_days {
     () => {

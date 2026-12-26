@@ -2,8 +2,8 @@ import { assessmentClient, unwrap } from '@/shared/api/clients'
 import type {
   HomeroomDataDto,
   HomeroomStudentInput,
-  LeggerDto,
-  RaporPrintDataDto,
+  LedgerDto,
+  ReportCardPrintDataDto,
   SupervisedClassroom,
 } from '../types'
 
@@ -23,9 +23,9 @@ export const homeroomApi = {
     )
   },
 
-  getLegger: (classroomId: string, semesterId?: string): Promise<LeggerDto> =>
+  getLedger: (classroomId: string, semesterId?: string): Promise<LedgerDto> =>
     unwrap(
-      assessmentClient.GET('/homeroom/classrooms/{classroomId}/legger', {
+      assessmentClient.GET('/homeroom/classrooms/{classroomId}/ledger', {
         params: {
           path: { classroomId },
           query: semesterId ? { semesterId } : undefined,
@@ -84,7 +84,7 @@ export const homeroomApi = {
   getIdentity: (
     classroomId: string,
     semesterId?: string,
-  ): Promise<RaporPrintDataDto> =>
+  ): Promise<ReportCardPrintDataDto> =>
     unwrap(
       assessmentClient.GET(
         '/report-card-formats/classrooms/{classroomId}/data',
@@ -93,7 +93,7 @@ export const homeroomApi = {
             path: { classroomId },
             query: {
               ...(semesterId ? { semesterId } : {}),
-              part: 'identitas',
+              part: 'identity',
             },
           },
         },

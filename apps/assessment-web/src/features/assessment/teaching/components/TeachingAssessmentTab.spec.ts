@@ -44,14 +44,14 @@ function mountTab() {
     attachTo: document.body,
     props: {
       assignment,
-      sumatifItems: [],
+      summativeItems: [],
       sasItems: [],
       loadingItems: false,
     },
     global: {
       plugins: [[VueQueryPlugin, { queryClient }]],
       stubs: {
-        TeachingSumatifTab: true,
+        TeachingSummativeTab: true,
         TeachingSasTab: true,
         RdmPushDialog: defineComponent({
           name: 'RdmPushDialog',
@@ -111,7 +111,7 @@ describe('TeachingAssessmentTab', () => {
             enrollmentId: 'enr-1',
             studentName: 'Ali',
             studentNis: '001',
-            sumatif: 82,
+            summative: 82,
             sas: 80,
             calculatedScore: 81.2,
             score: 81.2,
@@ -185,7 +185,7 @@ describe('TeachingAssessmentTab', () => {
             enrollmentId: 'enr-1',
             studentName: 'Ali',
             studentNis: '001',
-            sumatif: 80,
+            summative: 80,
             sas: 80,
             calculatedScore: 80,
             score: 80,

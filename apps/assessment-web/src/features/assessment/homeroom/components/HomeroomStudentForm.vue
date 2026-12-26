@@ -8,11 +8,11 @@ import { CardContent, CardFooter } from '@mts241alikhlash/ui/card'
 import { useHomeroomStudentDraft } from '../composables/useHomeroomStudentDraft'
 import type {
   HomeroomStudentDto,
-  StudentBiodataDto,
+  StudentPersonalDataDto,
   StudentScoreSummary,
   StudentSubjectScore,
 } from '../types'
-import HomeroomBiodataSection from './HomeroomBiodataSection.vue'
+import HomeroomPersonalDataSection from './HomeroomPersonalDataSection.vue'
 import HomeroomExtrasSection from './HomeroomExtrasSection.vue'
 import HomeroomPersonalitySection from './HomeroomPersonalitySection.vue'
 import HomeroomPromotionSection from './HomeroomPromotionSection.vue'
@@ -26,7 +26,7 @@ const props = defineProps<{
   isEvenSemester: boolean
   saving: boolean
   studentNisn: string | null
-  biodata: StudentBiodataDto | null
+  personalData: StudentPersonalDataDto | null
 }>()
 
 const emit = defineEmits<{
@@ -58,10 +58,10 @@ function submit() {
     variant="standard"
     class="min-h-0 flex-1 space-y-4 overflow-auto"
   >
-    <HomeroomBiodataSection
+    <HomeroomPersonalDataSection
       :student="student"
       :student-nisn="studentNisn"
-      :biodata="biodata"
+      :personal-data="personalData"
     />
 
     <HomeroomScoresSection

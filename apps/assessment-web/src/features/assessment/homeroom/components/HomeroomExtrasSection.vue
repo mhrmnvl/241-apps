@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { usePredicateWords } from '@/features/assessment/rapor-format'
+import { usePredicateWords } from '@/features/assessment/report-card-format'
 import type {
   HomeroomAchievementDto,
   HomeroomCocurricularDto,

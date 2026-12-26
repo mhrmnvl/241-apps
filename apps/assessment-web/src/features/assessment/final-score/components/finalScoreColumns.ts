@@ -18,7 +18,7 @@ const center = (
 })
 
 const PART_COLUMNS = [
-  ['sumatif', 'Rerata Sumatif'],
+  ['summative', 'Rerata Sumatif'],
   ['sas', 'ASAS'],
 ] as const
 

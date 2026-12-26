@@ -3,10 +3,10 @@ use std::collections::{HashMap, HashSet};
 use crate::common::TestResult;
 use crate::helpers::{approx, assessed, sample_assignment, sample_score_row, subject_input};
 use assessment_service::shared::grading::{
-    AssessedItem, FinalWeights, ScoredAssessment, SubmissionWeight, SumatifLayout,
+    AssessedItem, FinalWeights, ScoredAssessment, SubmissionWeight, SummativeLayout,
     calculate_subject_grades, calculate_subject_score, calculate_total_average, class_averages,
     competition_rank, final_weights_of, group_scores_by_subject, is_type_weighted, predicate_for,
-    rdm_parts, round_half_up, sumatif_of, sumatif_plan_of, to_rdm_item_value, to_rdm_value,
+    rdm_parts, round_half_up, summative_of, summative_plan_of, to_rdm_item_value, to_rdm_value,
 };
 use assessment_service::shared::submission_rows::{ScoreSubmissionRecord, to_submitted_rows};
 use assessment_service::shared::types::{AssessmentType, PredicateLetter};
@@ -83,7 +83,7 @@ fn grading_weighted_unweighted_missing_and_manual_override() -> TestResult {
         ..assessed(AssessmentType::Daily, 80.0, 100.0, 1.0)
     }];
     let parts = rdm_parts(&missing);
-    assert_eq!(parts.sumatif, Some(80));
+    assert_eq!(parts.summative, Some(80));
     assert_eq!(parts.sas, Some(0));
     assert_eq!(parts.missing_item_ids, vec![final_id]);
     approx(calculate_subject_score(&missing).ok_or("missing")?, 48.0);
@@ -106,7 +106,7 @@ fn grading_rdm_rounding_and_item_values() {
 }
 
 #[test]
-fn grading_rdm_sumatif_layouts_and_zero_weight_marker() {
+fn grading_rdm_summative_layouts_and_zero_weight_marker() {
     let zero_midterm = HashMap::from([
         (AssessmentType::Daily, 60.0),
         (AssessmentType::Midterm, 0.0),
@@ -118,10 +118,10 @@ fn grading_rdm_sumatif_layouts_and_zero_weight_marker() {
         (AssessmentType::Midterm, 20),
         (AssessmentType::Final, 90),
     ];
-    let plan = sumatif_plan_of(&items, |x| x.0, &zero_midterm);
-    assert_eq!((plan.layout, plan.groups.len()), (SumatifLayout::Item, 1));
+    let plan = summative_plan_of(&items, |x| x.0, &zero_midterm);
+    assert_eq!((plan.layout, plan.groups.len()), (SummativeLayout::Item, 1));
     assert_eq!(
-        sumatif_of(&items, |x| x.0, |x| x.1, &zero_midterm),
+        summative_of(&items, |x| x.0, |x| x.1, &zero_midterm),
         Some(80)
     );
     let eq_items = vec![
@@ -135,28 +135,40 @@ fn grading_rdm_sumatif_layouts_and_zero_weight_marker() {
         (AssessmentType::Final, 40.0),
     ]);
     assert_eq!(
-        sumatif_plan_of(&eq_items, |x| x.0, &equal_w).layout,
-        SumatifLayout::Type
+        summative_plan_of(&eq_items, |x| x.0, &equal_w).layout,
+        SummativeLayout::Type
     );
-    assert_eq!(sumatif_of(&eq_items, |x| x.0, |x| x.1, &equal_w), Some(86));
+    assert_eq!(
+        summative_of(&eq_items, |x| x.0, |x| x.1, &equal_w),
+        Some(86)
+    );
+}
+
+#[test]
+fn grading_rdm_unequal_type_weights_combine_single_items() {
+    let eq_items = vec![
+        (AssessmentType::Daily, 80),
+        (AssessmentType::Daily, 81),
+        (AssessmentType::Assignment, 90),
+    ];
     let prop_w = HashMap::from([
         (AssessmentType::Daily, 40.0),
         (AssessmentType::Assignment, 20.0),
         (AssessmentType::Final, 40.0),
     ]);
     assert_eq!(
-        sumatif_plan_of(&eq_items, |x| x.0, &prop_w).layout,
-        SumatifLayout::Item
+        summative_plan_of(&eq_items, |x| x.0, &prop_w).layout,
+        SummativeLayout::Item
     );
     let comb = vec![
         (AssessmentType::Daily, 80),
         (AssessmentType::Assignment, 95),
     ];
     assert_eq!(
-        sumatif_plan_of(&comb, |x| x.0, &prop_w).layout,
-        SumatifLayout::Combined
+        summative_plan_of(&comb, |x| x.0, &prop_w).layout,
+        SummativeLayout::Combined
     );
-    assert_eq!(sumatif_of(&comb, |x| x.0, |x| x.1, &prop_w), Some(85));
+    assert_eq!(summative_of(&comb, |x| x.0, |x| x.1, &prop_w), Some(85));
 }
 
 #[test]
@@ -169,14 +181,14 @@ fn grading_rdm_final_weights_and_class_averages() {
             (AssessmentType::Final, 40.0),
         ])),
         FinalWeights {
-            sumatif: 60.0,
+            summative: 60.0,
             sas: 40.0,
         }
     );
     assert_eq!(
         final_weights_of(&HashMap::new()),
         FinalWeights {
-            sumatif: 60.0,
+            summative: 60.0,
             sas: 40.0,
         }
     );

@@ -22,11 +22,11 @@ import {
   classroomText,
   formatAverage,
   semesterTermText,
-} from '@/features/assessment/rapor/components/raporColumns'
-import type { ReportCardDto } from '@/features/assessment/rapor/types'
+} from '@/features/assessment/report-card/components/reportCardColumns'
+import type { ReportCardDto } from '@/features/assessment/report-card/types'
 
 const props = defineProps<{
-  rapor: ReportCardDto | null
+  reportCard: ReportCardDto | null
   loading?: boolean
 }>()
 
@@ -34,7 +34,7 @@ const { can } = useRoleGuard()
 const canOpenOwnReportCard = computed(() => can('report-cards.read-own'))
 
 const totalScore = computed(() => {
-  const subjects = props.rapor?.subjects ?? []
+  const subjects = props.reportCard?.subjects ?? []
   if (subjects.length === 0) return '-'
   return String(
     Math.round(subjects.reduce((sum, s) => sum + Number(s.score), 0)),
@@ -52,7 +52,7 @@ const totalScore = computed(() => {
         variant="ghost"
         size="sm"
       >
-        <RouterLink :to="{ name: 'my-rapor' }">
+        <RouterLink :to="{ name: 'my-report-card' }">
           Lihat Semua
           <ChevronRight />
         </RouterLink>
@@ -71,7 +71,7 @@ const totalScore = computed(() => {
         />
       </div>
 
-      <Empty v-else-if="!rapor">
+      <Empty v-else-if="!reportCard">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <FileText class="size-4" />
@@ -88,17 +88,17 @@ const totalScore = computed(() => {
           <dt class="text-[var(--text-label)] text-muted-foreground">
             Tahun Ajaran
           </dt>
-          <dd class="mt-0.5">{{ academicYearText(rapor) }}</dd>
+          <dd class="mt-0.5">{{ academicYearText(reportCard) }}</dd>
         </div>
         <div>
           <dt class="text-[var(--text-label)] text-muted-foreground">
             Semester
           </dt>
-          <dd class="mt-0.5">{{ semesterTermText(rapor) }}</dd>
+          <dd class="mt-0.5">{{ semesterTermText(reportCard) }}</dd>
         </div>
         <div>
           <dt class="text-[var(--text-label)] text-muted-foreground">Kelas</dt>
-          <dd class="mt-0.5">{{ classroomText(rapor) }}</dd>
+          <dd class="mt-0.5">{{ classroomText(reportCard) }}</dd>
         </div>
         <div>
           <dt class="text-[var(--text-label)] text-muted-foreground">
@@ -110,13 +110,13 @@ const totalScore = computed(() => {
           <dt class="text-[var(--text-label)] text-muted-foreground">
             Rata-rata
           </dt>
-          <dd class="mt-0.5 tabular-nums">{{ formatAverage(rapor) }}</dd>
+          <dd class="mt-0.5 tabular-nums">{{ formatAverage(reportCard) }}</dd>
         </div>
         <div>
           <dt class="text-[var(--text-label)] text-muted-foreground">
             Peringkat
           </dt>
-          <dd class="mt-0.5 tabular-nums">{{ rapor.rank ?? '-' }}</dd>
+          <dd class="mt-0.5 tabular-nums">{{ reportCard.rank ?? '-' }}</dd>
         </div>
       </dl>
     </CardContent>

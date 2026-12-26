@@ -95,7 +95,7 @@ describe('HomeroomDataView', () => {
         },
       ],
     })
-    vi.spyOn(homeroomApi, 'getLegger').mockResolvedValue({
+    vi.spyOn(homeroomApi, 'getLedger').mockResolvedValue({
       classroomId: 'cls-1',
       semesterId: 'sem-1',
       className: '7A',
@@ -190,7 +190,7 @@ describe('HomeroomDataView', () => {
     )
   })
 
-  it('loads legger and identity without semesters.read, skips final-scores without student-scores.read, and hides Save without homeroom-records.manage', async () => {
+  it('loads ledger and identity without semesters.read, skips final-scores without student-scores.read, and hides Save without homeroom-records.manage', async () => {
     granted.delete('semesters.read')
     granted.delete('student-scores.read')
     granted.delete('homeroom-records.manage')
@@ -230,7 +230,7 @@ describe('HomeroomDataView', () => {
     await flushPromises()
 
     expect(semesterApi.listAll).not.toHaveBeenCalled()
-    expect(homeroomApi.getLegger).toHaveBeenCalledWith('cls-1', undefined)
+    expect(homeroomApi.getLedger).toHaveBeenCalledWith('cls-1', undefined)
     expect(homeroomApi.getIdentity).toHaveBeenCalledWith('cls-1', undefined)
     expect(finalScoreApi.getClassroom).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('Kepribadian')

@@ -22,7 +22,7 @@ import { RdmAccountButton, RdmPushDialog } from '@/features/assessment/rdm'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
 import { useTeachingAssessment } from '../composables/useTeachingAssessment'
 import TeachingSasTab from './TeachingSasTab.vue'
-import TeachingSumatifTab from './TeachingSumatifTab.vue'
+import TeachingSummativeTab from './TeachingSummativeTab.vue'
 import {
   createTeachingAssessmentColumns,
   type StudentOverviewRow,
@@ -30,14 +30,14 @@ import {
 
 const props = defineProps<{
   assignment: TeachingAssignment
-  sumatifItems: AssessmentItem[]
+  summativeItems: AssessmentItem[]
   sasItems: AssessmentItem[]
   loadingItems: boolean
 }>()
 
 const emit = defineEmits<{ refresh: [] }>()
 
-const viewMode = ref<'overview' | 'sumatif' | 'sas'>('overview')
+const viewMode = ref<'overview' | 'summative' | 'sas'>('overview')
 const confirmSendOpen = ref(false)
 const rdmOpen = ref(false)
 
@@ -79,10 +79,10 @@ async function confirmSend() {
 </script>
 
 <template>
-  <TeachingSumatifTab
-    v-if="viewMode === 'sumatif'"
+  <TeachingSummativeTab
+    v-if="viewMode === 'summative'"
     :teaching-assignment-id="assignment.id"
-    :items="sumatifItems"
+    :items="summativeItems"
     :loading="loadingItems"
     :default-kktp="assignment.passingScore"
     show-back
@@ -132,7 +132,7 @@ async function confirmSend() {
         hide-pagination
       >
         <template #filters>
-          <Button @click="viewMode = 'sumatif'">
+          <Button @click="viewMode = 'summative'">
             <ClipboardList />Sumatif
           </Button>
           <Button

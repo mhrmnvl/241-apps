@@ -10,11 +10,11 @@ use uuid::Uuid;
 
 use crate::clients::academic_lookup::SupervisedClassroom;
 use crate::modules::homeroom::dto::{
-    HomeroomClassroomsQuery, HomeroomDataDto, HomeroomSemesterQuery, LeggerDto,
+    HomeroomClassroomsQuery, HomeroomDataDto, HomeroomSemesterQuery, LedgerDto,
     SaveHomeroomDataRequest, SaveHomeroomDataResponse,
 };
 use crate::modules::homeroom::dtos_final::{ClassroomLockResultDto, ClassroomUnlockResultDto};
-use crate::modules::homeroom::use_cases::{classrooms, homeroom_data, homeroom_save, legger};
+use crate::modules::homeroom::use_cases::{classrooms, homeroom_data, homeroom_save, ledger};
 use crate::state::AssessmentState;
 
 #[utoipa::path(
@@ -100,23 +100,23 @@ pub(crate) async fn handle_save_data(
 
 #[utoipa::path(
     get,
-    path = "/homeroom/classrooms/{classroomId}/legger",
+    path = "/homeroom/classrooms/{classroomId}/ledger",
     tag = "Homeroom",
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
-        (status = 200, body = ApiResponse<LeggerDto>),
+        (status = 200, body = ApiResponse<LedgerDto>),
         (status = 404)
     )
 )]
-pub(crate) async fn handle_legger(
+pub(crate) async fn handle_ledger(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     Path(classroom_id): Path<Uuid>,
     Query(query): Query<HomeroomSemesterQuery>,
-) -> Result<ApiResponse<LeggerDto>, AppError> {
+) -> Result<ApiResponse<LedgerDto>, AppError> {
     assert_permissions(&user, &["homeroom-records.read"])?;
     Ok(ApiResponse::ok(
-        legger::get_legger(&state, &user, classroom_id, query.semester_id).await?,
+        ledger::get_ledger(&state, &user, classroom_id, query.semester_id).await?,
     ))
 }
 

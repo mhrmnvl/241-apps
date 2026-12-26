@@ -10,7 +10,7 @@ use crate::modules::report_cards::domain::BULK_GENERATE_ENROLLMENT_LIMIT;
 use crate::modules::report_cards::dto::{PublishClassReportCardDto, UnpublishClassReportCardDto};
 use crate::modules::report_cards::repo::commands_publish::{self, ClassKey};
 use crate::modules::report_cards::repo::queries;
-use crate::shared::rapor_builder::build_frozen_snapshots;
+use crate::shared::report_card_builder::build_frozen_snapshots;
 use crate::state::AssessmentState;
 
 async fn collect_publish_targets(

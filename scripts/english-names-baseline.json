@@ -1,5 +1,15 @@
 {
   "allow": {
+    "apps/assessment-web": [
+      "Ajaran",
+      "Jumlah",
+      "Kelas",
+      "Keterangan",
+      "Nama",
+      "Tahun",
+      "kegiatan",
+      "siswa"
+    ],
     "apps/correspondence-web": [
       "alamat_sekolah",
       "jabatan_pegawai",
@@ -25,10 +35,19 @@
       "berita",
       "galeri",
       "pengumuman"
+    ],
+    "services/assessment-service": [
+      "mapel_nama",
+      "mapel_pilihan",
+      "nama_kelas",
+      "rapor_deskmin",
+      "rapor_deskripsi",
+      "rapor_nilai",
+      "rapor_predikat",
+      "siswa_id",
+      "siswa_nis",
+      "siswa_nisn"
     ]
   },
-  "frozen": {
-    "apps/assessment-web": 752,
-    "services/assessment-service": 804
-  }
+  "frozen": {}
 }

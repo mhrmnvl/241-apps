@@ -3,7 +3,7 @@ mod persis_report_http_tests {
     pub(crate) mod class;
     pub(crate) mod fixture;
 }
-#[path = "report_cards_and_rapor_tests/helpers.rs"]
+#[path = "report_card_print_tests/helpers.rs"]
 mod world_helpers;
 
 use axum::http::StatusCode;

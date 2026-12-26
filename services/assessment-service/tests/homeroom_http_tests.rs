@@ -406,7 +406,7 @@ fn openapi_registers_all_9_homeroom_and_final_scores_operations() -> TestResult 
             "/homeroom/classrooms/{classroomId}/data",
             &["get", "put"][..],
         ),
-        ("/homeroom/classrooms/{classroomId}/legger", &["get"][..]),
+        ("/homeroom/classrooms/{classroomId}/ledger", &["get"][..]),
         ("/final-scores/classrooms", &["get"][..]),
         ("/final-scores/classrooms/{classroomId}", &["get"][..]),
         (
@@ -732,7 +732,7 @@ fn sub_row(enr_id: Uuid, item_id: Uuid, name: &str, score: f64) -> Value {
     })
 }
 
-async fn seed_legger_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx::Error> {
+async fn seed_ledger_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx::Error> {
     let item_mtk = seed_item(pool, fx.ta_mtk, "ASAS", "FINAL", 1.0, 100.0).await?;
     let item_qh = seed_item(pool, fx.ta_qh, "ASAS", "FINAL", 1.0, 100.0).await?;
     let item_custom = seed_item(pool, fx.ta_custom, "ASAS", "FINAL", 1.0, 100.0).await?;
@@ -783,12 +783,12 @@ async fn seed_legger_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx::Error
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn legger_reads_only_latest_submissions_orders_subjects_ranks_and_print_header(
+async fn ledger_reads_only_latest_submissions_orders_subjects_ranks_and_print_header(
     pool: PgPool,
 ) -> TestResult {
     let fx = setup_fixture(pool.clone()).await?;
-    seed_legger_rows(&pool, &fx).await?;
-    let url = format!("/homeroom/classrooms/{}/legger", fx.room_a);
+    seed_ledger_rows(&pool, &fx).await?;
+    let url = format!("/homeroom/classrooms/{}/ledger", fx.room_a);
     let (st_403, _) = get(&fx.ctx.app, &url, Some("other")).await?;
     assert_eq!(st_403, StatusCode::FORBIDDEN);
 
@@ -816,10 +816,10 @@ async fn legger_reads_only_latest_submissions_orders_subjects_ranks_and_print_he
     assert_eq!(data["subjects"][0]["group"], "Pendidikan Agama Islam");
     assert!(data["subjects"][1]["group"].is_null());
     assert_eq!(data["subjects"][2]["group"], "Muatan Lokal");
-    assert_legger_students(data, fx.sub_custom)
+    assert_ledger_students(data, fx.sub_custom)
 }
 
-fn assert_legger_students(data: &Value, sub_custom: Uuid) -> TestResult {
+fn assert_ledger_students(data: &Value, sub_custom: Uuid) -> TestResult {
     let students = data["students"].as_array().ok_or("students array")?;
     assert_eq!(students[0]["studentName"], "Ali");
     assert_eq!(students[0]["total"], 170.0);
@@ -892,9 +892,9 @@ async fn final_scores_classrooms_and_scopes_for_teacher_homeroom_and_subject_pri
     assert_eq!(t_subs[0]["canEditManual"], true);
     assert_eq!(t_subs[0]["submissionStatus"], "NOT_SUBMITTED");
     let ali = &t_subs[0]["students"][0];
-    assert_eq!(ali["sumatif"], 80);
+    assert_eq!(ali["summative"], 80);
     assert_eq!(ali["sas"], 90);
-    assert_eq!(ali["weights"], json!({ "sumatif": 40.0, "sas": 60.0 }));
+    assert_eq!(ali["weights"], json!({ "summative": 40.0, "sas": 60.0 }));
     assert_eq!(ali["score"], 86.0);
     assert_eq!(ali["items"][0]["name"], "ASAS");
     assert_eq!(ali["items"][0]["value"], 90);
@@ -905,7 +905,7 @@ async fn final_scores_classrooms_and_scopes_for_teacher_homeroom_and_subject_pri
     assert_eq!(ali["items"][1]["value"], 80);
     assert_eq!(ali["items"][1]["adjusted"], false);
     let budi = &t_subs[0]["students"][1];
-    assert_eq!(budi["sumatif"], 70);
+    assert_eq!(budi["summative"], 70);
     assert_eq!(budi["sas"], 0);
     assert_eq!(budi["score"], 28.0);
     assert_eq!(budi["items"].as_array().map(Vec::len), Some(2));
@@ -915,9 +915,9 @@ async fn final_scores_classrooms_and_scopes_for_teacher_homeroom_and_subject_pri
     assert_eq!(budi["items"][1]["score"], 70.0);
     assert_eq!(budi["items"][1]["value"], 70);
     let cici = &t_subs[0]["students"][2];
-    assert!(cici["sumatif"].is_null());
+    assert!(cici["summative"].is_null());
     assert!(cici["sas"].is_null());
-    assert_eq!(cici["weights"], json!({ "sumatif": 60.0, "sas": 40.0 }));
+    assert_eq!(cici["weights"], json!({ "summative": 60.0, "sas": 40.0 }));
     assert_eq!(cici["items"], json!([]));
 
     assert_homeroom_and_subject_print(&fx, &url).await?;
@@ -1161,8 +1161,8 @@ async fn assert_latest_snapshot_has_active_and_inactive(
         .bind(item)
         .execute(pool)
         .await?;
-    let legger_url = format!("/homeroom/classrooms/{}/legger", fx.room_a);
-    let (st_leg, leg_body) = get(&fx.ctx.app, &legger_url, Some("homeroom")).await?;
+    let ledger_url = format!("/homeroom/classrooms/{}/ledger", fx.room_a);
+    let (st_leg, leg_body) = get(&fx.ctx.app, &ledger_url, Some("homeroom")).await?;
     assert_eq!(st_leg, StatusCode::OK);
     assert_eq!(
         leg_body["data"]["students"][0]["scores"][fx.sub_mtk.to_string()],
@@ -1268,7 +1268,7 @@ async fn operator_sees_live_draft_only_for_own_subjects_and_submitted_for_others
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn legger_counts_missing_subject_as_zero_in_class_average_and_rank(
+async fn ledger_counts_missing_subject_as_zero_in_class_average_and_rank(
     pool: PgPool,
 ) -> TestResult {
     let fx = setup_fixture(pool.clone()).await?;
@@ -1309,7 +1309,7 @@ async fn legger_counts_missing_subject_as_zero_in_class_average_and_rank(
         json!([sub_row(fx.enr_ali, item_c, "ASAS", 84.0)]),
     )
     .await?;
-    let url = format!("/homeroom/classrooms/{}/legger", fx.room_a);
+    let url = format!("/homeroom/classrooms/{}/ledger", fx.room_a);
     let (st, body) = get(&fx.ctx.app, &url, Some("homeroom")).await?;
     assert_eq!(st, StatusCode::OK);
     let students = body["data"]["students"].as_array().ok_or("students")?;

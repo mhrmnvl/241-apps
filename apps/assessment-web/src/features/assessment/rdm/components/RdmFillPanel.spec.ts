@@ -34,7 +34,7 @@ function selectFileOnInput(wrapper: ReturnType<typeof mount>, file: File) {
 function mountPanel(props: {
   open: boolean
   teachingAssignmentId: string
-  kind?: 'sumatif' | 'sas'
+  kind?: 'summative' | 'sas'
 }) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -57,14 +57,14 @@ describe('RdmFillPanel', () => {
 
   it('preselects candidates, submits multipart payload, downloads base64 xlsx, and renders summary', async () => {
     vi.spyOn(rdmApi, 'getCandidates').mockResolvedValue({
-      sumatif: [makeCandidate(1), makeCandidate(2)],
+      summative: [makeCandidate(1), makeCandidate(2)],
       sas: [],
     })
     const fillResponse: RdmFillResponseDto = {
       fileName: 'Template Sumatif-7A - terisi.xlsx',
       fileBase64: btoa('filled-xlsx'),
       summary: {
-        kind: 'sumatif',
+        kind: 'summative',
         classSubjectWarning: {
           code: 'CLASS_SUBJECT_MISMATCH',
           message: 'Class subject mismatch',
@@ -117,10 +117,10 @@ describe('RdmFillPanel', () => {
     wrapper.unmount()
   })
 
-  it('enforces maximum 15 sumatif items and shows SAS once-only warning when kind is sas', async () => {
+  it('enforces maximum 15 summative items and shows SAS once-only warning when kind is sas', async () => {
     const sixteen = Array.from({ length: 16 }, (_, i) => makeCandidate(i + 1))
     vi.spyOn(rdmApi, 'getCandidates').mockResolvedValue({
-      sumatif: sixteen,
+      summative: sixteen,
       sas: [makeCandidate(1, 'FINAL')],
     })
 

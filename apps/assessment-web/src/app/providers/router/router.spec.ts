@@ -74,17 +74,17 @@ const EXPECTED_DOMAIN_ROUTES: {
   },
   {
     path: '/class-teacher/ledger',
-    name: 'homeroom-legger',
+    name: 'homeroom-ledger',
     permission: 'homeroom-records.read',
   },
   {
     path: '/class-teacher/report-data',
-    name: 'homeroom-rapor-data',
+    name: 'homeroom-report-card-data',
     permission: 'homeroom-records.read',
   },
   {
     path: '/settings/report-card',
-    name: 'rapor-format-settings',
+    name: 'report-card-format-settings',
     permission: 'report-cards.update',
   },
   {
@@ -119,17 +119,17 @@ const EXPECTED_DOMAIN_ROUTES: {
   },
   {
     path: '/my/report-card',
-    name: 'my-rapor',
+    name: 'my-report-card',
     permission: 'report-cards.read-own',
   },
   {
     path: '/report-card',
-    name: 'rapor',
+    name: 'report-card',
     permission: 'report-cards.read',
   },
   {
     path: '/report-card/print',
-    name: 'rapor-print',
+    name: 'report-card-print',
     permission: 'homeroom-records.read',
   },
   {
@@ -141,7 +141,7 @@ const EXPECTED_DOMAIN_ROUTES: {
     path: '/assessment/score-exchange',
     name: 'classwork-export',
     permission: 'assessment-items.rdm',
-    extra: { exportKind: 'sumatif' },
+    extra: { exportKind: 'summative' },
   },
   {
     path: '/exam-score/export',

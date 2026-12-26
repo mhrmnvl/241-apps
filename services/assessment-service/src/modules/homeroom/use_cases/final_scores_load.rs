@@ -7,7 +7,7 @@ use super::final_scores_scope::FinalScoresScope;
 use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::modules::homeroom::repo::scores;
 use crate::shared::grading::ReportCardScoreRow;
-use crate::shared::rapor_builder::find_submitted_scores_batch;
+use crate::shared::report_card_builder::find_submitted_scores_batch;
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::state::AssessmentState;
 

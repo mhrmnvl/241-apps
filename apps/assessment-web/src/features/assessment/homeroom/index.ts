@@ -6,7 +6,7 @@ export type {
   HomeroomDataDto,
   HomeroomStudentDto,
   HomeroomStudentInput,
-  LeggerDto,
-  StudentBiodataDto,
+  LedgerDto,
+  StudentPersonalDataDto,
   SupervisedClassroom,
 } from './types'

@@ -756,14 +756,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/homeroom/classrooms/{classroomId}/legger": {
+    "/homeroom/classrooms/{classroomId}/ledger": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["handle_legger"];
+        get: operations["handle_ledger"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1446,7 +1446,7 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_LeggerDto: {
+        ApiResponse_LedgerDto: {
             data: {
                 academicYearName: string;
                 className: string;
@@ -1456,8 +1456,8 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 semesterName: string;
-                students: components["schemas"]["LeggerStudentDto"][];
-                subjects: components["schemas"]["LeggerSubjectDto"][];
+                students: components["schemas"]["LedgerStudentDto"][];
+                subjects: components["schemas"]["LedgerSubjectDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -1527,33 +1527,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_RaporFormatSettingsDto: {
-            data: {
-                conductScale: components["schemas"]["PredicateWord"][];
-                /** Format: date */
-                printDate?: string | null;
-                printPlace?: string | null;
-            };
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_RaporPrintDataDto: {
-            data: {
-                /** Format: uuid */
-                classroomId: string;
-                isEvenSemester: boolean;
-                school: components["schemas"]["PrintSchoolHeader"];
-                /** Format: uuid */
-                semesterId: string;
-                settings: components["schemas"]["RaporFormatSettingsDto"];
-                signers: components["schemas"]["SignersDto"];
-                students: components["schemas"]["PrintedStudentDto"][];
-            };
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_RdmAccountResponseDto: {
             data: {
                 configured: boolean;
@@ -1568,7 +1541,7 @@ export interface components {
         ApiResponse_RdmCandidatesResponseDto: {
             data: {
                 sas: components["schemas"]["RdmCandidateItemDto"][];
-                sumatif: components["schemas"]["RdmCandidateItemDto"][];
+                summative: components["schemas"]["RdmCandidateItemDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -1631,7 +1604,7 @@ export interface components {
         ApiResponse_RdmSettingDto: {
             data: {
                 sasType: components["schemas"]["AssessmentType"];
-                sumatifTypes: components["schemas"]["AssessmentType"][];
+                summativeTypes: components["schemas"]["AssessmentType"][];
             };
             message: string;
             /** Format: int32 */
@@ -1686,6 +1659,33 @@ export interface components {
                 totalAverage?: number | null;
                 /** Format: date-time */
                 updatedAt: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_ReportCardFormatSettingsDto: {
+            data: {
+                conductScale: components["schemas"]["PredicateWord"][];
+                /** Format: date */
+                printDate?: string | null;
+                printPlace?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_ReportCardPrintDataDto: {
+            data: {
+                /** Format: uuid */
+                classroomId: string;
+                isEvenSemester: boolean;
+                school: components["schemas"]["PrintSchoolHeader"];
+                /** Format: uuid */
+                semesterId: string;
+                settings: components["schemas"]["ReportCardFormatSettingsDto"];
+                signers: components["schemas"]["SignersDto"];
+                students: components["schemas"]["PrintedStudentDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -2593,7 +2593,7 @@ export interface components {
             studentNis?: string | null;
             studentNisn?: string | null;
             /** Format: int32 */
-            sumatif?: number | null;
+            summative?: number | null;
             weights: components["schemas"]["FinalScoreWeightsDto"];
         };
         FinalScoreSubjectDto: {
@@ -2620,7 +2620,7 @@ export interface components {
             /** Format: double */
             sas: number;
             /** Format: double */
-            sumatif: number;
+            summative: number;
         };
         GenerateReportCardRequest: {
             employeeNote?: string | null;
@@ -2747,7 +2747,7 @@ export interface components {
             /** Format: int64 */
             unpublished: number;
         };
-        LeggerDto: {
+        LedgerDto: {
             academicYearName: string;
             className: string;
             /** Format: uuid */
@@ -2756,10 +2756,10 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
             semesterName: string;
-            students: components["schemas"]["LeggerStudentDto"][];
-            subjects: components["schemas"]["LeggerSubjectDto"][];
+            students: components["schemas"]["LedgerStudentDto"][];
+            subjects: components["schemas"]["LedgerSubjectDto"][];
         };
-        LeggerStudentDto: {
+        LedgerStudentDto: {
             absence: components["schemas"]["PrintedAbsenceDto"];
             /** Format: double */
             average?: number | null;
@@ -2775,7 +2775,7 @@ export interface components {
             /** Format: double */
             total: number;
         };
-        LeggerSubjectDto: {
+        LedgerSubjectDto: {
             code?: string | null;
             group?: string | null;
             name: string;
@@ -3042,7 +3042,6 @@ export interface components {
             achievements?: components["schemas"]["PrintedAchievementDto"][];
             /** Format: double */
             average?: number | null;
-            biodata?: components["schemas"]["StudentBiodataDto"];
             classCode: string;
             className: string;
             classSize: number;
@@ -3053,12 +3052,13 @@ export interface components {
             extracurriculars: components["schemas"]["PrintedExtracurricularDto"][];
             homeroomNote?: string | null;
             isDraft: boolean;
+            personalData?: components["schemas"]["StudentPersonalDataDto"];
             personality: components["schemas"]["PrintedPersonalityDto"][];
             phase?: string | null;
             promotion?: string | null;
             /** Format: int32 */
             rank?: number | null;
-            rekap?: components["schemas"]["BTreeMap"];
+            recap?: components["schemas"]["BTreeMap"];
             semesterLabel: string;
             semesterName: string;
             studentName: string;
@@ -3102,25 +3102,6 @@ export interface components {
         PushRdmRequest: {
             confirmResend?: boolean;
         };
-        RaporFormatSettingsDto: {
-            conductScale: components["schemas"]["PredicateWord"][];
-            /** Format: date */
-            printDate?: string | null;
-            printPlace?: string | null;
-        };
-        RaporPrintDataDto: {
-            /** Format: uuid */
-            classroomId: string;
-            isEvenSemester: boolean;
-            school: components["schemas"]["PrintSchoolHeader"];
-            /** Format: uuid */
-            semesterId: string;
-            settings: components["schemas"]["RaporFormatSettingsDto"];
-            signers: components["schemas"]["SignersDto"];
-            students: components["schemas"]["PrintedStudentDto"][];
-        };
-        /** @enum {string} */
-        RaporPrintPart: "sampul" | "identitas" | "nilai" | "rapor" | "rekap";
         RdmAccountResponseDto: {
             configured: boolean;
             username?: string | null;
@@ -3140,7 +3121,7 @@ export interface components {
         };
         RdmCandidatesResponseDto: {
             sas: components["schemas"]["RdmCandidateItemDto"][];
-            sumatif: components["schemas"]["RdmCandidateItemDto"][];
+            summative: components["schemas"]["RdmCandidateItemDto"][];
         };
         RdmFillResponseDto: {
             fileBase64: string;
@@ -3216,7 +3197,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        RdmKind: "sumatif" | "sas";
+        RdmKind: "summative" | "sas";
         RdmLastPushDto: {
             /** Format: uuid */
             batchId?: string | null;
@@ -3264,7 +3245,7 @@ export interface components {
         RdmRowStatus: "NOT_READY" | "READY" | "SUCCESS" | "FAILED" | "SKIPPED";
         RdmSettingDto: {
             sasType: components["schemas"]["AssessmentType"];
-            sumatifTypes: components["schemas"]["AssessmentType"][];
+            summativeTypes: components["schemas"]["AssessmentType"][];
         };
         ReceiveExamScoreRequest: {
             /** Format: uuid */
@@ -3311,7 +3292,7 @@ export interface components {
         };
         ReplaceRdmSettingRequest: {
             sasType: components["schemas"]["AssessmentType"];
-            sumatifTypes: components["schemas"]["AssessmentType"][];
+            summativeTypes: components["schemas"]["AssessmentType"][];
         };
         ReportCardAttendanceDto: {
             /** Format: int64 */
@@ -3403,6 +3384,12 @@ export interface components {
         ReportCardEnrollmentUserDto: {
             profile?: components["schemas"]["ReportCardEnrollmentProfileDto"] | null;
         };
+        ReportCardFormatSettingsDto: {
+            conductScale: components["schemas"]["PredicateWord"][];
+            /** Format: date */
+            printDate?: string | null;
+            printPlace?: string | null;
+        };
         ReportCardListMeta: {
             /** Format: int64 */
             limit: number;
@@ -3422,6 +3409,19 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ReportCardPrintDataDto: {
+            /** Format: uuid */
+            classroomId: string;
+            isEvenSemester: boolean;
+            school: components["schemas"]["PrintSchoolHeader"];
+            /** Format: uuid */
+            semesterId: string;
+            settings: components["schemas"]["ReportCardFormatSettingsDto"];
+            signers: components["schemas"]["SignersDto"];
+            students: components["schemas"]["PrintedStudentDto"][];
+        };
+        /** @enum {string} */
+        ReportCardPrintPart: "cover" | "identity" | "scores" | "report" | "recap";
         ReportCardSubjectDto: {
             description: string;
             /** Format: uuid */
@@ -3485,15 +3485,15 @@ export interface components {
         SaveManualScoresRequest: {
             scores: components["schemas"]["ManualScoreInput"][];
         };
-        SaveRaporFormatSettingsRequest: {
+        SaveRdmAccountRequest: {
+            password: string;
+            username: string;
+        };
+        SaveReportCardFormatSettingsRequest: {
             conductScale: components["schemas"]["PredicateWord"][];
             /** Format: date */
             printDate?: string | null;
             printPlace?: string | null;
-        };
-        SaveRdmAccountRequest: {
-            password: string;
-            username: string;
         };
         ScoreCompletenessDto: {
             /** Format: uuid */
@@ -3522,7 +3522,7 @@ export interface components {
         };
         /** @enum {string} */
         SortOrder: "asc" | "desc";
-        StudentBiodataDto: {
+        StudentPersonalDataDto: {
             address?: string | null;
             admittedAt?: string | null;
             admittedGrade?: string | null;
@@ -5406,7 +5406,7 @@ export interface operations {
             422: components["responses"]["InvalidBody"];
         };
     };
-    handle_legger: {
+    handle_ledger: {
         parameters: {
             query?: {
                 semesterId?: string;
@@ -5424,7 +5424,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_LeggerDto"];
+                    "application/json": components["schemas"]["ApiResponse_LedgerDto"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -5647,7 +5647,7 @@ export interface operations {
     handle_classroom_data: {
         parameters: {
             query?: {
-                part?: components["schemas"]["RaporPrintPart"];
+                part?: components["schemas"]["ReportCardPrintPart"];
                 semesterId?: string;
             };
             header?: never;
@@ -5663,7 +5663,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_RaporPrintDataDto"];
+                    "application/json": components["schemas"]["ApiResponse_ReportCardPrintDataDto"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -5675,7 +5675,7 @@ export interface operations {
     handle_enrollment_data: {
         parameters: {
             query?: {
-                part?: components["schemas"]["RaporPrintPart"];
+                part?: components["schemas"]["ReportCardPrintPart"];
                 semesterId?: string;
             };
             header?: never;
@@ -5692,7 +5692,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_RaporPrintDataDto"];
+                    "application/json": components["schemas"]["ApiResponse_ReportCardPrintDataDto"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -5715,7 +5715,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_RaporFormatSettingsDto"];
+                    "application/json": components["schemas"]["ApiResponse_ReportCardFormatSettingsDto"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -5731,7 +5731,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveRaporFormatSettingsRequest"];
+                "application/json": components["schemas"]["SaveReportCardFormatSettingsRequest"];
             };
         };
         responses: {
@@ -5740,7 +5740,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_RaporFormatSettingsDto"];
+                    "application/json": components["schemas"]["ApiResponse_ReportCardFormatSettingsDto"];
                 };
             };
             400: components["responses"]["BadRequest"];

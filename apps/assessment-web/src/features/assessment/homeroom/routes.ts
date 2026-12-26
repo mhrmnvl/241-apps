@@ -3,8 +3,8 @@ import type { RouteRecordRaw } from 'vue-router'
 export const homeroomRoutes: RouteRecordRaw[] = [
   {
     path: '/class-teacher/ledger',
-    name: 'homeroom-legger',
-    component: () => import('./views/LeggerView.vue'),
+    name: 'homeroom-ledger',
+    component: () => import('./views/LedgerView.vue'),
     meta: {
       requiresAuth: true,
       requiredPermission: 'homeroom-records.read',
@@ -44,7 +44,7 @@ export const homeroomRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/class-teacher/report-data',
-    name: 'homeroom-rapor-data',
+    name: 'homeroom-report-card-data',
     component: () => import('./views/HomeroomDataView.vue'),
     meta: {
       requiresAuth: true,
@@ -119,7 +119,7 @@ export const homeroomRoutes: RouteRecordRaw[] = [
   {
     path: '/class-teacher/my-ledger',
     name: 'homeroom-my-ledger',
-    component: () => import('./views/HomeroomLeggerView.vue'),
+    component: () => import('./views/HomeroomLedgerView.vue'),
     meta: {
       requiresAuth: true,
       requiredPermission: 'homeroom-records.read',

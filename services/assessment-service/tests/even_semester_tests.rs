@@ -1,7 +1,7 @@
 mod common;
-#[path = "report_cards_and_rapor_tests/helpers.rs"]
+#[path = "report_card_print_tests/helpers.rs"]
 mod helpers;
-#[path = "report_cards_and_rapor_tests/one_student.rs"]
+#[path = "report_card_print_tests/one_student.rs"]
 mod one_student;
 
 use assessment_service::clients::academic_lookup::SemesterTypeCode;
@@ -13,7 +13,7 @@ use serde_json::json;
 use sqlx::PgPool;
 
 #[sqlx::test(migrations = "./migrations")]
-async fn a_semester_stored_as_even_is_printed_as_genap(pool: PgPool) -> TestResult {
+async fn a_semester_stored_as_even_is_printed_in_words(pool: PgPool) -> TestResult {
     let mut one = one_student();
     let semester = one
         .world
@@ -46,16 +46,16 @@ async fn a_semester_stored_as_even_is_printed_as_genap(pool: PgPool) -> TestResu
     .await?;
     assert_eq!(status, StatusCode::OK, "{saved}");
 
-    let path = format!("/report-card-formats/classrooms/{classroom}/data?{term}&part=rapor");
+    let path = format!("/report-card-formats/classrooms/{classroom}/data?{term}&part=report");
     let (status, print) = get(&ctx.app, &path, Some("admin")).await?;
     assert_eq!(status, StatusCode::OK, "{print}");
     let student = &print["data"]["students"][0];
     assert_eq!(student["semesterLabel"], "2 (Genap)");
     assert_eq!(student["semesterName"], "Genap");
 
-    let path = format!("/homeroom/classrooms/{classroom}/legger?{term}");
-    let (status, legger) = get(&ctx.app, &path, Some("admin")).await?;
-    assert_eq!(status, StatusCode::OK, "{legger}");
-    assert_eq!(legger["data"]["semesterName"], "Genap");
+    let path = format!("/homeroom/classrooms/{classroom}/ledger?{term}");
+    let (status, ledger) = get(&ctx.app, &path, Some("admin")).await?;
+    assert_eq!(status, StatusCode::OK, "{ledger}");
+    assert_eq!(ledger["data"]["semesterName"], "Genap");
     Ok(())
 }

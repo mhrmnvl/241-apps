@@ -4,9 +4,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { defineComponent, h } from 'vue'
-import { reportFormatApi } from '@/features/assessment/rapor-format'
+import { reportFormatApi } from '@/features/assessment/report-card-format'
 import HomeroomStudentForm from './HomeroomStudentForm.vue'
-import type { HomeroomStudentDto, StudentBiodataDto } from '../types'
+import type { HomeroomStudentDto, StudentPersonalDataDto } from '../types'
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({ can: () => true }),
@@ -42,7 +42,7 @@ const baseStudent: HomeroomStudentDto = {
   promotionTarget: 'VIII',
 }
 
-const baseBiodata: StudentBiodataDto = {
+const basePersonalData: StudentPersonalDataDto = {
   birthPlace: 'Garut',
   birthDate: '2012-03-04',
   gender: 'Laki-laki',
@@ -98,7 +98,7 @@ function mountForm() {
             isEvenSemester: true,
             saving: false,
             studentNisn: '0012345678',
-            biodata: baseBiodata,
+            personalData: basePersonalData,
             onSave: (s: HomeroomStudentDto) => onSave.calls.push(s),
             onSelect: (id: string) => onSelect.calls.push(id),
           }),
@@ -130,7 +130,7 @@ describe('HomeroomStudentForm', () => {
     expect(wrapper.text()).toContain('Istimewa')
   })
 
-  it('renders Sekolah Asal from biodata and emits filtered extracurriculars on save', async () => {
+  it('renders Sekolah Asal from personal data and emits filtered extracurriculars on save', async () => {
     const { wrapper, onSave } = mountForm()
     await flushPromises()
 

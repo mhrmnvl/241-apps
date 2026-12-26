@@ -17,7 +17,7 @@ import InstitutionSummaryCard from './InstitutionSummaryCard.vue'
 
 const { can } = useRoleGuard()
 const canOpenTeaching = computed(() => can('teaching-assignments.read'))
-const canOpenRapor = computed(() => can('homeroom-records.read'))
+const canOpenReportCard = computed(() => can('homeroom-records.read'))
 const canPushRdm = computed(() => can('assessment-items.rdm-push-all'))
 
 const query = useInstitutionDashboardQuery()
@@ -44,7 +44,7 @@ const kpis = computed(() =>
     loading: query.isPending.value,
     rdmLoading: rdmLoading.value,
     canOpenTeaching: canOpenTeaching.value,
-    canOpenRapor: canOpenRapor.value,
+    canOpenReportCard: canOpenReportCard.value,
     canPushRdm: canPushRdm.value,
   }),
 )

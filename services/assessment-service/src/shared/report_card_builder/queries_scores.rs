@@ -1,0 +1,111 @@
+use std::collections::HashMap;
+
+use service_kit::error::AppError;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::shared::grading::ReportCardScoreRow;
+use crate::shared::grading_query::find_latest_submissions;
+use crate::shared::report_card_assemble::cocurricular_predicate;
+use crate::shared::report_card_types::PrintedCocurricularDto;
+use crate::shared::submission_rows::to_report_card_rows;
+use crate::shared::types::CocurricularLevel;
+
+#[derive(sqlx::FromRow)]
+struct ActivityRow {
+    dimension: String,
+    description: String,
+    submitted_scores: Option<serde_json::Value>,
+}
+
+pub(crate) async fn load_cocurriculars(
+    pool: &PgPool,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+    enrollment_ids: &[Uuid],
+) -> Result<HashMap<Uuid, Vec<PrintedCocurricularDto>>, AppError> {
+    if enrollment_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let activities = sqlx::query_as::<_, ActivityRow>(
+        "SELECT dimension, description, submitted_scores \
+         FROM cocurricular_activities \
+         WHERE classroom_id = $1 AND semester_id = $2 \
+           AND submitted_at IS NOT NULL AND deleted_at IS NULL \
+         ORDER BY created_at ASC, id ASC",
+    )
+    .bind(classroom_id)
+    .bind(semester_id)
+    .fetch_all(pool)
+    .await?;
+    if activities.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let mut parsed = Vec::with_capacity(activities.len());
+    for act in activities {
+        let mut levels = HashMap::new();
+        if let Some(serde_json::Value::Object(map)) = act.submitted_scores {
+            for (k, v) in map {
+                if let (Ok(enr_id), Some(code)) = (Uuid::parse_str(&k), v.as_str()) {
+                    levels.insert(enr_id, CocurricularLevel::from_db(code)?);
+                }
+            }
+        }
+        parsed.push((act.dimension, act.description, levels));
+    }
+    let mut out = HashMap::with_capacity(enrollment_ids.len());
+    for &enr_id in enrollment_ids {
+        let items = parsed
+            .iter()
+            .filter_map(|(dimension, description, levels)| {
+                let level = *levels.get(&enr_id)?;
+                Some(PrintedCocurricularDto {
+                    dimension: dimension.clone(),
+                    level,
+                    predicate: cocurricular_predicate(level).to_owned(),
+                    description: description.clone(),
+                })
+            })
+            .collect();
+        out.insert(enr_id, items);
+    }
+    Ok(out)
+}
+
+pub async fn find_submitted_scores_batch(
+    pool: &PgPool,
+    academic: &dyn AcademicLookupPort,
+    enrollment_ids: &[Uuid],
+) -> Result<HashMap<Uuid, Vec<ReportCardScoreRow>>, AppError> {
+    if enrollment_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let ta_ids = sqlx::query_scalar::<_, Uuid>(
+        "SELECT DISTINCT s.teaching_assignment_id \
+         FROM score_submissions s \
+         WHERE s.enrollment_ids ?| $1::uuid[]::text[] \
+         ORDER BY s.teaching_assignment_id ASC",
+    )
+    .bind(enrollment_ids)
+    .fetch_all(pool)
+    .await?;
+    if ta_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let (latest, assignments) = tokio::try_join!(
+        find_latest_submissions(pool, &ta_ids),
+        academic.list_teaching_assignments(&ta_ids),
+    )?;
+    let mut out = HashMap::with_capacity(enrollment_ids.len());
+    for &enr_id in enrollment_ids {
+        let mut rows = Vec::new();
+        for assignment in &assignments {
+            if let Some(sub) = latest.get(&assignment.id) {
+                rows.extend(to_report_card_rows(sub, enr_id, assignment));
+            }
+        }
+        out.insert(enr_id, rows);
+    }
+    Ok(out)
+}

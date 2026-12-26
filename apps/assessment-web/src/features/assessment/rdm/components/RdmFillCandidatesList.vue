@@ -4,13 +4,13 @@ import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { ASSESSMENT_TYPE_LABELS } from '@/features/assessment/assessment-item'
-import { RDM_MAX_SUMATIF_ITEMS } from '../schemas/rdmFillSchema'
+import { RDM_MAX_SUMMATIVE_ITEMS } from '../schemas/rdmFillSchema'
 import type { RdmCandidateItemDto, RdmKind } from '../types'
 
 defineProps<{
   loading: boolean
   templateKind: RdmKind
-  sumatifCandidates: RdmCandidateItemDto[]
+  summativeCandidates: RdmCandidateItemDto[]
   sasCandidates: RdmCandidateItemDto[]
   selectedIds: string[]
   selectionError: string | null
@@ -35,12 +35,12 @@ const emit = defineEmits<{
     v-else
     class="space-y-2"
   >
-    <template v-if="templateKind === 'sumatif'">
+    <template v-if="templateKind === 'summative'">
       <div class="flex items-center justify-between gap-2">
         <span class="text-control font-medium">Pilih Penilaian Sumatif</span>
         <div class="flex items-center gap-2">
           <span class="text-control text-muted-foreground">
-            Dipilih: {{ selectedIds.length }}/{{ RDM_MAX_SUMATIF_ITEMS }}
+            Dipilih: {{ selectedIds.length }}/{{ RDM_MAX_SUMMATIVE_ITEMS }}
           </span>
           <Button
             v-if="selectedIds.length > 0"
@@ -55,7 +55,7 @@ const emit = defineEmits<{
       </div>
 
       <div
-        v-if="sumatifCandidates.length === 0"
+        v-if="summativeCandidates.length === 0"
         class="rounded-md border bg-muted/30 p-3 text-control text-muted-foreground"
       >
         Belum ada penilaian sumatif untuk jadwal mengajar ini.
@@ -66,7 +66,7 @@ const emit = defineEmits<{
         class="max-h-56 space-y-1.5 overflow-y-auto rounded-md border p-2"
       >
         <label
-          v-for="item in sumatifCandidates"
+          v-for="item in summativeCandidates"
           :key="item.id"
           class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-control hover:bg-muted/30"
         >

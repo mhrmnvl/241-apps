@@ -12,7 +12,7 @@ async function download() {
   if (downloading.value) return
   downloading.value = true
   try {
-    await rdmApi.downloadWorkbook(props.teachingAssignmentId, 'sumatif')
+    await rdmApi.downloadWorkbook(props.teachingAssignmentId, 'summative')
   } finally {
     downloading.value = false
   }

@@ -19,7 +19,7 @@ use crate::shared::grading::{
 use crate::shared::grading_query::{
     find_submitted_scores_for_report_card, resolve_passing_scores_for_rows,
 };
-use crate::shared::rapor_builder::find_submitted_scores_batch;
+use crate::shared::report_card_builder::find_submitted_scores_batch;
 use crate::shared::signers::resolve_default_passing_score;
 use crate::state::AssessmentState;
 

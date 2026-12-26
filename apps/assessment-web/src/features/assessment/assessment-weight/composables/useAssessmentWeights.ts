@@ -7,18 +7,18 @@ import {
   DEFAULT_PART_WEIGHTS,
   WEIGHT_PARTS,
   emptyPartWeights,
-  emptySumatifShares,
+  emptySummativeShares,
   sharesTotal,
   toPartWeights,
-  toSumatifShares,
+  toSummativeShares,
   toWeightRows,
   type PartWeights,
-  type SumatifShares,
+  type SummativeShares,
 } from '../types'
 
 export function useAssessmentWeights() {
   const weights = ref<PartWeights>(emptyPartWeights())
-  const shares = ref<SumatifShares>(emptySumatifShares())
+  const shares = ref<SummativeShares>(emptySummativeShares())
   const loading = ref(false)
   const isSaving = ref(false)
 
@@ -45,7 +45,7 @@ export function useAssessmentWeights() {
     try {
       const rows = await assessmentWeightApi.getWeights(teachingAssignmentId)
       weights.value = toPartWeights(rows)
-      shares.value = toSumatifShares(rows)
+      shares.value = toSummativeShares(rows)
       return true
     } catch (err) {
       notifyAssessmentError(err, 'Gagal memuat bobot penilaian.')
@@ -57,7 +57,7 @@ export function useAssessmentWeights() {
 
   function applyDefault(): void {
     weights.value = { ...DEFAULT_PART_WEIGHTS }
-    shares.value = emptySumatifShares()
+    shares.value = emptySummativeShares()
   }
 
   async function save(teachingAssignmentId: string): Promise<boolean> {

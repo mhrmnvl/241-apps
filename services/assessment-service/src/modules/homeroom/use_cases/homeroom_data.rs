@@ -49,7 +49,7 @@ async fn load_homeroom_students(
         raw_achievements,
         (activity_count, mut cocurriculars),
         profiles,
-        biodata,
+        personal_data,
         is_locked,
     ) = tokio::try_join!(
         homeroom_records::find_by_enrollments(&state.pool, &enrollment_ids),
@@ -69,7 +69,7 @@ async fn load_homeroom_students(
     let prefill_ids = collect_prefill_ids(enrollments, &saved);
     let attendance_map = absence_days(&state.pool, &prefill_ids).await?;
     let mut achievements = group_achievements(raw_achievements);
-    let mut contacts: HashMap<_, _> = biodata
+    let mut contacts: HashMap<_, _> = personal_data
         .into_iter()
         .map(|student| (student.id, student.parent_contacts))
         .collect();

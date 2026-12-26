@@ -5,8 +5,8 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::shared::conduct_words::fill_missing_words;
-use crate::shared::rapor_builder::read_stored_rapor;
-use crate::shared::rapor_types::{
+use crate::shared::report_card_builder::read_snapshot;
+use crate::shared::report_card_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
     PrintedPersonalityDto,
 };
@@ -27,7 +27,7 @@ pub(crate) struct ReportCardSnapshotSections {
 
 #[derive(sqlx::FromRow)]
 struct SnapshotDbRow {
-    rapor_snapshot: Option<Value>,
+    print_snapshot: Option<Value>,
 }
 
 pub(crate) async fn find_snapshot_by_id(
@@ -35,15 +35,15 @@ pub(crate) async fn find_snapshot_by_id(
     id: Uuid,
 ) -> Result<Option<ReportCardSnapshotSections>, AppError> {
     let row = sqlx::query_as::<_, SnapshotDbRow>(
-        "SELECT rapor_snapshot FROM report_cards WHERE id = $1 AND deleted_at IS NULL",
+        "SELECT print_snapshot FROM report_cards WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    let Some(stored) = row.and_then(|found| found.rapor_snapshot) else {
+    let Some(stored) = row.and_then(|found| found.print_snapshot) else {
         return Ok(None);
     };
-    let mut sections: ReportCardSnapshotSections = read_stored_rapor(id, stored)?;
+    let mut sections: ReportCardSnapshotSections = read_snapshot(id, stored)?;
     fill_missing_words(&mut sections.personality, &mut sections.extracurriculars);
     Ok(Some(sections))
 }

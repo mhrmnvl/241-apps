@@ -8,7 +8,7 @@ use utoipa::OpenApi;
 use crate::clients::academic_lookup::SupervisedClassroom;
 use crate::modules::homeroom::dto::{
     HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomDataDto, HomeroomExtracurricularDto,
-    HomeroomStudentDto, HomeroomStudentInput, LeggerDto, LeggerStudentDto, LeggerSubjectDto,
+    HomeroomStudentDto, HomeroomStudentInput, LedgerDto, LedgerStudentDto, LedgerSubjectDto,
     SaveHomeroomDataRequest, SaveHomeroomDataResponse,
 };
 use crate::modules::homeroom::dtos_final::{
@@ -16,7 +16,7 @@ use crate::modules::homeroom::dtos_final::{
     FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
     ManualScoreInput, SaveManualScoresRequest, ScoreSubmissionResultDto, SubjectFinalScorePrintDto,
 };
-use crate::shared::rapor_types::PrintedAbsenceDto;
+use crate::shared::report_card_types::PrintedAbsenceDto;
 use crate::shared::types::{
     AssessmentType, CocurricularLevel, PredicateLetter, PrintSchoolHeader, PromotionStatus,
 };
@@ -28,7 +28,7 @@ use crate::state::AssessmentState;
         homeroom::handle_classrooms,
         homeroom::handle_get_data,
         homeroom::handle_save_data,
-        homeroom::handle_legger,
+        homeroom::handle_ledger,
         homeroom::handle_lock,
         homeroom::handle_unlock,
         final_scores::handle_classrooms,
@@ -53,9 +53,9 @@ use crate::state::AssessmentState;
         SaveHomeroomDataRequest,
         SaveHomeroomDataResponse,
         PrintedAbsenceDto,
-        LeggerSubjectDto,
-        LeggerStudentDto,
-        LeggerDto,
+        LedgerSubjectDto,
+        LedgerStudentDto,
+        LedgerDto,
         FinalScoreItemDto,
         FinalScoreWeightsDto,
         FinalScoreStudentDto,
@@ -88,8 +88,8 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
             get(homeroom::handle_get_data).put(homeroom::handle_save_data),
         )
         .route(
-            "/homeroom/classrooms/{classroomId}/legger",
-            get(homeroom::handle_legger),
+            "/homeroom/classrooms/{classroomId}/ledger",
+            get(homeroom::handle_ledger),
         )
         .route(
             "/homeroom/classrooms/{classroomId}/lock",

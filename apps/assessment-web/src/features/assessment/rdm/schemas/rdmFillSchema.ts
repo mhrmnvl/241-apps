@@ -1,6 +1,6 @@
 import * as z from 'zod'
 
-export const RDM_MAX_SUMATIF_ITEMS = 15
+export const RDM_MAX_SUMMATIVE_ITEMS = 15
 
 export function validateRdmTemplateFile(file: File | null): string | null {
   if (!file || !/\.xlsx$/i.test(file.name)) {
@@ -12,22 +12,22 @@ export function validateRdmTemplateFile(file: File | null): string | null {
 export function buildRdmFillSchema(getSasCount: () => number) {
   return z
     .object({
-      templateKind: z.enum(['sumatif', 'sas']),
+      templateKind: z.enum(['summative', 'sas']),
       itemIds: z.array(z.string()),
     })
     .superRefine((data, ctx) => {
-      if (data.templateKind === 'sumatif') {
+      if (data.templateKind === 'summative') {
         if (data.itemIds.length < 1) {
           ctx.addIssue({
             code: 'custom',
             path: ['itemIds'],
             message: 'Pilih minimal satu penilaian',
           })
-        } else if (data.itemIds.length > RDM_MAX_SUMATIF_ITEMS) {
+        } else if (data.itemIds.length > RDM_MAX_SUMMATIVE_ITEMS) {
           ctx.addIssue({
             code: 'custom',
             path: ['itemIds'],
-            message: `Maksimal ${RDM_MAX_SUMATIF_ITEMS} penilaian per file RDM`,
+            message: `Maksimal ${RDM_MAX_SUMMATIVE_ITEMS} penilaian per file RDM`,
           })
         }
       } else if (getSasCount() !== 1) {

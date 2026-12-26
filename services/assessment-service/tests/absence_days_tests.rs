@@ -1,7 +1,7 @@
 mod common;
-#[path = "report_cards_and_rapor_tests/helpers.rs"]
+#[path = "report_card_print_tests/helpers.rs"]
 mod helpers;
-#[path = "report_cards_and_rapor_tests/one_student.rs"]
+#[path = "report_card_print_tests/one_student.rs"]
 mod one_student;
 
 use axum::http::StatusCode;
@@ -98,7 +98,7 @@ async fn every_page_counts_the_same_days(pool: PgPool) -> TestResult {
     } = &school;
     let days = json!({ "sickDays": 2, "excusedDays": 1, "absentDays": 1 });
 
-    let path = format!("/report-card-formats/classrooms/{classroom}/data?{term}&part=rapor");
+    let path = format!("/report-card-formats/classrooms/{classroom}/data?{term}&part=report");
     let print = data(&school, &path, "admin").await?;
     assert_eq!(print["students"][0]["absence"], days);
 
@@ -109,9 +109,9 @@ async fn every_page_counts_the_same_days(pool: PgPool) -> TestResult {
         assert_eq!(&student[name], count, "{name}");
     }
 
-    let path = format!("/homeroom/classrooms/{classroom}/legger?{term}");
-    let legger = data(&school, &path, "admin").await?;
-    assert_eq!(legger["students"][0]["absence"], days);
+    let path = format!("/homeroom/classrooms/{classroom}/ledger?{term}");
+    let ledger = data(&school, &path, "admin").await?;
+    assert_eq!(ledger["students"][0]["absence"], days);
 
     let path = "/student-report-cards/me/learning-summary";
     let summary = data(&school, path, "student").await?;

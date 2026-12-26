@@ -22,12 +22,12 @@ defineProps<{
 
 const { can } = useRoleGuard()
 const canPushRdm = computed(() => can('assessment-items.rdm-push-all'))
-const canOpenRapor = computed(() => can('homeroom-records.read'))
+const canOpenReportCard = computed(() => can('homeroom-records.read'))
 
 const actionRoute = computed(() =>
   canPushRdm.value
     ? { name: 'rdm-push-all', label: 'Kirim ke RDM' }
-    : canOpenRapor.value
+    : canOpenReportCard.value
       ? { name: 'homeroom-report-card', label: 'Rapor Siswa' }
       : null,
 )

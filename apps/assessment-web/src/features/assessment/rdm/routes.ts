@@ -21,7 +21,7 @@ export const rdmRoutes: RouteRecordRaw[] = [
     component: () => import('./views/ScoreExportView.vue'),
     meta: {
       title: 'Impor/Ekspor Nilai',
-      exportKind: 'sumatif',
+      exportKind: 'summative',
       breadcrumbs: [
         { title: 'Penilaian Harian', href: '#' },
         { title: 'Impor/Ekspor Nilai' },

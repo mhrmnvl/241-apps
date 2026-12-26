@@ -5,8 +5,8 @@ import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Card, CardContent } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { raporApi } from '@/features/assessment/rapor/api/raporApi'
-import { raporKeys } from '@/features/assessment/rapor/queryKeys'
+import { reportCardApi } from '@/features/assessment/report-card/api/reportCardApi'
+import { reportCardKeys } from '@/features/assessment/report-card/queryKeys'
 import { studentScoreApi } from '@/features/assessment/student-score/api/studentScoreApi'
 import { studentScoreQueryKeys } from '@/features/assessment/student-score/queryKeys'
 import { buildStudentKpis } from '../logic/studentDashboardKpis'
@@ -23,7 +23,7 @@ const props = defineProps<{
 
 const { can } = useRoleGuard()
 const canReadScores = computed(() => can('student-scores.read-own'))
-const canReadRapors = computed(() => can('report-cards.read-own'))
+const canReadReportCards = computed(() => can('report-cards.read-own'))
 
 const scoresQuery = useQuery({
   queryKey: studentScoreQueryKeys.my(),
@@ -31,15 +31,15 @@ const scoresQuery = useQuery({
   enabled: canReadScores,
 })
 
-const raporsQuery = useQuery({
-  queryKey: raporKeys.mine(),
-  queryFn: () => raporApi.listAllMine(),
-  enabled: canReadRapors,
+const reportCardsQuery = useQuery({
+  queryKey: reportCardKeys.mine(),
+  queryFn: () => reportCardApi.listAllMine(),
+  enabled: canReadReportCards,
 })
 
 const learningQuery = useQuery({
-  queryKey: raporKeys.myLearningSummary(),
-  queryFn: () => raporApi.getMyLearningSummary(),
+  queryKey: reportCardKeys.myLearningSummary(),
+  queryFn: () => reportCardApi.getMyLearningSummary(),
   enabled: canReadScores,
 })
 
@@ -69,17 +69,19 @@ const subjectCount = computed(() => {
   return ids.size
 })
 
-const latestRapor = computed(() => raporsQuery.data.value?.data?.[0] ?? null)
+const latestReportCard = computed(
+  () => reportCardsQuery.data.value?.data?.[0] ?? null,
+)
 
 const scoresLoading = computed(
   () =>
     Boolean(props.loading) ||
     (canReadScores.value && scoresQuery.isPending.value),
 )
-const raporsLoading = computed(
+const reportCardsLoading = computed(
   () =>
     Boolean(props.loading) ||
-    (canReadRapors.value && raporsQuery.isPending.value),
+    (canReadReportCards.value && reportCardsQuery.isPending.value),
 )
 const learningLoading = computed(
   () =>
@@ -91,14 +93,14 @@ const kpis = computed(() =>
   buildStudentKpis({
     classroomLabel: classroomLabel.value,
     subjectCount: subjectCount.value,
-    latestRapor: latestRapor.value,
+    latestReportCard: latestReportCard.value,
     learning: learningQuery.data.value ?? null,
     baseLoading: Boolean(props.loading),
     scoresLoading: scoresLoading.value,
-    raporsLoading: raporsLoading.value,
+    reportCardsLoading: reportCardsLoading.value,
     learningLoading: learningLoading.value,
     canReadScores: canReadScores.value,
-    canReadRapors: canReadRapors.value,
+    canReadReportCards: canReadReportCards.value,
   }),
 )
 </script>
@@ -161,8 +163,8 @@ const kpis = computed(() =>
       />
       <StudentLatestReportCard
         class="lg:col-span-1"
-        :rapor="latestRapor"
-        :loading="raporsLoading"
+        :report-card="latestReportCard"
+        :loading="reportCardsLoading"
       />
     </div>
   </div>

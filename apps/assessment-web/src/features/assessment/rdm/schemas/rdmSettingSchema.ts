@@ -5,14 +5,14 @@ const assessmentTypeSchema = z.enum(ASSESSMENT_TYPES)
 
 export const rdmSettingSchema = z
   .object({
-    sumatifTypes: z
+    summativeTypes: z
       .array(assessmentTypeSchema)
       .min(1, 'Pilih minimal satu jenis penilaian untuk Sumatif'),
     sasType: assessmentTypeSchema,
   })
-  .refine((data) => !data.sumatifTypes.includes(data.sasType), {
+  .refine((data) => !data.summativeTypes.includes(data.sasType), {
     message: 'Jenis penilaian SAS tidak boleh juga dipakai untuk Sumatif',
-    path: ['sumatifTypes'],
+    path: ['summativeTypes'],
   })
 
 export type RdmSettingFormValues = z.infer<typeof rdmSettingSchema>

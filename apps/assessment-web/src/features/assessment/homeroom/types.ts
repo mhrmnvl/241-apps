@@ -12,11 +12,13 @@ export type HomeroomCocurricularDto =
   components['schemas']['HomeroomCocurricularDto']
 export type HomeroomAchievementDto =
   components['schemas']['HomeroomAchievementDto']
-export type LeggerDto = components['schemas']['LeggerDto']
-export type LeggerSubjectDto = components['schemas']['LeggerSubjectDto']
-export type LeggerStudentDto = components['schemas']['LeggerStudentDto']
-export type RaporPrintDataDto = components['schemas']['RaporPrintDataDto']
-export type StudentBiodataDto = components['schemas']['StudentBiodataDto']
+export type LedgerDto = components['schemas']['LedgerDto']
+export type LedgerSubjectDto = components['schemas']['LedgerSubjectDto']
+export type LedgerStudentDto = components['schemas']['LedgerStudentDto']
+export type ReportCardPrintDataDto =
+  components['schemas']['ReportCardPrintDataDto']
+export type StudentPersonalDataDto =
+  components['schemas']['StudentPersonalDataDto']
 
 export interface StudentSubjectScore {
   subjectId: string
@@ -33,7 +35,7 @@ export interface HomeroomStudentRow extends HomeroomStudentDto {
   classroomCode: string
 }
 
-export interface LeggerRow extends LeggerStudentDto {
+export interface LedgerRow extends LedgerStudentDto {
   no: number
 }
 

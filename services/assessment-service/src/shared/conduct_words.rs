@@ -1,4 +1,4 @@
-use crate::shared::rapor_types::{PrintedExtracurricularDto, PrintedPersonalityDto};
+use crate::shared::report_card_types::{PrintedExtracurricularDto, PrintedPersonalityDto};
 use crate::shared::types::{PredicateLetter, PredicateWord};
 
 const DEFAULT_WORDS: [(PredicateLetter, &str); 4] = [

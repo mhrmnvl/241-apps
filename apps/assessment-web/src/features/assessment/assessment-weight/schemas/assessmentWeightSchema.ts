@@ -8,7 +8,7 @@ const weightRule = z
 
 export const assessmentWeightSchema = z
   .object({
-    SUMATIF: weightRule,
+    SUMMATIVE: weightRule,
     FINAL: weightRule,
   })
   .refine(

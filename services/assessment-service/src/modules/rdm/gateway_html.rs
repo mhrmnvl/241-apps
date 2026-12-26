@@ -1,7 +1,7 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoginPageFields {
     pub csrf_token: String,
-    pub tahun_ajaran: String,
+    pub academic_year: String,
     pub semester: String,
 }
 
@@ -104,7 +104,7 @@ pub fn parse_login_page(html: &str) -> Option<LoginPageFields> {
         .filter(|val| !val.is_empty())?;
     Some(LoginPageFields {
         csrf_token: csrf.to_owned(),
-        tahun_ajaran: selected_option(html, "tahunajaran"),
+        academic_year: selected_option(html, "tahunajaran"),
         semester: selected_option(html, "semester"),
     })
 }

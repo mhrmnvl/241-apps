@@ -351,10 +351,10 @@ async fn employee_and_student_identity_match_contract() -> TestResult {
         .await?;
     assert_eq!(known, [emp_id].into());
 
-    verify_student_identity_and_biodata_chunks(&server, user_id, student_id).await
+    verify_student_identity_and_personal_data_chunks(&server, user_id, student_id).await
 }
 
-async fn mount_biodata_responder(
+async fn mount_personal_data_responder(
     server: &MockServer,
     chunk_sizes: Arc<Mutex<Vec<usize>>>,
     user_id: Uuid,
@@ -396,13 +396,13 @@ async fn mount_biodata_responder(
         .await;
 }
 
-async fn verify_student_identity_and_biodata_chunks(
+async fn verify_student_identity_and_personal_data_chunks(
     server: &MockServer,
     user_id: Uuid,
     student_id: Uuid,
 ) -> TestResult {
     let chunk_sizes = Arc::new(Mutex::new(Vec::new()));
-    mount_biodata_responder(server, Arc::clone(&chunk_sizes), user_id).await;
+    mount_personal_data_responder(server, Arc::clone(&chunk_sizes), user_id).await;
 
     let students = HttpStudentIdentity::new(make_client(Duration::from_secs(3))?, server.uri());
     assert_eq!(

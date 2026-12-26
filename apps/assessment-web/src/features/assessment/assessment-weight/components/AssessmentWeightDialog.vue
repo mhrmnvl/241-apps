@@ -5,10 +5,10 @@ import { Loader2 } from '@lucide/vue'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { useAssessmentWeights } from '../composables/useAssessmentWeights'
 import { assessmentWeightSchema } from '../schemas/assessmentWeightSchema'
-import type { SumatifType, WeightPart } from '../types'
+import type { SummativeType, WeightPart } from '../types'
 import AssessmentWeightPartsList from './AssessmentWeightPartsList.vue'
 import AssessmentWeightSimulation from './AssessmentWeightSimulation.vue'
-import AssessmentWeightSumatifBox from './AssessmentWeightSumatifBox.vue'
+import AssessmentWeightSummativeBox from './AssessmentWeightSummativeBox.vue'
 
 const props = defineProps<{
   teachingAssignmentId: string | null
@@ -31,7 +31,7 @@ const description = computed(() => {
 
 const { handleSubmit, resetForm, setValues } = useForm({
   validationSchema: toTypedSchema(assessmentWeightSchema),
-  initialValues: { SUMATIF: 0, FINAL: 0 },
+  initialValues: { SUMMATIVE: 0, FINAL: 0 },
 })
 
 watch(
@@ -55,7 +55,7 @@ function setWeight(part: WeightPart, value: number) {
 }
 
 function setShare(
-  type: SumatifType,
+  type: SummativeType,
   value: string | number | null | undefined,
 ) {
   const numeric = Number(value ?? 0)
@@ -114,7 +114,7 @@ const onSubmit = handleSubmit(async (values) => {
           @update-weight="setWeight"
         />
 
-        <AssessmentWeightSumatifBox
+        <AssessmentWeightSummativeBox
           :shares="state.shares.value"
           :shares-total="state.sharesTotal.value"
           :shares-valid="state.sharesValid.value"

@@ -4,8 +4,8 @@ use crate::common::{TestResult, make_service_client as make_client};
 use assessment_service::clients::academic_lookup::HttpAcademicLookup;
 use assessment_service::clients::enrollment_lookup::HttpEnrollmentLookup;
 use assessment_service::shared::exam_sync::{
-    ExamItemCandidate, ExamPeriod, ExamSyncInput, find_exam_item, rapor_item_name_of,
-    rapor_item_type_of, sync_exam_score_to_assessment,
+    ExamItemCandidate, ExamPeriod, ExamSyncInput, find_exam_item, report_card_item_name_of,
+    report_card_item_type_of, sync_exam_score_to_assessment,
 };
 use assessment_service::shared::types::AssessmentType;
 use serde_json::json;
@@ -17,13 +17,22 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 #[test]
 fn exam_helpers_normalize_names_and_types() {
     assert_eq!(
-        rapor_item_name_of(None, "ASAS Fikih (Susulan)"),
+        report_card_item_name_of(None, "ASAS Fikih (Susulan)"),
         "ASAS Fikih"
     );
-    assert_eq!(rapor_item_name_of(Some("ASAS"), "Fikih (Susulan)"), "ASAS");
-    assert_eq!(rapor_item_type_of(Some("MIDTERM")), AssessmentType::Midterm);
-    assert_eq!(rapor_item_type_of(Some("DAILY")), AssessmentType::Final);
-    assert_eq!(rapor_item_type_of(None), AssessmentType::Final);
+    assert_eq!(
+        report_card_item_name_of(Some("ASAS"), "Fikih (Susulan)"),
+        "ASAS"
+    );
+    assert_eq!(
+        report_card_item_type_of(Some("MIDTERM")),
+        AssessmentType::Midterm
+    );
+    assert_eq!(
+        report_card_item_type_of(Some("DAILY")),
+        AssessmentType::Final
+    );
+    assert_eq!(report_card_item_type_of(None), AssessmentType::Final);
 }
 
 fn exam_candidate(
@@ -81,17 +90,17 @@ fn find_exam_item_prefers_event_id_ignores_override_and_blocks_foreign_event() {
 }
 
 #[test]
-fn rapor_item_name_trims_and_ignores_blank_event_name() {
+fn report_card_item_name_trims_and_ignores_blank_event_name() {
     assert_eq!(
-        rapor_item_name_of(Some(""), "ASAS Fikih (Susulan)"),
+        report_card_item_name_of(Some(""), "ASAS Fikih (Susulan)"),
         "ASAS Fikih"
     );
     assert_eq!(
-        rapor_item_name_of(Some("   "), "ASAS Fikih (Susulan)"),
+        report_card_item_name_of(Some("   "), "ASAS Fikih (Susulan)"),
         "ASAS Fikih"
     );
     assert_eq!(
-        rapor_item_name_of(Some("  ASAS  "), "Fikih (Susulan)"),
+        report_card_item_name_of(Some("  ASAS  "), "Fikih (Susulan)"),
         "ASAS"
     );
 }

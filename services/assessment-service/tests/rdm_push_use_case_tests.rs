@@ -242,9 +242,9 @@ async fn push_rdm_happy_path_proportion_weights_and_unsent_changes(pool: PgPool)
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;
         st.templates.insert(
-            RdmTemplateKind::Sumatif,
+            RdmTemplateKind::Summative,
             build_template_xlsx(
-                RdmTemplateKind::Sumatif,
+                RdmTemplateKind::Summative,
                 15,
                 &[("1001", "00990001", "Ahmad")],
             )?,
@@ -342,7 +342,7 @@ async fn push_rdm_resend_409_confirm_weight_sync_and_auth_unverify(pool: PgPool)
     .await?;
     let gw = FakeRdmGateway::default();
     let tpl_sum = build_template_xlsx(
-        RdmTemplateKind::Sumatif,
+        RdmTemplateKind::Summative,
         15,
         &[("1001", "00990001", "Ahmad")],
     )?;
@@ -357,7 +357,7 @@ async fn push_rdm_resend_409_confirm_weight_sync_and_auth_unverify(pool: PgPool)
     };
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;
-        st.templates.insert(RdmTemplateKind::Sumatif, tpl_sum);
+        st.templates.insert(RdmTemplateKind::Summative, tpl_sum);
         st.templates.insert(RdmTemplateKind::Sas, tpl_sas);
         st.rows_queue.push_back(sent_rows.clone());
         st.rows_queue.push_back(sent_rows.clone());
@@ -517,9 +517,9 @@ async fn push_rdm_nisn_only_and_manual_override_readback_verification(pool: PgPo
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;
         st.templates.insert(
-            RdmTemplateKind::Sumatif,
+            RdmTemplateKind::Summative,
             build_template_xlsx(
-                RdmTemplateKind::Sumatif,
+                RdmTemplateKind::Summative,
                 15,
                 &[("", "00990009", "Budi NISN")],
             )?,
@@ -672,15 +672,15 @@ async fn push_rdm_reports_snapshot_class_match_import_and_compare_stops(
             subject_name: "Informatika".to_owned(),
         }];
         st.templates.insert(
-            RdmTemplateKind::Sumatif,
-            build_template_xlsx(RdmTemplateKind::Sumatif, 15, &[("1001", "", "Ahmad")])?,
+            RdmTemplateKind::Summative,
+            build_template_xlsx(RdmTemplateKind::Summative, 15, &[("1001", "", "Ahmad")])?,
         );
         st.templates.insert(
             RdmTemplateKind::Sas,
             build_template_xlsx(RdmTemplateKind::Sas, 1, &[("1001", "", "Ahmad")])?,
         );
         st.import_results.insert(
-            RdmTemplateKind::Sumatif,
+            RdmTemplateKind::Summative,
             RdmImportResult {
                 imported: 1,
                 rejected: 2,
@@ -917,8 +917,8 @@ async fn push_rdm_match_compare_busy_and_forbidden_guards(pool: PgPool) -> TestR
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;
         st.templates.insert(
-            RdmTemplateKind::Sumatif,
-            build_template_xlsx(RdmTemplateKind::Sumatif, 15, &[("9999", "", "Asing")])?,
+            RdmTemplateKind::Summative,
+            build_template_xlsx(RdmTemplateKind::Summative, 15, &[("9999", "", "Asing")])?,
         );
         st.templates.insert(
             RdmTemplateKind::Sas,
@@ -951,8 +951,8 @@ async fn push_rdm_match_compare_busy_and_forbidden_guards(pool: PgPool) -> TestR
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;
         st.templates.insert(
-            RdmTemplateKind::Sumatif,
-            build_template_xlsx(RdmTemplateKind::Sumatif, 15, &[("1001", "", "Ahmad")])?,
+            RdmTemplateKind::Summative,
+            build_template_xlsx(RdmTemplateKind::Summative, 15, &[("1001", "", "Ahmad")])?,
         );
         st.rows_queue.push_back(RdmRows {
             rows: vec![make_rdm_row("s1", "1001", "", "84")],
@@ -1094,8 +1094,8 @@ async fn push_rdm_manual_override_only_student_happy_readback_and_zero_weight_sy
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;
         st.templates.insert(
-            RdmTemplateKind::Sumatif,
-            build_template_xlsx(RdmTemplateKind::Sumatif, 15, &tpl_students)?,
+            RdmTemplateKind::Summative,
+            build_template_xlsx(RdmTemplateKind::Summative, 15, &tpl_students)?,
         );
         st.templates.insert(
             RdmTemplateKind::Sas,

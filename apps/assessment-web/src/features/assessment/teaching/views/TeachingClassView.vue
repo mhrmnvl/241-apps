@@ -36,7 +36,7 @@ const activeTab = ref<'beranda' | 'bobot' | 'penilaian'>('beranda')
 
 const {
   assignment,
-  sumatifItems,
+  summativeItems,
   sasItems,
   loadingAssignment,
   loadingItems,
@@ -152,7 +152,7 @@ useBreadcrumbs(() => [
         >
           <TeachingClassDetailTab
             :assignment="assignment"
-            :sumatif-items="sumatifItems"
+            :summative-items="summativeItems"
             :sas-items="sasItems"
           />
         </TabsContent>
@@ -170,7 +170,7 @@ useBreadcrumbs(() => [
         >
           <TeachingAssessmentTab
             :assignment="assignment"
-            :sumatif-items="sumatifItems"
+            :summative-items="summativeItems"
             :sas-items="sasItems"
             :loading-items="loadingItems"
             @refresh="refreshItems"

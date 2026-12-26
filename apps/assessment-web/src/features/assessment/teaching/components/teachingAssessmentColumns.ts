@@ -32,11 +32,11 @@ export function createTeachingAssessmentColumns(): DataTableColumnDef<StudentOve
       cell: ({ row }) => row.original.studentNis ?? '-',
     },
     {
-      id: 'sumatif',
+      id: 'summative',
       header: 'Sumatif',
       size: 96,
       meta: { align: 'center', mobileLabel: 'Sumatif' },
-      cell: ({ row }) => formatNumber(row.original.sumatif),
+      cell: ({ row }) => formatNumber(row.original.summative),
     },
     {
       id: 'sas',

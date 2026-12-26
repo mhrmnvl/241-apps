@@ -17,14 +17,14 @@ import {
 } from '@mts241alikhlash/ui/dropdown-menu'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import {
-  buildPrintRaporColumns,
+  buildPrintReportCardColumns,
   CLASS_PRINT_ITEMS,
-} from '@/features/assessment/rapor/components/printRaporColumns'
-import { usePrintRapor } from '@/features/assessment/rapor/composables/usePrintRapor'
+} from '@/features/assessment/report-card/components/printReportCardColumns'
+import { usePrintReportCard } from '@/features/assessment/report-card/composables/usePrintReportCard'
 import HomeroomScopeFilterDialog from '../components/HomeroomScopeFilterDialog.vue'
 import HomeroomScopeFilters from '../components/HomeroomScopeFilters.vue'
 
-const state = usePrintRapor({ shared: true })
+const state = usePrintReportCard({ shared: true })
 const search = ref('')
 const filterOpen = ref(false)
 
@@ -38,7 +38,7 @@ const filteredRows = computed(() => {
   )
 })
 
-const studentColumns = buildPrintRaporColumns((enrollmentId, part) => {
+const studentColumns = buildPrintReportCardColumns((enrollmentId, part) => {
   void state.printStudent(enrollmentId, part)
 })
 

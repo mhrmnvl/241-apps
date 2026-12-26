@@ -56,7 +56,7 @@
   "/class-teacher/ledger": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "homeroom-records.read": "homeroom-legger /class-teacher/ledger",
+    "homeroom-records.read": "homeroom-ledger /class-teacher/ledger",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/class-teacher/students": {
@@ -74,7 +74,7 @@
   "/class-teacher/report-data": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "homeroom-records.read": "homeroom-rapor-data /class-teacher/report-data",
+    "homeroom-records.read": "homeroom-report-card-data /class-teacher/report-data",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/class-teacher/conduct": {
@@ -122,7 +122,7 @@
   "/settings/report-card": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "report-cards.update": "rapor-format-settings /settings/report-card",
+    "report-cards.update": "report-card-format-settings /settings/report-card",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/my/absence": {
@@ -158,13 +158,13 @@
   "/my/report-card": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "report-cards.read-own": "my-rapor /my/report-card",
+    "report-cards.read-own": "my-report-card /my/report-card",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/report-card/print": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "homeroom-records.read": "rapor-print /report-card/print",
+    "homeroom-records.read": "report-card-print /report-card/print",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/settings/rdm": {
@@ -275,7 +275,7 @@
   "/report-card": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "report-cards.read": "rapor /report-card",
+    "report-cards.read": "report-card /report-card",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/profile": {

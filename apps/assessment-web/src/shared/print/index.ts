@@ -8,12 +8,12 @@ export {
 export { dash } from './dash'
 export { numberToIndonesianWords } from './numberToIndonesianWords'
 export {
-  arrangeNilaiSubjects,
+  arrangeScoreSubjects,
   arrangeSubjects,
   type ArrangeableSubject,
   type ArrangedEntry,
   type SubjectPlacement,
-} from './arrangeRaporSubjects'
+} from './arrangeReportCardSubjects'
 export { buildFinalScoreHtml, visiblePartColumns } from './finalScoreTemplate'
-export { buildLeggerHtml } from './leggerTemplate'
-export { buildRaporHtml, paginateRaporDocument } from './rapor'
+export { buildLedgerHtml } from './ledgerTemplate'
+export { buildReportCardHtml, paginateReportCardDocument } from './report-card'

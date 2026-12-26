@@ -13,14 +13,14 @@ import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { AssessmentType } from '@/features/assessment/assessment-item'
 
 defineProps<{
-  mode: 'sumatif' | 'sas'
+  mode: 'summative' | 'sas'
   typeOptions: { value: AssessmentType; label: string }[]
 }>()
 </script>
 
 <template>
   <FloatingField
-    v-if="mode === 'sumatif'"
+    v-if="mode === 'summative'"
     v-slot="{ value, handleChange }"
     name="type"
     label="Jenis Penilaian"

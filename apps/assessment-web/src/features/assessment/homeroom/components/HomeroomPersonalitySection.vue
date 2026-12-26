@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { usePredicateWords } from '@/features/assessment/rapor-format'
+import { usePredicateWords } from '@/features/assessment/report-card-format'
 import {
   parsePredicateSelect,
   SELECT_NONE,

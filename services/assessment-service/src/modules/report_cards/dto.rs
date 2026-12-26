@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::dtos_enrollment::ReportCardEnrollmentDto;
 use super::repo::snapshot::ReportCardSnapshotSections;
-use crate::shared::rapor_types::{
+use crate::shared::report_card_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
     PrintedPersonalityDto,
 };

@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@mts241alikhlash/ui/dropdown-menu'
-import { usePredicateWords } from '@/features/assessment/rapor-format'
+import { usePredicateWords } from '@/features/assessment/report-card-format'
 import {
   EXTRA_ALL_VALUE,
   useExtracurricularScoreFilter,

@@ -98,7 +98,7 @@ async fn gateway_template_import_weights_send_and_cancel() -> TestResult {
     let gw = HttpRdmGateway::new(server.uri())?;
     let session = gw.open_session("guru01", PASSWORD).await?;
     assert_eq!(
-        session.template(RdmTemplateKind::Sumatif, IXA).await?,
+        session.template(RdmTemplateKind::Summative, IXA).await?,
         b"PK_TEST"
     );
     let imported = session
@@ -192,7 +192,7 @@ async fn gateway_reports_non_json_http_500_non_spreadsheet_and_refusal() -> Test
         .ok_or("tpl err")?;
     assert_eq!((tpl_err.step, tpl_err.auth), (RdmStep::Template, false));
     let imp_err = session
-        .import_workbook(RdmTemplateKind::Sumatif, IXA, b"x", "a.xlsx")
+        .import_workbook(RdmTemplateKind::Summative, IXA, b"x", "a.xlsx")
         .await
         .err()
         .ok_or("imp err")?;

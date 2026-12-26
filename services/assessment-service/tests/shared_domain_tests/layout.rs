@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use crate::common::TestResult;
-use assessment_service::shared::rapor_layout::{
-    ArrangeableSubject, SubjectPlacement, arrange_nilai_subjects, arrange_subjects,
+use assessment_service::shared::report_card_layout::{
+    ArrangeableSubject, SubjectPlacement, arrange_score_subjects, arrange_subjects,
     class_name_with_words, number_to_indonesian_words, phase_of_grade_level,
 };
 use uuid::Uuid;
@@ -24,7 +24,7 @@ impl ArrangeableSubject for SimpleSubject {
 }
 
 #[test]
-fn rapor_layout_number_words() -> TestResult {
+fn report_card_layout_number_words() -> TestResult {
     let word_cases = [
         (0.0, "nol"),
         (10.0, "sepuluh"),
@@ -43,7 +43,7 @@ fn rapor_layout_number_words() -> TestResult {
 }
 
 #[test]
-fn rapor_layout_phase_and_class_name_with_words() {
+fn report_card_layout_phase_and_class_name_with_words() {
     assert_eq!(phase_of_grade_level(None), None);
     assert_eq!(phase_of_grade_level(Some(2)), Some("A"));
     assert_eq!(phase_of_grade_level(Some(7)), Some("D"));
@@ -69,7 +69,7 @@ fn sub(name: &str) -> SimpleSubject {
 }
 
 fn entry_summary(
-    entries: Vec<assessment_service::shared::rapor_layout::ArrangedEntry<SimpleSubject>>,
+    entries: Vec<assessment_service::shared::report_card_layout::ArrangedEntry<SimpleSubject>>,
 ) -> Vec<(usize, Option<String>, Option<String>, String)> {
     entries
         .into_iter()
@@ -102,15 +102,15 @@ fn entry_row(
 fn arrange_subjects_groups_and_prints_unplaced_alphabetically() {
     let tafsir = sub("Tafsir");
     let tajwid = sub("Tajwid");
-    let fiqih = sub("Fiqih");
+    let fikih = sub("Fiqih");
     let unplaced = sub("Zeta");
     let placements = HashMap::from([
         (tafsir.id, place(Some("Al-Quran"), 1)),
-        (fiqih.id, place(Some("Syariah"), 2)),
+        (fikih.id, place(Some("Syariah"), 2)),
         (tajwid.id, place(Some("Al-Quran"), 3)),
     ]);
     let summary = entry_summary(arrange_subjects(
-        vec![unplaced, tajwid, fiqih, tafsir],
+        vec![unplaced, tajwid, fikih, tafsir],
         &placements,
     ));
     assert_eq!(
@@ -129,8 +129,8 @@ fn arrange_subjects_groups_and_prints_unplaced_alphabetically() {
 }
 
 #[test]
-fn arrange_nilai_subjects_normalizes_fiqih_and_groups_kepesantrenan() {
-    let arranged = entry_summary(arrange_nilai_subjects(vec![
+fn arrange_score_subjects_normalizes_fikih_and_groups_boarding_subjects() {
+    let arranged = entry_summary(arrange_score_subjects(vec![
         sub("Nahwu"),
         sub("  Fiqih "),
         sub("Matematika"),

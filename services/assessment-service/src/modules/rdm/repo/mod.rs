@@ -19,7 +19,7 @@ use crate::shared::types::AssessmentType;
 
 #[derive(sqlx::FromRow)]
 struct RdmSettingRow {
-    sumatif_types: Vec<String>,
+    summative_types: Vec<String>,
     sas_type: String,
 }
 
@@ -67,19 +67,19 @@ struct EffectiveScoreRow {
 }
 
 fn parse_setting_row(row: &RdmSettingRow) -> Result<RdmSetting, AppError> {
-    let mut sumatif_types = Vec::with_capacity(row.sumatif_types.len());
-    for raw in &row.sumatif_types {
-        sumatif_types.push(AssessmentType::from_db(raw)?);
+    let mut summative_types = Vec::with_capacity(row.summative_types.len());
+    for raw in &row.summative_types {
+        summative_types.push(AssessmentType::from_db(raw)?);
     }
     Ok(RdmSetting {
-        sumatif_types,
+        summative_types,
         sas_type: AssessmentType::from_db(&row.sas_type)?,
     })
 }
 
 pub(super) async fn get_setting(pool: &PgPool) -> Result<RdmSetting, AppError> {
     let row = sqlx::query_as::<_, RdmSettingRow>(
-        "SELECT sumatif_types, sas_type FROM rdm_settings WHERE id = 1",
+        "SELECT summative_types, sas_type FROM rdm_settings WHERE id = 1",
     )
     .fetch_optional(pool)
     .await?;
@@ -93,21 +93,21 @@ pub(super) async fn replace_setting(
     pool: &PgPool,
     setting: &RdmSetting,
 ) -> Result<RdmSetting, AppError> {
-    let sumatif_raw: Vec<&str> = setting
-        .sumatif_types
+    let summative_raw: Vec<&str> = setting
+        .summative_types
         .iter()
         .map(|kind| kind.as_str())
         .collect();
     let row = sqlx::query_as::<_, RdmSettingRow>(
-        "INSERT INTO rdm_settings (id, sumatif_types, sas_type, updated_at) \
+        "INSERT INTO rdm_settings (id, summative_types, sas_type, updated_at) \
          VALUES (1, $1, $2, now()) \
          ON CONFLICT (id) DO UPDATE SET \
-             sumatif_types = EXCLUDED.sumatif_types, \
+             summative_types = EXCLUDED.summative_types, \
              sas_type = EXCLUDED.sas_type, \
              updated_at = now() \
-         RETURNING sumatif_types, sas_type",
+         RETURNING summative_types, sas_type",
     )
-    .bind(&sumatif_raw)
+    .bind(&summative_raw)
     .bind(setting.sas_type.as_str())
     .fetch_one(pool)
     .await?;
@@ -160,7 +160,7 @@ pub(super) async fn find_scores_for_items(
     Ok(out)
 }
 
-pub(super) async fn type_weighted_sumatif(
+pub(super) async fn type_weighted_summative(
     pool: &PgPool,
     teaching_assignment_id: Uuid,
 ) -> Result<Option<HashMap<AssessmentType, f64>>, AppError> {

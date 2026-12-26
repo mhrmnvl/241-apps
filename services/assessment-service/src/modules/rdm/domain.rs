@@ -11,7 +11,7 @@ use crate::shared::types::AssessmentType;
 use crate::shared::xlsx::zip_archive::XlsxError;
 
 pub const RDM_MAX_UPLOAD_BYTES: usize = 2 * 1024 * 1024;
-pub const RDM_MAX_SUMATIF_SHEETS: usize = 15;
+pub const RDM_MAX_SUMMATIVE_SHEETS: usize = 15;
 pub const RDM_DEFAULT_MAX_SCORE: f64 = 100.0;
 pub const RDM_MAX_NAME_LENGTH: usize = 100;
 pub const RDM_COMPONENT_NAME_MAX_LENGTH: usize = 50;
@@ -23,19 +23,19 @@ pub const RDM_OCTET_STREAM_MIME: &str = "application/octet-stream";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum RdmKind {
-    Sumatif,
+    Summative,
     Sas,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RdmSetting {
-    pub sumatif_types: Vec<AssessmentType>,
+    pub summative_types: Vec<AssessmentType>,
     pub sas_type: AssessmentType,
 }
 
 pub fn default_rdm_setting() -> RdmSetting {
     RdmSetting {
-        sumatif_types: vec![
+        summative_types: vec![
             AssessmentType::Daily,
             AssessmentType::Assignment,
             AssessmentType::Practical,
@@ -46,11 +46,11 @@ pub fn default_rdm_setting() -> RdmSetting {
 }
 
 pub fn validate_rdm_setting(setting: &RdmSetting) -> Result<(), AppError> {
-    if setting.sumatif_types.is_empty() {
+    if setting.summative_types.is_empty() {
         return Err(AppError::bad_request("SUMMATIVE_TYPES_REQUIRED"));
     }
-    let unique: HashSet<AssessmentType> = setting.sumatif_types.iter().copied().collect();
-    if unique.len() != setting.sumatif_types.len() {
+    let unique: HashSet<AssessmentType> = setting.summative_types.iter().copied().collect();
+    if unique.len() != setting.summative_types.len() {
         return Err(AppError::bad_request("DUPLICATE_SUMMATIVE_TYPE"));
     }
     if unique.contains(&setting.sas_type) {
@@ -71,7 +71,7 @@ pub fn is_rdm_no_op(stored: Option<f64>, value: i32, max_score: f64) -> bool {
     stored.is_some_and(|score| to_rdm_value(score, max_score) == value)
 }
 
-fn is_sumatif_sheet_name(name: &str) -> bool {
+fn is_summative_sheet_name(name: &str) -> bool {
     name.strip_prefix("SUM ").is_some_and(|rest| {
         matches!(
             rest,
@@ -100,9 +100,9 @@ pub fn detect_rdm_kind(sheet_names: &[String]) -> Result<RdmKind, AppError> {
     let unique: HashSet<&str> = sheet_names.iter().map(String::as_str).collect();
     if !sheet_names.is_empty()
         && unique.len() == sheet_names.len()
-        && sheet_names.iter().all(|name| is_sumatif_sheet_name(name))
+        && sheet_names.iter().all(|name| is_summative_sheet_name(name))
     {
-        return Ok(RdmKind::Sumatif);
+        return Ok(RdmKind::Summative);
     }
     Err(AppError::bad_request("NOT_RDM_TEMPLATE"))
 }

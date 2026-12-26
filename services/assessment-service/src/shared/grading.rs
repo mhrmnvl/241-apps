@@ -7,9 +7,9 @@ pub use super::grading_group::{
     ReportCardTeachingAssignment, SubmissionWeight, group_scores_by_subject,
 };
 pub use super::grading_rdm::{
-    AssessedItem, DEFAULT_SAS_WEIGHT, DEFAULT_SUMATIF_WEIGHT, FinalWeights, RdmParts,
-    SUMATIF_TYPE_ORDER, SumatifGroup, SumatifLayout, SumatifPlan, final_weights_of,
-    is_type_weighted, rdm_parts, round_half_up, sumatif_of, sumatif_plan_of, to_rdm_item_value,
+    AssessedItem, DEFAULT_SAS_WEIGHT, DEFAULT_SUMMATIVE_WEIGHT, FinalWeights, RdmParts,
+    SUMMATIVE_TYPE_ORDER, SummativeGroup, SummativeLayout, SummativePlan, final_weights_of,
+    is_type_weighted, rdm_parts, round_half_up, summative_of, summative_plan_of, to_rdm_item_value,
     to_rdm_value,
 };
 pub use super::grading_summary::{
@@ -96,8 +96,8 @@ pub fn calculate_subject_score(input: &SubjectGradeInput) -> Option<f64> {
     }
     let parts = rdm_parts(input);
     let weights = final_weights_of(&input.type_weights);
-    let sumatif_weight = if parts.sumatif.is_some() {
-        weights.sumatif
+    let summative_weight = if parts.summative.is_some() {
+        weights.summative
     } else {
         0.0
     };
@@ -106,13 +106,13 @@ pub fn calculate_subject_score(input: &SubjectGradeInput) -> Option<f64> {
     } else {
         0.0
     };
-    let total = sumatif_weight + sas_weight;
+    let total = summative_weight + sas_weight;
     if total <= 0.0 {
         return None;
     }
-    let sumatif_val = f64::from(parts.sumatif.unwrap_or(0));
+    let summative_val = f64::from(parts.summative.unwrap_or(0));
     let sas_val = f64::from(parts.sas.unwrap_or(0));
     Some(f64::from(round_half_up(
-        (sumatif_val * sumatif_weight + sas_val * sas_weight) / total,
+        (summative_val * summative_weight + sas_val * sas_weight) / total,
     )))
 }

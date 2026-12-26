@@ -22,7 +22,7 @@ pub(crate) async fn set_published_with_snapshot(
     guard_class_tx(&mut tx, class.classroom_id, class.semester_id).await?;
     let updated = sqlx::query(
         "UPDATE report_cards \
-         SET is_published = TRUE, rapor_snapshot = $1, updated_at = now() \
+         SET is_published = TRUE, print_snapshot = $1, updated_at = now() \
          WHERE id = $2 AND deleted_at IS NULL",
     )
     .bind(snapshot)
@@ -48,7 +48,7 @@ pub(crate) async fn set_unpublished_clear_snapshot(
     }
     let updated = sqlx::query(
         "UPDATE report_cards \
-         SET is_published = FALSE, rapor_snapshot = NULL, updated_at = now() \
+         SET is_published = FALSE, print_snapshot = NULL, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -76,7 +76,7 @@ pub(crate) async fn set_bulk_published_tx(
     for (card_id, snapshot) in items {
         let rows = sqlx::query(
             "UPDATE report_cards \
-             SET is_published = TRUE, rapor_snapshot = $1, updated_at = now() \
+             SET is_published = TRUE, print_snapshot = $1, updated_at = now() \
              WHERE id = $2 AND deleted_at IS NULL",
         )
         .bind(snapshot)
@@ -104,7 +104,7 @@ pub(crate) async fn set_bulk_unpublished_clear_snapshots(
     guard_class_tx(&mut tx, class.classroom_id, class.semester_id).await?;
     let rows = sqlx::query(
         "UPDATE report_cards \
-         SET is_published = FALSE, rapor_snapshot = NULL, updated_at = now() \
+         SET is_published = FALSE, print_snapshot = NULL, updated_at = now() \
          WHERE enrollment_id = ANY($1) AND is_published = TRUE AND deleted_at IS NULL",
     )
     .bind(enrollment_ids)

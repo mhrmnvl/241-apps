@@ -12,7 +12,7 @@ export interface MyScoreSubjectGroup {
   classroomCode: string
   semesterId: string
   passingScore: number | null
-  sumatif: StudentScoreItem[]
+  summative: StudentScoreItem[]
   asas: StudentScoreItem[]
 }
 
@@ -33,20 +33,20 @@ export function groupMyScoresBySubject(
         classroomCode: ta?.classroom?.code?.trim() || '-',
         semesterId: ta?.semesterId ?? row.enrollment?.semesterId ?? '',
         passingScore: ta?.passingScore ?? null,
-        sumatif: [],
+        summative: [],
         asas: [],
       }
       map.set(key, group)
     }
     if (row.assessmentItem?.type === 'FINAL') group.asas.push(row)
-    else group.sumatif.push(row)
+    else group.summative.push(row)
   }
   return Array.from(map.values()).sort((a, b) =>
     a.subjectName.localeCompare(b.subjectName, 'id', { numeric: true }),
   )
 }
 
-export function formatSumatifProgress(items: StudentScoreItem[]): string {
+export function formatSummativeProgress(items: StudentScoreItem[]): string {
   return items.length === 0 ? '-' : `${items.length} nilai`
 }
 
@@ -97,16 +97,16 @@ export function createMyScoreSubjectColumns(
       meta: { align: 'left', mobileLabel: 'Guru Pengampu' },
     },
     {
-      id: 'sumatif',
+      id: 'summative',
       header: 'Sumatif',
       size: 112,
       meta: {
         align: 'center',
         mobileLabel: 'Sumatif',
         mobileValue: (row: MyScoreSubjectGroup) =>
-          formatSumatifProgress(row.sumatif),
+          formatSummativeProgress(row.summative),
       },
-      cell: ({ row }) => formatSumatifProgress(row.original.sumatif),
+      cell: ({ row }) => formatSummativeProgress(row.original.summative),
     },
     {
       id: 'asas',
@@ -195,7 +195,7 @@ const noteColumn: DataTableColumnDef<StudentScoreItem> = {
   },
 }
 
-export const myScoreSumatifColumns: DataTableColumnDef<StudentScoreItem>[] = [
+export const myScoreSummativeColumns: DataTableColumnDef<StudentScoreItem>[] = [
   noColumn,
   nameColumn,
   {

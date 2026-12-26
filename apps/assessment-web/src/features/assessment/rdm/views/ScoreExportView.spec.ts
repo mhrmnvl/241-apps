@@ -28,7 +28,7 @@ const panelStub = (name: string) =>
       ),
   })
 
-async function mountAt(exportKind: 'sumatif' | 'sas') {
+async function mountAt(exportKind: 'summative' | 'sas') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -75,7 +75,7 @@ describe('ScoreExportView & parseAttachmentFilename', () => {
     document.body.innerHTML = ''
   })
 
-  it('auto-selects single assignment and shows import panel for sumatif and fill panel for sas', async () => {
+  it('auto-selects single assignment and shows import panel for summative and fill panel for sas', async () => {
     vi.spyOn(teachingAssignmentLookup, 'loadAssignments').mockResolvedValue({
       total: 1,
       rows: [
@@ -109,8 +109,8 @@ describe('ScoreExportView & parseAttachmentFilename', () => {
       ],
     })
 
-    const sumatif = await mountAt('sumatif')
-    expect(sumatif.find('[data-panel="RdmImportPanel"]').text()).toBe('ta-7a')
+    const summative = await mountAt('summative')
+    expect(summative.find('[data-panel="RdmImportPanel"]').text()).toBe('ta-7a')
 
     const sas = await mountAt('sas')
     expect(sas.find('[data-panel="RdmFillPanel"]').text()).toBe('ta-7a sas')
