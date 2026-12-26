@@ -33,6 +33,7 @@ const last = (wrapper: ReturnType<typeof mountSelects>) =>
 function mountSelects(props: {
   semesters: typeof semesters
   semesterId?: string
+  failed?: boolean
 }) {
   return mount(AcademicPeriodSelects, { props })
 }
@@ -71,5 +72,14 @@ describe('AcademicPeriodSelects', () => {
     years.vm.$emit('update:modelValue', 'ay-2026')
     await nextTick()
     expect(last(wrapper)).toBe('26-even')
+  })
+
+  it('says that the semesters failed to load and offers another try', async () => {
+    const wrapper = mountSelects({ semesters: [], failed: true })
+    expect(wrapper.get('[role="alert"]').text()).toContain(
+      'Daftar semester belum bisa dimuat',
+    )
+    await wrapper.get('[role="alert"] button').trigger('click')
+    expect(wrapper.emitted('retry')).toHaveLength(1)
   })
 })

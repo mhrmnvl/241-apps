@@ -200,6 +200,27 @@ async fn bulk_spp_bills_nobody_when_one_page_fails(pool: PgPool) -> TestResult {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn bulk_spp_bills_nobody_when_one_bill_fails(pool: PgPool) -> TestResult {
+    sqlx::raw_sql(
+        "CREATE FUNCTION refuse_fourth_bill() RETURNS trigger LANGUAGE plpgsql AS $$ \
+         BEGIN \
+           IF (SELECT count(*) FROM student_bills) >= 3 THEN RAISE EXCEPTION 'broken'; END IF; \
+           RETURN NEW; \
+         END $$; \
+         CREATE TRIGGER refuse_fourth_bill BEFORE INSERT ON student_bills \
+         FOR EACH ROW EXECUTE FUNCTION refuse_fourth_bill();",
+    )
+    .execute(&pool)
+    .await?;
+    let server = start_school(None).await;
+    let app = build_app(pool.clone(), &server.uri())?;
+    let (status, bills) = bill_everyone(&pool, &app).await?;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(bills, 0);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn references_answer_one_page_at_a_time(pool: PgPool) -> TestResult {
     let server = start_school(None).await;
     let app = build_app(pool, &server.uri())?;

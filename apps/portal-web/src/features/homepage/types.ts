@@ -19,13 +19,6 @@ export const SECTION_TITLES: Record<string, string> = {
   galeri: 'Galeri',
 }
 
-export const SECTION_LINKS: Record<string, string> = {
-  berita: '/news',
-  agenda: '/agenda',
-  pengumuman: '/announcements',
-  galeri: '/gallery',
-}
-
 export function isPostSummary(item: HomepageItem): item is PostSummary {
   return 'summary' in item && 'type' in item
 }

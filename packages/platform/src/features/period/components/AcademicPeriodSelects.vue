@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
+import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   type AcceptableValue,
@@ -18,7 +19,9 @@ import type { PeriodSemester } from '../types'
 const props = defineProps<{
   semesters: PeriodSemester[]
   fullWidth?: boolean
+  failed?: boolean
 }>()
+const emit = defineEmits<{ retry: [] }>()
 const semesterId = defineModel<string>('semesterId', { default: '' })
 
 const id = useId()
@@ -124,4 +127,19 @@ function chooseYear(value: AcceptableValue) {
       </SelectContent>
     </Select>
   </FloatingLabelField>
+  <p
+    v-if="failed"
+    role="alert"
+    class="flex items-center gap-2 text-control text-destructive"
+  >
+    Daftar semester belum bisa dimuat.
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      @click="emit('retry')"
+    >
+      Coba lagi
+    </Button>
+  </p>
 </template>

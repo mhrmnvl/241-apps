@@ -32,7 +32,7 @@ const firstName = computed(
 )
 
 const username = computed(() => store.user?.username ?? '')
-const agenda = ref<UpcomingAgenda[]>([])
+const agenda = ref<UpcomingAgenda[] | null>([])
 const agendaLoaded = ref(false)
 
 onMounted(async () => {

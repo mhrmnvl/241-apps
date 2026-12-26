@@ -1,6 +1,6 @@
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
-import type { OutgoingLetterMode, OutgoingLetterStatus } from '../types'
+import type { OutgoingLetterStatus } from '../types'
 
 const MAX_ARCHIVE_BYTES = 5 * 1024 * 1024
 const ALLOWED_ARCHIVE_TYPES = new Set([
@@ -38,12 +38,6 @@ export const OUTGOING_STATUS_VARIANTS: Record<
   RESERVED: 'warning',
   ISSUED: 'success',
   VOIDED: 'destructive',
-}
-
-export const OUTGOING_MODE_LABELS: Record<OutgoingLetterMode, string> = {
-  COMPOSED: 'Susun di Aplikasi',
-  EXTERNAL_UPLOAD: 'Arsip Eksternal',
-  RESERVED_ONLY: 'Reservasi Nomor',
 }
 
 export const reserveNumberZod = z.object({

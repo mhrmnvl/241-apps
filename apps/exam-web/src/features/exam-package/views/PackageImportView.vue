@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Download, FileSpreadsheet, FileUp } from '@lucide/vue'
-import { FileDropzone, PageCard } from '@mts241alikhlash/ui'
+import { FileDropzone, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Spinner } from '@mts241alikhlash/ui/spinner'
@@ -20,7 +20,7 @@ const router = useRouter()
 
 const packageId = computed(() => String(route.params.id ?? ''))
 const builder = usePackageBuilder(packageId)
-const { pkg, canEdit } = builder
+const { pkg, canEdit, loadFailed } = builder
 const loading = ref(true)
 const templateOpen = ref(false)
 
@@ -72,8 +72,14 @@ onMounted(init)
     @back="router.push(`/exam/packages/${packageId}`)"
   >
     <template v-if="!loading">
+      <ServiceUnavailable
+        v-if="loadFailed"
+        subject="Paket"
+        message="Terjadi gangguan saat mengambil data."
+        :retry="() => void init()"
+      />
       <div
-        v-if="!canEdit"
+        v-else-if="!canEdit"
         class="rounded-md border bg-muted/30 px-4 py-2 text-control"
         role="status"
       >

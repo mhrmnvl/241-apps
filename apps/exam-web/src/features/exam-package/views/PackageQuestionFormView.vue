@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AlertCircle, Info, Plus } from '@lucide/vue'
@@ -81,7 +81,13 @@ onMounted(form.init)
       </Button>
     </template>
 
-    <template v-if="!form.loading.value">
+    <ServiceUnavailable
+      v-if="form.loadFailed.value"
+      subject="Soal"
+      message="Terjadi gangguan saat mengambil data."
+      :retry="() => void form.init()"
+    />
+    <template v-else-if="!form.loading.value">
       <ApprovedEditNotice v-if="pkg?.status === 'APPROVED' && canEdit" />
 
       <QuestionFormEditSection

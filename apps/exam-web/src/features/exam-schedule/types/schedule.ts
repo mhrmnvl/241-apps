@@ -11,11 +11,7 @@ type Schemas = components['schemas']
 export { EXAM_CATEGORIES, EXAM_TYPES }
 export type { ExamCategory, ExamType }
 
-export const SCHEDULE_STATUSES = ['SCHEDULED', 'CANCELLED'] as const
-
 export type ExamScheduleStatus = Schemas['ExamScheduleDto']['status']
-
-export const SCHEDULE_KINDS = ['REGULAR', 'MAKEUP'] as const
 
 export type ExamScheduleKind = Schemas['ExamScheduleDto']['kind']
 

@@ -93,6 +93,7 @@ function retryHomepage() {
 
     <div
       v-else-if="isProfileError"
+      role="alert"
       class="landing-state-shell"
     >
       <div class="landing-state-card">

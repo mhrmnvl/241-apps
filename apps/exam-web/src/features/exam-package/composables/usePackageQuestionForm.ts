@@ -1,10 +1,8 @@
 import { computed, ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
-import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { examBankService } from '@/features/exam-bank/services/examBankService'
 import { useExamBankStore } from '@/features/exam-bank/stores/examBankStore'
 import {
-  QUESTION_TYPES,
   type NamedOption,
   type QuestionDetail,
   type QuestionDraft,
@@ -18,15 +16,19 @@ import {
 import { examPackageService } from '../services/examPackageService'
 import type { DraftCard, ExamPackageView } from '../types'
 import {
+  changeCardType,
   createDraftCard,
   parseQuestionPoints,
   saveDraftCards,
+  setCardDraft,
+  setCardPoints,
   snippetOfDraft,
   validateDraftCard,
 } from '../utils/questionCardHelpers'
 
 interface BuilderHandle {
   pkg: Ref<ExamPackageView | null>
+  loadFailed: Ref<boolean>
   notFound: Ref<boolean>
   load: () => Promise<void>
 }
@@ -49,6 +51,7 @@ export function usePackageQuestionForm(
   const teachers = ref<NamedOption[]>([])
   const saving = ref(false)
   const loading = ref(true)
+  const loadFailed = ref(false)
   const formError = ref<string | null>(null)
   const cards = ref<DraftCard[]>([createDraftCard()])
   const activeIndex = ref(0)
@@ -71,7 +74,18 @@ export function usePackageQuestionForm(
 
   async function init() {
     loading.value = true
+    loadFailed.value = false
+    try {
+      await load()
+    } catch {
+      loadFailed.value = true
+    }
+  }
+
+  async function load() {
     await builder.load()
+    loadFailed.value = builder.loadFailed.value
+    if (loadFailed.value) return
     if (builder.notFound.value) {
       await router.replace('/exam/packages')
       return
@@ -119,26 +133,8 @@ export function usePackageQuestionForm(
     activeIndex.value = Math.min(activeIndex.value, cards.value.length - 1)
   }
 
-  function setDraft(card: DraftCard, next: QuestionDraft) {
-    card.draft = next
-    card.error = null
-  }
-
-  function setCardPoints(card: DraftCard, value: string | number) {
-    card.draft = { ...card.draft, points: parseQuestionPoints(value) }
-    card.error = null
-  }
-
   function setEditPoints(value: string | number) {
     draft.value = { ...draft.value, points: parseQuestionPoints(value) }
-  }
-
-  function changeType(card: DraftCard, value: AcceptableValue) {
-    const next = QUESTION_TYPES.find((option) => option === value)
-    if (next === undefined) return
-    card.type = next
-    card.draft = { ...card.draft, content: emptyContent(next) }
-    card.error = null
   }
 
   async function saveEdit() {
@@ -210,6 +206,7 @@ export function usePackageQuestionForm(
     teachers,
     saving,
     loading,
+    loadFailed,
     formError,
     cards,
     validCards,
@@ -224,10 +221,10 @@ export function usePackageQuestionForm(
     selectCard,
     addCard,
     removeCard,
-    setDraft,
+    setDraft: setCardDraft,
     setCardPoints,
     setEditPoints,
-    changeType,
+    changeType: changeCardType,
     save,
     confirmSave,
   }

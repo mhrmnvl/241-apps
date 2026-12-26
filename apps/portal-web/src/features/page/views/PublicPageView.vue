@@ -44,6 +44,7 @@ const isNotFound = computed(() => {
 
   <div
     v-else-if="pageQuery.isError.value || !page"
+    role="alert"
     class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
   >
     Halaman sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

@@ -69,6 +69,7 @@ function selectScope(next: 'upcoming' | 'past') {
 
     <div
       v-else-if="agendasQuery.isError.value"
+      role="alert"
       class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
     >
       Agenda sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

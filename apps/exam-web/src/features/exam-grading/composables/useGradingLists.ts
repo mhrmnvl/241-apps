@@ -30,31 +30,6 @@ export function useGradingSchedules(
   return { ...list, schedules: list.items }
 }
 
-export function useGradingSessions(
-  scheduleId: Ref<string>,
-  status: Ref<string>,
-  page: Ref<number>,
-  pageSize: Ref<number>,
-) {
-  const list = usePagedList({
-    page,
-    pageSize,
-    scope: ['exam-grading', 'sessions'],
-    filters: { scheduleId, status },
-    fetchPage: (current, limit) =>
-      examGradingApi.getSessions(scheduleId.value, {
-        page: current,
-        limit,
-        status:
-          status.value === 'ALL'
-            ? undefined
-            : (status.value as ExamSessionStatus),
-      }),
-    errorMessage: 'Gagal memuat daftar siswa.',
-  })
-  return { ...list, sessions: list.items }
-}
-
 export interface GradingEventOption {
   id: string
   name: string

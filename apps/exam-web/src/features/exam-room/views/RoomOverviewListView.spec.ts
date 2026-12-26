@@ -117,6 +117,18 @@ describe('RoomOverviewListView', () => {
     wrapper.unmount()
   })
 
+  it('says so when the state of the rooms cannot be loaded', async () => {
+    permissions.add('exam-rooms.read-all')
+    loadAllEvents.mockResolvedValueOnce({ success: false, error: 'Ditolak.' })
+    loadOverview.mockResolvedValue({ success: false, error: 'Layanan mati.' })
+
+    const wrapper = mount(RoomOverviewListView, { global: { stubs } })
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Layanan mati.')
+    wrapper.unmount()
+  })
+
   it('keeps the full period drilldown for operators with exam-rooms.read-all', async () => {
     permissions.add('exam-rooms.read-all')
 

@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use jiff::civil::Date;
 use serde_json::json;
 use service_kit::error::AppError;
+use sqlx::{Acquire, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::bulk_spp_targets::{TargetStudent, load_and_validate_spp_fee_type, resolve_targets};
@@ -118,12 +119,13 @@ async fn issue_all_targets(
 ) -> Result<(Vec<StudentBillDto>, usize), AppError> {
     let mut skipped_count = 0usize;
     let mut created_bills = Vec::new();
+    let mut tx = state.pool.begin().await?;
     for target in targets {
         if already_billed.contains(&target.user_id) {
             skipped_count += 1;
             continue;
         }
-        match issue_single_spp(state, ctx, target).await {
+        match issue_single_spp(&mut tx, ctx, target).await {
             Ok(bill) => created_bills.push(bill),
             Err(AppError::Conflict(refusal)) if refusal.code == "DUPLICATE_BILL" => {
                 skipped_count += 1;
@@ -131,15 +133,16 @@ async fn issue_all_targets(
             Err(err) => return Err(err),
         }
     }
+    tx.commit().await?;
     Ok((created_bills, skipped_count))
 }
 
 async fn issue_single_spp(
-    state: &FinanceState,
+    run: &mut Transaction<'_, Postgres>,
     ctx: &BulkSppContext<'_>,
     target: &TargetStudent,
 ) -> Result<StudentBillDto, AppError> {
-    let mut tx = state.pool.begin().await?;
+    let mut tx = run.begin().await?;
     let created = issue_bill_in_tx(
         &mut tx,
         IssueBillInTxInput {

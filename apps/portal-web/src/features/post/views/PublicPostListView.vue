@@ -143,6 +143,7 @@ function clearFilters() {
 
     <div
       v-else-if="postsQuery.isError.value"
+      role="alert"
       class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
     >
       Konten sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

@@ -39,6 +39,7 @@ const limit = computed(() => albumsQuery.data.value?.meta.limit ?? 12)
 
     <div
       v-else-if="albumsQuery.isError.value"
+      role="alert"
       class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
     >
       Galeri sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

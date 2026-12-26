@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
@@ -37,7 +37,17 @@ const {
     back-label="Kembali ke daftar agenda"
     @back="void router.push({ name: 'admin-agenda' })"
   >
-    <div class="mx-auto w-full max-w-4xl space-y-4">
+    <ServiceUnavailable
+      v-if="detailQuery.isLoadingError.value"
+      subject="Agenda"
+      message="Terjadi gangguan saat mengambil isi agenda."
+      :retry="() => void detailQuery.refetch()"
+      :is-retrying="detailQuery.isFetching.value"
+    />
+    <div
+      v-else
+      class="mx-auto w-full max-w-4xl space-y-4"
+    >
       <Alert
         v-if="conflictDetected"
         variant="destructive"
@@ -101,7 +111,10 @@ const {
         />
       </div>
     </div>
-    <template #footer>
+    <template
+      v-if="!detailQuery.isLoadingError.value"
+      #footer
+    >
       <Button
         type="button"
         variant="outline"

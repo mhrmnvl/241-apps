@@ -29,6 +29,7 @@ defineProps<{
       />
       <p
         v-else-if="error"
+        role="alert"
         class="text-destructive"
         data-testid="card-error"
       >

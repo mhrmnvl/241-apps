@@ -96,8 +96,7 @@ onMounted(proceed)
   >
     <div
       class="w-full max-w-md rounded-2xl border bg-card p-6 text-center shadow-sm sm:p-8"
-      role="status"
-      aria-live="polite"
+      :role="isPendingState ? 'status' : 'alert'"
     >
       <div class="mb-6 flex items-center justify-center gap-2.5">
         <AuthLogo size="sm" />

@@ -11,13 +11,21 @@ const semesterId = defineModel<string>('semesterId', { default: '' })
 
 const { can } = useRoleGuard()
 const semesters = ref<Semester[]>([])
+const failed = ref(false)
 
-onMounted(async () => {
+async function load() {
   if (!can('semesters.read')) return
-  semesters.value = await fetchAllPages((page, limit) =>
-    semesterApi.getSemesters({ page, limit }),
-  ).catch(() => [])
-})
+  failed.value = false
+  try {
+    semesters.value = await fetchAllPages((page, limit) =>
+      semesterApi.getSemesters({ page, limit }),
+    )
+  } catch {
+    failed.value = true
+  }
+}
+
+onMounted(load)
 </script>
 
 <template>
@@ -25,5 +33,7 @@ onMounted(async () => {
     v-model:semester-id="semesterId"
     :semesters="semesters"
     :full-width="fullWidth"
+    :failed="failed"
+    @retry="load"
   />
 </template>

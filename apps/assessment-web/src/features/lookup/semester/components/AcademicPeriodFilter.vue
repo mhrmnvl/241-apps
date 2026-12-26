@@ -20,5 +20,7 @@ const available = computed(
     v-model:semester-id="semesterId"
     :semesters="available"
     :full-width="fullWidth"
+    :failed="semestersQuery.isLoadingError.value"
+    @retry="semestersQuery.refetch()"
   />
 </template>

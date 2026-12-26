@@ -1,6 +1,5 @@
 import type { BadgeVariants } from '@mts241alikhlash/ui/badge'
 import type {
-  AdmissionDocumentRequirement,
   AdmissionDocumentStatus,
   AdmissionPaymentStatus,
   AdmissionStatus,
@@ -44,15 +43,6 @@ export const DOCUMENT_STATUS_VARIANTS: Record<
   PENDING: 'warning',
   APPROVED: 'success',
   REJECTED: 'destructive',
-}
-
-export const DOCUMENT_REQUIREMENT_LABELS: Record<
-  AdmissionDocumentRequirement,
-  string
-> = {
-  REQUIRED: 'Wajib saat pendaftaran',
-  LATER: 'Susulan',
-  OPTIONAL: 'Opsional',
 }
 
 export const PAYMENT_STATUS_LABELS: Record<AdmissionPaymentStatus, string> = {

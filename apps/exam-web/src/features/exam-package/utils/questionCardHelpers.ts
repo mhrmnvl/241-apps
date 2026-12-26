@@ -1,3 +1,5 @@
+import type { AcceptableValue } from '@mts241alikhlash/ui/select'
+import { QUESTION_TYPES, type QuestionDraft } from '@/features/exam-bank/types'
 import {
   cleanContent,
   emptyContent,
@@ -59,4 +61,20 @@ export async function saveDraftCards(
     if (!result.success) card.error = result.error
   }
   return cards.filter((card) => card.error !== null)
+}
+
+export function setCardDraft(card: DraftCard, next: QuestionDraft) {
+  card.draft = next
+  card.error = null
+}
+
+export function setCardPoints(card: DraftCard, value: string | number) {
+  setCardDraft(card, { ...card.draft, points: parseQuestionPoints(value) })
+}
+
+export function changeCardType(card: DraftCard, value: AcceptableValue) {
+  const next = QUESTION_TYPES.find((option) => option === value)
+  if (next === undefined) return
+  card.type = next
+  setCardDraft(card, { ...card.draft, content: emptyContent(next) })
 }

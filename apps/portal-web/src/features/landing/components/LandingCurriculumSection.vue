@@ -77,6 +77,7 @@ const {
 
       <div
         v-else-if="error"
+        role="alert"
         class="curriculum-state curriculum-state--error"
       >
         <p class="state-title">

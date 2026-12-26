@@ -53,8 +53,8 @@ const fieldId = useId()
       </DialogHeader>
       <DialogBody class="space-y-4">
         <AcademicPeriodFilter
-          :model-value="semesterId"
-          @update:model-value="emit('update:semesterId', $event)"
+          :semester-id="semesterId"
+          @update:semester-id="emit('update:semesterId', $event)"
         />
         <FloatingLabelField
           label="Status"
