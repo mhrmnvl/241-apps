@@ -64,9 +64,10 @@ function composeConfig(tags, extra = {}) {
 }
 
 const compose = composeConfig(TAGS)
-const containers = Object.entries(compose.services)
-const live = (suffix) =>
-  Object.keys(compose.services)
+const everywhere = composeConfig(TAGS, { COMPOSE_PROFILES: 'dev' })
+const containers = Object.entries(everywhere.services)
+const live = (suffix, { services } = everywhere) =>
+  Object.keys(services)
     .filter((name) => name.endsWith(suffix))
     .map((name) => name.slice(0, -suffix.length))
     .sort()
@@ -77,8 +78,13 @@ describe('names', () => {
     expect([...live('-web'), ...notLive.apps].sort()).toEqual(APPS)
   })
 
-  test('the live apps are the ones with an address', () => {
-    expect(Object.keys(apps).sort()).toEqual(live('-web'))
+  test('each site runs the apps that have an address there', () => {
+    const named = (site) =>
+      Object.keys(apps)
+        .filter((name) => apps[name][site])
+        .sort()
+    expect(named('dev')).toEqual(live('-web'))
+    expect(named('host')).toEqual(live('-web', compose))
   })
 
   test('nothing but the gateway, services and apps runs', () => {
@@ -147,7 +153,9 @@ describe('containers', () => {
       '/etc/241-apps/services',
     ])
     for (const name of live('-service'))
-      expect(compose.services[`${name}-service`].environment.OWNER).toBe(name)
+      expect(everywhere.services[`${name}-service`].environment.OWNER).toBe(
+        name,
+      )
   })
 
   test('networks exist already, and only assessment reaches RDM', () => {
@@ -211,6 +219,7 @@ describe('the dev site', () => {
 
   test('has its own project, port, networks, images and memory', () => {
     const dev = composeConfig(TAGS, { ...values, SETTINGS_DIR: settings })
+    expect(Object.keys(dev.services)).toEqual(Object.keys(everywhere.services))
     expect(dev.name).toBe('241-apps-dev')
     expect(Object.values(dev.networks)).toEqual([
       expect.objectContaining({ name: '241-apps-dev', external: true }),
@@ -222,7 +231,7 @@ describe('the dev site', () => {
     for (const [name, container] of Object.entries(dev.services)) {
       expect(container.image).toBe(`ghcr.io/mhrmnvl/241-apps/${name}:${name}`)
       expect(container.cgroup_parent).toBe('mts241dev.slice')
-      expect(compose.services[name].cgroup_parent).toBeUndefined()
+      expect(everywhere.services[name].cgroup_parent).toBeUndefined()
     }
   })
 
@@ -244,10 +253,9 @@ describe('the dev site', () => {
   })
 
   test('has one address for each app, none of production', () => {
-    const production = Object.values(apps).flatMap((app) => [
-      app.host,
-      ...(app.redirects ?? []),
-    ])
+    const production = Object.values(apps)
+      .filter((app) => app.host)
+      .flatMap((app) => [app.host, ...(app.redirects ?? [])])
     const names = Object.values(apps).map((app) => app.dev)
     for (const name of names)
       expect(name).toMatch(/^dev-[a-z]+\.mts241alikhlash\.sch\.id$/)

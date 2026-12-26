@@ -60,8 +60,8 @@ describe('gateway', () => {
   test.each(Object.entries(hosts.apps))(
     '%s sends every prefix of its services to them',
     (app, { host, dev }) => {
-      const block = serverBlock(config, host)
-      expect(serverBlock(config, dev) === block).toBe(true)
+      const block = serverBlock(config, dev)
+      expect(!host || serverBlock(config, host) === block).toBe(true)
       expect(block).toContain(`proxy_pass http://${app}_web;`)
       for (const [service, { prefixes }] of Object.entries(SERVICE_ROUTES))
         for (const prefix of prefixes) {
@@ -139,6 +139,18 @@ test('there is one health check for each live service', () => {
     const [host, url] = line.split(' ')
     expect(serverBlock(config, host)).toContain(`location = ${url} {`)
   }
+})
+
+test('a service is checked at an address of production when it has one', () => {
+  const entry = (app) => ({ dev: `dev-${app}.test` })
+  const text = renderHealthChecks({
+    hosts: {
+      apps: { a: entry('a'), b: { ...entry('b'), host: 'b.test' } },
+      notLive: { apps: [], services: [] },
+    },
+    apps: { a: { services: ['one', 'two'] }, b: { services: ['two'] } },
+  })
+  expect(text).toBe('dev-a.test /health/one\nb.test /health/two\n')
 })
 
 test('--check finds a change by hand', () => {

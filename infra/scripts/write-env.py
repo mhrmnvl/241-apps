@@ -55,7 +55,8 @@ def example(service):
 
 def live_services():
     text = (ROOT / "infra/compose/compose.yaml").read_text(encoding="utf-8")
-    return re.findall(r"^  ([a-z]+)-service:$", text, re.M)
+    blocks = re.findall(r"^  ([a-z]+)-service:\n((?:    .*\n)*)", text, re.M)
+    return [service for service, block in blocks if DEV or "profiles: [dev]" not in block]
 
 
 def parse(raw):
@@ -100,11 +101,17 @@ def random_value():
     return base64.urlsafe_b64encode(os.urandom(48)).decode()
 
 
+def sso_apps():
+    text = (ROOT / "services/identity-service/catalog/module_apps.json").read_text(encoding="utf-8")
+    return {app["key"] for app in json.loads(text)["ssoApps"]}
+
+
 def from_hosts(name, service):
     apps = json.loads((ROOT / "infra/hosts.json").read_text(encoding="utf-8"))["apps"]
-    origins = {app: "https://" + entry["dev" if DEV else "host"] for app, entry in apps.items()}
+    site = "dev" if DEV else "host"
+    origins = {app: "https://" + entry[site] for app, entry in apps.items() if site in entry}
     if name == "SSO_APPS":
-        return ",".join("%s=%s/oauth/callback" % pair for pair in origins.items())
+        return ",".join("%s=%s/oauth/callback" % pair for pair in origins.items() if pair[0] in sso_apps())
     if name == "SSO_ACCOUNTS_ORIGIN":
         return origins["account"]
     if name == "PORTAL_BASE_URL":

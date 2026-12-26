@@ -174,7 +174,8 @@ while read -r host; do
     grep -q "Sedang Pemeliharaan" "$tmp/body" || fail "$host does not show the page"
   done
 done < <(python3 -c 'import json
-for app in json.load(open("infra/hosts.json"))["apps"].values(): print(*[app["host"], *app.get("redirects", [])], sep="\n")')
+for app in json.load(open("infra/hosts.json"))["apps"].values():
+    if "host" in app: print(*[app["host"], *app.get("redirects", [])], sep="\n")')
 grep -qF 'Perkiraan selesai: &lt;b&gt;pukul 12.00&lt;/b&gt; &amp; &quot;nanti&quot;.' "$tmp/body" || fail "the time is missing or not escaped"
 if grep -qE '(src|href)=|@import|url\(' "$tmp/body"; then fail "the page loads something from outside"; fi
 expect "the page itself" "$(ask "$exam" /pemeliharaan/halaman)" 404
