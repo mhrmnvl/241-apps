@@ -1,11 +1,9 @@
-import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
 import { TimerReset } from '@lucide/vue'
 import type { SeatedStudent } from '../services/examEventService'
-import type { SupervisorSlot, UserOption } from '../types'
+import type { UserOption } from '../types'
 import { seatLabel } from '../types'
 
 export const supervisorDisplayName = (
@@ -99,71 +97,6 @@ export function buildSeatColumns(
                   onClick: () => options.onFlag(row.original),
                 },
               ],
-            })
-          : null,
-    },
-  ]
-}
-
-export interface SupervisorColumnOptions {
-  canSubstitute: boolean
-  userName: (userId: string | null) => string
-  onSubstitute: (slot: SupervisorSlot) => void
-}
-
-export function buildSupervisorColumns(
-  options: SupervisorColumnOptions,
-): DataTableColumnDef<SupervisorSlot>[] {
-  return [
-    {
-      id: 'window',
-      header: 'Jam',
-      meta: { align: 'left', strong: true },
-      cell: ({ row }) =>
-        h(
-          'span',
-          formatDateTimeRange(row.original.startsAt, row.original.endsAt),
-        ),
-    },
-    {
-      id: 'scheduled',
-      header: 'Dijadwalkan',
-      meta: {
-        mobileLabel: 'Dijadwalkan',
-        mobileValue: (row: SupervisorSlot) =>
-          options.userName(row.scheduledUserId ?? null),
-      },
-      cell: ({ row }) => options.userName(row.original.scheduledUserId ?? null),
-    },
-    {
-      id: 'actual',
-      header: 'Bertugas',
-      meta: {
-        mobileLabel: 'Bertugas',
-        mobileValue: (row: SupervisorSlot) =>
-          options.userName(row.actualUserId ?? null),
-      },
-      cell: ({ row }) => {
-        const substituted =
-          row.original.actualUserId !== row.original.scheduledUserId
-        return substituted
-          ? h('span', { class: 'flex items-center gap-2' }, [
-              options.userName(row.original.actualUserId ?? null),
-              h(Badge, { variant: 'outline' }, () => 'Pengganti'),
-            ])
-          : options.userName(row.original.actualUserId ?? null)
-      },
-    },
-    {
-      id: 'actions',
-      header: 'Aksi',
-      enableSorting: false,
-      cell: ({ row }) =>
-        options.canSubstitute
-          ? h(ActionCell, {
-              editLabel: 'Ganti',
-              hideDelete: true,
-              onEdit: () => options.onSubstitute(row.original),
             })
           : null,
     },

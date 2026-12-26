@@ -102,12 +102,6 @@ const REPORT_STATUS_LABELS: Record<RoomReportStatus, string> = {
   VERIFIED: 'Terverifikasi',
 }
 
-const CONDITION_LABELS: Record<RoomExecutionCondition, string> = {
-  SMOOTH: 'Berjalan lancar',
-  TECHNICAL_ISSUE: 'Ada kendala teknis',
-  DISCIPLINARY_NOTE: 'Ada catatan kedisiplinan',
-}
-
 const EVENT_LABELS: Record<string, string> = {
   APP_EXIT: 'Keluar aplikasi',
   APP_BACKGROUND: 'Aplikasi ke latar',
@@ -142,9 +136,6 @@ export const monitorStatusLabel = (status: MonitorStatus): string =>
 
 export const reportStatusLabel = (status: RoomReportStatus): string =>
   REPORT_STATUS_LABELS[status]
-
-export const conditionLabel = (condition: RoomExecutionCondition): string =>
-  CONDITION_LABELS[condition]
 
 export const eventLabel = (type?: string | null): string =>
   type == null ? 'Kejadian' : (EVENT_LABELS[type] ?? type)

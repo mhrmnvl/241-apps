@@ -13,12 +13,6 @@ export function formatRemaining(ms: number): string {
 
 export type ExamGroup = 'OPEN' | 'UPCOMING' | 'FINISHED'
 
-export const GROUP_LABEL: Record<ExamGroup, string> = {
-  OPEN: 'Bisa dikerjakan',
-  UPCOMING: 'Akan datang',
-  FINISHED: 'Selesai',
-}
-
 export function groupExams(exams: MyExam[]): Record<ExamGroup, MyExam[]> {
   const groups: Record<ExamGroup, MyExam[]> = {
     OPEN: [],
