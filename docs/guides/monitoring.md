@@ -49,6 +49,7 @@ Container Health does not fire for a stopped container. Add a monitor for every 
 ## Limits
 
 - Only running containers are reported, and only those with a health check can become unhealthy. A stopped container without a `/health` URL raises no alert.
+- A running container is checked once a minute and becomes unhealthy after three failures, so this alert comes about three minutes after the fault. The checks of 50 containers every 15 seconds took most of the CPU time of the idle server.
 - A server that is completely down cannot send its own alert, because the hub runs on the same server.
 
 Backup failures are reported by the backup scripts, not by Beszel.
