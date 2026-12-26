@@ -136,6 +136,7 @@ export function useRdmSetting() {
     sumatifTypes,
     sasType,
     loading: settingsQuery.isPending,
+    fetching: settingsQuery.isFetching,
     saving: saveMutation.isPending,
     loadError,
     saveError,

@@ -106,6 +106,10 @@ describe('RdmSettingView', () => {
   it('hides account section when assessment-items.rdm permission is missing', async () => {
     permissionsState.granted = new Set(['assessment-settings.read'])
     const getAccountSpy = vi.spyOn(rdmApi, 'getAccount')
+    vi.spyOn(rdmApi, 'getSettings').mockResolvedValue({
+      sumatifTypes: ['DAILY'],
+      sasType: 'FINAL',
+    })
 
     const wrapper = mountView()
     await flushPromises()
@@ -113,5 +117,112 @@ describe('RdmSettingView', () => {
     expect(getAccountSpy).not.toHaveBeenCalled()
     expect(wrapper.text()).not.toContain('Atur Akun')
     wrapper.unmount()
+  })
+
+  describe('score types', () => {
+    const setting = {
+      sumatifTypes: ['DAILY', 'ASSIGNMENT'],
+      sasType: 'FINAL',
+    } as const
+
+    function row(wrapper: ReturnType<typeof mountView>, name: string) {
+      return wrapper.get(
+        `[role="checkbox"][aria-label="${name} untuk Sumatif"]`,
+      )
+    }
+
+    beforeEach(() => {
+      permissionsState.granted = new Set([
+        'assessment-settings.read',
+        'assessment-settings.update',
+      ])
+      vi.spyOn(rdmApi, 'getSettings').mockResolvedValue({
+        sumatifTypes: [...setting.sumatifTypes],
+        sasType: setting.sasType,
+      })
+    })
+
+    it('saves the chosen types and never offers the SAS type for Sumatif', async () => {
+      const update = vi
+        .spyOn(rdmApi, 'updateSettings')
+        .mockImplementation((payload) => Promise.resolve(payload))
+      const wrapper = mountView()
+      await flushPromises()
+
+      expect(row(wrapper, 'Tugas').attributes('aria-checked')).toBe('true')
+      expect(row(wrapper, 'ASAS').attributes('disabled')).toBeDefined()
+
+      await row(wrapper, 'Tugas').trigger('click')
+      await wrapper.get('form#rdm-setting-form').trigger('submit')
+      await flushPromises()
+
+      expect(update).toHaveBeenCalledWith({
+        sumatifTypes: ['DAILY'],
+        sasType: 'FINAL',
+      })
+      wrapper.unmount()
+    })
+
+    it('takes the new SAS type out of Sumatif', async () => {
+      const update = vi
+        .spyOn(rdmApi, 'updateSettings')
+        .mockImplementation((payload) => Promise.resolve(payload))
+      const wrapper = mountView()
+      await flushPromises()
+
+      await wrapper.get('[role="radio"][value="DAILY"]').trigger('click')
+      await wrapper.get('form#rdm-setting-form').trigger('submit')
+      await flushPromises()
+
+      expect(update).toHaveBeenCalledWith({
+        sumatifTypes: ['ASSIGNMENT'],
+        sasType: 'DAILY',
+      })
+      wrapper.unmount()
+    })
+
+    it('cannot be saved without a type for Sumatif', async () => {
+      const wrapper = mountView()
+      await flushPromises()
+
+      await row(wrapper, 'Tugas').trigger('click')
+      await row(wrapper, 'Harian').trigger('click')
+      await flushPromises()
+
+      expect(
+        wrapper
+          .get('button[type="submit"][form="rdm-setting-form"]')
+          .attributes('disabled'),
+      ).toBeDefined()
+      wrapper.unmount()
+    })
+
+    it('only shows the setting to someone who may not change it', async () => {
+      permissionsState.granted = new Set(['assessment-settings.read'])
+      const wrapper = mountView()
+      await flushPromises()
+
+      expect(row(wrapper, 'Tugas').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('button[type="submit"]').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('offers another try when the setting does not load', async () => {
+      const load = vi
+        .spyOn(rdmApi, 'getSettings')
+        .mockRejectedValue(new Error('down'))
+      const wrapper = mountView()
+      await flushPromises()
+      const before = load.mock.calls.length
+
+      await wrapper
+        .findAll('button')
+        .find((button) => button.text().includes('Coba'))
+        ?.trigger('click')
+
+      expect(load.mock.calls.length).toBe(before + 1)
+      expect(wrapper.find('form#rdm-setting-form').exists()).toBe(false)
+      wrapper.unmount()
+    })
   })
 })
