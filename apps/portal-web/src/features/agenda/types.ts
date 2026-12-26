@@ -12,6 +12,7 @@ export interface AgendaListQuery {
   page?: number
   limit?: number
   search?: string
+  includeDeleted?: boolean
 }
 
 export interface PublicAgendaListQuery {

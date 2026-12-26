@@ -191,6 +191,13 @@
             "format": "date-time",
             "type": "string"
           },
+          "deletedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "type": "string"
           },
@@ -486,6 +493,13 @@
               "createdAt": {
                 "format": "date-time",
                 "type": "string"
+              },
+              "deletedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "description": {
                 "type": "string"
@@ -3641,6 +3655,13 @@
                 "createdAt": {
                   "format": "date-time",
                   "type": "string"
+                },
+                "deletedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "description": {
                   "type": "string"

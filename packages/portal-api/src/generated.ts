@@ -1041,6 +1041,8 @@ export interface components {
             coverImageUrl?: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            deletedAt?: string | null;
             description: string;
             /** Format: date-time */
             endTime: string;
@@ -1127,6 +1129,8 @@ export interface components {
                 coverImageUrl?: string | null;
                 /** Format: date-time */
                 createdAt: string;
+                /** Format: date-time */
+                deletedAt?: string | null;
                 description: string;
                 /** Format: date-time */
                 endTime: string;
@@ -1991,6 +1995,8 @@ export interface components {
                 coverImageUrl?: string | null;
                 /** Format: date-time */
                 createdAt: string;
+                /** Format: date-time */
+                deletedAt?: string | null;
                 description: string;
                 /** Format: date-time */
                 endTime: string;

@@ -55,6 +55,7 @@ pub(crate) struct AgendaAdminDto {
     pub version: i32,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,6 +83,7 @@ pub(crate) struct AgendaRecord {
     pub version: i32,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
 }
 
 pub(crate) fn media_url(file_id: Option<Uuid>) -> Option<String> {
@@ -123,5 +125,6 @@ pub(crate) fn to_admin_dto(row: AgendaRecord) -> AgendaAdminDto {
         version: row.version,
         created_at: row.created_at,
         updated_at: row.updated_at,
+        deleted_at: row.deleted_at,
     }
 }

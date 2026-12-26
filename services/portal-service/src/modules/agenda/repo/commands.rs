@@ -39,7 +39,7 @@ pub(crate) async fn insert_agenda_tx(
         "INSERT INTO portal_agenda_entries
            (title, slug, description, start_time, end_time, location, cover_file_id, status, author_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, 'DRAFT', $8)
-         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at",
+         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at, deleted_at",
     )
     .bind(params.title)
     .bind(params.slug)
@@ -71,7 +71,7 @@ pub(crate) async fn update_agenda_fields_tx(
              version = version + 1,
              updated_at = $10
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL
-         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at",
+         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at, deleted_at",
     )
     .bind(params.id)
     .bind(params.expected_version)

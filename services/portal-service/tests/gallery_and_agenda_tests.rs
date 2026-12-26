@@ -922,6 +922,15 @@ async fn assert_agenda_publish_archive(
     Ok(())
 }
 
+async fn as_editor(
+    app: &Router,
+    method: Method,
+    path: &str,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let (status, _, body) = send_json(app, method, path, Some("tok-portal"), None).await?;
+    Ok((status, body))
+}
+
 async fn assert_agenda_delete_and_restore(
     app: &Router,
     pool: &PgPool,
@@ -929,26 +938,22 @@ async fn assert_agenda_delete_and_restore(
     slug1: &str,
     cover_id: Uuid,
 ) -> TestResult {
-    let (st_rest_active, _, _) = send_json(
-        app,
-        Method::POST,
-        &format!("/portal/agenda/{id1}/restore"),
-        Some("tok-portal"),
-        None,
-    )
-    .await?;
+    let one = format!("/portal/agenda/{id1}");
+    let restore = format!("{one}/restore");
+    let (st_rest_active, _) = as_editor(app, Method::POST, &restore).await?;
     assert_eq!(st_rest_active, StatusCode::BAD_REQUEST);
 
-    let (st_rm, _, _) = send_json(
-        app,
-        Method::DELETE,
-        &format!("/portal/agenda/{id1}"),
-        Some("tok-portal"),
-        None,
-    )
-    .await?;
+    let (st_rm, _) = as_editor(app, Method::DELETE, &one).await?;
     assert_eq!(st_rm, StatusCode::NO_CONTENT);
     assert_media_reachable(app, cover_id, false).await?;
+
+    let (_, trash) = as_editor(app, Method::GET, "/portal/agenda?includeDeleted=true").await?;
+    let rows = trash["data"].as_array().ok_or("agenda rows")?;
+    let removed = rows
+        .iter()
+        .find(|row| row["id"] == id1)
+        .ok_or("removed agenda")?;
+    assert!(removed["deletedAt"].is_string());
 
     let uuid1 = Uuid::parse_str(id1)?;
     sqlx::query(
@@ -958,16 +963,10 @@ async fn assert_agenda_delete_and_restore(
     .execute(pool)
     .await?;
 
-    let (st_rest, _, restored) = send_json(
-        app,
-        Method::POST,
-        &format!("/portal/agenda/{id1}/restore"),
-        Some("tok-portal"),
-        None,
-    )
-    .await?;
+    let (st_rest, restored) = as_editor(app, Method::POST, &restore).await?;
     assert_eq!(st_rest, StatusCode::OK);
     assert_eq!(restored["data"]["status"], "PUBLISHED");
+    assert_eq!(restored["data"]["deletedAt"], Value::Null);
 
     let (st_view, _, viewed) = send_json(
         app,
