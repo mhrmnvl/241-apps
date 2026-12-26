@@ -19,6 +19,7 @@ export const agendaApi = {
             page: query.page,
             limit: query.limit,
             search: query.search || undefined,
+            includeDeleted: query.includeDeleted,
           },
         },
       }),
@@ -58,6 +59,23 @@ export const agendaApi = {
       portalClient.POST('/portal/agenda/{id}/unpublish', {
         params: { path: { id } },
         body,
+      }),
+    )
+  },
+
+  archive(id: string, body: AgendaVersionInput): Promise<AgendaAdmin> {
+    return unwrap(
+      portalClient.POST('/portal/agenda/{id}/archive', {
+        params: { path: { id } },
+        body,
+      }),
+    )
+  },
+
+  restore(id: string): Promise<AgendaAdmin> {
+    return unwrap(
+      portalClient.POST('/portal/agenda/{id}/restore', {
+        params: { path: { id } },
       }),
     )
   },

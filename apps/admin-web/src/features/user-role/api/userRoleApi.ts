@@ -5,6 +5,7 @@ import type {
   UpdatedUser,
   UpdateUserPayload,
   UserAccount,
+  UserSession,
 } from '../types'
 
 export const userRoleApi = {
@@ -27,6 +28,27 @@ export const userRoleApi = {
       identityClient.PATCH('/users/{id}', {
         params: { path: { id } },
         body,
+      }),
+    ),
+
+  unlockUser: (id: string) =>
+    unwrap<void>(
+      identityClient.POST('/users/{id}/unlock', {
+        params: { path: { id } },
+      }),
+    ),
+
+  listSessions: (userId: string) =>
+    unwrap<UserSession[]>(
+      identityClient.GET('/sessions/users/{userId}', {
+        params: { path: { userId } },
+      }),
+    ),
+
+  revokeSessions: (userId: string) =>
+    unwrap<void>(
+      identityClient.POST('/sessions/users/{userId}/revoke-all', {
+        params: { path: { userId } },
       }),
     ),
 

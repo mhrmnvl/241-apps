@@ -1670,6 +1670,8 @@ export interface components {
                 isActive: boolean;
                 /** Format: date-time */
                 lastLoginAt?: string | null;
+                /** Format: date-time */
+                lockedUntil?: string | null;
                 name?: string | null;
                 roles: components["schemas"]["UserRoleDto"][];
                 /** Format: date-time */
@@ -2175,6 +2177,8 @@ export interface components {
                 isActive: boolean;
                 /** Format: date-time */
                 lastLoginAt?: string | null;
+                /** Format: date-time */
+                lockedUntil?: string | null;
                 name?: string | null;
                 roles: components["schemas"]["UserRoleDto"][];
                 /** Format: date-time */
@@ -2631,6 +2635,8 @@ export interface components {
             isActive: boolean;
             /** Format: date-time */
             lastLoginAt?: string | null;
+            /** Format: date-time */
+            lockedUntil?: string | null;
             name?: string | null;
             roles: components["schemas"]["UserRoleDto"][];
             /** Format: date-time */

@@ -26,6 +26,7 @@
     "@lucide/vue": "catalog:",
     "@mts241alikhlash/academic-api": "workspace:*",
     "@mts241alikhlash/assessment-api": "workspace:*",
+    "@mts241alikhlash/employee-api": "workspace:*",
     "@mts241alikhlash/platform": "workspace:*",
     "@mts241alikhlash/student-api": "workspace:*",
     "@mts241alikhlash/ui": "workspace:*",

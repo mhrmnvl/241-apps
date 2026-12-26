@@ -17,5 +17,6 @@ export const queryKeys = {
   schoolUnitTypes: ['school-unit-types'] as const,
   users: ['users'] as const,
   usersById: <A>(userId: A) => ['users', userId] as const,
+  usersSessions: <A>(userId: A) => ['users', userId, 'sessions'] as const,
   usersList: <A>(params: A) => ['users', params] as const,
 }

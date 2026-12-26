@@ -1,7 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { ArrowDownToLine, Send } from '@lucide/vue'
+import { Archive, ArrowDownToLine, RotateCcw, Send } from '@lucide/vue'
 import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { PUBLISH_STATUS_LABELS } from '@/shared/publishStatus'
@@ -14,6 +14,8 @@ export interface AgendaColumnHandlers {
   onEdit: (agenda: AgendaAdmin) => void
   onPublish: (agenda: AgendaAdmin) => void
   onUnpublish: (agenda: AgendaAdmin) => void
+  onArchive: (agenda: AgendaAdmin) => void
+  onRestore: (agenda: AgendaAdmin) => void
   onDelete: (agenda: AgendaAdmin) => Promise<void>
 }
 
@@ -47,14 +49,16 @@ export function createAgendaColumns(
       header: 'Status',
       meta: { mobileLabel: 'Status' },
       cell: ({ row }) =>
-        h(
-          Badge,
-          {
-            variant:
-              row.original.status === 'PUBLISHED' ? 'default' : 'secondary',
-          },
-          () => PUBLISH_STATUS_LABELS[row.original.status],
-        ),
+        row.original.deletedAt
+          ? h(Badge, { variant: 'destructive' }, () => 'Terhapus')
+          : h(
+              Badge,
+              {
+                variant:
+                  row.original.status === 'PUBLISHED' ? 'default' : 'secondary',
+              },
+              () => PUBLISH_STATUS_LABELS[row.original.status],
+            ),
     },
     {
       id: 'actions',
@@ -63,6 +67,22 @@ export function createAgendaColumns(
       meta: { align: 'center' },
       cell: ({ row }) => {
         const agenda = row.original
+        if (agenda.deletedAt) {
+          return h(ActionCell, {
+            hideEdit: true,
+            hideDelete: true,
+            items: handlers.canDelete
+              ? [
+                  {
+                    label: 'Pulihkan',
+                    icon: RotateCcw,
+                    onClick: () => handlers.onRestore(agenda),
+                  },
+                ]
+              : [],
+          })
+        }
+
         const items = []
         if (handlers.canPublish) {
           if (agenda.status === 'PUBLISHED') {
@@ -70,6 +90,11 @@ export function createAgendaColumns(
               label: 'Tarik ke draf',
               icon: ArrowDownToLine,
               onClick: () => handlers.onUnpublish(agenda),
+            })
+            items.push({
+              label: 'Arsipkan',
+              icon: Archive,
+              onClick: () => handlers.onArchive(agenda),
             })
           } else {
             items.push({
@@ -85,7 +110,8 @@ export function createAgendaColumns(
           hideEdit: !handlers.canUpdate,
           hideDelete: !handlers.canDelete,
           deleteTitle: `Hapus agenda "${agenda.title}"?`,
-          deleteDescription: 'Agenda yang dihapus tidak akan tampil di portal.',
+          deleteDescription:
+            'Agenda tidak lagi tampil di portal dan dapat dipulihkan dari tempat sampah.',
           items,
           onEdit: () => handlers.onEdit(agenda),
           onDelete: confirmedDelete(() => handlers.onDelete(agenda)),

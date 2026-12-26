@@ -25,7 +25,8 @@ pub(super) const SELECT_AGENDA_COLUMNS: &str = "
    a.author_id,
    a.version,
    a.created_at,
-   a.updated_at ";
+   a.updated_at,
+   a.deleted_at ";
 
 pub(super) const VISIBLE_WHERE: &str = "a.deleted_at IS NULL
   AND a.status IN ('SCHEDULED', 'PUBLISHED')
@@ -49,6 +50,7 @@ pub(super) struct AgendaDbRow {
     pub version: i32,
     pub created_at: jiff_sqlx::Timestamp,
     pub updated_at: jiff_sqlx::Timestamp,
+    pub deleted_at: Option<jiff_sqlx::Timestamp>,
 }
 
 pub(super) fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError> {
@@ -81,6 +83,7 @@ impl AgendaDbRow {
             version: self.version,
             created_at: self.created_at.to_jiff(),
             updated_at: self.updated_at.to_jiff(),
+            deleted_at: self.deleted_at.map(jiff_sqlx::Timestamp::to_jiff),
         })
     }
 }

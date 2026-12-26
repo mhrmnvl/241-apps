@@ -24,7 +24,7 @@ pub(crate) async fn publish_agenda_tx(
              version = version + 1,
              updated_at = $6
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL
-         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at",
+         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at, deleted_at",
     )
     .bind(id)
     .bind(expected_version)
@@ -51,7 +51,7 @@ pub(crate) async fn unpublish_agenda_tx(
              version = version + 1,
              updated_at = $3
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL
-         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at",
+         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at, deleted_at",
     )
     .bind(id)
     .bind(expected_version)
@@ -73,7 +73,7 @@ pub(crate) async fn archive_agenda_tx(
              version = version + 1,
              updated_at = $3
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL
-         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at",
+         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at, deleted_at",
     )
     .bind(id)
     .bind(expected_version)
@@ -123,7 +123,7 @@ pub(crate) async fn restore_agenda_tx(
              version = version + 1,
              updated_at = $2
          WHERE id = $1
-         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at",
+         RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at, deleted_at",
     )
     .bind(id)
     .bind(jiff_sqlx::Timestamp::from(now))

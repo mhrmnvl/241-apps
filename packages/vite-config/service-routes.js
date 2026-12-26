@@ -183,7 +183,7 @@ export const APP_SERVICES = {
   admission: { port: 5175, services: ['identity', 'academic', 'admission'] },
   assessment: {
     port: 5179,
-    services: ['identity', 'assessment', 'academic', 'student'],
+    services: ['identity', 'assessment', 'academic', 'student', 'employee'],
   },
   correspondence: { port: 5184, services: ['identity', 'correspondence'] },
   counseling: { port: 5185, services: ['identity', 'counseling'] },

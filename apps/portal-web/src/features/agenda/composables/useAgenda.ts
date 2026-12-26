@@ -112,6 +112,29 @@ export function useAgendaMutations() {
     },
   })
 
+  const archiveMutation = useMutation({
+    mutationFn: ({ id, body }: { id: string; body: AgendaVersionInput }) =>
+      agendaApi.archive(id, body),
+    onSuccess: async () => {
+      await invalidateAgendaQueries(queryClient)
+      toast.success('Agenda diarsipkan.')
+    },
+    onError: (err: unknown) => {
+      toast.error(readServiceError(err, 'Gagal mengarsipkan agenda.'))
+    },
+  })
+
+  const restoreMutation = useMutation({
+    mutationFn: (id: string) => agendaApi.restore(id),
+    onSuccess: async () => {
+      await invalidateAgendaQueries(queryClient)
+      toast.success('Agenda dipulihkan.')
+    },
+    onError: (err: unknown) => {
+      toast.error(readServiceError(err, 'Gagal memulihkan agenda.'))
+    },
+  })
+
   const deleteMutation = useMutation({
     mutationFn: (id: string) => agendaApi.remove(id),
     onSuccess: async () => {
@@ -128,6 +151,8 @@ export function useAgendaMutations() {
     updateMutation,
     publishMutation,
     unpublishMutation,
+    archiveMutation,
+    restoreMutation,
     deleteMutation,
   }
 }

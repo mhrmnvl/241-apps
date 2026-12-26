@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, h } from 'vue'
+import {
+  QueryClient,
+  VueQueryPlugin,
+  type VueQueryPluginOptions,
+} from '@tanstack/vue-query'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { defineComponent, h, type Plugin } from 'vue'
+import { toast } from 'vue-sonner'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -10,7 +15,9 @@ import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
 import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { userRoleApi } from '../api/userRoleApi'
+import type { UserAccount } from '../types'
 import ManageUserRoleDialog from '../components/ManageUserRoleDialog.vue'
+import UserSessionsDialog from '../components/UserSessionsDialog.vue'
 import UserRoleView from './UserRoleView.vue'
 
 addErrorSentences(identityErrors)
@@ -38,16 +45,24 @@ vi.mock('../api/userRoleApi', () => ({
     listRoles: vi.fn(),
     assignRole: vi.fn(),
     unassignRole: vi.fn(),
+    unlockUser: vi.fn(),
+    listSessions: vi.fn(),
+    revokeSessions: vi.fn(),
   },
 }))
 
-const sampleUsers = [
+vi.mock('vue-sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}))
+
+const sampleUsers: [UserAccount, UserAccount] = [
   {
     id: 'self-user',
     username: 'admin.utama',
     name: 'Siti Aminah',
     roles: [{ id: 'role-1', code: 'STAFF_TU', name: 'Staf Tata Usaha' }],
     isActive: true,
+    lockedUntil: null,
     lastLoginAt: '2026-05-10T01:30:00Z',
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-05-10T01:30:00Z',
@@ -58,6 +73,7 @@ const sampleUsers = [
     name: null,
     roles: [],
     isActive: false,
+    lockedUntil: null,
     lastLoginAt: null,
     createdAt: '2026-01-02T00:00:00Z',
     updatedAt: '2026-01-02T00:00:00Z',
@@ -76,6 +92,43 @@ const sampleRoles = [
     permissions: [],
   },
 ]
+
+const lockedUser = { ...sampleUsers[1], lockedUntil: '2026-05-10T02:00:00Z' }
+
+const dialogStubs = {
+  Dialog: { template: '<div><slot /></div>' },
+  DialogContent: { template: '<div><slot /></div>' },
+  DialogHeader: { template: '<div><slot /></div>' },
+  DialogTitle: { template: '<h2><slot /></h2>' },
+  DialogDescription: { template: '<p><slot /></p>' },
+  DialogBody: { template: '<div><slot /></div>' },
+  DialogFooter: { template: '<div><slot /></div>' },
+}
+
+function queryPlugin(): [Plugin, VueQueryPluginOptions] {
+  return [
+    VueQueryPlugin,
+    {
+      queryClient: new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      }),
+    },
+  ]
+}
+
+function mountRoleDialog(user: UserAccount) {
+  return mount(ManageUserRoleDialog, {
+    props: { open: true, user, roles: sampleRoles },
+    global: { stubs: dialogStubs, plugins: [queryPlugin()] },
+  })
+}
+
+function mountSessionsDialog() {
+  return mount(UserSessionsDialog, {
+    props: { open: true, user: sampleUsers[1] },
+    global: { stubs: dialogStubs, plugins: [queryPlugin()] },
+  })
+}
 
 async function mountUserRoleView(initialUrl = '/setting/user') {
   const router = createRouter({
@@ -115,6 +168,33 @@ async function mountUserRoleView(initialUrl = '/setting/user') {
   })
   await flushPromises()
   return { wrapper, router }
+}
+
+const sampleSession = {
+  id: 'session-1',
+  userId: 'target-user',
+  userAgent: 'Firefox di Linux',
+  ipAddress: '10.0.0.7',
+  expiresAt: '2026-05-11T01:30:00Z',
+  lastUsedAt: '2026-05-10T01:30:00Z',
+  revokedAt: null,
+  createdAt: '2026-05-10T01:00:00Z',
+  updatedAt: '2026-05-10T01:30:00Z',
+}
+
+interface RowAction {
+  label: string
+  disabled?: boolean
+  onClick: () => unknown
+}
+
+function actionsIn(wrapper: VueWrapper, row = 0): RowAction[] {
+  const cell = wrapper.get('table').findAllComponents(ActionCell)[row]
+  return cell?.props('items') ?? []
+}
+
+function actionOf(wrapper: VueWrapper, label: string) {
+  return actionsIn(wrapper).find((item) => item.label === label)
 }
 
 describe('UserRoleView and ManageUserRoleDialog', () => {
@@ -158,34 +238,7 @@ describe('UserRoleView and ManageUserRoleDialog', () => {
       }),
     )
 
-    const wrapper = mount(ManageUserRoleDialog, {
-      props: {
-        open: true,
-        user: sampleUsers[1],
-        roles: sampleRoles,
-      },
-      global: {
-        stubs: {
-          Dialog: { template: '<div><slot /></div>' },
-          DialogContent: { template: '<div><slot /></div>' },
-          DialogHeader: { template: '<div><slot /></div>' },
-          DialogTitle: { template: '<h2><slot /></h2>' },
-          DialogDescription: { template: '<p><slot /></p>' },
-          DialogBody: { template: '<div><slot /></div>' },
-          DialogFooter: { template: '<div><slot /></div>' },
-        },
-        plugins: [
-          [
-            VueQueryPlugin,
-            {
-              queryClient: new QueryClient({
-                defaultOptions: { queries: { retry: false } },
-              }),
-            },
-          ],
-        ],
-      },
-    })
+    const wrapper = mountRoleDialog(sampleUsers[1])
 
     const assignBtn = wrapper.get('[data-testid="assign-role-button"]')
     const unassignBtn = wrapper.get('[data-testid="unassign-role-button"]')
@@ -202,29 +255,90 @@ describe('UserRoleView and ManageUserRoleDialog', () => {
     await flushPromises()
     expect(userRoleApi.assignRole).toHaveBeenCalledWith('role-1', 'target-user')
     expect(wrapper.text()).toContain('Pengguna sudah memiliki role tersebut.')
+  })
 
-    await unassignBtn.trigger('click')
+  it('shows the roles the user has and only takes away one of those', async () => {
+    const wrapper = mountRoleDialog(sampleUsers[0])
+    const held = wrapper.get('[data-testid="held-roles"]')
+    expect(held.text()).toContain('Staf Tata Usaha')
+
+    await wrapper
+      .getComponent({ name: 'Select' })
+      .vm.$emit('update:modelValue', 'role-1')
     await flushPromises()
-    expect(userRoleApi.unassignRole).toHaveBeenCalledWith(
-      'role-1',
-      'target-user',
-    )
+    const assignBtn = wrapper.get('[data-testid="assign-role-button"]')
+    expect(assignBtn.attributes('disabled')).toBeDefined()
+
+    await wrapper.get('[data-testid="unassign-role-button"]').trigger('click')
+    await flushPromises()
+    expect(userRoleApi.unassignRole).toHaveBeenCalledWith('role-1', 'self-user')
+
+    await wrapper.setProps({ user: sampleUsers[1] })
+    expect(held.text()).toContain('Belum memiliki role.')
+    expect(
+      wrapper
+        .get('[data-testid="unassign-role-button"]')
+        .attributes('disabled'),
+    ).toBeDefined()
+  })
+
+  it('marks a locked account and unlocks it', async () => {
+    vi.mocked(userRoleApi.listUsers).mockResolvedValue({
+      data: [lockedUser],
+      meta: { total: 1, page: 1, limit: 10 },
+    })
+    vi.mocked(userRoleApi.unlockUser).mockResolvedValue(undefined)
+    const { wrapper } = await mountUserRoleView()
+    expect(wrapper.get('table').text()).toContain('Terkunci')
+
+    await actionOf(wrapper, 'Buka Kunci Akun')?.onClick()
+    await flushPromises()
+    expect(userRoleApi.unlockUser).toHaveBeenCalledWith('target-user')
+    expect(toast.success).toHaveBeenCalledWith('Kunci akun berhasil dibuka.')
+    expect(userRoleApi.listUsers).toHaveBeenCalledTimes(2)
+  })
+
+  it('lists the sessions of a user and signs out every device', async () => {
+    held.perms = ['sessions.read', 'sessions.create']
+    vi.mocked(userRoleApi.listSessions)
+      .mockResolvedValueOnce([sampleSession])
+      .mockResolvedValue([])
+    vi.mocked(userRoleApi.revokeSessions).mockResolvedValue(undefined)
+    const wrapper = mountSessionsDialog()
+    await flushPromises()
+    expect(userRoleApi.listSessions).toHaveBeenCalledWith('target-user')
+    expect(wrapper.text()).toContain('Firefox di Linux')
+    expect(wrapper.text()).toContain('10.0.0.7')
+
+    await wrapper.get('[data-testid="revoke-sessions-button"]').trigger('click')
+    await flushPromises()
+    expect(userRoleApi.revokeSessions).toHaveBeenCalledWith('target-user')
+    expect(wrapper.text()).toContain('Tidak ada sesi yang aktif.')
+    expect(
+      wrapper.find('[data-testid="revoke-sessions-button"]').exists(),
+    ).toBe(false)
+  })
+
+  it('says that the sessions could not be loaded instead of showing none', async () => {
+    held.perms = ['sessions.read', 'sessions.create']
+    vi.mocked(userRoleApi.listSessions).mockRejectedValue(new Error('down'))
+    const wrapper = mountSessionsDialog()
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Tidak ada sesi yang aktif.')
   })
 
   it('offers only permitted actions and disables them on the own row', async () => {
     const actionsOf = async (row: number) => {
       const { wrapper } = await mountUserRoleView()
-      const cells = wrapper.get('table').findAllComponents(ActionCell)
-      return cells[row]
-        ?.props('items')
-        ?.map((item: { label: string; disabled?: boolean }) => [
-          item.label,
-          item.disabled,
-        ])
+      return actionsIn(wrapper, row).map((item) => [item.label, item.disabled])
     }
 
     held.perms = ['users.read', 'users.update', 'roles.read']
     expect(await actionsOf(1)).toEqual([['Ubah Akun', false]])
+
+    held.perms = ['users.read', 'sessions.read']
+    expect(await actionsOf(1)).toEqual([['Sesi Login', false]])
 
     held.perms = ['users.read', 'users.update', 'roles.read', 'roles.assign']
     expect(await actionsOf(1)).toEqual([

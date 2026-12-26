@@ -21,6 +21,7 @@ pub struct UserWithRolesDto {
     pub name: Option<String>,
     pub roles: Vec<UserRoleDto>,
     pub is_active: bool,
+    pub locked_until: Option<Timestamp>,
     pub last_login_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

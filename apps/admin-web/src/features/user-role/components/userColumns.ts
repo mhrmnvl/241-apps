@@ -39,15 +39,16 @@ export function createUserColumns(
       header: 'Status Akun',
       meta: { align: 'center', mobileLabel: 'Status Akun' },
       cell: ({ row }) =>
-        h(
-          'div',
-          { class: 'flex justify-center' },
+        h('div', { class: 'flex flex-wrap justify-center gap-1.5' }, [
           h(
             Badge,
             { variant: row.original.isActive ? 'outline' : 'destructive' },
             () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
           ),
-        ),
+          row.original.lockedUntil
+            ? h(Badge, { variant: 'destructive' }, () => 'Terkunci')
+            : null,
+        ]),
     },
     {
       accessorKey: 'lastLoginAt',

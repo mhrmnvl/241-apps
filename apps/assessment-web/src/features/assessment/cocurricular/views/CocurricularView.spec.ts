@@ -136,6 +136,21 @@ describe('CocurricularView', () => {
     })
   })
 
+  it('offers the teacher list only to who manages every classroom', async () => {
+    const teachersButton = async () => {
+      const wrapper = mountView()
+      await flushPromises()
+      return wrapper.find('[data-testid="cocurricular-teachers"]').exists()
+    }
+    expect(await teachersButton()).toBe(false)
+    granted.add('cocurricular-scores.manage-all')
+    expect(await teachersButton()).toBe(false)
+    granted.add('employees.read')
+    expect(await teachersButton()).toBe(true)
+    granted.delete('cocurricular-scores.manage-all')
+    granted.delete('employees.read')
+  })
+
   it('auto-selects single classroom and renders cocurricular activities', async () => {
     const wrapper = mountView()
     await flushPromises()

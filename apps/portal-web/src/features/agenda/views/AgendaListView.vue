@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Plus } from '@lucide/vue'
+import { Plus, Trash2 } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -13,6 +13,7 @@ import {
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
+  queryBoolean,
   queryInt,
   queryPageSize,
   queryString,
@@ -32,17 +33,24 @@ const { can } = useRoleGuard()
 const page = useQueryState('page', queryInt(1))
 const pageSize = useQueryState('limit', queryPageSize())
 const search = useQueryState('search', queryString(''))
+const includeDeleted = useQueryState('includeDeleted', queryBoolean(false))
 
 const agendasQuery = useAgendasListQuery(
   computed(() => ({
     page: page.value,
     limit: pageSize.value,
     search: search.value.trim() || undefined,
+    includeDeleted: includeDeleted.value,
   })),
 )
 
-const { publishMutation, unpublishMutation, deleteMutation } =
-  useAgendaMutations()
+const {
+  publishMutation,
+  unpublishMutation,
+  archiveMutation,
+  restoreMutation,
+  deleteMutation,
+} = useAgendaMutations()
 
 const items = computed(() => agendasQuery.data.value?.data ?? [])
 const total = computed(() => agendasQuery.data.value?.meta.total ?? 0)
@@ -75,6 +83,12 @@ const columns = computed(() =>
         id: agenda.id,
         body: { version: agenda.version },
       }),
+    onArchive: (agenda: AgendaAdmin) =>
+      archiveMutation.mutate({
+        id: agenda.id,
+        body: { version: agenda.version },
+      }),
+    onRestore: (agenda: AgendaAdmin) => restoreMutation.mutate(agenda.id),
     onDelete: (agenda: AgendaAdmin) => deleteMutation.mutateAsync(agenda.id),
   }),
 )
@@ -83,14 +97,30 @@ const columns = computed(() =>
 <template>
   <PageCard title="Agenda">
     <template #actions>
-      <Button
-        v-if="canCreate"
-        type="button"
-        @click="void router.push({ name: 'admin-agenda-new' })"
-      >
-        <Plus aria-hidden="true" />
-        Agenda Baru
-      </Button>
+      <div class="flex items-center gap-2">
+        <Button
+          type="button"
+          :variant="includeDeleted ? 'default' : 'outline'"
+          size="sm"
+          @click="
+            () => {
+              includeDeleted = !includeDeleted
+              page = 1
+            }
+          "
+        >
+          <Trash2 class="size-4" />
+          Tempat sampah
+        </Button>
+        <Button
+          v-if="canCreate"
+          type="button"
+          @click="void router.push({ name: 'admin-agenda-new' })"
+        >
+          <Plus aria-hidden="true" />
+          Agenda Baru
+        </Button>
+      </div>
     </template>
 
     <ServiceUnavailable

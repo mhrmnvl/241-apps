@@ -2,7 +2,8 @@
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Loader2, Plus, Save, Send } from '@lucide/vue'
+import { Loader2, Plus, Save, Send, Users } from '@lucide/vue'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
@@ -10,6 +11,7 @@ import { ClassroomScopeFilterDialog } from '@/features/lookup/classroom'
 import CocurricularActivityDialog from '../components/CocurricularActivityDialog.vue'
 import CocurricularActivityTable from '../components/CocurricularActivityTable.vue'
 import CocurricularScoreTable from '../components/CocurricularScoreTable.vue'
+import CocurricularTeachersDialog from '../components/CocurricularTeachersDialog.vue'
 import { useCocurricular } from '../composables/useCocurricular'
 import type { CocurricularActivityValues } from '../schemas/cocurricularActivitySchema'
 import type { CocurricularActivity } from '../types'
@@ -25,6 +27,11 @@ const search = ref('')
 const formOpen = ref(false)
 const editing = ref<CocurricularActivity | null>(null)
 const cc = useCocurricular()
+const { can } = useRoleGuard()
+const teachersOpen = ref(false)
+const canSetTeachers = computed(
+  () => can('cocurricular-scores.manage-all') && can('employees.read'),
+)
 
 function openForm(activity?: CocurricularActivity) {
   editing.value = activity ?? null
@@ -97,12 +104,20 @@ useBreadcrumbs(() => {
   >
     <template #actions>
       <div
-        v-if="
-          !cc.openActivity.value && cc.classroomId.value && cc.canManage.value
-        "
+        v-if="!cc.openActivity.value && cc.classroomId.value"
         class="flex shrink-0 items-center gap-2"
       >
         <Button
+          v-if="canSetTeachers"
+          variant="outline"
+          data-testid="cocurricular-teachers"
+          @click="teachersOpen = true"
+        >
+          <Users />
+          Guru
+        </Button>
+        <Button
+          v-if="cc.canManage.value"
           variant="outline"
           :disabled="cc.activities.value.length === 0 || cc.submitting.value"
           @click="cc.submitAll"
@@ -114,7 +129,10 @@ useBreadcrumbs(() => {
           <Send v-else />
           Kirim
         </Button>
-        <Button @click="openForm()">
+        <Button
+          v-if="cc.canManage.value"
+          @click="openForm()"
+        >
           <Plus />
           Tambah
         </Button>
@@ -190,6 +208,13 @@ useBreadcrumbs(() => {
         :grade-options="cc.gradeOptions.value"
         :classrooms="cc.classroomOptions.value"
         without-all
+      />
+      <CocurricularTeachersDialog
+        v-if="canSetTeachers"
+        v-model:open="teachersOpen"
+        :classroom-id="cc.classroomId.value"
+        :classroom-code="selectedClassroom?.code ?? ''"
+        :semester-id="cc.selectedSemesterId.value"
       />
       <CocurricularActivityDialog
         v-model:open="formOpen"
