@@ -29,7 +29,6 @@ vi.mock('./api/employeeApi', () => ({
     update: vi.fn(),
     create: vi.fn(),
     createPosition: vi.fn(),
-    deletePosition: vi.fn(),
     exportExcel: vi.fn(),
     downloadTemplate: vi.fn(),
     bulkImport: vi.fn(),

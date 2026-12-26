@@ -93,13 +93,4 @@ export const employeeApi = {
         body,
       }),
     ),
-
-  deletePosition: async (employeeId: string, positionLinkId: string) => {
-    const res = await employeeClient.DELETE('/employee-positions/{id}', {
-      params: { path: { id: positionLinkId }, query: { employeeId } },
-    })
-    if (!res.response.ok) {
-      await unwrap(Promise.resolve(res))
-    }
-  },
 }

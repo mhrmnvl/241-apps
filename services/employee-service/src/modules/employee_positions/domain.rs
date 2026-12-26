@@ -24,6 +24,7 @@ pub(crate) struct CreateEmployeePositionInput {
     #[schema(format = Date)]
     pub hire_date: String,
     pub is_primary: Option<bool>,
+    pub replaces_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -39,6 +40,7 @@ pub(super) struct ValidatedCreateEmployeePosition {
     pub position_id: Uuid,
     pub hire_date: Date,
     pub is_primary: bool,
+    pub replaces_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -55,6 +57,7 @@ pub(super) fn validate_create(
         position_id: input.position_id,
         hire_date,
         is_primary: input.is_primary.unwrap_or(false),
+        replaces_id: input.replaces_id,
     })
 }
 
@@ -78,6 +81,7 @@ mod tests {
             position_id: Uuid::new_v4(),
             hire_date: "2025-07-01T00:00:00Z".to_owned(),
             is_primary: None,
+            replaces_id: None,
         };
         let validated = validate_create(&input);
         assert!(validated.is_ok());

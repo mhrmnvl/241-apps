@@ -1197,6 +1197,8 @@ export interface components {
             isPrimary?: boolean | null;
             /** Format: uuid */
             positionId: string;
+            /** Format: uuid */
+            replacesId?: string | null;
         };
         CreateEmploymentTypeInput: {
             code: string;
