@@ -35,6 +35,8 @@ lint() {
 }
 
 tests() {
+  python3 scripts/test_check_sql.py
+  python3 scripts/check-sql.py
   if command -v cargo-nextest >/dev/null 2>&1; then
     cargo nextest run --workspace --no-fail-fast
   else
