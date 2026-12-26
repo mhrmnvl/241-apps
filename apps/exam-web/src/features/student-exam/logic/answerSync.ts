@@ -60,14 +60,18 @@ export function recordAnswer(
     JSON.stringify(previous.answer) === JSON.stringify(answer)
   if (unchanged) return previous
 
-  const answered = isAnsweredPayload(answer)
+  const mustReachServer =
+    isAnsweredPayload(answer) ||
+    (previous !== undefined &&
+      (previous.syncState !== 'SERVER_CONFIRMED' ||
+        isAnsweredPayload(previous.answer)))
   const row: AnswerRow = {
     questionId,
     clientId: newClientId(),
     answer,
     updatedAtMillis: now,
-    syncState: answered ? 'LOCAL_PENDING' : 'SERVER_CONFIRMED',
-    confirmedAtMillis: answered ? null : now,
+    syncState: mustReachServer ? 'LOCAL_PENDING' : 'SERVER_CONFIRMED',
+    confirmedAtMillis: mustReachServer ? null : now,
   }
   rows.set(questionId, row)
   return row
@@ -75,10 +79,7 @@ export function recordAnswer(
 
 export function pendingRows(rows: AnswerRows): AnswerRow[] {
   return [...rows.values()]
-    .filter(
-      (row) =>
-        row.syncState !== 'SERVER_CONFIRMED' && isAnsweredPayload(row.answer),
-    )
+    .filter((row) => row.syncState !== 'SERVER_CONFIRMED')
     .sort((a, b) => a.updatedAtMillis - b.updatedAtMillis)
 }
 
@@ -88,14 +89,15 @@ export function answeredCount(rows: AnswerRows): number {
 }
 
 export function syncSummary(rows: AnswerRows): AnswerSyncSummary {
-  const all = [...rows.values()].filter((row) => isAnsweredPayload(row.answer))
-  const confirmedCount = all.filter(
-    (row) => row.syncState === 'SERVER_CONFIRMED',
-  ).length
+  const answered = [...rows.values()].filter((row) =>
+    isAnsweredPayload(row.answer),
+  )
   return {
-    totalAnswered: all.length,
-    confirmedCount,
-    pendingCount: all.length - confirmedCount,
+    totalAnswered: answered.length,
+    confirmedCount: answered.filter(
+      (row) => row.syncState === 'SERVER_CONFIRMED',
+    ).length,
+    pendingCount: pendingRows(rows).length,
   }
 }
 

@@ -217,6 +217,51 @@ describe('answer sync', () => {
     expect(submitPayload(rows).pendingAnswers).toHaveLength(1)
   })
 
+  it('sends the blank that replaces an answer the server already has', async () => {
+    const rows = rowsWith(1)
+    const api = fakeApi()
+    const sync = () =>
+      syncPendingAnswers(
+        rows,
+        's1',
+        api,
+        () => 9_000,
+        () => 'fresh',
+      )
+    await sync()
+
+    recordAnswer(rows, 'q1', { text: '' }, 10_000, () => 'c1-blank')
+
+    expect(pendingRows(rows)).toHaveLength(1)
+    expect(syncSummary(rows)).toEqual({
+      totalAnswered: 0,
+      confirmedCount: 0,
+      pendingCount: 1,
+    })
+    expect(submitPayload(rows)).toEqual({
+      violations: 0,
+      expectedAnswerCount: 0,
+      pendingAnswers: [
+        { questionId: 'q1', clientId: 'c1-blank', answer: { text: '' } },
+      ],
+    })
+
+    await sync()
+
+    expect(api.calls[1]).toEqual([
+      { questionId: 'q1', clientId: 'c1-blank', answer: { text: '' } },
+    ])
+    expect(pendingRows(rows)).toHaveLength(0)
+  })
+
+  it('keeps a changed blank pending until the server has it', () => {
+    const rows = rowsWith(1)
+    recordAnswer(rows, 'q1', { text: '' }, 2_000, () => 'c1-blank')
+    recordAnswer(rows, 'q1', { text: ' ' }, 3_000, () => 'c1-space')
+
+    expect(pendingRows(rows).map((row) => row.clientId)).toEqual(['c1-space'])
+  })
+
   it('caps the submit payload at the server limit', () => {
     const rows = rowsWith(MAX_SUBMIT_PENDING + 20)
 
