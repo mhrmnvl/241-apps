@@ -19,14 +19,6 @@ use super::{PaginatedResult, authorize_read_schedule};
 
 const ROSTER_LIMIT: i64 = 1000;
 
-async fn roster_student_ids(state: &ExamState, classroom_id: Uuid, semester_id: Uuid) -> Vec<Uuid> {
-    state
-        .student
-        .list_active_enrollments_by_classroom(classroom_id, semester_id)
-        .await
-        .map_or_default(|rows| rows.into_iter().map(|e| e.student_id).collect())
-}
-
 async fn list_filtered_page(
     state: &ExamState,
     schedule: &ExamSchedule,
@@ -81,7 +73,10 @@ async fn list_regular_roster_page(
         find_current_sessions(&state.pool, schedule.id, makeup_ids, None, ROSTER_LIMIT, 0).await?;
     let sat: HashSet<Uuid> = current.iter().map(|s| s.student_id).collect();
     let on_makeup = makeup_participant_ids(state, makeup_ids).await?;
-    let roster = roster_student_ids(state, schedule.classroom_id, schedule.semester_id).await;
+    let roster = state
+        .student
+        .list_active_enrollments_by_classroom(schedule.classroom_id, schedule.semester_id)
+        .await?;
     let mut entries: Vec<RowEntry> = current
         .into_iter()
         .map(|s| RowEntry {
@@ -91,12 +86,12 @@ async fn list_regular_roster_page(
         })
         .collect();
     let session_count = entries.len();
-    for sid in roster {
-        if !sat.contains(&sid) {
+    for enrolled in roster {
+        if !sat.contains(&enrolled.student_id) {
             entries.push(RowEntry {
-                student_id: sid,
+                student_id: enrolled.student_id,
                 session: None,
-                makeup: on_makeup.contains(&sid),
+                makeup: on_makeup.contains(&enrolled.student_id),
             });
         }
     }

@@ -69,7 +69,7 @@ describe('useSeatAssignment', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     loadSeats.mockResolvedValue({ success: true, data: seated })
-    loadSeatedIds.mockResolvedValue([])
+    loadSeatedIds.mockResolvedValue({ success: true, data: [] })
     loadCandidates.mockResolvedValue(candidates)
   })
 
@@ -87,7 +87,7 @@ describe('useSeatAssignment', () => {
   })
 
   it('does not offer students who sit in another room', async () => {
-    loadSeatedIds.mockResolvedValue(['s2'])
+    loadSeatedIds.mockResolvedValue({ success: true, data: ['s2'] })
     const panel = useSeatAssignment(
       () => [...rooms, { ...rooms[0], id: 'r2', code: 'R02' }],
       () => 'sem-1',
@@ -97,6 +97,19 @@ describe('useSeatAssignment', () => {
 
     expect(loadSeatedIds).toHaveBeenCalledWith(['r2'])
     expect(panel.available.value).toEqual([])
+  })
+
+  it('offers nobody when it is not known who sits in the other rooms', async () => {
+    loadSeatedIds.mockResolvedValue({ success: false, error: 'gangguan' })
+    const panel = useSeatAssignment(
+      () => [...rooms, { ...rooms[0], id: 'r2', code: 'R02' }],
+      () => 'sem-1',
+    )
+
+    await panel.load('r1')
+
+    expect(panel.available.value).toEqual([])
+    expect(panel.error.value).toBe('gangguan')
   })
 
   it('clears the seats when no room is chosen', async () => {

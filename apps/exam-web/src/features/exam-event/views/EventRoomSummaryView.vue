@@ -38,18 +38,15 @@ async function load() {
   const list = await examEventService.loadAllEvents({
     semesterId: semesterId.value || undefined,
   })
-  if (!list.success) {
-    rows.value = []
-    loadFailed.value = true
-    loading.value = false
-    return
-  }
-  rows.value = await Promise.all(
-    list.data.map(async (event) => {
+  const summaries = await Promise.all(
+    (list.success ? list.data : []).map(async (event) => {
       const rooms = await examEventService.loadRooms(event.id)
-      return { event, rooms: rooms.success ? rooms.data : [] }
+      return rooms.success ? [{ event, rooms: rooms.data }] : []
     }),
   )
+  rows.value = summaries.flat()
+  loadFailed.value =
+    !list.success || summaries.some((summary) => summary.length === 0)
   loading.value = false
 }
 

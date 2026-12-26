@@ -54,14 +54,17 @@ const toCandidate = (row: StudentEnrollment): CandidateStudent => ({
 })
 
 export const examSeatService = {
-  async loadSeatedIds(roomIds: string[]): Promise<string[]> {
+  async loadSeatedIds(roomIds: string[]): Promise<Outcome<string[]>> {
     try {
       const lists = await Promise.all(
         roomIds.map((id) => examEventApi.getSeats(id)),
       )
-      return lists.flatMap((seats) => seats.map((seat) => seat.studentId))
-    } catch {
-      return []
+      return {
+        success: true,
+        data: lists.flatMap((seats) => seats.map((seat) => seat.studentId)),
+      }
+    } catch (err: unknown) {
+      return failure(err, 'Gagal memuat kursi di ruangan lain.')
     }
   },
 

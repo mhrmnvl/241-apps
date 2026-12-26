@@ -96,6 +96,7 @@ export function useEventWorkspace() {
     if (events.value.length === 0) {
       const list = await examEventService.loadAllEvents()
       events.value = list.success ? list.data : []
+      loadFailed.value = !list.success
     }
     const id = pickEventId()
     if (!id) {
@@ -108,7 +109,7 @@ export function useEventWorkspace() {
       examEventService.loadEvent(id),
       examEventService.loadRooms(id),
     ])
-    loadFailed.value = !detail.success
+    loadFailed.value = !detail.success || !list.success
     event.value = detail.success ? detail.data : null
     rooms.value = list.success ? list.data : []
     if (detail.success) {

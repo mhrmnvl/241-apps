@@ -4,9 +4,10 @@ import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { buildRoomParticipantColumns } from '../components/roomParticipantColumns'
 import { abilitiesFor, examRoomService } from '../services/examRoomService'
-import type { RoomMonitorParticipant } from '../types'
+import type { RoomMonitorParticipant, SupervisorSlotRow } from '../types'
 import { useRoomMonitor } from './useRoomMonitor'
 import { useRoomRecovery } from './useRoomRecovery'
 
@@ -101,7 +102,13 @@ export function useRoomMonitorDetail() {
   }
 
   async function loadActiveSlot() {
-    const slots = await examRoomService.loadSupervisors(roomId.value)
+    let slots: SupervisorSlotRow[]
+    try {
+      slots = await examRoomService.loadSupervisors(roomId.value)
+    } catch (err: unknown) {
+      notifyError(err, 'Gagal memuat jadwal pengawas ruangan ini.')
+      return
+    }
     const current = slots.find((slot) => slot.lifecycle === 'OPEN')
     const mine = slots.filter(
       (slot) =>

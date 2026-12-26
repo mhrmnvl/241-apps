@@ -54,16 +54,12 @@ export function useSeatAssignment(
           .filter((id) => id !== nextRoomId),
       ),
     ])
-    seatedElsewhere.value = others
     loading.value = false
-    if (seated.success) {
-      seats.value = seated.data
-      error.value = null
-    } else {
-      seats.value = []
-      error.value = seated.error
-    }
-    candidates.value = people
+    const failed = !seated.success ? seated : !others.success ? others : null
+    error.value = failed?.error ?? null
+    seats.value = seated.success ? seated.data : []
+    seatedElsewhere.value = others.success ? others.data : []
+    candidates.value = failed ? [] : people
   }
 
   async function assign(students: SeatAssignPayload[]): Promise<boolean> {

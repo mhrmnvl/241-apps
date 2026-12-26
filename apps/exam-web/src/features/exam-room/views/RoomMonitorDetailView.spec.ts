@@ -9,6 +9,7 @@ const {
   loadReport,
   loadRoster,
   loadSupervisors,
+  toastError,
   push,
   permissions,
   routeState,
@@ -18,6 +19,7 @@ const {
     loadReport: vi.fn(),
     loadRoster: vi.fn(),
     loadSupervisors: vi.fn(),
+    toastError: vi.fn(),
     push: vi.fn(),
     permissions: new Set<string>(),
     routeState: {
@@ -34,6 +36,10 @@ vi.mock('../services/examRoomService', async (importOriginal) => {
     examRoomService: { loadReport, loadRoster, loadSupervisors },
   }
 })
+
+vi.mock('vue-sonner', () => ({
+  toast: { error: toastError, success: vi.fn() },
+}))
 
 vi.mock('vue-router', () => ({
   useRoute: () => routeState,
@@ -190,6 +196,16 @@ describe('RoomMonitorDetailView', () => {
     expect(
       wrapper.get('[data-testid="absence-dialog"]').attributes('data-slot'),
     ).toBe('slot-upcoming')
+  })
+
+  it('does not say that nobody is on duty when the duty list fails to load', async () => {
+    routeState.query = {}
+    loadSupervisors.mockRejectedValue(new Error('offline'))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('Anda tidak bertugas pada jam ini.')
+    expect(toastError).toHaveBeenCalled()
   })
 
   it('selects the active slot in read-only mode for exam-rooms.read-all without write controls', async () => {
