@@ -11,7 +11,7 @@ use super::generate::generate_report_card;
 use crate::modules::report_cards::dto::ReportCardDto;
 use crate::modules::report_cards::repo::commands_publish::{self, ClassKey};
 use crate::modules::report_cards::repo::queries;
-use crate::shared::rapor_builder::build_frozen_snapshots;
+use crate::shared::report_card_builder::build_frozen_snapshots;
 use crate::state::AssessmentState;
 
 fn not_found() -> AppError {

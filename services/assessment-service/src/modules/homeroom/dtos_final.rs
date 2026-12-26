@@ -24,7 +24,7 @@ pub(crate) struct FinalScoreItemDto {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct FinalScoreWeightsDto {
-    pub sumatif: f64,
+    pub summative: f64,
     pub sas: f64,
 }
 
@@ -40,7 +40,7 @@ pub(crate) struct FinalScoreStudentDto {
     pub student_birth_place: Option<String>,
     #[schema(format = Date)]
     pub student_birth_date: Option<String>,
-    pub sumatif: Option<i32>,
+    pub summative: Option<i32>,
     pub sas: Option<i32>,
     pub score: Option<f64>,
     pub predicate: Option<PredicateLetter>,

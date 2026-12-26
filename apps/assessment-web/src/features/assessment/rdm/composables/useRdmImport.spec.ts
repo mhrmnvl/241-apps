@@ -50,7 +50,7 @@ describe('useRdmImport', () => {
       global: { plugins: [[VueQueryPlugin, { queryClient }]] },
     })
 
-    const file = new File(['xlsx'], 'sumatif.xlsx')
+    const file = new File(['xlsx'], 'summative.xlsx')
     await exposed!.setFile(file)
     await flushPromises()
     await exposed!.confirm()

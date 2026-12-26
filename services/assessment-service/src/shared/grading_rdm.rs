@@ -5,9 +5,9 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::grading::SubjectGradeInput;
-pub use super::grading_sumatif::{
-    SUMATIF_TYPE_ORDER, SumatifGroup, SumatifLayout, SumatifPlan, is_type_weighted, sumatif_of,
-    sumatif_plan_of,
+pub use super::grading_summative::{
+    SUMMATIVE_TYPE_ORDER, SummativeGroup, SummativeLayout, SummativePlan, is_type_weighted,
+    summative_of, summative_plan_of,
 };
 use crate::shared::types::AssessmentType;
 
@@ -21,18 +21,18 @@ pub struct AssessedItem {
     pub max_score: f64,
 }
 
-pub const DEFAULT_SUMATIF_WEIGHT: f64 = 60.0;
+pub const DEFAULT_SUMMATIVE_WEIGHT: f64 = 60.0;
 pub const DEFAULT_SAS_WEIGHT: f64 = 40.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FinalWeights {
-    pub sumatif: f64,
+    pub summative: f64,
     pub sas: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RdmParts {
-    pub sumatif: Option<i32>,
+    pub summative: Option<i32>,
     pub sas: Option<i32>,
     pub missing_item_ids: Vec<Uuid>,
 }
@@ -81,20 +81,20 @@ pub(super) fn mean_ints(values: impl ExactSizeIterator<Item = i32>) -> f64 {
 pub fn final_weights_of<S: BuildHasher>(
     type_weights: &HashMap<AssessmentType, f64, S>,
 ) -> FinalWeights {
-    let mut sumatif = 0.0;
+    let mut summative = 0.0;
     let mut sas = 0.0;
     for (&assessment_type, &weight) in type_weights {
         if assessment_type == AssessmentType::Final {
             sas += weight;
         } else {
-            sumatif += weight;
+            summative += weight;
         }
     }
-    if sumatif + sas > 0.0 {
-        FinalWeights { sumatif, sas }
+    if summative + sas > 0.0 {
+        FinalWeights { summative, sas }
     } else {
         FinalWeights {
-            sumatif: DEFAULT_SUMATIF_WEIGHT,
+            summative: DEFAULT_SUMMATIVE_WEIGHT,
             sas: DEFAULT_SAS_WEIGHT,
         }
     }
@@ -136,7 +136,7 @@ pub fn rdm_parts(input: &SubjectGradeInput) -> RdmParts {
             .get(&item.id)
             .map_or(0, |&score| to_rdm_value(score, item.max_score))
     };
-    let sumatif = sumatif_of(&items, |i| i.assessment_type, value_of, &input.type_weights);
+    let summative = summative_of(&items, |i| i.assessment_type, value_of, &input.type_weights);
     let sas_values: Vec<i32> = items
         .iter()
         .filter(|item| item.assessment_type == AssessmentType::Final)
@@ -149,7 +149,7 @@ pub fn rdm_parts(input: &SubjectGradeInput) -> RdmParts {
         .map(|item| item.id)
         .collect();
     RdmParts {
-        sumatif,
+        summative,
         sas,
         missing_item_ids,
     }
@@ -162,10 +162,10 @@ mod tests {
     #[test]
     fn report_scores_equal_the_exact_fraction() {
         for weight in 1_i32..100 {
-            for sumatif in 0..=100 {
+            for summative in 0..=100 {
                 for sas in 0..=100 {
-                    let hundredths = sumatif * weight + sas * (100 - weight);
-                    let mean = (f64::from(sumatif) * f64::from(weight)
+                    let hundredths = summative * weight + sas * (100 - weight);
+                    let mean = (f64::from(summative) * f64::from(weight)
                         + f64::from(sas) * f64::from(100 - weight))
                         / 100.0;
                     assert_eq!(round_half_up(mean), (hundredths + 50) / 100);

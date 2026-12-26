@@ -14,7 +14,7 @@ pub(crate) async fn replace_setting(
     req: ReplaceRdmSettingRequest,
 ) -> Result<RdmSettingDto, AppError> {
     let setting = RdmSetting {
-        sumatif_types: req.sumatif_types,
+        summative_types: req.summative_types,
         sas_type: req.sas_type,
     };
     validate_rdm_setting(&setting)?;

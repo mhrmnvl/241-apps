@@ -11,7 +11,7 @@ use crate::modules::homeroom::dto::{
     HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomStudentDto,
 };
 use crate::modules::homeroom::repo::homeroom_records::StoredHomeroomRecord;
-use crate::shared::rapor_types::PrintedAbsenceDto;
+use crate::shared::report_card_types::PrintedAbsenceDto;
 
 pub(super) fn group_achievements(
     rows: Vec<StudentAchievement>,

@@ -5,7 +5,7 @@ import {
   type AssessmentType,
 } from '@/features/assessment/assessment-item'
 
-export const SUMATIF_TYPES: AssessmentType[] = [
+export const SUMMATIVE_TYPES: AssessmentType[] = [
   'DAILY',
   'ASSIGNMENT',
   'PRACTICAL',
@@ -23,8 +23,8 @@ export const teachingItemSchema = z.object({
 
 export type TeachingItemFormValues = z.infer<typeof teachingItemSchema>
 
-export function teachingTypeOptions(mode: 'sumatif' | 'sas') {
-  const list: AssessmentType[] = mode === 'sas' ? ['FINAL'] : SUMATIF_TYPES
+export function teachingTypeOptions(mode: 'summative' | 'sas') {
+  const list: AssessmentType[] = mode === 'sas' ? ['FINAL'] : SUMMATIVE_TYPES
   return list.map((value) => ({
     value,
     label: ASSESSMENT_TYPE_LABELS[value],
@@ -32,7 +32,7 @@ export function teachingTypeOptions(mode: 'sumatif' | 'sas') {
 }
 
 export function initialTeachingItemValues(
-  mode: 'sumatif' | 'sas',
+  mode: 'summative' | 'sas',
   item?: AssessmentItem | null,
   defaultKktp?: number | null,
 ): TeachingItemFormValues {

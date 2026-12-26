@@ -50,7 +50,7 @@ impl Default for FakeSessionState {
     fn default() -> Self {
         let mut import_results = HashMap::new();
         import_results.insert(
-            RdmTemplateKind::Sumatif,
+            RdmTemplateKind::Summative,
             RdmImportResult {
                 imported: 1,
                 rejected: 0,
@@ -215,12 +215,12 @@ pub(crate) fn build_template_xlsx(
     let mut wb = Workbook::new();
     let count = match kind {
         RdmTemplateKind::Sas => 1,
-        RdmTemplateKind::Sumatif => sheet_count,
+        RdmTemplateKind::Summative => sheet_count,
     };
     for idx in 1..=count {
         let name = match kind {
             RdmTemplateKind::Sas => "SAS 1".to_owned(),
-            RdmTemplateKind::Sumatif => format!("SUM {idx}"),
+            RdmTemplateKind::Summative => format!("SUM {idx}"),
         };
         let sheet = wb.add_worksheet();
         sheet.set_name(&name)?;

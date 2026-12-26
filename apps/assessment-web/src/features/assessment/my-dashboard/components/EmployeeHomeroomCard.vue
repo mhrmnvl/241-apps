@@ -16,8 +16,8 @@ import {
   finalScoreApi,
   finalScoreKeys,
 } from '@/features/assessment/final-score'
-import { raporApi } from '@/features/assessment/rapor/api/raporApi'
-import { raporKeys } from '@/features/assessment/rapor/queryKeys'
+import { reportCardApi } from '@/features/assessment/report-card/api/reportCardApi'
+import { reportCardKeys } from '@/features/assessment/report-card/queryKeys'
 import type { SubmissionStatus } from '@/shared/submissionStatus'
 import type { MyDashboardSupervisedClassroom } from '../types'
 
@@ -30,7 +30,7 @@ const props = defineProps<{
 const { can } = useRoleGuard()
 const canOpenHomeroom = computed(() => can('homeroom-records.read'))
 const canReadScores = computed(() => can('student-scores.read'))
-const canReadRapors = computed(() => can('report-cards.read'))
+const canReadReportCards = computed(() => can('report-cards.read'))
 
 const primary = computed(() =>
   props.classrooms.length === 1 ? props.classrooms[0] : null,
@@ -48,19 +48,21 @@ const scoresQuery = useQuery({
   enabled: computed(() => Boolean(primary.value?.id) && canReadScores.value),
 })
 
-const raporsQuery = useQuery({
+const reportCardsQuery = useQuery({
   queryKey: computed(() => [
-    ...raporKeys.list(primary.value?.id ?? '', props.semesterId ?? ''),
+    ...reportCardKeys.list(primary.value?.id ?? '', props.semesterId ?? ''),
     'summary',
   ]),
   queryFn: () =>
-    raporApi.getRapors({
+    reportCardApi.getReportCards({
       classroomId: primary.value?.id,
       semesterId: props.semesterId || undefined,
       page: 1,
       limit: 1,
     }),
-  enabled: computed(() => Boolean(primary.value?.id) && canReadRapors.value),
+  enabled: computed(
+    () => Boolean(primary.value?.id) && canReadReportCards.value,
+  ),
 })
 
 const subjectStats = computed(() => {
@@ -77,7 +79,7 @@ const subjectStats = computed(() => {
 
 const isLocked = computed(() => scoresQuery.data.value?.isLocked ?? null)
 const publishedCount = computed(
-  () => raporsQuery.data.value?.meta.summary.published ?? null,
+  () => reportCardsQuery.data.value?.meta.summary.published ?? null,
 )
 
 const detailsLoading = computed(
@@ -85,7 +87,7 @@ const detailsLoading = computed(
     Boolean(props.loading) ||
     (Boolean(primary.value) &&
       ((canReadScores.value && scoresQuery.isPending.value) ||
-        (canReadRapors.value && raporsQuery.isPending.value))),
+        (canReadReportCards.value && reportCardsQuery.isPending.value))),
 )
 </script>
 

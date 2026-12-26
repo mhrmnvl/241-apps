@@ -1,7 +1,7 @@
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use crate::shared::exam_sync::rapor_item_name_of;
+use crate::shared::exam_sync::report_card_item_name_of;
 use crate::shared::types::AssessmentType;
 
 const MAX_ITEM_NAME_CHARS: usize = 100;
@@ -71,7 +71,7 @@ pub(crate) fn validate_adjustment_scope(
         Some("MIDTERM") => AssessmentType::Midterm,
         Some(_) => return Err(AppError::bad_request("INVALID_EXAM_TYPE")),
     };
-    let item_name = rapor_item_name_of(clean_event, title);
+    let item_name = report_card_item_name_of(clean_event, title);
     Ok(ValidatedAdjustmentScope {
         classroom_id,
         subject_id,

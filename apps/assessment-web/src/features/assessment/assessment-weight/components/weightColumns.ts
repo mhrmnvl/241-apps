@@ -46,7 +46,7 @@ function weightStatus(row: AssessmentWeightRow): {
   }
   if (total === 0) {
     return {
-      label: `Belum Diatur (${DEFAULT_PART_WEIGHTS.SUMATIF}:${DEFAULT_PART_WEIGHTS.FINAL})`,
+      label: `Belum Diatur (${DEFAULT_PART_WEIGHTS.SUMMATIVE}:${DEFAULT_PART_WEIGHTS.FINAL})`,
       variant: 'outline',
     }
   }

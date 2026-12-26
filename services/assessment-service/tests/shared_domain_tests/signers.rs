@@ -20,8 +20,8 @@ async fn signers_and_homeroom_helpers_resolve_and_fallback() -> TestResult {
     let server = MockServer::start().await;
     let cls_id = Uuid::new_v4();
     let sem_id = Uuid::new_v4();
-    let wali_uid = Uuid::new_v4();
-    mount_signer_mocks(&server, cls_id, sem_id, wali_uid).await;
+    let homeroom_user_id = Uuid::new_v4();
+    mount_signer_mocks(&server, cls_id, sem_id, homeroom_user_id).await;
 
     let client = make_client(Duration::from_secs(3))?;
     let acad = HttpAcademicLookup::new(client.clone(), server.uri());
@@ -101,8 +101,13 @@ async fn verify_homeroom_and_header(
     Ok(())
 }
 
-async fn mount_signer_mocks(server: &MockServer, cls_id: Uuid, sem_id: Uuid, wali_uid: Uuid) {
-    mount_signer_profile_mocks(server, cls_id, wali_uid).await;
+async fn mount_signer_mocks(
+    server: &MockServer,
+    cls_id: Uuid,
+    sem_id: Uuid,
+    homeroom_user_id: Uuid,
+) {
+    mount_signer_profile_mocks(server, cls_id, homeroom_user_id).await;
     Mock::given(method("GET")).and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": { "id": sem_id, "academicYearId": Uuid::new_v4(), "typeCode": "EVEN", "typeName": "Genap", "academicYearName": "2026/2027" }
@@ -122,7 +127,7 @@ async fn mount_signer_mocks(server: &MockServer, cls_id: Uuid, sem_id: Uuid, wal
         .await;
 }
 
-async fn mount_signer_profile_mocks(server: &MockServer, cls_id: Uuid, wali_uid: Uuid) {
+async fn mount_signer_profile_mocks(server: &MockServer, cls_id: Uuid, homeroom_user_id: Uuid) {
     Mock::given(method("GET"))
         .and(path("/school-units/profile"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -140,19 +145,21 @@ async fn mount_signer_profile_mocks(server: &MockServer, cls_id: Uuid, wali_uid:
     .await;
     Mock::given(method("GET")).and(path(format!("/classrooms/{cls_id}/context")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "classroom": {}, "supervisor": { "employeeId": Uuid::new_v4(), "employee": { "userId": wali_uid } } }
+            "data": { "classroom": {}, "supervisor": { "employeeId": Uuid::new_v4(), "employee": { "userId": homeroom_user_id } } }
         })))
         .mount(server).await;
     Mock::given(method("POST"))
         .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [{
-            "userId": wali_uid, "username": "id", "isActive": true, "name": "Ustadz Wali",
+            "userId": homeroom_user_id, "username": "id", "isActive": true, "name": "Ustadz Wali",
             "gender": "MALE", "nik": "1", "birthPlace": "Garut", "birthDate": "1980-01-01"
         }]})))
         .mount(server)
         .await;
     Mock::given(method("GET"))
-        .and(path(format!("/employees/by-user/{wali_uid}/numbers")))
+        .and(path(format!(
+            "/employees/by-user/{homeroom_user_id}/numbers"
+        )))
         .respond_with(
             ResponseTemplate::new(200)
                 .set_body_json(json!({ "data": { "nip": null, "nuptk": "7788" } })),

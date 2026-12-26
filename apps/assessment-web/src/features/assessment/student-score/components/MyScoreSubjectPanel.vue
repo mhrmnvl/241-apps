@@ -18,13 +18,13 @@ import {
 import { useSemestersQuery } from '@/features/lookup/semester'
 import {
   myScoreAsasColumns,
-  myScoreSumatifColumns,
+  myScoreSummativeColumns,
   type MyScoreSubjectGroup,
 } from './myScoreColumns'
 
 const props = defineProps<{ subject: MyScoreSubjectGroup }>()
 const { can } = useRoleGuard()
-const activeTab = ref<'sumatif' | 'asas'>('sumatif')
+const activeTab = ref<'summative' | 'asas'>('summative')
 
 const semestersQuery = useSemestersQuery({
   enabled: computed(() => can('semesters.read')),
@@ -43,7 +43,7 @@ const semesterName = computed(() => semester.value?.type?.name ?? '-')
 watch(
   () => props.subject.key,
   () => {
-    activeTab.value = 'sumatif'
+    activeTab.value = 'summative'
   },
 )
 </script>
@@ -94,7 +94,7 @@ watch(
       <Tabs v-model="activeTab">
         <CardHeader standard>
           <TabsList>
-            <TabsTrigger value="sumatif">
+            <TabsTrigger value="summative">
               <ClipboardList />
               Sumatif
             </TabsTrigger>
@@ -107,13 +107,13 @@ watch(
 
         <CardContent variant="standard">
           <TabsContent
-            value="sumatif"
+            value="summative"
             class="mt-0"
           >
             <DataTable
               mobile="cards"
-              :columns="myScoreSumatifColumns"
-              :data="subject.sumatif"
+              :columns="myScoreSummativeColumns"
+              :data="subject.summative"
               item-label="penilaian"
               hide-pagination
             >

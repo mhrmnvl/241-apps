@@ -10,10 +10,10 @@ type SubjectFinalScorePrintDto =
   components['schemas']['SubjectFinalScorePrintDto']
 type FinalScoreStudentDto = components['schemas']['FinalScoreStudentDto']
 
-const KOP_SURAT_IMG = '<img class="kop" src="/kop-surat.jpg" alt="">'
+const LETTERHEAD_IMG = '<img class="kop" src="/kop-surat.jpg" alt="">'
 
-const PART_COLUMNS: readonly { key: 'sumatif' | 'sas'; label: string }[] = [
-  { key: 'sumatif', label: 'Rerata Sumatif' },
+const PART_COLUMNS: readonly { key: 'summative' | 'sas'; label: string }[] = [
+  { key: 'summative', label: 'Rerata Sumatif' },
   { key: 'sas', label: 'ASAS' },
 ]
 
@@ -89,7 +89,7 @@ export function buildFinalScoreHtml(dto: SubjectFinalScorePrintDto): string {
   </style>
 </head>
 <body>
-  ${KOP_SURAT_IMG}
+  ${LETTERHEAD_IMG}
   <h1>NILAI AKHIR</h1>
   <table class="info">
     <tr>${infoCell('Mata Pelajaran', subject.name)}${infoCell('Tahun Ajaran', dto.academicYearName)}</tr>

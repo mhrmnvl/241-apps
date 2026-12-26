@@ -24,11 +24,11 @@ const emit = defineEmits<{
 }>()
 
 const PART_COLORS: Record<WeightPart, string> = {
-  SUMATIF: 'bg-info',
+  SUMMATIVE: 'bg-info',
   FINAL: 'bg-destructive',
 }
 const PART_VARIANTS: Record<WeightPart, 'info' | 'destructive'> = {
-  SUMATIF: 'info',
+  SUMMATIVE: 'info',
   FINAL: 'destructive',
 }
 </script>

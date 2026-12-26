@@ -3,8 +3,8 @@ use std::collections::{HashMap, HashSet};
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::domain::{RDM_COMPONENT_NAME_MAX_LENGTH, RDM_MAX_SUMATIF_SHEETS, RdmKind};
-use super::plan_sumatif::RdmPlanItem;
+use super::domain::{RDM_COMPONENT_NAME_MAX_LENGTH, RDM_MAX_SUMMATIVE_SHEETS, RdmKind};
+use super::plan_summative::RdmPlanItem;
 use crate::shared::types::AssessmentType;
 
 pub(super) fn build_sas_count_error_for_names(
@@ -109,12 +109,12 @@ pub(super) fn select_items<'a>(
         RdmKind::Sas if selected.len() != 1 => {
             return Err(build_sas_count_error(sas_type, &selected));
         }
-        RdmKind::Sumatif if selected.is_empty() => {
+        RdmKind::Summative if selected.is_empty() => {
             return Err(AppError::bad_request("NO_ASSESSMENT_TO_SEND"));
         }
-        RdmKind::Sumatif if selected.len() > RDM_MAX_SUMATIF_SHEETS => {
+        RdmKind::Summative if selected.len() > RDM_MAX_SUMMATIVE_SHEETS => {
             return Err(AppError::bad_request("TOO_MANY_RDM_ASSESSMENTS")
-                .with("max", RDM_MAX_SUMATIF_SHEETS));
+                .with("max", RDM_MAX_SUMMATIVE_SHEETS));
         }
         _ => {}
     }

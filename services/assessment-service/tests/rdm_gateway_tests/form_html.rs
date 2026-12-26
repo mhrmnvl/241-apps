@@ -34,7 +34,7 @@ fn form_encoding_multipart_and_html_parsing_match_legacy() -> TestResult {
     assert_eq!(
         (
             parsed.csrf_token.as_str(),
-            parsed.tahun_ajaran.as_str(),
+            parsed.academic_year.as_str(),
             parsed.semester.as_str()
         ),
         ("csrf-token-1", "ta-2026", "sem-1")

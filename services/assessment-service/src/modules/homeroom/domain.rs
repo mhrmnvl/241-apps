@@ -4,8 +4,8 @@ use std::collections::HashSet;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::dto::{HomeroomExtracurricularDto, HomeroomStudentInput, LeggerSubjectDto};
-use crate::shared::rapor_layout::ArrangeableSubject;
+use super::dto::{HomeroomExtracurricularDto, HomeroomStudentInput, LedgerSubjectDto};
+use crate::shared::report_card_layout::ArrangeableSubject;
 
 pub(crate) const HOMEROOM_ENROLLMENT_LIMIT: i64 = 200;
 
@@ -16,7 +16,7 @@ const MAX_NOTE_LEN: usize = 500;
 const MAX_COCURRICULAR_NOTE_LEN: usize = 1000;
 const MAX_PROMOTION_TARGET_LEN: usize = 50;
 
-impl ArrangeableSubject for LeggerSubjectDto {
+impl ArrangeableSubject for LedgerSubjectDto {
     fn subject_id(&self) -> Uuid {
         self.subject_id
     }

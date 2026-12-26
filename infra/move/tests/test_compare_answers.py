@@ -356,7 +356,7 @@ class Samples(unittest.TestCase):
         self.endpoints = shared_endpoints(os.path.join(folder.name, "contracts"), str(new))
 
     def test_every_shared_endpoint_has_a_source_for_every_parameter(self):
-        self.assertEqual(len(self.endpoints), 525 - 21)
+        self.assertEqual(len(self.endpoints), 525 - 22)
         values = Values(self.samples, "none", "{database}", self.endpoints, None)
         self.assertEqual([(s, p, values.sources(s, p)[1]) for s, p, _, _ in self.endpoints if values.sources(s, p)[1]], [])
         known = {"{} {}".format(s, p) for s, p, _, _ in self.endpoints}

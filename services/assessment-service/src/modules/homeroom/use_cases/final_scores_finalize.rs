@@ -9,7 +9,7 @@ use crate::modules::homeroom::domain::cmp_name;
 use crate::modules::homeroom::dtos_final::{
     FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
 };
-use crate::shared::grading::{DEFAULT_SAS_WEIGHT, DEFAULT_SUMATIF_WEIGHT};
+use crate::shared::grading::{DEFAULT_SAS_WEIGHT, DEFAULT_SUMMATIVE_WEIGHT};
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::shared::unsent_scores::{SubmissionStatus, has_unsent_scores};
 
@@ -22,7 +22,7 @@ fn empty_student_row(enrollment: &EnrollmentSummary) -> FinalScoreStudentDto {
         student_gender: enrollment.student_gender.clone(),
         student_birth_place: enrollment.student_birth_place.clone(),
         student_birth_date: enrollment.student_birth_date.clone(),
-        sumatif: None,
+        summative: None,
         sas: None,
         score: None,
         predicate: None,
@@ -31,7 +31,7 @@ fn empty_student_row(enrollment: &EnrollmentSummary) -> FinalScoreStudentDto {
         manual_score: None,
         calculated_score: None,
         weights: FinalScoreWeightsDto {
-            sumatif: DEFAULT_SUMATIF_WEIGHT,
+            summative: DEFAULT_SUMMATIVE_WEIGHT,
             sas: DEFAULT_SAS_WEIGHT,
         },
         items: Vec::new(),

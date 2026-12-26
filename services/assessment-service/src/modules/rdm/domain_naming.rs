@@ -26,7 +26,7 @@ pub(super) fn build_workbook_file_name(
 ) -> String {
     let prefix = match kind {
         RdmKind::Sas => "Nilai SAS",
-        RdmKind::Sumatif => "Nilai Sumatif",
+        RdmKind::Summative => "Nilai Sumatif",
     };
     let safe_classroom = sanitize_file_segment(classroom_code);
     let safe_subject = sanitize_file_segment(subject_name);

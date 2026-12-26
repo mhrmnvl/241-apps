@@ -57,7 +57,7 @@ export function buildInstitutionKpis(input: {
   loading: boolean
   rdmLoading: boolean
   canOpenTeaching: boolean
-  canOpenRapor: boolean
+  canOpenReportCard: boolean
   canPushRdm: boolean
 }): InstitutionKpiItem[] {
   const completeness = input.data?.scoreCompleteness ?? []
@@ -67,7 +67,7 @@ export function buildInstitutionKpis(input: {
     expected === 0 ? null : Math.round((filled / expected) * 100)
   const pub = input.data?.examScores.published ?? null
   const unpub = input.data?.examScores.unpublished ?? null
-  const totalRapors = pub !== null && unpub !== null ? pub + unpub : null
+  const totalReportCards = pub !== null && unpub !== null ? pub + unpub : null
 
   return [
     {
@@ -88,14 +88,16 @@ export function buildInstitutionKpis(input: {
       routeName: input.canOpenTeaching ? 'teaching-directory' : undefined,
     },
     {
-      key: 'rapor',
+      key: 'report-card',
       label: 'Rapor Terbit',
       value:
-        pub !== null && totalRapors !== null ? `${pub} / ${totalRapors}` : '-',
+        pub !== null && totalReportCards !== null
+          ? `${pub} / ${totalReportCards}`
+          : '-',
       loading: input.loading,
       icon: FileText,
       iconClass: 'bg-success/10 text-success',
-      routeName: input.canOpenRapor ? 'homeroom-report-card' : undefined,
+      routeName: input.canOpenReportCard ? 'homeroom-report-card' : undefined,
     },
     input.canPushRdm
       ? {

@@ -32,21 +32,21 @@ impl RdmStep {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum RdmTemplateKind {
-    Sumatif,
+    Summative,
     Sas,
 }
 
 impl RdmTemplateKind {
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Sumatif => "sumatif",
+            Self::Summative => "sumatif",
             Self::Sas => "sas",
         }
     }
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Sumatif => "Sumatif",
+            Self::Summative => "Sumatif",
             Self::Sas => "SAS",
         }
     }

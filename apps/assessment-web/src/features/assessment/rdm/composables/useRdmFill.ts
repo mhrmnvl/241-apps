@@ -6,14 +6,14 @@ import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
 import {
   buildRdmFillSchema,
-  RDM_MAX_SUMATIF_ITEMS,
+  RDM_MAX_SUMMATIVE_ITEMS,
   validateRdmTemplateFile,
   type RdmFillFormValues,
 } from '../schemas/rdmFillSchema'
 import type { RdmFillResponseDto, RdmKind } from '../types'
 import { saveBase64Xlsx } from '../utils/rdmDownload'
 
-export { RDM_MAX_SUMATIF_ITEMS }
+export { RDM_MAX_SUMMATIVE_ITEMS }
 
 export function useRdmFill(
   teachingAssignmentId: () => string,
@@ -32,8 +32,8 @@ export function useRdmFill(
     enabled: computed(() => isOpen() && teachingAssignmentId().length > 0),
   })
 
-  const sumatifCandidates = computed(
-    () => candidatesQuery.data.value?.sumatif ?? [],
+  const summativeCandidates = computed(
+    () => candidatesQuery.data.value?.summative ?? [],
   )
   const sasCandidates = computed(() => candidatesQuery.data.value?.sas ?? [])
 
@@ -42,7 +42,7 @@ export function useRdmFill(
       buildRdmFillSchema(() => sasCandidates.value.length),
     ),
     initialValues: {
-      templateKind: fixedKind?.() ?? 'sumatif',
+      templateKind: fixedKind?.() ?? 'summative',
       itemIds: [],
     },
   })
@@ -52,8 +52,8 @@ export function useRdmFill(
     (data) => {
       if (!data) return
       const nextIds =
-        data.sumatif.length <= RDM_MAX_SUMATIF_ITEMS
-          ? data.sumatif.map((item) => item.id)
+        data.summative.length <= RDM_MAX_SUMMATIVE_ITEMS
+          ? data.summative.map((item) => item.id)
           : []
       form.setValues(
         {
@@ -94,7 +94,7 @@ export function useRdmFill(
     if (file && !fixedKind?.()) {
       form.setFieldValue(
         'templateKind',
-        /\bsas\b/i.test(file.name) ? 'sas' : 'sumatif',
+        /\bsas\b/i.test(file.name) ? 'sas' : 'summative',
         false,
       )
     }
@@ -116,8 +116,8 @@ export function useRdmFill(
       )
       return
     }
-    if (current.length >= RDM_MAX_SUMATIF_ITEMS) {
-      limitError.value = `Maksimal ${RDM_MAX_SUMATIF_ITEMS} penilaian per file RDM`
+    if (current.length >= RDM_MAX_SUMMATIVE_ITEMS) {
+      limitError.value = `Maksimal ${RDM_MAX_SUMMATIVE_ITEMS} penilaian per file RDM`
       return
     }
     form.setFieldValue('itemIds', [...current, id])
@@ -135,7 +135,7 @@ export function useRdmFill(
       if (!file || !assignmentId) return null
       const sasFirst = sasCandidates.value[0]
       const itemIds =
-        values.templateKind === 'sumatif'
+        values.templateKind === 'summative'
           ? values.itemIds
           : sasCandidates.value.length === 1 && sasFirst
             ? [sasFirst.id]
@@ -178,19 +178,19 @@ export function useRdmFill(
     result.value = null
     const data = candidatesQuery.data.value
     const nextIds =
-      data && data.sumatif.length <= RDM_MAX_SUMATIF_ITEMS
-        ? data.sumatif.map((item) => item.id)
+      data && data.summative.length <= RDM_MAX_SUMMATIVE_ITEMS
+        ? data.summative.map((item) => item.id)
         : []
     form.resetForm({
       values: {
-        templateKind: fixedKind?.() ?? 'sumatif',
+        templateKind: fixedKind?.() ?? 'summative',
         itemIds: nextIds,
       },
     })
   }
 
   return {
-    sumatifCandidates,
+    summativeCandidates,
     sasCandidates,
     loadingCandidates: candidatesQuery.isPending,
     templateKind,

@@ -951,7 +951,7 @@
         ],
         "type": "object"
       },
-      "ApiResponse_LeggerDto": {
+      "ApiResponse_LedgerDto": {
         "properties": {
           "data": {
             "properties": {
@@ -977,13 +977,13 @@
               },
               "students": {
                 "items": {
-                  "$ref": "#/components/schemas/LeggerStudentDto"
+                  "$ref": "#/components/schemas/LedgerStudentDto"
                 },
                 "type": "array"
               },
               "subjects": {
                 "items": {
-                  "$ref": "#/components/schemas/LeggerSubjectDto"
+                  "$ref": "#/components/schemas/LedgerSubjectDto"
                 },
                 "type": "array"
               }
@@ -1316,109 +1316,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_RaporFormatSettingsDto": {
-        "properties": {
-          "data": {
-            "properties": {
-              "conductScale": {
-                "items": {
-                  "$ref": "#/components/schemas/PredicateWord"
-                },
-                "type": "array"
-              },
-              "printDate": {
-                "format": "date",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "printPlace": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "conductScale"
-            ],
-            "type": "object"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_RaporPrintDataDto": {
-        "properties": {
-          "data": {
-            "properties": {
-              "classroomId": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "isEvenSemester": {
-                "type": "boolean"
-              },
-              "school": {
-                "$ref": "#/components/schemas/PrintSchoolHeader"
-              },
-              "semesterId": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "settings": {
-                "$ref": "#/components/schemas/RaporFormatSettingsDto"
-              },
-              "signers": {
-                "$ref": "#/components/schemas/SignersDto"
-              },
-              "students": {
-                "items": {
-                  "$ref": "#/components/schemas/PrintedStudentDto"
-                },
-                "type": "array"
-              }
-            },
-            "required": [
-              "school",
-              "classroomId",
-              "semesterId",
-              "isEvenSemester",
-              "settings",
-              "signers",
-              "students"
-            ],
-            "type": "object"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_RdmAccountResponseDto": {
         "properties": {
           "data": {
@@ -1471,7 +1368,7 @@
                 },
                 "type": "array"
               },
-              "sumatif": {
+              "summative": {
                 "items": {
                   "$ref": "#/components/schemas/RdmCandidateItemDto"
                 },
@@ -1479,7 +1376,7 @@
               }
             },
             "required": [
-              "sumatif",
+              "summative",
               "sas"
             ],
             "type": "object"
@@ -1742,7 +1639,7 @@
               "sasType": {
                 "$ref": "#/components/schemas/AssessmentType"
               },
-              "sumatifTypes": {
+              "summativeTypes": {
                 "items": {
                   "$ref": "#/components/schemas/AssessmentType"
                 },
@@ -1750,7 +1647,7 @@
               }
             },
             "required": [
-              "sumatifTypes",
+              "summativeTypes",
               "sasType"
             ],
             "type": "object"
@@ -1971,6 +1868,109 @@
               "createdAt",
               "updatedAt",
               "subjects"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_ReportCardFormatSettingsDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "conductScale": {
+                "items": {
+                  "$ref": "#/components/schemas/PredicateWord"
+                },
+                "type": "array"
+              },
+              "printDate": {
+                "format": "date",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "printPlace": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "conductScale"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_ReportCardPrintDataDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "classroomId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "isEvenSemester": {
+                "type": "boolean"
+              },
+              "school": {
+                "$ref": "#/components/schemas/PrintSchoolHeader"
+              },
+              "semesterId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "settings": {
+                "$ref": "#/components/schemas/ReportCardFormatSettingsDto"
+              },
+              "signers": {
+                "$ref": "#/components/schemas/SignersDto"
+              },
+              "students": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedStudentDto"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "school",
+              "classroomId",
+              "semesterId",
+              "isEvenSemester",
+              "settings",
+              "signers",
+              "students"
             ],
             "type": "object"
           },
@@ -5326,7 +5326,7 @@
               "null"
             ]
           },
-          "sumatif": {
+          "summative": {
             "format": "int32",
             "type": [
               "integer",
@@ -5433,13 +5433,13 @@
             "format": "double",
             "type": "number"
           },
-          "sumatif": {
+          "summative": {
             "format": "double",
             "type": "number"
           }
         },
         "required": [
-          "sumatif",
+          "summative",
           "sas"
         ],
         "type": "object"
@@ -6033,7 +6033,7 @@
         ],
         "type": "object"
       },
-      "LeggerDto": {
+      "LedgerDto": {
         "properties": {
           "academicYearName": {
             "type": "string"
@@ -6057,13 +6057,13 @@
           },
           "students": {
             "items": {
-              "$ref": "#/components/schemas/LeggerStudentDto"
+              "$ref": "#/components/schemas/LedgerStudentDto"
             },
             "type": "array"
           },
           "subjects": {
             "items": {
-              "$ref": "#/components/schemas/LeggerSubjectDto"
+              "$ref": "#/components/schemas/LedgerSubjectDto"
             },
             "type": "array"
           }
@@ -6080,7 +6080,7 @@
         ],
         "type": "object"
       },
-      "LeggerStudentDto": {
+      "LedgerStudentDto": {
         "properties": {
           "absence": {
             "$ref": "#/components/schemas/PrintedAbsenceDto"
@@ -6139,7 +6139,7 @@
         ],
         "type": "object"
       },
-      "LeggerSubjectDto": {
+      "LedgerSubjectDto": {
         "properties": {
           "code": {
             "type": [
@@ -7271,9 +7271,6 @@
               "null"
             ]
           },
-          "biodata": {
-            "$ref": "#/components/schemas/StudentBiodataDto"
-          },
           "classCode": {
             "type": "string"
           },
@@ -7315,6 +7312,9 @@
           "isDraft": {
             "type": "boolean"
           },
+          "personalData": {
+            "$ref": "#/components/schemas/StudentPersonalDataDto"
+          },
           "personality": {
             "items": {
               "$ref": "#/components/schemas/PrintedPersonalityDto"
@@ -7340,7 +7340,7 @@
               "null"
             ]
           },
-          "rekap": {
+          "recap": {
             "$ref": "#/components/schemas/BTreeMap"
           },
           "semesterLabel": {
@@ -7502,83 +7502,6 @@
         },
         "type": "object"
       },
-      "RaporFormatSettingsDto": {
-        "properties": {
-          "conductScale": {
-            "items": {
-              "$ref": "#/components/schemas/PredicateWord"
-            },
-            "type": "array"
-          },
-          "printDate": {
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "printPlace": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "conductScale"
-        ],
-        "type": "object"
-      },
-      "RaporPrintDataDto": {
-        "properties": {
-          "classroomId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "isEvenSemester": {
-            "type": "boolean"
-          },
-          "school": {
-            "$ref": "#/components/schemas/PrintSchoolHeader"
-          },
-          "semesterId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "settings": {
-            "$ref": "#/components/schemas/RaporFormatSettingsDto"
-          },
-          "signers": {
-            "$ref": "#/components/schemas/SignersDto"
-          },
-          "students": {
-            "items": {
-              "$ref": "#/components/schemas/PrintedStudentDto"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "school",
-          "classroomId",
-          "semesterId",
-          "isEvenSemester",
-          "settings",
-          "signers",
-          "students"
-        ],
-        "type": "object"
-      },
-      "RaporPrintPart": {
-        "enum": [
-          "sampul",
-          "identitas",
-          "nilai",
-          "rapor",
-          "rekap"
-        ],
-        "type": "string"
-      },
       "RdmAccountResponseDto": {
         "properties": {
           "configured": {
@@ -7649,7 +7572,7 @@
             },
             "type": "array"
           },
-          "sumatif": {
+          "summative": {
             "items": {
               "$ref": "#/components/schemas/RdmCandidateItemDto"
             },
@@ -7657,7 +7580,7 @@
           }
         },
         "required": [
-          "sumatif",
+          "summative",
           "sas"
         ],
         "type": "object"
@@ -7981,7 +7904,7 @@
       },
       "RdmKind": {
         "enum": [
-          "sumatif",
+          "summative",
           "sas"
         ],
         "type": "string"
@@ -8198,7 +8121,7 @@
           "sasType": {
             "$ref": "#/components/schemas/AssessmentType"
           },
-          "sumatifTypes": {
+          "summativeTypes": {
             "items": {
               "$ref": "#/components/schemas/AssessmentType"
             },
@@ -8206,7 +8129,7 @@
           }
         },
         "required": [
-          "sumatifTypes",
+          "summativeTypes",
           "sasType"
         ],
         "type": "object"
@@ -8355,7 +8278,7 @@
           "sasType": {
             "$ref": "#/components/schemas/AssessmentType"
           },
-          "sumatifTypes": {
+          "summativeTypes": {
             "items": {
               "$ref": "#/components/schemas/AssessmentType"
             },
@@ -8363,7 +8286,7 @@
           }
         },
         "required": [
-          "sumatifTypes",
+          "summativeTypes",
           "sasType"
         ],
         "type": "object"
@@ -8755,6 +8678,33 @@
         },
         "type": "object"
       },
+      "ReportCardFormatSettingsDto": {
+        "properties": {
+          "conductScale": {
+            "items": {
+              "$ref": "#/components/schemas/PredicateWord"
+            },
+            "type": "array"
+          },
+          "printDate": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "printPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "conductScale"
+        ],
+        "type": "object"
+      },
       "ReportCardListMeta": {
         "properties": {
           "limit": {
@@ -8819,6 +8769,56 @@
           "meta"
         ],
         "type": "object"
+      },
+      "ReportCardPrintDataDto": {
+        "properties": {
+          "classroomId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isEvenSemester": {
+            "type": "boolean"
+          },
+          "school": {
+            "$ref": "#/components/schemas/PrintSchoolHeader"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ReportCardFormatSettingsDto"
+          },
+          "signers": {
+            "$ref": "#/components/schemas/SignersDto"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedStudentDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "school",
+          "classroomId",
+          "semesterId",
+          "isEvenSemester",
+          "settings",
+          "signers",
+          "students"
+        ],
+        "type": "object"
+      },
+      "ReportCardPrintPart": {
+        "enum": [
+          "cover",
+          "identity",
+          "scores",
+          "report",
+          "recap"
+        ],
+        "type": "string"
       },
       "ReportCardSubjectDto": {
         "properties": {
@@ -9045,7 +9045,22 @@
         ],
         "type": "object"
       },
-      "SaveRaporFormatSettingsRequest": {
+      "SaveRdmAccountRequest": {
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "type": "object"
+      },
+      "SaveReportCardFormatSettingsRequest": {
         "properties": {
           "conductScale": {
             "items": {
@@ -9069,21 +9084,6 @@
         },
         "required": [
           "conductScale"
-        ],
-        "type": "object"
-      },
-      "SaveRdmAccountRequest": {
-        "properties": {
-          "password": {
-            "type": "string"
-          },
-          "username": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "username",
-          "password"
         ],
         "type": "object"
       },
@@ -9185,7 +9185,7 @@
         ],
         "type": "string"
       },
-      "StudentBiodataDto": {
+      "StudentPersonalDataDto": {
         "properties": {
           "address": {
             "type": [
@@ -12881,9 +12881,9 @@
         ]
       }
     },
-    "/homeroom/classrooms/{classroomId}/legger": {
+    "/homeroom/classrooms/{classroomId}/ledger": {
       "get": {
-        "operationId": "handle_legger",
+        "operationId": "handle_ledger",
         "parameters": [
           {
             "in": "path",
@@ -12909,7 +12909,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_LeggerDto"
+                  "$ref": "#/components/schemas/ApiResponse_LedgerDto"
                 }
               }
             }
@@ -13297,7 +13297,7 @@
             "name": "part",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/RaporPrintPart"
+              "$ref": "#/components/schemas/ReportCardPrintPart"
             }
           },
           {
@@ -13315,7 +13315,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_RaporPrintDataDto"
+                  "$ref": "#/components/schemas/ApiResponse_ReportCardPrintDataDto"
                 }
               }
             }
@@ -13365,7 +13365,7 @@
             "name": "part",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/RaporPrintPart"
+              "$ref": "#/components/schemas/ReportCardPrintPart"
             }
           },
           {
@@ -13383,7 +13383,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_RaporPrintDataDto"
+                  "$ref": "#/components/schemas/ApiResponse_ReportCardPrintDataDto"
                 }
               }
             }
@@ -13414,7 +13414,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_RaporFormatSettingsDto"
+                  "$ref": "#/components/schemas/ApiResponse_ReportCardFormatSettingsDto"
                 }
               }
             }
@@ -13436,7 +13436,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SaveRaporFormatSettingsRequest"
+                "$ref": "#/components/schemas/SaveReportCardFormatSettingsRequest"
               }
             }
           },
@@ -13447,7 +13447,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_RaporFormatSettingsDto"
+                  "$ref": "#/components/schemas/ApiResponse_ReportCardFormatSettingsDto"
                 }
               }
             }

@@ -18,7 +18,7 @@ use crate::modules::report_cards::dtos_enrollment::{
     ReportCardListMeta, ReportCardNamedRefDto, ReportCardPaginatedResponse, ReportCardSummaryDto,
     UpdateReportCardRequest,
 };
-use crate::shared::rapor_types::{
+use crate::shared::report_card_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
     PrintedPersonalityDto,
 };

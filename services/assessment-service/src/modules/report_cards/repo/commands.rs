@@ -55,7 +55,7 @@ pub(crate) async fn upsert_draft_tx(
     let note_value = input.employee_note.value().map(String::as_str);
     let card_id = sqlx::query_scalar::<_, Uuid>(
         "INSERT INTO report_cards \
-         (enrollment_id, total_average, rank, employee_note, is_published, rapor_snapshot, deleted_at, updated_at) \
+         (enrollment_id, total_average, rank, employee_note, is_published, print_snapshot, deleted_at, updated_at) \
          VALUES ($1, $2, NULL, $3, FALSE, NULL, NULL, now()) \
          ON CONFLICT (enrollment_id) DO UPDATE SET \
           total_average = EXCLUDED.total_average, \
@@ -66,7 +66,7 @@ pub(crate) async fn upsert_draft_tx(
             ELSE report_cards.employee_note \
           END, \
           is_published = FALSE, \
-          rapor_snapshot = NULL, \
+          print_snapshot = NULL, \
           deleted_at = NULL, \
           updated_at = now() \
          RETURNING id",

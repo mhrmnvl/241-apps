@@ -9,14 +9,14 @@ use crate::shared::types::AssessmentType;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RdmSettingDto {
-    pub sumatif_types: Vec<AssessmentType>,
+    pub summative_types: Vec<AssessmentType>,
     pub sas_type: AssessmentType,
 }
 
 impl From<RdmSetting> for RdmSettingDto {
     fn from(value: RdmSetting) -> Self {
         Self {
-            sumatif_types: value.sumatif_types,
+            summative_types: value.summative_types,
             sas_type: value.sas_type,
         }
     }
@@ -25,7 +25,7 @@ impl From<RdmSetting> for RdmSettingDto {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ReplaceRdmSettingRequest {
-    pub sumatif_types: Vec<AssessmentType>,
+    pub summative_types: Vec<AssessmentType>,
     pub sas_type: AssessmentType,
 }
 
@@ -57,7 +57,7 @@ pub(crate) struct RdmCandidateItemDto {
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RdmCandidatesResponseDto {
-    pub sumatif: Vec<RdmCandidateItemDto>,
+    pub summative: Vec<RdmCandidateItemDto>,
     pub sas: Vec<RdmCandidateItemDto>,
 }
 

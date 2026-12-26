@@ -34,7 +34,7 @@ const EXPECTED_TABLES: [&str; 19] = [
     "exam_scores",
     "rdm_settings",
     "homeroom_records",
-    "rapor_format_settings",
+    "report_card_format_settings",
     "extracurricular_scores",
     "cocurricular_teachers",
     "cocurricular_activities",
@@ -261,12 +261,12 @@ async fn assert_tables_columns_and_rdm_seed(pool: &PgPool) -> TestResult {
     .await?;
     assert!(!parent_note_exists);
 
-    let (sumatif_types, sas_type): (Vec<String>, String) =
-        sqlx::query_as("SELECT sumatif_types, sas_type FROM rdm_settings WHERE id = 1")
+    let (summative_types, sas_type): (Vec<String>, String) =
+        sqlx::query_as("SELECT summative_types, sas_type FROM rdm_settings WHERE id = 1")
             .fetch_one(pool)
             .await?;
     assert_eq!(
-        sumatif_types,
+        summative_types,
         vec!["DAILY", "ASSIGNMENT", "PRACTICAL", "MIDTERM"]
     );
     assert_eq!(sas_type, "FINAL");

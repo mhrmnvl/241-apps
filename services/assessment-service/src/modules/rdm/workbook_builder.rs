@@ -6,7 +6,7 @@ use rust_xlsxwriter::{
 };
 use service_kit::error::AppError;
 
-use super::domain::{RDM_MAX_SUMATIF_SHEETS, RdmKind};
+use super::domain::{RDM_MAX_SUMMATIVE_SHEETS, RdmKind};
 
 const FIRST_STUDENT_ROW: u32 = 6;
 const COLUMN_WIDTHS: [(u16, f64, bool); 7] = [
@@ -41,7 +41,7 @@ pub(super) struct BuildRdmWorkbookInput {
     pub class_subject: String,
     pub students: Vec<RdmWorkbookStudent>,
     pub sheets: Vec<RdmWorkbookSheetInput>,
-    pub sumatif_sheets: Option<usize>,
+    pub summative_sheets: Option<usize>,
 }
 
 struct SheetFormats {
@@ -92,7 +92,7 @@ fn write_sheet_header(
 ) -> Result<(), AppError> {
     let title = match kind {
         RdmKind::Sas => "Nilai SAS",
-        RdmKind::Sumatif => "Nilai Sumatif",
+        RdmKind::Summative => "Nilai Sumatif",
     };
     sheet
         .merge_range(0, 0, 0, 5, title, &formats.base)
@@ -183,11 +183,11 @@ pub(super) fn build_rdm_workbook(input: &BuildRdmWorkbookInput) -> Result<Vec<u8
     };
     let sheet_names: Vec<String> = match input.kind {
         RdmKind::Sas => vec!["SAS 1".to_owned()],
-        RdmKind::Sumatif => {
+        RdmKind::Summative => {
             let count = input
-                .sumatif_sheets
-                .unwrap_or(RDM_MAX_SUMATIF_SHEETS)
-                .clamp(1, RDM_MAX_SUMATIF_SHEETS);
+                .summative_sheets
+                .unwrap_or(RDM_MAX_SUMMATIVE_SHEETS)
+                .clamp(1, RDM_MAX_SUMMATIVE_SHEETS);
             (1..=count).map(|idx| format!("SUM {idx}")).collect()
         }
     };

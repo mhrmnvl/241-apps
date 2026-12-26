@@ -13,7 +13,7 @@ const props = defineProps<{
 }>()
 
 const SAMPLE_SCORES: Record<WeightPart, number> = {
-  SUMATIF: 83,
+  SUMMATIVE: 83,
   FINAL: 87,
 }
 

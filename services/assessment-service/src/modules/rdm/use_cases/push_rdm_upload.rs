@@ -22,11 +22,11 @@ use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::shared::unsent_scores::has_unsent_scores;
 use crate::state::AssessmentState;
 
-const KINDS: [RdmTemplateKind; 2] = [RdmTemplateKind::Sumatif, RdmTemplateKind::Sas];
+const KINDS: [RdmTemplateKind; 2] = [RdmTemplateKind::Summative, RdmTemplateKind::Sas];
 
 fn kind_to_domain(kind: RdmTemplateKind) -> RdmKind {
     match kind {
-        RdmTemplateKind::Sumatif => RdmKind::Sumatif,
+        RdmTemplateKind::Summative => RdmKind::Summative,
         RdmTemplateKind::Sas => RdmKind::Sas,
     }
 }
@@ -120,12 +120,12 @@ pub(super) async fn upload_templates(
             .matched
             .into_iter()
             .collect();
-        let tw = (kind == RdmTemplateKind::Sumatif && is_type_weighted(&plan.type_weights))
+        let tw = (kind == RdmTemplateKind::Summative && is_type_weighted(&plan.type_weights))
             .then_some(&plan.type_weights);
         let sheets = plan_rdm_sheets(&PlanRdmSheetsInput {
             kind: kind_to_domain(kind),
             items: &plan.items,
-            sumatif_types: &setting.sumatif_types,
+            summative_types: &setting.summative_types,
             sas_type: setting.sas_type,
             score_map: &plan.score_map,
             students: &students,

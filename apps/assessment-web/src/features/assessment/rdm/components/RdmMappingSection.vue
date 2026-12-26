@@ -27,7 +27,7 @@ const canUpdate = computed(() => can('assessment-settings.update'))
 
 const {
   assessmentTypes,
-  sumatifTypes,
+  summativeTypes,
   sasType,
   loading,
   fetching,
@@ -36,7 +36,7 @@ const {
   saveError,
   isValid,
   reload,
-  toggleSumatif,
+  toggleSummative,
   setSasType,
   onSubmit,
 } = useRdmSetting()
@@ -79,7 +79,7 @@ const chosenSasType = computed<string>({
         class="grid gap-4 md:grid-cols-2"
         @submit.prevent="onSubmit"
       >
-        <FormField name="sumatifTypes">
+        <FormField name="summativeTypes">
           <FormItem class="flex flex-col gap-3 rounded-md border p-4">
             <div class="space-y-1">
               <h4 class="font-semibold">Nilai Sumatif</h4>
@@ -94,9 +94,9 @@ const chosenSasType = computed<string>({
             >
               <Checkbox
                 :aria-label="`${ASSESSMENT_TYPE_LABELS[type]} untuk Sumatif`"
-                :model-value="sumatifTypes.includes(type)"
+                :model-value="summativeTypes.includes(type)"
                 :disabled="isLocked || type === sasType"
-                @update:model-value="toggleSumatif(type, $event === true)"
+                @update:model-value="toggleSummative(type, $event === true)"
               />
               <span class="min-w-0 flex-1 font-medium">
                 {{ ASSESSMENT_TYPE_LABELS[type] }}

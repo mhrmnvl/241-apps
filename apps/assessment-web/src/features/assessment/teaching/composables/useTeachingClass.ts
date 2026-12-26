@@ -79,7 +79,7 @@ export function useTeachingClass(teachingAssignmentId: Ref<string>) {
   })
 
   const allItems = computed(() => itemsQuery.data.value ?? [])
-  const sumatifItems = computed(() =>
+  const summativeItems = computed(() =>
     allItems.value.filter((item) => item.type !== 'FINAL'),
   )
   const sasItems = computed(() =>
@@ -102,7 +102,7 @@ export function useTeachingClass(teachingAssignmentId: Ref<string>) {
   return {
     assignment,
     allItems,
-    sumatifItems,
+    summativeItems,
     sasItems,
     loadingAssignment,
     loadingItems: itemsQuery.isPending,

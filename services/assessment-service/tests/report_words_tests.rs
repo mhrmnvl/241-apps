@@ -1,7 +1,7 @@
 mod common;
-#[path = "report_cards_and_rapor_tests/helpers.rs"]
+#[path = "report_card_print_tests/helpers.rs"]
 mod helpers;
-#[path = "report_cards_and_rapor_tests/one_student.rs"]
+#[path = "report_card_print_tests/one_student.rs"]
 mod one_student;
 
 use assessment_service::clients::academic_lookup::ExtracurricularRoster;
@@ -94,7 +94,7 @@ async fn graded_student(pool: &PgPool) -> Result<Printed, AnyError> {
     Ok(Printed {
         ctx: setup_app(pool.clone(), world, identity).await?,
         print_path: format!(
-            "/report-card-formats/classrooms/{classroom}/enrollments/{enrollment}/data?semesterId={semester}&part=rapor"
+            "/report-card-formats/classrooms/{classroom}/enrollments/{enrollment}/data?semesterId={semester}&part=report"
         ),
         enrollment,
         class_term: json!({ "classroomId": classroom, "semesterId": semester }),
@@ -194,7 +194,7 @@ async fn a_changed_word_reaches_drafts_but_no_published_report(pool: PgPool) -> 
 async fn a_report_stored_without_words_keeps_the_words_of_today(pool: PgPool) -> TestResult {
     let printed = graded_student(&pool).await?;
     let id = publish(&printed).await?;
-    let mut stored: Value = sqlx::query_scalar("SELECT rapor_snapshot FROM report_cards")
+    let mut stored: Value = sqlx::query_scalar("SELECT print_snapshot FROM report_cards")
         .fetch_one(&pool)
         .await?;
     for list in ["personality", "extracurriculars"] {
@@ -202,7 +202,7 @@ async fn a_report_stored_without_words_keeps_the_words_of_today(pool: PgPool) ->
             item.as_object_mut().ok_or("no item")?.remove("word");
         }
     }
-    sqlx::query("UPDATE report_cards SET rapor_snapshot = $1")
+    sqlx::query("UPDATE report_cards SET print_snapshot = $1")
         .bind(stored)
         .execute(&pool)
         .await?;
@@ -247,16 +247,18 @@ async fn four_letters_with_a_word_each_are_required(pool: PgPool) -> TestResult 
 #[sqlx::test(migrations = "./migrations")]
 async fn the_update_replaces_words_that_never_reached_a_report(pool: PgPool) -> TestResult {
     sqlx::query(
-        "INSERT INTO rapor_format_settings (key, print_place, conduct_scale) VALUES \
+        "INSERT INTO report_card_format_settings (key, print_place, conduct_scale) VALUES \
          ('school', 'Bandung', '[{\"minScore\": 90, \"letter\": \"A\", \"label\": \"Istimewa\"}]')",
     )
     .execute(&pool)
     .await?;
-    sqlx::raw_sql(include_str!("../migrations/0009_report_words.sql"))
+    let update = include_str!("../migrations/0009_report_words.sql")
+        .replace("rapor_format_settings", "report_card_format_settings");
+    sqlx::raw_sql(sqlx::AssertSqlSafe(update))
         .execute(&pool)
         .await?;
     let (place, words): (String, Value) =
-        sqlx::query_as("SELECT print_place, conduct_scale FROM rapor_format_settings")
+        sqlx::query_as("SELECT print_place, conduct_scale FROM report_card_format_settings")
             .fetch_one(&pool)
             .await?;
     assert_eq!((place.as_str(), words), ("Bandung", scale(&TODAYS_WORDS)));

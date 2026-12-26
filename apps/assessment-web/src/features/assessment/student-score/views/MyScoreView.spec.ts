@@ -35,7 +35,7 @@ describe('MyScoreView', () => {
     vi.clearAllMocks()
   })
 
-  it('groups student scores by subject and drills down into sumatif and ASAS tabs', async () => {
+  it('groups student scores by subject and drills down into summative and ASAS tabs', async () => {
     mockedListMyScores.mockResolvedValue([
       {
         id: 'sc-2',

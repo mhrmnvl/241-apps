@@ -14,7 +14,7 @@ mod http;
 pub mod match_class;
 mod plan_select;
 pub mod plan_sheets;
-mod plan_sumatif;
+mod plan_summative;
 pub mod push_lock;
 pub mod repo;
 pub mod report_rows;

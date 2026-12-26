@@ -8,7 +8,7 @@ import {
 } from '@/features/assessment/final-score'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
-import { arrangeNilaiSubjects } from '@/shared/print/arrangeRaporSubjects'
+import { arrangeScoreSubjects } from '@/shared/print/arrangeReportCardSubjects'
 import { loadFailure } from '@/shared/api/loadFailure'
 import { homeroomApi } from '../api/homeroomApi'
 import type { ScoreStatusRow } from '../components/homeroomScoreStatusColumns'
@@ -100,7 +100,7 @@ export function useHomeroomScoreStatus() {
 
   const groupedRows = computed<ScoreStatusRow[]>(() => {
     const rawSubjects = scoresQuery.data.value?.subjects ?? []
-    const arranged = arrangeNilaiSubjects(rawSubjects)
+    const arranged = arrangeScoreSubjects(rawSubjects)
     const rows: ScoreStatusRow[] = []
     const groups = new Map<string, ScoreStatusRow>()
 

@@ -4,9 +4,9 @@ use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::super::domain::{RDM_MAX_SUMATIF_SHEETS, RdmKind, RosterStudent, to_rdm_value};
+use super::super::domain::{RDM_MAX_SUMMATIVE_SHEETS, RdmKind, RosterStudent, to_rdm_value};
 use super::super::domain_naming::build_workbook_file_name;
-use super::super::plan_sheets::{RdmPlanItem, eligible_rdm_items, sumatif_sheets};
+use super::super::plan_sheets::{RdmPlanItem, eligible_rdm_items, summative_sheets};
 use super::super::repo;
 use super::super::workbook_builder::{
     BuildRdmWorkbookInput, RdmWorkbookSheetInput, RdmWorkbookStudent, build_rdm_workbook,
@@ -58,7 +58,7 @@ fn build_workbook_sheets(
             .enumerate()
             .map(|(idx, s)| (idx, s.enrollment_id))
             .collect();
-        return sumatif_sheets(eligible, score_map, &students, tw)
+        return summative_sheets(eligible, score_map, &students, tw)
             .into_iter()
             .map(|sheet| RdmWorkbookSheetInput {
                 name: sheet.name,
@@ -85,13 +85,13 @@ async fn load_eligible_sorted(
         .map(repo::RdmItemRow::into_plan_item)
         .collect::<Result<Vec<_>, _>>()?;
     let mut eligible: Vec<RdmPlanItem> =
-        eligible_rdm_items(kind, &all_items, &setting.sumatif_types, setting.sas_type)
+        eligible_rdm_items(kind, &all_items, &setting.summative_types, setting.sas_type)
             .into_iter()
             .cloned()
             .collect();
     eligible.sort_by(|a, b| a.name.cmp(&b.name));
-    let type_weights = if kind == RdmKind::Sumatif {
-        repo::type_weighted_sumatif(&state.pool, teaching_assignment_id).await?
+    let type_weights = if kind == RdmKind::Summative {
+        repo::type_weighted_summative(&state.pool, teaching_assignment_id).await?
     } else {
         None
     };
@@ -117,7 +117,7 @@ pub(crate) async fn execute(
         build_workbook_sheets(&eligible, &roster, &score_map, type_weights.as_ref());
     let max_sheets = match kind {
         RdmKind::Sas => 1,
-        RdmKind::Sumatif => RDM_MAX_SUMATIF_SHEETS,
+        RdmKind::Summative => RDM_MAX_SUMMATIVE_SHEETS,
     };
     let items_not_included = all_sheets.len().saturating_sub(max_sheets);
     all_sheets.truncate(max_sheets);
@@ -129,13 +129,13 @@ pub(crate) async fn execute(
             name: s.name,
         })
         .collect();
-    let sumatif_sheets = type_weights.as_ref().map(|_| all_sheets.len().max(1));
+    let summative_sheets = type_weights.as_ref().map(|_| all_sheets.len().max(1));
     let bytes = build_rdm_workbook(&BuildRdmWorkbookInput {
         kind,
         class_subject: format!("{}/{}", meta.classroom_code, meta.subject_name),
         students,
         sheets: all_sheets,
-        sumatif_sheets,
+        summative_sheets,
     })?;
     Ok(DownloadRdmWorkbookResult {
         bytes,

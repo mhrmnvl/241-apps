@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { usePredicateWords } from '@/features/assessment/rapor-format'
+import { usePredicateWords } from '@/features/assessment/report-card-format'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import ExtracurricularDialogs from '../components/ExtracurricularDialogs.vue'
 import ExtracurricularMembersDialog from '../components/ExtracurricularMembersDialog.vue'

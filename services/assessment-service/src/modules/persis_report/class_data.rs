@@ -8,8 +8,8 @@ use super::domain::{class_key, name_key};
 use super::package::PersisPackage;
 use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::grading_rdm::round_half_up;
-use crate::shared::rapor_builder::build_live_rapor;
-use crate::shared::rapor_types::{PrintedStudentDto, RaporPrintPart};
+use crate::shared::report_card_builder::build_live_report_card;
+use crate::shared::report_card_types::{PrintedStudentDto, ReportCardPrintPart};
 use crate::shared::types::CocurricularLevel;
 use crate::state::AssessmentState;
 
@@ -71,7 +71,9 @@ pub(super) async fn load_class(
     state: &AssessmentState,
     classroom_id: Uuid,
 ) -> Result<ClassData, AppError> {
-    let report = build_live_rapor(state, classroom_id, None, None, RaporPrintPart::Rapor).await?;
+    let report =
+        build_live_report_card(state, classroom_id, None, None, ReportCardPrintPart::Report)
+            .await?;
     let academic = state.academic.as_ref();
     let classroom_ids = [classroom_id];
     let (classrooms, semester, assignments) = tokio::try_join!(

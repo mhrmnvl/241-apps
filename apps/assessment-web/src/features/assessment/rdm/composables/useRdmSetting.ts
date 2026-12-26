@@ -14,7 +14,7 @@ import {
   type RdmSettingFormValues,
 } from '../schemas/rdmSettingSchema'
 
-function normalizeSumatifTypes(
+function normalizeSummativeTypes(
   types: AssessmentType[],
   sasType: AssessmentType | null,
 ): AssessmentType[] {
@@ -30,7 +30,7 @@ export function useRdmSetting() {
   const form = useForm<RdmSettingFormValues>({
     validationSchema: toTypedSchema(rdmSettingSchema),
     initialValues: {
-      sumatifTypes: [],
+      summativeTypes: [],
       sasType: 'FINAL',
     },
   })
@@ -46,8 +46,8 @@ export function useRdmSetting() {
       if (!setting) return
       form.resetForm({
         values: {
-          sumatifTypes: normalizeSumatifTypes(
-            setting.sumatifTypes,
+          summativeTypes: normalizeSummativeTypes(
+            setting.summativeTypes,
             setting.sasType,
           ),
           sasType: setting.sasType,
@@ -57,7 +57,7 @@ export function useRdmSetting() {
     { immediate: true },
   )
 
-  const sumatifTypes = computed(() => form.values.sumatifTypes)
+  const summativeTypes = computed(() => form.values.summativeTypes)
   const sasType = computed<AssessmentType | null>(
     () => form.values.sasType ?? null,
   )
@@ -65,7 +65,7 @@ export function useRdmSetting() {
   const isValid = computed(
     () =>
       rdmSettingSchema.safeParse({
-        sumatifTypes: sumatifTypes.value,
+        summativeTypes: summativeTypes.value,
         sasType: sasType.value,
       }).success,
   )
@@ -79,15 +79,15 @@ export function useRdmSetting() {
       : null,
   )
 
-  function toggleSumatif(type: AssessmentType, checked: boolean) {
+  function toggleSummative(type: AssessmentType, checked: boolean) {
     if (type === sasType.value) return
     saveError.value = null
     const next = checked
-      ? [...sumatifTypes.value, type]
-      : sumatifTypes.value.filter((item) => item !== type)
+      ? [...summativeTypes.value, type]
+      : summativeTypes.value.filter((item) => item !== type)
     form.setFieldValue(
-      'sumatifTypes',
-      normalizeSumatifTypes(next, sasType.value),
+      'summativeTypes',
+      normalizeSummativeTypes(next, sasType.value),
     )
   }
 
@@ -95,23 +95,23 @@ export function useRdmSetting() {
     saveError.value = null
     form.setFieldValue('sasType', type)
     form.setFieldValue(
-      'sumatifTypes',
-      normalizeSumatifTypes(sumatifTypes.value, type),
+      'summativeTypes',
+      normalizeSummativeTypes(summativeTypes.value, type),
     )
   }
 
   const saveMutation = useMutation({
     mutationFn: (values: RdmSettingFormValues) =>
       rdmApi.updateSettings({
-        sumatifTypes: [...values.sumatifTypes],
+        summativeTypes: [...values.summativeTypes],
         sasType: values.sasType,
       }),
     onSuccess: (updated) => {
       queryClient.setQueryData(rdmKeys.settings(), updated)
       form.resetForm({
         values: {
-          sumatifTypes: normalizeSumatifTypes(
-            updated.sumatifTypes,
+          summativeTypes: normalizeSummativeTypes(
+            updated.summativeTypes,
             updated.sasType,
           ),
           sasType: updated.sasType,
@@ -133,7 +133,7 @@ export function useRdmSetting() {
 
   return {
     assessmentTypes: ASSESSMENT_TYPES,
-    sumatifTypes,
+    summativeTypes,
     sasType,
     loading: settingsQuery.isPending,
     fetching: settingsQuery.isFetching,
@@ -142,7 +142,7 @@ export function useRdmSetting() {
     saveError,
     isValid,
     reload: () => settingsQuery.refetch(),
-    toggleSumatif,
+    toggleSummative,
     setSasType,
     onSubmit,
   }

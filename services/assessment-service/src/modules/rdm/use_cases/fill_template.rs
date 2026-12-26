@@ -75,8 +75,8 @@ async fn load_plan_context(
         .into_iter()
         .map(repo::RdmItemRow::into_plan_item)
         .collect::<Result<Vec<_>, _>>()?;
-    let type_weights = if kind == RdmKind::Sumatif {
-        repo::type_weighted_sumatif(&state.pool, teaching_assignment_id).await?
+    let type_weights = if kind == RdmKind::Summative {
+        repo::type_weighted_summative(&state.pool, teaching_assignment_id).await?
     } else {
         None
     };
@@ -133,7 +133,7 @@ pub(crate) async fn execute(
     );
     let roster = load_active_roster(state, meta.classroom_id, meta.semester_id).await?;
     let match_res = match_students(&template.rows, &roster);
-    let eligible = eligible_rdm_items(kind, &all_items, &setting.sumatif_types, setting.sas_type);
+    let eligible = eligible_rdm_items(kind, &all_items, &setting.summative_types, setting.sas_type);
     let eligible_ids: Vec<Uuid> = eligible.iter().map(|i| i.id).collect();
     let matched_enr_ids: Vec<Uuid> = match_res.matched.values().copied().collect();
     let score_map =
@@ -142,7 +142,7 @@ pub(crate) async fn execute(
     let planned = plan_rdm_sheets(&PlanRdmSheetsInput {
         kind,
         items: &all_items,
-        sumatif_types: &setting.sumatif_types,
+        summative_types: &setting.summative_types,
         sas_type: setting.sas_type,
         score_map: &score_map,
         students: &students,

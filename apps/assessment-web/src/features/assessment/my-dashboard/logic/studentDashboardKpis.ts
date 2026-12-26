@@ -9,11 +9,11 @@ import {
   Trophy,
 } from '@lucide/vue'
 import type { Component } from 'vue'
-import { formatAverage } from '@/features/assessment/rapor/components/raporColumns'
+import { formatAverage } from '@/features/assessment/report-card/components/reportCardColumns'
 import type {
   MyLearningSummaryDto,
   ReportCardDto,
-} from '@/features/assessment/rapor/types'
+} from '@/features/assessment/report-card/types'
 
 export interface StudentKpiItem {
   key: string
@@ -28,14 +28,14 @@ export interface StudentKpiItem {
 export function buildStudentKpis(input: {
   classroomLabel: string
   subjectCount: number
-  latestRapor: ReportCardDto | null
+  latestReportCard: ReportCardDto | null
   learning: MyLearningSummaryDto | null
   baseLoading: boolean
   scoresLoading: boolean
-  raporsLoading: boolean
+  reportCardsLoading: boolean
   learningLoading: boolean
   canReadScores: boolean
-  canReadRapors: boolean
+  canReadReportCards: boolean
 }): StudentKpiItem[] {
   const abs = input.learning?.absence
   const totalAbsence = abs
@@ -66,20 +66,24 @@ export function buildStudentKpis(input: {
     {
       key: 'average',
       label: 'Rata-rata Rapor',
-      value: input.latestRapor ? formatAverage(input.latestRapor) : '-',
-      loading: input.raporsLoading,
+      value: input.latestReportCard
+        ? formatAverage(input.latestReportCard)
+        : '-',
+      loading: input.reportCardsLoading,
       icon: Award,
       iconClass: 'bg-success/10 text-success',
-      routeName: input.canReadRapors ? 'my-rapor' : undefined,
+      routeName: input.canReadReportCards ? 'my-report-card' : undefined,
     },
     {
       key: 'rank',
       label: 'Peringkat',
-      value: input.latestRapor?.rank ? String(input.latestRapor.rank) : '-',
-      loading: input.raporsLoading,
+      value: input.latestReportCard?.rank
+        ? String(input.latestReportCard.rank)
+        : '-',
+      loading: input.reportCardsLoading,
       icon: Trophy,
       iconClass: 'bg-warning/10 text-warning',
-      routeName: input.canReadRapors ? 'my-rapor' : undefined,
+      routeName: input.canReadReportCards ? 'my-report-card' : undefined,
     },
     {
       key: 'absence',

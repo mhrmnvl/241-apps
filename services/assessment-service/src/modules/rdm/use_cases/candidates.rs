@@ -31,16 +31,16 @@ pub(crate) async fn execute(
     let mut items = repo::find_items_by_assignment(&state.pool, teaching_assignment_id).await?;
     items.sort_by(|a, b| a.name.cmp(&b.name));
 
-    let sumatif_set: HashSet<AssessmentType> = setting.sumatif_types.iter().copied().collect();
-    let mut sumatif = Vec::new();
+    let summative_set: HashSet<AssessmentType> = setting.summative_types.iter().copied().collect();
+    let mut summative = Vec::new();
     let mut sas = Vec::new();
     for item in &items {
         let kind = item.assessment_type()?;
-        if sumatif_set.contains(&kind) {
-            sumatif.push(to_candidate_dto(item)?);
+        if summative_set.contains(&kind) {
+            summative.push(to_candidate_dto(item)?);
         } else if kind == setting.sas_type {
             sas.push(to_candidate_dto(item)?);
         }
     }
-    Ok(RdmCandidatesResponseDto { sumatif, sas })
+    Ok(RdmCandidatesResponseDto { summative, sas })
 }

@@ -58,7 +58,7 @@ fn without_makeup_suffix(title: &str) -> &str {
     trimmed.strip_suffix(MAKEUP_SUFFIX).unwrap_or(trimmed)
 }
 
-pub fn rapor_item_name_of(event_name: Option<&str>, exam_title: &str) -> String {
+pub fn report_card_item_name_of(event_name: Option<&str>, exam_title: &str) -> String {
     let raw = event_name
         .map(str::trim)
         .filter(|s| !s.is_empty())
@@ -66,7 +66,7 @@ pub fn rapor_item_name_of(event_name: Option<&str>, exam_title: &str) -> String 
     raw.trim().chars().take(ITEM_NAME_MAX_LENGTH).collect()
 }
 
-pub fn rapor_item_type_of(exam_type: Option<&str>) -> AssessmentType {
+pub fn report_card_item_type_of(exam_type: Option<&str>) -> AssessmentType {
     if exam_type == Some("MIDTERM") {
         AssessmentType::Midterm
     } else {
@@ -78,7 +78,7 @@ pub fn find_exam_item<'a>(
     items: &'a [ExamItemCandidate],
     period: &ExamPeriod,
 ) -> Option<&'a ExamItemCandidate> {
-    let expected_type = rapor_item_type_of(period.exam_type.as_deref());
+    let expected_type = report_card_item_type_of(period.exam_type.as_deref());
     let candidates: Vec<&ExamItemCandidate> = items
         .iter()
         .filter(|item| item.assessment_type == expected_type && !item.is_final_override)
@@ -91,7 +91,7 @@ pub fn find_exam_item<'a>(
         return Some(linked);
     }
     let needle =
-        rapor_item_name_of(period.event_name.as_deref(), &period.exam_title).to_lowercase();
+        report_card_item_name_of(period.event_name.as_deref(), &period.exam_title).to_lowercase();
     candidates
         .into_iter()
         .find(|item| item.exam_event_id.is_none() && item.name.trim().to_lowercase() == needle)
@@ -142,8 +142,8 @@ pub async fn exam_item_for(
         }
         return Ok(existing.id);
     }
-    let name = rapor_item_name_of(period.event_name.as_deref(), &period.exam_title);
-    let item_type = rapor_item_type_of(period.exam_type.as_deref());
+    let name = report_card_item_name_of(period.event_name.as_deref(), &period.exam_title);
+    let item_type = report_card_item_type_of(period.exam_type.as_deref());
     let created: Uuid = sqlx::query_scalar(
         "INSERT INTO assessment_items \
          (teaching_assignment_id, name, type, weight, max_score, exam_event_id) \

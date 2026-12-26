@@ -5,7 +5,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { semesterApi } from '@/features/lookup/semester'
-import { reportFormatApi } from '@/features/assessment/rapor-format'
+import { reportFormatApi } from '@/features/assessment/report-card-format'
 import { homeroomApi } from '../api/homeroomApi'
 
 const authState = vi.hoisted(() => ({

@@ -440,7 +440,7 @@ pub(crate) fn build_styled_template_sheets(
     kind: &str,
     class_subject: &str,
     students: &[(&str, &str, &str)],
-    sumatif_sheet_count: usize,
+    summative_sheet_count: usize,
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let mut wb = Workbook::new();
     let title = if kind == "sas" {
@@ -451,7 +451,7 @@ pub(crate) fn build_styled_template_sheets(
     let sheet_names: Vec<String> = if kind == "sas" {
         vec!["SAS 1".to_owned()]
     } else {
-        (1..=sumatif_sheet_count)
+        (1..=summative_sheet_count)
             .map(|i| format!("SUM {i}"))
             .collect()
     };

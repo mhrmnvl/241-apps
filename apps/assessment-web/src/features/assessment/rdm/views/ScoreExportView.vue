@@ -24,7 +24,7 @@ const filterId = useId()
 const exp = useScoreExport()
 
 const kind = computed<RdmKind>(() =>
-  route.meta.exportKind === 'sas' ? 'sas' : 'sumatif',
+  route.meta.exportKind === 'sas' ? 'sas' : 'summative',
 )
 const pageName = computed(() =>
   kind.value === 'sas' ? 'Ekspor Nilai' : 'Impor/Ekspor Nilai',
@@ -133,9 +133,9 @@ watch(
         >
           <TabsList
             class="grid w-full"
-            :class="kind === 'sumatif' ? 'grid-cols-3' : 'grid-cols-1'"
+            :class="kind === 'summative' ? 'grid-cols-3' : 'grid-cols-1'"
           >
-            <template v-if="kind === 'sumatif'">
+            <template v-if="kind === 'summative'">
               <TabsTrigger value="import">
                 <FileUp class="size-4" />
                 Impor Nilai
@@ -152,13 +152,13 @@ watch(
           </TabsList>
         </Tabs>
         <RdmImportPanel
-          v-if="tab === 'import' && kind === 'sumatif'"
+          v-if="tab === 'import' && kind === 'summative'"
           :key="exp.selected.value.assignment.id"
           :open="true"
           :teaching-assignment-id="exp.selected.value.assignment.id"
         />
         <RdmDownloadCard
-          v-else-if="tab === 'export' && kind === 'sumatif'"
+          v-else-if="tab === 'export' && kind === 'summative'"
           :key="exp.selected.value.assignment.id"
           :teaching-assignment-id="exp.selected.value.assignment.id"
         />

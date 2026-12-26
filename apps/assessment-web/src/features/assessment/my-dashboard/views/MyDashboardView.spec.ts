@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { finalScoreApi } from '@/features/assessment/final-score'
-import { raporApi } from '@/features/assessment/rapor/api/raporApi'
+import { reportCardApi } from '@/features/assessment/report-card/api/reportCardApi'
 import { studentScoreApi } from '@/features/assessment/student-score/api/studentScoreApi'
 import MyDashboardView from './MyDashboardView.vue'
 
@@ -120,7 +120,7 @@ describe('MyDashboardView', () => {
         },
       ],
     } as never)
-    vi.spyOn(raporApi, 'getRapors').mockResolvedValue({
+    vi.spyOn(reportCardApi, 'getReportCards').mockResolvedValue({
       data: [],
       meta: {
         total: 28,
@@ -172,7 +172,7 @@ describe('MyDashboardView', () => {
       employee: null,
     })
     vi.spyOn(studentScoreApi, 'listMyScores').mockResolvedValue([])
-    vi.spyOn(raporApi, 'listAllMine').mockResolvedValue({
+    vi.spyOn(reportCardApi, 'listAllMine').mockResolvedValue({
       data: [],
       meta: {
         total: 0,
@@ -181,7 +181,7 @@ describe('MyDashboardView', () => {
         summary: { averageScore: null, published: 0, draft: 0 },
       },
     })
-    vi.spyOn(raporApi, 'getMyLearningSummary').mockResolvedValue({
+    vi.spyOn(reportCardApi, 'getMyLearningSummary').mockResolvedValue({
       semesterId: 's1',
       academicYearName: '2026/2027',
       semesterName: 'Ganjil',

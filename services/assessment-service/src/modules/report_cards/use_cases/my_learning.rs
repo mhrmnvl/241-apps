@@ -8,12 +8,12 @@ use crate::clients::academic_lookup::{ExtracurricularRoster, SemesterContext, St
 use crate::modules::report_cards::dto::MyLearningSummaryDto;
 use crate::shared::attendance_days::absence_days;
 use crate::shared::conduct_words::word_of;
-use crate::shared::rapor_assemble::build_personality;
-use crate::shared::rapor_builder::{
+use crate::shared::report_card_assemble::build_personality;
+use crate::shared::report_card_builder::{
     load_cocurriculars, load_extracurricular_scores, load_homeroom_records,
-    load_rapor_format_settings,
+    load_report_card_format_settings,
 };
-use crate::shared::rapor_types::{
+use crate::shared::report_card_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedExtracurricularDto,
 };
 use crate::shared::types::{PredicateLetter, PredicateWord};
@@ -103,7 +103,7 @@ async fn load_summary_for_enrollment(
             state.academic.list_extracurricular_rosters(semester_id),
             state.academic.list_achievements(semester_id, &enr_ids),
             state.academic.list_classrooms(&cls_ids),
-            load_rapor_format_settings(&state.pool),
+            load_report_card_format_settings(&state.pool),
         )?;
     let record = records.remove(&enrollment_id).unwrap_or_default();
     let absence = resolve_absence(

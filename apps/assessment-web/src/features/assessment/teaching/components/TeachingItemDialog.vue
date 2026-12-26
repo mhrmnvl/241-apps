@@ -17,7 +17,7 @@ import TeachingItemFields from './TeachingItemFields.vue'
 
 const props = defineProps<{
   teachingAssignmentId: string
-  mode: 'sumatif' | 'sas'
+  mode: 'summative' | 'sas'
   editingItem?: AssessmentItem | null
   defaultKktp?: number | null
 }>()

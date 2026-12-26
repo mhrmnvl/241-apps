@@ -5,7 +5,7 @@ import { FileDropzone } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { DialogBody, DialogFooter } from '@mts241alikhlash/ui/dialog'
-import { RDM_MAX_SUMATIF_ITEMS, useRdmFill } from '../composables/useRdmFill'
+import { RDM_MAX_SUMMATIVE_ITEMS, useRdmFill } from '../composables/useRdmFill'
 import type { RdmKind } from '../types'
 import RdmFillCandidatesList from './RdmFillCandidatesList.vue'
 import RdmFillSummary from './RdmFillSummary.vue'
@@ -50,7 +50,7 @@ const canSubmit = computed(() => {
   }
   return (
     fill.selectedIds.value.length > 0 &&
-    fill.selectedIds.value.length <= RDM_MAX_SUMATIF_ITEMS
+    fill.selectedIds.value.length <= RDM_MAX_SUMMATIVE_ITEMS
   )
 })
 
@@ -108,9 +108,9 @@ function handleResetFlow() {
               type="button"
               size="sm"
               :variant="
-                fill.templateKind.value === 'sumatif' ? 'default' : 'outline'
+                fill.templateKind.value === 'summative' ? 'default' : 'outline'
               "
-              @click="fill.setTemplateKind('sumatif')"
+              @click="fill.setTemplateKind('summative')"
             >
               Sumatif
             </Button>
@@ -130,7 +130,7 @@ function handleResetFlow() {
         <RdmFillCandidatesList
           :loading="fill.loadingCandidates.value"
           :template-kind="fill.templateKind.value"
-          :sumatif-candidates="fill.sumatifCandidates.value"
+          :summative-candidates="fill.summativeCandidates.value"
           :sas-candidates="fill.sasCandidates.value"
           :selected-ids="fill.selectedIds.value"
           :selection-error="fill.selectionError.value"

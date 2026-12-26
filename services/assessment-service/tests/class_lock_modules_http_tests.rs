@@ -8,7 +8,7 @@ mod homeroom_http_tests {
 mod rdm_http_tests {
     pub(crate) mod helpers;
 }
-mod report_cards_and_rapor_tests {
+mod report_card_print_tests {
     pub(crate) mod helpers;
 }
 
@@ -20,7 +20,7 @@ use common::{MockIdentityPort, TestResult};
 use extra_cocurricular_http_tests::helpers as extra;
 use homeroom_http_tests::helpers as homeroom;
 use rdm_http_tests::helpers as rdm;
-use report_cards_and_rapor_tests::helpers as cards;
+use report_card_print_tests::helpers as cards;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;

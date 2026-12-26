@@ -13,7 +13,7 @@ import {
 import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { toast } from 'vue-sonner'
-import { usePredicateWords } from '@/features/assessment/rapor-format'
+import { usePredicateWords } from '@/features/assessment/report-card-format'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
 import { homeroomApi } from '../api/homeroomApi'
 import HomeroomScopeFilterDialog from '../components/HomeroomScopeFilterDialog.vue'

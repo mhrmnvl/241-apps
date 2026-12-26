@@ -10,8 +10,8 @@ import { finalScoreRoutes } from '@/features/assessment/final-score'
 import { homeroomRoutes } from '@/features/assessment/homeroom'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
 import { persisReportRoutes } from '@/features/assessment/persis-report'
-import { raporRoutes } from '@/features/assessment/rapor'
-import { raporFormatRoutes } from '@/features/assessment/rapor-format'
+import { reportCardRoutes } from '@/features/assessment/report-card'
+import { reportCardFormatRoutes } from '@/features/assessment/report-card-format'
 import { rdmRoutes } from '@/features/assessment/rdm'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
 import { teachingRoutes } from '@/features/assessment/teaching'
@@ -36,8 +36,8 @@ export const routes: RouteRecordRaw[] = [
     ...cocurricularRoutes,
     ...homeroomRoutes,
     ...finalScoreRoutes,
-    ...raporFormatRoutes,
-    ...raporRoutes,
+    ...reportCardFormatRoutes,
+    ...reportCardRoutes,
     ...rdmRoutes,
     ...persisReportRoutes,
     ...profileRoutes,

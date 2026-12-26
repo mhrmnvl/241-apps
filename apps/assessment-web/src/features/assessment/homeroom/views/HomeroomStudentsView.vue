@@ -13,7 +13,7 @@ import {
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import HomeroomBiodataSection from '../components/HomeroomBiodataSection.vue'
+import HomeroomPersonalDataSection from '../components/HomeroomPersonalDataSection.vue'
 import HomeroomScopeFilterDialog from '../components/HomeroomScopeFilterDialog.vue'
 import HomeroomScopeFilters from '../components/HomeroomScopeFilters.vue'
 import { homeroomIdentityColumns } from '../components/homeroomTableColumns'
@@ -32,9 +32,9 @@ watch(hr.classroomId, () => {
   selectedStudentId.value = null
 })
 
-const selectedBiodata = computed(() =>
+const selectedPersonalData = computed(() =>
   hr.editing.value
-    ? (hr.biodataMap.value.get(hr.editing.value.enrollmentId) ?? null)
+    ? (hr.personalDataMap.value.get(hr.editing.value.enrollmentId) ?? null)
     : null,
 )
 
@@ -49,7 +49,7 @@ const filteredRows = computed(() => {
 })
 
 function formatBirth(row: HomeroomStudentRow): string {
-  const bio = hr.biodataMap.value.get(row.enrollmentId)
+  const bio = hr.personalDataMap.value.get(row.enrollmentId)
   const rawDate = row.birthDate ?? bio?.birthDate
   const date = rawDate ? formatDate(rawDate, 'long') : null
   const place = (row.birthPlace ?? bio?.birthPlace)?.trim()
@@ -108,11 +108,11 @@ useBreadcrumbs(() => [
     :back-label="hr.editing.value ? 'Kembali ke Data Siswa' : undefined"
     @back="selectedStudentId = null"
   >
-    <HomeroomBiodataSection
+    <HomeroomPersonalDataSection
       v-if="hr.editing.value"
       :student="hr.editing.value"
       :student-nisn="hr.studentNisn.value"
-      :biodata="selectedBiodata"
+      :personal-data="selectedPersonalData"
     />
 
     <ServiceUnavailable

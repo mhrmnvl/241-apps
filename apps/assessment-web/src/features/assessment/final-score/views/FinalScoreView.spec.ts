@@ -34,14 +34,14 @@ const firstSubject: ClassFinalScoresDto['subjects'][number] = {
       studentName: 'Ahmad Fauzi',
       studentNis: '241001',
       studentNisn: '0012345678',
-      sumatif: 85,
+      summative: 85,
       sas: 90,
       score: 87,
       predicate: 'B',
       isComplete: true,
       manualScore: null,
       calculatedScore: 87,
-      weights: { sumatif: 60, sas: 40 },
+      weights: { summative: 60, sas: 40 },
       items: [
         {
           name: 'UH 1',

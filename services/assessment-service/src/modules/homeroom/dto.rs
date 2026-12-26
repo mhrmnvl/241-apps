@@ -6,7 +6,7 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::clients::student_identity::ParentContactDto;
-use crate::shared::rapor_types::PrintedAbsenceDto;
+use crate::shared::report_card_types::PrintedAbsenceDto;
 use crate::shared::types::{
     CocurricularLevel, PredicateLetter, PrintSchoolHeader, PromotionStatus,
 };
@@ -147,7 +147,7 @@ pub(crate) struct SaveHomeroomDataResponse {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct LeggerSubjectDto {
+pub(crate) struct LedgerSubjectDto {
     pub subject_id: Uuid,
     pub name: String,
     pub code: Option<String>,
@@ -156,7 +156,7 @@ pub(crate) struct LeggerSubjectDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct LeggerStudentDto {
+pub(crate) struct LedgerStudentDto {
     pub enrollment_id: Uuid,
     pub student_name: Option<String>,
     pub student_nis: Option<String>,
@@ -169,13 +169,13 @@ pub(crate) struct LeggerStudentDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct LeggerDto {
+pub(crate) struct LedgerDto {
     pub classroom_id: Uuid,
     pub semester_id: Uuid,
     pub class_name: String,
     pub semester_name: String,
     pub academic_year_name: String,
     pub school: PrintSchoolHeader,
-    pub subjects: Vec<LeggerSubjectDto>,
-    pub students: Vec<LeggerStudentDto>,
+    pub subjects: Vec<LedgerSubjectDto>,
+    pub students: Vec<LedgerStudentDto>,
 }

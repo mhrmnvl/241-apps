@@ -18,7 +18,7 @@ import TeachingStudentListCard from './TeachingStudentListCard.vue'
 
 const props = defineProps<{
   assignment: TeachingAssignment
-  sumatifItems: AssessmentItem[]
+  summativeItems: AssessmentItem[]
   sasItems: AssessmentItem[]
 }>()
 
@@ -66,7 +66,9 @@ const students = computed(
 const studentCount = computed(() => {
   if (students.value.length > 0) return students.value.length
   return (
-    props.sumatifItems[0]?.studentCount ?? props.sasItems[0]?.studentCount ?? 0
+    props.summativeItems[0]?.studentCount ??
+    props.sasItems[0]?.studentCount ??
+    0
   )
 })
 

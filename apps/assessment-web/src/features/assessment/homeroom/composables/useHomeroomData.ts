@@ -13,7 +13,7 @@ import {
   toHomeroomStudentInput,
   type HomeroomStudentDto,
   type HomeroomStudentRow,
-  type StudentBiodataDto,
+  type StudentPersonalDataDto,
   type StudentScoreSummary,
   type StudentSubjectScore,
 } from '../types'
@@ -87,9 +87,9 @@ export function useHomeroomData(
   })
 
   const ledgerQuery = useQuery({
-    queryKey: computed(() => homeroomKeys.legger(...classroomKey.value)),
+    queryKey: computed(() => homeroomKeys.ledger(...classroomKey.value)),
     queryFn: () =>
-      homeroomApi.getLegger(classroomId.value ?? '', semesterId.value),
+      homeroomApi.getLedger(classroomId.value ?? '', semesterId.value),
     enabled: computed(
       () => includeScores && classroomId.value !== null && semesterReady.value,
     ),
@@ -119,10 +119,11 @@ export function useHomeroomData(
       rows.value.find((row) => row.enrollmentId === studentId.value) ?? null,
   )
 
-  const biodataMap = computed(() => {
-    const entries: [string, StudentBiodataDto][] = []
+  const personalDataMap = computed(() => {
+    const entries: [string, StudentPersonalDataDto][] = []
     for (const student of identityQuery.data.value?.students ?? []) {
-      if (student.biodata) entries.push([student.enrollmentId, student.biodata])
+      if (student.personalData)
+        entries.push([student.enrollmentId, student.personalData])
     }
     return new Map(entries)
   })
@@ -214,7 +215,7 @@ export function useHomeroomData(
     classroomId,
     rows,
     editing,
-    biodataMap,
+    personalDataMap,
     studentScores,
     studentNisn,
     studentSummary,
