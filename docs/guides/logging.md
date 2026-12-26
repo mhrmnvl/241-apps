@@ -22,7 +22,7 @@ ssh -L 9428:127.0.0.1:9428 mts241
 
 - `service`: compose service name, the container name for other containers, or `nginx`
 - `level`, `target`, `module`: taken from JSON log lines when present
-- `request_id`: taken from `x-request-id` or `request_id` in a JSON log line
+- `request_id`, `method`, `path`: the request in which the line was written. `path` is the route (`/students/{id}`), without ids and query
 - `_msg`: the message, or the whole line when it is not JSON
 
 ## Query examples
@@ -33,7 +33,7 @@ Errors in the last hour:
 _time:1h level:ERROR
 ```
 
-Everything about one request. The Rust services do not log the request id yet, so this finds only lines from programs that do:
+Everything about one request. The gateway gives every request an id and the answer carries it in the header `x-request-id`:
 
 ```logsql
 request_id:"3f1c2a9e-0000-0000-0000-000000000000"

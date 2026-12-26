@@ -41,7 +41,7 @@ HANDLER_RE = re.compile(
     r"#\[utoipa::path\(.*?\)\]\s*(?:#\[[^\]]*\]\s*)*pub(?:\([^)]*\))? (?:async )?fn (\w+)",
     re.DOTALL,
 )
-STANDARD_LAYERS = ("envelope_rejection", "apply_standard_layers")
+STANDARD_LAYERS = ("with_request_log", "apply_standard_layers")
 SERVICE_CALL_RE = re.compile(
     r"\.(get_data|get_optional|get_page|get_all|post_data|request|request_as)\("
 )
@@ -405,7 +405,7 @@ def check_workspace(
                     name in source for name in STANDARD_LAYERS
                 ):
                     errors.append(
-                        f"{rel}: router needs envelope_rejection or apply_standard_layers"
+                        f"{rel}: router needs with_request_log or apply_standard_layers"
                     )
                 if (
                     rel.parts[0] == "services"

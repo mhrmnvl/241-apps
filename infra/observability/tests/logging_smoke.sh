@@ -44,7 +44,7 @@ echo "203.0.113.9 - - nginx-line-$id" >"$tmp/access.log"
 docker run -d --name "$emitter" --label com.docker.compose.service=smoke-svc postgres:16-alpine sh -c \
   "sleep 3
    echo '{\"level\":\"ERROR\",\"message\":\"boom\",\"x-request-id\":\"$id\"}'
-   echo '{\"timestamp\":\"2000-01-01T00:00:00Z\",\"level\":\"WARN\",\"fields\":{\"message\":\"nested-$id\",\"module\":\"billing\"}}'
+   echo '{\"timestamp\":\"2000-01-01T00:00:00Z\",\"level\":\"WARN\",\"fields\":{\"message\":\"nested-$id\",\"module\":\"billing\"},\"span\":{\"name\":\"request\",\"path\":\"/bills/{id}\",\"request_id\":\"span-$id\"}}'
    echo 'plain line $id'
    sleep 60" >/dev/null
 
@@ -52,6 +52,7 @@ expect "request_id:\"$id\"" '"service":"smoke-svc"'
 expect "request_id:\"$id\"" '"_msg":"boom"'
 expect "_msg:\"plain line $id\"" '"service":"smoke-svc"'
 expect "_msg:\"nested-$id\" module:billing" '"level":"WARN"'
+expect "request_id:\"span-$id\"" '"path":"/bills/{id}"'
 expect "_msg:\"nginx-line-$id\"" '"service":"nginx"'
 
 for address in $(hostname -I); do

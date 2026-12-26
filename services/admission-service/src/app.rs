@@ -6,13 +6,11 @@ use axum::http::StatusCode;
 use service_kit::change_log::with_change_log;
 use service_kit::health::health_router;
 use service_kit::middleware::{
-    DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
+    DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, with_request_log,
     with_upload_limits,
 };
 use tower_http::catch_panic::CatchPanicLayer;
-use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 use tower_http::timeout::TimeoutLayer;
-use tower_http::trace::TraceLayer;
 
 use crate::modules::{
     announcements, applicant, applications, bank_accounts, decisions, document_reviews,
@@ -26,16 +24,10 @@ pub const UPLOAD_REQUEST_TIMEOUT_SECS: u64 = 30;
 
 pub fn build_router(state: AdmissionState) -> Router {
     let audit_log = Arc::clone(&state.audit_log);
-    let x_request_id = http::HeaderName::from_static("x-request-id");
     let routes = standard_router(state.clone())
         .merge(upload_router(state.clone()))
         .merge(bulk_router(state));
-    with_change_log(routes, audit_log)
-        .layer(axum::middleware::map_response(envelope_rejection))
-        .layer(TraceLayer::new_for_http())
-        .layer(PropagateRequestIdLayer::new(x_request_id.clone()))
-        .layer(SetRequestIdLayer::new(x_request_id, MakeRequestUuid))
-        .layer(CatchPanicLayer::new())
+    with_request_log(with_change_log(routes, audit_log)).layer(CatchPanicLayer::new())
 }
 
 fn standard_router(state: AdmissionState) -> Router {
