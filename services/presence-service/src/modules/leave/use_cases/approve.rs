@@ -6,7 +6,7 @@ use super::super::domain::{
     LeaveRequestRow, LeaveRequestStatus, LeaveTypeRow, LeaveTypeSummary, check_quota_sufficiency,
     distinct_year_months,
 };
-use super::super::http::dto::LeaveRequestDto;
+use super::super::dto::LeaveRequestDto;
 use super::super::repo::balances::{
     acquire_quota_lock_in_tx, count_used_days_in_tx, resolve_effective_quota_in_tx,
 };

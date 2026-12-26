@@ -1,6 +1,7 @@
 pub(crate) mod domain;
 pub(crate) mod http;
 mod repo;
+mod signer_people;
 mod use_cases;
 
 use axum::Router;

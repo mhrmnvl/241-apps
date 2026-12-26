@@ -1,24 +1,13 @@
 use jiff::tz::TimeZone;
 use service_kit::error::AppError;
-use service_kit::pagination::{NormalizedPagination, SortOrder};
+use service_kit::pagination::NormalizedPagination;
 use service_kit::time::today_jakarta;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::circulation::domain::{BookLoan, LoanSortBy, LoanStatus};
+use crate::modules::circulation::domain::BookLoan;
+use crate::modules::circulation::dto::ListLoansFilter;
 use crate::modules::circulation::repo::queries;
-use crate::modules::policy::domain::BorrowerType;
-
-#[derive(Debug, Clone)]
-pub struct ListLoansFilter {
-    pub status: Option<LoanStatus>,
-    pub overdue_only: bool,
-    pub borrower_user_id: Option<Uuid>,
-    pub borrower_type: Option<BorrowerType>,
-    pub search: Option<String>,
-    pub sort_by: LoanSortBy,
-    pub sort_order: SortOrder,
-}
 
 #[derive(Debug, Clone)]
 pub struct PagedLoans {

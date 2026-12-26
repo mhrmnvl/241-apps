@@ -8,7 +8,7 @@ pub async fn list_unit_social_medias(
     pool: &PgPool,
     unit_id: Uuid,
 ) -> Result<Vec<SchoolUnitSocialMediaDto>, AppError> {
-    let rows = sqlx::query_as(
+    let rows: Vec<(String, String, String)> = sqlx::query_as(
         "SELECT sm.name, sm.base_url, susm.username
          FROM school_unit_social_medias susm
          JOIN social_medias sm ON sm.id = susm.social_media_id
@@ -18,14 +18,21 @@ pub async fn list_unit_social_medias(
     .bind(unit_id)
     .fetch_all(pool)
     .await?;
-    Ok(rows)
+    Ok(rows
+        .into_iter()
+        .map(|(name, base_url, username)| SchoolUnitSocialMediaDto {
+            name,
+            base_url,
+            username,
+        })
+        .collect())
 }
 
 pub async fn list_choices(
     pool: &PgPool,
     unit_id: Uuid,
 ) -> Result<Vec<SocialMediaChoiceDto>, AppError> {
-    let rows = sqlx::query_as(
+    let rows: Vec<(Uuid, String, String, Option<String>)> = sqlx::query_as(
         "SELECT sm.id AS social_media_id, sm.name, sm.base_url, susm.username
          FROM social_medias sm
          LEFT JOIN school_unit_social_medias susm
@@ -36,7 +43,17 @@ pub async fn list_choices(
     .bind(unit_id)
     .fetch_all(pool)
     .await?;
-    Ok(rows)
+    Ok(rows
+        .into_iter()
+        .map(
+            |(social_media_id, name, base_url, username)| SocialMediaChoiceDto {
+                social_media_id,
+                name,
+                base_url,
+                username,
+            },
+        )
+        .collect())
 }
 
 pub async fn count_platforms(pool: &PgPool, ids: &[Uuid]) -> Result<i64, AppError> {

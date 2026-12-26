@@ -3,7 +3,7 @@ use service_kit::error::AppError;
 use service_kit::provisioning::ProvisioningToken;
 use service_kit::response::ApiResponse;
 
-use super::dto::{PayrollRunDto, PayrollRunQuery, parse_run_query};
+use super::super::dto::{PayrollRunDto, PayrollRunQuery, parse_run_query};
 use crate::modules::payroll::runs::use_cases;
 use crate::state::EmployeeState;
 

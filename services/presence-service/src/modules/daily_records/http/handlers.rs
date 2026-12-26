@@ -9,12 +9,12 @@ use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
 use super::super::domain::PresenceRecapDto;
-use super::super::use_cases::{self, list::ListDailyRecordsFilter, recap::RecapFilter};
-use super::dto::{
+use super::super::dto::{
     CreateDailyPresenceInput, DailyPresenceDetailDto, DailyPresenceDto, DailyPresenceListItemDto,
     ListDailyRecordsQuery, MyDailyPresenceDto, MyDailyRecordsQuery, RecapQuery,
     UpdateDailyPresenceInput,
 };
+use super::super::use_cases::{self, list::ListDailyRecordsFilter, recap::RecapFilter};
 use crate::state::PresenceState;
 
 const DAILY_RECORDS_DEFAULT_LIMIT: i64 = 50;

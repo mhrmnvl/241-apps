@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::students::http::import_export_dto::BulkImportStudentRowDto;
+use crate::modules::students::import_export_dto::BulkImportStudentRowDto;
 use crate::state::StudentState;
 
 #[derive(Default)]

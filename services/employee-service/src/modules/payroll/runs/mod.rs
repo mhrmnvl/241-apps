@@ -1,10 +1,11 @@
+pub(crate) mod dto;
 pub(crate) mod http;
 mod repo;
 mod use_cases;
 
 use axum::Router;
 
-pub use http::dto::{
+pub use dto::{
     CreatePayrollRunInput, PayrollActorDto, PayrollRunDto, PayrollRunQuery, PayrollRunTotalsDto,
     RecalculatedPayrollRunDto,
 };

@@ -8,9 +8,9 @@ use service_kit::pagination::{PaginationParams, SortOrder};
 use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
+use crate::modules::cases::domain::ListCasesFilter;
 use crate::modules::cases::domain::{CreateCaseInput, SyncCaseIncidentsInput, UpdateCaseInput};
 use crate::modules::cases::http::dto::ListCasesQuery;
-use crate::modules::cases::use_cases::list::ListCasesFilter;
 use crate::modules::cases::use_cases::{
     CaseDetailDto, CaseDto, create, delete, get, list, sync_incidents, update,
 };

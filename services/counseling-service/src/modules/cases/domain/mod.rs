@@ -6,7 +6,9 @@ use jiff::civil::Date;
 use service_kit::error::AppError;
 use service_kit::patch::PatchField;
 
-pub(crate) use case_inputs::{CreateCaseInput, SyncCaseIncidentsInput, UpdateCaseInput};
+pub(crate) use case_inputs::{
+    CreateCaseInput, ListCasesFilter, SyncCaseIncidentsInput, UpdateCaseInput,
+};
 pub(crate) use enums::{CaseCategory, CaseSortBy, CaseSource, CaseStatus, SessionMethod};
 pub(crate) use session_inputs::{CreateSessionInput, UpdateSessionInput};
 

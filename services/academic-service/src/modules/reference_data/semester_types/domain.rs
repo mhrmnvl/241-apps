@@ -7,9 +7,8 @@ pub(crate) const MAX_NAME_CHARS: usize = 50;
 pub(crate) const DEFAULT_SEQUENCE: i32 = 99;
 pub(crate) const MIN_SEQUENCE: i32 = 1;
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema, PartialEq, Eq, sqlx::Type)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[sqlx(type_name = "varchar", rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum SemesterTypeCode {
     Odd,
     Even,

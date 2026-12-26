@@ -16,7 +16,7 @@ use crate::modules::devices::domain::{
 };
 use crate::modules::devices::http as dev_http;
 use crate::modules::scans::domain::{ScanDirection, ScanOutcome};
-use crate::modules::scans::http::dto::{
+use crate::modules::scans::dto::{
     BatchScanResultDto, RecordBatchScansInput, RecordScanInput, ScanDeviceDto, ScanListItemDto,
     ScanPersonDto, ScanResultDto,
 };

@@ -1,14 +1,27 @@
 use jiff::civil::Date;
 use serde::Deserialize;
 use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
 use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::modules::cases::domain::enums::{CaseCategory, CaseSource, CaseStatus};
+use crate::modules::cases::domain::enums::{CaseCategory, CaseSortBy, CaseSource, CaseStatus};
 use crate::modules::cases::domain::{require_text, trim_opt};
 
 const MAX_TITLE_CHARS: usize = 200;
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct ListCasesFilter {
+    pub student_id: Option<Uuid>,
+    pub category: Option<CaseCategory>,
+    pub status: Option<CaseStatus>,
+    pub assigned_counselor_user_id: Option<Uuid>,
+    pub semester_id: Option<Uuid>,
+    pub search: Option<String>,
+    pub sort_by: CaseSortBy,
+    pub sort_order: SortOrder,
+}
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

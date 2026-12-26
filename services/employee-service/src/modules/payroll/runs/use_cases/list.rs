@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::enrich_runs;
-use crate::modules::payroll::runs::http::dto::{PayrollRunDto, PayrollRunQuery};
+use crate::modules::payroll::runs::dto::{PayrollRunDto, PayrollRunQuery};
 use crate::modules::payroll::runs::repo;
 use crate::state::EmployeeState;
 

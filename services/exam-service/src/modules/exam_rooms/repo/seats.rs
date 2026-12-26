@@ -2,7 +2,8 @@ use service_kit::error::AppError;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::modules::exam_rooms::domain::{AssignSeatInput, ExamRoomSeat, map_pg_conflict};
+use super::errors::map_pg_conflict;
+use crate::modules::exam_rooms::domain::{AssignSeatInput, ExamRoomSeat};
 use crate::modules::exam_rooms::seat_generate::assert_can_replace_seats;
 
 use super::acquire_xact_lock;

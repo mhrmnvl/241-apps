@@ -31,7 +31,7 @@ pub(crate) fn normalize_allowed_page_url(
     page_url: &str,
     allowed_origins: &[String],
 ) -> Option<String> {
-    let mut parsed = reqwest::Url::parse(page_url).ok()?;
+    let mut parsed = url::Url::parse(page_url).ok()?;
     let origin = parsed.origin().ascii_serialization();
     if !allowed_origins.iter().any(|allowed| allowed == &origin) {
         return None;

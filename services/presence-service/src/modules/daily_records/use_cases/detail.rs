@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::super::http::dto::{DailyPresenceDetailDto, PresenceActorDto, PresenceCorrectionDto};
+use super::super::dto::{DailyPresenceDetailDto, PresenceActorDto, PresenceCorrectionDto};
 use super::super::repo;
 use crate::state::PresenceState;
 

@@ -5,7 +5,7 @@ use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::super::domain::{
+use super::domain::{
     LeaveBalanceRow, LeaveRequestStatus, LeaveTreatment, LeaveTypeRow, LeaveTypeSummary,
 };
 use crate::modules::credentials::PresenceSubjectType;

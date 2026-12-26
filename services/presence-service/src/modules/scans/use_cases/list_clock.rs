@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
 
 use super::super::domain::ListScansFilter;
-use super::super::http::dto::{ScanListItemDto, ScanQuery};
+use super::super::dto::{ScanListItemDto, ScanQuery};
 use super::super::repo;
 use crate::shared::clock::ClockAnchor;
 use crate::shared::date::parse_flexible_timestamp_bound;

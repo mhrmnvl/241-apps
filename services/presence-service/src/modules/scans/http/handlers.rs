@@ -10,11 +10,11 @@ use service_kit::error::AppError;
 use service_kit::pagination::PaginationParams;
 use service_kit::response::{ApiResponse, PaginatedResponse};
 
-use super::super::use_cases;
-use super::dto::{
+use super::super::dto::{
     BatchScanResultDto, RecordBatchScansInput, RecordScanInput, ScanListItemDto, ScanQuery,
     ScanResultDto,
 };
+use super::super::use_cases;
 use crate::shared::clock::ClockAnchor;
 use crate::shared::device_auth::{
     AuthenticatedDevice, build_clear_device_cookie, build_device_cookie, extract_bearer_token,

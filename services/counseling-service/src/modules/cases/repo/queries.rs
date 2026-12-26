@@ -4,10 +4,10 @@ use service_kit::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::modules::cases::domain::ListCasesFilter;
 use crate::modules::cases::domain::{CaseCategory, CaseStatus};
 use crate::modules::cases::repo::incidents::LinkedCaseIncidentRow;
 use crate::modules::cases::repo::{CaseRecord, CaseRecordRow, LinkedCaseIncidentRecord};
-use crate::modules::cases::use_cases::list::ListCasesFilter;
 
 const CASE_COLUMNS: &str = "
     cc.id, cc.case_number, cc.student_id, cc.student_user_id,

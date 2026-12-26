@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use service_kit::time::jakarta_date;
 use uuid::Uuid;
 
-use super::super::http::dto::{DailyPresenceDto, MyDailyPresenceDto};
+use super::super::dto::{DailyPresenceDto, MyDailyPresenceDto};
 use super::super::repo;
 use crate::state::PresenceState;
 

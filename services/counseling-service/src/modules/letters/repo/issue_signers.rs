@@ -7,7 +7,7 @@ use crate::modules::letters::domain::{
     LetterSignerSnapshotDto, LetterType, SignerPosition, SignerRoleSlot,
 };
 use crate::modules::letters::repo::LetterSignerRecord;
-use crate::modules::letters::use_cases::signer_people::SignerPeople;
+use crate::modules::letters::signer_people::SignerPeople;
 
 async fn find_default_signer_id_in_tx(
     tx: &mut Transaction<'_, Postgres>,

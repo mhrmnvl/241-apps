@@ -11,7 +11,7 @@ use service_kit::error::AppError;
 use service_kit::patch::PatchField;
 
 pub(crate) use details::LetterDetailsDto;
-pub(crate) use letter_inputs::{CreateLetterInput, LetterSubjectInput};
+pub(crate) use letter_inputs::{CreateLetterInput, LetterSubjectInput, ListLettersFilter};
 pub(crate) use letter_patch_inputs::{
     LinkEvidenceInput, UpdateLetterAttachmentInput, UpdateLetterInput, VoidLetterInput,
 };

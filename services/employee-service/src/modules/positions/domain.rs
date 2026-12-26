@@ -8,9 +8,8 @@ use crate::modules::position_categories::domain::PositionCategoryDto;
 
 pub(crate) const MAX_NAME_LEN: usize = 100;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[sqlx(type_name = "text", rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum OfficialCode {
     Principal,
     VicePrincipalCurriculum,

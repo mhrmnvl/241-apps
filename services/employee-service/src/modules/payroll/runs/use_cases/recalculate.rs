@@ -9,7 +9,7 @@ use crate::modules::payroll::audit::record_payroll_audit;
 use crate::modules::payroll::domain::{
     PayslipNetSnapshot, assert_recalculate_allowed, compare_previous_draft,
 };
-use crate::modules::payroll::runs::http::dto::RecalculatedPayrollRunDto;
+use crate::modules::payroll::runs::dto::RecalculatedPayrollRunDto;
 use crate::modules::payroll::runs::repo;
 use crate::state::EmployeeState;
 

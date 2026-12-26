@@ -1,6 +1,7 @@
 use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
 use service_kit::sql::contains_pattern;
+use service_kit::stored_as_text;
 use sqlx::{AssertSqlSafe, FromRow, PgExecutor, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -22,6 +23,8 @@ const LIST_WHERE: &str = "
       AND ($2::uuid IS NULL OR p.category_id = $2)
       AND ($3::bool IS NULL OR p.is_active = $3)
 ";
+
+stored_as_text!(OfficialCode);
 
 #[derive(FromRow)]
 struct PositionRow {

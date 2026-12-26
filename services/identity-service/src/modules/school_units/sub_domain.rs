@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 use service_kit::error::AppError;
-use sqlx::FromRow;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -37,7 +36,7 @@ pub struct SchoolUnitAddressResponseDto {
     pub village_code: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, FromRow, ToSchema)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SchoolUnitSocialMediaDto {
     pub name: String,
@@ -45,7 +44,7 @@ pub struct SchoolUnitSocialMediaDto {
     pub username: String,
 }
 
-#[derive(Debug, Clone, Serialize, FromRow, ToSchema)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SocialMediaChoiceDto {
     pub social_media_id: Uuid,

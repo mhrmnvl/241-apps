@@ -10,9 +10,8 @@ use uuid::Uuid;
 
 use super::write_ref_audit;
 use crate::modules::reference_data::domain::{InventoryLocationDto, SearchQuery};
-use crate::modules::reference_data::use_cases::locations::{
-    CreateLocationInput, UpdateLocationInput, create, delete, list, update,
-};
+use crate::modules::reference_data::dto::{CreateLocationInput, UpdateLocationInput};
+use crate::modules::reference_data::use_cases::locations::{create, delete, list, update};
 use crate::state::InventoryState;
 
 pub(super) fn router() -> Router<InventoryState> {

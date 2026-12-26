@@ -1,22 +1,22 @@
 use utoipa::OpenApi;
 
 use crate::modules::leave::domain::{LeaveRequestStatus, LeaveTreatment};
-use crate::modules::leave::http::balances as leave_balances;
-use crate::modules::leave::http::dto::{
+use crate::modules::leave::dto::{
     CreateLeaveRequestInput, CreateLeaveTypeInput, CreateStudentAbsenceInput, LeaveActorDto,
     LeaveBalanceDto, LeaveRequestDto, LeaveRequestTypeSummaryDto, LeaveTypeDto,
     RejectLeaveRequestInput, UpdateLeaveTypeInput,
 };
+use crate::modules::leave::http::balances as leave_balances;
 use crate::modules::leave::http::requests as leave_requests;
 use crate::modules::leave::http::types as leave_types;
-use crate::modules::work_patterns::http::assignments_holidays as wp_assign_http;
-use crate::modules::work_patterns::http::dto::{
+use crate::modules::work_patterns::dto::{
     BulkNonWorkingDayItemInput, BulkNonWorkingDaysInput, CreateWorkPatternAssignmentInput,
     CreateWorkPatternInput, HolidayDto, NonWorkingDayDto, NonWorkingDayImportDto,
     ReplaceWorkPatternDaysInput, UpdateNonWorkingDayInput, UpdateWorkPatternInput,
     WorkPatternAssignmentDto, WorkPatternAssignmentHolderDto, WorkPatternDayDto,
     WorkPatternDayInput, WorkPatternDto, WorkPatternWithDaysDto,
 };
+use crate::modules::work_patterns::http::assignments_holidays as wp_assign_http;
 use crate::modules::work_patterns::http::patterns as wp_http;
 
 #[derive(OpenApi)]

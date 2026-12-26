@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{MAX_SCAN_BATCH_SIZE, sort_batch_scans, validate_scan_code};
-use super::super::http::dto::{BatchScanResultDto, RecordBatchScansInput};
+use super::super::dto::{BatchScanResultDto, RecordBatchScansInput};
 use crate::state::PresenceState;
 
 pub(crate) async fn execute(

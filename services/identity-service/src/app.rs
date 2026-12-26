@@ -42,12 +42,12 @@ impl CorsOrigins {
         for raw in &state.config.frontend_urls {
             if raw == "*" && !state.config.is_production() {
                 allow_any = true;
-            } else if let Ok(url) = reqwest::Url::parse(raw) {
+            } else if let Ok(url) = url::Url::parse(raw) {
                 set.insert(url.origin().ascii_serialization());
             }
         }
         if !state.config.is_production() {
-            if let Ok(url) = reqwest::Url::parse(&state.config.sso_accounts_origin) {
+            if let Ok(url) = url::Url::parse(&state.config.sso_accounts_origin) {
                 set.insert(url.origin().ascii_serialization());
             }
             for origin in state.config.sso_app_origins() {

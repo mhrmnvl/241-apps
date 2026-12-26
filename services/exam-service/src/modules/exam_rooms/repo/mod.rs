@@ -1,6 +1,7 @@
 pub(crate) mod allow_late;
 pub(crate) mod attendance_files;
 pub(crate) mod audit;
+mod errors;
 pub(crate) mod events;
 pub(crate) mod extend_time;
 pub(crate) mod monitor_queries;

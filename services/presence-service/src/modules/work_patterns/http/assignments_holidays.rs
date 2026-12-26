@@ -8,12 +8,12 @@ use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
-use super::super::use_cases;
-use super::dto::{
+use super::super::dto::{
     BulkNonWorkingDaysInput, CreateWorkPatternAssignmentInput, HolidayDto, ListAssignmentsQuery,
     ListNonWorkingDaysQuery, NonWorkingDayDto, NonWorkingDayImportDto, UpdateNonWorkingDayInput,
     WorkPatternAssignmentDto,
 };
+use super::super::use_cases;
 use crate::state::PresenceState;
 
 pub(super) fn router() -> Router<PresenceState> {

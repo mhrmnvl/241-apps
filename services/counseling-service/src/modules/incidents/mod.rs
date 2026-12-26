@@ -1,4 +1,5 @@
 pub(crate) mod domain;
+pub(crate) mod dto;
 pub(crate) mod http;
 mod repo;
 mod use_cases;

@@ -9,10 +9,10 @@ use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
 use crate::modules::incidents::domain::{CreateIncidentInput, UpdateIncidentInput};
+use crate::modules::incidents::dto::ListIncidentsFilter;
 use crate::modules::incidents::http::dto::{
     ListIncidentsQuery, UploadEvidenceForm, parse_upload_evidence_form,
 };
-use crate::modules::incidents::use_cases::list::ListIncidentsFilter;
 use crate::modules::incidents::use_cases::{
     IncidentDetailDto, IncidentDto, IncidentEvidenceDto, create, delete, delete_evidence, get,
     list, update, upload_evidence,

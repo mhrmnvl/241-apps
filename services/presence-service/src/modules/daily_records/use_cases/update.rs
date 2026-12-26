@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::super::domain::DailyPresenceRow;
 use super::super::domain::correction::compute_patch_plan;
-use super::super::http::dto::{DailyPresenceDto, UpdateDailyPresenceInput};
+use super::super::dto::{DailyPresenceDto, UpdateDailyPresenceInput};
 use super::super::repo;
 use crate::modules::attendance_periods;
 use crate::modules::credentials::domain::validate_reason;

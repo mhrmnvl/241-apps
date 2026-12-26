@@ -10,7 +10,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::domain::ResolvedPattern;
-use super::http::dto::{WorkPatternDayDto, WorkPatternDto, WorkPatternWithDaysDto};
+use super::dto::{WorkPatternDayDto, WorkPatternDto, WorkPatternWithDaysDto};
 use crate::shared::date::weekday_sunday_zero;
 
 #[derive(FromRow)]

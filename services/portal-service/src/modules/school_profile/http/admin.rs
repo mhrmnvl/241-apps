@@ -13,7 +13,7 @@ use uuid::Uuid;
 use super::super::domain::{AdminSchoolProfileDto, SchoolProfileEditorialDto};
 use super::super::use_cases::{media, mutations, reads};
 use crate::modules::files::PortalFileResponseDto;
-use crate::shared::upload::extract_single_file;
+use crate::shared::upload::{extract_single_file, inline_image_response};
 use crate::shared::visibility::MediaVariant;
 use crate::state::PortalState;
 
@@ -141,5 +141,6 @@ pub(crate) async fn handle_stream_profile_media(
 ) -> Result<Response, AppError> {
     assert_permissions(&user, &["portal-settings.read"])?;
     let _ = query.variant;
-    media::stream_profile_media(&state, file_id).await
+    let (bytes, mime_type) = media::read_profile_media(&state, file_id).await?;
+    Ok(inline_image_response(bytes, &mime_type))
 }

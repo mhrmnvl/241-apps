@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::catalog::use_cases::manage_titles::{CreateTitleInput, UpdateTitleInput};
+use crate::modules::catalog::dto::{CreateTitleInput, UpdateTitleInput};
 
 pub(crate) async fn insert(pool: &PgPool, input: &CreateTitleInput) -> Result<Uuid, AppError> {
     let language = input.language.as_deref().unwrap_or("id");

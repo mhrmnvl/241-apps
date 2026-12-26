@@ -6,9 +6,9 @@ use uuid::Uuid;
 use crate::modules::attachments::{OwnerModule, delete_if_unreferenced, store_attachment};
 use crate::modules::letters::domain::{CreateSignerInput, UpdateSignerInput};
 use crate::modules::letters::repo::{self, LetterSignerRecord};
+use crate::modules::letters::signer_people::SignerPeople;
 use crate::modules::letters::use_cases::mappers::map_signer_dto;
 use crate::modules::letters::use_cases::settings_dto::LetterSignerDto;
-use crate::modules::letters::use_cases::signer_people::SignerPeople;
 use crate::modules::letters::use_cases::write_letter_audit;
 use crate::state::CounselingState;
 

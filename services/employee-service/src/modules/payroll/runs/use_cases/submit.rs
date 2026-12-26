@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::enrich_one_run;
 use crate::modules::payroll::audit::record_payroll_audit;
-use crate::modules::payroll::runs::http::dto::PayrollRunDto;
+use crate::modules::payroll::runs::dto::PayrollRunDto;
 use crate::modules::payroll::runs::repo;
 use crate::state::EmployeeState;
 

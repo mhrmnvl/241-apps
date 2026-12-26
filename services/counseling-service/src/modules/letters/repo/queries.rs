@@ -4,9 +4,9 @@ use service_kit::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::modules::letters::domain::ListLettersFilter;
 use crate::modules::letters::domain::{LetterStatus, LetterType};
 use crate::modules::letters::repo::{LetterRecord, LetterRecordRow};
-use crate::modules::letters::use_cases::list::ListLettersFilter;
 
 const LETTER_COLUMNS: &str = "
     cl.id, cl.letter_type, cl.warning_level, cl.status, cl.semester_id,
