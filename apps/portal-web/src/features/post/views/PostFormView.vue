@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -63,7 +63,17 @@ const {
     back-label="Kembali"
     @back="void router.push(POST_TYPE_ADMIN_ROUTES[postType])"
   >
-    <div class="mx-auto w-full max-w-4xl space-y-4">
+    <ServiceUnavailable
+      v-if="detailQuery.isLoadingError.value"
+      subject="Konten"
+      message="Terjadi gangguan saat mengambil isi konten."
+      :retry="() => void detailQuery.refetch()"
+      :is-retrying="detailQuery.isFetching.value"
+    />
+    <div
+      v-else
+      class="mx-auto w-full max-w-4xl space-y-4"
+    >
       <Alert
         v-if="conflictDetected"
         variant="destructive"

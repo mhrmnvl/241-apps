@@ -74,6 +74,7 @@ export function usePostForm() {
   const publishing = computed(() => publishMutation.isPending.value)
   const busy = computed(
     () =>
+      detailQuery.isLoading.value ||
       saving.value ||
       publishing.value ||
       unpublishMutation.isPending.value ||

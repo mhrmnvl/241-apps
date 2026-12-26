@@ -223,4 +223,17 @@ describe('PostFormView', () => {
     expect(wrapper.text()).toContain('Ringkasan')
     expect(wrapper.text()).toContain('Kategori')
   })
+
+  it('offers a retry instead of an empty form when the article fails to load', async () => {
+    vi.mocked(postApi.get).mockRejectedValue(new Error('offline'))
+    const wrapper = await mountPostForm('/admin/content/post-9')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="editor-stub"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Simpan')
+
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(postApi.get).toHaveBeenCalledTimes(2)
+  })
 })
