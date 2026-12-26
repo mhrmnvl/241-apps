@@ -79,17 +79,21 @@ pub(in crate::modules::circulation) async fn all_assets_active(
     Ok(usize::try_from(count).unwrap_or(0) == asset_ids.len())
 }
 
-pub(in crate::modules::circulation) async fn all_statuses_lendable(
+pub(in crate::modules::circulation) async fn all_units_lendable(
     conn: &mut PgConnection,
-    status_ids: &[Uuid],
+    unit_ids: &[Uuid],
 ) -> Result<bool, AppError> {
     let count: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM inventory_statuses WHERE id = ANY($1) AND allow_transactions = true",
+        "SELECT COUNT(*)
+         FROM inventory_asset_units u
+         JOIN inventory_statuses s ON s.id = u.status_id
+         JOIN inventory_conditions c ON c.id = u.condition_id
+         WHERE u.id = ANY($1) AND s.allow_transactions AND c.is_usable",
     )
-    .bind(status_ids)
+    .bind(unit_ids)
     .fetch_one(conn)
     .await?;
-    Ok(usize::try_from(count).unwrap_or(0) == status_ids.len())
+    Ok(usize::try_from(count).unwrap_or(0) == unit_ids.len())
 }
 
 pub(in crate::modules::circulation) async fn allocate_loan_number(
