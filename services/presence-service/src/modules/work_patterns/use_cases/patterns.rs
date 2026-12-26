@@ -6,7 +6,7 @@ use super::super::domain::{
     MAX_PATTERN_NAME_LEN, MIN_PATTERN_NAME_LEN, ValidatedDayInput, validate_grace_minutes,
     validate_pattern_days, validate_trimmed_len,
 };
-use super::super::http::dto::{
+use super::super::dto::{
     CreateWorkPatternInput, ReplaceWorkPatternDaysInput, UpdateWorkPatternInput, WorkPatternDayDto,
     WorkPatternDto, WorkPatternWithDaysDto,
 };

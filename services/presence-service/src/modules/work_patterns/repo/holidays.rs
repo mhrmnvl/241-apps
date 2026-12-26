@@ -4,7 +4,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::super::domain::ValidatedHolidayInput;
-use super::super::http::dto::{HolidayDto, NonWorkingDayDto};
+use super::super::dto::{HolidayDto, NonWorkingDayDto};
 
 const HOLIDAY_COLUMNS: &str = "id, date, name, source_calendar_id, created_at, updated_at";
 

@@ -8,7 +8,7 @@ use crate::modules::students::domain::validation::{
     MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, MAX_USERNAME_LEN, validate_email,
     validate_optional_text, validate_phone, validate_required_text,
 };
-use crate::modules::students::http::import_export_dto::BulkImportStudentRowDto;
+use crate::modules::students::import_export_dto::BulkImportStudentRowDto;
 use crate::shared::date::require_date;
 use service_kit::gender::UserGender;
 

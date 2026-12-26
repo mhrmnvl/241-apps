@@ -8,7 +8,7 @@ pub async fn find_names_by_user_ids(
     pool: &PgPool,
     user_ids: &[Uuid],
 ) -> Result<Vec<ProfileNameResponseDto>, AppError> {
-    Ok(sqlx::query_as(
+    let rows: Vec<(Uuid, String, String, bool, Option<String>)> = sqlx::query_as(
         "SELECT p.user_id, u.username, p.name, u.is_active, f.storage_key AS avatar_storage_key
          FROM profiles p
          JOIN users u ON u.id = p.user_id
@@ -18,5 +18,17 @@ pub async fn find_names_by_user_ids(
     )
     .bind(user_ids)
     .fetch_all(pool)
-    .await?)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(
+            |(user_id, username, name, is_active, avatar_storage_key)| ProfileNameResponseDto {
+                user_id,
+                username,
+                name,
+                is_active,
+                avatar_storage_key,
+            },
+        )
+        .collect())
 }

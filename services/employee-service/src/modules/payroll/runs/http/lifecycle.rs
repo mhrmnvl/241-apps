@@ -4,8 +4,8 @@ use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 
-use super::dto::{PayrollRunDto, RecalculatedPayrollRunDto};
-use crate::modules::payroll::audit::assert_payroll_permission;
+use super::super::dto::{PayrollRunDto, RecalculatedPayrollRunDto};
+use crate::modules::payroll::audit::{assert_payroll_permission, record_payroll_denied};
 use crate::modules::payroll::error::parse_uuid_param;
 use crate::modules::payroll::runs::use_cases;
 use crate::state::EmployeeState;
@@ -111,7 +111,16 @@ pub(crate) async fn handle_approve_run(
     .await?;
     let actor_id = user.user_uuid()?;
     let id = parse_uuid_param(&raw_id)?;
-    Ok(ApiResponse::ok(
-        use_cases::approve::execute(&state, id, actor_id, &uri, &method).await?,
-    ))
+    let approved = use_cases::approve::execute(&state, id, actor_id).await;
+    if let Err(AppError::Forbidden { .. }) = approved {
+        record_payroll_denied(
+            state.audit_log.as_ref(),
+            Some(&user.user_id),
+            Some(&raw_id),
+            &uri,
+            &method,
+        )
+        .await;
+    }
+    Ok(ApiResponse::ok(approved?))
 }

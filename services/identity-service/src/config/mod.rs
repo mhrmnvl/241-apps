@@ -128,7 +128,7 @@ impl IdentityConfig {
     pub fn sso_app_origins(&self) -> Vec<String> {
         self.sso_apps
             .values()
-            .filter_map(|raw| reqwest::Url::parse(raw).ok())
+            .filter_map(|raw| url::Url::parse(raw).ok())
             .map(|url| url.origin().ascii_serialization())
             .collect()
     }
@@ -175,7 +175,6 @@ fn parse_url_origin(
     key: &'static str,
 ) -> Result<String, ConfigError> {
     let raw = parse_required(map, key)?;
-    let parsed =
-        reqwest::Url::parse(&raw).map_err(|err| ConfigError::Invalid(key, err.to_string()))?;
+    let parsed = url::Url::parse(&raw).map_err(|err| ConfigError::Invalid(key, err.to_string()))?;
     Ok(parsed.as_str().trim_end_matches('/').to_owned())
 }

@@ -86,11 +86,9 @@ pub async fn refresh(
 
     let out = execute_refresh(state, &dto.refresh_token, true).await?;
     let (role_codes, _) = load_user_grants(&state.pool, session.user_id).await?;
-    let profile_name: Option<String> =
-        sqlx::query_scalar("SELECT name FROM profiles WHERE user_id = $1")
-            .bind(session.user_id)
-            .fetch_optional(&state.pool)
-            .await?;
+    let profile_name = queries::find_user_by_id(&state.pool, session.user_id)
+        .await?
+        .and_then(|user| user.profile_name);
 
     Ok(NativeAuthResponseDto {
         access_token: out.response.access_token,

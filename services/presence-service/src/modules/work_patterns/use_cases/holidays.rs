@@ -10,7 +10,7 @@ use super::super::domain::{
     MAX_BULK_HOLIDAYS, MAX_HOLIDAY_NAME_LEN, MIN_HOLIDAY_UPDATE_NAME_LEN, ValidatedHolidayInput,
     deduplicate_holiday_inputs, validate_trimmed_len,
 };
-use super::super::http::dto::{
+use super::super::dto::{
     BulkNonWorkingDaysInput, HolidayDto, ListNonWorkingDaysQuery, NonWorkingDayDto,
     NonWorkingDayImportDto, UpdateNonWorkingDayInput,
 };

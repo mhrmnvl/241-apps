@@ -3,7 +3,7 @@ use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use super::super::domain::{DailyPresenceRow, PresenceDayStatus};
-use super::super::http::dto::{DailyPresenceHolderDto, DailyPresenceListItemDto};
+use super::super::dto::{DailyPresenceHolderDto, DailyPresenceListItemDto};
 use super::super::repo;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::shared::date::require_date;

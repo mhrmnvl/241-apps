@@ -1,6 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use serde_json::Value;
+use service_kit::stored_as_text;
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -11,6 +12,8 @@ use crate::modules::incidents::IncidentKind;
 use crate::modules::letters::domain::{
     LetterSubjectKind, LetterType, LetterheadDto, SignerRoleSlot,
 };
+
+stored_as_text!(SignerRoleSlot);
 
 #[derive(Debug, Clone, FromRow)]
 pub(in crate::modules::letters) struct LetterSettingsRecord {

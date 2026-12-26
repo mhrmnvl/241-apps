@@ -6,7 +6,7 @@ use super::super::domain::{
     LeaveRequestRow, LeaveRequestStatus, LeaveTypeRow, LeaveTypeSummary, distinct_year_months,
     expand_working_days, validate_date_range, validate_leave_reason,
 };
-use super::super::http::dto::{CreateStudentAbsenceInput, LeaveRequestDto};
+use super::super::dto::{CreateStudentAbsenceInput, LeaveRequestDto};
 use super::super::repo::mutations::{InsertLeaveRequestParams, insert_request_with_days_in_tx};
 use super::super::repo::types::find_leave_type;
 use super::build_leave_request_dto;

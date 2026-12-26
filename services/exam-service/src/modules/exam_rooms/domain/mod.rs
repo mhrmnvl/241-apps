@@ -1,6 +1,5 @@
 pub mod attendance_scope;
 pub mod audit;
-pub mod errors;
 pub mod monitor;
 pub mod policies;
 pub mod report_rules;
@@ -18,7 +17,6 @@ pub use crate::modules::exam_activities::ExamEventStatus;
 use crate::shared::policy::ExamType;
 
 pub use audit::{ExamSessionAuditLog, NewExamSessionAuditLog, SessionAuditAction};
-pub use errors::map_pg_conflict;
 pub use policies::{
     MAX_EXTRA_MINUTES, MAX_PAST_END_MINUTES, MAX_REASON_LENGTH, MAX_TOTAL_EXTRA_MINUTES,
     MIN_EXTRA_MINUTES, MIN_RECOVERY_REASON_LENGTH, assert_extra_minutes, assert_recovery_reason,

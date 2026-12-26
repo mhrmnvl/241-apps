@@ -2,9 +2,9 @@ use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use super::errors::map_pg_conflict;
 use crate::modules::exam_rooms::domain::{
     ExamEventStatus, ExamRoom, ExamRoomEdit, NewExamRoom, NewExamSessionAuditLog, event_status_str,
-    map_pg_conflict,
 };
 
 use super::audit::insert_audit_tx;

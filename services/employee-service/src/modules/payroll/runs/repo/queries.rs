@@ -3,7 +3,7 @@ use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use super::super::http::dto::PayrollRunTotalsDto;
+use super::super::dto::PayrollRunTotalsDto;
 use crate::modules::payroll::domain::{PayrollRunKind, PayrollRunStatus};
 
 #[derive(FromRow)]

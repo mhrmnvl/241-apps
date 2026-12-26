@@ -23,7 +23,7 @@ impl SameOriginChecker {
             .chain(std::iter::once(sso_accounts_origin))
             .chain(sso_app_origins)
         {
-            if let Ok(parsed) = reqwest::Url::parse(&raw) {
+            if let Ok(parsed) = url::Url::parse(&raw) {
                 dev_allowed_origins.insert(parsed.origin().ascii_serialization());
             }
         }

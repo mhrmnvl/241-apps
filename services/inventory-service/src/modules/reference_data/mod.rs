@@ -1,4 +1,5 @@
 pub(crate) mod domain;
+pub(crate) mod dto;
 pub(crate) mod http;
 mod repo;
 mod use_cases;
@@ -11,10 +12,10 @@ pub(crate) use domain::{
     InventoryCategoryDto, InventoryConditionDto, InventoryFundingSourceDto, InventoryLocationDto,
     InventoryMetadataDto, InventoryStatusDto, InventoryStatusKey,
 };
+pub(crate) use dto::{CreateLocationInput, UpdateLocationInput};
 pub(crate) use use_cases::{
-    CreateCategoryInput, CreateConditionInput, CreateFundingSourceInput, CreateLocationInput,
-    CreateStatusInput, UpdateCategoryInput, UpdateConditionInput, UpdateFundingSourceInput,
-    UpdateLocationInput, UpdateStatusInput,
+    CreateCategoryInput, CreateConditionInput, CreateFundingSourceInput, CreateStatusInput,
+    UpdateCategoryInput, UpdateConditionInput, UpdateFundingSourceInput, UpdateStatusInput,
 };
 
 pub(crate) fn router() -> Router<InventoryState> {

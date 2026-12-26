@@ -1,12 +1,10 @@
-use axum::extract::Multipart;
 use service_kit::error::AppError;
-use service_kit::multipart::read_single_file;
 use service_kit::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::ProfileWithAvatarResponseDto;
 use crate::modules::profiles::repo::{avatar_repo, profile_repo};
-use crate::shared::upload::{MAX_AVATAR_BYTES, validate_avatar_upload};
+use crate::shared::upload::validate_avatar_upload;
 use crate::state::IdentityState;
 
 use super::get_profile;
@@ -14,7 +12,8 @@ use super::get_profile;
 pub async fn execute(
     state: &IdentityState,
     user_id: Uuid,
-    multipart: Multipart,
+    original_name: &str,
+    bytes: Vec<u8>,
 ) -> Result<ProfileWithAvatarResponseDto, AppError> {
     let storage = state
         .storage
@@ -27,10 +26,7 @@ pub async fn execute(
         return Err(AppError::not_found("PROFILE_NOT_FOUND"));
     }
 
-    let file = read_single_file(multipart, "file", "avatar.bin")
-        .await
-        .map_err(|failure| failure.into_error(MAX_AVATAR_BYTES))?;
-    let validated = validate_avatar_upload(&file.name, file.bytes)?;
+    let validated = validate_avatar_upload(original_name, bytes)?;
     let size_bytes = i32::try_from(validated.bytes.len())
         .map_err(|_| AppError::bad_request("INVALID_FILE_SIZE"))?;
     let file_uuid = Uuid::new_v4();

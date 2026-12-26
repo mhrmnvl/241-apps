@@ -5,9 +5,7 @@ use uuid::Uuid;
 
 use super::map_pg_delete_err;
 use crate::modules::reference_data::domain::InventoryLocationDto;
-use crate::modules::reference_data::use_cases::locations::{
-    CreateLocationInput, UpdateLocationInput,
-};
+use crate::modules::reference_data::dto::{CreateLocationInput, UpdateLocationInput};
 
 #[derive(FromRow)]
 struct LocationRow {

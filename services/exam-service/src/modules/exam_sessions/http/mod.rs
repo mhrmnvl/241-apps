@@ -1,5 +1,6 @@
 mod admin_read;
 mod admin_sessions;
+mod client_headers;
 mod session_answers;
 mod session_paper;
 mod session_telemetry;

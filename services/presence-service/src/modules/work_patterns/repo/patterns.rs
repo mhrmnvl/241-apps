@@ -5,7 +5,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::super::domain::ValidatedDayInput;
-use super::super::http::dto::{WorkPatternDayDto, WorkPatternDto, WorkPatternWithDaysDto};
+use super::super::dto::{WorkPatternDayDto, WorkPatternDto, WorkPatternWithDaysDto};
 use super::{WorkPatternDayRow, WorkPatternRow};
 
 const PATTERN_COLUMNS: &str = "id, name, is_default, grace_minutes, created_at, updated_at";

@@ -40,6 +40,40 @@ class GuardrailsTest(unittest.TestCase):
         self.assertEqual(len(errors), 3)
         self.assertTrue(all("comment" in e.lower() for e in errors))
 
+    def test_every_layer_uses_only_the_layers_below_it(self):
+        base = "services/a/src/modules/loans"
+        self.write(f"{base}/domain.rs", "use sqlx::Error;\n")
+        self.write(f"{base}/domain/rules.rs", "#[derive(sqlx::Type)]\nstruct A;\n")
+        self.write(f"{base}/domain/refs.rs", "use super::super::repo::LoanRow;\n")
+        self.write(f"{base}/repo/queries.rs", "use crate::modules::loans::use_cases::list::Filter;\n")
+        self.write(f"{base}/use_cases/lend.rs", "use axum::http::HeaderMap;\n")
+        self.write(f"{base}/use_cases/list.rs", 'fn a() { sqlx::query("SELECT 1"); }\n')
+        self.write(f"{base}/http/list.rs", "use sqlx::query_scalar;\nfn a() { query_scalar(X); }\n")
+        self.assertEqual(
+            self.mod.check_layers(self.root),
+            [
+                f"{base}/domain/refs.rs: domain must not use repo",
+                f"{base}/domain/rules.rs: domain must not use sqlx",
+                f"{base}/domain.rs: domain must not use sqlx",
+                f"{base}/http/list.rs: http must not use sqlx::query",
+                f"{base}/repo/queries.rs: repo must not use use_cases",
+                f"{base}/use_cases/lend.rs: use_cases must not use axum",
+                f"{base}/use_cases/list.rs: use_cases must not use sqlx::query",
+            ],
+        )
+
+    def test_a_layer_may_use_the_layers_below_it_and_anything_in_its_tests(self):
+        base = "services/a/src/modules/loans"
+        self.write(
+            f"{base}/domain.rs",
+            "use url::Url;\n#[cfg(test)]\nmod tests {\n    use axum::http::StatusCode;\n}\n",
+        )
+        self.write(f"{base}/repo.rs", "use super::domain::Loan;\nfn a() { sqlx::query(X); }\n")
+        self.write(f"{base}/use_cases/lend.rs", "use sqlx::PgPool;\nuse super::super::repo;\n")
+        self.write(f"{base}/http.rs", "use axum::Json;\nuse super::use_cases::lend;\n")
+        self.write(f"{base}/mod.rs", "use axum::Router;\nmod http;\nmod repo;\n")
+        self.assertEqual(self.mod.check_layers(self.root), [])
+
     def test_rejects_a_second_name_for_the_same_filter(self):
         def contract(path: str, name: str) -> str:
             return json.dumps(

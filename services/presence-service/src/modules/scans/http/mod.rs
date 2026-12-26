@@ -1,4 +1,3 @@
-pub(crate) mod dto;
 pub(crate) mod handlers;
 
 use axum::Router;
@@ -17,7 +16,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
 mod tests {
     use utoipa::{IntoParams, OpenApi, PartialSchema};
 
-    use super::dto::{
+    use super::super::dto::{
         BatchScanResultDto, RecordBatchScansInput, RecordScanInput, ScanListItemDto, ScanQuery,
         ScanResultDto,
     };

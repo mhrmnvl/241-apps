@@ -4,11 +4,13 @@ use service_kit::access_control::assert_permissions;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use service_kit::multipart::UploadFileForm;
+use service_kit::multipart::read_single_file;
 use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::{ProfileWithAvatarResponseDto, UpdateProfileDto};
 use crate::modules::profiles::use_cases::{clear_avatar, get_profile, set_avatar, update_profile};
+use crate::shared::upload::MAX_AVATAR_BYTES;
 use crate::state::IdentityState;
 
 #[utoipa::path(
@@ -66,8 +68,11 @@ pub async fn handle_set_my_photo(
     multipart: Multipart,
 ) -> Result<ApiResponse<ProfileWithAvatarResponseDto>, AppError> {
     let uid = user.user_uuid()?;
+    let file = read_single_file(multipart, "file", "avatar.bin")
+        .await
+        .map_err(|failure| failure.into_error(MAX_AVATAR_BYTES))?;
     Ok(ApiResponse::created(
-        set_avatar::execute(&state, uid, multipart).await?,
+        set_avatar::execute(&state, uid, &file.name, file.bytes).await?,
     ))
 }
 

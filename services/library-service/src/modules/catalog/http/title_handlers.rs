@@ -12,9 +12,9 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 use crate::modules::catalog::domain::{BookTitle, TitleSortBy};
+use crate::modules::catalog::dto::{CreateTitleInput, ListTitlesFilter, UpdateTitleInput};
 use crate::modules::catalog::use_cases::manage_titles::{
-    CreateTitleInput, ListTitlesFilter, UpdateTitleInput, create_title, delete_title, get_title,
-    list_titles, update_title,
+    create_title, delete_title, get_title, list_titles, update_title,
 };
 use crate::state::LibraryState;
 

@@ -10,7 +10,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::domain::ScanOutcome;
-use super::http::dto::ScanResultDto;
+use super::dto::ScanResultDto;
 use super::repo::{self, InsertScanParams, InsertScanResult};
 
 pub(super) const PERIOD_CLOSED_REASON: &str = "ATTENDANCE_PERIOD_CLOSED";

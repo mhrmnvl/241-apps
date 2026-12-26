@@ -3,9 +3,9 @@ use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::letters::repo;
+use crate::modules::letters::signer_people::SignerPeople;
 use crate::modules::letters::use_cases::detail_mapper::load_and_map_letter_detail;
 use crate::modules::letters::use_cases::dto::LetterDetailDto;
-use crate::modules::letters::use_cases::signer_people::SignerPeople;
 use crate::modules::letters::use_cases::write_letter_audit;
 use crate::state::CounselingState;
 

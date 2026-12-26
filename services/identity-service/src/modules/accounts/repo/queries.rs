@@ -81,7 +81,7 @@ pub async fn look_up_accounts(
 ) -> Result<Vec<AccountLookupResponseDto>, AppError> {
     let usernames: Vec<_> = accounts.iter().map(|a| a.username.as_deref()).collect();
     let niks: Vec<_> = accounts.iter().map(|a| a.nik.as_deref()).collect();
-    let rows = sqlx::query_as(
+    let rows: Vec<(bool, Option<Uuid>)> = sqlx::query_as(
         "SELECT EXISTS(SELECT 1 FROM users WHERE lower(username) = lower(btrim(asked.username)))
                 OR EXISTS(SELECT 1 FROM profiles WHERE lower(email) = lower(btrim(asked.username)))
                 AS username_taken,
@@ -93,7 +93,13 @@ pub async fn look_up_accounts(
     .bind(niks)
     .fetch_all(pool)
     .await?;
-    Ok(rows)
+    Ok(rows
+        .into_iter()
+        .map(|(username_taken, nik_owner_id)| AccountLookupResponseDto {
+            username_taken,
+            nik_owner_id,
+        })
+        .collect())
 }
 
 pub async fn user_exists(pool: &PgPool, user_id: Uuid) -> Result<bool, AppError> {

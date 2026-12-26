@@ -10,8 +10,8 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 use super::super::domain::{LeaveRequestStatus, ListLeaveRequestsFilter};
+use super::super::dto::{CreateLeaveRequestInput, LeaveRequestDto, RejectLeaveRequestInput};
 use super::super::use_cases;
-use super::dto::{CreateLeaveRequestInput, LeaveRequestDto, RejectLeaveRequestInput};
 use crate::state::PresenceState;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]

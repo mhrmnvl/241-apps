@@ -5,7 +5,7 @@ use service_kit::time::jakarta_date;
 use uuid::Uuid;
 
 use super::super::domain::{ListLeaveRequestsFilter, validate_optional_year};
-use super::super::http::dto::{LeaveBalanceDto, LeaveRequestDto};
+use super::super::dto::{LeaveBalanceDto, LeaveRequestDto};
 use super::super::repo::balances::find_balances_for_user;
 use super::super::repo::requests::{list_days_for_requests, list_requests};
 use super::build_leave_request_dto;

@@ -1,4 +1,3 @@
-pub(crate) mod dto;
 pub(crate) mod handlers;
 pub(crate) mod internal;
 
@@ -20,7 +19,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
 mod tests {
     use utoipa::{IntoParams, OpenApi, PartialSchema};
 
-    use super::dto::{
+    use super::super::dto::{
         ListDailyRecordsQuery, MyDailyRecordsQuery, RecapQuery, UpdateDailyPresenceInput,
     };
     use super::handlers;

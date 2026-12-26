@@ -3,12 +3,27 @@ use std::collections::HashSet;
 use jiff::civil::Date;
 use serde::Deserialize;
 use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::letters::domain::details::LetterDetailsDto;
-use crate::modules::letters::domain::types::{LetterSubjectKind, LetterType};
+use crate::modules::letters::domain::types::{
+    LetterSortBy, LetterStatus, LetterSubjectKind, LetterType,
+};
 use crate::modules::letters::domain::{require_text, trim_opt};
+
+pub(crate) struct ListLettersFilter {
+    pub letter_type: Option<LetterType>,
+    pub status: Option<LetterStatus>,
+    pub student_id: Option<Uuid>,
+    pub semester_id: Option<Uuid>,
+    pub letter_year: Option<i32>,
+    pub activity_id: Option<Uuid>,
+    pub search: Option<String>,
+    pub sort_by: LetterSortBy,
+    pub sort_order: SortOrder,
+}
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

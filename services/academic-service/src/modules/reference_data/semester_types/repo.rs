@@ -1,6 +1,7 @@
 use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
 use service_kit::sql::contains_pattern;
+use service_kit::stored_as_text;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -8,6 +9,8 @@ use super::domain::{
     CreateSemesterTypeInput, DEFAULT_SEQUENCE, SemesterTypeCode, SemesterTypeDto,
     UpdateSemesterTypeInput,
 };
+
+stored_as_text!(SemesterTypeCode);
 
 #[derive(FromRow)]
 struct SemesterTypeRow {

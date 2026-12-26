@@ -14,7 +14,7 @@ use service_kit::multipart::read_single_file;
 use service_kit::response::ApiResponse;
 
 use crate::modules::students::http::dto::parse_optional_uuid;
-use crate::modules::students::http::import_export_dto::{
+use crate::modules::students::import_export_dto::{
     BulkImportStudentsResponseDto, ExportStudentsQuery, ResolveBulkImportConflictsDto,
     ResolveBulkImportResponseDto,
 };

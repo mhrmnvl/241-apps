@@ -26,7 +26,7 @@ impl CorsOrigins {
     pub(crate) fn from_origins(origins: &[String]) -> Self {
         let mut set = HashSet::with_capacity(origins.len());
         for raw in origins {
-            if let Ok(url) = reqwest::Url::parse(raw) {
+            if let Ok(url) = url::Url::parse(raw) {
                 set.insert(url.origin().ascii_serialization());
             } else {
                 set.insert(raw.trim().trim_end_matches('/').to_owned());

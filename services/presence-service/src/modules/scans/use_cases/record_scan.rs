@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::super::domain::{
     DUPLICATE_SCAN_WINDOW_SECONDS, ScanOutcome, is_duplicate_scan, validate_scan_code,
 };
-use super::super::http::dto::{RecordScanInput, ScanResultDto};
+use super::super::dto::{RecordScanInput, ScanResultDto};
 use super::super::repo::{self, InsertScanParams, InsertScanResult};
 use super::daily_presence::apply_daily_presence_in_tx;
 use super::preflight::{

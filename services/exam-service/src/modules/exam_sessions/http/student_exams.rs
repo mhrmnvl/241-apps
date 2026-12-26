@@ -8,7 +8,7 @@ use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::exam_sessions::domain::client_gate::platform_from_headers;
+use super::client_headers::platform_from_headers;
 use crate::modules::exam_sessions::dto::{MyExamDto, StartSessionRequest, StartedSessionDto};
 use crate::modules::exam_sessions::use_cases;
 use crate::state::ExamState;

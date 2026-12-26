@@ -6,7 +6,7 @@ use uuid::Uuid;
 use super::super::domain::{
     validate_leave_type_code, validate_leave_type_name, validate_quota_config,
 };
-use super::super::http::dto::{CreateLeaveTypeInput, LeaveTypeDto, UpdateLeaveTypeInput};
+use super::super::dto::{CreateLeaveTypeInput, LeaveTypeDto, UpdateLeaveTypeInput};
 use super::super::repo::types::{
     InsertLeaveTypeParams, UpdateLeaveTypeParams, apply_leave_type_update_in_tx,
     find_leave_type_for_update_in_tx, insert_leave_type, list_leave_types, soft_delete_leave_type,

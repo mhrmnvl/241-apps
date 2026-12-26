@@ -1,25 +1,13 @@
 use service_kit::error::AppError;
-use service_kit::pagination::{NormalizedPagination, SortOrder};
+use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
-use crate::modules::letters::domain::{LetterSortBy, LetterStatus, LetterType};
+use crate::modules::letters::domain::ListLettersFilter;
 use crate::modules::letters::repo;
 use crate::modules::letters::use_cases::dto::LetterSummaryDto;
 use crate::modules::letters::use_cases::mappers::map_letter_summary;
 use crate::modules::letters::use_cases::resolve_user_names_best_effort;
 use crate::state::CounselingState;
-
-pub(crate) struct ListLettersFilter {
-    pub letter_type: Option<LetterType>,
-    pub status: Option<LetterStatus>,
-    pub student_id: Option<Uuid>,
-    pub semester_id: Option<Uuid>,
-    pub letter_year: Option<i32>,
-    pub activity_id: Option<Uuid>,
-    pub search: Option<String>,
-    pub sort_by: LetterSortBy,
-    pub sort_order: SortOrder,
-}
 
 pub(crate) struct PagedLettersResult {
     pub items: Vec<LetterSummaryDto>,

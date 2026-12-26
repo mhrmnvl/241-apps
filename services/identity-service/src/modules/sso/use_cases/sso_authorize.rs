@@ -60,7 +60,7 @@ pub async fn execute(
     )
     .await?;
 
-    let mut location = reqwest::Url::parse(&query.redirect_uri)
+    let mut location = url::Url::parse(&query.redirect_uri)
         .map_err(|_| AppError::bad_request("SSO_CLIENT_NOT_REGISTERED"))?;
     {
         let mut pairs = location.query_pairs_mut();

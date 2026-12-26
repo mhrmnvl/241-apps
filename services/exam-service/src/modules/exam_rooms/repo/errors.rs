@@ -1,6 +1,6 @@
 use service_kit::error::AppError;
 
-pub fn map_pg_conflict(err: sqlx::Error) -> AppError {
+pub(super) fn map_pg_conflict(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err {
         if db_err.code().as_deref() == Some("23505") {
             let constraint = db_err.constraint().unwrap_or_default();
