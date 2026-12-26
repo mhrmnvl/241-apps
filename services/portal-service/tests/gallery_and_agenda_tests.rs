@@ -931,6 +931,14 @@ async fn as_editor(
     Ok((status, body))
 }
 
+async fn assert_listed_as_deleted(app: &Router, id: &str) -> TestResult {
+    let (_, trash) = as_editor(app, Method::GET, "/portal/agenda?includeDeleted=true").await?;
+    let rows = trash["data"].as_array().ok_or("agenda rows")?;
+    let removed = rows.iter().find(|row| row["id"] == id);
+    assert!(removed.ok_or("removed agenda")?["deletedAt"].is_string());
+    Ok(())
+}
+
 async fn assert_agenda_delete_and_restore(
     app: &Router,
     pool: &PgPool,
@@ -947,13 +955,7 @@ async fn assert_agenda_delete_and_restore(
     assert_eq!(st_rm, StatusCode::NO_CONTENT);
     assert_media_reachable(app, cover_id, false).await?;
 
-    let (_, trash) = as_editor(app, Method::GET, "/portal/agenda?includeDeleted=true").await?;
-    let rows = trash["data"].as_array().ok_or("agenda rows")?;
-    let removed = rows
-        .iter()
-        .find(|row| row["id"] == id1)
-        .ok_or("removed agenda")?;
-    assert!(removed["deletedAt"].is_string());
+    assert_listed_as_deleted(app, id1).await?;
 
     let uuid1 = Uuid::parse_str(id1)?;
     sqlx::query(
