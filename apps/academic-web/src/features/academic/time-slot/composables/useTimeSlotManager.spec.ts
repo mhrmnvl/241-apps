@@ -118,4 +118,55 @@ describe('useTimeSlotManager', () => {
     if (rows.value[1]) applyStart(rows.value[1], '07:50')
     expect(gapBefore(1)).toBe(10)
   })
+
+  function slot(id: string, order: number) {
+    return {
+      id,
+      name: `Jam ${id}`,
+      startTime: '07:00',
+      endTime: '07:40',
+      order,
+      typeId: LESSON.id,
+      type: LESSON,
+    }
+  }
+
+  async function swapped() {
+    vi.spyOn(timeSlotApi, 'listTypes').mockResolvedValue([LESSON])
+    const list = vi
+      .spyOn(timeSlotApi, 'list')
+      .mockResolvedValue([slot('a', 1), slot('b', 2), slot('c', 3)])
+    const m = useTimeSlotManager()
+    await m.load()
+    const [first, second] = m.rows.value
+    if (first) first.order = 2
+    if (second) second.order = 1
+    return { m, list }
+  }
+
+  it('sends all changed rows in one request, so two rows can swap places', async () => {
+    const { m } = await swapped()
+    const save = vi
+      .spyOn(timeSlotApi, 'save')
+      .mockResolvedValue([slot('b', 1), slot('a', 2), slot('c', 3)])
+
+    expect(await m.saveAll()).toEqual({ success: true })
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save.mock.calls[0]?.[0]).toMatchObject([
+      { id: 'a', order: 2 },
+      { id: 'b', order: 1 },
+    ])
+    expect(m.rows.value.map((row) => row.id)).toEqual(['b', 'a', 'c'])
+    expect(m.hasChanges.value).toBe(false)
+  })
+
+  it('keeps what was typed when the server refuses', async () => {
+    const { m, list } = await swapped()
+    vi.spyOn(timeSlotApi, 'save').mockRejectedValue(new Error('refused'))
+
+    expect(await m.saveAll()).toEqual({ success: false })
+    expect(list).toHaveBeenCalledTimes(1)
+    expect(m.rows.value.map((row) => row.order)).toEqual([2, 1, 3])
+    expect(m.hasChanges.value).toBe(true)
+  })
 })

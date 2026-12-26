@@ -19,7 +19,6 @@ export interface EditableTimeSlotRow {
   endTime: string
   order: number
   typeId: string
-  saving: boolean
   original: string
 }
 
@@ -41,7 +40,6 @@ function toRow(timeSlot: TimeSlot): EditableTimeSlotRow {
     endTime: toTimeInput(timeSlot.endTime),
     order: timeSlot.order,
     typeId: timeSlot.type.id || timeSlot.typeId,
-    saving: false,
     original: '',
   }
   row.original = snapshot(row)
@@ -59,6 +57,7 @@ function validate(row: EditableTimeSlotRow): string | null {
 
 function buildPayload(row: EditableTimeSlotRow) {
   return {
+    id: row.id,
     name: row.name.trim(),
     startTime: row.startTime,
     endTime: row.endTime,
@@ -77,6 +76,10 @@ export function useTimeSlotManager() {
     return row.id === null || snapshot(row) !== row.original
   }
 
+  function showSlots(slots: TimeSlot[]) {
+    rows.value = [...slots].sort((a, b) => a.order - b.order).map(toRow)
+  }
+
   async function load() {
     loading.value = true
     loadFailed.value = false
@@ -85,7 +88,7 @@ export function useTimeSlotManager() {
         timeSlotApi.list(),
         timeSlotApi.listTypes(),
       ])
-      rows.value = [...slots].sort((a, b) => a.order - b.order).map(toRow)
+      showSlots(slots)
       types.value = typeList
     } catch {
       loadFailed.value = true
@@ -107,7 +110,6 @@ export function useTimeSlotManager() {
       endTime: '',
       order: maxOrder + 1,
       typeId: '',
-      saving: false,
       original: '',
     })
   }
@@ -132,22 +134,6 @@ export function useTimeSlotManager() {
     if (!previous?.endTime || !row?.startTime) return null
     const gap = durationBetween(previous.endTime, row.startTime)
     return gap === null || gap === 0 ? null : gap
-  }
-
-  async function persistRow(row: EditableTimeSlotRow) {
-    row.saving = true
-    try {
-      const payload = buildPayload(row)
-      if (row.id) {
-        await timeSlotApi.update(row.id, payload)
-      } else {
-        const created = await timeSlotApi.create(payload)
-        row.id = created.id
-      }
-      row.original = snapshot(row)
-    } finally {
-      row.saving = false
-    }
   }
 
   async function deleteRow(row: EditableTimeSlotRow, index: number) {
@@ -181,14 +167,11 @@ export function useTimeSlotManager() {
     }
     loading.value = true
     try {
-      await Promise.all(dirtyRows.map(persistRow))
+      showSlots(await timeSlotApi.save(dirtyRows.map(buildPayload)))
       toast.success('Semua perubahan jam pelajaran berhasil disimpan.')
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(error, 'Gagal menyimpan beberapa jam pelajaran.'),
-      )
-      await load()
+      toast.error(readServiceError(error, 'Gagal menyimpan jam pelajaran.'))
       return { success: false }
     } finally {
       loading.value = false

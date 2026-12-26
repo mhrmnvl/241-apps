@@ -2554,7 +2554,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_list_time_slots"];
-        put?: never;
+        put: operations["handle_save_time_slots"];
         post: operations["handle_create_time_slot"];
         delete?: never;
         options?: never;
@@ -3828,6 +3828,23 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_TimeSlotDto: {
+            data: {
+                endTime: string;
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** Format: int32 */
+                order: number;
+                startTime: string;
+                type: components["schemas"]["TimeSlotTypeDto"];
+                /** Format: uuid */
+                typeId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_TimeSlotTypeDto: {
             data: {
                 code: string;
@@ -4853,6 +4870,13 @@ export interface components {
             endTime: string;
             place?: string | null;
             startTime: string;
+        };
+        SaveTimeSlotInput: components["schemas"]["CreateTimeSlotInput"] & {
+            /** Format: uuid */
+            id?: string | null;
+        };
+        SaveTimeSlotsInput: {
+            slots: components["schemas"]["SaveTimeSlotInput"][];
         };
         ScheduleClassroomRefDto: {
             /** Format: uuid */
@@ -12000,6 +12024,36 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_save_time_slots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTimeSlotsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_TimeSlotDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
     handle_create_time_slot: {

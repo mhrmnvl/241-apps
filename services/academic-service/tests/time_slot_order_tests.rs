@@ -53,6 +53,20 @@ impl Slots {
             .await
     }
 
+    async fn save(
+        &self,
+        rows: &[Value],
+    ) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+        self.app
+            .bearer(
+                Method::PUT,
+                "/time-slots",
+                "admin",
+                Some(json!({ "slots": rows })),
+            )
+            .await
+    }
+
     async fn send(
         &self,
         method: Method,
@@ -107,5 +121,107 @@ async fn a_slot_cannot_move_to_a_type_that_has_its_order(pool: PgPool) -> TestRe
     assert_eq!(status, StatusCode::OK);
     let taken = json!({ "order": 2 });
     assert_duplicate(&slots.send(Method::PATCH, &friday, Some(taken)).await?);
+    Ok(())
+}
+
+fn row(id: Option<&Value>, name: &str, order: i32, type_id: &Value) -> Value {
+    json!({
+        "id": id.map(|slot| slot["data"]["id"].clone()),
+        "name": name, "startTime": "07:00", "endTime": "07:40", "order": order, "typeId": type_id
+    })
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_whole_list_is_saved_at_once_and_two_rows_swap_places(pool: PgPool) -> TestResult {
+    let slots = Slots::new(pool).await?;
+    let (_, first) = slots.create(&slots.daily, "07:00", "07:40").await?;
+    let (_, second) = slots
+        .save(&[row(None, "Jam 2", 3, &slots.daily)])
+        .await
+        .map(|(status, body)| {
+            assert_eq!(status, StatusCode::OK, "{body}");
+            (status, json!({ "data": body["data"][1] }))
+        })?;
+
+    let (status, body) = slots
+        .save(&[
+            row(Some(&first), "Jam B", 3, &slots.daily),
+            row(Some(&second), "Jam A", 2, &slots.daily),
+            row(None, "Jam C", 4, &slots.daily),
+        ])
+        .await?;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let list: Vec<(&str, i64)> = body["data"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|slot| {
+            let name = slot["name"].as_str().unwrap_or_default();
+            (name, slot["order"].as_i64().unwrap_or_default())
+        })
+        .collect();
+    assert_eq!(list, [("Jam A", 2), ("Jam B", 3), ("Jam C", 4)]);
+    assert_eq!(body["data"][1]["id"], first["data"]["id"]);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_refused_row_leaves_the_whole_list_as_it_was(pool: PgPool) -> TestResult {
+    let slots = Slots::new(pool).await?;
+    let (_, kept) = slots.create(&slots.daily, "07:00", "07:40").await?;
+    let missing = json!({ "data": { "id": slots.daily } });
+    let taken = [
+        row(None, "Baru", 5, &slots.daily),
+        row(None, "Bentrok", 2, &slots.daily),
+    ];
+    assert_duplicate(&slots.save(&taken).await?);
+    let twice = [
+        row(None, "Satu", 6, &slots.daily),
+        row(None, "Dua", 6, &slots.daily),
+    ];
+    assert_duplicate(&slots.save(&twice).await?);
+    let unknown = [
+        row(Some(&kept), "Berubah", 7, &slots.daily),
+        row(Some(&missing), "Tidak ada", 8, &slots.daily),
+    ];
+    let (status, body) = slots.save(&unknown).await?;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["code"], "TIME_SLOT_NOT_FOUND");
+    let (status, body) = slots
+        .save(&[row(None, "Tipe", 9, &kept["data"]["id"])])
+        .await?;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["code"], "TIME_SLOT_TYPE_NOT_FOUND");
+
+    let (_, list) = slots
+        .app
+        .bearer(Method::GET, "/time-slots", "admin", None)
+        .await?;
+    assert_eq!(list["meta"]["total"], 1);
+    assert_eq!(list["data"][0], kept["data"]);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn saving_a_list_needs_the_right_for_what_it_does(pool: PgPool) -> TestResult {
+    let slots = Slots::new(pool).await?;
+    let (_, slot) = slots.create(&slots.daily, "07:00", "07:40").await?;
+    slots
+        .app
+        .identity
+        .grant("editor", &["time-slots.update"])
+        .await;
+    let change = json!({ "slots": [row(Some(&slot), "Jam 1", 2, &slots.daily)] });
+    let (status, _) = slots
+        .app
+        .bearer(Method::PUT, "/time-slots", "editor", Some(change))
+        .await?;
+    assert_eq!(status, StatusCode::OK);
+    let addition = json!({ "slots": [row(None, "Jam 2", 3, &slots.daily)] });
+    let (status, _) = slots
+        .app
+        .bearer(Method::PUT, "/time-slots", "editor", Some(addition))
+        .await?;
+    assert_eq!(status, StatusCode::FORBIDDEN);
     Ok(())
 }

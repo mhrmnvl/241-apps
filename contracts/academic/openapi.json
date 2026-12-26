@@ -3677,6 +3677,65 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_TimeSlotDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "endTime": {
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "order": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "startTime": {
+                  "type": "string"
+                },
+                "type": {
+                  "$ref": "#/components/schemas/TimeSlotTypeDto"
+                },
+                "typeId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "typeId",
+                "name",
+                "startTime",
+                "endTime",
+                "order",
+                "type"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_TimeSlotTypeDto": {
         "properties": {
           "data": {
@@ -7342,6 +7401,39 @@
           "dayOfWeek",
           "startTime",
           "endTime"
+        ],
+        "type": "object"
+      },
+      "SaveTimeSlotInput": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateTimeSlotInput"
+          },
+          {
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "SaveTimeSlotsInput": {
+        "properties": {
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/SaveTimeSlotInput"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "slots"
         ],
         "type": "object"
       },
@@ -21274,6 +21366,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_TimeSlotDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Time Slots"
+        ]
+      },
+      "put": {
+        "operationId": "handle_save_time_slots",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveTimeSlotsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_TimeSlotDto"
                 }
               }
             }

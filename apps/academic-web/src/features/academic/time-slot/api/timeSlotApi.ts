@@ -1,10 +1,9 @@
 import { academicClient, unwrap, unwrapPage } from '@/shared/api/clients'
 import type {
-  CreateTimeSlotPayload,
   CreateTimeSlotTypePayload,
+  SaveTimeSlotPayload,
   TimeSlot,
   TimeSlotType,
-  UpdateTimeSlotPayload,
   UpdateTimeSlotTypePayload,
 } from '../types'
 
@@ -17,16 +16,8 @@ export const timeSlotApi = {
   listTypes: (): Promise<TimeSlotType[]> =>
     unwrap<TimeSlotType[]>(academicClient.GET('/time-slots/types')),
 
-  create: (body: CreateTimeSlotPayload): Promise<TimeSlot> =>
-    unwrap<TimeSlot>(academicClient.POST('/time-slots', { body })),
-
-  update: (id: string, body: UpdateTimeSlotPayload): Promise<TimeSlot> =>
-    unwrap<TimeSlot>(
-      academicClient.PATCH('/time-slots/{id}', {
-        params: { path: { id } },
-        body,
-      }),
-    ),
+  save: (slots: SaveTimeSlotPayload[]): Promise<TimeSlot[]> =>
+    unwrap<TimeSlot[]>(academicClient.PUT('/time-slots', { body: { slots } })),
 
   remove: (id: string): Promise<void> =>
     unwrap<void>(

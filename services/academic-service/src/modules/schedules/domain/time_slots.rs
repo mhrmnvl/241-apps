@@ -34,6 +34,20 @@ pub(crate) struct CreateTimeSlotInput {
     pub type_id: Uuid,
 }
 
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SaveTimeSlotInput {
+    pub id: Option<Uuid>,
+    #[serde(flatten)]
+    pub slot: CreateTimeSlotInput,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SaveTimeSlotsInput {
+    pub slots: Vec<SaveTimeSlotInput>,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedCreateTimeSlot {
     pub name: String,

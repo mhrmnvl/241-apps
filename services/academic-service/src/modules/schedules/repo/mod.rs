@@ -4,6 +4,7 @@ pub(crate) mod internal_queries;
 pub(crate) mod place_repo;
 pub(crate) mod schedule_queries;
 pub(crate) mod time_slot_repo;
+pub(crate) mod time_slot_save_repo;
 pub(crate) mod time_slot_type_repo;
 
 use service_kit::error::AppError;
