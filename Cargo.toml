@@ -52,7 +52,7 @@ async-trait = "0.1"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "matched-path", "multipart", "original-uri", "query", "tokio"] }
 base64 = "0.23"
 bcrypt = "0.19.3"
-calamine = { version = "0.40", default-features = false }
+calamine = { version = "0.41", default-features = false }
 cookie = { version = "0.18.3", default-features = false }
 hmac = "0.13"
 http = "1"
