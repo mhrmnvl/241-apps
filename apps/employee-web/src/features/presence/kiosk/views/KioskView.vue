@@ -26,6 +26,7 @@ let feedbackTimer: number | undefined
 let clockTimer: number | undefined
 let flushTimer: number | undefined
 let active = true
+const waitingCodes: string[] = []
 
 function refocus() {
   scannerInput.value?.focus()
@@ -34,24 +35,33 @@ function refocus() {
 async function onScan() {
   const code = buffer.value.trim()
   buffer.value = ''
-  if (!code || busy.value || !paired.value) return
+  if (!code || !paired.value || waitingCodes.includes(code)) return
 
+  waitingCodes.push(code)
+  if (busy.value) return
   busy.value = true
   try {
-    const { result, queued } = await kioskService.submit(code, clock, queue)
-    lastResult.value = result
-    lastQueued.value = queued
-
-    window.clearTimeout(feedbackTimer)
-    feedbackTimer = window.setTimeout(() => {
-      lastResult.value = null
-    }, FEEDBACK_MS)
-
-    if (!queued) void flush()
+    while (waitingCodes[0]) {
+      await sendScan(waitingCodes[0])
+      waitingCodes.shift()
+    }
   } finally {
     busy.value = false
     refocus()
   }
+}
+
+async function sendScan(code: string) {
+  const { result, queued } = await kioskService.submit(code, clock, queue)
+  lastResult.value = result
+  lastQueued.value = queued
+
+  window.clearTimeout(feedbackTimer)
+  feedbackTimer = window.setTimeout(() => {
+    lastResult.value = null
+  }, FEEDBACK_MS)
+
+  if (!queued) void flush()
 }
 
 async function flush() {

@@ -233,4 +233,46 @@ describe('Kiosk clock, queue, service, and view', () => {
     expect(wrapper.text()).toContain('Tempelkan kartu Anda')
     vi.unstubAllGlobals()
   })
+
+  it('records a card that is scanned while the one before it is still being sent', async () => {
+    localStorage.setItem('presence_kiosk_paired', '1')
+    vi.stubGlobal('indexedDB', createFakeIndexedDb())
+    vi.spyOn(kioskApi, 'getClockAnchor').mockRejectedValue(new TypeError())
+    const answers: ((result: ApiScanResult) => void)[] = []
+    const scanSpy = vi
+      .spyOn(kioskApi, 'scan')
+      .mockReset()
+      .mockImplementation(
+        () => new Promise((resolve) => void answers.push(resolve)),
+      )
+    const result = (displayName: string): ApiScanResult => ({
+      outcome: 'ACCEPTED',
+      direction: 'CHECK_IN',
+      dayStatus: 'PRESENT',
+      lateMinutes: 0,
+      recordedAt: '2026-03-10T07:00:00.000Z',
+      person: { displayName, subjectType: 'EMPLOYEE' },
+    })
+    const wrapper = mount(KioskView)
+    await flushPromises()
+    const input = wrapper.find('input')
+    for (const code of ['QR-BUDI', 'QR-SITI', 'QR-SITI']) {
+      await input.setValue(code)
+      await input.trigger('keyup.enter')
+    }
+    expect(scanSpy.mock.calls.map(([scan]) => scan.code)).toEqual(['QR-BUDI'])
+
+    answers[0](result('Budi'))
+    await flushPromises()
+    answers[1](result('Siti'))
+    await flushPromises()
+
+    expect(scanSpy.mock.calls.map(([scan]) => scan.code)).toEqual([
+      'QR-BUDI',
+      'QR-SITI',
+    ])
+    expect(wrapper.text()).toContain('Siti')
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
 })

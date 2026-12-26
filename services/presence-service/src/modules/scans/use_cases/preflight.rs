@@ -8,7 +8,7 @@ use super::super::domain::{
 };
 use super::super::dto::{ScanPersonDto, ScanResultDto};
 use super::super::repo;
-use super::{PERIOD_CLOSED_REASON, reject_with};
+use super::{CARD_NOT_REGISTERED_REASON, PERIOD_CLOSED_REASON, reject_with};
 use crate::modules::attendance_periods;
 use crate::modules::credentials::{self, CredentialStatus, PresenceSubjectType};
 use crate::modules::daily_records::{self, ArrivalVerdict};
@@ -85,7 +85,7 @@ pub(super) async fn resolve_credential_and_person(
             &state.pool,
             (device_id, None, code, client_event_id, occurred_at),
             ScanOutcome::RejectedUnknown,
-            "CARD_NOT_REGISTERED",
+            CARD_NOT_REGISTERED_REASON,
         )
         .await?;
         return Ok(ValidatedCredential::Rejected(dto));

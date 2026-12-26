@@ -13,6 +13,7 @@ use super::domain::ScanOutcome;
 use super::dto::ScanResultDto;
 use super::repo::{self, InsertScanParams, InsertScanResult};
 
+pub(super) const CARD_NOT_REGISTERED_REASON: &str = "CARD_NOT_REGISTERED";
 pub(super) const PERIOD_CLOSED_REASON: &str = "ATTENDANCE_PERIOD_CLOSED";
 
 pub(super) async fn replay_existing(

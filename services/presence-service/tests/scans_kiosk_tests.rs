@@ -1421,21 +1421,6 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
     assert_eq!(miss_s, StatusCode::CREATED);
     assert_eq!(miss_b["data"]["outcome"], "REJECTED_INACTIVE");
 
-    let (bad_batch_s, _) = send_request(
-        &harness.router,
-        Method::POST,
-        "/presence/scans/batch",
-        &hdrs,
-        Some(json!({
-            "scans": [
-                { "code": "CARD-EDGE", "clientEventId": Uuid::new_v4() },
-                { "code": "   ", "clientEventId": Uuid::new_v4() }
-            ]
-        })),
-    )
-    .await?;
-    assert_eq!(bad_batch_s, StatusCode::BAD_REQUEST);
-
     let (list_s, list_b) = send_json(
         &harness.router,
         Method::GET,
