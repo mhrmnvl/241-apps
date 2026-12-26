@@ -30,7 +30,7 @@ pub(crate) async fn find_candidates(
            AND NOT (session_id = ANY($2))
            AND (
                last_attempt_at IS NULL
-               OR last_attempt_at <= $3
+               OR last_attempt_at <= $3::timestamptz
                  - LEAST(POWER(2, LEAST(attempts, 10)), 60) * INTERVAL '1 minute'
            )
          ORDER BY last_attempt_at ASC NULLS FIRST, id ASC

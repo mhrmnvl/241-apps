@@ -60,6 +60,7 @@
     "check:format-source": "bun test ./scripts/check-format-source.test.mjs && bun scripts/check-format-source.mjs",
     "check:list-limits": "bun test ./scripts/check-list-limits.test.mjs && bun scripts/check-list-limits.mjs",
     "check:clones": "python3 scripts/test_check_clones.py && python3 scripts/check-clones.py",
+    "check:sql": "python3 scripts/test_check_sql.py && python3 scripts/check-sql.py",
     "check:english-names": "python3 scripts/test_check_english_names.py && python3 scripts/check-english-names.py",
     "check:wording": "python3 scripts/test_check_wording.py && python3 scripts/check-wording.py",
     "check:permissions": "python3 scripts/test_check_permissions.py && python3 scripts/check-permissions.py",
