@@ -191,22 +191,8 @@
 }
 
 @font-face {
-  font-family: 'Tusker Grotesk';
-  src: url('./assets/fonts/TuskerGrotesk-3600Semibold.otf') format('opentype');
-  font-weight: 600;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Ruberoid';
-  src: url('./assets/fonts/Ruberoid-ExtraBold.ttf') format('truetype');
-  font-weight: 800;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Trajan Pro';
-  src: url('./assets/fonts/TrajanPro-Regular.ttf') format('truetype');
+  font-family: 'League Gothic';
+  src: url('./assets/fonts/league-gothic-condensed.woff2') format('woff2');
   font-weight: 400;
   font-display: block;
 }

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, it } from 'vitest'
 import { build } from 'vite'
@@ -27,26 +27,28 @@ async function buildCss(): Promise<string> {
     .join('\n')
 }
 
-it('declares local @font-face rules for Tusker Grotesk, Ruberoid, and Trajan Pro', () => {
+it('serves only fonts with an open licence, from the app itself', () => {
+  const fontDir = path.resolve(rootDir, 'src/assets/fonts')
   const raw = readFileSync(stylePath, 'utf8')
-  expect(raw).toContain('@font-face')
-  expect(raw).toContain("font-family: 'Tusker Grotesk'")
-  expect(raw).toContain("font-family: 'Ruberoid'")
-  expect(raw).toContain("font-family: 'Trajan Pro'")
+  const files = [...raw.matchAll(/assets\/fonts\/([^']+)/g)].map(([, f]) => f)
+
+  expect(files).toEqual(['league-gothic-condensed.woff2'])
+  expect(readdirSync(fontDir).sort()).toEqual(['OFL.txt', ...files])
+  expect(readFileSync(path.join(fontDir, 'OFL.txt'), 'utf8')).toContain(
+    'League Gothic Project Authors',
+  )
   expect(raw).not.toMatch(/https?:\/\/fonts\.(googleapis|gstatic)\.com/i)
-  expect(
-    existsSync(
-      path.resolve(rootDir, 'src/assets/fonts/TuskerGrotesk-3600Semibold.otf'),
-    ),
-  ).toBe(true)
-  expect(
-    existsSync(
-      path.resolve(rootDir, 'src/assets/fonts/Ruberoid-ExtraBold.ttf'),
-    ),
-  ).toBe(true)
-  expect(
-    existsSync(path.resolve(rootDir, 'src/assets/fonts/TrajanPro-Regular.ttf')),
-  ).toBe(true)
+})
+
+it('keeps font programs out of the drawings of the exam cards', () => {
+  for (const name of ['exam-card', 'exam-seat']) {
+    const drawing = readFileSync(
+      path.resolve(rootDir, `src/features/exam-room/assets/${name}.svg`),
+      'utf8',
+    )
+    expect(drawing).toContain('id="school-name"')
+    expect(drawing).not.toMatch(/<font|<glyph|font-family/)
+  }
 })
 
 it('generates shared sidebar width utilities for expanded and collapsed states', async () => {
