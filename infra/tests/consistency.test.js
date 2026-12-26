@@ -163,6 +163,44 @@ describe('containers', () => {
   })
 })
 
+describe('health checks', () => {
+  const seconds = (text) =>
+    [...text.matchAll(/(\d+)([ms])/g)].reduce(
+      (total, [, count, unit]) => total + count * (unit === 'm' ? 60 : 1),
+      0,
+    )
+  const [, image] = read('services/Dockerfile').match(/^HEALTHCHECK (.*) \\$/m)
+  const option = (name) => image.match(new RegExp(`--${name}=(\\S+)`))[1]
+  const ofServices = {
+    interval: seconds(option('interval')),
+    timeout: seconds(option('timeout')),
+    start_period: seconds(option('start-period')),
+    retries: Number(option('retries')),
+  }
+
+  test('are rare once a container runs, and the same everywhere', () => {
+    expect(ofServices.interval).toBe(60)
+    for (const { healthcheck } of Object.values(composeConfig(TAGS).services))
+      if (healthcheck)
+        expect({
+          interval: seconds(healthcheck.interval),
+          timeout: seconds(healthcheck.timeout),
+          start_period: seconds(healthcheck.start_period),
+          retries: healthcheck.retries,
+        }).toEqual(ofServices)
+  })
+
+  test('call a broken container unhealthy before the deploy stops waiting', () => {
+    const [, wait] = read('infra/scripts/deploy.sh').match(
+      /--wait-timeout (\d+)/,
+    )
+    const { interval, timeout, start_period, retries } = ofServices
+    expect(start_period + retries * (interval + timeout)).toBeLessThan(
+      Number(wait),
+    )
+  })
+})
+
 describe('the dev site', () => {
   const values = Object.fromEntries(
     read('infra/dev-site.conf')
@@ -237,6 +275,8 @@ test('Rust has one version', () => {
 })
 
 test('services give the memory of a password hash back', () => {
-  const settings = read('services/Dockerfile').split(/^FROM /m).at(-1)
+  const settings = read('services/Dockerfile')
+    .split(/^FROM /m)
+    .at(-1)
   expect(settings).toContain('\nENV MALLOC_MMAP_THRESHOLD_=131072\n')
 })

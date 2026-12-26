@@ -17,16 +17,19 @@ x-service: &service
   <<: *container
   mem_limit: 128m
 
+x-health: &health
+  interval: 60s
+  timeout: 5s
+  start_period: 60s
+  retries: 3
+
 x-app: &app
   <<: *container
   mem_limit: 32m
   tmpfs: [/tmp]
   healthcheck:
+    <<: *health
     test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/']
-    interval: 15s
-    timeout: 5s
-    start_period: 10s
-    retries: 5
 
 services:
   gateway:
@@ -35,11 +38,8 @@ services:
     mem_limit: 64m
     ports: ['127.0.0.1:${GATEWAY_PORT:-8082}:8080']
     healthcheck:
+      <<: *health
       test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/gateway-health']
-      interval: 15s
-      timeout: 5s
-      start_period: 10s
-      retries: 5
 
   identity-service:
     <<: *service

@@ -24,6 +24,6 @@ COPY --from=builder /app/target/release/${SERVICE} /usr/local/bin/service
 ENV TOKIO_WORKER_THREADS=1
 ENV MALLOC_MMAP_THRESHOLD_=131072
 ENV SCHOOL_TIME_ZONE=Asia/Jakarta
-HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=5 \
+HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --retries=3 \
   CMD ["/usr/local/bin/service", "--healthcheck"]
 ENTRYPOINT ["/usr/local/bin/service"]
