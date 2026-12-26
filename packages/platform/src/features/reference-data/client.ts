@@ -1,7 +1,13 @@
-import { QueryClient } from '@tanstack/vue-query'
+import { QueryCache, QueryClient } from '@tanstack/vue-query'
+import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
 import type { ReferenceListKey } from './types'
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      if (query.state.data === undefined) notifyIfOutage(error)
+    },
+  }),
   defaultOptions: {
     queries: {
       retry: 1,

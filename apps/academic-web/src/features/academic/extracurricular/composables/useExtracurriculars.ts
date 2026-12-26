@@ -93,9 +93,16 @@ export function useExtracurriculars() {
     employees: computed(() => employeesQuery.data.value ?? []),
     items: computed(() => listQuery.data.value ?? []),
     isLoading: computed(() => listQuery.isLoading.value),
-    isError: computed(() => listQuery.isError.value),
-    isFetching: computed(() => listQuery.isFetching.value),
-    refetch: listQuery.refetch,
+    isError: computed(
+      () => semestersQuery.isError.value || listQuery.isError.value,
+    ),
+    isFetching: computed(
+      () => semestersQuery.isFetching.value || listQuery.isFetching.value,
+    ),
+    refetch: () =>
+      semestersQuery.isError.value
+        ? semestersQuery.refetch()
+        : listQuery.refetch(),
     canReadSemesters,
     canReadEmployees,
     canReadEnrollments,

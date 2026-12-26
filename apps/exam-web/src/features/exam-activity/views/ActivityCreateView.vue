@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, onMounted, ref } from 'vue'
@@ -43,6 +43,7 @@ const isAdmin = computed(() => can('exam-schedules.manage-all'))
 const canManageEvents = computed(() => can('exam-events.manage'))
 const submitting = ref(false)
 const error = ref<string | null>(null)
+const loadFailed = ref(false)
 
 async function load(): Promise<void> {
   const [semesters, rooms, packs, subjectList] = await Promise.all([
@@ -135,7 +136,16 @@ async function submit(payload: ActivityCreatePayload): Promise<void> {
   }
 }
 
-onMounted(load)
+async function init(): Promise<void> {
+  loadFailed.value = false
+  try {
+    await load()
+  } catch {
+    loadFailed.value = true
+  }
+}
+
+onMounted(init)
 </script>
 
 <template>
@@ -158,8 +168,14 @@ onMounted(load)
     >
       {{ error }}
     </p>
+    <ServiceUnavailable
+      v-if="loadFailed"
+      subject="Data tingkat, kelas, dan paket soal"
+      message="Terjadi gangguan saat mengambil data."
+      :retry="() => void init()"
+    />
     <ActivityForm
-      v-if="semesterId !== ''"
+      v-else-if="semesterId !== ''"
       :semester-id="semesterId"
       :grades="grades"
       :classrooms="classrooms"

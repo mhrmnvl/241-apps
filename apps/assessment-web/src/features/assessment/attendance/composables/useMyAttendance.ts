@@ -1,8 +1,7 @@
 import { ATTENDANCE_STATUS_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { toast } from 'vue-sonner'
 import { attendanceApi } from '../api/attendanceApi'
 import { ATTENDANCE_TEXT_CLASS } from '../constants/attendanceStatus'
 import { buildCalendarDays, toDateKey } from '../logic/myAttendanceCalendar'
@@ -18,15 +17,6 @@ export function useMyAttendance() {
     queryKey: attendanceQueryKeys.my,
     queryFn: () => attendanceApi.listMyAttendances(),
   })
-
-  watch(
-    () => query.error.value,
-    (error) => {
-      if (error) {
-        toast.error(readServiceError(error, 'Gagal memuat kehadiran Anda.'))
-      }
-    },
-  )
 
   const rows = computed(() => query.data.value ?? [])
 
@@ -117,8 +107,16 @@ export function useMyAttendance() {
     selectedYear.value = today.getFullYear()
   }
 
+  const loadError = computed(() =>
+    query.isLoadingError.value
+      ? readServiceError(query.error.value, 'Gagal memuat kehadiran Anda.')
+      : null,
+  )
+
   return {
-    loading: query.isPending,
+    loadError,
+    isFetching: query.isFetching,
+    reload: () => void query.refetch(),
     selectedMonth,
     selectedYear,
     statItems,

@@ -14,7 +14,7 @@ defineProps<{
   initials: string
   username: string
   appCount: number
-  agenda: readonly UpcomingAgenda[]
+  agenda: readonly UpcomingAgenda[] | null
   agendaLoaded: boolean
 }>()
 

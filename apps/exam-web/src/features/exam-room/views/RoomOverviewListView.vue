@@ -54,7 +54,8 @@ const drill = useRoomDrilldown({
       examRoomService.loadReports(targetEventId ?? undefined),
       examRoomService.loadOverview(targetEventId ?? undefined),
     ])
-    rooms.value = overviewResult.success ? overviewResult.data : []
+    if (!overviewResult.success) return overviewResult
+    rooms.value = overviewResult.data
     return reportsResult
   },
 })

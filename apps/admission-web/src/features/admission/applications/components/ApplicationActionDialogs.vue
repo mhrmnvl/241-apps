@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FormDialog } from '@mts241alikhlash/ui'
+import { FormDialog, vDigits } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'

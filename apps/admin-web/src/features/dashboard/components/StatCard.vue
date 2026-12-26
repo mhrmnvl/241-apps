@@ -32,6 +32,7 @@ defineProps<{
         />
         <div
           v-else-if="isError"
+          role="alert"
           class="mt-0.5 flex items-center gap-2"
         >
           <TriangleAlert class="size-4 text-destructive" />

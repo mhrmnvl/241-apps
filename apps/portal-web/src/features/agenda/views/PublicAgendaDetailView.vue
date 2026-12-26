@@ -31,6 +31,7 @@ const isNotFound = computed(() => {
 
   <div
     v-else-if="detailQuery.isError.value || !entry"
+    role="alert"
     class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
   >
     Agenda sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

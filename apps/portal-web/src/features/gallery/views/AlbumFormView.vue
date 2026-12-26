@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DatePicker, PageCard } from '@mts241alikhlash/ui'
+import { DatePicker, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
@@ -53,7 +53,17 @@ function onSaveCaption(
     back-label="Kembali ke daftar album"
     @back="void router.push({ name: 'admin-gallery' })"
   >
-    <div class="mx-auto w-full max-w-4xl space-y-4">
+    <ServiceUnavailable
+      v-if="detailQuery.isLoadingError.value"
+      subject="Album"
+      message="Terjadi gangguan saat mengambil isi album."
+      :retry="() => void detailQuery.refetch()"
+      :is-retrying="detailQuery.isFetching.value"
+    />
+    <div
+      v-else
+      class="mx-auto w-full max-w-4xl space-y-4"
+    >
       <Alert
         v-if="conflictDetected"
         variant="destructive"
@@ -137,7 +147,10 @@ function onSaveCaption(
         @remove="(photoId) => void handleRemovePhoto(photoId)"
       />
     </div>
-    <template #footer>
+    <template
+      v-if="!detailQuery.isLoadingError.value"
+      #footer
+    >
       <Button
         type="button"
         variant="outline"

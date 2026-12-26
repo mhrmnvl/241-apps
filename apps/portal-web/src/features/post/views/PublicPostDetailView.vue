@@ -63,6 +63,7 @@ const related = computed(() => relatedQuery.data.value ?? [])
 
   <div
     v-else-if="detailQuery.isError.value || !post"
+    role="alert"
     class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
   >
     Konten sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

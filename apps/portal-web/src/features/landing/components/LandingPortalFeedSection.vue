@@ -108,6 +108,7 @@ function itemSummaryText(item: HomepageItem): string {
 
       <div
         v-else-if="unavailable"
+        role="alert"
         class="feed-state"
       >
         <p>Kabar dan agenda portal sedang tidak dapat dimuat.</p>

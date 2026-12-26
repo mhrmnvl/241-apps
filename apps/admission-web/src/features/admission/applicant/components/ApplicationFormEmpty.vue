@@ -18,6 +18,7 @@ defineEmits<{ retry: [] }>()
     <Card class="w-full max-w-md text-center">
       <CardContent
         v-if="loadFailed"
+        role="alert"
         class="space-y-4 p-4"
       >
         <p class="text-control text-destructive">Gagal memuat formulir.</p>

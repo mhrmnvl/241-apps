@@ -72,6 +72,7 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 12)
 
     <div
       v-else-if="postsQuery.isError.value"
+      role="alert"
       class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
     >
       Pengumuman sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

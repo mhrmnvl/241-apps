@@ -30,13 +30,13 @@ describe('agendaService', () => {
     expect(result).toEqual(items)
   })
 
-  it('returns empty array on non-2xx response or network error', async () => {
+  it('returns null on non-2xx response or network error', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(null, { status: 503 }),
     )
-    expect(await agendaService.upcoming(3)).toEqual([])
+    expect(await agendaService.upcoming(3)).toBeNull()
 
     vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('offline'))
-    expect(await agendaService.upcoming(3)).toEqual([])
+    expect(await agendaService.upcoming(3)).toBeNull()
   })
 })

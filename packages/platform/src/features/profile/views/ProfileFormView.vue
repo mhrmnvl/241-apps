@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useRoute } from 'vue-router'
-import { BackButton } from '@mts241alikhlash/ui'
+import { BackButton, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
 import {
@@ -16,8 +16,17 @@ import ProfileFormAdvanced from '../components/ProfileFormAdvanced.vue'
 
 const route = useRoute()
 
-const { loading, isSaving, activeTab, form, onSubmit, handleNext, handleBack } =
-  useProfileFormPage()
+const {
+  loading,
+  profile,
+  reloadProfile,
+  isSaving,
+  activeTab,
+  form,
+  onSubmit,
+  handleNext,
+  handleBack,
+} = useProfileFormPage()
 
 useBreadcrumbs(() => {
   const name = form.values.name
@@ -61,6 +70,17 @@ useBreadcrumbs(() => {
         <span class="text-sm text-muted-foreground animate-pulse"
           >Memuat data profil...</span
         >
+      </div>
+
+      <div
+        v-else-if="!profile"
+        class="p-6"
+      >
+        <ServiceUnavailable
+          subject="Data diri"
+          message="Terjadi kesalahan saat mengambil data profil."
+          :retry="reloadProfile"
+        />
       </div>
 
       <form

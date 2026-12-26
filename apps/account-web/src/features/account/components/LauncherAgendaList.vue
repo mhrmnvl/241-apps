@@ -7,7 +7,7 @@ import {
 import type { UpcomingAgenda } from '../types'
 
 defineProps<{
-  items: readonly UpcomingAgenda[]
+  items: readonly UpcomingAgenda[] | null
   loaded: boolean
 }>()
 
@@ -23,7 +23,14 @@ const dayAndMonth = (iso: string) => formatDate(iso).split(' ')
       Agenda terdekat
     </h2>
     <p
-      v-if="!items.length"
+      v-if="!items"
+      role="alert"
+      class="rounded-xl bg-white/10 px-3 py-3 text-sm text-primary-foreground/80"
+    >
+      Agenda madrasah belum bisa dimuat.
+    </p>
+    <p
+      v-else-if="!items.length"
       class="rounded-xl bg-white/10 px-3 py-3 text-sm text-primary-foreground/80"
     >
       Belum ada agenda madrasah dalam waktu dekat.

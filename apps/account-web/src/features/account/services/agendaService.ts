@@ -6,16 +6,16 @@ interface AgendaEnvelope {
 }
 
 export const agendaService = {
-  upcoming: async (limit = 3): Promise<UpcomingAgenda[]> => {
+  upcoming: async (limit = 3): Promise<UpcomingAgenda[] | null> => {
     try {
       const response = await globalThis.fetch(
         `${API_BASE_URL}/portal/public/agenda?scope=upcoming&limit=${limit}`,
       )
-      if (!response.ok) return []
+      if (!response.ok) return null
       const payload = (await response.json()) as AgendaEnvelope
       return Array.isArray(payload.data) ? payload.data : []
     } catch {
-      return []
+      return null
     }
   },
 }

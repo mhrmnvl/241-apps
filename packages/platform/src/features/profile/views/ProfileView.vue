@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useRouter, useRoute } from 'vue-router'
-import { BackButton } from '@mts241alikhlash/ui'
+import { BackButton, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { onMounted } from 'vue'
 import { Card } from '@mts241alikhlash/ui/card'
 import {
@@ -194,6 +194,13 @@ useBreadcrumbs(() => {
         </div>
       </Tabs>
     </Card>
+
+    <ServiceUnavailable
+      v-else
+      subject="Data diri"
+      message="Terjadi kesalahan saat mengambil data profil."
+      :retry="reloadProfile"
+    />
   </div>
 
   <EditAddressDialog

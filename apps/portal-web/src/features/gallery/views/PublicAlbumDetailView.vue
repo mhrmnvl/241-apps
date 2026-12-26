@@ -36,6 +36,7 @@ const lightboxIndex = ref<number | null>(null)
 
   <div
     v-else-if="albumQuery.isError.value || !album"
+    role="alert"
     class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
   >
     Album sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.

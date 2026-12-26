@@ -19,7 +19,11 @@ import { usePromotionMutations } from './usePromotionMutations'
 
 export function usePromotionWorkflow() {
   const { can } = useRoleGuard()
-  const { academicYears } = useAcademicYears()
+  const {
+    academicYears,
+    isError: isYearsError,
+    refetch: refetchYears,
+  } = useAcademicYears()
   const { defaultPassingScore } = useAcademicSetting()
 
   const canReadClassrooms = computed(() => can('classrooms.read'))
@@ -88,14 +92,15 @@ export function usePromotionWorkflow() {
     enabled: hasYearPair,
   })
 
-  const recommendationsError = computed(() =>
-    recommendationsQuery.error.value
+  const recommendationsError = computed(() => {
+    if (isYearsError.value) return 'Daftar tahun ajaran gagal dimuat.'
+    return recommendationsQuery.error.value
       ? readServiceError(
           recommendationsQuery.error.value,
           'Gagal memuat rekomendasi kenaikan kelas.',
         )
-      : null,
-  )
+      : null
+  })
 
   const targetClassroomsQuery = useQuery({
     queryKey: computed(() => [
@@ -178,7 +183,8 @@ export function usePromotionWorkflow() {
     defaultPassingScore,
     recommendations,
     recommendationsError,
-    refetchRecommendations: recommendationsQuery.refetch,
+    refetchRecommendations: () =>
+      isYearsError.value ? refetchYears() : recommendationsQuery.refetch(),
     excludedGraduatingCount,
     targetClassrooms,
     studentsWithoutTargetCount,

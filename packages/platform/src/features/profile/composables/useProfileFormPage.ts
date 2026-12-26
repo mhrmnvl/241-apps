@@ -57,10 +57,12 @@ export function useProfileFormPage() {
     })
   }
 
-  onMounted(async () => {
+  async function reloadProfile() {
     await profileService.fetchProfile(userId.value)
     if (profile.value) populate(profile.value)
-  })
+  }
+
+  onMounted(reloadProfile)
 
   const back = () => router.push(viewRoute.value)
 
@@ -107,6 +109,8 @@ export function useProfileFormPage() {
 
   return {
     loading,
+    profile,
+    reloadProfile,
     isSaving,
     activeTab,
     form,
