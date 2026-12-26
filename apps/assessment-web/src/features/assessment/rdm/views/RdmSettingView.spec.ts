@@ -107,7 +107,7 @@ describe('RdmSettingView', () => {
     permissionsState.granted = new Set(['assessment-settings.read'])
     const getAccountSpy = vi.spyOn(rdmApi, 'getAccount')
     vi.spyOn(rdmApi, 'getSettings').mockResolvedValue({
-      sumatifTypes: ['DAILY'],
+      summativeTypes: ['DAILY'],
       sasType: 'FINAL',
     })
 
@@ -121,7 +121,7 @@ describe('RdmSettingView', () => {
 
   describe('score types', () => {
     const setting = {
-      sumatifTypes: ['DAILY', 'ASSIGNMENT'],
+      summativeTypes: ['DAILY', 'ASSIGNMENT'],
       sasType: 'FINAL',
     } as const
 
@@ -137,7 +137,7 @@ describe('RdmSettingView', () => {
         'assessment-settings.update',
       ])
       vi.spyOn(rdmApi, 'getSettings').mockResolvedValue({
-        sumatifTypes: [...setting.sumatifTypes],
+        summativeTypes: [...setting.summativeTypes],
         sasType: setting.sasType,
       })
     })
@@ -157,7 +157,7 @@ describe('RdmSettingView', () => {
       await flushPromises()
 
       expect(update).toHaveBeenCalledWith({
-        sumatifTypes: ['DAILY'],
+        summativeTypes: ['DAILY'],
         sasType: 'FINAL',
       })
       wrapper.unmount()
@@ -175,7 +175,7 @@ describe('RdmSettingView', () => {
       await flushPromises()
 
       expect(update).toHaveBeenCalledWith({
-        sumatifTypes: ['ASSIGNMENT'],
+        summativeTypes: ['ASSIGNMENT'],
         sasType: 'DAILY',
       })
       wrapper.unmount()
