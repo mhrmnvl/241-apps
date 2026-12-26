@@ -25,9 +25,20 @@ Rust tests need `export DATABASE_URL="postgresql://mts241:mts241@127.0.0.1:5433/
 
 `bun run fe:apps` validates every web app, two at a time. Set `FE_APPS_CONCURRENCY` to change the limit. `bun run fe:apps --changed` validates only the apps affected since the merge base with `dev`, including uncommitted and untracked files. A change to shared packages, contracts or root tooling selects every app.
 
-## Local service secrets
+## Start an app with everything it needs
 
-Generate credentials with `openssl rand -hex 32`. Supply one shared `PROVISIONING_SERVICE_TOKEN` to identity and each local service, and generate an independent `JWT_SECRET` for identity. There are no defaults. Keep both values out of tracked files, shell history, and logs. Use the process environment or a local secret store.
+```bash
+bun run dev library
+bun run dev academic assessment
+```
+
+The command starts the named web apps, the account app for signing in, and every service that they call. It creates missing databases on this computer (`<name>_dev`), brings them up to date, adds the user `admin`, and stops everything with Ctrl+C or when one program stops.
+
+- The settings of a service come from its `.env.example`. A value in an untracked `.env` beside it wins.
+- The first start writes `JWT_SECRET`, `PROVISIONING_SERVICE_TOKEN` and `SEED_ADMIN_PASSWORD` to the untracked file `.env.dev`. Sign in as `admin` with the last one. If the database already had an `admin`, start once with `SEED_ADMIN_RESET=true` in `services/identity-service/.env`, then remove the line.
+- The school is empty at first: add an academic year in the academic app, then the rest.
+- Pictures and files need an S3 server on `127.0.0.1:9000`. The rest works without it.
+- The address lists stay empty until this has run once: `DATABASE_URL=postgresql://mts241:mts241@127.0.0.1:5433/identity_dev cargo run -p identity-service --bin identity-service -- --seed-regions services/identity-service/data/regions.tsv`.
 
 ## Session lifetime
 
@@ -46,15 +57,4 @@ Run the first one on an empty database and after a new migration, the last two a
 
 ## Web apps
 
-`bun run --filter <app> dev` starts a web app. It finds the services on their local ports from `packages/vite-config/service-routes.js`. To use a service at another address, set `<NAME>_SERVICE_URL`, for example `ACADEMIC_SERVICE_URL`, in the shell or in an untracked `.env` of the app. `VITE_API_BASE_URL` stays empty: the browser asks its own address.
-
-## Running `library-service` locally
-
-```bash
-cp services/library-service/.env.example services/library-service/.env
-set -a && source services/library-service/.env && set +a
-read -r -s -p "Local provisioning token: " PROVISIONING_SERVICE_TOKEN
-export PROVISIONING_SERVICE_TOKEN
-cargo run -p library-service --bin library-service -- --migrate
-cargo run -p library-service --bin library-service
-```
+`bun run --filter <app> dev` starts one web app alone. It finds the services on their local ports from `packages/vite-config/service-routes.js`. To use a service at another address, set `<NAME>_SERVICE_URL`, for example `ACADEMIC_SERVICE_URL`, in the shell or in an untracked `.env` of the app. `VITE_API_BASE_URL` stays empty: the browser asks its own address.
