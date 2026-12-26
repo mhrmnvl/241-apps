@@ -91,6 +91,7 @@
         "educations.delete",
         "educations.read",
         "educations.update",
+        "employees.read",
         "enrollments.create",
         "enrollments.delete",
         "enrollments.read",
