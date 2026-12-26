@@ -11,7 +11,7 @@ export interface PrintScopeOption {
   group: PrintScopeGroup
 }
 
-const PRINT_FONTS = ['Tusker Grotesk', 'Ruberoid', 'Trajan Pro', 'Inter']
+const PRINT_FONTS = ['League Gothic', 'Inter']
 
 const scope = ref(ALL_SCOPES)
 

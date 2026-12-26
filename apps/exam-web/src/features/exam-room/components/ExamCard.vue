@@ -97,9 +97,8 @@ const rows = computed(() => [
 .exam-card-title {
   position: absolute;
   left: calc(74.9 * var(--u));
-  top: calc(112 * var(--u));
+  top: calc(107.9 * var(--u));
   margin: 0;
-  font-family: 'Ruberoid', 'Inter', sans-serif;
   font-size: calc(34.21 * var(--u));
   font-weight: 800;
   line-height: 1;
@@ -110,10 +109,9 @@ const rows = computed(() => [
 .exam-card-caption {
   position: absolute;
   left: calc(547 * var(--u));
-  top: calc(96.2 * var(--u));
+  top: calc(93.6 * var(--u));
   transform: translateX(-50%);
   margin: 0;
-  font-family: 'Ruberoid', 'Inter', sans-serif;
   font-size: calc(21.13 * var(--u));
   font-weight: 800;
   line-height: 1;
@@ -129,7 +127,6 @@ const rows = computed(() => [
   max-width: calc(268 * var(--u));
   margin: 0;
   overflow: hidden;
-  font-family: 'Ruberoid', 'Inter', sans-serif;
   font-size: calc(12.6 * var(--u));
   font-weight: 800;
   line-height: 1.3;
@@ -138,15 +135,15 @@ const rows = computed(() => [
 }
 
 .exam-card-heading {
-  top: calc(144 * var(--u));
+  top: calc(142.5 * var(--u));
 }
 
 .exam-card-subheading {
-  top: calc(162 * var(--u));
+  top: calc(160.5 * var(--u));
 }
 
 .exam-card-school {
-  top: calc(180 * var(--u));
+  top: calc(178.5 * var(--u));
 }
 
 .exam-card-rows {
@@ -191,12 +188,12 @@ const rows = computed(() => [
 .exam-card-room {
   position: absolute;
   left: calc(547 * var(--u));
-  top: calc(129.2 * var(--u));
+  top: calc(85.2 * var(--u));
   transform: translateX(-50%);
   white-space: nowrap;
-  font-family: 'Tusker Grotesk', 'Inter', sans-serif;
-  font-weight: 600;
-  font-size: calc(244.3 * var(--u));
+  font-family: 'League Gothic', 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: calc(311 * var(--u));
   line-height: 1;
 }
 </style>
