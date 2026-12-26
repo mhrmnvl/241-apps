@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, DbConfig, EnvReader};
+use service_kit::config::{ConfigError, DbConfig, EnvReader};
 
 const FALLBACK: Duration = Duration::from_secs(7);
 

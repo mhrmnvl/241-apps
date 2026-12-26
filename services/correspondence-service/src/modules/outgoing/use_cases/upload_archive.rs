@@ -1,7 +1,7 @@
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::storage::{delete_or_log, upload_guard::file_too_large};
 use uuid::Uuid;
 
 use crate::modules::outgoing::domain::{ArchiveFileMeta, OutgoingLetter, OutgoingLetterStatus};

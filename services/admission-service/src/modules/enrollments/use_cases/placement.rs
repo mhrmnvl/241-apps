@@ -1,12 +1,12 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::dto::{PlacementDto, SetPlacementRequest};
 use crate::modules::enrollments::repo::{self, SetPlacementOutcome};
 use crate::shared::enums::AdmissionStatus;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 fn map_placement_outcome(outcome: SetPlacementOutcome) -> Result<bool, AppError> {
     match outcome {

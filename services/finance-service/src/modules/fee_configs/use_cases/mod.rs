@@ -8,8 +8,8 @@ pub(in crate::modules::fee_configs) mod update_concession;
 pub(in crate::modules::fee_configs) mod update_package;
 pub(in crate::modules::fee_configs) mod update_type;
 
-use platform_core::audit_log::audit;
 use serde_json::json;
+use service_kit::audit_log::audit;
 use uuid::Uuid;
 
 use crate::modules::fee_configs::domain::ConcessionRow;

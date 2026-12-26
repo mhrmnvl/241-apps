@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::payer_single::find_optional_payer_by_user_id;

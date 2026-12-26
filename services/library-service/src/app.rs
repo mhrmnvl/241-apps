@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use axum::Router;
-use platform_core::change_log::with_change_log;
-use platform_core::health::health_router;
-use platform_core::middleware::apply_standard_layers;
+use service_kit::change_log::with_change_log;
+use service_kit::health::health_router;
+use service_kit::middleware::apply_standard_layers;
 
 use crate::modules::{catalog, circulation, clearance, dashboard, me_library, policy, references};
 use crate::state::LibraryState;

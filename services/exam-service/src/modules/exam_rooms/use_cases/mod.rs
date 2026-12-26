@@ -25,10 +25,10 @@ pub(crate) mod room_visibility;
 pub(crate) mod rooms;
 pub(crate) mod supervisors;
 
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
-use platform_core::storage::delete_or_log;
 use serde_json::Value;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
+use service_kit::storage::delete_or_log;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -1,8 +1,8 @@
 use axum::extract::{OriginalUri, Path, State};
 use axum::http::Method;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use super::dto::{PayrollRunDto, RecalculatedPayrollRunDto};
 use crate::modules::payroll::audit::assert_payroll_permission;

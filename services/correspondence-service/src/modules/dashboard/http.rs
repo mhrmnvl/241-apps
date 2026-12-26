@@ -1,11 +1,11 @@
 use axum::Router;
 use axum::extract::{Query, State};
 use axum::routing::get;
-use platform_core::access_control::assert_any_permission;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
 use serde::Deserialize;
+use service_kit::access_control::assert_any_permission;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 use utoipa::IntoParams;
 
 use crate::modules::dashboard::domain::DashboardSummary;

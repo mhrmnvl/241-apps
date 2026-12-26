@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::domain::{StudentMatchRow, workbook_error};
 use super::xml_patch::{RdmSheetPatch, patch_sheet_xml};

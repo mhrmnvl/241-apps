@@ -18,9 +18,9 @@ use correspondence_service::shared::upload::{
     validate_archive_upload, validate_image_upload,
 };
 use jiff::civil::{Date, date};
-use platform_core::error::AppError;
-use platform_core::storage::StoredObject;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::storage::StoredObject;
 use tower::ServiceExt;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -377,7 +377,7 @@ async fn decree_sections_validation_and_jsonb_null_handling() -> TestResult {
 }
 
 async fn assert_upload_err(
-    result: Result<platform_core::storage::ValidatedUpload, AppError>,
+    result: Result<service_kit::storage::ValidatedUpload, AppError>,
     expected_code: &str,
 ) -> TestResult {
     let err = result.err().ok_or("expected upload error")?;

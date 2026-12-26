@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
-use platform_core::storage::S3StorageConfig;
+use service_kit::config::{ConfigError, EnvReader, PlatformConfig};
+use service_kit::storage::S3StorageConfig;
 
 pub const DEFAULT_PORT: u16 = 4400;
 pub const DEFAULT_LOOKUP_TIMEOUT: Duration = Duration::from_secs(3);

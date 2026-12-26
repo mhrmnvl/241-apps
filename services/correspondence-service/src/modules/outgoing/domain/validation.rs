@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 
 use crate::shared::decree::{DecreeSections, validate_decree_sections};
 use crate::shared::html_sanitizer::sanitize_html;

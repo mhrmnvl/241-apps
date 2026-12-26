@@ -10,7 +10,7 @@ pub(crate) mod save_score;
 
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_offline::repo::seats::SeatedStudent;

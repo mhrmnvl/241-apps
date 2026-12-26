@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::password_policy::{PasswordRuleError as Rule, check_password};
+use service_kit::error::AppError;
+use service_kit::password_policy::{PasswordRuleError as Rule, check_password};
 
 #[test]
 fn counts_normalized_characters_without_trimming() {

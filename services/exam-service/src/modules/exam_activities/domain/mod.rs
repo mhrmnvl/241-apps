@@ -4,7 +4,7 @@ pub mod rules;
 pub mod validation;
 
 use jiff::Timestamp;
-use platform_core::error::Refusal;
+use service_kit::error::Refusal;
 use uuid::Uuid;
 
 use crate::shared::policy::{ExamPolicy, ExamType};

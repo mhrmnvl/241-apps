@@ -2,7 +2,7 @@ use axum::http::header::COOKIE;
 use axum::http::{HeaderMap, HeaderValue};
 use cookie::time::Duration as CookieDuration;
 use cookie::{Cookie, SameSite};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub fn app_cookie_name(is_prod: bool) -> &'static str {
     if is_prod {

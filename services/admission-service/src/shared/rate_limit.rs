@@ -7,7 +7,7 @@ use axum::extract::{ConnectInfo, FromRequestParts};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub const MAX_ENTRIES: usize = 10_000;
 

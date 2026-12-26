@@ -5,10 +5,10 @@ use axum::http::header::{
 };
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::multipart::read_single_file;
-use platform_core::storage::upload_guard::invalid_file_type;
-use platform_core::storage::{StoredObject, UploadPolicy, ValidatedUpload, validate_upload};
+use service_kit::error::AppError;
+use service_kit::multipart::read_single_file;
+use service_kit::storage::upload_guard::invalid_file_type;
+use service_kit::storage::{StoredObject, UploadPolicy, ValidatedUpload, validate_upload};
 
 pub const MAX_UPLOAD_BYTES: usize = 5 * 1024 * 1024;
 

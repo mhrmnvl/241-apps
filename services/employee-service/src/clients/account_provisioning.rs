@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
 pub use service_clients::identity::IdentityClient as HttpAccountProvisioning;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 pub use super::account_types::{

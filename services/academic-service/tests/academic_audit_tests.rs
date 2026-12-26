@@ -2,8 +2,8 @@ mod common;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
 use axum::http::{Method, StatusCode};
-use platform_core::profiles::NameProfile;
 use serde_json::{Value, json};
+use service_kit::profiles::NameProfile;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::shared::http_utils::require_trimmed_non_empty;

@@ -3,7 +3,7 @@ pub(crate) mod pages;
 pub(crate) mod public_pages;
 pub(crate) mod slugs;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

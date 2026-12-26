@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::{map_duplicate_source_ref, write_integration_audit};

@@ -17,9 +17,9 @@ use assessment_service::clients::profile_lookup::{HttpProfileLookup, ProfileLook
 use assessment_service::clients::student_identity::{HttpStudentIdentity, StudentIdentityPort};
 use common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
 use jiff::Timestamp;
-use platform_core::error::AppError;
 use reqwest::StatusCode;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
 use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};

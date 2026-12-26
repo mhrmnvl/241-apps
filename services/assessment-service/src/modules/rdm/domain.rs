@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 
 pub use super::domain_match::{RosterStudent, StudentMatchResult, StudentMatchRow, match_students};

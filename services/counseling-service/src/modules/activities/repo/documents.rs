@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -171,11 +171,11 @@ mod tests {
 
     use async_trait::async_trait;
     use axum::http::StatusCode;
-    use platform_core::audit_log::HttpAuditLogClient;
-    use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-    use platform_core::service_client::ServiceClient;
-    use platform_core::storage::{ObjectStoragePort, StoredObject, UploadPolicy};
-    use platform_core::time::jakarta_tz;
+    use service_kit::audit_log::HttpAuditLogClient;
+    use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig};
+    use service_kit::service_client::ServiceClient;
+    use service_kit::storage::{ObjectStoragePort, StoredObject, UploadPolicy};
+    use service_kit::time::jakarta_tz;
     use tokio::sync::Mutex;
 
     use super::*;

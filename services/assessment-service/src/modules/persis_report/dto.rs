@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::text::optional_text;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::text::optional_text;
 use utoipa::ToSchema;
 
 use super::domain::{PersisReportSetting, SUBJECTS};

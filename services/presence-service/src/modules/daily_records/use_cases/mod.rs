@@ -8,7 +8,7 @@ pub(super) mod update;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{ArrivalVerdict, evaluate_arrival, evaluate_departure};

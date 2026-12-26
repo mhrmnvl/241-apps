@@ -9,7 +9,7 @@ pub(crate) mod options;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, patch, post};
-use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer, with_upload_limits};
+use service_kit::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer, with_upload_limits};
 
 use crate::state::EmployeeState;
 

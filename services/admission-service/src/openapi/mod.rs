@@ -9,7 +9,7 @@ mod internal;
 mod late_documents;
 mod payments;
 
-use platform_core::openapi::document;
+use service_kit::openapi::document;
 use utoipa::OpenApi;
 use utoipa::openapi::OpenApi as OpenApiDoc;
 
@@ -17,7 +17,7 @@ use crate::shared::enums::{
     AdmissionDocumentRequirement, AdmissionDocumentStatus, AdmissionNotificationType,
     AdmissionPaymentStatus, AdmissionStatus, AdmissionType, ParentRelation,
 };
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(OpenApi)]
 #[openapi(

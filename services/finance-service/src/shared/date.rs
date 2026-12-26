@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub fn period_of_date(date: Date) -> (i32, i32, String) {
     let year = i32::from(date.year());
@@ -11,11 +11,11 @@ pub fn period_of_date(date: Date) -> (i32, i32, String) {
 }
 
 pub fn jakarta_date(instant: Timestamp, tz: &TimeZone) -> Date {
-    platform_core::time::jakarta_date(instant, tz)
+    service_kit::time::jakarta_date(instant, tz)
 }
 
 pub fn today_jakarta(tz: &TimeZone) -> Date {
-    platform_core::time::today_jakarta(tz)
+    service_kit::time::today_jakarta(tz)
 }
 
 fn is_strict_iso_date(raw: &str) -> bool {
@@ -40,7 +40,7 @@ pub fn parse_accounting_date(raw: &str) -> Result<Date, AppError> {
 
 #[cfg(test)]
 mod tests {
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
 

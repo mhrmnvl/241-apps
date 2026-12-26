@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::profiles::{NameProfile, ProfileBatchClient};
+use service_kit::error::AppError;
+use service_kit::profiles::{NameProfile, ProfileBatchClient};
 use uuid::Uuid;
 
 #[async_trait]

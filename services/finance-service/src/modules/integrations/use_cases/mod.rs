@@ -4,9 +4,9 @@ pub(in crate::modules::integrations) mod post_admissions;
 pub(in crate::modules::integrations) mod post_payroll;
 mod post_payroll_tx;
 
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::state::FinanceState;

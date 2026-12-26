@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, HashSet};
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::time::check_date_range;
+use service_kit::error::AppError;
+use service_kit::time::check_date_range;
 use sqlx::PgPool;
 use uuid::Uuid;
 

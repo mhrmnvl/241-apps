@@ -25,13 +25,13 @@ Review repeated semester and assignment selection in `useTeachingSidebarMenu.ts`
 
 **Decision A.** Keep individual publication and withdrawal, class publication and withdrawal, and homeroom lock and unlock. Preserve labels, confirmations, navigation and print layout. A single published, non-deleted card locks grading for the entire classroom and semester. Other classrooms and semesters remain independent. This is the target policy. Individual score handlers currently check only the targeted enrollment.
 
-| Transition                                               | Expected behavior                                                                                                                                                                  |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No published cards                                       | Authorized grade edits may proceed.                                                                                                                                                |
-| First card published                                     | Commit a complete snapshot and activate the class lock together. A failed publication leaves no new lock.                                                                          |
+| Transition                                               | Expected behavior                                                                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| No published cards                                       | Authorized grade edits may proceed.                                                                                                                                            |
+| First card published                                     | Commit a complete snapshot and activate the class lock together. A failed publication leaves no new lock.                                                                      |
 | Partially published                                      | Reject grade changes for every pupil, including unpublished pupils, with the existing `409 CLASS_LOCKED` conflict. Allow further authorized publications from the same inputs. |
-| One card withdrawn                                       | Keep the class locked while any card remains published. Never change a sibling's published values.                                                                                 |
-| Last card withdrawn or authorized whole-class withdrawal | Reopen grading only after a successful commit. Recalculate before exposing current draft results or republishing.                                                                  |
+| One card withdrawn                                       | Keep the class locked while any card remains published. Never change a sibling's published values.                                                                             |
+| Last card withdrawn or authorized whole-class withdrawal | Reopen grading only after a successful commit. Recalculate before exposing current draft results or republishing.                                                              |
 
 Compute averages from the complete classroom and semester roster and latest eligible submitted scores, including pupils without generated cards. Count distinct scored subjects across that roster. A pupil with no scores has no average or rank. Round before competition ranking. Store subject values, average, rank and frozen print data from the same calculation. A published result stays immutable while published.
 
@@ -286,7 +286,7 @@ Before changing writers, characterize the five readers against independent expec
 
 **Required durable history.** Add one append-only table in Assessment for authorized manual changes and score lifecycle events. Record event ID, internal score ID, actor, time, operation and changed field names. Include adjustment set, replacement and clear, supervised changes, manual finals, deletion and recovery. Record one event per actual row transition even when multiple fields change together. Exclude grade values, note content and pupil identifiers. Restrict access and establish retention before rollout. No new public reader.
 
-Append history in the score transaction. Failure rolls back the mutation and its batch. A denied change, equivalent retry, reverted draft or clear of an already absent adjustment adds no transition. Verify concurrent clears yield one event. The local event is the authoritative record. Keep supplementary central audit notification via `platform_core::audit_log::audit` after commit under the [backend standard](backend.md). Its HTTP failure cannot undo the mutation or erase local evidence. Test both failure modes. For records predating coverage, missing evidence means unknown history.
+Append history in the score transaction. Failure rolls back the mutation and its batch. A denied change, equivalent retry, reverted draft or clear of an already absent adjustment adds no transition. Verify concurrent clears yield one event. The local event is the authoritative record. Keep supplementary central audit notification via `service_kit::audit_log::audit` after commit under the [backend standard](backend.md). Its HTTP failure cannot undo the mutation or erase local evidence. Test both failure modes. For records predating coverage, missing evidence means unknown history.
 
 ### Score ownership and deletion
 
@@ -325,7 +325,7 @@ The manual PUT requires `student-scores.update` plus assignment ownership or glo
 
 ### Preserve corrections during concurrent grading
 
-`student-score/composables/useStudentScoreGrading.ts:38–43,78–93` includes existing exam scores in a bulk save. `student-score/components/studentScoreInputColumns.ts:29–35` can preserve the original score while causing an untouched adjustment to serialize as null. The [patch decoder](../../crates/platform-core/src/patch.rs) distinguishes omission from clearing. In `assessment/repo/scores_bulk.rs:149–151,174–179` a clear removes the value, author and time.
+`student-score/composables/useStudentScoreGrading.ts:38–43,78–93` includes existing exam scores in a bulk save. `student-score/components/studentScoreInputColumns.ts:29–35` can preserve the original score while causing an untouched adjustment to serialize as null. The [patch decoder](../../crates/service-kit/src/patch.rs) distinguishes omission from clearing. In `assessment/repo/scores_bulk.rs:149–151,174–179` a clear removes the value, author and time.
 
 1. Teacher A loads an exam score of 74 with no adjustment. Teacher B records 82 and a note. A edits a different pupil and saves.
 2. Assert A's request omits the untouched row or fields. Re-read the database. Expect raw 74, adjusted 82, B's attribution, time and note unchanged. Test both permission paths. Characterize concurrent edits to the same field separately after scope enforcement, dirty-field saves and transactional publication checks.

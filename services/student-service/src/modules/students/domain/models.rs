@@ -1,7 +1,7 @@
 use jiff::civil::Date;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::gender::UserGender;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

@@ -1,4 +1,4 @@
-use platform_core::sql::contains_pattern;
+use service_kit::sql::contains_pattern;
 
 #[test]
 fn escapes_like_wildcards_and_trims() {

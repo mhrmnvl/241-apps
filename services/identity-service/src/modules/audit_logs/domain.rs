@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::pagination::PaginationParams;
 use serde::{Deserialize, Serialize};
+use service_kit::pagination::PaginationParams;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

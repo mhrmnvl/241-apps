@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -159,7 +159,7 @@ pub(in crate::modules::dashboard) async fn load_recent_activities(
 #[cfg(test)]
 mod tests {
     use jiff::Timestamp;
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
     use crate::modules::dashboard::domain::jakarta_month_bounds;

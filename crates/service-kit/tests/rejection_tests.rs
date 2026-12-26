@@ -6,8 +6,8 @@ use axum::middleware::map_response;
 use axum::routing::{get, post};
 use http::header::{ALLOW, CONTENT_TYPE};
 use http::{Request, StatusCode};
-use platform_core::middleware::{body_limit_layer, envelope_rejection};
 use serde::Deserialize;
+use service_kit::middleware::{body_limit_layer, envelope_rejection};
 use tower::ServiceExt;
 use uuid::Uuid;
 

@@ -7,9 +7,9 @@ pub(super) mod update;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::audit_log::{AuditLogClient, audit};
 use serde::Serialize;
 use serde_json::Value;
+use service_kit::audit_log::{AuditLogClient, audit};
 use utoipa::ToSchema;
 use uuid::Uuid;
 

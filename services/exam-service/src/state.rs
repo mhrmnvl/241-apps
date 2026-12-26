@@ -2,12 +2,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use jiff::tz::TimeZone;
-use platform_core::audit_log::{AuditLogClient, HttpAuditLogClient};
-use platform_core::auth::HasIdentityPort;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
-use platform_core::service_client::ServiceClient;
-use platform_core::storage::{HttpS3Storage, ObjectStoragePort};
 use serde_json::Value;
+use service_kit::audit_log::{AuditLogClient, HttpAuditLogClient};
+use service_kit::auth::HasIdentityPort;
+use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
+use service_kit::service_client::ServiceClient;
+use service_kit::storage::{HttpS3Storage, ObjectStoragePort};
 use sqlx::PgPool;
 use tokio::sync::Semaphore;
 use uuid::Uuid;
@@ -18,7 +18,7 @@ use crate::clients::employee::{EmployeeLookupPort, HttpEmployeeLookup};
 use crate::clients::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
 use crate::clients::student::{HttpStudentLookup, StudentLookupPort};
 use crate::config::ExamConfig;
-use platform_core::cache::TtlCache;
+use service_kit::cache::TtlCache;
 
 pub const MY_EXAMS_CACHE_TTL: Duration = Duration::from_secs(5);
 pub const MY_EXAMS_CACHE_MAX_ENTRIES: usize = 2_000;

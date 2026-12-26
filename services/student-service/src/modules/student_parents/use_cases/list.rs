@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use crate::modules::student_parents::domain::{ListStudentParentsFilter, StudentParentDto};
@@ -10,7 +10,7 @@ use crate::modules::student_parents::use_cases::{
     decorate_rows, decorate_with_profiles, unique_ids,
 };
 use crate::state::StudentState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) struct ListStudentParentsResult {
     pub items: Vec<StudentParentDto>,

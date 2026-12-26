@@ -4,8 +4,8 @@ mod repo;
 mod use_cases;
 
 use axum::Router;
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -11,8 +11,8 @@ use identity_service::modules::{accounts, profiles, reference_data, school_units
 use identity_service::state::IdentityState;
 use jiff::{SignedDuration, Timestamp};
 use jiff_sqlx::ToSqlx;
-use platform_core::storage::{HttpS3Storage, S3StorageConfig};
 use serde_json::{Value, json};
+use service_kit::storage::{HttpS3Storage, S3StorageConfig};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;

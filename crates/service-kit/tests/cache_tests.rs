@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use platform_core::cache::TtlCache;
+use service_kit::cache::TtlCache;
 
 const LONG: Duration = Duration::from_secs(60);
 

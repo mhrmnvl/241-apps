@@ -2,9 +2,9 @@ use exam_service::app::build_router;
 use exam_service::config::{DEFAULT_PORT, ExamConfig};
 use exam_service::jobs;
 use exam_service::state::ExamState;
-use platform_core::db::create_pool;
-use platform_core::middleware::build_runtime;
-use platform_core::service::{dispatch, serve_with_jobs};
+use service_kit::db::create_pool;
+use service_kit::middleware::build_runtime;
+use service_kit::service::{dispatch, serve_with_jobs};
 use sqlx::migrate::Migrator;
 use tokio::sync::watch;
 

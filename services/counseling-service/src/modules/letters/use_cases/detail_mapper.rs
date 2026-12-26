@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::attachments::AttachmentSummaryDto;
 use crate::modules::letters::domain::{LetterSignerSnapshotDto, LetterheadDto};

@@ -2,9 +2,9 @@ pub(super) mod builder;
 pub(super) mod verifier;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::storage::upload_guard::{file_too_large, invalid_file_type};
 use utoipa::ToSchema;
 use uuid::Uuid;
 

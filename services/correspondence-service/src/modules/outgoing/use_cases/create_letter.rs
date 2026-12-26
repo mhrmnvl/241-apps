@@ -1,7 +1,7 @@
 use jiff::Timestamp;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
 use serde_json::{Value, json};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 

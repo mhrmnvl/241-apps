@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::fields::{parse_changed, parse_email, parse_npsn};
+use service_kit::error::AppError;
+use service_kit::fields::{parse_changed, parse_email, parse_npsn};
 use sqlx::PgPool;
 
 use crate::modules::school_units::domain::{

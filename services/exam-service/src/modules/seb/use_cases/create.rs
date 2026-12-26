@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::storage::delete_or_log;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::seb::domain::builder::{build_seb_settings, seb_config_key, seb_file};
@@ -133,12 +133,12 @@ mod tests {
     use std::time::Duration;
 
     use async_trait::async_trait;
-    use platform_core::audit_log::HttpAuditLogClient;
-    use platform_core::error::AppError;
-    use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-    use platform_core::service_client::ServiceClient;
-    use platform_core::storage::{ObjectStoragePort, StoredObject};
-    use platform_core::time::jakarta_tz;
+    use service_kit::audit_log::HttpAuditLogClient;
+    use service_kit::error::AppError;
+    use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig};
+    use service_kit::service_client::ServiceClient;
+    use service_kit::storage::{ObjectStoragePort, StoredObject};
+    use service_kit::time::jakarta_tz;
     use sqlx::PgPool;
     use tokio::sync::{Mutex, Semaphore};
     use uuid::Uuid;
@@ -151,7 +151,7 @@ mod tests {
     use crate::clients::student::HttpStudentLookup;
     use crate::modules::seb::use_cases::mutate;
     use crate::state::{MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
-    use platform_core::cache::TtlCache;
+    use service_kit::cache::TtlCache;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -1,7 +1,7 @@
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::patch::PatchField;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use super::auth_scope::ensure_can_manage_assignment;

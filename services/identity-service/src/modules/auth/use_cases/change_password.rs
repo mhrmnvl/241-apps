@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::auth::domain::ChangePasswordDto;
@@ -14,7 +14,7 @@ pub async fn execute(
     let user = queries::find_user_by_id(&state.pool, user_id)
         .await?
         .ok_or_else(|| AppError::not_found("USER_NOT_FOUND"))?;
-    platform_core::password_policy::check_password(&dto.new_password, Some(&user.username))?;
+    service_kit::password_policy::check_password(&dto.new_password, Some(&user.username))?;
     let Some(stored_hash) = user.password_hash.as_deref() else {
         return Err(AppError::bad_request("GOOGLE_ACCOUNT_HAS_NO_PASSWORD"));
     };

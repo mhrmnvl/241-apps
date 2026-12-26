@@ -1,11 +1,11 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::detail_enrich::load_admin_detail;
 use crate::modules::applicant::ApplicationDetailDto;
 use crate::modules::applications::repo::verify_commands::set_verified_tx;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::applications) async fn execute(
     state: &AdmissionState,

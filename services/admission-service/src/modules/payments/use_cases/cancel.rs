@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::applicant::AdmissionPaymentDto;
@@ -8,7 +8,7 @@ use crate::modules::payments::repo::commands::{
     CancelOutcome, cancel_verification, find_payment_summary,
 };
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 fn map_cancel_outcome(outcome: CancelOutcome) -> Result<(AdmissionPaymentDto, bool), AppError> {
     match outcome {

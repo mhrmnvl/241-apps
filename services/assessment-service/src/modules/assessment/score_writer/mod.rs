@@ -1,8 +1,8 @@
 mod rules;
 mod store;
 
-use platform_core::error::{AppError, Refusal};
-use platform_core::patch::PatchField;
+use service_kit::error::{AppError, Refusal};
+use service_kit::patch::PatchField;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

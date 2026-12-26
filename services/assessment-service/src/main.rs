@@ -1,5 +1,5 @@
-use platform_core::identity::IdentityCacheConfig;
-use platform_core::service::{dispatch, serve};
+use service_kit::identity::IdentityCacheConfig;
+use service_kit::service::{dispatch, serve};
 use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
@@ -15,12 +15,12 @@ use assessment_service::modules::rdm::gateway::{RdmGateway, UnconfiguredRdmGatew
 use assessment_service::modules::rdm::gateway_http::HttpRdmGateway;
 use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
 use assessment_service::state::AssessmentState;
-use platform_core::audit_log::HttpAuditLogClient;
-use platform_core::config::PlatformConfig;
-use platform_core::db::create_pool;
-use platform_core::identity::HttpIdentityClient;
-use platform_core::middleware::build_runtime;
-use platform_core::service_client::ServiceClient;
+use service_kit::audit_log::HttpAuditLogClient;
+use service_kit::config::PlatformConfig;
+use service_kit::db::create_pool;
+use service_kit::identity::HttpIdentityClient;
+use service_kit::middleware::build_runtime;
+use service_kit::service_client::ServiceClient;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 

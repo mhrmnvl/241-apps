@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::graduations::domain::{BulkGraduateInput, BulkGraduationResultDto};
 use crate::modules::graduations::repo::commands;

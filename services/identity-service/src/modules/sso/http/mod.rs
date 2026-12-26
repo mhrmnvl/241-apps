@@ -5,9 +5,9 @@ use axum::extract::{OriginalUri, Query, State};
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use crate::modules::auth::http::oauth_handlers::redirect_302;
 use crate::modules::auth::oauth_redirect::{OAuthIntent, OAuthRealm, encode_oauth_state};

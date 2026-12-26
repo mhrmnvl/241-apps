@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::{ImageRef, trim_text, validate_image_ref, validate_lines};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

@@ -6,7 +6,7 @@ Central authentication, SSO PKCE, RBAC catalog, profiles, Kemendagri regions, sc
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - PostgreSQL 16 (its own `identity` database).
 - Optional external integrations: Google OAuth (`GOOGLE_*`), Resend email (`RESEND_*`), S3-compatible object storage (`S3_*`, fail-closed 503 for avatar upload when unconfigured).
 

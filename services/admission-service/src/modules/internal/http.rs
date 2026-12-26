@@ -1,9 +1,9 @@
 use axum::extract::{RawQuery, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use platform_core::error::AppError;
-use platform_core::provisioning::ProvisioningToken;
-use platform_core::response::{ApiResponse, PaginatedResponse};
+use service_kit::error::AppError;
+use service_kit::provisioning::ProvisioningToken;
+use service_kit::response::{ApiResponse, PaginatedResponse};
 use utoipa::OpenApi;
 
 use super::domain::{

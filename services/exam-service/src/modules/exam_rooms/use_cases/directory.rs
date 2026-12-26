@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::state::ExamState;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 pub(crate) struct StudentDirectoryEntry {
     pub(crate) nis: String,

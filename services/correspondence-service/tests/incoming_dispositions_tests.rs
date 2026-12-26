@@ -22,10 +22,10 @@ use correspondence_service::clients::identity_lookup::{
 use correspondence_service::clients::student_lookup::{StudentLookupPort, StudentRef};
 use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
 use correspondence_service::state::CorrespondenceState;
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::time::jakarta_tz;
 use shared::{FakeAuditLog, FakeStorage, staff_name};
 use sqlx::PgPool;
 use tower::ServiceExt;

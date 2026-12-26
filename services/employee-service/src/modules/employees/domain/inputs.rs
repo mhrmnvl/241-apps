@@ -1,7 +1,7 @@
 use jiff::civil::Date;
-use platform_core::gender::UserGender;
-use platform_core::patch::PatchField;
 use serde::Deserialize;
+use service_kit::gender::UserGender;
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

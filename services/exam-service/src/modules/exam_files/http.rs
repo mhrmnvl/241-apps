@@ -6,11 +6,11 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, X_CONTENT_
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::multipart::UploadFileForm;
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::multipart::UploadFileForm;
+use service_kit::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 

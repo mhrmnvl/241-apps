@@ -1,10 +1,10 @@
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
-use platform_core::text::{class_cmp, natural_cmp};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::text::{class_cmp, natural_cmp};
 use utoipa::ToSchema;
 use uuid::Uuid;
 

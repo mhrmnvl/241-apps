@@ -17,10 +17,10 @@ use admission_service::clients::student_enrollment::{
 };
 use admission_service::shared::enums::ParentRelation;
 use http::StatusCode;
-use platform_core::error::Refusal;
-use platform_core::gender::UserGender;
-use platform_core::service_client::ServiceClient;
 use serde_json::json;
+use service_kit::error::Refusal;
+use service_kit::gender::UserGender;
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 use wiremock::matchers::{
     bearer_token, body_json, body_partial_json, header, method, path, query_param,

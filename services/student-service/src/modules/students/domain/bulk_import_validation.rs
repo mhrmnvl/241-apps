@@ -1,6 +1,6 @@
-use platform_core::error::{AppError, Refusal};
-use platform_core::fields::{parse_nik, parse_nisn};
-use platform_core::password_policy::check_password;
+use service_kit::error::{AppError, Refusal};
+use service_kit::fields::{parse_nik, parse_nisn};
+use service_kit::password_policy::check_password;
 use uuid::Uuid;
 
 use crate::modules::students::domain::CreateStudentInput;
@@ -10,7 +10,7 @@ use crate::modules::students::domain::validation::{
 };
 use crate::modules::students::http::import_export_dto::BulkImportStudentRowDto;
 use crate::shared::date::require_date;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 const MAX_CLASSROOM_CODE_LEN: usize = 50;
 

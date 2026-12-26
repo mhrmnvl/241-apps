@@ -204,11 +204,11 @@ pub fn generate_seat_plan_with_layouts(
 
 #[cfg(test)]
 mod tests {
-    use platform_core::gender::UserGender;
+    use service_kit::gender::UserGender;
     use std::collections::HashMap;
 
     use axum::http::StatusCode;
-    use platform_core::error::AppError;
+    use service_kit::error::AppError;
 
     use super::*;
     use crate::modules::exam_rooms::seat_layout::{SeatSide, desk_of, layout_of};

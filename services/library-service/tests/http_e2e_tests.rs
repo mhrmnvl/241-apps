@@ -14,11 +14,11 @@ use library_service::modules::catalog::{
     CreateCopyInput, CreateTitleInput, create_copy, create_title, list_categories,
 };
 use library_service::state::LibraryState;
-use platform_core::audit_log::HttpAuditLogClient;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::service_client::ServiceClient;
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::audit_log::HttpAuditLogClient;
+use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig};
+use service_kit::service_client::ServiceClient;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;

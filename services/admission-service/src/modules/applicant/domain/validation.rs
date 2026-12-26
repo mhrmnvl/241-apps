@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::fields::{optional, parse_email, parse_phone};
+use service_kit::error::AppError;
+use service_kit::fields::{optional, parse_email, parse_phone};
 use uuid::Uuid;
 
 use super::dto::{RegisterApplicantInput, UploadPaymentProofInput};
@@ -69,7 +69,7 @@ pub(crate) fn validate_register_input(
     let _ = require_trimmed_non_empty(&input.full_name, 100, "fullName")?;
     let username = parse_email(&input.email).map_err(|e| e.at("email"))?;
     let phone = optional(input.phone.as_deref(), parse_phone).map_err(|e| e.at("phone"))?;
-    platform_core::password_policy::check_password(&input.password, Some(input.email.trim()))?;
+    service_kit::password_policy::check_password(&input.password, Some(input.email.trim()))?;
     if input.password_confirm.is_empty() || input.password != input.password_confirm {
         return Err(AppError::bad_request("PASSWORD_CONFIRMATION_MISMATCH"));
     }

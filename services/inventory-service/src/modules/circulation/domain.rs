@@ -2,9 +2,9 @@ use std::collections::HashSet;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::actor_names;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::actor_names;
+use service_kit::error::AppError;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
@@ -188,8 +188,8 @@ pub(crate) fn validate_return_item_coverage(
 #[cfg(test)]
 mod tests {
     use jiff::Timestamp;
-    use platform_core::error::AppError;
-    use platform_core::time::{jakarta_date, jakarta_tz};
+    use service_kit::error::AppError;
+    use service_kit::time::{jakarta_date, jakarta_tz};
     use uuid::Uuid;
 
     use super::{

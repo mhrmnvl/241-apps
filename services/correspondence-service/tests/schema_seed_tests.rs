@@ -5,9 +5,9 @@ use correspondence_service::config::{
     DEFAULT_LOOKUP_CACHE_TTL, DEFAULT_LOOKUP_TIMEOUT, DEFAULT_PORT, parse_optional_url,
 };
 use correspondence_service::state::CorrespondenceState;
-use platform_core::auth::HasIdentityPort;
-use platform_core::provisioning::HasProvisioningToken;
 use serde_json::Value;
+use service_kit::auth::HasIdentityPort;
+use service_kit::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use uuid::Uuid;

@@ -9,15 +9,15 @@ use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
 use axum::routing::post;
 use jiff::Timestamp;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::auth::HasIdentityPort;
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
-use platform_core::service_client::ServiceClient;
-use platform_core::storage::{ObjectStoragePort, StoredObject};
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::auth::HasIdentityPort;
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::middleware::DEFAULT_BODY_LIMIT_BYTES;
+use service_kit::service_client::ServiceClient;
+use service_kit::storage::{ObjectStoragePort, StoredObject};
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use tower::ServiceExt;
 use utoipa::ToSchema;
@@ -25,8 +25,6 @@ use uuid::Uuid;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, Request as WiremockRequest, Respond, ResponseTemplate};
 
-use platform_core::cache::TtlCache;
-use platform_core::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
 use portal_service::app::{build_router, build_router_with_routes};
 use portal_service::clients::school_snapshot::{
     HttpSchoolSnapshot, SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
@@ -36,6 +34,8 @@ use portal_service::config::PortalConfig;
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::upload::MAX_UPLOAD_BODY_BYTES;
 use portal_service::state::{PortalState, S3PresignConfig};
+use service_kit::cache::TtlCache;
+use service_kit::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
 
 type Profiles = ProfileBatchClient<NameProfile>;
 

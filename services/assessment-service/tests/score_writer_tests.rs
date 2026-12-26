@@ -7,8 +7,8 @@ use assessment_service::modules::assessment::score_writer::{
 };
 use assessment_service::shared::classroom_lock::ClassScope;
 use common::TestResult;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use sqlx::PgPool;
 use uuid::Uuid;
 

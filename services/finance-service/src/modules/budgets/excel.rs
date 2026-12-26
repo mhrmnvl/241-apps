@@ -1,7 +1,7 @@
 use std::fmt::Display;
 
-use platform_core::error::AppError;
 use rust_xlsxwriter::{Format, FormatBorder, Workbook, Worksheet};
+use service_kit::error::AppError;
 
 use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::budgets::domain::{

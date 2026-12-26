@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 
 use super::hero_life::deserialize_required_nullable_string;
 use super::{ImageRef, trim_nullable, trim_text, validate_image_ref, validate_len_bounds};

@@ -6,7 +6,7 @@ Owns school asset and logistics inventory for MTs Persis 241 Al-Ikhlash: referen
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - Other services over HTTP (`x-provisioning-token`, fail-closed 503 for token introspection, best-effort post-commit audit logging): `identity-service`.
 - PostgreSQL 16 (its own `inventory` database).
 

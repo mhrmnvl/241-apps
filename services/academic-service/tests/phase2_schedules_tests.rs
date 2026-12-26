@@ -9,8 +9,8 @@ use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
 use academic_service::clients::student_lookup::StudentRef;
-use platform_core::identity::Identity;
-use platform_core::profiles::NameProfile;
+use service_kit::identity::Identity;
+use service_kit::profiles::NameProfile;
 
 async fn grant_all_perms(app: &TestApp) {
     app.identity.grant("none", &[]).await;

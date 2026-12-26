@@ -1,5 +1,5 @@
-use platform_core::openapi::{document, emit_with};
 use serde_json::{Value, json};
+use service_kit::openapi::{document, emit_with};
 use utoipa::openapi::path::{HttpMethod, OperationBuilder, Parameter, PathItemBuilder};
 use utoipa::openapi::request_body::RequestBody;
 use utoipa::openapi::security::SecurityRequirement;

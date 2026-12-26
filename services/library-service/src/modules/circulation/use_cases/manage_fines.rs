@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use utoipa::ToSchema;
 use uuid::Uuid;

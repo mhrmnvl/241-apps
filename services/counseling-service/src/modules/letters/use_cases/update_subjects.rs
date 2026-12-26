@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::letters::domain::letter_inputs::validate_dispensation_subjects;

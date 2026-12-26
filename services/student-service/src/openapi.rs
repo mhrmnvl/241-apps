@@ -1,4 +1,4 @@
-use platform_core::openapi::document;
+use service_kit::openapi::document;
 use utoipa::OpenApi;
 
 use crate::modules::enrollments::EnrollmentsApi;

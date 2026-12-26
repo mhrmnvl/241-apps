@@ -1,6 +1,6 @@
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::shared::date::today_jakarta;
 
@@ -24,7 +24,7 @@ pub(crate) fn resolve_as_of_date(as_of_date: Option<Date>, tz: &TimeZone) -> Dat
 
 #[cfg(test)]
 mod tests {
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
 

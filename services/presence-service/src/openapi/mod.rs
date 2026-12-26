@@ -2,7 +2,7 @@ mod core_presence;
 mod patterns_leave;
 mod records_periods;
 
-use platform_core::openapi::document;
+use service_kit::openapi::document;
 use utoipa::OpenApi;
 use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
 use utoipa::openapi::{Components, OpenApi as OpenApiDoc};

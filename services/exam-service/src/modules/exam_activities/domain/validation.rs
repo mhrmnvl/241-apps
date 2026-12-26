@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_packages::ExamPackageStatus;
@@ -127,7 +127,7 @@ pub fn parse_jakarta_day_range(
 mod tests {
     use axum::http::StatusCode;
     use jiff::Timestamp;
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
 

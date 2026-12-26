@@ -5,8 +5,8 @@ pub(in crate::modules::transfer_confirmations) mod list;
 pub(in crate::modules::transfer_confirmations) mod list_bank_accounts;
 pub(in crate::modules::transfer_confirmations) mod reject;
 
-use platform_core::audit_log::audit;
 use serde_json::Value;
+use service_kit::audit_log::audit;
 use uuid::Uuid;
 
 use crate::state::FinanceState;

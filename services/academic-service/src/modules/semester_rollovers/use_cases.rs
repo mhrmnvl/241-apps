@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::domain::{
     RolloverSemesterInput, RolloverSummaryDto, validate_distinct_semesters, validate_semester_pair,

@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::domain::{RdmKind, detect_rdm_kind, workbook_error};
 use crate::shared::xlsx::xml_sheet::{ParsedCell, find_rows, parse_cells};

@@ -4,7 +4,7 @@ pub mod push_repo;
 
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

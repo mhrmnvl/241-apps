@@ -5,7 +5,7 @@ pub(super) mod summary_reader;
 pub(super) mod writer;
 
 use jiff::civil::Date;
-use platform_core::pagination::SortOrder;
+use service_kit::pagination::SortOrder;
 use uuid::Uuid;
 
 pub use reader::lock_bills_for_update_tx;

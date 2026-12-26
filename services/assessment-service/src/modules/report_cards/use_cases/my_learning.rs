@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::{ExtracurricularRoster, SemesterContext, StudentAchievement};

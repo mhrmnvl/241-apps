@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
+use service_kit::actor_names;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -10,7 +10,7 @@ use super::dto_parts::{
     ApplicationScholarshipDto, ApplicationUserSummaryDto, ApplicationWaveDto, NamedRefDto,
 };
 use crate::shared::enums::{AdmissionStatus, AdmissionType};
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

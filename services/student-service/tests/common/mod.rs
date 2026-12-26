@@ -7,12 +7,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::password::PasswordHasher;
-use platform_core::profiles::{FullProfile, ProfileBatchClient};
-use platform_core::service_client::ServiceClient;
-use platform_core::time::jakarta_tz;
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::password::PasswordHasher;
+use service_kit::profiles::{FullProfile, ProfileBatchClient};
+use service_kit::service_client::ServiceClient;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use student_service::clients::academic_lookup::HttpAcademicLookup;
 use student_service::clients::account_provisioning::HttpAccountProvisioning;

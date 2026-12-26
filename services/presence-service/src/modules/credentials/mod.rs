@@ -8,7 +8,7 @@ pub use domain::{CredentialLookup, CredentialStatus, PresenceSubjectType};
 use axum::Router;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

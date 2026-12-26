@@ -1,10 +1,10 @@
 use axum::Json;
 use axum::extract::{Multipart, Path, Query, State};
-use platform_core::access_control::assert_permissions;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::multipart::UploadFileForm;
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::multipart::UploadFileForm;
+use service_kit::response::ApiResponse;
 
 use crate::modules::letters::domain::{
     LetterAssetKind, UpdateLetterCounterInput, UpdateLetterSettingsInput,

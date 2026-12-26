@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{MAX_SCAN_BATCH_SIZE, sort_batch_scans, validate_scan_code};

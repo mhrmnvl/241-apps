@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

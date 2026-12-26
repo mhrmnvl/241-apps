@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use sqlx::types::Json;
 use uuid::Uuid;

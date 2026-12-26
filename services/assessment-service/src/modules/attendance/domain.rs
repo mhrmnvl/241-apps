@@ -3,8 +3,8 @@ use std::collections::HashSet;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::error::AppError;
-use platform_core::time::parse_flexible_date;
+use service_kit::error::AppError;
+use service_kit::time::parse_flexible_date;
 use uuid::Uuid;
 
 pub(crate) fn parse_iso_date(raw: &str) -> Result<Date, AppError> {

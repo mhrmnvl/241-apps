@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::config::ConfigError;
-use platform_core::secrets::looks_like_placeholder;
-use platform_core::storage::S3StorageConfig;
+use service_kit::config::ConfigError;
+use service_kit::secrets::looks_like_placeholder;
+use service_kit::storage::S3StorageConfig;
 
 use super::parse::{parse_required, parse_string, reader};
 use super::{GoogleOAuthConfig, IdentityConfig, S3PresignConfig};

@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::{AppError, Refusal};
-use platform_core::fields::parse_nisn;
 use serde_json::json;
+use service_kit::error::{AppError, Refusal};
+use service_kit::fields::parse_nisn;
 use uuid::Uuid;
 
 use crate::modules::applications::{EnrollApplicantRequest, enroll_applicant};
@@ -14,7 +14,7 @@ use crate::modules::enrollments::repo;
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 const MAX_BATCH_ENROLL: usize = 50;
 

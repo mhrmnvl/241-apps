@@ -2,7 +2,7 @@ use std::process::Command;
 
 use academic_service::shared::time_format::require_date;
 use jiff::civil::date;
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

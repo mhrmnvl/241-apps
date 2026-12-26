@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 use std::io::{Cursor, Read, Write};
 use std::sync::OnceLock;
 
-use platform_core::error::AppError;
 use regex::Regex;
+use service_kit::error::AppError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 

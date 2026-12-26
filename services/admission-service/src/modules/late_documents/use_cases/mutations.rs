@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::storage::{delete_or_log, upload_guard::file_too_large};
 use uuid::Uuid;
 
 use crate::modules::late_documents::domain::dto::{
@@ -12,7 +12,7 @@ use crate::shared::enums::AdmissionDocumentStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_admission_document};
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 async fn validate_late_upload_target(
     state: &AdmissionState,

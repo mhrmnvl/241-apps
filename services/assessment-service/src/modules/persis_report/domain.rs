@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::shared::types::CocurricularLevel;
 use crate::shared::xlsx::zip_archive::XlsxError;

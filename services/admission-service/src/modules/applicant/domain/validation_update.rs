@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::fields::{parse_nik, parse_nisn, parse_npsn, parse_phone, parse_postal_code};
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::fields::{parse_nik, parse_nisn, parse_npsn, parse_phone, parse_postal_code};
+use service_kit::patch::PatchField;
 
 use super::dto_request::UpdateMyApplicationRequest;
 use super::validation::{is_valid_region_code, is_valid_rt_rw};

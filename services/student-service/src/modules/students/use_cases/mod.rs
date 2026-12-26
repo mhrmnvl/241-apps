@@ -18,7 +18,7 @@ pub(crate) mod resolve_bulk_import;
 pub(crate) mod toggle_active;
 pub(crate) mod update;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

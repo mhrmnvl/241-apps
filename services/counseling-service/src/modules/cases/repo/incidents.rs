@@ -1,7 +1,7 @@
-use platform_core::ids::dedup_uuids;
+use service_kit::ids::dedup_uuids;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

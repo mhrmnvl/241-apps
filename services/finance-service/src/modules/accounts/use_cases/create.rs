@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::accounts::domain::{
     assert_parent_compatible, default_normal_balance_for, validate_code, validate_name,

@@ -1,4 +1,4 @@
-use platform_core::secrets::validate_secret;
+use service_kit::secrets::validate_secret;
 
 const KEY: &str = "PROVISIONING_SERVICE_TOKEN";
 

@@ -1,5 +1,5 @@
-use platform_core::audit_log::AuditLogClient;
-use platform_core::error::AppError;
+use service_kit::audit_log::AuditLogClient;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

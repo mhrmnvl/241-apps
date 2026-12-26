@@ -59,7 +59,7 @@ pub(in crate::modules::late_documents) struct SaveLateDocumentDbInput {
 #[cfg(test)]
 mod tests {
 
-    use platform_core::error::AppError;
+    use service_kit::error::AppError;
     use sqlx::PgPool;
     use uuid::Uuid;
 

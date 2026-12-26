@@ -4,10 +4,10 @@ mod stories_closing;
 
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::domain::LandingSectionKey;

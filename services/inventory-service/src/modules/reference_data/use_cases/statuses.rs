@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use sqlx::PgPool;
 use utoipa::ToSchema;
 use uuid::Uuid;

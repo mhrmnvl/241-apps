@@ -1,12 +1,12 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::detail_enrich::load_admin_detail;
 use crate::modules::applicant::ApplicationDetailDto;
 use crate::modules::applications::repo::commands::set_revision_needed_tx;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::applications) async fn execute(
     state: &AdmissionState,

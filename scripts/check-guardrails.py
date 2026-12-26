@@ -13,11 +13,11 @@ TABLE_WRITE_RE = re.compile(
     r"(?<!FOR )(?<!KEY )(?<!DO )\b(?:INSERT\s+INTO|UPDATE)[\s\\]+(?!OF\b|SET\b|SKIP\b|NOWAIT\b)([a-z_]+)"
 )
 SUPER_ADMIN_ALLOWED = pathlib.PurePosixPath(
-    "crates/platform-core/src/access_control.rs"
+    "crates/service-kit/src/access_control.rs"
 )
 ROLES_FIELD_ALLOWED = {
     SUPER_ADMIN_ALLOWED,
-    pathlib.PurePosixPath("crates/platform-core/src/auth.rs"),
+    pathlib.PurePosixPath("crates/service-kit/src/auth.rs"),
 }
 FORBIDDEN_ROLE_LITERALS = (
     "SUPER_ADMIN",
@@ -357,7 +357,7 @@ def check_endpoint_callers(root: pathlib.Path) -> list[str]:
             if written or "ErrorEnvelope" in described:
                 where = path.relative_to(root).as_posix()
                 what = ", ".join(written) or "error bodies"
-                errors.append(f"{where}: {name} gets its {what} from platform_core::openapi::document")
+                errors.append(f"{where}: {name} gets its {what} from service_kit::openapi::document")
             if wanted is None and "security(" not in described:
                 continue
             if wanted is None or wanted not in " ".join(described.split()):
@@ -426,7 +426,7 @@ def check_workspace(
                         )
                 if rel not in ROLES_FIELD_ALLOWED and ROLES_FIELD_RE.search(source):
                     errors.append(
-                        f"{rel}: inspecting .roles field is forbidden outside platform-core auth/access_control"
+                        f"{rel}: inspecting .roles field is forbidden outside service-kit auth/access_control"
                     )
     return errors
 

@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use platform_core::error::Refusal;
+use service_kit::error::Refusal;
 
 use crate::modules::question_imports::domain::inline_latex::inline_to_html;
 use crate::modules::question_imports::domain::validate::{is_blank, plain};

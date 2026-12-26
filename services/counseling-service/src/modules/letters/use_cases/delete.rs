@@ -1,7 +1,7 @@
 use serde_json::json;
 use uuid::Uuid;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::attachments::delete_if_unreferenced;
 use crate::modules::letters::repo;

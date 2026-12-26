@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 
-use platform_core::text::natural_cmp;
+use service_kit::text::natural_cmp;
 
 use super::OfflineRosterRow;
 

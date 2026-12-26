@@ -10,8 +10,8 @@ mod issue_resolver;
 pub(in crate::modules::bills) mod list;
 pub(in crate::modules::bills) mod void;
 
-use platform_core::audit_log::audit;
 use serde_json::Value;
+use service_kit::audit_log::audit;
 use uuid::Uuid;
 
 use crate::state::FinanceState;

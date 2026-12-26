@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::auth_scope::ensure_can_manage_assignment;

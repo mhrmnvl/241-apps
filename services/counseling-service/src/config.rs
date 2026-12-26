@@ -1,5 +1,5 @@
-use platform_core::config::{ConfigError, PlatformConfig, required_string};
-use platform_core::storage::S3StorageConfig;
+use service_kit::config::{ConfigError, PlatformConfig, required_string};
+use service_kit::storage::S3StorageConfig;
 
 pub const DEFAULT_PORT: u16 = 4500;
 

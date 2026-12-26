@@ -1,11 +1,11 @@
 use axum::response::IntoResponse;
 use http::StatusCode;
-use platform_core::fields::{
+use serde::Deserialize;
+use service_kit::fields::{
     FieldError, optional, parse_changed, parse_email, parse_nik, parse_nisn, parse_npsn,
     parse_patch, parse_phone, parse_postal_code,
 };
-use platform_core::patch::PatchField;
-use serde::Deserialize;
+use service_kit::patch::PatchField;
 
 #[derive(Deserialize)]
 struct Example {

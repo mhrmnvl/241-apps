@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::landing::domain::{build_overview, published_sections};
 use crate::modules::landing::dto::{LandingDraftOverviewDto, LandingPublishedDto};

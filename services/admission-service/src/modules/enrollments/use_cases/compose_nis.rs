@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::{AppError, Refusal};
 use serde_json::json;
+use service_kit::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::nis_plan::{fetch_year_and_code, plan_from_rows};
@@ -13,7 +13,7 @@ use crate::modules::enrollments::domain::nis_policy::NisPlan;
 use crate::modules::enrollments::repo::{self, ComposedNisTxResult, NisCandidateRow};
 use crate::shared::enums::AdmissionStatus;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 struct SyncTarget {
     application_id: Uuid,

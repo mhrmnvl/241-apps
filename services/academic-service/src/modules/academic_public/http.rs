@@ -1,9 +1,9 @@
 use axum::Router;
 use axum::extract::State;
 use axum::routing::get;
-use platform_core::error::AppError;
-use platform_core::provisioning::ProvisioningToken;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::provisioning::ProvisioningToken;
+use service_kit::response::ApiResponse;
 use utoipa::OpenApi;
 
 use super::dto::{

@@ -1,8 +1,8 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 pub use service_clients::identity::IdentityClient as HttpRegionLookup;
 use service_clients::identity::RegionRow;
+use service_kit::error::AppError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]

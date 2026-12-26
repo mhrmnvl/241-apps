@@ -6,8 +6,8 @@ use library_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupP
 use library_service::clients::student_lookup::{
     HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
 };
-use platform_core::service_client::ServiceClient;
 use serde_json::json;
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 use wiremock::matchers::{header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};

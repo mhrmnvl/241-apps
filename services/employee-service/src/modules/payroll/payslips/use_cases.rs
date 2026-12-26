@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::repo::{self, PayslipHeaderRecord};
@@ -8,7 +8,7 @@ use super::{
 };
 use crate::modules::payroll::audit::record_payroll_audit;
 use crate::state::EmployeeState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 fn employee_dto(user_id: Uuid, profile: Option<&FullProfile>) -> PayslipEmployeeDto {
     PayslipEmployeeDto {

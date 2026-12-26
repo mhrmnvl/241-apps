@@ -1,7 +1,7 @@
 use axum::extract::Multipart;
-use platform_core::error::AppError;
-use platform_core::multipart::read_single_file;
-use platform_core::storage::delete_or_log;
+use service_kit::error::AppError;
+use service_kit::multipart::read_single_file;
+use service_kit::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::ProfileWithAvatarResponseDto;

@@ -1,4 +1,4 @@
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 use std::collections::BTreeMap;
 
 use jiff::Timestamp;

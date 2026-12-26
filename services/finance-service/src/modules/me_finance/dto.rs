@@ -2,8 +2,8 @@ use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use jiff::civil::Date;
-use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
+use service_kit::pagination::SortOrder;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

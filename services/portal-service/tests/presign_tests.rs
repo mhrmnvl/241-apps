@@ -14,8 +14,8 @@ fn presign_get_url(
     key: &str,
     expires_secs: u64,
     now: Timestamp,
-) -> Result<String, platform_core::error::AppError> {
-    let config = platform_core::storage::S3StorageConfig {
+) -> Result<String, service_kit::error::AppError> {
+    let config = service_kit::storage::S3StorageConfig {
         endpoint: endpoint.to_owned(),
         region: region.to_owned(),
         bucket: bucket.to_owned(),
@@ -23,7 +23,7 @@ fn presign_get_url(
         secret_access_key: secret_access_key.to_owned(),
     };
     let expires = std::time::Duration::from_secs(expires_secs);
-    platform_core::storage::presign_get(&config, key, expires, now)
+    service_kit::storage::presign_get(&config, key, expires, now)
 }
 
 fn assert_aws_sigv4_ref_vector(ref_ts: Timestamp) -> TestResult {

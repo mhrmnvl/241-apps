@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::{MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN};
 use crate::shared::enums::CashierDepositStatus;

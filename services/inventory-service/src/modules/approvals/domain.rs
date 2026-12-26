@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 pub(crate) use super::dto::{
@@ -176,7 +176,7 @@ pub(crate) fn check_separation_of_duties(
 
 #[cfg(test)]
 mod tests {
-    use platform_core::error::AppError;
+    use service_kit::error::AppError;
     use uuid::Uuid;
 
     use super::{

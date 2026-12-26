@@ -9,7 +9,7 @@ pub(crate) mod update;
 
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::AcademicYearSummary;
@@ -19,7 +19,7 @@ use crate::modules::graduations::domain::{
 };
 use crate::modules::graduations::repo::GraduationRow;
 use crate::state::StudentState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) fn not_found_error() -> AppError {
     AppError::not_found("GRADUATION_NOT_FOUND")

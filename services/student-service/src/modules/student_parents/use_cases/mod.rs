@@ -6,7 +6,7 @@ pub(crate) mod update;
 
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::OptionSummary;
@@ -17,7 +17,7 @@ use crate::modules::student_parents::domain::{
 use crate::modules::student_parents::repo::StudentParentRow;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) fn not_found_error() -> AppError {
     AppError::not_found("STUDENT_PARENT_NOT_FOUND")

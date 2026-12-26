@@ -2,8 +2,8 @@ use axum::extract::{Path, State};
 use axum::http::header::LOCATION;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use super::super::domain::{PublicNavItemDto, PublicPageDto};
 use super::super::use_cases::public_reads::{self, PublicPageLookup};

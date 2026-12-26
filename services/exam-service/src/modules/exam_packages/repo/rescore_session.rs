@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
 

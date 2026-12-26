@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, HashMap};
 
-use platform_core::error::AppError;
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
+use service_kit::error::AppError;
 
 use crate::modules::question_imports::docx_reader::numbering::NumberingInfo;
 use crate::modules::question_imports::docx_reader::ooxml::{

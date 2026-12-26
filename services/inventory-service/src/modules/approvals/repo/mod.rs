@@ -4,7 +4,7 @@ pub(super) mod loan_consequence_repo;
 mod pending_loan_details;
 pub(super) mod workflow_repo;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
 

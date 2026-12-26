@@ -1,11 +1,11 @@
-use platform_core::error::AppError;
-use platform_core::fields::{optional, parse_email, parse_phone, parse_postal_code};
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::fields::{optional, parse_email, parse_phone, parse_postal_code};
+use service_kit::patch::PatchField;
 
 use crate::clients::account_provisioning::PersonAddressInput;
 use crate::modules::parents::domain::ValidatedCreateParent;
 use crate::modules::student_parents::domain::ParentRelation;
-use platform_core::password::random_password;
+use service_kit::password::random_password;
 
 pub(crate) const MAX_USERNAME_LEN: usize = 50;
 pub(crate) const MAX_NAME_LEN: usize = 100;
@@ -172,11 +172,11 @@ pub(crate) fn resolve_password(
     username: &str,
 ) -> Result<String, AppError> {
     let Some(raw) = explicit.filter(|s| !s.is_empty()) else {
-        return Ok(platform_core::password_policy::generate_password(
+        return Ok(service_kit::password_policy::generate_password(
             Some(username),
             random_password,
         ));
     };
-    platform_core::password_policy::check_password(&raw, Some(username))?;
+    service_kit::password_policy::check_password(&raw, Some(username))?;
     Ok(raw)
 }

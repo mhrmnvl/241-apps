@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use super::super::domain::{
     MIN_SEARCH_QUERY_LEN, PublicSearchQuery, PublicSearchResponseDto, SEARCH_GROUP_LIMIT,

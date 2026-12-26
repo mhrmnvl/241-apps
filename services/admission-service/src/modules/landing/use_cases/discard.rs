@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::gc;
@@ -7,7 +7,7 @@ use crate::modules::landing::domain::build_overview;
 use crate::modules::landing::dto::LandingDraftOverviewDto;
 use crate::modules::landing::repo;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::landing) async fn execute(
     state: &AdmissionState,

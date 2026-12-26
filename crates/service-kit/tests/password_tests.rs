@@ -1,7 +1,7 @@
 use argon2::password_hash::phc::PasswordHash;
 use argon2::{Argon2, PasswordVerifier};
-use platform_core::password::{PasswordHasher, random_password};
-use platform_core::password_policy::check_password;
+use service_kit::password::{PasswordHasher, random_password};
+use service_kit::password_policy::check_password;
 
 const PLAIN: &str = "Contoh-Sandi-Buatan-1";
 const OLD_HASHES: [&str; 4] = [

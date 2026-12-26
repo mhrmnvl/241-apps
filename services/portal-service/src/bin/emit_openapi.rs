@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use platform_core::openapi::emit;
 use portal_service::openapi::build_openapi_document;
+use service_kit::openapi::emit;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let contract =

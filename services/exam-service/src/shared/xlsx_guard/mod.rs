@@ -4,8 +4,8 @@ mod xml;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use platform_core::error::AppError;
 use regex::Regex;
+use service_kit::error::AppError;
 
 use crate::shared::archive_guard::{ArchiveLimits, XmlBudget, inflate_archive, rebuild_archive};
 

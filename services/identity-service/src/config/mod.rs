@@ -5,9 +5,9 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use jiff::tz::TimeZone;
-use platform_core::config::{ConfigError, DbConfig};
-use platform_core::secrets::validate_secret;
-use platform_core::storage::S3StorageConfig;
+use service_kit::config::{ConfigError, DbConfig};
+use service_kit::secrets::validate_secret;
+use service_kit::storage::S3StorageConfig;
 
 use self::integrations::{parse_google_config, parse_optional_s3, validate_production_rules};
 pub use self::parse::parse_sso_apps;

@@ -1,11 +1,11 @@
 use axum::extract::State;
 use axum::routing::post;
 use axum::{Json, Router};
-use platform_core::access_control::assert_permissions;
-use platform_core::audit_log::audit;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::access_control::assert_permissions;
+use service_kit::audit_log::audit;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 use utoipa::OpenApi;
 
 use super::domain::{RolloverCountsDto, RolloverSemesterInput, RolloverSummaryDto};

@@ -1,8 +1,8 @@
 use jiff::Timestamp;
-use platform_core::audit_log::audit;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::audit_log::audit;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::incoming::domain::resolve_completed_at;

@@ -1,12 +1,12 @@
-use platform_core::time::parse_flexible_date;
+use service_kit::time::parse_flexible_date;
 use std::fmt::Write as _;
 
 use axum::http::HeaderMap;
 use axum::http::header::AUTHORIZATION;
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use serde::Deserialize;
 use serde::de::Deserializer;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 pub(crate) fn extract_bearer_token(headers: &HeaderMap) -> Option<String> {

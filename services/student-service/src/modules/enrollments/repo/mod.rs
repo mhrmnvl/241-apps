@@ -5,7 +5,7 @@ pub(crate) mod placements;
 pub(crate) mod queries;
 pub(crate) mod tx_queries;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 

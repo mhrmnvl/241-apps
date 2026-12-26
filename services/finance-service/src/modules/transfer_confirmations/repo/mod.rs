@@ -2,7 +2,7 @@ pub(in crate::modules::transfer_confirmations) mod reader;
 pub(in crate::modules::transfer_confirmations) mod writer;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

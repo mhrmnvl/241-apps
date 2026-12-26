@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use axum::extract::Multipart;
 use axum::extract::multipart::MultipartRejection;
-use platform_core::error::AppError;
-use platform_core::multipart::{MultipartFailure, read_file_and_fields};
+use service_kit::error::AppError;
+use service_kit::multipart::{MultipartFailure, read_file_and_fields};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct UploadedFilePart {

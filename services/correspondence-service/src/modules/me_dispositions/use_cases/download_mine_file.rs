@@ -1,6 +1,6 @@
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::storage::StoredObject;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::storage::StoredObject;
 use uuid::Uuid;
 
 use crate::modules::me_dispositions::repo;

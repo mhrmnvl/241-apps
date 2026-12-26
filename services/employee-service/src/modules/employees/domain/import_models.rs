@@ -1,6 +1,6 @@
-use platform_core::error::Refusal;
-use platform_core::gender::UserGender;
 use serde::{Deserialize, Serialize};
+use service_kit::error::Refusal;
+use service_kit::gender::UserGender;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

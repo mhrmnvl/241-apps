@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use serde::de::DeserializeOwned;
+use service_kit::error::AppError;
 
 pub(super) fn parse_json_body<T: DeserializeOwned>(body: &[u8]) -> Result<T, AppError> {
     serde_json::from_slice(body)

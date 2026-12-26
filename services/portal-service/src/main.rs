@@ -1,15 +1,15 @@
-use platform_core::service::{dispatch, serve_with_jobs};
+use service_kit::service::{dispatch, serve_with_jobs};
 use sqlx::migrate::Migrator;
 use std::time::Duration;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::middleware::build_runtime;
 use portal_service::app::build_router;
 use portal_service::config::{DEFAULT_PORT, PortalConfig};
 use portal_service::modules::{agenda, gallery, posts};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::PortalState;
+use service_kit::error::AppError;
+use service_kit::middleware::build_runtime;
 use sqlx::PgPool;
 use tokio::sync::watch;
 use tokio::time::MissedTickBehavior;

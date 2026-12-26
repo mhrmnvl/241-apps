@@ -1,7 +1,7 @@
 use axum::extract::Multipart;
 use axum::extract::multipart::Field;
-use platform_core::error::AppError;
-use platform_core::multipart::{UploadedFile, read_file_field, read_single_file};
+use service_kit::error::AppError;
+use service_kit::multipart::{UploadedFile, read_file_field, read_single_file};
 
 use crate::modules::attachments::upload_error;
 use crate::modules::letters::use_cases::attachments::UploadLetterAttachmentCommand;

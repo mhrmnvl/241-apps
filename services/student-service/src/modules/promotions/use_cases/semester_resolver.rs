@@ -1,6 +1,6 @@
 use std::cmp::Reverse;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::SemesterContext;

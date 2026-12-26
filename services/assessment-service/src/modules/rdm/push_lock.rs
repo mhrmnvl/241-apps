@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use tokio::sync::Semaphore;
 
 pub trait RdmPushLock: Send + Sync {

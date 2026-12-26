@@ -2,9 +2,9 @@ use axum::Router;
 use axum::extract::{OriginalUri, Path, RawQuery, State};
 use axum::http::Method;
 use axum::routing::get;
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use super::{
     LatestPayslipPeriodDto, MyPayslipQuery, PayslipDetailDto, PayslipSummaryDto,

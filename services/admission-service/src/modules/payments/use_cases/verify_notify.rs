@@ -8,7 +8,7 @@ use crate::modules::verification;
 use crate::shared::enums::AdmissionNotificationType;
 use crate::shared::http_utils::format_rupiah_id;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 async fn notify_rollover(state: &AdmissionState, moved_ids: &[Uuid], target: &TargetWaveSummary) {
     if moved_ids.is_empty() {

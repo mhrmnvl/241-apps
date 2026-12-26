@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff_sqlx::ToSqlx;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 

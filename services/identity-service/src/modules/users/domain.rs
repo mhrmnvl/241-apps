@@ -1,7 +1,7 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
 use utoipa::{IntoParams, ToSchema};
 
 pub use crate::modules::accounts::domain::UserPublicResponseDto;

@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::multipart::MultipartFailure;
-use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
+use service_kit::error::AppError;
+use service_kit::multipart::MultipartFailure;
+use service_kit::storage::upload_guard::{file_too_large, invalid_file_type};
 use uuid::Uuid;
 
 pub const MAX_PROOF_BYTES: usize = 5 * 1024 * 1024;

@@ -6,7 +6,7 @@ Owns academic structure, curriculum, scheduling, and reference lists for MTs Per
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `employee-service`, `student-service`.
 - PostgreSQL 16 (its own `academic` database).
 

@@ -3,7 +3,7 @@ use std::cmp::Ordering;
 use super::seat_grid::SeatGroup;
 use super::seat_layout::{SeatLayout, layout_of};
 use super::seat_types::{PlanRoom, PlanStudent};
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 pub(crate) fn fill_in_order(total: usize, caps: &[usize]) -> Vec<usize> {
     let mut left = total;

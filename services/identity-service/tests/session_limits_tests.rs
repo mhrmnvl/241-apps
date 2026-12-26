@@ -7,7 +7,7 @@ use identity_service::modules::auth::use_cases::refresh::execute_refresh;
 use identity_service::shared::sha256_hex;
 use identity_service::state::IdentityState;
 use jiff_sqlx::Timestamp;
-use platform_core::config::ConfigError;
+use service_kit::config::ConfigError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

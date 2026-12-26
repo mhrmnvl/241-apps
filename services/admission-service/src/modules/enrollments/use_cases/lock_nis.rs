@@ -1,10 +1,10 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::dto_nis::{LockNisRequest, NisLockDto};
 use crate::modules::enrollments::repo;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::enrollments) async fn lock_nis(
     state: &AdmissionState,

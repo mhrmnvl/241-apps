@@ -34,7 +34,7 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 ## One endpoint per question
 
 - `GET /<resource>/options` feeds a picker: ID, name, number and whether it is active, paged and searchable.
-- `POST /<resource>/by-ids` and `/by-user-ids` answer a known set of records, 1 to 500 IDs; more is `400 TOO_MANY_IDS` (`platform_core::ids::check_batch`).
+- `POST /<resource>/by-ids` and `/by-user-ids` answer a known set of records, 1 to 500 IDs; more is `400 TOO_MANY_IDS` (`service_kit::ids::check_batch`).
 - `GET /<resource>/directory` returns every active record for a service that searches in fields of several services.
 - Before adding an endpoint between services, extend one of these with the missing field.
 
@@ -68,7 +68,7 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 ## OpenAPI Emission
 
 - Code-first via `utoipa`: each service exposes `src/bin/emit_openapi.rs` which prints deterministic sorted JSON to `contracts/<service>/openapi.json` without connecting to PostgreSQL.
-- `platform_core::openapi::document` finishes every document: version, `/health`, the shared schemas, the ways to sign in, the default that a caller must be signed in, and the error answers. A service describes only its own endpoints.
+- `service_kit::openapi::document` finishes every document: version, `/health`, the shared schemas, the ways to sign in, the default that a caller must be signed in, and the error answers. A service describes only its own endpoints.
 - An endpoint names an error only by its status, `(status = 409)`, and adds a `description` when the usual one is not enough. The function gives it the text and the body. It adds by itself what follows from the endpoint: 401 and 403 from the caller, 400 from parameters or a body, 413 and 422 from a body. `scripts/check-guardrails.py` refuses these when they are written by hand.
 - The handler decides who may call it, and its `utoipa::path` says the same. `scripts/check-guardrails.py` fails when they differ, so an endpoint without a caller must say openly that it is public:
 

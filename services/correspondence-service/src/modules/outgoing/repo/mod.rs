@@ -4,8 +4,8 @@ mod lookups;
 mod queries;
 mod retention;
 
-use platform_core::error::AppError;
 use serde::Serialize;
+use service_kit::error::AppError;
 use sqlx::Row;
 use sqlx::postgres::PgRow;
 

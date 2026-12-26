@@ -1,10 +1,10 @@
 use argon2::password_hash::PasswordVerifier;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::{Argon2, Version};
-use platform_core::error::AppError;
-pub use platform_core::password::hash_sync as hash_argon2id_sync;
-use platform_core::password::{ARGON2_ITERATIONS, ARGON2_MEMORY_KIB, ARGON2_PARALLELISM};
 use rand::RngExt as _;
+use service_kit::error::AppError;
+pub use service_kit::password::hash_sync as hash_argon2id_sync;
+use service_kit::password::{ARGON2_ITERATIONS, ARGON2_MEMORY_KIB, ARGON2_PARALLELISM};
 
 const READABLE_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
@@ -16,13 +16,13 @@ pub struct VerifyOutcome {
 
 #[derive(Clone)]
 pub struct PasswordHasher {
-    core: platform_core::password::PasswordHasher,
+    core: service_kit::password::PasswordHasher,
 }
 
 impl PasswordHasher {
     pub fn new(max_concurrency: usize) -> Self {
         Self {
-            core: platform_core::password::PasswordHasher::new(max_concurrency),
+            core: service_kit::password::PasswordHasher::new(max_concurrency),
         }
     }
 

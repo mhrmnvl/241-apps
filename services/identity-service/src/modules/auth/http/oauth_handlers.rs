@@ -2,7 +2,7 @@ use axum::extract::{Query, State};
 use axum::http::header::{LOCATION, SET_COOKIE, USER_AGENT};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::auth::domain::{OAuthCallbackQuery, OAuthStartQuery};
 use crate::modules::auth::oauth_redirect::{

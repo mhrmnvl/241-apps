@@ -1,9 +1,9 @@
 use axum::body::to_bytes;
 use axum::response::IntoResponse;
 use http::StatusCode;
-use platform_core::error::{AppError, Refusal};
-use platform_core::multipart::MultipartFailure;
 use serde_json::{Value, json};
+use service_kit::error::{AppError, Refusal};
+use service_kit::multipart::MultipartFailure;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

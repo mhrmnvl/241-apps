@@ -7,7 +7,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
-use platform_core::profiles::NameProfile;
+use service_kit::profiles::NameProfile;
 
 #[sqlx::test(migrations = "./migrations")]
 async fn search_matches_wildcard_characters_literally(pool: PgPool) -> TestResult {

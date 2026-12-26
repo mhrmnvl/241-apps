@@ -1,8 +1,8 @@
 use std::cmp::Ordering;
 
-use platform_core::pagination::SortOrder;
-use platform_core::text::natural_cmp;
 use serde::{Deserialize, Serialize};
+use service_kit::pagination::SortOrder;
+use service_kit::text::natural_cmp;
 use utoipa::ToSchema;
 
 use super::models::StudentDto;

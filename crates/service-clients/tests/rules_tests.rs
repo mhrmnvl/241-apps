@@ -1,8 +1,8 @@
 use std::sync::Mutex;
 
-use platform_core::error::AppError;
 use service_clients::academic::SemesterContext;
 use service_clients::{MAX_BATCH_IDS, fetch_in_batches};
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

@@ -1,6 +1,6 @@
 use jiff::civil::Date;
 use jiff_sqlx::ToSqlx;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -16,7 +16,7 @@ pub async fn seed_admin<F>(
 where
     F: FnOnce(&str) -> Result<String, AppError>,
 {
-    platform_core::password_policy::check_password(password, Some("admin"))?;
+    service_kit::password_policy::check_password(password, Some("admin"))?;
     let password_hash = hash_fn(password)?;
     sync_catalog(pool).await?;
 

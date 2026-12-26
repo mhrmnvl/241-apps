@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
-use platform_core::error::Refusal;
 use reqwest::header::{CONTENT_TYPE, COOKIE, SET_COOKIE};
 use reqwest::{Client, Method, Response};
 use serde_json::{Map, Value, json};
+use service_kit::error::Refusal;
 
 use super::gateway::{RdmClassWeights, RdmGatewayError, RdmStep};
 use super::gateway_form::{encode_rdm_form, percent_encode};

@@ -9,8 +9,8 @@ pub(crate) mod update_disposition;
 pub(crate) mod update_incoming;
 pub(crate) mod upload_file;
 
-use platform_core::audit_log::audit;
 use serde_json::Value;
+use service_kit::audit_log::audit;
 use uuid::Uuid;
 
 use crate::state::CorrespondenceState;

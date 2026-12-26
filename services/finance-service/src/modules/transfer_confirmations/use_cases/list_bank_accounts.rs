@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::cash_accounts::list_active_bank_accounts;
 use crate::modules::transfer_confirmations::domain::sort_bank_accounts;

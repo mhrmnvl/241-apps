@@ -1,7 +1,7 @@
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::dto::{HomeroomExtracurricularDto, HomeroomStudentInput, LeggerSubjectDto};

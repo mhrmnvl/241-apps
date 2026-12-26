@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::response::PaginatedResponse;
+use service_kit::error::AppError;
+use service_kit::response::PaginatedResponse;
 use uuid::Uuid;
 
 use crate::modules::me_finance::dto::MePaymentsQuery;

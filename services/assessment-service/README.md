@@ -6,7 +6,7 @@ Owns learning evaluation and grading workflows for MTs Persis 241 Al-Ikhlash: as
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service`, `academic-service`, `student-service`, `employee-service`, and `presence-service` (gracefully degrades to `available: false` on `/attendances/suggestions`).
 - PostgreSQL 16 (its own `assessment` database).
 
@@ -17,5 +17,5 @@ Owns learning evaluation and grading workflows for MTs Persis 241 Al-Ikhlash: as
 - Rapor Digital PERSIS (`/persis-reports/...`, permission `persis-reports.manage`) fills the Excel files of an uploaded package ZIP. The app never signs in to the PERSIS website. Scores are the ones last sent to the homeroom teacher, not the published snapshot. A package is refused when its class, semester, year or student numbers differ, on upload and again on download. Only template version 3 is read. The ZIP may be 5 MiB, and 30 MiB unpacked.
 - Excel files that came from outside are changed cell by cell with `shared/xlsx`, never rebuilt, so protection and formulas stay.
 - Bulk, RDM, homeroom, final-score, rapor-format, report-card lifecycle, and institution dashboard routes run under `BULK_REQUEST_TIMEOUT` (default 60s, from 15s to 300s).
-- Report card publish/unpublish operations freeze or clear `rapor_snapshot` and emit post-commit audit logs via `platform_core::audit_log::audit`.
+- Report card publish/unpublish operations freeze or clear `rapor_snapshot` and emit post-commit audit logs via `service_kit::audit_log::audit`.
 - The principal who signs report cards comes from `employee-service` (`GET /employees/officials`, position code `PRINCIPAL`); a vacant position gives an empty signer.

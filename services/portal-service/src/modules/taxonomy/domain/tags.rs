@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

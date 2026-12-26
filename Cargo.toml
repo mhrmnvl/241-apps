@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-  "crates/platform-core",
+  "crates/service-kit",
   "crates/service-clients",
   "services/library-service",
   "services/counseling-service",

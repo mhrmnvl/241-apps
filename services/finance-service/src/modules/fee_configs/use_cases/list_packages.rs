@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::fee_configs::dto::{FeePackageDto, ListFeePackagesQuery};
 use crate::modules::fee_configs::repo::package_repo::list_packages;

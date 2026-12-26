@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use super::context_map::map_supervisor;

@@ -40,13 +40,13 @@ use jiff::civil::Date;
 use payments_savings_me::fakes::{
     MapIdentity, RecordingAudit, StubAcademicLookup, assert_voided_by, staff_name,
 };
-use platform_core::error::AppError;
-use platform_core::identity::Identity;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::service_client::{Page, ServiceClient};
-use platform_core::storage::{ObjectStoragePort, StoredObject};
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::identity::Identity;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::service_client::{Page, ServiceClient};
+use service_kit::storage::{ObjectStoragePort, StoredObject};
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;

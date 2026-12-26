@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
 pub use service_clients::presence::{MonthlyPresenceSummary, PresenceClient as HttpPresenceLookup};
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 fn has_valid_counts(month: &MonthlyPresenceSummary) -> bool {

@@ -19,10 +19,10 @@ use finance_service::clients::student_lookup::{
     EnrollmentSearchQuery, HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
     StudentStatusFilter,
 };
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
-use platform_core::service_client::ServiceClient;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 use wiremock::matchers::{body_partial_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};

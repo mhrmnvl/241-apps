@@ -1,15 +1,15 @@
 use async_trait::async_trait;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 
 pub use service_clients::student::EnrollStudentResult;
 use service_clients::student::StudentClient;
 
 use crate::shared::enums::ParentRelation;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 pub const INCOME_RANGE_BELOW_500K: Uuid = Uuid::from_u128(0xad78a84c_a83f_4888_bdc6_7a9bf2f408d9);
 pub const INCOME_RANGE_BETWEEN_500K_1M: Uuid =

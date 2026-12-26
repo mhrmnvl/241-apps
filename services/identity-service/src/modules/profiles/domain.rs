@@ -1,11 +1,11 @@
 use std::str::FromStr;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::gender::UserGender;
-use platform_core::patch::PatchField;
-use platform_core::time::parse_flexible_date;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
+use service_kit::gender::UserGender;
+use service_kit::patch::PatchField;
+use service_kit::time::parse_flexible_date;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

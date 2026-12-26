@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
-use platform_core::response::PaginatedResponse;
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
+use service_kit::response::PaginatedResponse;
 
 use super::enrich_cashier_deposits;
 use crate::modules::cashier_deposits::dto::{CashierDepositDto, ListCashierDepositsQuery};

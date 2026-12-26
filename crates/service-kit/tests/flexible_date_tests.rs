@@ -1,5 +1,5 @@
 use jiff::civil::date;
-use platform_core::time::{check_date_range, parse_flexible_date};
+use service_kit::time::{check_date_range, parse_flexible_date};
 
 #[test]
 fn reads_every_accepted_form_as_the_jakarta_date() {

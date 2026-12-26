@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use async_trait::async_trait;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::error::AppError;
-use platform_core::storage::{ObjectStoragePort, StoredObject};
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::error::AppError;
+use service_kit::storage::{ObjectStoragePort, StoredObject};
 use tokio::sync::Mutex;
 use uuid::Uuid;
 

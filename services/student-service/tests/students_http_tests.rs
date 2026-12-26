@@ -6,10 +6,10 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use platform_core::identity::Identity;
-use platform_core::time::jakarta_tz;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use service_kit::identity::Identity;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use student_service::modules::students::domain::{FamilyStatus, StudentSortKey, StudentStatus};
 use student_service::modules::students::{
@@ -632,7 +632,7 @@ async fn verify_enroll_retry_and_idempotency(
     assert_eq!(body_ok["data"]["parentsLinked"], 1);
     assert_eq!(body_ok["data"]["enrollmentCreated"], true);
 
-    let today_jakarta = platform_core::time::today_jakarta(&jakarta_tz());
+    let today_jakarta = service_kit::time::today_jakarta(&jakarta_tz());
     let (admitted_at, admitted_grade): (Option<jiff_sqlx::Date>, Option<Uuid>) =
         sqlx::query_as("SELECT admitted_at, admitted_grade_id FROM students WHERE user_id = $1")
             .bind(user_a)

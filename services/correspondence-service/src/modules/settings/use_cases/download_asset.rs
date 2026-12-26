@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::storage::StoredObject;
+use service_kit::error::AppError;
+use service_kit::storage::StoredObject;
 
 use crate::modules::settings;
 use crate::modules::settings::domain::SettingAssetSlot;

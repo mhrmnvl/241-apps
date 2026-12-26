@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
 use service_clients::academic::AcademicClient;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::academic_lookup::{

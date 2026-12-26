@@ -1,5 +1,5 @@
 use jiff_sqlx::Timestamp as SqlxTs;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::postgres::PgRow;
 use sqlx::{PgPool, Postgres, Row, Transaction};
 use uuid::Uuid;

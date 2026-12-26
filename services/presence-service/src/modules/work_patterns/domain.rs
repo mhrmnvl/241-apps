@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::shared::date::{parse_hhmm, weekday_sunday_zero};

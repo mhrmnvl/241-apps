@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -107,8 +107,8 @@ pub(crate) async fn update_preset(
 mod tests {
     use axum::http::StatusCode;
     use jiff::SignedDuration;
-    use platform_core::error::AppError;
     use serde_json::json;
+    use service_kit::error::AppError;
     use sqlx::PgPool;
     use uuid::Uuid;
 

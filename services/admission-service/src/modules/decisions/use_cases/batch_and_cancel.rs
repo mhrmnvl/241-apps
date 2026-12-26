@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use platform_core::error::{AppError, Refusal};
 use serde_json::json;
+use service_kit::error::{AppError, Refusal};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -16,7 +16,7 @@ use crate::shared::enums::AdmissionStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 const MAX_BATCH_ACCEPT: usize = 50;
 

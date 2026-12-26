@@ -1,10 +1,10 @@
 use calamine::Data;
-use platform_core::error::AppError;
-use platform_core::spreadsheet::{is_blank, read_first_sheet};
-use platform_core::time::{excel_days_to_iso_date, excel_serial_to_iso_date};
+use service_kit::error::AppError;
+use service_kit::spreadsheet::{is_blank, read_first_sheet};
+use service_kit::time::{excel_days_to_iso_date, excel_serial_to_iso_date};
 
 use crate::shared::date::require_date;
-use platform_core::password::random_password;
+use service_kit::password::random_password;
 
 pub const MAX_IMPORT_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_IMPORT_ROWS: usize = 1_000;
@@ -120,7 +120,7 @@ fn map_row(row: &[Data], headers: &[(String, usize)]) -> ParsedEmployeeRow {
     let password = match find_cell(row, headers, &["password"]) {
         Some(Data::String(value)) if !value.is_empty() => value.clone(),
         _ => pick_opt(row, headers, &["password"]).unwrap_or_else(|| {
-            platform_core::password_policy::generate_password(Some(&username), random_password)
+            service_kit::password_policy::generate_password(Some(&username), random_password)
         }),
     };
     let birth_date = find_cell(row, headers, &["tanggal lahir", "birthdate"])

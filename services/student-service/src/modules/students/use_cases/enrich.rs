@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::GradeSummary;
@@ -11,7 +11,7 @@ use crate::modules::students::domain::{
 use crate::modules::students::repo::StudentWithEnrollments;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) async fn decorate_students(
     state: &StudentState,

@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -129,7 +129,7 @@ pub(crate) async fn submit_application_tx(
 #[cfg(test)]
 mod tests {
 
-    use platform_core::patch::PatchField;
+    use service_kit::patch::PatchField;
     use sqlx::PgPool;
     use uuid::Uuid;
 

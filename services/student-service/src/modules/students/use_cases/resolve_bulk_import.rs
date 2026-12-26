@@ -1,8 +1,8 @@
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
-use platform_core::fields::{parse_nik, parse_nisn};
-use platform_core::patch::PatchField;
 use serde_json::json;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
+use service_kit::fields::{parse_nik, parse_nisn};
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::clients::account_provisioning::UpdateAccountProfileInput;

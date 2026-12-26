@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, SortOrder};
 use serde::Serialize;
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, SortOrder};
 use utoipa::ToSchema;
 use uuid::Uuid;
 

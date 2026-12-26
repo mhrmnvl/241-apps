@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use rust_xlsxwriter::{Color, Format, FormatPattern, ProtectionOptions, Workbook, XlsxError};
+use service_kit::error::AppError;
 
 use crate::modules::exam_activities::ExamOfflineKind;
 use crate::modules::exam_offline::domain::{

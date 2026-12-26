@@ -15,11 +15,11 @@ use common::{
     MockEmployeeLookup, MockProfileLookup, RolloverCall, StubIdentityPort, TEST_PROV_TOKEN,
     TestApp, TestResult, send_json,
 };
-use platform_core::error::AppError;
-use platform_core::identity::IdentityPort;
-use platform_core::profiles::{NameProfile, ProfileLookup};
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::error::AppError;
+use service_kit::identity::IdentityPort;
+use service_kit::profiles::{NameProfile, ProfileLookup};
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use utoipa::OpenApi;
 use uuid::Uuid;

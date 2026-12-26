@@ -5,7 +5,7 @@ pub(super) mod record_batch;
 pub(super) mod record_scan;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

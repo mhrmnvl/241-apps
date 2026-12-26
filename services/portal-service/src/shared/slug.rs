@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub const MAX_SLUG_LEN: usize = 220;
 pub const DEFAULT_PLAIN_SUMMARY_LIMIT: usize = 160;

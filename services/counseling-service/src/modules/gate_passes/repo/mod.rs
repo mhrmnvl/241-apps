@@ -3,8 +3,8 @@ pub(super) mod queries;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::pagination::SortOrder;
+use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
 use sqlx::FromRow;
 use uuid::Uuid;
 

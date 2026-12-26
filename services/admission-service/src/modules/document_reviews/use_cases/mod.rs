@@ -1,8 +1,8 @@
 mod send;
 
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::document_reviews::domain::dto::{
@@ -15,7 +15,7 @@ use crate::shared::enums::AdmissionStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 pub(in crate::modules::document_reviews) use send::send_review;
 

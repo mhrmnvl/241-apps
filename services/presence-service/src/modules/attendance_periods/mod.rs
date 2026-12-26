@@ -6,7 +6,7 @@ mod use_cases;
 pub use domain::{AttendancePeriodDto, AttendancePeriodStatus, PeriodClosedDto};
 
 use axum::Router;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 
 use crate::state::PresenceState;

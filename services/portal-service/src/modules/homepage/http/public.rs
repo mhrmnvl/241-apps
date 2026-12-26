@@ -1,6 +1,6 @@
 use axum::extract::{Query, State};
-use platform_core::error::AppError;
-use platform_core::response::ApiResponse;
+use service_kit::error::AppError;
+use service_kit::response::ApiResponse;
 
 use super::super::domain::{
     HomepageResponseDto, PageMetaDto, PublicMetaQuery, PublicSearchQuery, PublicSearchResponseDto,

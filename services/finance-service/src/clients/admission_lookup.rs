@@ -1,11 +1,11 @@
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
-use platform_core::service_client::{Page, ServiceClient};
 use service_clients::admission::AdmissionClient;
 pub use service_clients::admission::{
     AdmissionApplicationRef, AdmissionSearchQuery, AdmissionStatusFilter,
 };
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
+use service_kit::service_client::{Page, ServiceClient};
 use uuid::Uuid;
 
 use crate::clients::normalize_optional_url;

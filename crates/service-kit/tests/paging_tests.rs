@@ -1,9 +1,9 @@
 use std::time::Duration;
 
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
-use platform_core::service_client::ServiceClient;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
+use service_kit::service_client::ServiceClient;
 use wiremock::matchers::{method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

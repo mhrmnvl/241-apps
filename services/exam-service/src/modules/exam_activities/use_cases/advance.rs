@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 
 use crate::modules::exam_activities::domain::{
     ActivitySessionCloser, ActivityStatus, AdvanceDecision, AdvanceResult, AutoStatusReason,

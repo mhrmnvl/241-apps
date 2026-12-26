@@ -3,7 +3,7 @@ pub(super) mod holidays;
 pub(super) mod patterns;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 

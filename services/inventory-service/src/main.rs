@@ -1,15 +1,15 @@
-use platform_core::service::{dispatch, serve};
+use service_kit::service::{dispatch, serve};
 use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use inventory_service::app::build_router;
 use inventory_service::config::{DEFAULT_PORT, InventoryConfig};
 use inventory_service::state::InventoryState;
-use platform_core::audit_log::HttpAuditLogClient;
-use platform_core::db::create_pool;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::middleware::build_runtime;
-use platform_core::service_client::ServiceClient;
+use service_kit::audit_log::HttpAuditLogClient;
+use service_kit::db::create_pool;
+use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig};
+use service_kit::middleware::build_runtime;
+use service_kit::service_client::ServiceClient;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 

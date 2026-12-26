@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use platform_core::error::AppError;
-use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
+use service_kit::error::AppError;
+use service_kit::storage::upload_guard::{file_too_large, invalid_file_type};
 
 use crate::modules::question_imports::docx_reader::ExtractedImage;
 use crate::modules::question_imports::docx_table::parse_word_sheet_safe;

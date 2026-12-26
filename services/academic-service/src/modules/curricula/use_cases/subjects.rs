@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::ids::dedup_uuids;
-use platform_core::pagination::NormalizedPagination;
+use service_kit::error::AppError;
+use service_kit::ids::dedup_uuids;
+use service_kit::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 

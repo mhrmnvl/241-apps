@@ -5,7 +5,7 @@ pub(super) mod return_commands;
 
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
 

@@ -3,7 +3,7 @@ pub(crate) mod http;
 mod repo;
 
 use axum::Router;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::enrollments::domain::{Placement, RolloverEnrollmentsInput, RolloverResultDto};
 use crate::modules::enrollments::repo::tx_queries;

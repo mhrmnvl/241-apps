@@ -5,7 +5,7 @@ pub(in crate::modules::cashier_deposits) mod unremitted;
 pub(in crate::modules::cashier_deposits) mod writer;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

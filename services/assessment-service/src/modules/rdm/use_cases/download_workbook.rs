@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_SUMATIF_SHEETS, RdmKind, RosterStudent, to_rdm_value};

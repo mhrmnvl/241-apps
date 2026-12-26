@@ -1,11 +1,11 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::ProfileWithAvatarResponseDto;
 use crate::modules::profiles::repo::profile_repo;
 use crate::state::IdentityState;
-use platform_core::storage::{S3StorageConfig, presign_get};
+use service_kit::storage::{S3StorageConfig, presign_get};
 
 pub async fn execute(
     state: &IdentityState,

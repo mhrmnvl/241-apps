@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, Refusal};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use crate::clients::academic::ClassroomDetail;

@@ -14,9 +14,6 @@ use common::{
 };
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
-use platform_core::profiles::{NameProfile, ProfileBatchClient};
-use platform_core::service_client::ServiceClient;
-use platform_core::time::jakarta_tz;
 use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::shared::clock::{
     ClockAnchor, ClockPort, ScanTimeVerdict, resolve_occurred_at,
@@ -30,6 +27,9 @@ use presence_service::shared::device_auth::{
     extract_bearer_token, hash_device_token, issue_device_token, verify_device_token,
 };
 use serde_json::{Value, json};
+use service_kit::profiles::{NameProfile, ProfileBatchClient};
+use service_kit::service_client::ServiceClient;
+use service_kit::time::jakarta_tz;
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;

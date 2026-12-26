@@ -1,6 +1,6 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use serde::Deserialize;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::AcademicClient;

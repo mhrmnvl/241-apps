@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, HashMap};
 use std::io::Cursor;
 
-use platform_core::error::AppError;
 use serde::Deserialize;
+use service_kit::error::AppError;
 use zip::ZipArchive;
 
 use super::domain::{MAX_UNPACKED_BYTES, not_a_package, package_error};

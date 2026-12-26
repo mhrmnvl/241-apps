@@ -2,7 +2,7 @@ pub(crate) mod admin;
 pub(crate) mod lifecycle;
 pub(crate) mod public_reads;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 

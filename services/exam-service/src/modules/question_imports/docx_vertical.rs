@@ -2,8 +2,8 @@ mod draft;
 
 use std::sync::OnceLock;
 
-use platform_core::error::Refusal;
 use regex::Regex;
+use service_kit::error::Refusal;
 
 use crate::modules::question_imports::docx_reader::{BlockKind, DocBlock};
 use crate::modules::question_imports::docx_vertical::draft::{Draft, finish_draft, has_choices};

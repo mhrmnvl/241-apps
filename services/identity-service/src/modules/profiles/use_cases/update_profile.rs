@@ -1,7 +1,7 @@
-use platform_core::error::AppError;
-use platform_core::fields::{parse_changed, parse_email, parse_nik, parse_patch, parse_phone};
-use platform_core::gender::UserGender;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::fields::{parse_changed, parse_email, parse_nik, parse_patch, parse_phone};
+use service_kit::gender::UserGender;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::{

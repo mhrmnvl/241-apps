@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
 
 use crate::modules::announcements::dto::{AnnouncementDto, ListAnnouncementsQuery};
 use crate::modules::announcements::repo;

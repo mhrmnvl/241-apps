@@ -1,10 +1,10 @@
 use axum::extract::Multipart;
 use axum::extract::multipart::Field;
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::multipart::{MultipartFailure, UploadedFile, read_file_field};
-use platform_core::pagination::SortOrder;
 use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::multipart::{MultipartFailure, UploadedFile, read_file_field};
+use service_kit::pagination::SortOrder;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

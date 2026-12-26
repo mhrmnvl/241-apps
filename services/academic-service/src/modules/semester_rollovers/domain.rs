@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -99,8 +99,7 @@ mod tests {
         let id = Uuid::new_v4();
         let err = validate_distinct_semesters(id, id).err();
         assert_eq!(
-            err.as_ref()
-                .map(platform_core::error::AppError::status_code),
+            err.as_ref().map(service_kit::error::AppError::status_code),
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
@@ -136,7 +135,7 @@ mod tests {
         assert_eq!(
             cross_err
                 .as_ref()
-                .map(platform_core::error::AppError::status_code),
+                .map(service_kit::error::AppError::status_code),
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
@@ -148,7 +147,7 @@ mod tests {
         assert_eq!(
             same_type_err
                 .as_ref()
-                .map(platform_core::error::AppError::status_code),
+                .map(service_kit::error::AppError::status_code),
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(

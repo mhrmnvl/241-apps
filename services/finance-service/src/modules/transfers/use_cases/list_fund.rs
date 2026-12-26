@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
-use platform_core::response::PaginatedResponse;
+use service_kit::error::AppError;
+use service_kit::response::PaginatedResponse;
 
 use super::build_list_filter;
 use crate::modules::transfers::dto::{FundTransferDto, ListTransfersQuery};

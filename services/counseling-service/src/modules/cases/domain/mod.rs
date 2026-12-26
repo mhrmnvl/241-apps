@@ -3,8 +3,8 @@ pub(crate) mod enums;
 pub(crate) mod session_inputs;
 
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 
 pub(crate) use case_inputs::{CreateCaseInput, SyncCaseIncidentsInput, UpdateCaseInput};
 pub(crate) use enums::{CaseCategory, CaseSortBy, CaseSource, CaseStatus, SessionMethod};

@@ -1,14 +1,14 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use crate::modules::graduations::domain::{ListGraduationsFilter, StudentGraduationDto};
 use crate::modules::graduations::repo::{GraduationRow, queries};
 use crate::modules::graduations::use_cases::{decorate_rows, decorate_with_profiles, unique_ids};
 use crate::state::StudentState;
-use platform_core::profiles::FullProfile;
+use service_kit::profiles::FullProfile;
 
 pub(crate) struct ListGraduationsResult {
     pub items: Vec<StudentGraduationDto>,

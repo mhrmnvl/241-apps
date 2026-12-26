@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::reports::domain::{ActivityReport, build_activity_report, resolve_date_range};
 use crate::modules::reports::repo::isak35_reader;

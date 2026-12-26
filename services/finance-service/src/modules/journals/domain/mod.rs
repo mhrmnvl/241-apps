@@ -1,7 +1,7 @@
 mod opening_balance;
 mod reversal;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 pub(crate) use opening_balance::{
     OpeningAccountRef, OpeningBalanceBucket, OpeningFundRef, OpeningLineCandidate,

@@ -1,6 +1,6 @@
 use axum::extract::{Path, Query, State};
-use platform_core::error::AppError;
-use platform_core::response::{ApiResponse, PaginatedResponse};
+use service_kit::error::AppError;
+use service_kit::response::{ApiResponse, PaginatedResponse};
 
 use super::super::domain::{AgendaSummaryDto, PublicAgendaListQuery};
 use super::super::use_cases::public_reads;

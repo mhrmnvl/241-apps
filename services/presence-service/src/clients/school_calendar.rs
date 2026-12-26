@@ -2,11 +2,11 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use jiff::civil::Date;
-use platform_core::cache::TtlCache;
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use service_clients::academic::AcademicClient;
 pub use service_clients::academic::SchoolHoliday;
+use service_kit::cache::TtlCache;
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 
 const KEPT_RANGES: usize = 24;
 const LAST_KNOWN_TTL: Duration = Duration::from_hours(24);

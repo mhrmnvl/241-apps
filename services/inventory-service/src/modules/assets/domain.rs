@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_kit::error::AppError;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
@@ -163,7 +163,7 @@ mod tests {
         is_locked_unit_status_key, validate_quantity,
     };
     use crate::modules::reference_data::domain::InventoryStatusKey;
-    use platform_core::error::AppError;
+    use service_kit::error::AppError;
 
     #[test]
     fn asset_and_unit_number_formatting() {

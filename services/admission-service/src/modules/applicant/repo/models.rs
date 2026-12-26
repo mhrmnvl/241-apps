@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::patch::PatchField;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::applicant::domain::dto_request::{

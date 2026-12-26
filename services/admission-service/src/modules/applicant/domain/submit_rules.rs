@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::Refusal;
+use service_kit::error::Refusal;
 use uuid::Uuid;
 
 use super::dto_detail::ApplicationDetailDto;
@@ -141,7 +141,7 @@ mod tests {
     };
     use crate::modules::document_types::DocumentTypeSummaryDto;
     use crate::shared::enums::{AdmissionDocumentRequirement, AdmissionStatus};
-    use platform_core::gender::UserGender;
+    use service_kit::gender::UserGender;
 
     #[expect(
         clippy::too_many_lines,

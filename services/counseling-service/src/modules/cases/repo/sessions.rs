@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -154,7 +154,7 @@ pub(in crate::modules::cases) async fn soft_delete_session(
 mod tests {
     use axum::http::StatusCode;
 
-    use platform_core::patch::PatchField;
+    use service_kit::patch::PatchField;
 
     use super::*;
     use crate::modules::cases::domain::CreateSessionInput;

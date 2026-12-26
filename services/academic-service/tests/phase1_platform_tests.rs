@@ -18,15 +18,15 @@ use academic_service::shared::person_refs::{
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::StatusCode;
-use platform_core::profiles::{NameProfile, ProfileBatchClient};
+use service_kit::profiles::{NameProfile, ProfileBatchClient};
 
-use platform_core::auth::HasIdentityPort;
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
-use platform_core::provisioning::HasProvisioningToken;
-use platform_core::service_client::ServiceClient;
-use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_kit::auth::HasIdentityPort;
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
+use service_kit::provisioning::HasProvisioningToken;
+use service_kit::service_client::ServiceClient;
+use service_kit::time::jakarta_tz;
 use sqlx::postgres::PgPoolOptions;
 use utoipa::PartialSchema;
 use uuid::Uuid;

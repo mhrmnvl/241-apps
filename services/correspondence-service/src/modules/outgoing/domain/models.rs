@@ -1,11 +1,11 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::actor_names;
-use platform_core::error::AppError;
-use platform_core::pagination::SortOrder;
-use platform_core::time::jakarta_date;
 use serde::{Deserialize, Serialize};
+use service_kit::actor_names;
+use service_kit::error::AppError;
+use service_kit::pagination::SortOrder;
+use service_kit::time::jakarta_date;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

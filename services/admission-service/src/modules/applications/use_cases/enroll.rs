@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::fields::{optional, parse_nisn};
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::fields::{optional, parse_nisn};
 use uuid::Uuid;
 
 use super::detail_enrich::load_admin_detail;
@@ -13,7 +13,7 @@ use crate::modules::applications::repo::enroll_commands::{begin_enroll_tx, mark_
 use crate::modules::notifications;
 use crate::shared::enums::{AdmissionNotificationType, AdmissionStatus, assert_transition};
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 struct ResolvedEnrollFields {
     nis: String,

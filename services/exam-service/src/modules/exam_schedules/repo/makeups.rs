@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::sql::is_unique_violation;
+use service_kit::error::AppError;
+use service_kit::sql::is_unique_violation;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

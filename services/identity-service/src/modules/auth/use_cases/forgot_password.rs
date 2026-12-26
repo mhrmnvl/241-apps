@@ -1,8 +1,8 @@
 use std::fmt::Write as _;
 
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
 use rand::Rng;
+use service_kit::error::AppError;
 
 use crate::modules::auth::domain::AuthPasswordResetRequestResponseDto;
 use crate::modules::auth::repo::{commands, queries};

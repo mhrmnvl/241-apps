@@ -12,7 +12,7 @@ use std::time::Duration;
 
 pub use batch::fetch_in_batches;
 
-pub use platform_core::ids::MAX_BATCH_IDS;
+pub use service_kit::ids::MAX_BATCH_IDS;
 pub const READ_TIMEOUT: Duration = Duration::from_secs(3);
 pub const NESTED_READ_TIMEOUT: Duration = Duration::from_secs(10);
 pub const BULK_TIMEOUT: Duration = Duration::from_secs(60);

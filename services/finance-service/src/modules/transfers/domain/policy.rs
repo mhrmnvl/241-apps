@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::model::{FundTransferJournalInput, MAX_DESCRIPTION_LEN, MAX_REASON_LEN};

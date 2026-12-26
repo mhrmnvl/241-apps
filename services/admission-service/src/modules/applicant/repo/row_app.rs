@@ -1,11 +1,11 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::shared::enums::{AdmissionStatus, AdmissionType};
 use crate::shared::time::date_to_utc_midnight;
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 pub(crate) const APP_SELECT_COLS: &str = "\
     id, user_id, wave_id, registration_number, status, admission_type, target_grade_id, \

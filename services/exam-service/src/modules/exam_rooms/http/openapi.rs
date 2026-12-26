@@ -28,7 +28,7 @@ use crate::modules::exam_rooms::seat_generate::SeatOrder;
 use crate::modules::exam_rooms::seat_layout::SeatSide;
 use crate::modules::exam_schedules::MakeupReason;
 use crate::shared::policy::{ExamCategory, ExamType};
-use platform_core::gender::UserGender;
+use service_kit::gender::UserGender;
 
 use super::{
     attendance_files, event_bulk, events, overview, participant_numbers, report_files, reports,

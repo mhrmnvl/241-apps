@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
-use platform_core::text::{optional_text, patch_text};
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
+use service_kit::text::{optional_text, patch_text};
 
 use super::inputs::{CreatePageInput, UpdatePageInput, ValidatedPageCreate, ValidatedPageUpdate};
 use super::models::PageRecord;

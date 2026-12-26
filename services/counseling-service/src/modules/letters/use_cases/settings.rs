@@ -1,7 +1,7 @@
-use platform_core::error::AppError;
-use platform_core::storage::UploadPolicy;
-use platform_core::time::today_jakarta;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::storage::UploadPolicy;
+use service_kit::time::today_jakarta;
 use uuid::Uuid;
 
 use crate::modules::attachments::{OwnerModule, delete_if_unreferenced, store_attachment};

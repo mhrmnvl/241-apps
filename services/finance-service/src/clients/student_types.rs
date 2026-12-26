@@ -1,7 +1,7 @@
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 pub use service_clients::student::EnrollmentSearchQuery;
 use service_clients::student::{EnrollmentSummary, StudentOption, StudentOptionsQuery};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

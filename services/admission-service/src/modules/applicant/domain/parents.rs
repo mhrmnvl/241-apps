@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::error::Refusal;
+use service_kit::error::Refusal;
 use uuid::Uuid;
 
 use crate::shared::enums::ParentRelation;

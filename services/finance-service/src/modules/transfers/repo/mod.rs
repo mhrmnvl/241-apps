@@ -2,7 +2,7 @@ pub(super) mod cash_repo;
 pub(super) mod fund_repo;
 
 use jiff::civil::Date;
-use platform_core::pagination::SortOrder;
+use service_kit::pagination::SortOrder;
 use uuid::Uuid;
 
 use crate::modules::transfers::dto::TransferSortBy;

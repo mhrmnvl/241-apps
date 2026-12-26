@@ -5,7 +5,7 @@ pub(crate) mod public_queries;
 pub(crate) mod queries;
 pub(crate) mod slugs;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 

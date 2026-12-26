@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 
 use crate::modules::question_imports::docx_reader::{
     DocxDocument, ExtractedImage, is_docx_kept_entry, read_docx_parts,

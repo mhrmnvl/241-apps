@@ -1,7 +1,7 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
-use platform_core::time::parse_flexible_date;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
+use service_kit::time::parse_flexible_date;
 
 use super::inputs::{
     AddAlbumPhotoInput, CreateAlbumInput, UpdateAlbumInput, UpdateAlbumPhotoInput,

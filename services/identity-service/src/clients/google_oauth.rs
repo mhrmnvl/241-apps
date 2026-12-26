@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
 use serde::Deserialize;
+use service_kit::error::AppError;
 
 use crate::config::GoogleOAuthConfig;
 

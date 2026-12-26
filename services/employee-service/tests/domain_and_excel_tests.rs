@@ -25,12 +25,12 @@ use employee_service::shared::excel::writer::{
     EmployeeExportRow, build_employees_export, build_import_template,
 };
 use http::StatusCode;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
-use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
-use platform_core::password::{PasswordHasher, random_password};
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
 use serde_json::json;
+use service_kit::audit_log::{AuditLogClient, AuditLogEntry};
+use service_kit::auth::AuthenticatedUser;
+use service_kit::error::AppError;
+use service_kit::password::{PasswordHasher, random_password};
 use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

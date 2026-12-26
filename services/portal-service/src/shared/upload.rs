@@ -3,13 +3,13 @@ use axum::extract::Multipart;
 use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::AppError;
-use platform_core::multipart::read_single_file;
-use platform_core::storage::upload_guard::invalid_file_type;
-use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
+use service_kit::error::AppError;
+use service_kit::multipart::read_single_file;
+use service_kit::storage::upload_guard::invalid_file_type;
+use service_kit::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
 use super::visibility::AppKey;
-use platform_core::storage::sigv4::sha256_hex;
+use service_kit::storage::sigv4::sha256_hex;
 
 pub const MAX_UPLOAD_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_UPLOAD_BODY_BYTES: usize = 6 * 1024 * 1024;

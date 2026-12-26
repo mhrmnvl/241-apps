@@ -1,8 +1,8 @@
 mod csv;
 mod xlsx;
 
-use platform_core::error::AppError;
-use platform_core::storage::upload_guard::invalid_file_type;
+use service_kit::error::AppError;
+use service_kit::storage::upload_guard::invalid_file_type;
 
 use crate::modules::exam_offline::domain::OFFLINE_IMPORT_MAX_ROWS;
 

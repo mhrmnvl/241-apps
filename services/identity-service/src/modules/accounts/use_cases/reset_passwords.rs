@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::audit_log::audit;
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::audit_log::audit;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::accounts::domain::ResetPasswordEntryDto;
@@ -25,7 +25,7 @@ pub async fn execute(
     let mut plain_by_id = HashMap::with_capacity(targets.len());
     let mut updates = Vec::with_capacity(targets.len());
     for (uid, username) in targets {
-        let plain = platform_core::password_policy::generate_password(
+        let plain = service_kit::password_policy::generate_password(
             Some(&username),
             random_readable_password,
         );

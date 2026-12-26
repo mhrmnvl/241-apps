@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 use tokio::task::spawn_blocking;
 use uuid::Uuid;
 

@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use super::academic_year_map;
@@ -9,7 +9,7 @@ use crate::modules::waves::dto::{UpdateWaveRequest, WaveDto};
 use crate::modules::waves::repo::{self, WaveRepoInput};
 use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 fn merge_update_input(
     existing: WaveRow,

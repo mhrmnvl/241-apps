@@ -1,4 +1,4 @@
-use platform_core::service::{dispatch, serve};
+use service_kit::service::{dispatch, serve};
 use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
@@ -14,13 +14,13 @@ use admission_service::clients::student_enrollment::{
 use admission_service::config::{AdmissionConfig, DEFAULT_PORT};
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::state::AdmissionState;
-use platform_core::audit_log::HttpAuditLogClient;
-use platform_core::db::create_pool;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::middleware::build_runtime;
-use platform_core::password::PasswordHasher;
-use platform_core::service_client::ServiceClient;
-use platform_core::storage::HttpS3Storage;
+use service_kit::audit_log::HttpAuditLogClient;
+use service_kit::db::create_pool;
+use service_kit::identity::{HttpIdentityClient, IdentityCacheConfig};
+use service_kit::middleware::build_runtime;
+use service_kit::password::PasswordHasher;
+use service_kit::service_client::ServiceClient;
+use service_kit::storage::HttpS3Storage;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 

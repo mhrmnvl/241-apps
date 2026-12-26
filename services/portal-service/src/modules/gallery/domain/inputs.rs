@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::patch::PatchField;
 use serde::Deserialize;
+use service_kit::patch::PatchField;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 

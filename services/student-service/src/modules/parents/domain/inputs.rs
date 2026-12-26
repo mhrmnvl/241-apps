@@ -1,10 +1,10 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::fields::{
+use serde::Deserialize;
+use service_kit::error::AppError;
+use service_kit::fields::{
     optional, parse_changed, parse_email, parse_nik, parse_patch, parse_phone,
 };
-use platform_core::patch::PatchField;
-use serde::Deserialize;
+use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

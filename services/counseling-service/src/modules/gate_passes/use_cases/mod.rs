@@ -8,10 +8,10 @@ use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::audit_log::{AuditLogClient, audit};
-use platform_core::error::AppError;
 use serde::Serialize;
 use serde_json::Value;
+use service_kit::audit_log::{AuditLogClient, audit};
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

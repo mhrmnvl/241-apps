@@ -6,8 +6,8 @@ pub(crate) mod reorder;
 pub(crate) mod rescore;
 mod rescore_session;
 
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
 

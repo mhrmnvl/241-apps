@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::io::Cursor;
 
 use calamine::{Reader, Xlsx};
-use platform_core::error::{AppError, Refusal};
+use service_kit::error::{AppError, Refusal};
 
 use crate::modules::question_imports::domain::inline_latex::text_to_html;
 use crate::modules::question_imports::domain::validate::identity_from_map;

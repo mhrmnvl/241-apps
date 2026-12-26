@@ -2,9 +2,9 @@ use std::io::Write;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::service_client::ServiceClient;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

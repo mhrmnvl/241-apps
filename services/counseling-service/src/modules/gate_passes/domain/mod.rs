@@ -1,8 +1,8 @@
 pub(crate) mod enums;
 pub(crate) mod inputs;
 
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 
 pub(crate) use enums::{GatePassDirection, GatePassReasonCategory, GatePassSortBy, GatePassStatus};
 pub(crate) use inputs::{CreateGatePassInput, UpdateGatePassInput};

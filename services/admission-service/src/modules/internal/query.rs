@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
-use platform_core::pagination::PaginationParams;
+use service_kit::error::AppError;
+use service_kit::pagination::PaginationParams;
 use uuid::Uuid;
 
 use super::domain::{

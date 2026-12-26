@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::response::ApiResponse;
+use service_kit::response::ApiResponse;
 
 use crate::modules::auth::native_domain::{
     NativeAuthResponseDto, NativeLoginDto, NativeLogoutDto, NativeRefreshDto,

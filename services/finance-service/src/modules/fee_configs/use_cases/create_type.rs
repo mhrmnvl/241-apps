@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::accounts::find_account_by_id_tx;
 use crate::modules::fee_configs::domain::{

@@ -1,7 +1,7 @@
 use jiff::civil::Date;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
-use platform_core::text::patch_text;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
+use service_kit::text::patch_text;
 
 use crate::modules::categories::domain::{LetterLayoutType, validate_year};
 use crate::modules::outgoing::domain::enums::{OutgoingLetterMode, OutgoingLetterStatus};

@@ -1,6 +1,6 @@
 use jiff::civil::{Date, Time};
-use platform_core::error::AppError;
-use platform_core::time::parse_flexible_date;
+use service_kit::error::AppError;
+use service_kit::time::parse_flexible_date;
 
 pub fn parse_hh_mm(raw: &str) -> Result<Time, AppError> {
     let bytes = raw.as_bytes();

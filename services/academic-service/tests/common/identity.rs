@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
+use service_kit::error::AppError;
+use service_kit::identity::{Identity, IdentityPort};
 use tokio::sync::RwLock;
 use uuid::Uuid;
 

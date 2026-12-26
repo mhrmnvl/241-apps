@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
 use serde_json::json;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::{enrich_cashier_deposit, write_deposit_audit};

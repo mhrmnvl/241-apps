@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
+use service_kit::config::{ConfigError, EnvReader, PlatformConfig};
 
 pub const DEFAULT_PORT: u16 = 4000;
 pub const DEFAULT_PROFILE_LOOKUP_CACHE_TTL: Duration = Duration::from_mins(1);

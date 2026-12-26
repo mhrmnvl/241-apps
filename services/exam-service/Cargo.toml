@@ -26,7 +26,7 @@ jiff.workspace = true
 jiff-sqlx.workspace = true
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
 hmac.workspace = true
-platform-core = { path = "../../crates/platform-core" }
+service-kit = { path = "../../crates/service-kit" }
 quick-xml = { version = "0.42", default-features = false }
 regex = { version = "1.13", default-features = false, features = ["std", "unicode-perl", "unicode-case", "unicode-gencat"] }
 reqwest.workspace = true

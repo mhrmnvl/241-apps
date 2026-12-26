@@ -1,4 +1,4 @@
-use platform_core::error::Refusal;
+use service_kit::error::Refusal;
 use unicode_normalization::UnicodeNormalization;
 
 use crate::modules::exam_activities::ExamOfflineKind;

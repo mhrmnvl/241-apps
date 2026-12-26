@@ -1,4 +1,4 @@
-use platform_core::config::{ConfigError, PlatformConfig, required_string};
+use service_kit::config::{ConfigError, PlatformConfig, required_string};
 
 pub const DEFAULT_PORT: u16 = 4300;
 

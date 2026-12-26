@@ -1,8 +1,8 @@
 mod types;
 
-use platform_core::error::AppError;
-use platform_core::service_client::{Page, ServiceClient};
 use serde::Serialize;
+use service_kit::error::AppError;
+use service_kit::service_client::{Page, ServiceClient};
 use uuid::Uuid;
 
 pub use types::*;

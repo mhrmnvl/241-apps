@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::pagination::{NormalizedPagination, PaginationParams};
+use service_kit::error::AppError;
+use service_kit::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use super::list_rows::{build_row, compute_counts, filter_and_sort_rows, missing_dates};

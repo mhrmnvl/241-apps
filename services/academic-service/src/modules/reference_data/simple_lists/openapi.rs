@@ -1,4 +1,4 @@
-use platform_core::response::{ApiResponse, PaginatedResponse};
+use service_kit::response::{ApiResponse, PaginatedResponse};
 use utoipa::openapi::path::{
     HttpMethod, Operation, OperationBuilder, Parameter, ParameterBuilder, ParameterIn, PathItem,
     PathItemBuilder,

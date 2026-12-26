@@ -1,8 +1,8 @@
-use platform_core::sql::contains_pattern;
+use service_kit::sql::contains_pattern;
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
-use platform_core::pagination::NormalizedPagination;
+use service_kit::error::AppError;
+use service_kit::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 

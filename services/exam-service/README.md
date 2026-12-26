@@ -6,9 +6,9 @@ Owns online CBT and offline exam operations for MTs Persis 241 Al-Ikhlash: exam 
 
 ## Depends on
 
-- Workspace crate: `platform-core`.
+- Workspace crate: `service-kit`.
 - Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service` (`/auth/introspect`, `/profiles/by-ids`, `/accounts/lookup`, `/accounts/passwords/reset`, `/audit-logs`), `academic-service`, `employee-service`, `student-service` (including participant numbers), and `assessment-service` (`POST /exam-scores`).
-- S3-compatible object storage (`platform_core::storage::HttpS3Storage`, path-style) for question images, Berita Acara scans, and attendance sheet scans.
+- S3-compatible object storage (`service_kit::storage::HttpS3Storage`, path-style) for question images, Berita Acara scans, and attendance sheet scans.
 - PostgreSQL 16 (its own `exam` database).
 
 ## Rules of this service
@@ -17,7 +17,7 @@ Owns online CBT and offline exam operations for MTs Persis 241 Al-Ikhlash: exam 
 - Explicit per-sub-router body limits and timeouts (`src/app.rs`): `64 KiB` (`15s`) for `/health` and public `.seb` download, `1 MiB` (`15s`) for standard JSON routes, `2 MiB` (`BULK_REQUEST_TIMEOUT`) for sync/bulk routes and 1 MiB uploads (`.seb` upload, offline score import), `3 MiB` (`BULK_REQUEST_TIMEOUT`) for 2 MiB question image uploads, and `11 MiB` (`BULK_REQUEST_TIMEOUT`) for 10 MiB uploads (question import, Berita Acara scans, attendance scans). Non-JSON `413` rejections map to `ErrorEnvelope` JSON with legacy Indonesian messages while preserving CORS headers.
 - Istiqra 0.2.10 vs SEB deadline compatibility: `SEB` standalone answer saves fail with `409 TIME_UP` at `now >= deadline`, while `ISTIQRA` saves succeed up to `finalizeAt` (`deadline + 10m`) marked `receivedAfterDeadline = true`; `POST /student-exams/{sessionId}/submit` accepts `pendingAnswers` for both clients until `finalizeAt`. `POST /student-exams/{sessionId}/resume` reads `deviceId` from the JSON body rather than `X-Device-Id`.
 - Four in-process 60s background loops (`activity_lifecycle`, `finalize_due_sessions`, `publish_scores`, `publish_offline_scores`, toggled by `ENABLE_BACKGROUND_JOBS`) use `AtomicBool` single-flight guards, graceful `watch` shutdown, short DB-only transactions, and `graded_at`/`entered_at` monotonic CAS for outbox publication. All PostgreSQL advisory locks are strictly transaction-scoped (`pg_advisory_xact_lock` only — never session locks) and no DB transaction spans HTTP or S3 calls.
-- Dual auditing: local `exam_activity_audit_logs` and `exam_session_audit_logs` tables are written transactionally, while sensitive admin mutations also mirror best-effort post-commit via `platform_core::audit_log::audit` (`user_id: None` for `SYSTEM_ACTOR_ID`). `POST /exam-events/{id}/credentials/reset` emits `Cache-Control: no-store`, chunks `25` users/call, and never persists or logs plaintext passwords.
+- Dual auditing: local `exam_activity_audit_logs` and `exam_session_audit_logs` tables are written transactionally, while sensitive admin mutations also mirror best-effort post-commit via `service_kit::audit_log::audit` (`user_id: None` for `SYSTEM_ACTOR_ID`). `POST /exam-events/{id}/credentials/reset` emits `Cache-Control: no-store`, chunks `25` users/call, and never persists or logs plaintext passwords.
 
 ## Good to know
 

@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde_json::json;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::document_types::domain::{
@@ -12,7 +12,7 @@ use crate::modules::verification;
 use crate::shared::enums::AdmissionDocumentRequirement;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::state::AdmissionState;
-use platform_core::audit_log::audit;
+use service_kit::audit_log::audit;
 
 fn resolve_update_fields(
     existing: &DocumentTypeRow,

@@ -3,8 +3,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use axum::Router;
 use axum::http::StatusCode;
 use axum::routing::get;
-use platform_core::config::{DbConfig, EnvReader, PlatformConfig};
-use platform_core::service::{dispatch_with, migrate, run_healthcheck, serve_with_jobs};
+use service_kit::config::{DbConfig, EnvReader, PlatformConfig};
+use service_kit::service::{dispatch_with, migrate, run_healthcheck, serve_with_jobs};
 use sqlx::migrate::Migrator;
 use tokio::net::TcpListener;
 

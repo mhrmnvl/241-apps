@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::funds::domain::{
     MAX_FUND_CODE_LEN, MAX_FUND_NAME_LEN, validate_description, validate_required_text,

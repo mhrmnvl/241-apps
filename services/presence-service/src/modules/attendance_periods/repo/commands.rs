@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 
 use super::super::domain::{AttendancePeriodDto, AttendancePeriodStatus};

@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::response::PaginationMeta;
 use serde::{Deserialize, Serialize};
+use service_kit::response::PaginationMeta;
 use utoipa::ToSchema;
 use uuid::Uuid;
 

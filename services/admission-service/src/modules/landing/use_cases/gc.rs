@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
 use serde_json::Value;
+use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::landing::domain::{LandingImageRow, LandingSectionRecord, find_unused_images};

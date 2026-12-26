@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use service_kit::error::AppError;
 use utoipa::ToSchema;
 
 pub use crate::modules::questions::prepare::{

@@ -3,7 +3,7 @@ pub(crate) mod internal;
 pub(crate) mod schedule_reads;
 pub(crate) mod time_slots;
 
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::schedules::domain::schedule_dto::{
     ScheduleConflictInfo, teacher_conflict_error,

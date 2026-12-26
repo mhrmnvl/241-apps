@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use service_kit::error::AppError;
 
 use crate::modules::fiscal_periods::domain::validate_year_filter;
 use crate::modules::fiscal_periods::dto::FiscalPeriodDto;

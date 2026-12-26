@@ -1,7 +1,7 @@
 use jiff::civil::Date;
 use jiff_sqlx::ToSqlx;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
+use service_kit::error::AppError;
+use service_kit::patch::PatchField;
 use sqlx::PgConnection;
 use uuid::Uuid;
 

@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use platform_core::time::jakarta_date;
+use service_kit::time::jakarta_date;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::SemesterRef;
@@ -75,7 +75,7 @@ pub(super) fn jakarta_month_bounds(now: Timestamp, tz: &TimeZone) -> (Date, Date
 
 #[cfg(test)]
 mod tests {
-    use platform_core::time::jakarta_tz;
+    use service_kit::time::jakarta_tz;
 
     use super::*;
 

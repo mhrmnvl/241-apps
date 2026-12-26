@@ -3,7 +3,7 @@ use axum::body::{Body, to_bytes};
 use axum::extract::{DefaultBodyLimit, Multipart};
 use axum::http::{Request, header};
 use axum::routing::post;
-use platform_core::multipart::{MultipartFailure, read_single_file};
+use service_kit::multipart::{MultipartFailure, read_single_file};
 use tower::ServiceExt;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
