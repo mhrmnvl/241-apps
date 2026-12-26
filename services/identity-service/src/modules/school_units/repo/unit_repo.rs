@@ -8,7 +8,7 @@ use crate::modules::school_units::domain::{
     CreateSchoolUnitDto, SchoolUnitDetailResponseDto, UpdateSchoolUnitDto,
 };
 use crate::modules::school_units::sub_domain::{
-    SchoolUnitAddressResponseDto, SchoolUnitSocialMediaDetailDto, SchoolUnitTypeSummaryDto,
+    SchoolUnitAddressResponseDto, SchoolUnitSocialMediaDto, SchoolUnitTypeSummaryDto,
 };
 
 #[derive(FromRow)]
@@ -55,7 +55,7 @@ pub async fn fetch_first_school_unit_detail(
         return Ok(None);
     };
     let addresses = address_repo::list_unit_addresses(pool, u.id).await?;
-    let social_medias = social_repo::list_unit_socials_detailed(pool, u.id).await?;
+    let social_medias = social_repo::list_unit_social_medias(pool, u.id).await?;
     Ok(Some(assemble_detail(u, addresses, social_medias)))
 }
 
@@ -138,7 +138,7 @@ pub async fn update_school_unit(
 fn assemble_detail(
     u: UnitRow,
     addresses: Vec<SchoolUnitAddressResponseDto>,
-    social_medias: Vec<SchoolUnitSocialMediaDetailDto>,
+    social_medias: Vec<SchoolUnitSocialMediaDto>,
 ) -> SchoolUnitDetailResponseDto {
     let unit_type = match (u.type_id, u.type_name) {
         (Some(tid), Some(name)) => Some(SchoolUnitTypeSummaryDto {

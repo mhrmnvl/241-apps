@@ -24,10 +24,9 @@ use crate::modules::school_units::domain::{
     UpdateSchoolUnitDto,
 };
 use crate::modules::school_units::sub_domain::{
-    CreateSchoolUnitSocialMediaDto, CreateSchoolUnitTypeDto, SchoolUnitAddressResponseDto,
-    SchoolUnitSocialMediaDetailDto, SchoolUnitSocialMediaItemResponseDto,
-    SchoolUnitTypeItemResponseDto, SchoolUnitTypeSummaryDto, SocialMediaPlatformDto,
-    UpdateSchoolUnitSocialMediaDto, UpdateSchoolUnitTypeDto,
+    CreateSchoolUnitTypeDto, ReplaceSocialMediasRequest, SaveSocialMediaDto,
+    SchoolUnitAddressResponseDto, SchoolUnitTypeItemResponseDto, SchoolUnitTypeSummaryDto,
+    SocialMediaChoiceDto, UpdateSchoolUnitTypeDto,
 };
 use crate::modules::sessions::domain::AuthSessionResponseDto;
 use crate::modules::users::domain::{CreateUserDto, UpdateUserDto, UserStatsResponseDto};
@@ -92,10 +91,8 @@ use crate::modules::users::domain::{CreateUserDto, UpdateUserDto, UserStatsRespo
         crate::modules::school_units::http::address_social_handlers::handle_create_address,
         crate::modules::school_units::http::address_social_handlers::handle_update_address,
         crate::modules::school_units::http::address_social_handlers::handle_delete_address,
-        crate::modules::school_units::http::address_social_handlers::handle_list_socials,
-        crate::modules::school_units::http::address_social_handlers::handle_create_social,
-        crate::modules::school_units::http::address_social_handlers::handle_update_social,
-        crate::modules::school_units::http::address_social_handlers::handle_delete_social,
+        crate::modules::school_units::http::address_social_handlers::handle_list_social_medias,
+        crate::modules::school_units::http::address_social_handlers::handle_replace_social_medias,
         crate::modules::school_units::http::type_handlers::handle_list_types,
         crate::modules::school_units::http::type_handlers::handle_create_type,
         crate::modules::school_units::http::type_handlers::handle_get_type,
@@ -138,12 +135,10 @@ use crate::modules::users::domain::{CreateUserDto, UpdateUserDto, UserStatsRespo
         SchoolUnitDetailResponseDto,
         SchoolUnitLetterheadResponseDto,
         SchoolUnitTypeSummaryDto,
+        ReplaceSocialMediasRequest,
+        SaveSocialMediaDto,
+        SocialMediaChoiceDto,
         SchoolUnitAddressResponseDto,
-        SocialMediaPlatformDto,
-        SchoolUnitSocialMediaDetailDto,
-        SchoolUnitSocialMediaItemResponseDto,
-        CreateSchoolUnitSocialMediaDto,
-        UpdateSchoolUnitSocialMediaDto,
         SchoolUnitTypeItemResponseDto,
         CreateSchoolUnitTypeDto,
         UpdateSchoolUnitTypeDto,

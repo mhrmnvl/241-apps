@@ -9,6 +9,7 @@ import { schoolUnitApi } from '../api/schoolUnitApi'
 import type {
   CreateAddressPayload,
   CreateSchoolUnitPayload,
+  ReplaceSocialMediasPayload,
   SchoolUnitAddress,
   SchoolUnitProfile,
 } from '../types'
@@ -128,6 +129,16 @@ export function useSchoolUnit() {
     },
   })
 
+  const saveSocialMediasMutation = useMutation({
+    mutationFn: (payload: ReplaceSocialMediasPayload) =>
+      schoolUnitApi.replaceSocialMedias(payload),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.schoolUnitSocialMedias, updated)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.schoolUnit })
+      toast.success('Media sosial sekolah berhasil disimpan.')
+    },
+  })
+
   return {
     schoolUnit,
     address,
@@ -138,5 +149,6 @@ export function useSchoolUnit() {
     reload,
     saveUnitMutation,
     saveAddressMutation,
+    saveSocialMediasMutation,
   }
 }

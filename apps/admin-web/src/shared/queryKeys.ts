@@ -13,6 +13,7 @@ export const queryKeys = {
   rolesInventoryUsage: ['roles', 'inventory-usage'] as const,
   schoolUnit: ['school-unit'] as const,
   schoolUnitAddress: ['school-unit-address'] as const,
+  schoolUnitSocialMedias: ['school-unit-social-medias'] as const,
   schoolUnitTypes: ['school-unit-types'] as const,
   users: ['users'] as const,
   usersById: <A>(userId: A) => ['users', userId] as const,

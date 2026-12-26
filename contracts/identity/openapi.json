@@ -1084,7 +1084,7 @@
                   },
                   "socialMedias": {
                     "items": {
-                      "$ref": "#/components/schemas/SchoolUnitSocialMediaItemDto"
+                      "$ref": "#/components/schemas/SchoolUnitSocialMediaDto"
                     },
                     "type": "array"
                   },
@@ -1718,7 +1718,7 @@
               },
               "socialMedias": {
                 "items": {
-                  "$ref": "#/components/schemas/SchoolUnitSocialMediaDetailDto"
+                  "$ref": "#/components/schemas/SchoolUnitSocialMediaDto"
                 },
                 "type": "array"
               },
@@ -1819,49 +1819,6 @@
             "required": [
               "name",
               "address"
-            ],
-            "type": "object"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_SchoolUnitSocialMediaItemResponseDto": {
-        "properties": {
-          "data": {
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "schoolUnitId": {
-                "type": "string"
-              },
-              "socialMediaId": {
-                "type": "string"
-              },
-              "username": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "id",
-              "schoolUnitId",
-              "socialMediaId"
             ],
             "type": "object"
           },
@@ -2820,52 +2777,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_SchoolUnitSocialMediaItemResponseDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "schoolUnitId": {
-                  "type": "string"
-                },
-                "socialMediaId": {
-                  "type": "string"
-                },
-                "username": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "schoolUnitId",
-                "socialMediaId"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_Vec_SchoolUnitTypeItemResponseDto": {
         "properties": {
           "data": {
@@ -2889,6 +2800,53 @@
                 "code",
                 "name",
                 "isActive"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_SocialMediaChoiceDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "baseUrl": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "socialMediaId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "username": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "socialMediaId",
+                "name",
+                "baseUrl"
               ],
               "type": "object"
             },
@@ -3608,30 +3566,6 @@
           "phone",
           "email",
           "website"
-        ],
-        "type": "object"
-      },
-      "CreateSchoolUnitSocialMediaDto": {
-        "properties": {
-          "socialMediaId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "url": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "username": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "socialMediaId"
         ],
         "type": "object"
       },
@@ -4830,6 +4764,20 @@
         ],
         "type": "object"
       },
+      "ReplaceSocialMediasRequest": {
+        "properties": {
+          "socialMedias": {
+            "items": {
+              "$ref": "#/components/schemas/SaveSocialMediaDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "socialMedias"
+        ],
+        "type": "object"
+      },
       "ResetPasswordDto": {
         "properties": {
           "newPassword": {
@@ -4968,6 +4916,24 @@
           "createdAt",
           "updatedAt",
           "permissions"
+        ],
+        "type": "object"
+      },
+      "SaveSocialMediaDto": {
+        "properties": {
+          "socialMediaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "socialMediaId"
         ],
         "type": "object"
       },
@@ -5145,7 +5111,7 @@
           },
           "socialMedias": {
             "items": {
-              "$ref": "#/components/schemas/SchoolUnitSocialMediaDetailDto"
+              "$ref": "#/components/schemas/SchoolUnitSocialMediaDto"
             },
             "type": "array"
           },
@@ -5292,7 +5258,7 @@
           },
           "socialMedias": {
             "items": {
-              "$ref": "#/components/schemas/SchoolUnitSocialMediaItemDto"
+              "$ref": "#/components/schemas/SchoolUnitSocialMediaDto"
             },
             "type": "array"
           },
@@ -5327,32 +5293,7 @@
         ],
         "type": "object"
       },
-      "SchoolUnitSocialMediaDetailDto": {
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "socialMedia": {
-            "$ref": "#/components/schemas/SocialMediaPlatformDto"
-          },
-          "socialMediaId": {
-            "type": "string"
-          },
-          "username": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "socialMediaId",
-          "socialMedia"
-        ],
-        "type": "object"
-      },
-      "SchoolUnitSocialMediaItemDto": {
+      "SchoolUnitSocialMediaDto": {
         "properties": {
           "baseUrl": {
             "type": "string"
@@ -5368,31 +5309,6 @@
           "name",
           "baseUrl",
           "username"
-        ],
-        "type": "object"
-      },
-      "SchoolUnitSocialMediaItemResponseDto": {
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "schoolUnitId": {
-            "type": "string"
-          },
-          "socialMediaId": {
-            "type": "string"
-          },
-          "username": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "schoolUnitId",
-          "socialMediaId"
         ],
         "type": "object"
       },
@@ -5445,20 +5361,27 @@
         ],
         "type": "object"
       },
-      "SocialMediaPlatformDto": {
+      "SocialMediaChoiceDto": {
         "properties": {
           "baseUrl": {
             "type": "string"
           },
-          "id": {
-            "type": "string"
-          },
           "name": {
             "type": "string"
+          },
+          "socialMediaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "id",
+          "socialMediaId",
           "name",
           "baseUrl"
         ],
@@ -5893,30 +5816,6 @@
             ]
           },
           "website": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "UpdateSchoolUnitSocialMediaDto": {
-        "properties": {
-          "socialMediaId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "url": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "username": {
             "type": [
               "string",
               "null"
@@ -9616,87 +9515,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_SchoolUnitSocialMediaItemResponseDto"
+                  "$ref": "#/components/schemas/ApiResponse_Vec_SocialMediaChoiceDto"
                 }
               }
             }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        },
-        "tags": [
-          "School Unit Social Media"
-        ]
-      },
-      "post": {
-        "operationId": "create_school_unit_social_media",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateSchoolUnitSocialMediaDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_SchoolUnitSocialMediaItemResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "413": {
-            "$ref": "#/components/responses/TooLarge"
-          },
-          "422": {
-            "$ref": "#/components/responses/InvalidBody"
-          }
-        },
-        "tags": [
-          "School Unit Social Media"
-        ]
-      }
-    },
-    "/school-unit-social-medias/{id}": {
-      "delete": {
-        "operationId": "delete_school_unit_social_media",
-        "parameters": [
-          {
-            "description": "Social media link UUID",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {},
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -9712,25 +9534,13 @@
           "School Unit Social Media"
         ]
       },
-      "patch": {
-        "operationId": "update_school_unit_social_media",
-        "parameters": [
-          {
-            "description": "Social media link UUID",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
+      "put": {
+        "operationId": "replace_school_unit_social_medias",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateSchoolUnitSocialMediaDto"
+                "$ref": "#/components/schemas/ReplaceSocialMediasRequest"
               }
             }
           },
@@ -9741,7 +9551,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_SchoolUnitSocialMediaItemResponseDto"
+                  "$ref": "#/components/schemas/ApiResponse_Vec_SocialMediaChoiceDto"
                 }
               }
             }

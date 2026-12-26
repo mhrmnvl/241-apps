@@ -1,54 +1,42 @@
 use service_kit::error::AppError;
+use service_kit::ids::dedup_uuids;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::school_units::repo::{social_repo, unit_repo};
 use crate::modules::school_units::sub_domain::{
-    CreateSchoolUnitSocialMediaDto, SchoolUnitSocialMediaItemResponseDto,
-    UpdateSchoolUnitSocialMediaDto,
+    ReplaceSocialMediasRequest, SocialMediaChoiceDto, parse_social_media_username,
 };
 
-pub async fn list(pool: &PgPool) -> Result<Vec<SchoolUnitSocialMediaItemResponseDto>, AppError> {
+pub async fn list(pool: &PgPool) -> Result<Vec<SocialMediaChoiceDto>, AppError> {
     let unit_id = require_unit_id(pool).await?;
-    social_repo::list_unit_social_links(pool, unit_id).await
+    social_repo::list_choices(pool, unit_id).await
 }
 
-pub async fn create(
+pub async fn replace(
     pool: &PgPool,
-    dto: &CreateSchoolUnitSocialMediaDto,
-) -> Result<SchoolUnitSocialMediaItemResponseDto, AppError> {
+    req: &ReplaceSocialMediasRequest,
+) -> Result<Vec<SocialMediaChoiceDto>, AppError> {
     let unit_id = require_unit_id(pool).await?;
-    if !social_repo::social_platform_exists(pool, dto.social_media_id).await? {
+    let sent = dedup_uuids(req.social_medias.iter().map(|item| item.social_media_id));
+    if sent.len() != req.social_medias.len() {
+        return Err(AppError::bad_request("SOCIAL_MEDIA_REPEATED"));
+    }
+    let mut ids = Vec::new();
+    let mut usernames = Vec::new();
+    for item in &req.social_medias {
+        let raw = item.username.as_deref().unwrap_or_default();
+        if let Some(username) = parse_social_media_username(raw)? {
+            ids.push(item.social_media_id);
+            usernames.push(username);
+        }
+    }
+    let known = social_repo::count_platforms(pool, &sent).await?;
+    if usize::try_from(known).ok() != Some(sent.len()) {
         return Err(AppError::not_found("SOCIAL_MEDIA_PLATFORM_NOT_FOUND"));
     }
-    if social_repo::social_link_exists(pool, unit_id, dto.social_media_id).await? {
-        return Err(AppError::conflict("SOCIAL_MEDIA_ALREADY_LINKED"));
-    }
-    let handle = dto
-        .username
-        .as_deref()
-        .or(dto.url.as_deref())
-        .map(str::trim);
-    social_repo::create_social_link(pool, unit_id, dto.social_media_id, handle).await
-}
-
-pub async fn update(
-    pool: &PgPool,
-    id: Uuid,
-    dto: &UpdateSchoolUnitSocialMediaDto,
-) -> Result<SchoolUnitSocialMediaItemResponseDto, AppError> {
-    let _ = require_unit_id(pool).await?;
-    social_repo::update_social_link(pool, id, &dto.username)
-        .await?
-        .ok_or_else(|| AppError::not_found("SOCIAL_MEDIA_LINK_NOT_FOUND"))
-}
-
-pub async fn remove(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    let _ = require_unit_id(pool).await?;
-    if !social_repo::soft_delete_social_link(pool, id).await? {
-        return Err(AppError::not_found("SOCIAL_MEDIA_LINK_NOT_FOUND"));
-    }
-    Ok(())
+    social_repo::replace_unit_social_medias(pool, unit_id, &ids, &usernames).await?;
+    social_repo::list_choices(pool, unit_id).await
 }
 
 async fn require_unit_id(pool: &PgPool) -> Result<Uuid, AppError> {

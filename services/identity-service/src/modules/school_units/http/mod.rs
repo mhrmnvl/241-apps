@@ -5,7 +5,7 @@ pub mod unit_handlers;
 pub use unit_handlers::handle_get_profile;
 
 use axum::Router;
-use axum::routing::{get, patch};
+use axum::routing::get;
 
 use crate::state::IdentityState;
 
@@ -34,13 +34,8 @@ pub fn router() -> Router<IdentityState> {
         )
         .route(
             "/school-unit-social-medias",
-            get(address_social_handlers::handle_list_socials)
-                .post(address_social_handlers::handle_create_social),
-        )
-        .route(
-            "/school-unit-social-medias/{id}",
-            patch(address_social_handlers::handle_update_social)
-                .delete(address_social_handlers::handle_delete_social),
+            get(address_social_handlers::handle_list_social_medias)
+                .put(address_social_handlers::handle_replace_social_medias),
         )
         .route(
             "/school-unit-types",

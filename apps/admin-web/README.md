@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Administrasi: dashboard, user accounts and their roles, roles with the permission matrix, the permission catalog, the school profile with its map, reference data (school unit types, religions, blood types), uploaded files and the change history.
+Administrasi: dashboard, user accounts and their roles, roles with the permission matrix, the permission catalog, the school profile with its map and social media, reference data (school unit types, religions, blood types), uploaded files and the change history.
 
 ## Rules of this app
 

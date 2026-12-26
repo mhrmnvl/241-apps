@@ -4,7 +4,7 @@ use sqlx::PgPool;
 use super::unit_repo;
 use crate::modules::school_units::domain::{
     SchoolUnitAddressPartsDto, SchoolUnitDetailResponseDto, SchoolUnitProfileResponseDto,
-    SchoolUnitSocialMediaItemDto, format_school_address,
+    format_school_address,
 };
 use crate::modules::school_units::sub_domain::SchoolUnitAddressResponseDto;
 
@@ -24,18 +24,6 @@ fn detail_to_profile(detail: SchoolUnitDetailResponseDto) -> SchoolUnitProfileRe
         .find(|a| a.is_primary)
         .or_else(|| detail.addresses.first());
     let (formatted, lat, lng, parts) = primary.map_or((None, None, None, None), format_addr_parts);
-    let social_medias = detail
-        .social_medias
-        .into_iter()
-        .filter_map(|s| {
-            let username = s.username.filter(|u| !u.trim().is_empty())?;
-            Some(SchoolUnitSocialMediaItemDto {
-                name: s.social_media.name,
-                base_url: s.social_media.base_url,
-                username,
-            })
-        })
-        .collect();
     SchoolUnitProfileResponseDto {
         name: detail.name,
         email: Some(detail.email),
@@ -50,7 +38,7 @@ fn detail_to_profile(detail: SchoolUnitDetailResponseDto) -> SchoolUnitProfileRe
         latitude: lat,
         longitude: lng,
         address_parts: parts,
-        social_medias,
+        social_medias: detail.social_medias,
     }
 }
 
