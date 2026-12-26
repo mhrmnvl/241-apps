@@ -79,7 +79,7 @@ export function resolveLoanStatusBadge(
   if (key === 'LOAN_PENDING') {
     return { label: status.name, variant: 'secondary', isReturnable: false }
   }
-  if (key === 'LOAN_REJECTED') {
+  if (key === 'LOAN_REJECTED' || key === 'LOAN_CANCELLED') {
     return { label: status.name, variant: 'destructive', isReturnable: false }
   }
   return { label: status.name, variant: 'outline', isReturnable: false }

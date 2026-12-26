@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
-import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
+  ConfirmDialog,
   DataTable,
   DataTableEmpty,
   PageCard,
@@ -19,6 +20,7 @@ import type { InventoryLoan, ReturnLoanInput } from '../types'
 
 const router = useRouter()
 const { can } = useRoleGuard()
+const { user } = useAuthSession()
 const { metadata } = useInventoryMetadata()
 const {
   page,
@@ -30,6 +32,7 @@ const {
   isFetching,
   loadError,
   refetch,
+  cancelMutation,
   returnMutation,
 } = useLoans()
 
@@ -39,6 +42,25 @@ const selectedLoan = ref<InventoryLoan | null>(null)
 function openReturnDialog(loan: InventoryLoan) {
   selectedLoan.value = loan
   isReturnOpen.value = true
+}
+
+const loanToCancel = ref<InventoryLoan | null>(null)
+
+function canCancel(loan: InventoryLoan) {
+  return (
+    can('inventory-loans.create') &&
+    loan.requesterId === user.value?.id &&
+    loan.status?.systemKey === 'LOAN_PENDING'
+  )
+}
+
+function handleCancel() {
+  if (!loanToCancel.value) return
+  cancelMutation.mutate(loanToCancel.value.id, {
+    onSettled: () => {
+      loanToCancel.value = null
+    },
+  })
 }
 
 async function handleReturnSubmit(payload: {
@@ -61,7 +83,11 @@ const columns = computed(() =>
     rowOffset: (page.value - 1) * pageSize.value,
     statuses: metadata.value.statuses,
     canUpdate: can('inventory-loans.update'),
+    canCancel,
     onReturn: openReturnDialog,
+    onCancel: (loan) => {
+      loanToCancel.value = loan
+    },
   }),
 )
 </script>
@@ -107,6 +133,17 @@ const columns = computed(() =>
       </template>
     </DataTable>
     <template #dialogs>
+      <ConfirmDialog
+        :open="loanToCancel !== null"
+        title="Batalkan Peminjaman?"
+        :description="`Pengajuan ${loanToCancel?.loanNumber ?? ''} dibatalkan dan unitnya bisa dipinjam lagi. Ini tidak bisa diurungkan.`"
+        confirm-label="Batalkan Peminjaman"
+        cancel-label="Kembali"
+        :busy="cancelMutation.isPending.value"
+        destructive
+        @update:open="loanToCancel = null"
+        @confirm="handleCancel"
+      />
       <ReturnLoanDialog
         v-if="can('inventory-loans.update')"
         v-model:open="isReturnOpen"

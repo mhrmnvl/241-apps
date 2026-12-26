@@ -15,6 +15,7 @@ pub(crate) use domain::{
     PendingApprovalLoanDetailsDto, PendingApprovalLoanItemAssetDto, PendingApprovalLoanItemDto,
     PendingApprovalLoanItemUnitDto, RoleUsageDto,
 };
+pub(crate) use use_cases::cancel_loan_request::execute as cancel_loan_request;
 pub(crate) use use_cases::{ApproveActionInput, CreateWorkflowInput};
 
 pub(crate) fn router() -> Router<InventoryState> {

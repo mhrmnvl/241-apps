@@ -172,7 +172,7 @@ async fn metadata_returns_all_five_sorted_collections(pool: PgPool) -> TestResul
     );
     assert_eq!(data["locations"].as_array().map(Vec::len), Some(2));
     assert_eq!(data["conditions"].as_array().map(Vec::len), Some(3));
-    assert_eq!(data["statuses"].as_array().map(Vec::len), Some(6));
+    assert_eq!(data["statuses"].as_array().map(Vec::len), Some(7));
     assert_eq!(data["fundingSources"].as_array().map(Vec::len), Some(5));
 
     for key in [

@@ -657,8 +657,8 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         json!({
             "total": 2,
             "byStatus": [
-                { "name": "Available", "total": 1 },
-                { "name": "Loaned", "total": 1 }
+                { "name": "Dipinjam", "total": 1 },
+                { "name": "Tersedia", "total": 1 }
             ],
             "byCondition": [
                 { "name": "Baik", "total": 2 }
@@ -706,7 +706,7 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         da2["data"],
         json!({
             "total": 2,
-            "byStatus": [{ "name": "Available", "total": 2 }],
+            "byStatus": [{ "name": "Tersedia", "total": 2 }],
             "byCondition": [
                 { "name": "Baik", "total": 1 },
                 { "name": "Rusak Ringan", "total": 1 }

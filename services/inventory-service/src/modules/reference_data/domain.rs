@@ -14,6 +14,7 @@ pub(crate) enum InventoryStatusKey {
     Loaned,
     LoanReturned,
     LoanRejected,
+    LoanCancelled,
 }
 
 impl InventoryStatusKey {
@@ -25,6 +26,7 @@ impl InventoryStatusKey {
             Self::Loaned => "LOANED",
             Self::LoanReturned => "LOAN_RETURNED",
             Self::LoanRejected => "LOAN_REJECTED",
+            Self::LoanCancelled => "LOAN_CANCELLED",
         }
     }
 
@@ -36,6 +38,7 @@ impl InventoryStatusKey {
             "LOANED" => Ok(Self::Loaned),
             "LOAN_RETURNED" => Ok(Self::LoanReturned),
             "LOAN_REJECTED" => Ok(Self::LoanRejected),
+            "LOAN_CANCELLED" => Ok(Self::LoanCancelled),
             _ => Err(AppError::internal(format!("invalid status key: {raw}"))),
         }
     }
@@ -254,6 +257,7 @@ mod tests {
             (InventoryStatusKey::Loaned, "LOANED"),
             (InventoryStatusKey::LoanReturned, "LOAN_RETURNED"),
             (InventoryStatusKey::LoanRejected, "LOAN_REJECTED"),
+            (InventoryStatusKey::LoanCancelled, "LOAN_CANCELLED"),
         ];
         for (variant, raw) in expected {
             assert_eq!(variant.as_db(), raw);

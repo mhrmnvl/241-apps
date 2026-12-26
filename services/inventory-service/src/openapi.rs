@@ -72,6 +72,7 @@ use crate::modules::reference_data::{
         loan_handlers::handle_list_loans,
         loan_handlers::handle_create_loan,
         loan_handlers::handle_get_loan,
+        loan_handlers::handle_cancel_loan,
         loan_handlers::handle_return_loan,
         history_handlers::handle_list_histories,
         workflow_handlers::handle_get_role_usage,

@@ -10,7 +10,7 @@ use uuid::Uuid;
 use super::write_circulation_audit;
 use crate::modules::circulation::domain::{InventoryLoanDto, LoanListQuery};
 use crate::modules::circulation::use_cases::{
-    CreateLoanInput, ReturnLoanInput, create_loan, get_loan, list_loans, return_loan,
+    CreateLoanInput, ReturnLoanInput, cancel_loan, create_loan, get_loan, list_loans, return_loan,
 };
 use crate::state::InventoryState;
 
@@ -21,6 +21,7 @@ pub(super) fn router() -> Router<InventoryState> {
             get(handle_list_loans).post(handle_create_loan),
         )
         .route("/inventory/loans/{id}", get(handle_get_loan))
+        .route("/inventory/loans/{id}/cancel", post(handle_cancel_loan))
         .route("/inventory/loans/{id}/return", post(handle_return_loan))
 }
 
@@ -81,6 +82,30 @@ pub(crate) async fn handle_get_loan(
 ) -> Result<ApiResponse<InventoryLoanDto>, AppError> {
     assert_permissions(&user, &["inventory-loans.read"])?;
     Ok(ApiResponse::ok(get_loan::execute(&state.pool, id).await?))
+}
+
+#[utoipa::path(
+    post,
+    path = "/inventory/loans/{id}/cancel",
+    tag = "Inventory Circulation",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 200, body = ApiResponse<InventoryLoanDto>),
+        (status = 403),
+        (status = 404),
+        (status = 409)
+    )
+)]
+pub(crate) async fn handle_cancel_loan(
+    user: AuthenticatedUser,
+    State(state): State<InventoryState>,
+    Path(id): Path<Uuid>,
+) -> Result<ApiResponse<InventoryLoanDto>, AppError> {
+    assert_permissions(&user, &["inventory-loans.create"])?;
+    let caller_id = user.user_uuid()?;
+    let cancelled = cancel_loan::execute(&state.pool, id, caller_id).await?;
+    write_circulation_audit(&state, user.user_id, "inventory-loans.cancel", cancelled.id).await;
+    Ok(ApiResponse::ok(cancelled))
 }
 
 #[utoipa::path(

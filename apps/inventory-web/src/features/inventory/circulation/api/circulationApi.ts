@@ -31,6 +31,13 @@ export const circulationApi = {
       }),
     ),
 
+  cancelLoan: (id: string): Promise<InventoryLoan> =>
+    unwrap(
+      inventoryClient.POST('/inventory/loans/{id}/cancel', {
+        params: { path: { id } },
+      }),
+    ),
+
   listHistories: (query?: HistoryListQuery) =>
     unwrapPage<InventoryHistory>(
       inventoryClient.GET('/inventory/histories', {

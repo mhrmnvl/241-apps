@@ -10,6 +10,12 @@ pub(in crate::modules::approvals) struct LockedLoan {
 }
 
 #[derive(FromRow)]
+pub(in crate::modules::approvals) struct LoanRequest {
+    pub requester_id: Uuid,
+    pub workflow_instance_id: Option<Uuid>,
+}
+
+#[derive(FromRow)]
 struct LockedUnitStatus {
     id: Uuid,
     status_id: Uuid,
@@ -20,9 +26,22 @@ pub(in crate::modules::approvals) struct LoanConsequenceParams<'a> {
     pub loan_status_id: Uuid,
     pub unit_status_id: Uuid,
     pub tx_type_id: Uuid,
-    pub log_id: Uuid,
+    pub operation_id: Uuid,
     pub caller_id: Uuid,
     pub note: &'a str,
+}
+
+pub(in crate::modules::approvals) async fn find_loan_request(
+    conn: &mut PgConnection,
+    loan_id: Uuid,
+) -> Result<Option<LoanRequest>, AppError> {
+    let row: Option<LoanRequest> = sqlx::query_as(
+        "SELECT requester_id, workflow_instance_id FROM inventory_loans WHERE id = $1",
+    )
+    .bind(loan_id)
+    .fetch_optional(conn)
+    .await?;
+    Ok(row)
 }
 
 pub(in crate::modules::approvals) async fn lock_loan(
@@ -85,7 +104,7 @@ pub(in crate::modules::approvals) async fn apply_loan_consequence(
 
     let op_keys: Vec<String> = locked_units
         .iter()
-        .map(|u| format!("{}:{}", params.log_id, u.id))
+        .map(|u| format!("{}:{}", params.operation_id, u.id))
         .collect();
     let prev_ids: Vec<Uuid> = locked_units.iter().map(|u| u.status_id).collect();
     let tx_ids = vec![params.tx_type_id; locked_units.len()];

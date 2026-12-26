@@ -353,8 +353,8 @@ async fn asset_dashboard_groups_active_units_and_excludes_soft_deleted_assets_an
             "total": 4,
             "byStatus": [
                 { "name": "Audit Khusus", "total": 1 },
-                { "name": "Available", "total": 2 },
-                { "name": "Loaned", "total": 1 }
+                { "name": "Dipinjam", "total": 1 },
+                { "name": "Tersedia", "total": 2 }
             ],
             "byCondition": [
                 { "name": "Baik", "total": 2 },
@@ -451,7 +451,7 @@ async fn dashboard_enforces_auth_permissions_body_limit_and_openapi(pool: PgPool
         .filter_map(Value::as_object)
         .map(serde_json::Map::len)
         .sum();
-    assert_eq!(op_count, 44);
+    assert_eq!(op_count, 45);
 
     let schemas = json["components"]["schemas"]
         .as_object()
