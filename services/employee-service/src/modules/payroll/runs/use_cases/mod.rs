@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::http::dto::{PayrollActorDto, PayrollRunDto};
+use super::dto::{PayrollActorDto, PayrollRunDto};
 use super::repo::RunWithTotalsRecord;
 use crate::clients::presence_lookup::MonthlyPresenceSummary;
 use crate::modules::employees::list_roster_user_ids;

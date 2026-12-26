@@ -8,7 +8,7 @@ use crate::modules::daily_records::domain::{
     CorrectableField, DailyPresenceDto, MonthlyPresenceSummaryDto, PresenceDayStatus,
     PresenceRecapDto, PresenceRecapRowDto, PresenceValueSource, RecapPeriodDto,
 };
-use crate::modules::daily_records::http::dto::{
+use crate::modules::daily_records::dto::{
     CreateDailyPresenceInput, DailyPresenceDetailDto, DailyPresenceHolderDto,
     DailyPresenceListItemDto, MyDailyPresenceDto, PresenceActorDto, PresenceCorrectionDto,
     UpdateDailyPresenceInput,

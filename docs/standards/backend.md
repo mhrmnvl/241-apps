@@ -6,7 +6,17 @@ Applies to `crates/service-kit` and every service under `services/`.
 
 - **Pattern:** Modular Vertical Slice + Pragmatic DDD.
 - **Encapsulation:** Each module's `mod.rs` exposes only `pub(crate) fn router()` (and explicitly shared domain value types when needed). `repo` and `use_cases` stay private inside the module so cross-module coupling fails at compile time.
-- **Dependencies point one way:** `http -> use_cases -> (domain + repo)`. `domain.rs` is pure Rust with zero `axum` or `sqlx` imports.
+- **Dependencies point one way:** `http -> use_cases -> (domain + repo)`. A layer never uses one above it, and `scripts/check-guardrails.py` refuses it:
+
+  | Layer       | Never uses                                             |
+  | ----------- | ------------------------------------------------------ |
+  | `domain`    | `axum`, `sqlx`, `reqwest`, `repo`, `use_cases`, `http` |
+  | `repo`      | `axum`, `reqwest`, `use_cases`, `http`                 |
+  | `use_cases` | `axum`, a query of `sqlx`, `http`                      |
+  | `http`      | a query of `sqlx`                                      |
+
+  Types that several layers share stand in `dto.rs` beside `domain.rs`, not under `http/`. A handler may call one read of `repo` when there is nothing to decide. An enum that a column stores as text gets `stored_as_text!(Name)` in `repo`; its `serde` names are the stored names.
+
 - **One business operation per file** inside `use_cases/`.
 
 ### Layout of a service

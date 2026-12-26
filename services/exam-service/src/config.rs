@@ -117,7 +117,7 @@ fn s3_from_lookup(env: &EnvReader) -> Result<S3StorageConfig, ConfigError> {
 fn parse_allowed_origins(raw: &str) -> Result<Vec<String>, ConfigError> {
     let mut origins = Vec::new();
     for entry in raw.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        let parsed = reqwest::Url::parse(entry)
+        let parsed = url::Url::parse(entry)
             .map_err(|err| ConfigError::Invalid("FRONTEND_URL", err.to_string()))?;
         if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
             return Err(ConfigError::Invalid(

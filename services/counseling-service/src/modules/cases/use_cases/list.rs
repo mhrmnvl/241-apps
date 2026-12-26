@@ -1,24 +1,12 @@
 use service_kit::error::AppError;
-use service_kit::pagination::{NormalizedPagination, SortOrder};
+use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
-use crate::modules::cases::domain::{CaseCategory, CaseSortBy, CaseStatus};
+use crate::modules::cases::domain::ListCasesFilter;
 use crate::modules::cases::repo;
 use crate::modules::cases::use_cases::dto::{CaseDto, map_case_dto};
 use crate::modules::cases::use_cases::resolve_user_names;
 use crate::state::CounselingState;
-
-#[derive(Debug, Clone, Default)]
-pub(crate) struct ListCasesFilter {
-    pub student_id: Option<Uuid>,
-    pub category: Option<CaseCategory>,
-    pub status: Option<CaseStatus>,
-    pub assigned_counselor_user_id: Option<Uuid>,
-    pub semester_id: Option<Uuid>,
-    pub search: Option<String>,
-    pub sort_by: CaseSortBy,
-    pub sort_order: SortOrder,
-}
 
 pub(crate) struct PagedCases {
     pub items: Vec<CaseDto>,

@@ -4,7 +4,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::super::domain::PatternAssignmentWindow;
-use super::super::http::dto::{WorkPatternAssignmentDto, WorkPatternAssignmentHolderDto};
+use super::super::dto::{WorkPatternAssignmentDto, WorkPatternAssignmentHolderDto};
 
 #[derive(FromRow)]
 pub(in crate::modules::work_patterns) struct WorkPatternAssignmentRow {

@@ -91,7 +91,7 @@ fn reset_origin(state: &IdentityState, role_codes: &[String]) -> String {
     if is_applicant(role_codes)
         && !is_staff(role_codes)
         && let Some(admission_cb) = state.config.sso_apps.get("admission")
-        && let Ok(parsed) = reqwest::Url::parse(admission_cb)
+        && let Ok(parsed) = url::Url::parse(admission_cb)
     {
         return parsed.origin().ascii_serialization();
     }

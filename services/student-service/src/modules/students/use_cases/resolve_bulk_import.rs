@@ -13,7 +13,7 @@ use crate::modules::students::domain::validation::{
     MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, validate_email, validate_phone,
     validate_required_text,
 };
-use crate::modules::students::http::import_export_dto::{
+use crate::modules::students::import_export_dto::{
     BulkImportResolveAction, BulkImportStudentRowDto, ResolveBulkImportConflictDto,
     ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };

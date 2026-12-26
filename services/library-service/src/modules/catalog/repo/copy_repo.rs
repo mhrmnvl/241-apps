@@ -4,7 +4,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::catalog::domain::{AcquisitionSource, BookCopy, CopyCondition, CopyStatus};
-use crate::modules::catalog::use_cases::manage_copies::{CreateCopyInput, UpdateCopyInput};
+use crate::modules::catalog::dto::{CreateCopyInput, UpdateCopyInput};
 
 #[derive(FromRow)]
 struct CopyRow {

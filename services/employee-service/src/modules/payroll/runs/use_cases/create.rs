@@ -5,7 +5,7 @@ use uuid::Uuid;
 use super::{compose_for_roster, enrich_one_run, load_active_roster};
 use crate::modules::payroll::audit::record_payroll_audit;
 use crate::modules::payroll::domain::PayrollRunKind;
-use crate::modules::payroll::runs::http::dto::{CreatePayrollRunInput, PayrollRunDto};
+use crate::modules::payroll::runs::dto::{CreatePayrollRunInput, PayrollRunDto};
 use crate::modules::payroll::runs::repo::{self, CreateRunParams};
 use crate::state::EmployeeState;
 

@@ -11,7 +11,7 @@ use crate::modules::letters::repo::LetterRecord;
 use crate::modules::letters::repo::LetterSettingsRecord;
 use crate::modules::letters::repo::issue_signers::resolve_signers_snapshot_in_tx;
 use crate::modules::letters::repo::queries::find_letter_by_id;
-use crate::modules::letters::use_cases::signer_people::SignerPeople;
+use crate::modules::letters::signer_people::SignerPeople;
 
 #[derive(FromRow)]
 struct LockedLetterIssueRow {

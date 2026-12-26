@@ -6,8 +6,8 @@ use uuid::Uuid;
 
 use crate::modules::ethics::EthicsSeverity;
 use crate::modules::incidents::domain::{IncidentKind, IncidentStatus};
+use crate::modules::incidents::dto::ListIncidentsFilter;
 use crate::modules::incidents::repo::{IncidentRecord, IncidentRecordRow};
-use crate::modules::incidents::use_cases::list::ListIncidentsFilter;
 
 pub(in crate::modules::incidents) struct EthicsRuleDefaults {
     pub severity: EthicsSeverity,

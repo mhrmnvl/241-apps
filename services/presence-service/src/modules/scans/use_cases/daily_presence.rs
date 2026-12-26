@@ -3,7 +3,7 @@ use jiff::civil::Date;
 use service_kit::error::AppError;
 use sqlx::{Postgres, Transaction};
 
-use super::super::http::dto::ScanResultDto;
+use super::super::dto::ScanResultDto;
 use super::preflight::{AcceptedHolder, Judgement};
 use crate::modules::daily_records::{
     UpsertScanCheckInInput, find_by_user_and_date_for_update_in_tx, record_scan_check_out_in_tx,

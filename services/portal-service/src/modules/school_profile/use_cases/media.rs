@@ -1,10 +1,8 @@
-use axum::response::Response;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::repo;
 use crate::modules::files::{self, PortalFileResponseDto};
-use crate::shared::upload::inline_image_response;
 use crate::shared::visibility::{AppKey, extract_editorial_file_ids};
 use crate::state::PortalState;
 
@@ -26,10 +24,10 @@ pub(crate) async fn upload_profile_image(
     .await
 }
 
-pub(crate) async fn stream_profile_media(
+pub(crate) async fn read_profile_media(
     state: &PortalState,
     file_id: Uuid,
-) -> Result<Response, AppError> {
+) -> Result<(Vec<u8>, String), AppError> {
     let row = repo::find_default_profile(&state.pool)
         .await?
         .ok_or_else(|| AppError::not_found("PROFILE_MEDIA_NOT_FOUND"))?;
@@ -48,5 +46,5 @@ pub(crate) async fn stream_profile_media(
         .await?
         .ok_or_else(|| AppError::not_found("PROFILE_MEDIA_NOT_FOUND"))?;
     let stored = state.storage.get(&file.storage_key).await?;
-    Ok(inline_image_response(stored.bytes, &file.mime_type))
+    Ok((stored.bytes, file.mime_type))
 }

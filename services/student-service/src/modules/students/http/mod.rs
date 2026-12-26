@@ -1,6 +1,5 @@
 pub(crate) mod crud_handlers;
 pub(crate) mod dto;
-pub(crate) mod import_export_dto;
 pub(crate) mod import_export_handlers;
 pub(crate) mod internal_dto;
 pub(crate) mod internal_handlers;
@@ -28,7 +27,7 @@ use crate::modules::students::domain::{
     StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentSortKey,
     StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
 };
-use crate::modules::students::http::import_export_dto::{
+use crate::modules::students::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
     BulkImportStudentsResponseDto, ResolveBulkImportConflictDto, ResolveBulkImportConflictsDto,
     ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,

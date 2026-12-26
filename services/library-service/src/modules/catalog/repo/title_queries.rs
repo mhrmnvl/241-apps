@@ -5,7 +5,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::catalog::domain::BookTitle;
-use crate::modules::catalog::use_cases::manage_titles::ListTitlesFilter;
+use crate::modules::catalog::dto::ListTitlesFilter;
 
 #[derive(FromRow)]
 struct TitleRow {

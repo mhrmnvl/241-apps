@@ -12,7 +12,8 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 use crate::modules::circulation::domain::{BookLoan, LoanSortBy, LoanStatus};
-use crate::modules::circulation::use_cases::list_loans::{ListLoansFilter, get_loan, list_loans};
+use crate::modules::circulation::dto::ListLoansFilter;
+use crate::modules::circulation::use_cases::list_loans::{get_loan, list_loans};
 use crate::modules::policy::domain::BorrowerType;
 use crate::state::LibraryState;
 

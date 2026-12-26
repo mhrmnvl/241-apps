@@ -7,7 +7,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::circulation::domain::{BookLoan, LoanStatus, ReturnCondition};
-use crate::modules::circulation::use_cases::list_loans::ListLoansFilter;
+use crate::modules::circulation::dto::ListLoansFilter;
 use crate::modules::policy::domain::BorrowerType;
 
 #[derive(FromRow)]

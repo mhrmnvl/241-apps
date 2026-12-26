@@ -9,7 +9,7 @@ use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::exam_sessions::domain::client_gate::parse_device_id_header;
+use super::client_headers::parse_device_id_header;
 use crate::modules::exam_sessions::dto::{
     SaveAnswerRequest, SaveAnswersBatchRequest, SaveAnswersBatchResponseDto, SavedAnswerAckDto,
     SubmitSessionRequest, SubmitSessionResponseDto,

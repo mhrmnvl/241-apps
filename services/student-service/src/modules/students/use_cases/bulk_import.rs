@@ -5,7 +5,7 @@ use tokio::task::spawn_blocking;
 use uuid::Uuid;
 
 use crate::modules::students::domain::bulk_import_validation::validate_import_row;
-use crate::modules::students::http::import_export_dto::{
+use crate::modules::students::import_export_dto::{
     BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
     BulkImportStudentsResponseDto,
 };

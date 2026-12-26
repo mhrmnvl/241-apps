@@ -23,7 +23,7 @@ pub async fn execute(
         if !can_open_app(&meta.key, &role_codes, &permissions) {
             continue;
         }
-        let origin = reqwest::Url::parse(callback)
+        let origin = url::Url::parse(callback)
             .map_or_else(|_| callback.clone(), |u| u.origin().ascii_serialization());
         out.push(SsoAppResponseDto {
             key: meta.key.clone(),

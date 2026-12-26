@@ -73,6 +73,7 @@ tower-http = { version = "0.7", default-features = false, features = ["catch-pan
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "fmt", "json", "std"] }
 unicode-normalization = "0.1.26"
+url = "2"
 utoipa = { version = "6", default-features = false, features = ["axum_extras", "jiff_0_2", "macros", "uuid"] }
 uuid = { version = "1", features = ["serde", "v4"] }
 wiremock = "0.6"

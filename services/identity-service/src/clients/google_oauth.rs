@@ -102,7 +102,7 @@ impl GoogleOAuthPort for HttpGoogleOAuthClient {
         state: Option<&str>,
         callback_override: Option<&str>,
     ) -> Result<String, AppError> {
-        let mut url = reqwest::Url::parse(&self.auth_url)
+        let mut url = url::Url::parse(&self.auth_url)
             .map_err(|_| AppError::internal("invalid Google auth URL"))?;
         let redirect_uri = callback_override.unwrap_or(&self.cfg.callback_url);
         {

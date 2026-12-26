@@ -1,35 +1,12 @@
-use jiff::civil::Date;
-use serde::Deserialize;
 use service_kit::error::AppError;
-use service_kit::patch::PatchField;
 use sqlx::PgPool;
-use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::catalog::domain::{
-    AcquisitionSource, BookCopy, CopyCondition, CopyStatus, normalize_optional, require_non_empty,
+    BookCopy, CopyStatus, normalize_optional, require_non_empty,
 };
+use crate::modules::catalog::dto::{CreateCopyInput, UpdateCopyInput};
 use crate::modules::catalog::repo::{copy_repo, title_queries};
-
-#[derive(Debug, Clone, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct CreateCopyInput {
-    pub copy_code: String,
-    pub condition: CopyCondition,
-    pub acquisition_source: AcquisitionSource,
-    pub acquired_at: Option<Date>,
-    pub notes: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateCopyInput {
-    pub condition: Option<CopyCondition>,
-    pub status: Option<CopyStatus>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub notes: PatchField<String>,
-}
 
 pub async fn list_copies_by_title(
     pool: &PgPool,

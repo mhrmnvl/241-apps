@@ -8,9 +8,9 @@ use service_kit::pagination::{PaginationParams, SortOrder};
 use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
+use crate::modules::letters::domain::ListLettersFilter;
 use crate::modules::letters::domain::{CreateLetterInput, UpdateLetterInput};
 use crate::modules::letters::http::dto::ListLettersQuery;
-use crate::modules::letters::use_cases::list::ListLettersFilter;
 use crate::modules::letters::use_cases::{
     LetterDetailDto, LetterSummaryDto, create, delete, get, list, update,
 };

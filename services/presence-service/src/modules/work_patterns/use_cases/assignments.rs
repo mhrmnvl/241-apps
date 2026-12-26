@@ -1,7 +1,7 @@
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::super::http::dto::{
+use super::super::dto::{
     CreateWorkPatternAssignmentInput, WorkPatternAssignmentDto, WorkPatternAssignmentHolderDto,
 };
 use super::super::repo;

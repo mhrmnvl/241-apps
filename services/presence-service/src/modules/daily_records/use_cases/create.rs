@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::super::domain::DailyPresenceRow;
 use super::super::domain::correction::validate_optional_note;
-use super::super::http::dto::{CreateDailyPresenceInput, DailyPresenceDto};
+use super::super::dto::{CreateDailyPresenceInput, DailyPresenceDto};
 use super::super::repo;
 use super::super::repo::commands::InsertManualParams;
 use crate::modules::credentials::domain::validate_reason;

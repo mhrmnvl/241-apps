@@ -9,9 +9,9 @@ use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::catalog::domain::BookCopy;
+use crate::modules::catalog::dto::{CreateCopyInput, UpdateCopyInput};
 use crate::modules::catalog::use_cases::manage_copies::{
-    CreateCopyInput, UpdateCopyInput, create_copy, delete_copy, find_copy_by_code,
-    list_copies_by_title, update_copy,
+    create_copy, delete_copy, find_copy_by_code, list_copies_by_title, update_copy,
 };
 use crate::state::LibraryState;
 

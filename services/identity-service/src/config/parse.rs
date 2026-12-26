@@ -105,7 +105,7 @@ pub fn parse_sso_apps(value: &str) -> Result<HashMap<String, String>, ConfigErro
                 format!("duplicate app: {key}"),
             ));
         }
-        reqwest::Url::parse(url)
+        url::Url::parse(url)
             .map_err(|_| ConfigError::Invalid("SSO_APPS", format!("invalid url for {key}")))?;
         apps.insert(key.to_owned(), url.to_owned());
     }
@@ -135,7 +135,7 @@ pub(crate) fn parse_frontend_urls(
         ));
     }
     for url in &urls {
-        if url != "*" && reqwest::Url::parse(url).is_err() {
+        if url != "*" && url::Url::parse(url).is_err() {
             return Err(ConfigError::Invalid(
                 "FRONTEND_URL",
                 format!("invalid url: {url}"),

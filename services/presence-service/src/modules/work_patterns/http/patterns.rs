@@ -8,11 +8,11 @@ use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
-use super::super::use_cases;
-use super::dto::{
+use super::super::dto::{
     CreateWorkPatternInput, ReplaceWorkPatternDaysInput, UpdateWorkPatternInput, WorkPatternDayDto,
     WorkPatternDto, WorkPatternWithDaysDto,
 };
+use super::super::use_cases;
 use crate::state::PresenceState;
 
 pub(super) fn router() -> Router<PresenceState> {

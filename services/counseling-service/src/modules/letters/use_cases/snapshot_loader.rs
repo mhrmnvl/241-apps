@@ -6,7 +6,7 @@ use crate::modules::letters::domain::{
     LetterSignerSnapshotDto, LetterStatus, LetterheadDto, SignerPosition,
 };
 use crate::modules::letters::repo::{self, LetterRecord};
-use crate::modules::letters::use_cases::signer_people::SignerPeople;
+use crate::modules::letters::signer_people::SignerPeople;
 use crate::state::CounselingState;
 
 async fn resolve_live_signer(

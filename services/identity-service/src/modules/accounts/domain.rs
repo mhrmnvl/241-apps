@@ -105,7 +105,7 @@ pub struct AccountProvisionResultResponseDto {
     pub id: String,
 }
 
-#[derive(Debug, Serialize, ToSchema, sqlx::FromRow)]
+#[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountLookupResponseDto {
     pub username_taken: bool,

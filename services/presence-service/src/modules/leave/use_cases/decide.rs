@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{LeaveRequestStatus, validate_decision_reason};
-use super::super::http::dto::{LeaveRequestDto, RejectLeaveRequestInput};
+use super::super::dto::{LeaveRequestDto, RejectLeaveRequestInput};
 use super::super::repo::decisions::{lock_request_for_update_in_tx, update_decision_in_tx};
 use super::super::repo::requests::{find_days_for_request, find_request_with_type};
 use super::build_leave_request_dto;

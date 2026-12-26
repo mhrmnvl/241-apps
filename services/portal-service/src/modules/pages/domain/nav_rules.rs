@@ -51,7 +51,7 @@ fn validate_external_url(raw: &str) -> Result<String, AppError> {
             .with("max", 500));
     }
     let parsed =
-        reqwest::Url::parse(trimmed).map_err(|_| AppError::bad_request("INVALID_EXTERNAL_URL"))?;
+        url::Url::parse(trimmed).map_err(|_| AppError::bad_request("INVALID_EXTERNAL_URL"))?;
     if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
         return Err(AppError::bad_request("INVALID_EXTERNAL_URL"));
     }

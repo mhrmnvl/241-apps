@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use super::super::domain::{ScanDirection, ScanOutcome, ScanReplayRow, ScanWithDeviceRow};
+use super::domain::{ScanDirection, ScanOutcome, ScanReplayRow, ScanWithDeviceRow};
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::{DailyPresenceRow, PresenceDayStatus};
 use service_kit::profiles::NameProfile;

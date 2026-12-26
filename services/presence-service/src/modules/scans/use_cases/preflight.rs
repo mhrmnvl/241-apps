@@ -6,7 +6,7 @@ use uuid::Uuid;
 use super::super::domain::{
     DUPLICATE_SCAN_WINDOW_SECONDS, ScanOutcome, is_duplicate_scan, local_date_in_tz,
 };
-use super::super::http::dto::{ScanPersonDto, ScanResultDto};
+use super::super::dto::{ScanPersonDto, ScanResultDto};
 use super::super::repo;
 use super::{PERIOD_CLOSED_REASON, reject_with};
 use crate::modules::attendance_periods;

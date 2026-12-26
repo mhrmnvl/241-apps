@@ -52,7 +52,7 @@ struct RawOAuthState {
 }
 
 pub fn normalize_origin(value: &str) -> Option<String> {
-    reqwest::Url::parse(value)
+    url::Url::parse(value)
         .ok()
         .map(|u| u.origin().ascii_serialization())
 }
@@ -122,14 +122,14 @@ pub fn build_callback_url(
 ) -> String {
     let base = if outcome == Some(OAuthOutcome::SignupDisabled) {
         origin
-            .and_then(|o| reqwest::Url::parse(&format!("{}/", o.trim_end_matches('/'))).ok())
-            .or_else(|| reqwest::Url::parse(fallback_url).ok())
+            .and_then(|o| url::Url::parse(&format!("{}/", o.trim_end_matches('/'))).ok())
+            .or_else(|| url::Url::parse(fallback_url).ok())
     } else {
         origin
             .and_then(|o| {
-                reqwest::Url::parse(&format!("{}/oauth/callback", o.trim_end_matches('/'))).ok()
+                url::Url::parse(&format!("{}/oauth/callback", o.trim_end_matches('/'))).ok()
             })
-            .or_else(|| reqwest::Url::parse(fallback_url).ok())
+            .or_else(|| url::Url::parse(fallback_url).ok())
     };
     let Some(mut url) = base else {
         return fallback_url.to_owned();

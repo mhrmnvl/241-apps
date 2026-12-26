@@ -5,7 +5,7 @@ use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 
-use super::dto::{CreatePayrollRunInput, PayrollRunDto, PayrollRunQuery, parse_run_query};
+use super::super::dto::{CreatePayrollRunInput, PayrollRunDto, PayrollRunQuery, parse_run_query};
 use crate::modules::payroll::audit::assert_payroll_permission;
 use crate::modules::payroll::error::{parse_json_body, parse_uuid_param};
 use crate::modules::payroll::runs::use_cases;

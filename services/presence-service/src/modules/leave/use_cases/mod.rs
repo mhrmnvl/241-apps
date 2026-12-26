@@ -11,7 +11,7 @@ use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::domain::{LeaveRequestRow, LeaveTypeSummary};
-use super::http::dto::{LeaveActorDto, LeaveRequestDto, LeaveRequestTypeSummaryDto};
+use super::dto::{LeaveActorDto, LeaveRequestDto, LeaveRequestTypeSummaryDto};
 use service_kit::profiles::NameProfile;
 
 pub(super) fn build_leave_request_dto(

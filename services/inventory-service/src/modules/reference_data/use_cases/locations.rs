@@ -1,44 +1,12 @@
-use serde::Deserialize;
 use service_kit::error::AppError;
-use service_kit::patch::PatchField;
 use sqlx::PgPool;
-use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::reference_data::domain::{
     InventoryLocationDto, optional_trimmed_len, patch_trimmed_len, require_trimmed_len,
 };
+use crate::modules::reference_data::dto::{CreateLocationInput, UpdateLocationInput};
 use crate::modules::reference_data::repo;
-
-#[derive(Debug, Clone, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct CreateLocationInput {
-    pub code: String,
-    pub name: String,
-    pub building: Option<String>,
-    pub room: Option<String>,
-    pub rack: Option<String>,
-    pub description: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct UpdateLocationInput {
-    pub code: Option<String>,
-    pub name: Option<String>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub building: PatchField<String>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub room: PatchField<String>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub rack: PatchField<String>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub description: PatchField<String>,
-}
 
 pub(in crate::modules::reference_data) async fn list(
     pool: &PgPool,

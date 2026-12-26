@@ -4,30 +4,16 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use serde::Serialize;
 use service_kit::error::AppError;
-use service_kit::pagination::{NormalizedPagination, SortOrder};
+use service_kit::pagination::NormalizedPagination;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::ethics::EthicsSeverity;
-use crate::modules::incidents::domain::{IncidentKind, IncidentSortBy, IncidentStatus};
+use crate::modules::incidents::domain::{IncidentKind, IncidentStatus};
+use crate::modules::incidents::dto::ListIncidentsFilter;
 use crate::modules::incidents::repo::{self, IncidentRecord};
 use crate::modules::incidents::use_cases::resolve_user_names;
 use crate::state::CounselingState;
-
-#[derive(Debug, Clone, Default)]
-pub(crate) struct ListIncidentsFilter {
-    pub kind: Option<IncidentKind>,
-    pub student_id: Option<Uuid>,
-    pub classroom_id: Option<Uuid>,
-    pub semester_id: Option<Uuid>,
-    pub severity: Option<EthicsSeverity>,
-    pub status: Option<IncidentStatus>,
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
-    pub search: Option<String>,
-    pub sort_by: IncidentSortBy,
-    pub sort_order: SortOrder,
-}
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

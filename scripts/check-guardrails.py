@@ -314,6 +314,43 @@ def check_request_names(root: pathlib.Path, known: dict | None = None) -> list[s
     return errors
 
 
+LAYER_LIMITS = {
+    "domain": (("axum::", "sqlx::", "reqwest::"), ("repo", "use_cases", "http")),
+    "repo": (("axum::", "reqwest::"), ("use_cases", "http")),
+    "use_cases": (("axum::", "sqlx::query"), ("http",)),
+    "http": (("sqlx::query",), ()),
+}
+
+
+def find_layer(rel: pathlib.PurePosixPath) -> str | None:
+    for part in rel.parts[4:]:
+        name = part.removesuffix(".rs")
+        if name.endswith("_domain"):
+            return "domain"
+        if name in LAYER_LIMITS or name == "dto":
+            return name
+    return None
+
+
+def check_layers(root: pathlib.Path) -> list[str]:
+    errors = []
+    for path in sorted(root.glob("services/*/src/modules/**/*.rs")):
+        rel = pathlib.PurePosixPath(path.relative_to(root).as_posix())
+        layer = find_layer(rel)
+        if layer not in LAYER_LIMITS or path.stem.endswith("tests"):
+            continue
+        source = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        packages, layers = LAYER_LIMITS[layer]
+        used = [name.removesuffix("::") for name in packages if name in source]
+        used += [
+            name
+            for name in layers
+            if re.search(rf"\b(?:crate|super|self)::(?:\w+::)*{name}\b", source)
+        ]
+        errors += [f"{rel}: {layer} must not use {name}" for name in used]
+    return errors
+
+
 def check_duration_names(root: pathlib.Path) -> list[str]:
     return [
         f"{path.relative_to(root)}: {name} has the unit in its name, write it in the value (60s, 15m)"
@@ -444,6 +481,7 @@ def main() -> int:
         + check_table_writers(root)
         + check_request_names(root)
         + check_duration_names(root)
+        + check_layers(root)
         + check_endpoint_callers(root)
     )
     if errors:
