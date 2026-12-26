@@ -2344,6 +2344,67 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_AttendanceClassroomDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "canManage": {
+                  "type": "boolean"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "gradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeLevel": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "gradeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "canManage"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_AttendanceTrendDto": {
         "properties": {
           "data": {
@@ -3360,6 +3421,46 @@
         },
         "required": [
           "saved"
+        ],
+        "type": "object"
+      },
+      "AttendanceClassroomDto": {
+        "properties": {
+          "canManage": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "gradeId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeLevel": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "gradeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "canManage"
         ],
         "type": "object"
       },
@@ -10852,6 +10953,45 @@
           },
           "422": {
             "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Attendances"
+        ]
+      }
+    },
+    "/attendances/classrooms": {
+      "get": {
+        "operationId": "handle_list_attendance_classrooms",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_AttendanceClassroomDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "tags": [

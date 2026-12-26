@@ -1,14 +1,10 @@
-use service_kit::access_control::assert_permissions;
+pub(crate) use service_kit::access_control::has_permission;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::clients::academic::{AcademicLookupPort, TeachingPair};
 use crate::clients::employee::EmployeeLookupPort;
-
-pub(crate) fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
-    assert_permissions(user, &[code]).is_ok()
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum TeacherScopeResult {

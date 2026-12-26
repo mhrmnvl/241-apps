@@ -4,8 +4,12 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use service_kit::error::AppError;
+use service_kit::text::class_cmp;
 use service_kit::time::parse_flexible_date;
 use uuid::Uuid;
+
+use super::dto::AttendanceClassroomDto;
+use crate::clients::academic_lookup::SupervisedClassroom;
 
 pub(crate) fn parse_iso_date(raw: &str) -> Result<Date, AppError> {
     parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("INVALID_DATE"))
@@ -75,6 +79,25 @@ pub(crate) fn validate_bulk_enrollment_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, Ap
         }
     }
     Ok(ids.to_vec())
+}
+
+pub(crate) fn classroom_choices(
+    rooms: Vec<SupervisedClassroom>,
+    can_manage: impl Fn(Uuid) -> bool,
+) -> Vec<AttendanceClassroomDto> {
+    let mut choices: Vec<AttendanceClassroomDto> = rooms
+        .into_iter()
+        .map(|room| AttendanceClassroomDto {
+            id: room.id,
+            code: room.code,
+            grade_id: room.grade_id,
+            grade_name: room.grade_name,
+            grade_level: room.grade_level,
+            can_manage: can_manage(room.id),
+        })
+        .collect();
+    choices.sort_by(|a, b| class_cmp(&a.code, &b.code).then_with(|| a.id.cmp(&b.id)));
+    choices
 }
 
 #[cfg(test)]

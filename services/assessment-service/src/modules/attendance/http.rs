@@ -3,11 +3,11 @@ use axum::routing::{get, post};
 use utoipa::OpenApi;
 
 use super::dto::{
-    AttendanceBulkResultDto, AttendanceClassroomRefDto, AttendanceDto, AttendanceEnrollmentDto,
-    AttendanceRecapDto, AttendanceScheduleDto, AttendanceStudentRefDto, AttendanceSubjectRefDto,
-    AttendanceSuggestedStatus, AttendanceSuggestionItemDto, AttendanceSuggestionsDto,
-    AttendanceTeachingAssignmentDto, AttendanceTrendDto, AttendanceUserDto,
-    AttendanceUserProfileDto, ClassAttendanceRecapDto,
+    AttendanceBulkResultDto, AttendanceClassroomDto, AttendanceClassroomRefDto, AttendanceDto,
+    AttendanceEnrollmentDto, AttendanceRecapDto, AttendanceScheduleDto, AttendanceStudentRefDto,
+    AttendanceSubjectRefDto, AttendanceSuggestedStatus, AttendanceSuggestionItemDto,
+    AttendanceSuggestionsDto, AttendanceTeachingAssignmentDto, AttendanceTrendDto,
+    AttendanceUserDto, AttendanceUserProfileDto, ClassAttendanceRecapDto,
 };
 use super::http_crud;
 use super::http_dto::{BulkAttendanceRecordRequest, BulkUpsertAttendanceRequest};
@@ -21,6 +21,7 @@ use crate::state::AssessmentState;
         http_crud::handle_list_attendances,
         http_crud::handle_list_my_attendances,
         http_crud::handle_get_attendance,
+        http_crud::handle_list_classrooms,
         http_reports::handle_bulk_upsert,
         http_reports::handle_recap,
         http_reports::handle_trend,
@@ -30,6 +31,7 @@ use crate::state::AssessmentState;
         AttendanceStatus,
         AttendanceSubjectRefDto,
         AttendanceClassroomRefDto,
+        AttendanceClassroomDto,
         AttendanceTeachingAssignmentDto,
         AttendanceScheduleDto,
         AttendanceUserProfileDto,
@@ -56,6 +58,10 @@ pub(crate) fn router() -> Router<AssessmentState> {
         .route(
             "/attendances/me",
             get(http_crud::handle_list_my_attendances),
+        )
+        .route(
+            "/attendances/classrooms",
+            get(http_crud::handle_list_classrooms),
         )
         .route("/attendances/{id}", get(http_crud::handle_get_attendance))
 }

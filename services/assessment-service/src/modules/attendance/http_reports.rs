@@ -5,6 +5,7 @@ use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 
+use super::access::{PERM_MANAGE, PERM_READ};
 use super::dto::{
     AttendanceBulkResultDto, AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto,
 };
@@ -31,7 +32,7 @@ pub(crate) async fn handle_bulk_upsert(
     State(state): State<AssessmentState>,
     Json(body): Json<BulkUpsertAttendanceRequest>,
 ) -> Result<ApiResponse<AttendanceBulkResultDto>, AppError> {
-    assert_permissions(&user, &["attendances.manage"])?;
+    assert_permissions(&user, &[PERM_MANAGE])?;
     let items: Vec<BulkAttendanceUpsertItem> = body
         .records
         .into_iter()
@@ -42,7 +43,8 @@ pub(crate) async fn handle_bulk_upsert(
         })
         .collect();
     let result =
-        use_cases::bulk_upsert_attendances(&state, &body.date, body.schedule_id, items).await?;
+        use_cases::bulk_upsert_attendances(&state, &user, &body.date, body.schedule_id, items)
+            .await?;
     Ok(ApiResponse::created(result))
 }
 
@@ -60,9 +62,10 @@ pub(crate) async fn handle_recap(
     State(state): State<AssessmentState>,
     Query(query): Query<AttendanceRecapQuery>,
 ) -> Result<ApiResponse<ClassAttendanceRecapDto>, AppError> {
-    assert_permissions(&user, &["attendances.read"])?;
+    assert_permissions(&user, &[PERM_READ])?;
     let recap = use_cases_reports::get_attendance_recap(
         &state,
+        &user,
         &parse_classroom_ids(&query.classroom_ids)?,
         query.semester_id,
         query.month,
@@ -86,10 +89,11 @@ pub(crate) async fn handle_trend(
     State(state): State<AssessmentState>,
     Query(query): Query<AttendanceTrendQuery>,
 ) -> Result<ApiResponse<Vec<AttendanceTrendDto>>, AppError> {
-    assert_permissions(&user, &["attendances.read"])?;
+    assert_permissions(&user, &[PERM_READ])?;
     let classroom_ids = parse_classroom_ids(&query.classroom_ids)?;
     let points =
-        use_cases_reports::get_attendance_trend(&state, &classroom_ids, query.semester_id).await?;
+        use_cases_reports::get_attendance_trend(&state, &user, &classroom_ids, query.semester_id)
+            .await?;
     Ok(ApiResponse::ok(points))
 }
 
@@ -107,9 +111,10 @@ pub(crate) async fn handle_suggestions(
     State(state): State<AssessmentState>,
     Query(query): Query<AttendanceSuggestionQuery>,
 ) -> Result<ApiResponse<AttendanceSuggestionsDto>, AppError> {
-    assert_permissions(&user, &["attendances.read"])?;
+    assert_permissions(&user, &[PERM_READ])?;
     let result = use_cases_reports::get_attendance_suggestions(
         &state,
+        &user,
         query.classroom_id,
         query.semester_id,
         &query.date,

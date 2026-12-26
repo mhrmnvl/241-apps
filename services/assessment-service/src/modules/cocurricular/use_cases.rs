@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use service_kit::access_control::assert_permissions;
+pub(super) use service_kit::access_control::has_permission;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
@@ -23,10 +23,6 @@ pub(super) struct Access {
     pub can_read: bool,
     pub can_manage: bool,
     pub manage_all: bool,
-}
-
-pub(super) fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
-    assert_permissions(user, &[code]).is_ok()
 }
 
 pub(super) async fn access_of(

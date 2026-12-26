@@ -1,4 +1,4 @@
-use service_kit::access_control::assert_permissions;
+pub(crate) use service_kit::access_control::has_permission;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
@@ -35,10 +35,6 @@ pub(crate) struct PrintHeaderData {
     pub school: PrintSchoolHeader,
     pub classroom: Option<ClassroomDetail>,
     pub default_passing_score: i32,
-}
-
-pub(crate) fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
-    assert_permissions(user, &[code]).is_ok()
 }
 
 pub(crate) async fn ensure_homeroom_access(

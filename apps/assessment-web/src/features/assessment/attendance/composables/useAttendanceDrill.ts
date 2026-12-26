@@ -7,16 +7,14 @@ import {
   gradeIdOf,
   gradeLabelOf,
   gradeLevelOf,
-  type Classroom,
+  type ScopedClassroom,
 } from '@/features/lookup/classroom'
-import type { Semester } from '@/features/lookup/semester'
 import { studentApi } from '@/features/lookup/student'
 import { attendanceQueryKeys } from '../queryKeys'
 import type { ClassroomDrillRow, GradeDrillRow } from '../types'
 
 export function useAttendanceDrill(options: {
-  semesters: Ref<Semester[]>
-  classrooms: Ref<Classroom[]>
+  classrooms: Ref<ScopedClassroom[]>
   selectedSemesterId: Ref<string>
   canStudents: Ref<boolean>
 }) {
@@ -39,23 +37,9 @@ export function useAttendanceDrill(options: {
     return 'grade'
   })
 
-  const activeSemester = computed(
-    () =>
-      options.semesters.value.find(
-        (s) => s.id === options.selectedSemesterId.value,
-      ) ?? null,
-  )
-  const semesterClassrooms = computed(() =>
-    options.classrooms.value.filter(
-      (c) =>
-        !activeSemester.value ||
-        c.academicYearId === activeSemester.value.academicYearId,
-    ),
-  )
-
   const gradeRows = computed<GradeDrillRow[]>(() => {
     const grouped = new Map<string, Set<string>>()
-    for (const c of semesterClassrooms.value) {
+    for (const c of options.classrooms.value) {
       const id = gradeIdOf(c)
       const set = grouped.get(id) ?? new Set<string>()
       set.add(c.id)
@@ -78,7 +62,7 @@ export function useAttendanceDrill(options: {
 
   const classroomRows = computed<ClassroomDrillRow[]>(() =>
     filterClassroomsByGrade(
-      semesterClassrooms.value,
+      options.classrooms.value,
       activeGradeId.value ?? '',
       '',
     )

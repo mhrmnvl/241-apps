@@ -2,7 +2,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { classroomApi } from '@/features/lookup/classroom/api/classroomApi'
 import { semesterApi } from '@/features/lookup/semester/api/semesterApi'
 import { attendanceApi } from '../api/attendanceApi'
 import AttendanceRecapView from './AttendanceRecapView.vue'
@@ -23,19 +22,16 @@ vi.mock('@/features/lookup/semester/api/semesterApi', () => ({
   semesterApi: { listAll: vi.fn() },
 }))
 
-vi.mock('@/features/lookup/classroom/api/classroomApi', () => ({
-  classroomApi: { listAll: vi.fn() },
-}))
-
 vi.mock('../api/attendanceApi', () => ({
   attendanceApi: {
+    listClassrooms: vi.fn(),
     getRecap: vi.fn(),
     getMonthlyTrend: vi.fn(),
   },
 }))
 
 const mockedSemesters = vi.mocked(semesterApi.listAll)
-const mockedClassrooms = vi.mocked(classroomApi.listAll)
+const mockedClassrooms = vi.mocked(attendanceApi.listClassrooms)
 const mockedGetRecap = vi.mocked(attendanceApi.getRecap)
 const mockedGetTrend = vi.mocked(attendanceApi.getMonthlyTrend)
 
@@ -52,14 +48,10 @@ const semester = {
 const classroom = {
   id: 'cls-1',
   code: '7A',
-  displayName: '7A',
-  academicYearId: 'ay-1',
-  academicYear: { id: 'ay-1', name: '2026/2027', isActive: true },
   gradeId: 'grd-1',
-  grade: { id: 'grd-1', level: 7, name: 'Kelas 7', isActive: true },
-  capacity: 30,
-  isActive: true,
-  classroomSupervisors: [],
+  gradeName: 'VII',
+  gradeLevel: 7,
+  canManage: false,
 }
 
 function mountView() {
@@ -81,7 +73,6 @@ describe('AttendanceRecapView', () => {
 
   it('shows inline permission alert and never calls /attendances/recap when semesters.read is absent', async () => {
     granted.add('attendances.read')
-    granted.add('classrooms.read')
 
     const wrapper = mountView()
     await flushPromises()
@@ -96,7 +87,6 @@ describe('AttendanceRecapView', () => {
   it('renders recap table without NIS column and uses Cari nama siswa search label', async () => {
     granted.add('attendances.read')
     granted.add('semesters.read')
-    granted.add('classrooms.read')
 
     mockedSemesters.mockResolvedValue([semester])
     mockedClassrooms.mockResolvedValue([classroom])
@@ -143,7 +133,7 @@ describe('AttendanceRecapView', () => {
   })
 
   it('asks for every classroom in one recap and one trend request', async () => {
-    for (const code of ['attendances', 'semesters', 'classrooms']) {
+    for (const code of ['attendances', 'semesters']) {
       granted.add(`${code}.read`)
     }
     mockedSemesters.mockResolvedValue([semester])
@@ -157,6 +147,7 @@ describe('AttendanceRecapView', () => {
     mountView()
     await flushPromises()
 
+    expect(mockedClassrooms).toHaveBeenCalledWith('sem-1')
     expect(mockedGetRecap).toHaveBeenCalledTimes(1)
     expect(mockedGetRecap.mock.calls[0]?.[0]).toMatchObject({
       classroomIds: 'cls-1,cls-2',

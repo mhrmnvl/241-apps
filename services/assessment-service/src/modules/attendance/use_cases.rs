@@ -3,6 +3,7 @@ use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
 use uuid::Uuid;
 
+use super::access::{ensure_can_list, ensure_can_read_enrollment, ensure_can_record};
 use super::decorate::decorate_attendances;
 use super::domain::{parse_iso_date, resolve_enrollment_filter, validate_bulk_enrollment_ids};
 use super::dto::{AttendanceBulkResultDto, AttendanceDto};
@@ -24,6 +25,16 @@ pub(crate) struct AttendanceListFilter {
 }
 
 pub(crate) async fn list_attendances(
+    state: &AssessmentState,
+    user: &AuthenticatedUser,
+    filter: &AttendanceListFilter,
+    page: NormalizedPagination,
+) -> Result<(Vec<AttendanceDto>, i64), AppError> {
+    ensure_can_list(state, user, filter).await?;
+    find_attendances(state, filter, page).await
+}
+
+async fn find_attendances(
     state: &AssessmentState,
     filter: &AttendanceListFilter,
     page: NormalizedPagination,
@@ -68,16 +79,18 @@ pub(crate) async fn list_my_attendances(
         return Ok((Vec::new(), 0));
     };
     filter.student = Some(student_id);
-    list_attendances(state, &filter, page).await
+    find_attendances(state, &filter, page).await
 }
 
 pub(crate) async fn get_attendance(
     state: &AssessmentState,
+    user: &AuthenticatedUser,
     id: Uuid,
 ) -> Result<AttendanceDto, AppError> {
     let row = repo::find_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found("ATTENDANCE_NOT_FOUND"))?;
+    ensure_can_read_enrollment(state, user, row.enrollment_id).await?;
     decorate_attendances(state, vec![row])
         .await?
         .into_iter()
@@ -87,6 +100,7 @@ pub(crate) async fn get_attendance(
 
 pub(crate) async fn bulk_upsert_attendances(
     state: &AssessmentState,
+    user: &AuthenticatedUser,
     date_raw: &str,
     schedule_id: Option<Uuid>,
     records: Vec<BulkAttendanceUpsertItem>,
@@ -99,6 +113,7 @@ pub(crate) async fn bulk_upsert_attendances(
     if active_count != expected {
         return Err(AppError::bad_request("STUDENT_NOT_IN_CLASS"));
     }
+    ensure_can_record(state, user, &unique_ids).await?;
     let saved = repo_bulk::bulk_upsert_tx(&state.pool, date, schedule_id, &records).await?;
     Ok(AttendanceBulkResultDto { saved })
 }

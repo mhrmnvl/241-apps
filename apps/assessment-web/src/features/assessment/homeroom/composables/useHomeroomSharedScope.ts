@@ -5,8 +5,7 @@ import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   buildGradeFilterOptions,
   filterClassroomsByGrade,
-  type ScopedClassroom,
-  type ScopedClassroomOption,
+  toScopedClassrooms,
 } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import {
@@ -22,17 +21,6 @@ const sharedGradeId = ref(EVERY_GRADE)
 const sharedClassroomId = ref(EVERY_CLASSROOM)
 const initializedUserId = ref<string | null>(null)
 const defaultApplied = ref(false)
-
-function toScopedClassrooms(list: ScopedClassroomOption[]): ScopedClassroom[] {
-  return list.map((c) => ({
-    ...c,
-    name: c.name ?? null,
-    grade:
-      c.gradeName == null
-        ? null
-        : { level: c.gradeLevel ?? 0, name: c.gradeName },
-  }))
-}
 
 export function useHomeroomSharedScope() {
   const { user } = useAuthSession()
