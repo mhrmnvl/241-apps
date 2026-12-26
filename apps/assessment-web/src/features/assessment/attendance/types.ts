@@ -2,6 +2,8 @@ import type { components } from '@mts241alikhlash/assessment-api'
 
 export type AttendanceStatus = components['schemas']['AttendanceStatus']
 export type Attendance = components['schemas']['AttendanceDto']
+export type AttendanceClassroom =
+  components['schemas']['AttendanceClassroomDto']
 export type AttendanceRecapItem = components['schemas']['AttendanceRecapDto']
 export type ClassAttendanceRecap =
   components['schemas']['ClassAttendanceRecapDto']

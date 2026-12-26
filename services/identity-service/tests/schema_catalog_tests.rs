@@ -33,9 +33,9 @@ async fn migration_seeds_lightweight_reference_rows_and_enforces_enum_checks(
 }
 
 #[test]
-fn catalog_merges_466_unique_permissions_35_roles_and_13_sso_apps() {
+fn catalog_merges_468_unique_permissions_35_roles_and_13_sso_apps() {
     let perms = catalog::system_permissions();
-    assert_eq!(perms.len(), 466);
+    assert_eq!(perms.len(), 468);
     assert_eq!(catalog::break_glass_role_code(), "SUPER_ADMIN");
     assert_eq!(catalog::applicant_role_code(), "APPLICANT");
     assert_eq!(catalog::native_exam_role_codes(), &["STUDENT", "TEACHER"]);
@@ -246,6 +246,29 @@ async fn existing_operator_and_principal_lose_only_the_loan_decision(pool: PgPoo
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn an_existing_subject_teacher_no_longer_records_attendance(pool: PgPool) -> TestResult {
+    let migration = include_str!("../migrations/0011_teachers_read_attendance.sql");
+    let record = "attendances.manage".to_owned();
+    catalog::sync::sync_catalog(&pool).await?;
+    sqlx::query(
+        "INSERT INTO role_permissions (role_id, permission_id)
+         SELECT r.id, p.id FROM roles r, permissions p WHERE r.code = 'TEACHER' AND p.code = $1",
+    )
+    .bind(&record)
+    .execute(&pool)
+    .await?;
+    let before = grants_of(&pool, "TEACHER").await?;
+    sqlx::raw_sql(migration).execute(&pool).await?;
+    let teacher = grants_of(&pool, "TEACHER").await?;
+    assert_eq!(teacher.len() + 1, before.len());
+    assert!(!teacher.contains(&record));
+    for role in ["HOMEROOM_TEACHER", "OPERATOR"] {
+        assert!(grants_of(&pool, role).await?.contains(&record), "{role}");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn the_old_code_of_the_employee_admin_role_is_renamed_once(pool: PgPool) -> TestResult {
     let migration = include_str!("../migrations/0004_rename_hr_admin_role.sql");
     let role: uuid::Uuid = sqlx::query_scalar(
@@ -270,7 +293,7 @@ async fn the_old_code_of_the_employee_admin_role_is_renamed_once(pool: PgPool) -
 async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
     let first = catalog::sync::sync_catalog(&pool).await?;
     let second = catalog::sync::sync_catalog(&pool).await?;
-    assert_eq!(first.total_permissions, 466);
+    assert_eq!(first.total_permissions, 468);
     assert_eq!(first.newly_created_roles, 35);
     assert_eq!(second.newly_created_roles, 0);
 

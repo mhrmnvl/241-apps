@@ -1,3 +1,4 @@
+mod access;
 mod decorate;
 mod domain;
 mod domain_reports;

@@ -151,11 +151,11 @@ fn assert_required_and_forbidden_paths(paths: &Map<String, Value>) -> TestResult
 }
 
 #[test]
-fn openapi_document_has_exact_76_paths_92_operations_and_valid_schema() -> TestResult {
+fn openapi_document_has_exact_77_paths_93_operations_and_valid_schema() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.title, "241 Assessment Service API");
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 76);
+    assert_eq!(doc.paths.paths.len(), 77);
 
     let op_count: usize = doc
         .paths
@@ -163,7 +163,7 @@ fn openapi_document_has_exact_76_paths_92_operations_and_valid_schema() -> TestR
         .values()
         .map(|item| path_operations(item).len())
         .sum();
-    assert_eq!(op_count, 92);
+    assert_eq!(op_count, 93);
 
     let raw = canonicalize(serde_json::to_value(&doc)?);
     let paths = raw

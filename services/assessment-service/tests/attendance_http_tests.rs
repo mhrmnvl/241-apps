@@ -22,12 +22,16 @@ use uuid::Uuid;
 const ALL_ATTENDANCE_PERMS: &[&str] = &[
     "attendances.read",
     "attendances.manage",
-    "attendances.update",
-    "attendances.delete",
+    "attendances.read-all",
+    "attendances.manage-all",
 ];
 
-const EXPECTED_OPENAPI_OPS: [(&str, &str); 7] = [
+const EXPECTED_OPENAPI_OPS: [(&str, &str); 8] = [
     ("/paths/~1attendances/get", "GET /attendances"),
+    (
+        "/paths/~1attendances~1classrooms/get",
+        "GET /attendances/classrooms",
+    ),
     ("/paths/~1attendances~1me/get", "GET /attendances/me"),
     ("/paths/~1attendances~1recap/get", "GET /attendances/recap"),
     (
@@ -43,7 +47,7 @@ const EXPECTED_OPENAPI_OPS: [(&str, &str); 7] = [
 ];
 
 #[test]
-fn openapi_registers_all_7_attendance_operations() -> TestResult {
+fn openapi_registers_all_8_attendance_operations() -> TestResult {
     let doc = build_openapi_document();
     let json = serde_json::to_value(&doc)?;
     for (pointer, label) in EXPECTED_OPENAPI_OPS {
@@ -329,7 +333,11 @@ async fn setup_list_fixture(
     let (sched_1, user_1, user_non_stu) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
     let world = build_list_world(cls_1, sem_1, enr_1, enr_2, sched_1, user_1);
     let identity = MockIdentityPort::new()
-        .with_user("reader", Uuid::new_v4(), &["attendances.read"])
+        .with_user(
+            "reader",
+            Uuid::new_v4(),
+            &["attendances.read", "attendances.read-all"],
+        )
         .with_user("student-1", user_1, &["attendances.read-own"])
         .with_user("non-student", user_non_stu, &["attendances.read-own"]);
     let ctx = setup_app(pool, world, identity).await?;
@@ -489,8 +497,16 @@ async fn attendance_bulk_upsert_atomic_validation_and_null_schedule_upsert(
         );
     }
     let identity = MockIdentityPort::new()
-        .with_user("manager", Uuid::new_v4(), &["attendances.manage"])
-        .with_user("reader", Uuid::new_v4(), &["attendances.read"]);
+        .with_user(
+            "manager",
+            Uuid::new_v4(),
+            &["attendances.manage", "attendances.manage-all"],
+        )
+        .with_user(
+            "reader",
+            Uuid::new_v4(),
+            &["attendances.read", "attendances.read-all"],
+        );
     let ctx = setup_app(pool, world, identity).await?;
     verify_bulk_rejections(&ctx, enr_1, enr_inactive).await?;
     verify_bulk_null_schedule_upserts(&ctx, enr_1, enr_2).await?;
@@ -760,8 +776,11 @@ async fn attendance_recap_and_trend_count_late_as_present_with_indonesian_months
             make_enrollment(id, Uuid::new_v4(), cls, sem, None, name, "ACTIVE"),
         );
     }
-    let identity =
-        MockIdentityPort::new().with_user("reader", Uuid::new_v4(), &["attendances.read"]);
+    let identity = MockIdentityPort::new().with_user(
+        "reader",
+        Uuid::new_v4(),
+        &["attendances.read", "attendances.read-all"],
+    );
     let ctx = setup_app(pool, world, identity).await?;
     seed_recap_trend_rows(&ctx.pool, enr_1, enr_2).await?;
     verify_recap_whole_semester(&ctx, cls, sem, enr_1).await?;
@@ -788,8 +807,11 @@ async fn one_recap_request_holds_every_asked_classroom_in_order(pool: PgPool) ->
         let row = Uuid::new_v4();
         insert_attendance_row(&pool, row, id, None, "2026-08-12", status, false).await?;
     }
-    let identity =
-        MockIdentityPort::new().with_user("reader", Uuid::new_v4(), &["attendances.read"]);
+    let identity = MockIdentityPort::new().with_user(
+        "reader",
+        Uuid::new_v4(),
+        &["attendances.read", "attendances.read-all"],
+    );
     let ctx = setup_app(pool, world, identity).await?;
 
     let both = format!("classroomIds={first},{second}&semesterId={sem}");
@@ -971,7 +993,11 @@ async fn attendance_suggestions_maps_only_present_and_late_and_degrades_on_failu
 ) -> TestResult {
     let (world, fx) = build_suggestions_world()?;
     let identity = MockIdentityPort::new()
-        .with_user("reader", Uuid::new_v4(), &["attendances.read"])
+        .with_user(
+            "reader",
+            Uuid::new_v4(),
+            &["attendances.read", "attendances.read-all"],
+        )
         .with_user("no-perm", Uuid::new_v4(), &["student-scores.read"]);
     let ctx = setup_app(pool, world, identity).await?;
     let url = format!(

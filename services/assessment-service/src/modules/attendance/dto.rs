@@ -170,3 +170,14 @@ pub(crate) struct AttendanceSuggestionsDto {
     pub unscanned_enrollment_ids: Vec<Uuid>,
     pub available: bool,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AttendanceClassroomDto {
+    pub id: Uuid,
+    pub code: String,
+    pub grade_id: Option<Uuid>,
+    pub grade_name: Option<String>,
+    pub grade_level: Option<i32>,
+    pub can_manage: bool,
+}

@@ -2,7 +2,8 @@ export const attendanceQueryKeys = {
   all: ['attendance'] as const,
   my: ['attendance', 'me'] as const,
   lookupsSemesters: ['attendance', 'lookups', 'semesters'] as const,
-  lookupsClassrooms: ['attendance', 'lookups', 'classrooms'] as const,
+  classrooms: (semesterId: string) =>
+    ['attendance', 'classrooms', semesterId] as const,
   studentCounts: (semesterId: string, classroomIds: string[]) =>
     ['attendance', 'student-counts', semesterId, classroomIds] as const,
   input: (classroomId: string, semesterId: string, date: string) =>

@@ -393,13 +393,25 @@
     "module": "attendances",
     "action": "manage",
     "code": "attendances.manage",
-    "description": "Manage attendances"
+    "description": "Record the attendance of your own homeroom class"
+  },
+  {
+    "module": "attendances",
+    "action": "manage-all",
+    "code": "attendances.manage-all",
+    "description": "Record the attendance of every class"
   },
   {
     "module": "attendances",
     "action": "read",
     "code": "attendances.read",
-    "description": "Read attendances"
+    "description": "Read the attendance of the classes you teach or guide"
+  },
+  {
+    "module": "attendances",
+    "action": "read-all",
+    "code": "attendances.read-all",
+    "description": "Read the attendance of every class"
   },
   {
     "module": "attendances",

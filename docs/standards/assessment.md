@@ -101,6 +101,20 @@ Test the [web callers](../../apps/assessment-web/docs/workflows.md#score-read-ca
 - Verify the full roster across pages. A changed roster, transferred pupil or changed submission must never silently alter the ranking population for an already locked class. Verify against the original scope before subsequent publication. On unresolved drift preserve published cards and require reconciliation. Check that a transfer cannot accidentally release the lock.
 - Preserve the existing immutability regression test when its fixture injects a later submission. Add a separate test through the public write path to prove the lock rejects that change. A test fixture that bypasses the writer does not define an allowed workflow.
 
+### Attendance policy
+
+`modules/attendance/access.rs` decides. Attendance is kept per class and day, so the homeroom teacher records it. The base permissions `attendances.read` and `attendances.manage` open the endpoints, and the scope below says for which classes.
+
+| Additional authority                      | Read                       | Record                      |
+| ----------------------------------------- | -------------------------- | --------------------------- |
+| `attendances.read-all`                    | Every class                | Nothing by itself           |
+| `attendances.manage-all`                  | Nothing by itself          | Every class                 |
+| Verified supervision of the class         | The class in that semester | The class in that semester  |
+| Verified teaching assignment in the class | The class in that semester | Nothing                     |
+| None                                      | 403 `CLASS_TEACHERS_ONLY`  | 403 `HOMEROOM_TEACHER_ONLY` |
+
+A caller without `attendances.read-all` names a `classroomId` with a `semesterId`, or an `enrollmentId`. One class outside the scope refuses the whole request. GET `/attendances/classrooms` lists the classes of the caller, with `canManage`, and the pages offer only those. When a homeroom teacher is away, someone with `attendances.manage-all` records.
+
 ### Frozen publication scope
 
 **Decision.** Add nullable UUID columns `report_cards.classroom_id` and `report_cards.semester_id` in a new additive migration. These columns hold only the active publication scope, frozen until withdrawal. The append-only archive retains historical scope after withdrawal and republication. Leave both null on drafts. Never populate them in `upsert_draft_tx` or refresh them during draft calculations. Resolve the authoritative pair for each new publication outside the transaction. Verify the enrollment, assignment, roster and requested scope agree. Persist both IDs together with the active snapshot, archive coverage and published state in one transaction. A retry or repair must preserve the established scope. A repair of unknown scope requires verified historical evidence.

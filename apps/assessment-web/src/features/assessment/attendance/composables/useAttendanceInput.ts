@@ -5,7 +5,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { toast } from 'vue-sonner'
-import { classroomApi, studentEnrollmentApi } from '@/features/lookup/classroom'
+import {
+  studentEnrollmentApi,
+  toScopedClassrooms,
+} from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { loadFailure } from '@/shared/api/loadFailure'
 import { attendanceApi } from '../api/attendanceApi'
@@ -18,14 +21,12 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
   const queryClient = useQueryClient()
 
   const canSemesters = computed(() => can('semesters.read'))
-  const canClassrooms = computed(() => can('classrooms.read'))
   const canEnrollments = computed(() => can('enrollments.read'))
   const canStudents = computed(() => can('students.read'))
 
   const missingPermissions = computed(() => {
     const missing: string[] = []
     if (!canSemesters.value) missing.push('semesters.read')
-    if (!canClassrooms.value) missing.push('classrooms.read')
     if (!canEnrollments.value) missing.push('enrollments.read')
     return missing
   })
@@ -46,13 +47,21 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     enabled: hasRequiredLookups,
   })
   const classroomsQuery = useQuery({
-    queryKey: attendanceQueryKeys.lookupsClassrooms,
-    queryFn: () => classroomApi.listAll(),
-    enabled: hasRequiredLookups,
+    queryKey: computed(() =>
+      attendanceQueryKeys.classrooms(selectedSemesterId.value),
+    ),
+    queryFn: () => attendanceApi.listClassrooms(selectedSemesterId.value),
+    enabled: computed(
+      () => hasRequiredLookups.value && Boolean(selectedSemesterId.value),
+    ),
   })
 
   const semesters = computed(() => semestersQuery.data.value ?? [])
-  const classrooms = computed(() => classroomsQuery.data.value ?? [])
+  const classrooms = computed(() =>
+    toScopedClassrooms(
+      (classroomsQuery.data.value ?? []).filter((c) => c.canManage),
+    ),
+  )
 
   watch(
     semesters,
@@ -90,6 +99,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
         }),
         attendanceApi.listAttendances({
           classroomId: classroomId.value,
+          semesterId: selectedSemesterId.value,
           date: selectedDate.value,
         }),
         attendanceApi
@@ -180,7 +190,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     lookupsLoading: computed(
       () =>
         (canSemesters.value && semestersQuery.isPending.value) ||
-        (canClassrooms.value && classroomsQuery.isPending.value),
+        (Boolean(selectedSemesterId.value) && classroomsQuery.isPending.value),
     ),
     loading: computed(() => isFilterReady.value && inputQuery.isFetching.value),
     isSaving: saveMutation.isPending,

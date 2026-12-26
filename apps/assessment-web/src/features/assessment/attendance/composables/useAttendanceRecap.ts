@@ -9,8 +9,8 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import {
   buildGradeFilterOptions,
-  classroomApi,
   filterClassroomsByGrade,
+  toScopedClassrooms,
 } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
@@ -22,11 +22,9 @@ import { attendanceQueryKeys } from '../queryKeys'
 export function useAttendanceRecap() {
   const { can } = useRoleGuard()
   const canSemesters = computed(() => can('semesters.read'))
-  const canClassrooms = computed(() => can('classrooms.read'))
   const missingPermissions = computed(() => {
     const missing: string[] = []
     if (!canSemesters.value) missing.push('semesters.read')
-    if (!canClassrooms.value) missing.push('classrooms.read')
     return missing
   })
 
@@ -46,13 +44,19 @@ export function useAttendanceRecap() {
     enabled: hasRequiredLookups,
   })
   const classroomsQuery = useQuery({
-    queryKey: attendanceQueryKeys.lookupsClassrooms,
-    queryFn: () => classroomApi.listAll(),
-    enabled: hasRequiredLookups,
+    queryKey: computed(() =>
+      attendanceQueryKeys.classrooms(selectedSemesterId.value),
+    ),
+    queryFn: () => attendanceApi.listClassrooms(selectedSemesterId.value),
+    enabled: computed(
+      () => hasRequiredLookups.value && Boolean(selectedSemesterId.value),
+    ),
   })
 
   const semesters = computed(() => semestersQuery.data.value ?? [])
-  const classrooms = computed(() => classroomsQuery.data.value ?? [])
+  const classrooms = computed(() =>
+    toScopedClassrooms(classroomsQuery.data.value ?? []),
+  )
 
   watch(
     semesters,
@@ -64,26 +68,15 @@ export function useAttendanceRecap() {
     { immediate: true },
   )
 
-  const activeSemester = computed(
-    () =>
-      semesters.value.find((s) => s.id === selectedSemesterId.value) ?? null,
-  )
-  const semesterClassrooms = computed(() =>
-    classrooms.value.filter(
-      (c) =>
-        !activeSemester.value ||
-        c.academicYearId === activeSemester.value.academicYearId,
-    ),
-  )
   const gradeFilterOptions = computed<FilterOption[]>(() =>
     buildGradeFilterOptions(
-      semesterClassrooms.value,
-      new Set(semesterClassrooms.value.map((c) => c.id)),
+      classrooms.value,
+      new Set(classrooms.value.map((c) => c.id)),
     ),
   )
   const classroomFilterOptions = computed<FilterOption[]>(() =>
     filterClassroomsByGrade(
-      semesterClassrooms.value,
+      classrooms.value,
       selectedGradeId.value,
       EVERY_GRADE,
     ).map((c) => ({ value: c.id, label: c.code ?? '-' })),
@@ -153,7 +146,7 @@ export function useAttendanceRecap() {
   const lookupsLoading = computed(
     () =>
       (canSemesters.value && semestersQuery.isPending.value) ||
-      (canClassrooms.value && classroomsQuery.isPending.value),
+      (Boolean(selectedSemesterId.value) && classroomsQuery.isPending.value),
   )
   const recapLoading = computed(
     () =>

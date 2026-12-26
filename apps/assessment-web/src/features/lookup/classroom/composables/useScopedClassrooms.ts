@@ -25,6 +25,19 @@ export interface ScopedClassroom extends ScopedClassroomOption {
   grade: { level: number; name: string } | null
 }
 
+export function toScopedClassrooms(
+  list: ScopedClassroomOption[],
+): ScopedClassroom[] {
+  return list.map((c) => ({
+    ...c,
+    name: c.name ?? null,
+    grade:
+      c.gradeName == null
+        ? null
+        : { level: c.gradeLevel ?? 0, name: c.gradeName },
+  }))
+}
+
 export function useScopedClassrooms(
   scopeKey: string,
   fetchClassrooms: (semesterId: string) => Promise<ScopedClassroomOption[]>,
@@ -69,17 +82,8 @@ export function useScopedClassrooms(
           selectedSemesterId.value,
         ] as const,
     ),
-    queryFn: async (): Promise<ScopedClassroom[]> => {
-      const list = await fetchClassrooms(selectedSemesterId.value)
-      return list.map((c) => ({
-        ...c,
-        name: c.name ?? null,
-        grade:
-          c.gradeName == null
-            ? null
-            : { level: c.gradeLevel ?? 0, name: c.gradeName },
-      }))
-    },
+    queryFn: async () =>
+      toScopedClassrooms(await fetchClassrooms(selectedSemesterId.value)),
     enabled: computed(
       () => !canSemesters.value || selectedSemesterId.value.length > 0,
     ),
