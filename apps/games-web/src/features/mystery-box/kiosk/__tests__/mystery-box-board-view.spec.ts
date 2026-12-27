@@ -49,7 +49,10 @@ async function mountBoardView() {
   })
   await router.push('/main/kotak-bernomor/papan')
   await router.isReady()
-  return mount(MysteryBoxBoardView, { global: { plugins: [router] } })
+  return mount(MysteryBoxBoardView, {
+    global: { plugins: [router] },
+    attachTo: document.body,
+  })
 }
 
 describe('MysteryBoxBoardView', () => {
@@ -93,6 +96,45 @@ describe('MysteryBoxBoardView', () => {
     wrapper.unmount()
     vi.useRealTimers()
   })
+
+  it.each([
+    ['question', false, 'Kotak #1'],
+    ['surprise card', true, 'Kotak #1 · Kartu Kejutan'],
+  ])(
+    'announces the %s of a box as a dialog and moves the focus there',
+    async (_, enableSurprises, name) => {
+      const session = createMysteryBoxSession(makeDeterministicPack(), {
+        packId: 'p1',
+        packTitle: 'Demo',
+        teams: ['Tim A', 'Tim B'],
+        questionLimit: 2,
+        shuffleBoxes: false,
+        enableSurprises: false,
+        basePoints: 100,
+        timerSeconds: 0,
+      })
+      const boxes = session.boxes.map((box) =>
+        enableSurprises && box.number === 1
+          ? {
+              number: 1,
+              kind: 'SURPRISE' as const,
+              surpriseKind: 'BONUS' as const,
+              status: 'CLOSED' as const,
+            }
+          : box,
+      )
+      saveMysteryBoxSession({ ...session, boxes }, window.sessionStorage)
+      const wrapper = await mountBoardView()
+
+      await wrapper.get('[data-testid="box-1"]').trigger('click')
+
+      const dialog = wrapper.get('[role=dialog]')
+      expect(dialog.attributes('aria-modal')).toBe('true')
+      expect(dialog.attributes('aria-label')).toBe(name)
+      expect(document.activeElement).toBe(dialog.element)
+      wrapper.unmount()
+    },
+  )
 
   it('handles fullscreen API rejection gracefully without crashing', async () => {
     const session = createMysteryBoxSession(makeDeterministicPack(), {

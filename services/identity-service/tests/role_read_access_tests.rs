@@ -4,9 +4,12 @@ use sqlx::PgPool;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const MIGRATION: &str = include_str!("../migrations/0013_roles_read_what_their_pages_show.sql");
+const MIGRATIONS: [&str; 2] = [
+    include_str!("../migrations/0013_roles_read_what_their_pages_show.sql"),
+    include_str!("../migrations/0014_exam_rooms_and_achievements_read_semesters.sql"),
+];
 
-const GRANTS: [(&str, &str); 22] = [
+const GRANTS: [(&str, &str); 25] = [
     ("ACADEMIC_ADMIN", "library-clearance.read"),
     ("ADMISSION_ADMIN", "academic-years.read"),
     ("CURRICULUM_STAFF", "employees.read"),
@@ -15,12 +18,15 @@ const GRANTS: [(&str, &str); 22] = [
     ("EXAM_ADMIN", "semesters.read"),
     ("EXAM_ADMIN", "students.read"),
     ("EXAM_ADMIN", "subjects.read"),
+    ("EXAM_SUPERVISOR", "semesters.read"),
+    ("EXAM_TECHNICIAN", "semesters.read"),
     ("FINANCE_STAFF", "academic-years.read"),
     ("FINANCE_STAFF", "admission-waves.read"),
     ("HEAD_OF_ADMINISTRATION", "academic-years.read"),
     ("HEAD_OF_ADMINISTRATION", "admission-waves.read"),
     ("OPERATOR", "library-clearance.read"),
     ("STUDENT_AFFAIRS_STAFF", "academic-years.read"),
+    ("STUDENT_AFFAIRS_STAFF", "semesters.read"),
     ("TREASURER", "academic-years.read"),
     ("VICE_PRINCIPAL_CURRICULUM", "admission-document-types.read"),
     ("VICE_PRINCIPAL_CURRICULUM", "admission-waves.read"),
@@ -66,9 +72,11 @@ fn opens(role_code: &str, app: &str) -> bool {
 }
 
 #[test]
-fn reading_school_years_alone_opens_no_academic_app() {
+fn reading_years_and_semesters_alone_opens_no_academic_app() {
     for (role, own_app) in [
         ("ADMISSION_ADMIN", "admission"),
+        ("EXAM_SUPERVISOR", "exam"),
+        ("EXAM_TECHNICIAN", "exam"),
         ("FINANCE_STAFF", "finance"),
         ("HEAD_OF_ADMINISTRATION", "correspondence"),
         ("TREASURER", "finance"),
@@ -102,8 +110,8 @@ async fn existing_roles_get_exactly_these_permissions_once(pool: PgPool) -> Test
         expected.len()
     );
 
-    for _ in 0..2 {
-        sqlx::raw_sql(MIGRATION).execute(&pool).await?;
+    for migration in MIGRATIONS.iter().chain(&MIGRATIONS) {
+        sqlx::raw_sql(*migration).execute(&pool).await?;
     }
 
     assert_eq!(all_grants(&pool).await?, expected);

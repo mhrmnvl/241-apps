@@ -28,7 +28,7 @@ pub async fn execute(
         out.push(SsoAppResponseDto {
             key: meta.key.clone(),
             label: meta.label.clone(),
-            url: origin,
+            url: format!("{origin}{}", meta.entry_path),
         });
     }
     Ok(out)

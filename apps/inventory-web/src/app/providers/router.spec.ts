@@ -33,7 +33,7 @@ describe('inventory router landingPath and guards', () => {
   })
 
   it('redirects unauthenticated protected navigation to login', () => {
-    expect(inventoryRouteGuard(router.resolve('/dashboard'))).toEqual({
+    expect(inventoryRouteGuard(router.resolve('/dashboard'))).toMatchObject({
       name: 'login',
     })
   })

@@ -3,6 +3,7 @@ import {
   authRoutes,
   createRouteGuard,
   installRouteTitle,
+  ssoAuthRoutes,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
@@ -27,6 +28,9 @@ import { effectivePermissions, resolveHomeRoute } from './homeRoute'
 import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 const guestAuthRoutes = authRoutes.filter((route) => route.name !== 'login')
+const staffLoginRoutes = ssoAuthRoutes
+  .filter((route) => route.name === 'login')
+  .map((route) => ({ ...route, path: '/login/staff', name: 'staff-login' }))
 
 export const routes: RouteRecordRaw[] = [
   ...landingRoutes,
@@ -43,6 +47,7 @@ export const routes: RouteRecordRaw[] = [
     redirect: { name: 'login', query: { signup: '1' } },
     meta: { guestOnly: true, title: 'Daftar PPDB' },
   },
+  ...staffLoginRoutes,
   ...guestAuthRoutes,
   {
     path: '/dashboard',

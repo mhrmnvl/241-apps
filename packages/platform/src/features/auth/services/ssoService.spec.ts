@@ -24,7 +24,7 @@ vi.mock('../stores/authStore', () => ({
 
 import { configureAuth } from '../config'
 import { challengeFor } from './pkce'
-import { safeTarget, ssoService } from './ssoService'
+import { safeTarget, signInTarget, ssoService } from './ssoService'
 
 const stored = new Map<string, string>()
 
@@ -62,6 +62,17 @@ describe('safeTarget', () => {
     'payroll',
   ])('replaces %p with the fallback', (value) => {
     expect(safeTarget(value, '/home')).toBe('/home')
+  })
+})
+
+describe('signInTarget', () => {
+  it.each([
+    ['the requested page', { redirect: '/payroll?page=2' }, '/payroll?page=2'],
+    ['the home page without a request', {}, '/home'],
+    ['the home page for another site', { redirect: '//evil.example' }, '/home'],
+    ['the home page for a repeated value', { redirect: ['/a', '/b'] }, '/home'],
+  ])('is %s', (_, query, target) => {
+    expect(signInTarget(query)).toBe(target)
   })
 })
 

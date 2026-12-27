@@ -1,4 +1,4 @@
-import type { LocationQueryValue } from 'vue-router'
+import type { LocationQuery, LocationQueryValue } from 'vue-router'
 import {
   API_BASE_URL,
   setAccessToken,
@@ -24,6 +24,13 @@ export function safeTarget(value: string, fallback: string): string {
     !value.startsWith('/\\')
     ? value
     : fallback
+}
+
+export function signInTarget({ redirect }: LocationQuery): string {
+  const { homeRoute } = authConfig.value
+  return typeof redirect === 'string'
+    ? safeTarget(redirect, homeRoute)
+    : homeRoute
 }
 
 function callbackUrl(): string {

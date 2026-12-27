@@ -662,7 +662,8 @@
     {
       "key": "admission",
       "label": "PPDB",
-      "permissionApps": ["admission"]
+      "permissionApps": ["admission"],
+      "entryPath": "/login/staff"
     },
     {
       "key": "assessment",
@@ -707,7 +708,8 @@
     {
       "key": "portal",
       "label": "Website Sekolah",
-      "permissionApps": ["portal"]
+      "permissionApps": ["portal"],
+      "entryPath": "/dashboard"
     }
   ]
 }

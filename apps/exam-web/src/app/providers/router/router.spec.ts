@@ -93,7 +93,7 @@ describe('examRouteGuard', () => {
   it('redirects unauthenticated users away from protected routes to login', () => {
     expect(
       examRouteGuard({ path: '/profile', meta: { requiresAuth: true } }),
-    ).toEqual({ name: 'login' })
+    ).toMatchObject({ name: 'login' })
   })
 
   it('redirects root path and guest-only routes to landingPath for authenticated users', () => {

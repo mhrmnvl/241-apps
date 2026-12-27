@@ -1332,6 +1332,7 @@ export interface components {
                 isActive: boolean;
                 name?: string | null;
                 permissions: string[];
+                roleNames: string[];
                 roles: string[];
                 username: string;
             };
@@ -1945,6 +1946,7 @@ export interface components {
             isActive: boolean;
             name?: string | null;
             permissions: string[];
+            roleNames: string[];
             roles: string[];
             username: string;
         };

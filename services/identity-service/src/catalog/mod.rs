@@ -54,6 +54,8 @@ pub struct SsoAppMeta {
     pub key: String,
     pub label: String,
     pub permission_apps: Vec<String>,
+    #[serde(default)]
+    pub entry_path: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]

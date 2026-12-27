@@ -48,6 +48,16 @@ async fn hydrate_user(
     }))
 }
 
+pub async fn list_role_names(pool: &PgPool, user_id: Uuid) -> Result<Vec<String>, AppError> {
+    let names = sqlx::query_scalar(
+        "SELECT r.name FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 ORDER BY r.code",
+    )
+    .bind(user_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(names)
+}
+
 pub async fn find_user_by_login(
     pool: &PgPool,
     login: &str,

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, toRef } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -9,11 +10,10 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import type { AssessmentItem } from '@/features/assessment/assessment-item'
-import { finalScoreApi } from '@/features/assessment/final-score'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
 import { academicClient, unwrap } from '@/shared/api/clients'
-import { teachingQueryKeys } from '../queryKeys'
+import { useClassScores } from '../composables/useClassScores'
 import TeachingStudentListCard from './TeachingStudentListCard.vue'
 
 const props = defineProps<{
@@ -43,33 +43,20 @@ const classroomQuery = useQuery({
   retry: false,
 })
 
-const finalScoreQuery = useQuery({
-  queryKey: computed(() =>
-    teachingQueryKeys.finalScore(
-      props.assignment.classroomId,
-      props.assignment.subjectId,
-      props.assignment.semesterId,
-    ),
-  ),
-  queryFn: () =>
-    finalScoreApi.getSubject(
-      props.assignment.classroomId,
-      props.assignment.subjectId,
-      props.assignment.semesterId,
-    ),
-  enabled: computed(() => can('student-scores.read')),
-})
+const { finalScoreQuery, scoresError } = useClassScores(
+  toRef(props, 'assignment'),
+)
 
 const students = computed(
   () => finalScoreQuery.data.value?.subject?.students ?? [],
 )
 const studentCount = computed(() => {
-  if (students.value.length > 0) return students.value.length
-  return (
-    props.summativeItems[0]?.studentCount ??
-    props.sasItems[0]?.studentCount ??
-    0
-  )
+  const count =
+    students.value.length ||
+    (props.summativeItems[0]?.studentCount ??
+      props.sasItems[0]?.studentCount ??
+      (finalScoreQuery.isSuccess.value ? 0 : null))
+  return count === null ? '-' : `${count} siswa`
 })
 
 const homeroomTeacher = computed(() => {
@@ -142,7 +129,7 @@ const semesterName = computed(() => {
             <dt class="text-[var(--text-label)] text-muted-foreground">
               Jumlah Siswa
             </dt>
-            <dd class="mt-0.5">{{ studentCount }} siswa</dd>
+            <dd class="mt-0.5">{{ studentCount }}</dd>
           </div>
 
           <div>
@@ -157,7 +144,15 @@ const semesterName = computed(() => {
       </CardContent>
     </Card>
 
+    <ServiceUnavailable
+      v-if="scoresError"
+      subject="Daftar siswa"
+      :message="scoresError"
+      :retry="() => void finalScoreQuery.refetch()"
+      :is-retrying="finalScoreQuery.isFetching.value"
+    />
     <TeachingStudentListCard
+      v-else
       :students="students"
       :loading="finalScoreQuery.isPending.value"
     />

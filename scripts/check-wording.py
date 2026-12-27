@@ -18,6 +18,7 @@ ACTION_WORDS = (
     (re.compile(r"\b(di|meng)?-?export\b", re.IGNORECASE), "ekspor"),
     (re.compile(r"\b(di|me)?-?reset\b", re.IGNORECASE), "atur ulang"),
     (re.compile(r"\bpassword\b", re.IGNORECASE), "kata sandi"),
+    (re.compile(r"\blogout\b", re.IGNORECASE), "keluar"),
 )
 WEB_TEXT = re.compile(r"^(apps|packages)/(?!.*routeAccess).*\.(vue|ts|json)$")
 SHOWN = re.compile(

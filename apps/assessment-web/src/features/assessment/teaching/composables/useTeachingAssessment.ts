@@ -11,27 +11,13 @@ import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
 import { SUBMISSION_STATUS_BADGES } from '@/shared/submissionStatus'
 import { teachingQueryKeys } from '../queryKeys'
+import { useClassScores } from './useClassScores'
 
 export function useTeachingAssessment(assignment: Ref<TeachingAssignment>) {
   const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const finalScoreQuery = useQuery({
-    queryKey: computed(() =>
-      teachingQueryKeys.finalScore(
-        assignment.value.classroomId,
-        assignment.value.subjectId,
-        assignment.value.semesterId,
-      ),
-    ),
-    queryFn: () =>
-      finalScoreApi.getSubject(
-        assignment.value.classroomId,
-        assignment.value.subjectId,
-        assignment.value.semesterId,
-      ),
-    enabled: computed(() => can('student-scores.read')),
-  })
+  const { finalScoreQuery, scoresError } = useClassScores(assignment)
 
   const subjectData = computed(
     () => finalScoreQuery.data.value?.subject ?? null,
@@ -96,6 +82,7 @@ export function useTeachingAssessment(assignment: Ref<TeachingAssignment>) {
 
   return {
     finalScoreQuery,
+    scoresError,
     subjectData,
     isLocked,
     canSubmit,

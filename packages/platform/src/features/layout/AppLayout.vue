@@ -31,20 +31,9 @@ const { user, permissions, logoutUser } = useAuthSession()
 const router = useRouter()
 const isPasswordDialogOpen = ref(false)
 
-const ROLE_LABELS: Record<string, string> = {
-  SUPER_ADMIN: 'Super Admin',
-  ADMIN: 'Administrator',
-  TEACHER: 'Guru',
-  STUDENT: 'Siswa',
-}
-
 const displayName = computed(() => user.value?.name?.trim() ?? 'Pengguna')
 
-const displayRole = computed(() => {
-  const roles = user.value?.roles ?? []
-  if (roles.length === 0) return 'Akun'
-  return roles.map((r) => ROLE_LABELS[r] ?? r).join(', ')
-})
+const displayRole = computed(() => user.value?.roleNames?.join(', ') || 'Akun')
 
 const userData = computed(() => ({
   name: displayName.value,

@@ -24,7 +24,7 @@ pub(crate) fn test_config() -> Result<IdentityConfig, Box<dyn std::error::Error>
         ("SSO_ACCOUNTS_ORIGIN".to_owned(), "http://localhost:5180".to_owned()),
         (
             "SSO_APPS".to_owned(),
-            "account=http://localhost:5180/oauth/callback,library=http://localhost:5183/oauth/callback,counseling=http://localhost:5185/oauth/callback,correspondence=http://localhost:5184/oauth/callback,admission=http://localhost:5186/oauth/callback".to_owned(),
+            "account=http://localhost:5180/oauth/callback,library=http://localhost:5183/oauth/callback,counseling=http://localhost:5185/oauth/callback,correspondence=http://localhost:5184/oauth/callback,admission=http://localhost:5186/oauth/callback,portal=http://localhost:5187/oauth/callback".to_owned(),
         ),
     ]);
     Ok(IdentityConfig::from_map(&map)?)

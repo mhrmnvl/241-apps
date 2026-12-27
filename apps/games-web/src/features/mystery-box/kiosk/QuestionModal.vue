@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Check, Coins, Eye, Sparkles, X } from '@lucide/vue'
 import type {
   ChoiceKey,
   QuestionItem,
 } from '@/features/question-bank/domain/types'
+import { vFocus } from '@/shared/focus/vFocus'
 import QuestionChoiceGrid from './QuestionChoiceGrid.vue'
 import QuestionTimerPill from './QuestionTimerPill.vue'
 
-defineProps<{
+const props = defineProps<{
   boxNumber: number
   badgeLabel?: string
   teamLabel?: string
@@ -34,12 +36,19 @@ const emit = defineEmits<{
   toggleTimer: []
   resetTimer: []
 }>()
+
+const title = computed(() => props.badgeLabel ?? `Kotak #${props.boxNumber}`)
 </script>
 
 <template>
   <div
+    v-focus
     data-testid="question-modal"
-    class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="title"
+    tabindex="-1"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 outline-none backdrop-blur-md"
   >
     <div
       class="modal-pop relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-indigo-400/40 bg-gradient-to-b from-slate-900 to-slate-950 text-white shadow-2xl shadow-indigo-950/80"
@@ -56,7 +65,7 @@ const emit = defineEmits<{
             <span
               class="font-game rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-3.5 py-1.5 text-base font-bold shadow"
             >
-              {{ badgeLabel ?? `Kotak #${boxNumber}` }}
+              {{ title }}
             </span>
             <span
               class="rounded-xl border border-sky-400/40 bg-sky-950/80 px-3.5 py-1.5 text-base font-bold text-sky-200"

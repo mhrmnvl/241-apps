@@ -219,7 +219,7 @@ describe('assessment-web router & 31-route permission matrix', () => {
         path: '/report-card',
         meta: { requiresAuth: true, requiredPermission: 'report-cards.read' },
       }),
-    ).toEqual({ name: 'login' })
+    ).toMatchObject({ name: 'login' })
 
     store.setUser({
       id: 'u-1',

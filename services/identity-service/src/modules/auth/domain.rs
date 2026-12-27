@@ -141,6 +141,7 @@ pub struct AuthMeResponseDto {
     pub name: Option<String>,
     #[serde(rename = "roles")]
     pub role_codes: Vec<String>,
+    pub role_names: Vec<String>,
     pub permissions: Vec<String>,
 }
 

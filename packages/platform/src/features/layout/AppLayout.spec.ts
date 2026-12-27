@@ -30,14 +30,18 @@ const sections: MenuSection[] = [
   },
 ]
 
-async function mountLayout(props: Record<string, unknown> = {}) {
+async function mountLayout(
+  props: Record<string, unknown> = {},
+  roleNames?: string[],
+) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().setUser({
     id: 'u1',
     username: 'admin',
     isActive: true,
-    roles: ['ADMIN'],
+    roles: ['HEAD_OF_ADMINISTRATION'],
+    roleNames,
     permissions: ['hidden.read'],
   })
   const router = createRouter({
@@ -72,6 +76,23 @@ describe('AppLayout', () => {
         .get('[data-slot="sidebar"][data-variant]')
         .attributes('data-collapsible'),
     ).toBe('icon')
+  })
+
+  it.each([
+    ['the names of the roles', ['Pegawai', 'Kepala TU'], 'Pegawai, Kepala TU'],
+    ['no code when the names are not known yet', undefined, 'Akun'],
+  ])('shows %s in the account menu', async (_, roleNames, shown) => {
+    const wrapper = await mountLayout({}, roleNames)
+    await wrapper
+      .get('[data-app-topbar] [aria-haspopup=menu]')
+      .trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+
+    const menu = document.querySelector('[role=menu]')
+    expect(menu?.textContent).toContain(shown)
+    expect(menu?.textContent).toContain('Keluar')
+    expect(menu?.textContent).not.toContain('HEAD_OF_ADMINISTRATION')
+    wrapper.unmount()
   })
 
   it('applies permissionsFor to the menu', async () => {

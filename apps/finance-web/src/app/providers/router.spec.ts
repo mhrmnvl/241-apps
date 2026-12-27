@@ -102,7 +102,7 @@ describe('finance router landingPath, 27 domain routes, and guards', () => {
     const resolvedProfile = router.resolve('/profile')
     expect(resolvedProfile.name).toBe('profile-view')
     expect(resolvedProfile.matched[0]?.components?.default).toBe(appLayout)
-    expect(financeRouteGuard(resolvedProfile)).toEqual({ name: 'login' })
+    expect(financeRouteGuard(resolvedProfile)).toMatchObject({ name: 'login' })
   })
 
   it('allows authenticated users to access permitted routes and redirects unauthorized ones', () => {

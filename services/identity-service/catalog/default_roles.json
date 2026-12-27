@@ -1353,6 +1353,7 @@
         "parents.create",
         "parents.read",
         "parents.update",
+        "semesters.read",
         "students.create",
         "students.read",
         "students.read-personal",
@@ -1818,7 +1819,8 @@
       "isBreakGlass": false,
       "grants": [
         "exam-rooms.supervise",
-        "exam-sessions.release"
+        "exam-sessions.release",
+        "semesters.read"
       ]
     },
     {
@@ -1832,7 +1834,8 @@
         "exam-schedules.access-code",
         "exam-schedules.read",
         "exam-sessions.read",
-        "exam-sessions.release"
+        "exam-sessions.release",
+        "semesters.read"
       ]
     },
     {

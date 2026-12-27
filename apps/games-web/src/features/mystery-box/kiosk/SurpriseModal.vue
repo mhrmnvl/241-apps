@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { vFocus } from '@/shared/focus/vFocus'
 import type { SurpriseKind, TeamState } from '../domain/types'
 import ConfettiLayer from './ConfettiLayer.vue'
 
@@ -17,6 +18,9 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
+const title = computed(
+  () => props.badgeLabel ?? `Kotak #${props.boxNumber} · Kartu Kejutan`,
+)
 const activeTeam = computed(() => props.teams[props.activeTeamIndex])
 const otherTeams = computed(() =>
   props.teams.filter((_, idx) => idx !== props.activeTeamIndex),
@@ -38,8 +42,13 @@ const artAlt = computed(() => {
 
 <template>
   <div
+    v-focus
     data-testid="surprise-modal"
-    class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="title"
+    tabindex="-1"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 outline-none backdrop-blur-md"
   >
     <ConfettiLayer v-if="surpriseKind === 'BONUS'" />
 
@@ -56,7 +65,7 @@ const artAlt = computed(() => {
       <span
         class="inline-block rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-white"
       >
-        {{ badgeLabel ?? `Kotak #${boxNumber} · Kartu Kejutan` }}
+        {{ title }}
       </span>
 
       <div class="my-6 flex justify-center">
