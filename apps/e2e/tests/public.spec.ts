@@ -31,8 +31,11 @@ test('a game starts with a ready-made question pack', async ({ page }) => {
   await page
     .getByRole('button', { name: 'Buka kotak hadiah nomor 1', exact: true })
     .click()
-  await expect(page.getByText(/^Kotak #1( · Kartu Kejutan)?$/i)).toBeVisible()
-  await page.getByRole('button', { name: /^(Tutup \(Batal\)|Batal)$/ }).click()
+  const box = page.getByRole('dialog', {
+    name: /^Kotak #1( · Kartu Kejutan)?$/,
+  })
+  await expect(box).toBeFocused()
+  await box.getByRole('button', { name: /^(Tutup \(Batal\)|Batal)$/ }).click()
   await expect(page.getByText('Sisa 14 dari 14 kotak')).toBeVisible()
   expect(await seen.problems()).toEqual([])
 })

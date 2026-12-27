@@ -22,7 +22,8 @@ test('one sign-in opens the app and signing out closes it', async ({
 }) => {
   await signIn(page, 'library', LOGIN, accountPassword())
   await page.getByRole('button', { name: /Uji Otomatis/ }).click()
-  await page.getByRole('menuitem', { name: 'Logout' }).click()
+  await expect(page.getByRole('menu')).toContainText('Pegawai')
+  await page.getByRole('menuitem', { name: 'Keluar' }).click()
   await page.waitForURL(/\/login/)
 
   await page.goto(address('account', '/profile'))
@@ -30,6 +31,34 @@ test('one sign-in opens the app and signing out closes it', async ({
     page.getByRole('button', { name: 'Masuk', exact: true }),
   ).toBeVisible()
 })
+
+test('a link to a page still leads there after the sign-in', async ({
+  page,
+}) => {
+  const path = '/catalog'
+  await signIn(page, 'library', LOGIN, accountPassword(), path)
+  await expect(page).toHaveURL(address('library', path))
+})
+
+for (const [app, role, tile] of [
+  ['admission', 'ADMISSION_ADMIN', /^PPDB/],
+  ['portal', 'PORTAL_ADMIN', /^Website Sekolah/],
+] as const) {
+  test.describe(`${app} in the launcher`, () => {
+    test.use({ storageState: sessionOf(role) })
+
+    test('opens the work pages and not the public front page', async ({
+      page,
+    }) => {
+      await page.goto(address('account'))
+      await page.getByRole('main').getByRole('link', { name: tile }).click()
+      await expect(
+        page.locator('[data-sidebar=content] a').first(),
+      ).toBeVisible()
+      expect(new URL(page.url()).origin).toBe(address(app, ''))
+    })
+  })
+}
 
 test.describe('signed in without access', () => {
   test.use({ storageState: sessionOf('EMPLOYEE') })

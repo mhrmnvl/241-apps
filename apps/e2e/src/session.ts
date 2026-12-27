@@ -3,7 +3,7 @@ import { address } from './site'
 import type { App } from './site'
 import type { Watch } from './watch'
 
-const PUBLIC_SIGN_IN = 'admission'
+const STAFF_LOGIN: Partial<Record<App, string>> = { admission: '/login/staff' }
 
 async function arriveInside(page: Page, app: App) {
   await page.waitForURL(
@@ -17,8 +17,9 @@ export async function signIn(
   app: App,
   login: string,
   password: string,
+  path = '/login',
 ) {
-  await page.goto(address(app, '/login'))
+  await page.goto(address(app, path))
   await page.waitForURL(address('account', '/login?**'))
   await page.getByRole('textbox', { name: 'Username atau email' }).fill(login)
   await page.getByRole('textbox', { name: 'Kata sandi' }).fill(password)
@@ -27,9 +28,7 @@ export async function signIn(
 }
 
 export async function enter(page: Page, app: App) {
-  await page.goto(address(app, '/login'))
-  if (app === PUBLIC_SIGN_IN)
-    await page.getByRole('button', { name: 'Masuk sebagai staf' }).click()
+  await page.goto(address(app, STAFF_LOGIN[app] ?? '/login'))
   await arriveInside(page, app)
 }
 
