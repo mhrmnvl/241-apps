@@ -52,6 +52,7 @@ use crate::modules::references::http::BorrowerSearchItem;
         crate::modules::circulation::http::loan_action_handlers::handle_renew,
         crate::modules::circulation::http::loan_action_handlers::handle_mark_lost,
         crate::modules::circulation::http::fine_handlers::handle_list_fines,
+        crate::modules::circulation::http::fine_handlers::handle_collected_fines,
         crate::modules::circulation::http::fine_handlers::handle_pay_fine,
         crate::modules::circulation::http::fine_handlers::handle_waive_fine,
         crate::modules::clearance::http::handle_borrower_clearance,

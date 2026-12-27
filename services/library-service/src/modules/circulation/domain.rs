@@ -185,6 +185,13 @@ pub struct LoanFine {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub struct CollectedFines {
+    pub fine_count: i64,
+    pub total_rupiah: i64,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct LoanSettlement {
     pub loan: BookLoan,
     pub fines: Vec<LoanFine>,

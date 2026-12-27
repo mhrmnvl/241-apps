@@ -7,3 +7,5 @@ export type WaiveFineInput = components['schemas']['WaiveFineInput']
 export type ListFinesQuery = NonNullable<
   operations['handle_list_fines']['parameters']['query']
 >
+export type CollectedFinesQuery =
+  operations['handle_collected_fines']['parameters']['query']

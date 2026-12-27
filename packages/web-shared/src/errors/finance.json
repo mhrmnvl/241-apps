@@ -87,7 +87,6 @@
   "FEE_TYPE_USES_SAVINGS_FUND": "Jenis biaya tidak boleh menggunakan pos TABUNGAN.",
   "FISCAL_PERIOD_ALREADY_OPEN": "Periode fiskal sudah terbuka.",
   "FISCAL_PERIOD_NOT_FOUND": "Periode fiskal tidak ditemukan.",
-  "FROM_DATE_AFTER_TO_DATE": "Tanggal awal tidak boleh setelah tanggal akhir.",
   "FUND_BALANCE_INSUFFICIENT": "Saldo kas pos tidak mencukupi.",
   "FUND_INACTIVE": "Pos tidak aktif.",
   "FUND_IN_USE": "Pos sudah digunakan dan tidak dapat dihapus. Nonaktifkan saja.",

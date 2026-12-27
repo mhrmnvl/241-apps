@@ -1,6 +1,7 @@
 use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use jiff::civil::Date;
 use serde::Deserialize;
 use service_kit::access_control::assert_permissions;
 use service_kit::actor_names::with_actor_names;
@@ -12,9 +13,9 @@ use service_kit::response::{ApiResponse, PaginatedResponse};
 use utoipa::IntoParams;
 use uuid::Uuid;
 
-use crate::modules::circulation::domain::{FineStatus, LoanFine};
+use crate::modules::circulation::domain::{CollectedFines, FineStatus, LoanFine};
 use crate::modules::circulation::use_cases::manage_fines::{
-    WaiveFineInput, list_fines, pay_fine, waive_fine,
+    WaiveFineInput, collected_fines, list_fines, pay_fine, waive_fine,
 };
 use crate::state::LibraryState;
 
@@ -27,9 +28,17 @@ pub(crate) struct ListFinesQuery {
     pub limit: Option<i64>,
 }
 
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct CollectedFinesQuery {
+    pub from_date: Date,
+    pub to_date: Date,
+}
+
 pub(super) fn router() -> Router<LibraryState> {
     Router::new()
         .route("/library/fines", get(handle_list_fines))
+        .route("/library/fines/collected", get(handle_collected_fines))
         .route("/library/fines/{id}/pay", post(handle_pay_fine))
         .route("/library/fines/{id}/waive", post(handle_waive_fine))
 }
@@ -58,6 +67,24 @@ pub(crate) async fn handle_list_fines(
         PaginatedResponse::new(res.items, res.total, page.page, page.limit),
     )
     .await)
+}
+
+#[utoipa::path(
+    get,
+    path = "/library/fines/collected",
+    tag = "Library Fines",
+    params(CollectedFinesQuery),
+    responses((status = 200, body = ApiResponse<CollectedFines>))
+)]
+pub(crate) async fn handle_collected_fines(
+    user: AuthenticatedUser,
+    State(state): State<LibraryState>,
+    Query(query): Query<CollectedFinesQuery>,
+) -> Result<ApiResponse<CollectedFines>, AppError> {
+    assert_permissions(&user, &["library-fines.read"])?;
+    Ok(ApiResponse::ok(
+        collected_fines(&state.pool, &state.tz, query.from_date, query.to_date).await?,
+    ))
 }
 
 #[utoipa::path(

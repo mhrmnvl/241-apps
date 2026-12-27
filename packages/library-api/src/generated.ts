@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/library/fines/collected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_collected_fines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/library/loans": {
         parameters: {
             query?: never;
@@ -595,6 +611,17 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_CollectedFines: {
+            data: {
+                /** Format: int64 */
+                fineCount: number;
+                /** Format: int64 */
+                totalRupiah: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_LibraryDashboard: {
             data: {
                 /** Format: int64 */
@@ -951,6 +978,12 @@ export interface components {
         };
         /** @enum {string} */
         ClearanceStatus: "CLEAR" | "BLOCKED";
+        CollectedFines: {
+            /** Format: int64 */
+            fineCount: number;
+            /** Format: int64 */
+            totalRupiah: number;
+        };
         /** @enum {string} */
         CopyCondition: "GOOD" | "DAMAGED" | "LOST";
         /** @enum {string} */
@@ -1738,6 +1771,31 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_collected_fines: {
+        parameters: {
+            query: {
+                fromDate: string;
+                toDate: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CollectedFines"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_loans: {
