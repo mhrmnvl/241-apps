@@ -36,6 +36,7 @@ export const SYSTEM_KEY_LABELS: Record<InventoryStatusKey, string> = {
   LOANED: 'Sedang Dipinjam',
   LOAN_RETURNED: 'Baru Dikembalikan',
   LOAN_REJECTED: 'Pinjam Ditolak',
+  LOAN_CANCELLED: 'Pinjam Dibatalkan',
 }
 
 export const LOAN_MANAGED_STATUS_KEYS: readonly InventoryStatusKey[] = [
@@ -44,6 +45,7 @@ export const LOAN_MANAGED_STATUS_KEYS: readonly InventoryStatusKey[] = [
   'LOANED',
   'LOAN_RETURNED',
   'LOAN_REJECTED',
+  'LOAN_CANCELLED',
 ]
 
 export const LOCKED_UNIT_STATUS_KEYS: readonly InventoryStatusKey[] = [

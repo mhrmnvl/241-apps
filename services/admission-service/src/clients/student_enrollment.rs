@@ -5,8 +5,8 @@ use service_kit::error::AppError;
 use service_kit::service_client::ServiceClient;
 use uuid::Uuid;
 
-pub use service_clients::student::EnrollStudentResult;
 use service_clients::student::StudentClient;
+pub use service_clients::student::{EnrollStudentResult, StudentNis};
 
 use crate::shared::enums::ParentRelation;
 use service_kit::gender::UserGender;
@@ -122,7 +122,7 @@ pub trait StudentEnrollmentPort: Send + Sync {
         input: &EnrollStudentPayload,
         bearer: &str,
     ) -> Result<EnrollStudentResult, AppError>;
-    async fn update_nis(&self, student_id: Uuid, nis: &str, bearer: &str) -> Result<(), AppError>;
+    async fn save_nis(&self, students: &[StudentNis], bearer: &str) -> Result<Vec<Uuid>, AppError>;
 }
 
 pub struct HttpStudentEnrollment {
@@ -154,8 +154,8 @@ impl StudentEnrollmentPort for HttpStudentEnrollment {
         self.students()?.enroll(input, bearer).await
     }
 
-    async fn update_nis(&self, student_id: Uuid, nis: &str, bearer: &str) -> Result<(), AppError> {
-        self.students()?.update_nis(student_id, nis, bearer).await
+    async fn save_nis(&self, students: &[StudentNis], bearer: &str) -> Result<Vec<Uuid>, AppError> {
+        self.students()?.save_nis(students, bearer).await
     }
 }
 

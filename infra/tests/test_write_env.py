@@ -21,6 +21,7 @@ LIVE = [
     "academic", "admission", "assessment", "correspondence", "employee", "exam",
     "finance", "identity", "inventory", "portal", "presence", "student",
 ]
+DEV_ONLY = ["counseling", "library"]
 OLD = {
     "DATABASE_URL": '"postgresql://mts241:%s-p%%40ss%%3F%%2F%%24@10.0.0.5:5432/{service}?sslmode=disable"' % SECRET,
     "DIRECT_URL": "made-up-direct",
@@ -133,6 +134,7 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual(self.values("assessment")["PRESENCE_SERVICE_URL"], "http://presence-service:3400")
 
         hosts = json.loads((ROOT / "infra/hosts.json").read_text())["apps"]
+        hosts = {name: app for name, app in hosts.items() if "host" in app}
         origins = sorted("https://" + app["host"] for app in hosts.values())
         self.assertEqual(sorted(identity["FRONTEND_URL"].split(",")), origins)
         self.assertEqual(sorted(identity["GOOGLE_OAUTH_REDIRECT_ALLOWLIST"].split(",")), origins)
@@ -156,14 +158,24 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual(stat.S_IMODE((self.new / "identity-service.env").stat().st_mode), 0o640)
 
     def test_the_dev_site_has_its_own_addresses_and_few_connections(self):
+        for service in DEV_ONLY:
+            self.write_old(service)
         with mock.patch.object(write_env, "DEV", True):
             self.assertEqual(self.run_script(), 0, self.output)
+        self.assertEqual(sorted(path.name for path in self.new.iterdir()), sorted(name + "-service.env" for name in LIVE + DEV_ONLY))
         identity = self.values("identity")
         self.assertEqual(identity["SSO_ACCOUNTS_ORIGIN"], "https://dev-accounts.mts241alikhlash.sch.id")
         self.assertEqual(self.values("portal")["PORTAL_BASE_URL"], "https://dev-portal.mts241alikhlash.sch.id")
         for name in ("SSO_APPS", "FRONTEND_URL", "GOOGLE_OAUTH_REDIRECT_ALLOWLIST"):
             self.assertEqual(identity[name].count("https://"), identity[name].count("https://dev-"), name)
+        self.assertIn("library=https://dev-library.mts241alikhlash.sch.id/oauth/callback", identity["SSO_APPS"])
+        self.assertNotIn("games=", identity["SSO_APPS"])
         self.assertEqual({self.values(name)["DB_MAX_CONNECTIONS"] for name in LIVE}, {"2"})
+
+    def test_a_service_of_the_dev_site_is_unknown_in_production(self):
+        self.write_old("library")
+        self.assertEqual(self.run_script("--services", "library"), 1)
+        self.assertIn("library is not a service", self.output)
 
     def test_the_states(self):
         self.write_old("identity", GOOGLE_HOSTED_DOMAIN=None)

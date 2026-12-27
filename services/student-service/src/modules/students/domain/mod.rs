@@ -26,3 +26,4 @@ pub use personal_data::{
 };
 pub use sort::StudentSortKey;
 pub use update_inputs::UpdateStudentInput;
+pub(crate) use update_inputs::{SaveNisRequest, StudentNisInput};

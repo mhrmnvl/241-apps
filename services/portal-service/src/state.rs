@@ -64,8 +64,6 @@ pub struct PortalState {
     pub school_snapshot: Arc<dyn SchoolSnapshotPort>,
     pub public_cache: PublicCache,
     pub portal_base_url: String,
-    pub portal_dist_path: String,
-    pub cache_html: bool,
 }
 
 impl HasIdentityPort for PortalState {
@@ -141,8 +139,6 @@ impl PortalState {
                 DEFAULT_PUBLIC_CACHE_MAX_ENTRIES,
             ),
             portal_base_url: cfg.portal_base_url,
-            portal_dist_path: cfg.portal_dist_path,
-            cache_html: cfg.portal_cache_html,
         })
     }
 }

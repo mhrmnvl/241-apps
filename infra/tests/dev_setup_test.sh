@@ -35,7 +35,7 @@ SHIM
 chmod +x "$tmp/bin/docker"
 DOCKER="$(command -v docker)"
 export DOCKER STATE="$tmp/networks"
-git ls-files -z --cached --others --exclude-standard infra 'services/*/.env.example' | xargs -0 cp --parents -t "$code"
+git ls-files -z --cached --others --exclude-standard infra services/identity-service/catalog 'services/*/.env.example' | xargs -0 cp --parents -t "$code"
 sed -i "s|=/etc/241-apps-dev|=$etc|" "$code/infra/dev-site.conf"
 started+=("$id-postgres")
 docker run -d --name "$id-postgres" -e POSTGRES_HOST_AUTH_METHOD=scram-sha-256 -e POSTGRES_PASSWORD=made-up "$postgres" >/dev/null

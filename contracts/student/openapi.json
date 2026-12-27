@@ -1982,6 +1982,30 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_String": {
+        "properties": {
+          "data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_StudentDirectoryItemDto": {
         "properties": {
           "data": {
@@ -5966,6 +5990,20 @@
         ],
         "type": "object"
       },
+      "SaveNisRequest": {
+        "properties": {
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/StudentNisInput"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "students"
+        ],
+        "type": "object"
+      },
       "SearchEnrollmentsInput": {
         "properties": {
           "classroomId": {
@@ -6405,6 +6443,22 @@
         },
         "required": [
           "ids"
+        ],
+        "type": "object"
+      },
+      "StudentNisInput": {
+        "properties": {
+          "nis": {
+            "type": "string"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "nis"
         ],
         "type": "object"
       },
@@ -9980,6 +10034,53 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/students/nis": {
+      "put": {
+        "operationId": "handle_save_nis",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveNisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_String"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
           }
         },
         "tags": [

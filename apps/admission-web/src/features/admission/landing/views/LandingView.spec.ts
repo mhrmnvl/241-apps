@@ -100,4 +100,29 @@ describe('LandingView', () => {
     expect(router!.currentRoute.value.query.signup).toBe('1')
     wrapper.unmount()
   })
+
+  it('tells the visitor when the files cannot be loaded, and tries again', async () => {
+    const downloads = vi
+      .spyOn(landingPublicApi, 'getActiveDownloads')
+      .mockRejectedValueOnce(new Error('offline'))
+    const { plugins, router } = createTestPlugins({
+      routes: [
+        { path: '/', name: 'landing', component: LandingView },
+        { path: '/login', name: 'login', component: { template: '<div />' } },
+      ],
+    })
+    await router!.push('/')
+    await router!.isReady()
+    const wrapper = mount(LandingView, { global: { plugins } })
+    await flushPromises()
+
+    const notice = wrapper.get('[data-test="downloads-error"]')
+    expect(notice.text()).toContain('Berkas unduhan belum dapat dimuat.')
+
+    downloads.mockResolvedValue([])
+    await notice.get('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-test="downloads-error"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })

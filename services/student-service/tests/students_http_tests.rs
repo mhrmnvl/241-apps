@@ -1773,7 +1773,7 @@ fn assert_personal_data_entries(rows: &[Value], seeded: &InternalSeed) -> TestRe
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPool) -> TestResult {
+async fn cross_module_helpers_and_openapi_register_all_22_operations(pool: PgPool) -> TestResult {
     let user_id = Uuid::new_v4();
     let grade_id = Uuid::new_v4();
     let student_id =
@@ -1836,7 +1836,7 @@ async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPoo
             .count()
         })
         .sum();
-    assert_eq!(op_count, 21);
+    assert_eq!(op_count, 22);
     Ok(())
 }
 

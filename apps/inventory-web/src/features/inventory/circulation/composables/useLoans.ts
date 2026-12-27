@@ -43,19 +43,35 @@ export function useLoans() {
     queryFn: () => circulationService.listLoans(queryParams.value),
   })
 
+  const refreshAfterChange = () =>
+    Promise.all(
+      [
+        LOANS_QUERY_KEY,
+        HISTORIES_QUERY_KEY,
+        ASSETS_QUERY_KEY,
+        ASSET_UNITS_QUERY_KEY,
+        queryKeys.approvals,
+        queryKeys.dashboard,
+      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    )
+
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => circulationService.cancelLoan(id),
+    onSuccess: () => {
+      toast.success('Pengajuan peminjaman dibatalkan.')
+    },
+    onError: (error: unknown) => {
+      toast.error(readServiceError(error, 'Gagal membatalkan peminjaman.'))
+    },
+    onSettled: refreshAfterChange,
+  })
+
   const returnMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: ReturnLoanInput }) =>
       circulationService.returnLoan(id, data),
     onSuccess: async () => {
       toast.success('Pengembalian aset berhasil diproses.')
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: LOANS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: HISTORIES_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: ASSET_UNITS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.approvals }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
-      ])
+      await refreshAfterChange()
     },
     onError: (error: unknown) => {
       toast.error(readServiceError(error, 'Gagal memproses pengembalian.'))
@@ -80,6 +96,7 @@ export function useLoans() {
     isFetching: listQuery.isFetching,
     loadError,
     refetch: listQuery.refetch,
+    cancelMutation,
     returnMutation,
   }
 }

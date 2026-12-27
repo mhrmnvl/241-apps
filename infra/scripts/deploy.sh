@@ -65,6 +65,8 @@ if ! compose config --quiet >/dev/null 2>&1; then
   exit 1
 fi
 
+active="$(compose config --services)"
+
 if [[ "${RELEASE_BRANCH:-main}" == dev ]]; then
   for rule in DATABASE_URL=_dev S3_BUCKET=-dev; do
     wrong="$(grep -hE "^${rule%%=*}=" "$SETTINGS_DIR"/*-service.env | grep -vcE -- "${rule#*=}'?$" || true)"
@@ -79,6 +81,7 @@ begin "pull"
 timeout --kill-after=30 900 docker compose -f infra/compose/compose.yaml pull --policy missing </dev/null
 
 for service in $(sed -nE 's/^  ([a-z]+)-service:$/\1/p' infra/compose/compose.yaml); do
+  grep -qx "$service-service" <<<"$active" || continue
   begin "migrate $service"
   compose run --rm --no-deps "$service-service" --migrate
 done
@@ -87,6 +90,7 @@ begin "start"
 compose up -d --wait --wait-timeout 300 --remove-orphans
 
 while read -r host path; do
+  grep -qx "${path#/health/}-service" <<<"$active" || continue
   begin "health $host$path"
   curl -fsS -m 10 --retry 6 --retry-delay 5 --retry-all-errors -o /dev/null -H "Host: $host" "http://127.0.0.1:$port$path" </dev/null
 done <infra/gateway/health-checks.txt

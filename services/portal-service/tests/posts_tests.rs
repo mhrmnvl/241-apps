@@ -187,8 +187,6 @@ fn build_harness(pool: PgPool) -> Result<TestHarness, Box<dyn std::error::Error>
         school_snapshot,
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
-        portal_dist_path: cfg.portal_dist_path,
-        cache_html: cfg.portal_cache_html,
     };
     let app = build_router(state.clone());
     Ok(TestHarness {

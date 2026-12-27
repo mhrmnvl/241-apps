@@ -2,9 +2,6 @@ use std::fmt::Write;
 
 use super::domain::{DEFAULT_SITE_NAME, PageMetaDto, PageMetaType, SitemapEntryDto};
 
-const META_START_MARKER: &str = "<!-- speckit:meta:start -->";
-const META_END_MARKER: &str = "<!-- speckit:meta:end -->";
-
 pub(crate) fn escape_xml(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len());
     for ch in raw.chars() {
@@ -98,36 +95,10 @@ fn build_meta_tags(meta: &PageMetaDto) -> String {
     lines.join("\n")
 }
 
-pub(crate) fn inject_meta_html(template: &str, meta: &PageMetaDto) -> String {
+pub(crate) fn build_preview_page(meta: &PageMetaDto) -> String {
     let tags = build_meta_tags(meta);
-    let block = format!("{META_START_MARKER}\n{tags}\n{META_END_MARKER}");
-    if let (Some(start), Some(end)) = (
-        template.find(META_START_MARKER),
-        template.find(META_END_MARKER),
-    ) && start < end
-    {
-        let tail_start = end + META_END_MARKER.len();
-        let mut out = String::with_capacity(template.len() + block.len());
-        if let Some(head) = template.get(..start) {
-            out.push_str(head);
-        }
-        out.push_str(&block);
-        if let Some(tail) = template.get(tail_start..) {
-            out.push_str(tail);
-        }
-        return out;
-    }
-    if let Some(head_end) = template.find("</head>") {
-        let mut out = String::with_capacity(template.len() + block.len() + 1);
-        if let Some(head) = template.get(..head_end) {
-            out.push_str(head);
-        }
-        out.push_str(&block);
-        out.push('\n');
-        if let Some(tail) = template.get(head_end..) {
-            out.push_str(tail);
-        }
-        return out;
-    }
-    template.to_owned()
+    let title = escape_html_attr(&meta.title);
+    format!(
+        "<!doctype html>\n<html lang=\"id\">\n<head>\n<meta charset=\"UTF-8\">\n{tags}\n</head>\n<body><h1>{title}</h1></body>\n</html>\n"
+    )
 }

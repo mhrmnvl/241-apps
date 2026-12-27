@@ -24,6 +24,7 @@ const STATUS_KEY_ENUM = z.enum([
   'LOANED',
   'LOAN_RETURNED',
   'LOAN_REJECTED',
+  'LOAN_CANCELLED',
 ])
 
 export const categoryFormSchema = z.object({

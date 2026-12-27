@@ -13,7 +13,7 @@ use admission_service::clients::region_lookup::{
 };
 use admission_service::clients::student_enrollment::{
     EnrollAddressPayload, EnrollParentPayload, EnrollProfilePayload, EnrollStudentPayload,
-    HttpStudentEnrollment, StudentEnrollmentPort,
+    HttpStudentEnrollment, StudentEnrollmentPort, StudentNis,
 };
 use admission_service::shared::enums::ParentRelation;
 use http::StatusCode;
@@ -707,30 +707,19 @@ async fn student_enroll_returns_503_when_unconfigured_or_unreachable() -> TestRe
         Uuid::new_v4(),
         Uuid::new_v4(),
     );
-    let unconfigured = enrollment_client(None)?;
-    assert_eq!(
-        unconfigured
-            .enroll(&payload, "admin-jwt")
-            .await
-            .err()
-            .map(|e| e.status_code()),
-        Some(StatusCode::SERVICE_UNAVAILABLE)
-    );
-    let unreachable = enrollment_client(Some(unused_local_url()?))?;
-    assert_eq!(
-        unreachable
-            .enroll(&payload, "admin-jwt")
-            .await
-            .err()
-            .map(|e| e.status_code()),
-        Some(StatusCode::SERVICE_UNAVAILABLE)
-    );
+    for url in [None, Some(unused_local_url()?)] {
+        let refused = enrollment_client(url)?.enroll(&payload, "admin-jwt").await;
+        assert_eq!(
+            refused.err().map(|e| e.status_code()),
+            Some(StatusCode::SERVICE_UNAVAILABLE)
+        );
+    }
     Ok(())
 }
 
 #[tokio::test]
-async fn student_enroll_propagates_400_403_404_409_and_update_nis_patches_with_bearer() -> TestResult
-{
+async fn student_enroll_propagates_400_403_404_409_and_save_nis_sends_the_list_with_bearer()
+-> TestResult {
     let server = MockServer::start().await;
     let payload = sample_enroll_payload(
         Uuid::new_v4(),
@@ -765,26 +754,35 @@ async fn student_enroll_propagates_400_403_404_409_and_update_nis_patches_with_b
     }
 
     let student_id = Uuid::new_v4();
-    Mock::given(method("PATCH"))
-        .and(path(format!("/students/{student_id}")))
+    let entries = [StudentNis {
+        student_id,
+        nis: "262707002".to_owned(),
+    }];
+    Mock::given(method("PUT"))
+        .and(path("/students/nis"))
         .and(bearer_token("tok"))
-        .and(body_json(json!({ "nis": "262707002" })))
+        .and(body_json(json!({
+            "students": [{ "studentId": student_id, "nis": "262707002" }]
+        })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
-            "data": { "id": student_id }
+            "data": [student_id]
         })))
         .mount(&server)
         .await;
-    client.update_nis(student_id, "262707002", "tok").await?;
+    assert_eq!(client.save_nis(&entries, "tok").await?, [student_id]);
     Ok(())
 }
 
 #[tokio::test]
-async fn student_update_nis_handles_missing_url_and_conflict() -> TestResult {
+async fn student_save_nis_handles_missing_url_and_conflict() -> TestResult {
     let server = MockServer::start().await;
-    let student_id = Uuid::new_v4();
-    Mock::given(method("PATCH"))
-        .and(path(format!("/students/{student_id}")))
+    let entries = [StudentNis {
+        student_id: Uuid::new_v4(),
+        nis: "262707002".to_owned(),
+    }];
+    Mock::given(method("PUT"))
+        .and(path("/students/nis"))
         .respond_with(ResponseTemplate::new(409).set_body_json(json!({
             "statusCode": 409,
             "code": "NIS_CONFLICT"
@@ -793,7 +791,7 @@ async fn student_update_nis_handles_missing_url_and_conflict() -> TestResult {
         .await;
 
     let err = enrollment_client(Some(server.uri()))?
-        .update_nis(student_id, "262707002", "tok")
+        .save_nis(&entries, "tok")
         .await
         .err()
         .ok_or("expected 409")?;
@@ -801,7 +799,7 @@ async fn student_update_nis_handles_missing_url_and_conflict() -> TestResult {
     assert_eq!(err.into_refusal().code, "NIS_CONFLICT");
 
     let unconfigured = enrollment_client(None)?
-        .update_nis(student_id, "262707002", "tok")
+        .save_nis(&entries, "tok")
         .await
         .err()
         .ok_or("expected 503")?;

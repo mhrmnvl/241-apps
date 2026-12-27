@@ -1,6 +1,7 @@
 pub(crate) mod commands;
 pub(crate) mod enroll_commands;
 pub(crate) mod identity_read;
+pub(crate) mod nis_commands;
 pub(crate) mod personal_data_read;
 pub(crate) mod queries;
 pub(crate) mod update_commands;

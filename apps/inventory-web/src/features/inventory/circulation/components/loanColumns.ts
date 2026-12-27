@@ -1,6 +1,6 @@
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { RotateCcw } from '@lucide/vue'
+import { RotateCcw, X } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -12,7 +12,9 @@ export interface LoanColumnOptions {
   rowOffset: number
   statuses: readonly InventoryStatus[]
   canUpdate: boolean
+  canCancel: (loan: InventoryLoan) => boolean
   onReturn: (loan: InventoryLoan) => void
+  onCancel: (loan: InventoryLoan) => void
 }
 
 export function createLoanColumns(
@@ -72,6 +74,17 @@ export function createLoanColumns(
       enableHiding: false,
       cell: ({ row }) => {
         const loan = row.original
+        if (options.canCancel(loan)) {
+          return h(
+            Button,
+            {
+              size: 'sm',
+              variant: 'outline',
+              onClick: () => options.onCancel(loan),
+            },
+            () => [h(X, { class: 'mr-1 size-4' }), 'Batalkan'],
+          )
+        }
         const badge = resolveLoanStatusBadge(loan, options.statuses)
         if (!badge.isReturnable || !options.canUpdate) return '-'
         return h(

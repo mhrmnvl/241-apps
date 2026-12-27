@@ -31,7 +31,7 @@ read -ra psql <<<"${DEV_PSQL:-sudo -n -u postgres psql}"
 mapfile -t services < <(sed -nE 's/^  ([a-z]+)-service:$/\1/p' infra/compose/compose.yaml)
 "${psql[@]}" -X -q -v ON_ERROR_STOP=1 -d postgres <<SQL
 SELECT 'CREATE ROLE mts241_dev' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'mts241_dev') \gexec
-ALTER ROLE mts241_dev LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 30 PASSWORD '$password';
+ALTER ROLE mts241_dev LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 40 PASSWORD '$password';
 SELECT format('CREATE DATABASE %I OWNER mts241_dev', name)
 FROM unnest(string_to_array('${services[*]/%/_dev}', ' ')) name
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = name) \gexec

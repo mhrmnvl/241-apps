@@ -42,7 +42,7 @@ apps = hosts["apps"].values()
 if sys.argv[2].endswith("/dev-site.conf.in"):
     names = [app["dev"] for app in apps]
 else:
-    names = [name for app in apps for name in [app["host"], *app.get("redirects", [])]]
+    names = [name for app in apps if "host" in app for name in [app["host"], *app.get("redirects", [])]]
 values = {
     "@SERVER_NAMES@": " ".join(sorted(names)),
     "@DOMAIN@": hosts["domain"],

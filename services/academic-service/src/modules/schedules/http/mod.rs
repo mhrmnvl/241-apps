@@ -32,6 +32,7 @@ use crate::state::AcademicState;
         time_slots::handle_list_time_slots,
         time_slots::handle_get_time_slot,
         time_slots::handle_create_time_slot,
+        time_slots::handle_save_time_slots,
         time_slots::handle_update_time_slot,
         time_slots::handle_delete_time_slot,
         time_slot_types::handle_list_time_slot_types,
@@ -78,7 +79,9 @@ pub(crate) fn router() -> Router<AcademicState> {
     Router::new()
         .route(
             "/time-slots",
-            get(time_slots::handle_list_time_slots).post(time_slots::handle_create_time_slot),
+            get(time_slots::handle_list_time_slots)
+                .post(time_slots::handle_create_time_slot)
+                .put(time_slots::handle_save_time_slots),
         )
         .route(
             "/time-slots/types",

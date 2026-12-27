@@ -5,7 +5,9 @@ use std::collections::HashMap;
 use contract::{Provider, TestResult, read_contract};
 use serde_json::json;
 use service_clients::academic::{AcademicClient, LessonScope, PassingScoreQuery};
-use service_clients::student::{EnrollmentSearchQuery, StudentClient, StudentOptionsQuery};
+use service_clients::student::{
+    EnrollmentSearchQuery, StudentClient, StudentNis, StudentOptionsQuery,
+};
 use uuid::Uuid;
 
 const ID: Uuid = Uuid::from_u128(7);
@@ -176,6 +178,10 @@ async fn student_answers_what_its_client_reads_about_enrollments() -> TestResult
             "birthPlace": "Garut", "birthDate": "2013-01-02",
         },
     });
+    let new_numbers = [StudentNis {
+        student_id: ID,
+        nis: "12".to_owned(),
+    }];
     check_all!(
         provider,
         client,
@@ -191,8 +197,8 @@ async fn student_answers_what_its_client_reads_about_enrollments() -> TestResult
         count_by_semester(ID),
         count_by_semesters(&[ID]),
         rollover(ID, ID, &HashMap::from([(ID, ID)])),
+        save_nis(&new_numbers, "bearer"),
     );
-    client.update_nis(ID, "12", "bearer").await?;
     assert_eq!(provider.problems(), Vec::<String>::new());
     Ok(())
 }

@@ -8,9 +8,9 @@ use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
 use crate::modules::schedules::domain::time_slots::{
-    CreateTimeSlotInput, TimeSlotDto, UpdateTimeSlotInput,
+    CreateTimeSlotInput, SaveTimeSlotsRequest, TimeSlotDto, UpdateTimeSlotInput,
 };
-use crate::modules::schedules::use_cases::time_slots;
+use crate::modules::schedules::use_cases::{save_time_slots, time_slots};
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -71,6 +71,33 @@ pub(crate) async fn handle_create_time_slot(
     assert_permissions(&user, &["time-slots.create"])?;
     Ok(ApiResponse::created(
         time_slots::create_slot(&state.pool, input).await?,
+    ))
+}
+
+#[utoipa::path(
+    put,
+    path = "/time-slots",
+    tag = "Time Slots",
+    request_body = SaveTimeSlotsRequest,
+    responses(
+        (status = 200, body = ApiResponse<Vec<TimeSlotDto>>),
+        (status = 404),
+        (status = 409)
+    )
+)]
+pub(crate) async fn handle_save_time_slots(
+    user: AuthenticatedUser,
+    State(state): State<AcademicState>,
+    Json(input): Json<SaveTimeSlotsRequest>,
+) -> Result<ApiResponse<Vec<TimeSlotDto>>, AppError> {
+    if input.slots.iter().any(|slot| slot.id.is_none()) {
+        assert_permissions(&user, &["time-slots.create"])?;
+    }
+    if input.slots.iter().any(|slot| slot.id.is_some()) {
+        assert_permissions(&user, &["time-slots.update"])?;
+    }
+    Ok(ApiResponse::ok(
+        save_time_slots::execute(&state.pool, input).await?,
     ))
 }
 

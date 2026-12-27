@@ -5,6 +5,8 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.test GIT_COMMITTER_NAM
 export STATE="$tmp/state" IMAGE_PREFIX=registry.test/school
 code="$tmp/code"
 real_path="$PATH"
+DOCKER="$(command -v docker)"
+export DOCKER
 
 commit() {
   git -C "$code" add .
@@ -40,6 +42,17 @@ steps() {
   sed -nE 's/^compose .*(pull|--migrate|up|ps -a)( .*)?$/\1/p; s/^curl .*/curl/p; s/^image rm.*/remove/p' "$STATE/calls" | uniq | paste -sd' '
 }
 
+migrated() {
+  sed -n 's/^compose .* run --rm --no-deps \([a-z]*\)-service --migrate .*/\1/p' "$STATE/calls" | paste -sd' '
+}
+
+checked() {
+  sed -n 's|^curl .*/health/||p' "$STATE/calls" | sort | paste -sd' '
+}
+
+services="$(sed -nE 's/^  ([a-z]+)-service:$/\1/p' infra/compose/compose.yaml)"
+only_dev="counseling|library"
+
 mkdir -p "$tmp/bin" "$STATE" "$code"/{crates,services/identity-service,apps/exam-web,packages/vite-config,infra/scripts,infra/compose,infra/gateway}
 cat >"$tmp/bin/docker" <<'STUB'
 #!/usr/bin/env bash
@@ -51,6 +64,10 @@ fi
 if [[ -n "${BROKEN_SETTINGS:-}" && "$1" == compose && "$*" != *" pull "* ]]; then
   echo "unterminated quoted value 'made-up-secret" >&2
   exit 1
+fi
+if [[ "$*" == "compose "*" config --services" ]]; then
+  for tag in $(grep -oE '[A-Z_]+_TAG' infra/compose/compose.yaml); do export "$tag=x"; done
+  exec "$DOCKER" "$@"
 fi
 if [[ -n "${FAIL_ON:-}" && "$*" == *"$FAIL_ON"* ]]; then exit 1; fi
 case "$1 ${2:-}" in
@@ -105,11 +122,12 @@ passes HOLDER=241-apps-platform LISTENS="LISTEN 0 511 127.0.0.1:8082"
 passes
 expect "order" "$(steps)" "pull --migrate up curl"
 expect "pull" "$(grep -c -- 'pull --policy missing' "$STATE/calls")" 1
-expect "migrations" "$(sed -n 's/^compose .* run --rm --no-deps \([a-z]*\)-service --migrate .*/\1/p' "$STATE/calls" | paste -sd' ')" \
-  "identity $(sed -nE 's/^  ([a-z]+)-service:$/\1/p' infra/compose/compose.yaml | sed 1d | paste -sd' ')"
+expect "migrations" "$(migrated)" "$(grep -vxE "$only_dev" <<<"$services" | paste -sd' ')"
+expect "first migration" "$(migrated | cut -d' ' -f1)" identity
 grep -q -- 'up -d --wait --wait-timeout 300 --remove-orphans' "$STATE/calls" || fail "up has other options"
-expect "health checks" "$(grep -c '^curl' "$STATE/calls")" "$(wc -l <infra/gateway/health-checks.txt)"
+expect "health checks" "$(checked)" "$(grep -vxE "$only_dev" <<<"$services" | sort | paste -sd' ')"
 while read -r host path; do
+  [[ "$host" != dev-* ]] || continue
   grep -q "^curl .*Host: $host http://127.0.0.1:8082$path\$" "$STATE/calls" || fail "$host$path was not checked"
 done <infra/gateway/health-checks.txt
 grep '^compose' "$STATE/calls" | grep -qvF "[$(bash "$code/infra/scripts/image-tags.sh" | sed -n 's/IDENTITY_SERVICE_TAG=//p')]" && fail "a call without the tags of the commit"
@@ -174,6 +192,8 @@ fails "holder, which is not part of 241-apps-dev" HOLDER=241-apps-platform
 cp "$STATE/images" "$tmp/before"
 passes HOLDER=241-apps-dev
 expect "order of a dev deploy" "$(steps)" "pull --migrate up curl"
+expect "migrations of a dev deploy" "$(migrated)" "$(paste -sd' ' <<<"$services")"
+expect "health checks of a dev deploy" "$(checked)" "$(sort <<<"$services" | paste -sd' ')"
 expect "projects of a dev deploy" "$(sed -n 's/^compose .*<\(.*\)>$/\1/p' "$STATE/calls" | sort -u)" 241-apps-dev
 expect "ports of a dev deploy" "$(sed -n 's|^curl .*http://127.0.0.1:\([0-9]*\)/.*|\1|p' "$STATE/calls" | sort -u)" 8083
 expect "images of production after a dev deploy" "$(<"$STATE/images")" "$(<"$tmp/before")"

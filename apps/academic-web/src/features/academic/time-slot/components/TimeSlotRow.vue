@@ -50,7 +50,7 @@ function handleTypeChange(value: AcceptableValue) {
         type="number"
         min="1"
         class="mx-auto w-16 text-center"
-        :disabled="!canEdit || row.saving"
+        :disabled="!canEdit"
         @update:model-value="(val) => emit('updateOrder', Number(val))"
       />
     </TableCell>
@@ -59,7 +59,7 @@ function handleTypeChange(value: AcceptableValue) {
         :model-value="row.name"
         placeholder="cth: Jam ke-1"
         class="text-center"
-        :disabled="!canEdit || row.saving"
+        :disabled="!canEdit"
         @update:model-value="(val) => emit('updateName', String(val))"
       />
     </TableCell>
@@ -68,7 +68,7 @@ function handleTypeChange(value: AcceptableValue) {
         :model-value="row.startTime"
         type="time"
         class="text-center"
-        :disabled="!canEdit || row.saving"
+        :disabled="!canEdit"
         @update:model-value="(val) => emit('changeStart', String(val))"
       />
       <p
@@ -84,7 +84,7 @@ function handleTypeChange(value: AcceptableValue) {
         :model-value="row.endTime"
         type="time"
         class="text-center"
-        :disabled="!canEdit || row.saving"
+        :disabled="!canEdit"
         @update:model-value="(val) => emit('updateEnd', String(val))"
       />
     </TableCell>
@@ -96,7 +96,7 @@ function handleTypeChange(value: AcceptableValue) {
     <TableCell class="px-3 py-2 align-middle">
       <Select
         :model-value="row.typeId"
-        :disabled="!canEdit || row.saving"
+        :disabled="!canEdit"
         @update:model-value="handleTypeChange"
       >
         <SelectTrigger class="w-full justify-center">
@@ -125,7 +125,6 @@ function handleTypeChange(value: AcceptableValue) {
           variant="ghost"
           class="text-destructive hover:bg-destructive/10 hover:text-destructive"
           aria-label="Hapus jam pelajaran"
-          :disabled="row.saving"
           @click="emit('requestDelete')"
         >
           <Trash2 class="size-4" />

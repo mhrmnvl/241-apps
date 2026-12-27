@@ -25,12 +25,13 @@
       "host": "correspondence.mts241alikhlash.sch.id",
       "dev": "dev-correspondence.mts241alikhlash.sch.id"
     },
+    "counseling": {
+      "dev": "dev-counseling.mts241alikhlash.sch.id"
+    },
     "employee": {
       "host": "employee.mts241alikhlash.sch.id",
       "dev": "dev-employee.mts241alikhlash.sch.id",
-      "redirects": [
-        "hr.mts241alikhlash.sch.id"
-      ]
+      "redirects": ["hr.mts241alikhlash.sch.id"]
     },
     "exam": {
       "host": "exam.mts241alikhlash.sch.id",
@@ -40,13 +41,20 @@
       "host": "finance.mts241alikhlash.sch.id",
       "dev": "dev-finance.mts241alikhlash.sch.id"
     },
+    "games": {
+      "dev": "dev-games.mts241alikhlash.sch.id"
+    },
     "inventory": {
       "host": "inventory.mts241alikhlash.sch.id",
       "dev": "dev-inventory.mts241alikhlash.sch.id"
     },
+    "library": {
+      "dev": "dev-library.mts241alikhlash.sch.id"
+    },
     "portal": {
       "host": "mts241alikhlash.sch.id",
       "dev": "dev-portal.mts241alikhlash.sch.id",
+      "linkPreviews": "portal",
       "redirects": [
         "portal.mts241alikhlash.sch.id",
         "www.mts241alikhlash.sch.id"
@@ -54,14 +62,7 @@
     }
   },
   "notLive": {
-    "apps": [
-      "counseling",
-      "games",
-      "library"
-    ],
-    "services": [
-      "counseling",
-      "library"
-    ]
+    "apps": [],
+    "services": []
   }
 }

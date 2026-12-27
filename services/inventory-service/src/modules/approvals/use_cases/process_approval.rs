@@ -21,7 +21,7 @@ pub(crate) struct ApproveActionInput {
     pub forward_to_next_approver: Option<bool>,
 }
 
-async fn lock_and_verify_pending(
+pub(super) async fn lock_and_verify_pending(
     tx: &mut PgConnection,
     instance_id: Uuid,
 ) -> Result<LockedInstance, AppError> {
@@ -83,7 +83,7 @@ async fn apply_terminal_consequence(
             loan_status_id,
             unit_status_id,
             tx_type_id,
-            log_id,
+            operation_id: log_id,
             caller_id,
             note: &hist_note,
         },

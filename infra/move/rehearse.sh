@@ -235,7 +235,7 @@ run_browser() {
   data_up
   read -r domain names < <(python3 -c 'import json, sys
 hosts = json.load(open(sys.argv[1]))
-print(hosts["domain"], *sorted({n for app in hosts["apps"].values() for n in [app["host"], *app.get("redirects", [])]}))' "$infra/hosts.json")
+print(hosts["domain"], *sorted({n for app in hosts["apps"].values() if "host" in app for n in [app["host"], *app.get("redirects", [])]}))' "$infra/hosts.json")
   [[ -s $folder/door/site/key.pem ]] || openssl req -x509 -newkey rsa:2048 -nodes -days 60 -subj "/CN=$domain" \
     -addext "subjectAltName=DNS:$domain,DNS:*.$domain" -keyout "$folder/door/site/key.pem" -out "$folder/door/site/cert.pem" 2>/dev/null
   : >"$folder/door/site/nginx/open.conf"

@@ -201,18 +201,18 @@ impl StudentClient {
             .await
     }
 
-    pub async fn update_nis(
+    pub async fn save_nis(
         &self,
-        student_id: Uuid,
-        nis: &str,
+        students: &[StudentNis],
         bearer: &str,
-    ) -> Result<(), AppError> {
-        let path = format!("/students/{student_id}");
-        let request = self.provider.request_as(bearer, Method::PATCH, &path);
+    ) -> Result<Vec<Uuid>, AppError> {
+        let path = "/students/nis";
+        let request = self.provider.request_as(bearer, Method::PUT, path);
         let response = CODES
-            .send(request.json(&json!({ "nis": nis })), &path)
+            .send(request.json(&json!({ "students": students })), path)
             .await?;
-        CODES.accept(response, &path, &FORWARDED).await?;
-        Ok(())
+        CODES
+            .read(CODES.accept(response, path, &FORWARDED).await?, path)
+            .await
     }
 }

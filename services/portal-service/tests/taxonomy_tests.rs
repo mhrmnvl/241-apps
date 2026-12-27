@@ -187,8 +187,6 @@ fn build_state(pool: PgPool, user_id: Uuid) -> Result<PortalState, Box<dyn std::
         school_snapshot,
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
-        portal_dist_path: cfg.portal_dist_path,
-        cache_html: cfg.portal_cache_html,
     })
 }
 

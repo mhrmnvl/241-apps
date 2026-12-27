@@ -772,6 +772,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/nis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["handle_save_nis"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/options": {
         parameters: {
             query?: never;
@@ -1336,6 +1352,12 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
             }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_String: {
+            data: string[];
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -2314,6 +2336,9 @@ export interface components {
             created: number;
             skipped: number;
         };
+        SaveNisRequest: {
+            students: components["schemas"]["StudentNisInput"][];
+        };
         SearchEnrollmentsInput: {
             /** Format: uuid */
             classroomId?: string | null;
@@ -2431,6 +2456,11 @@ export interface components {
         };
         StudentIdsInput: {
             ids: string[];
+        };
+        StudentNisInput: {
+            nis: string;
+            /** Format: uuid */
+            studentId: string;
         };
         StudentOptionDto: {
             gender?: components["schemas"]["UserGender"] | null;
@@ -4325,6 +4355,35 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_save_nis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveNisRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_String"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
     handle_student_options: {

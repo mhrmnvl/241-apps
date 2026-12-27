@@ -4,8 +4,7 @@ import type { components } from '@mts241alikhlash/academic-api'
 export type Day = components['schemas']['Day']
 export type TimeSlot = components['schemas']['TimeSlotDto']
 export type TimeSlotType = components['schemas']['TimeSlotTypeDto']
-export type CreateTimeSlotPayload = components['schemas']['CreateTimeSlotInput']
-export type UpdateTimeSlotPayload = components['schemas']['UpdateTimeSlotInput']
+export type SaveTimeSlotPayload = components['schemas']['SaveTimeSlotInput']
 export type CreateTimeSlotTypePayload =
   components['schemas']['CreateTimeSlotTypeInput']
 export type UpdateTimeSlotTypePayload =

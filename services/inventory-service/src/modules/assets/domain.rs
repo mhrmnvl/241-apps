@@ -145,6 +145,7 @@ pub(crate) fn is_loan_managed_status_key(key: Option<InventoryStatusKey>) -> boo
                 | InventoryStatusKey::Loaned
                 | InventoryStatusKey::LoanReturned
                 | InventoryStatusKey::LoanRejected
+                | InventoryStatusKey::LoanCancelled
         )
     )
 }
@@ -199,6 +200,7 @@ mod tests {
             InventoryStatusKey::Loaned,
             InventoryStatusKey::LoanReturned,
             InventoryStatusKey::LoanRejected,
+            InventoryStatusKey::LoanCancelled,
         ] {
             assert!(
                 is_loan_managed_status_key(Some(locked)),

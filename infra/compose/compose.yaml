@@ -102,6 +102,18 @@ services:
     image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/student-service:${STUDENT_SERVICE_TAG:?}
     env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/student-service.env']
 
+  counseling-service:
+    <<: *service
+    profiles: [dev]
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/counseling-service:${COUNSELING_SERVICE_TAG:?}
+    env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/counseling-service.env']
+
+  library-service:
+    <<: *service
+    profiles: [dev]
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/library-service:${LIBRARY_SERVICE_TAG:?}
+    env_file: ['${SETTINGS_DIR:-/etc/241-apps/services}/library-service.env']
+
   academic-web:
     <<: *app
     image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/academic-web:${ACADEMIC_WEB_TAG:?}
@@ -145,6 +157,21 @@ services:
   portal-web:
     <<: *app
     image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/portal-web:${PORTAL_WEB_TAG:?}
+
+  counseling-web:
+    <<: *app
+    profiles: [dev]
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/counseling-web:${COUNSELING_WEB_TAG:?}
+
+  games-web:
+    <<: *app
+    profiles: [dev]
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/games-web:${GAMES_WEB_TAG:?}
+
+  library-web:
+    <<: *app
+    profiles: [dev]
+    image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}/library-web:${LIBRARY_WEB_TAG:?}
 
 networks:
   platform:

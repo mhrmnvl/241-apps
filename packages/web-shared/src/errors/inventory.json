@@ -23,6 +23,7 @@
   "INVALID_UNIT_STATUS": "Status peminjaman hanya dikelola otomatis oleh sistem sirkulasi.",
   "LOAN_ALREADY_RETURNED": "Peminjaman ini sudah dikembalikan sebelumnya.",
   "LOAN_NOT_RETURNABLE": "Peminjaman ini belum disetujui atau tidak dapat dikembalikan.",
+  "LOAN_REQUESTER_ONLY": "Hanya peminjam yang dapat membatalkan pengajuannya sendiri.",
   "LOAN_STATUS_NOT_LENDABLE": "Status sistem peminjaman tidak boleh mengizinkan transaksi.",
   "LOAN_UNITS_NOT_FOUND": "Satu atau lebih unit aset tidak ditemukan.",
   "LOAN_UNITS_REQUIRED": "Minimal satu unit aset harus dipilih untuk dipinjam.",

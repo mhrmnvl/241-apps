@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventory/loans/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_cancel_loan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventory/loans/{id}/return": {
         parameters: {
             query?: never;
@@ -1280,7 +1296,7 @@ export interface components {
             systemKey?: components["schemas"]["InventoryStatusKey"] | null;
         };
         /** @enum {string} */
-        InventoryStatusKey: "AVAILABLE" | "LOAN_PENDING" | "LOAN_APPROVED" | "LOANED" | "LOAN_RETURNED" | "LOAN_REJECTED";
+        InventoryStatusKey: "AVAILABLE" | "LOAN_PENDING" | "LOAN_APPROVED" | "LOANED" | "LOAN_RETURNED" | "LOAN_REJECTED" | "LOAN_CANCELLED";
         InventoryTransactionTypeDto: {
             code: string;
             /** Format: date-time */
@@ -2507,6 +2523,32 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    handle_cancel_loan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_InventoryLoanDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_return_loan: {

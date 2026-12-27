@@ -117,7 +117,25 @@ onMounted(() => {
           :document-types="admission.documentTypes.value"
           :loading="admission.isLoading.value"
         />
-        <LandingDownloads :downloads="admission.downloads.value" />
+        <div
+          v-if="admission.hasDownloadsError.value"
+          data-test="downloads-error"
+          role="alert"
+          class="border-y border-warning/30 bg-warning/10 p-4 text-center text-sm text-warning"
+        >
+          Berkas unduhan belum dapat dimuat.
+          <button
+            type="button"
+            class="ml-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            @click="admission.refetchDownloads()"
+          >
+            Coba lagi
+          </button>
+        </div>
+        <LandingDownloads
+          v-else
+          :downloads="admission.downloads.value"
+        />
         <LandingStories :content="content.stories" />
         <LandingFaq
           id="faq"

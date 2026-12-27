@@ -91,7 +91,7 @@ async fn assert_seeded_statuses(pool: &PgPool) -> TestResult {
     )
     .fetch_all(pool)
     .await?;
-    assert_eq!(rows.len(), 6);
+    assert_eq!(rows.len(), 7);
     let expected = [
         ("10000000-0000-0000-0000-000000000001", "AVAILABLE", true),
         (
@@ -113,6 +113,11 @@ async fn assert_seeded_statuses(pool: &PgPool) -> TestResult {
         (
             "10000000-0000-0000-0000-000000000006",
             "LOAN_REJECTED",
+            false,
+        ),
+        (
+            "10000000-0000-0000-0000-000000000007",
+            "LOAN_CANCELLED",
             false,
         ),
     ];

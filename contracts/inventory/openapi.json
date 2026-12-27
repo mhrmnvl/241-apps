@@ -3174,7 +3174,8 @@
           "LOAN_APPROVED",
           "LOANED",
           "LOAN_RETURNED",
-          "LOAN_REJECTED"
+          "LOAN_REJECTED",
+          "LOAN_CANCELLED"
         ],
         "type": "string"
       },
@@ -5941,6 +5942,51 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "tags": [
+          "Inventory Circulation"
+        ]
+      }
+    },
+    "/inventory/loans/{id}/cancel": {
+      "post": {
+        "operationId": "handle_cancel_loan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_InventoryLoanDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         },
         "tags": [

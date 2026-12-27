@@ -342,30 +342,32 @@ async fn seed_doc(
     Ok(doc_id)
 }
 
+type SavedNis = Vec<(String, String)>;
+
 #[derive(Clone)]
-struct NisPatchRecorder {
-    calls: Arc<Mutex<Vec<(String, String)>>>,
-    fail_on_nis: Arc<Mutex<Option<String>>>,
+struct NisListRecorder {
+    calls: Arc<Mutex<Vec<SavedNis>>>,
+    refuse: Arc<Mutex<bool>>,
 }
 
-impl Respond for NisPatchRecorder {
+impl Respond for NisListRecorder {
     fn respond(&self, request: &WireRequest) -> ResponseTemplate {
-        let path_str = request.url.path().to_owned();
         let body: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
-        let nis = body["nis"].as_str().unwrap_or_default().to_owned();
-        if let Ok(mut guard) = self.calls.lock() {
-            guard.push((path_str, nis.clone()));
+        let text = |entry: &Value, key: &str| entry[key].as_str().unwrap_or_default().to_owned();
+        let students: SavedNis = body["students"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|entry| (text(entry, "studentId"), text(entry, "nis")))
+            .collect();
+        let ids: Vec<String> = students.iter().map(|(id, _)| id.clone()).collect();
+        if let Ok(mut calls) = self.calls.lock() {
+            calls.push(students);
         }
-        let should_fail = self
-            .fail_on_nis
-            .lock()
-            .ok()
-            .and_then(|g| g.clone())
-            .is_some_and(|target| target == nis);
-        if should_fail {
-            ResponseTemplate::new(409).set_body_json(json!({ "message": "Duplicate NIS" }))
+        if self.refuse.lock().is_ok_and(|refuse| *refuse) {
+            ResponseTemplate::new(409).set_body_json(json!({ "code": "STUDENT_NIS_EXISTS" }))
         } else {
-            ResponseTemplate::new(200).set_body_json(json!({ "data": { "ok": true } }))
+            ResponseTemplate::new(200).set_body_json(json!({ "data": ids }))
         }
     }
 }
@@ -688,7 +690,7 @@ async fn decisions_flow_covers_queue_accept_many_reject_and_cancellations(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn enrollments_nis_two_pass_sync_recovery_and_lock_work(pool: PgPool) -> TestResult {
+async fn enrollments_nis_is_saved_as_one_list_and_can_be_sent_again(pool: PgPool) -> TestResult {
     let upstream = MockServer::start().await;
     let student_srv = MockServer::start().await;
     let ay_id = Uuid::new_v4();
@@ -742,13 +744,13 @@ async fn enrollments_nis_two_pass_sync_recovery_and_lock_work(pool: PgPool) -> T
         .await;
 
     let calls = Arc::new(Mutex::new(Vec::new()));
-    let fail_on_nis = Arc::new(Mutex::new(Some("262707001".to_owned())));
-    Mock::given(method("PATCH"))
-        .and(path_regex("^/students/"))
+    let refuse = Arc::new(Mutex::new(true));
+    Mock::given(method("PUT"))
+        .and(path("/students/nis"))
         .and(bearer_token("admin-token"))
-        .respond_with(NisPatchRecorder {
+        .respond_with(NisListRecorder {
             calls: Arc::clone(&calls),
-            fail_on_nis: Arc::clone(&fail_on_nis),
+            refuse: Arc::clone(&refuse),
         })
         .mount(&student_srv)
         .await;
@@ -816,29 +818,20 @@ async fn enrollments_nis_two_pass_sync_recovery_and_lock_work(pool: PgPool) -> T
     )
     .await?;
     assert_eq!(s_comp, StatusCode::CREATED);
-    assert_eq!(comp["data"]["failed"].as_array().map(Vec::len), Some(1));
-    assert_eq!(
-        comp["data"]["failed"][0]["applicationId"],
-        app_a.to_string()
-    );
+    assert_eq!(comp["data"]["failed"].as_array().map(Vec::len), Some(2));
+    let mut expected = vec![
+        (s_a.to_string(), "262707001".to_owned()),
+        (s_b.to_string(), "262707002".to_owned()),
+    ];
+    expected.sort();
     {
-        let recorded = calls.lock().map_err(|_| "lock")?;
-        assert_eq!(recorded.len(), 4);
-        assert!(
-            recorded[..2]
-                .iter()
-                .all(|(_, nis)| nis.starts_with('T') && nis.len() == 19),
-            "expected Pass 1 T{{hex18}} parking before Pass 2: {:?}",
-            *recorded
-        );
-        assert!(recorded[2..].iter().any(|(_, nis)| nis == "262707001"));
-        assert!(recorded[2..].iter().any(|(_, nis)| nis == "262707002"));
+        let mut recorded = calls.lock().map_err(|_| "lock")?;
+        assert_eq!(recorded.len(), 1);
+        recorded[0].sort();
+        assert_eq!(recorded[0], expected);
     }
 
-    {
-        let mut g = fail_on_nis.lock().map_err(|_| "lock")?;
-        *g = None;
-    }
+    *refuse.lock().map_err(|_| "lock")? = false;
     let (s_rec, rec) = send_json(
         &h.router,
         Method::POST,
@@ -849,6 +842,7 @@ async fn enrollments_nis_two_pass_sync_recovery_and_lock_work(pool: PgPool) -> T
     .await?;
     assert_eq!(s_rec, StatusCode::CREATED);
     assert_eq!(rec["data"]["failed"].as_array().map(Vec::len), Some(0));
+    assert_eq!(calls.lock().map_err(|_| "lock")?.len(), 2);
 
     let (s_pl, pl) = send_json(
         &h.router,

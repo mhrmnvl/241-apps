@@ -1,5 +1,6 @@
 pub(crate) mod batch;
 pub(crate) mod internal;
+pub(crate) mod save_time_slots;
 pub(crate) mod schedule_reads;
 pub(crate) mod time_slots;
 

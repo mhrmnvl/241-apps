@@ -138,6 +138,19 @@ fn validate_optional_code(
     Ok(Some(trimmed.to_owned()))
 }
 
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct StudentNisInput {
+    pub student_id: Uuid,
+    pub nis: String,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SaveNisRequest {
+    pub students: Vec<StudentNisInput>,
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct ListStudentsFilter {
     pub search: Option<String>,

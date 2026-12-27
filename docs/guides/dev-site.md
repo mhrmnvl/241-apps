@@ -2,14 +2,15 @@
 
 A second set of containers on the same server, for trying a commit of `dev` before it goes to production. The addresses start with `dev-`, for example `dev-academic`. It has made-up data only, and no mail, RDM or Google login. It is not a gate: a release does not wait for it.
 
-| What | Production | Dev site |
-| --- | --- | --- |
-| Code folder | `/opt/241-apps` | `/opt/241-apps-dev` |
-| Repository and branch | `mts241alikhlash/241-apps`, `main` | `mhrmnvl/241-apps`, `dev` |
-| Settings | `/etc/241-apps` | `/etc/241-apps-dev` |
-| Compose project | `241-apps-platform` | `241-apps-dev` |
-| Gateway | `127.0.0.1:8082` | `127.0.0.1:8083` |
-| Databases | `academic` | `academic_dev`, user `mts241_dev` |
+| What                  | Production                         | Dev site                                                              |
+| --------------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| Code folder           | `/opt/241-apps`                    | `/opt/241-apps-dev`                                                   |
+| Repository and branch | `mts241alikhlash/241-apps`, `main` | `mhrmnvl/241-apps`, `dev`                                             |
+| Settings              | `/etc/241-apps`                    | `/etc/241-apps-dev`                                                   |
+| Compose project       | `241-apps-platform`                | `241-apps-dev`                                                        |
+| Gateway               | `127.0.0.1:8082`                   | `127.0.0.1:8083`                                                      |
+| Databases             | `academic`                         | `academic_dev`, user `mts241_dev`                                     |
+| Only here             | nothing                            | the containers with `profiles: [dev]` in `infra/compose/compose.yaml` |
 
 **The folder name decides.** A clone in a folder named `241-apps-dev` is the dev site; `infra/environment.sh` then loads `infra/dev-site.conf`. Any other folder is production. So never rename the folder, and always use the scripts of the folder you mean.
 
