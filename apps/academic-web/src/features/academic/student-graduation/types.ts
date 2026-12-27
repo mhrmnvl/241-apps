@@ -14,7 +14,6 @@ export type GraduationCandidate =
   components['schemas']['GraduationCandidateDto']
 export type GraduationCandidateList =
   components['schemas']['GraduationCandidateListDto']
-export type GraduationHold = components['schemas']['GraduationHoldDto']
 export type LibraryClearance =
   LibraryComponents['schemas']['ClassroomClearanceReport']
 

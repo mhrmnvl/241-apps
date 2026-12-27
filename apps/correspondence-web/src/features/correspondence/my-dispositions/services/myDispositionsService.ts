@@ -22,9 +22,6 @@ export type {
 export const myDispositionsService = {
   list: (query?: ListMyDispositionsQuery) => myDispositionsApi.list(query),
 
-  getById: (id: string): Promise<MyDisposition> =>
-    myDispositionsApi.getById(id),
-
   update: (
     id: string,
     payload: UpdateMyDispositionPayload,

@@ -27,15 +27,6 @@ const failure = <T>(err: unknown, fallback: string): Outcome<T> => ({
 })
 
 export const examEventService = {
-  async loadEvents(params?: EventQueryParams): Promise<Outcome<ExamEvent[]>> {
-    try {
-      const response = await examEventApi.getEvents(params)
-      return { success: true, data: response.data }
-    } catch (err: unknown) {
-      return failure(err, 'Gagal memuat periode ujian.')
-    }
-  },
-
   async loadAllEvents(
     params?: Omit<EventQueryParams, 'page' | 'limit'>,
   ): Promise<Outcome<ExamEvent[]>> {

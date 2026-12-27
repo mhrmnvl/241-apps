@@ -9,7 +9,6 @@ import type {
   BulkGraduationResult,
   CreateStudentGraduationPayload,
   GraduationCandidateList,
-  GraduationHold,
   LibraryClearance,
   StudentGraduation,
   StudentGraduationListParams,
@@ -66,14 +65,6 @@ export const studentGraduationApi = {
   candidates() {
     return unwrap<GraduationCandidateList>(
       studentClient.GET('/student-graduations/candidates'),
-    )
-  },
-
-  holds(academicYearId?: string) {
-    return unwrap<GraduationHold[]>(
-      studentClient.GET('/student-graduations/holds', {
-        params: { query: { academicYearId: academicYearId || undefined } },
-      }),
     )
   },
 

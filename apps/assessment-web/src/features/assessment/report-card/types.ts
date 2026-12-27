@@ -22,10 +22,6 @@ export type UnpublishClassReportCardDto =
   components['schemas']['UnpublishClassReportCardDto']
 export type BulkClassroomReportCardRequest =
   components['schemas']['BulkClassroomReportCardRequest']
-export type GenerateReportCardRequest =
-  components['schemas']['GenerateReportCardRequest']
-export type UpdateReportCardRequest =
-  components['schemas']['UpdateReportCardRequest']
 
 export interface ReportCardRow extends ReportCardDto {
   no: number

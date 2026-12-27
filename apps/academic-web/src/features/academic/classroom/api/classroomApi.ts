@@ -9,8 +9,6 @@ import type {
   Classroom,
   ClassroomStructure,
   ClassroomSupervisor,
-  CopyClassroomsPayload,
-  CopyClassroomsResult,
   CreateClassroomPayload,
   CreateClassroomStructurePayload,
   CreateClassroomSupervisorPayload,
@@ -74,13 +72,6 @@ export const classroomApi = {
       academicClient.DELETE('/classrooms/{id}', {
         params: { path: { id } },
       }),
-    ),
-
-  copyToAcademicYear: (
-    body: CopyClassroomsPayload,
-  ): Promise<CopyClassroomsResult> =>
-    unwrap<CopyClassroomsResult>(
-      academicClient.POST('/classrooms/copy', { body }),
     ),
 
   listSupervisors: (params?: {

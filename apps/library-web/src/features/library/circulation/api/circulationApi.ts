@@ -15,13 +15,6 @@ export const circulationApi = {
   listLoans: (query?: ListLoansQuery) =>
     unwrapPage(libraryClient.GET('/library/loans', { params: { query } })),
 
-  getLoan: (id: string) =>
-    unwrap(
-      libraryClient.GET('/library/loans/{id}', {
-        params: { path: { id } },
-      }),
-    ),
-
   borrow: (body: BorrowCopyInput) =>
     unwrap(libraryClient.POST('/library/loans', { body })),
 

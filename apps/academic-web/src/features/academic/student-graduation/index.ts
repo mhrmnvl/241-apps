@@ -6,7 +6,6 @@ export type {
   CreateStudentGraduationPayload,
   GraduationCandidate,
   GraduationCandidateList,
-  GraduationHold,
   StudentGraduation,
   StudentGraduationListParams,
   UpdateStudentGraduationPayload,

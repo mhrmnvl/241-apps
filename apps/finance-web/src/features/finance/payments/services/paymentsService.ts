@@ -13,8 +13,6 @@ export const paymentsService = {
     query?: ListPaymentsQuery,
   ): Promise<PaginatedResult<StudentPaymentItem>> => paymentsApi.list(query),
 
-  getById: (id: string): Promise<StudentPaymentItem> => paymentsApi.getById(id),
-
   getReceipt: (id: string): Promise<PaymentReceiptItem> =>
     paymentsApi.getReceipt(id),
 

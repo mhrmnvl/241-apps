@@ -16,13 +16,6 @@ export const academicYearApi = {
       ),
     ),
 
-  getById: (id: string): Promise<AcademicYear> =>
-    unwrap<AcademicYear>(
-      academicClient.GET('/academic-years/{id}', {
-        params: { path: { id } },
-      }),
-    ),
-
   create: (body: CreateAcademicYearPayload): Promise<AcademicYear> =>
     unwrap<AcademicYear>(academicClient.POST('/academic-years', { body })),
 
