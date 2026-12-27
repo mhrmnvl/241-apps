@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
 import { ClipboardList, CloudUpload, FileCheck2, Lock, Send } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -123,7 +127,16 @@ async function confirmSend() {
     </CardHeader>
 
     <CardContent variant="standard">
+      <ServiceUnavailable
+        v-if="state.scoresError.value"
+        subject="Nilai kelas"
+        :message="state.scoresError.value"
+        :retry="() => void state.finalScoreQuery.refetch()"
+        :is-retrying="state.finalScoreQuery.isFetching.value"
+      />
+
       <DataTable
+        v-else
         mobile="cards"
         :columns="columns"
         :data="rows"
