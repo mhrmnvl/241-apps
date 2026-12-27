@@ -5,7 +5,7 @@
   "description": "Browser tests that click through the web apps on the test site",
   "type": "module",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --project=pages",
     "accounts": "playwright test --project=accounts",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
