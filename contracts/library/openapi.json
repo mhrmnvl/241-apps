@@ -574,6 +574,41 @@
         ],
         "type": "object"
       },
+      "ApiResponse_CollectedFines": {
+        "properties": {
+          "data": {
+            "properties": {
+              "fineCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "totalRupiah": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "fineCount",
+              "totalRupiah"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_LibraryDashboard": {
         "properties": {
           "data": {
@@ -1789,6 +1824,23 @@
           "BLOCKED"
         ],
         "type": "string"
+      },
+      "CollectedFines": {
+        "properties": {
+          "fineCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalRupiah": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fineCount",
+          "totalRupiah"
+        ],
+        "type": "object"
       },
       "CopyCondition": {
         "enum": [
@@ -3478,6 +3530,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginatedResponse_LoanFine"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "tags": [
+          "Library Fines"
+        ]
+      }
+    },
+    "/library/fines/collected": {
+      "get": {
+        "operationId": "handle_collected_fines",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fromDate",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toDate",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CollectedFines"
                 }
               }
             }

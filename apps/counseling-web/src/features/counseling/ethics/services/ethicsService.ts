@@ -12,7 +12,6 @@ export const ethicsService = {
     fetchAllPages((page, limit) =>
       ethicsApi.list({ isActive: true, page, limit }),
     ),
-  getById: (id: string) => ethicsApi.getById(id),
   create: (body: CreateEthicsRuleInput) => ethicsApi.create(body),
   update: (id: string, body: UpdateEthicsRuleInput) =>
     ethicsApi.update(id, body),

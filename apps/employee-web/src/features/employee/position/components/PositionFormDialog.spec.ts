@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { Select } from '@mts241alikhlash/ui/select'
 import PositionFormDialog from './PositionFormDialog.vue'
+
+vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useRoleGuard: () => ({ can: () => true }),
+}))
 
 it('keeps, changes and clears the official position', async () => {
   const wrapper = mount(PositionFormDialog, {

@@ -1,9 +1,11 @@
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
 use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::modules::circulation::domain::{FineReason, FineStatus, LoanFine};
+use crate::modules::circulation::domain::{CollectedFines, FineReason, FineStatus, LoanFine};
 
 #[derive(FromRow)]
 struct FineRow {
@@ -103,6 +105,26 @@ pub(crate) async fn list_paged(
         .map(LoanFine::try_from)
         .collect::<Result<Vec<_>, _>>()?;
     Ok((items, total))
+}
+
+pub(crate) async fn collected(
+    pool: &PgPool,
+    from: Timestamp,
+    before: Timestamp,
+) -> Result<CollectedFines, AppError> {
+    let (fine_count, total_rupiah) = sqlx::query_as(
+        "SELECT COUNT(*), COALESCE(SUM(amount_rupiah), 0)::BIGINT
+         FROM loan_fines
+         WHERE status = 'PAID' AND paid_at >= $1 AND paid_at < $2",
+    )
+    .bind(from.to_sqlx())
+    .bind(before.to_sqlx())
+    .fetch_one(pool)
+    .await?;
+    Ok(CollectedFines {
+        fine_count,
+        total_rupiah,
+    })
 }
 
 pub(crate) async fn mark_paid(

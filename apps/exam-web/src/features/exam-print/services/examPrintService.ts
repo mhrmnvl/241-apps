@@ -106,20 +106,4 @@ export const examPrintService = {
       return failure(err, 'Data kelas tidak dapat dimuat.')
     }
   },
-
-  async loadSchedules(
-    event: PrintPack['event'],
-  ): Promise<PrintOutcome<PrintSchedule[]>> {
-    try {
-      const schedules = await fetchAllPages((page, limit) =>
-        examPrintApi.getSchedules(event, page, limit),
-      )
-      return {
-        success: true,
-        data: schedules.filter((schedule) => schedule.eventId === event.id),
-      }
-    } catch (err: unknown) {
-      return failure(err, 'Jadwal ujian tidak dapat dimuat.')
-    }
-  },
 }

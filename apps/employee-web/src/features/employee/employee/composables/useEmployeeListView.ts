@@ -34,6 +34,7 @@ export function useEmployeeListView() {
 
   const canCreate = computed(() => can('employees.create'))
   const canUpdate = computed(() => can('employees.update'))
+  const canReadPositions = computed(() => can('positions.read'))
   const canReadPersonal = computed(() => can('employees.read-personal'))
   const canImport = computed(
     () => can('employees.create') && can('employees.update'),
@@ -54,7 +55,7 @@ export function useEmployeeListView() {
     employeesState.listQuery.isError.value
       ? readServiceError(
           employeesState.listQuery.error.value,
-          'Gagal memuat data guru.',
+          'Gagal memuat data pegawai.',
         )
       : null,
   )
@@ -79,10 +80,10 @@ export function useEmployeeListView() {
           payload.positionChange,
         )
       }
-      toast.success('Data guru berhasil diperbarui')
+      toast.success('Data pegawai berhasil diperbarui')
       isEditOpen.value = false
     } catch (error: unknown) {
-      formError.value = readServiceError(error, 'Gagal menyimpan data guru.')
+      formError.value = readServiceError(error, 'Gagal menyimpan data pegawai.')
     }
   }
 
@@ -96,7 +97,7 @@ export function useEmployeeListView() {
       toast.success('Pegawai berhasil dihapus')
       callbacks.closeAlert()
     } catch (error: unknown) {
-      notifyEmployeeError(error, 'Gagal menghapus data guru')
+      notifyEmployeeError(error, 'Gagal menghapus data pegawai')
     } finally {
       callbacks.setLoading(false)
     }
@@ -143,6 +144,7 @@ export function useEmployeeListView() {
   return {
     router,
     ...employeesState,
+    canReadPositions,
     positionCategories,
     employees,
     totalItems,

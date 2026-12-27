@@ -64,9 +64,6 @@ export const templatesService = {
   listTemplates: (query?: ListTemplatesQuery): Promise<LetterTemplate[]> =>
     templatesApi.listTemplates(query),
 
-  getTemplate: (id: string): Promise<LetterTemplate> =>
-    templatesApi.getTemplate(id),
-
   createTemplate: (payload: CreateTemplatePayload): Promise<LetterTemplate> =>
     templatesApi.createTemplate(payload),
 

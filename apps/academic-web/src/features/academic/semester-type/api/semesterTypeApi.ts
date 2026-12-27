@@ -16,13 +16,6 @@ export const semesterTypeApi = {
       ),
     ),
 
-  getById: (id: string): Promise<SemesterType> =>
-    unwrap<SemesterType>(
-      academicClient.GET('/semester-types/{id}', {
-        params: { path: { id } },
-      }),
-    ),
-
   create: (body: CreateSemesterTypePayload): Promise<SemesterType> =>
     unwrap<SemesterType>(academicClient.POST('/semester-types', { body })),
 

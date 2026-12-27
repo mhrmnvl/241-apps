@@ -16,13 +16,6 @@ export const academicCalendarTypeApi = {
       ),
     ),
 
-  getById: (id: string): Promise<AcademicCalendarType> =>
-    unwrap<AcademicCalendarType>(
-      academicClient.GET('/academic-calendar-types/{id}', {
-        params: { path: { id } },
-      }),
-    ),
-
   create: (
     body: CreateAcademicCalendarTypePayload,
   ): Promise<AcademicCalendarType> =>

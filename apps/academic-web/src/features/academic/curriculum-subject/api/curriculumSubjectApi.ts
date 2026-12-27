@@ -27,11 +27,6 @@ export const curriculumSubjectApi = {
       ),
     ),
 
-  create: (body: CreateCurriculumSubjectPayload): Promise<CurriculumSubject> =>
-    unwrap<CurriculumSubject>(
-      academicClient.POST('/curriculum-subjects', { body }),
-    ),
-
   bulkCreate: (
     items: CreateCurriculumSubjectPayload[],
   ): Promise<BulkCreateCurriculumSubjectsResult> =>

@@ -6,7 +6,6 @@ import type {
   BulkTransferEnrollmentPayload,
   BulkTransferEnrollmentResult,
   ClassroomEnrollment,
-  DropEnrollmentPayload,
   EnrollmentStatus,
   TransferEnrollmentPayload,
 } from '../types'
@@ -64,17 +63,6 @@ export const studentEnrollmentApi = {
   ): Promise<BulkTransferEnrollmentResult> =>
     unwrap<BulkTransferEnrollmentResult>(
       studentClient.POST('/student-enrollments/bulk-transfer', { body }),
-    ),
-
-  drop: (
-    id: string,
-    body: DropEnrollmentPayload,
-  ): Promise<ClassroomEnrollment> =>
-    unwrap<ClassroomEnrollment>(
-      studentClient.PATCH('/student-enrollments/{id}/drop', {
-        params: { path: { id } },
-        body,
-      }),
     ),
 
   removeBulk: (ids: string[]): Promise<void> =>

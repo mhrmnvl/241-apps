@@ -7,7 +7,6 @@ import type {
 
 export const gatePassesService = {
   list: (query?: ListGatePassesQuery) => gatePassesApi.list(query),
-  getById: (id: string) => gatePassesApi.getById(id),
   create: (body: CreateGatePassInput) => gatePassesApi.create(body),
   update: (id: string, body: UpdateGatePassInput) =>
     gatePassesApi.update(id, body),

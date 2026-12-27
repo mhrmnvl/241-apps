@@ -1,3 +1,6 @@
+use jiff::ToSpan;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use serde::Deserialize;
 use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
@@ -6,7 +9,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::catalog::domain::require_non_empty;
-use crate::modules::circulation::domain::{FineStatus, LoanFine};
+use crate::modules::circulation::domain::{CollectedFines, FineStatus, LoanFine};
 use crate::modules::circulation::repo::fines_repo;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -29,6 +32,23 @@ pub async fn list_fines(
 ) -> Result<PagedFines, AppError> {
     let (items, total) = fines_repo::list_paged(pool, status, borrower_user_id, page).await?;
     Ok(PagedFines { items, total })
+}
+
+pub async fn collected_fines(
+    pool: &PgPool,
+    tz: &TimeZone,
+    from_date: Date,
+    to_date: Date,
+) -> Result<CollectedFines, AppError> {
+    if from_date > to_date {
+        return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
+    }
+    let midnight = |day: Date| {
+        tz.to_timestamp(day.at(0, 0, 0, 0))
+            .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "fromDate"))
+    };
+    let next_day = to_date.saturating_add(1.day());
+    fines_repo::collected(pool, midnight(from_date)?, midnight(next_day)?).await
 }
 
 pub async fn pay_fine(

@@ -18,13 +18,6 @@ export const gradeApi = {
       ),
     ),
 
-  getById: (id: string): Promise<Grade> =>
-    unwrap<Grade>(
-      academicClient.GET('/grades/{id}', {
-        params: { path: { id } },
-      }),
-    ),
-
   create: (body: CreateGradePayload): Promise<Grade> =>
     unwrap<Grade>(academicClient.POST('/grades', { body })),
 

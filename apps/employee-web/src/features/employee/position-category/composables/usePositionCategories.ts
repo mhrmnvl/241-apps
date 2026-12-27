@@ -7,6 +7,7 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { positionCategoryApi } from '../api/positionCategoryApi'
 import type {
   CreatePositionCategoryInput,
@@ -21,7 +22,9 @@ export const positionCategoryKeys = {
 }
 
 export function useAllPositionCategories() {
+  const { can } = useRoleGuard()
   return useQuery({
+    enabled: computed(() => can('positions.read')),
     queryKey: positionCategoryKeys.dropdown,
     queryFn: () => positionCategoryApi.listAll(),
     staleTime: 5 * 60_000,

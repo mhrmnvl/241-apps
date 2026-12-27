@@ -5,6 +5,8 @@ export const queryKeys = {
     ['library', 'classroom-clearance', classroomId, semesterId] as const,
   dashboard: ['library', 'dashboard'] as const,
   fines: ['library', 'fines'] as const,
+  finesCollected: <A>(range: A) =>
+    ['library', 'fines', 'collected', range] as const,
   finesList: <A>(params: A) => ['library', 'fines', params] as const,
   loans: ['library', 'loans'] as const,
   loansList: <A>(params: A) => ['library', 'loans', params] as const,

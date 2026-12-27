@@ -178,7 +178,8 @@ export function renderHealthChecks({ hosts, apps }) {
       const entries = live
         .filter((name) => apps[name].services.includes(service))
         .map((name) => hosts.apps[name])
-      const { host, dev } = entries.find((entry) => entry.host) ?? entries[0]
+      const { host, dev } =
+        hosts.apps[service] ?? entries.find((entry) => entry.host) ?? entries[0]
       return `${host ?? dev} /health/${service}\n`
     })
     .join('')

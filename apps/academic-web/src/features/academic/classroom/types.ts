@@ -7,10 +7,6 @@ export type CreateClassroomPayload =
   AcademicComponents['schemas']['CreateClassroomInput']
 export type UpdateClassroomPayload =
   AcademicComponents['schemas']['UpdateClassroomInput']
-export type CopyClassroomsPayload =
-  AcademicComponents['schemas']['CopyClassroomsInput']
-export type CopyClassroomsResult =
-  AcademicComponents['schemas']['CopyClassroomsResultDto']
 
 export type ClassroomSupervisor =
   AcademicComponents['schemas']['ClassroomContextSupervisorDto']
@@ -38,8 +34,6 @@ export type BulkTransferEnrollmentPayload =
   StudentComponents['schemas']['BulkTransferEnrollmentInput']
 export type BulkTransferEnrollmentResult =
   StudentComponents['schemas']['BulkTransferResultDto']
-export type DropEnrollmentPayload =
-  StudentComponents['schemas']['DropEnrollmentInput']
 export type MyClassroom = StudentComponents['schemas']['MyClassroomDto']
 
 export interface StructureFormValues {

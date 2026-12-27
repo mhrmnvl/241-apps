@@ -59,17 +59,17 @@ const columns = computed(() =>
           `Status akun berhasil diubah menjadi ${nextActive ? 'Aktif' : 'Nonaktif'}`,
         )
       } catch (error: unknown) {
-        notifyEmployeeError(error, 'Gagal mengubah status akun guru')
+        notifyEmployeeError(error, 'Gagal mengubah status akun pegawai')
       }
     },
     onDelete: async (employee: Employee, callbacks: DeleteActionCallbacks) => {
       callbacks.setLoading(true)
       try {
         await deleteMutation.mutateAsync(employee.id)
-        toast.success('Akun guru berhasil dihapus')
+        toast.success('Akun pegawai berhasil dihapus')
         callbacks.closeAlert()
       } catch (error: unknown) {
-        notifyEmployeeError(error, 'Gagal menghapus akun guru')
+        notifyEmployeeError(error, 'Gagal menghapus akun pegawai')
       } finally {
         callbacks.setLoading(false)
       }
@@ -96,7 +96,7 @@ const columns = computed(() =>
       :total-items="totalItems"
       :page="page"
       :page-size="pageSize"
-      item-label="akun guru"
+      item-label="akun pegawai"
       @update:page="page = $event"
       @update:page-size="
         (next) => {
@@ -107,6 +107,7 @@ const columns = computed(() =>
     >
       <template #filters>
         <SelectFilter
+          v-if="can('positions.read')"
           :model-value="categoryFilter"
           label="Kategori"
           :options="[
@@ -124,6 +125,7 @@ const columns = computed(() =>
           "
         />
         <SelectFilter
+          v-if="can('positions.read')"
           :model-value="positionFilter"
           label="Jabatan"
           :options="[
@@ -159,7 +161,7 @@ const columns = computed(() =>
       <template #header-right>
         <SearchInput
           :model-value="keyword"
-          label="Cari guru"
+          label="Cari pegawai"
           @update:model-value="
             (next) => {
               keyword = next ?? ''

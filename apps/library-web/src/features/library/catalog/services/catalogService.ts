@@ -27,7 +27,6 @@ export const catalogService = {
     await catalogApi.deleteTitle(id)
   },
   listCopies: (titleId: string) => catalogApi.listCopies(titleId),
-  findCopyByCode: (code: string) => catalogApi.findCopyByCode(code),
   createCopy: (titleId: string, payload: CreateCopyInput) =>
     catalogApi.createCopy(titleId, payload),
   updateCopy: (id: string, payload: UpdateCopyInput) =>

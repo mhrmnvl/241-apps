@@ -21,6 +21,7 @@ import {
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { FINE_STATUS_LABELS } from '@/shared/labels'
 import { createFineColumns } from '../components/fineColumns'
+import CollectedFinesBar from '../components/CollectedFinesBar.vue'
 import WaiveFineDialog from '../components/WaiveFineDialog.vue'
 import { useFines } from '../composables/useFines'
 import type { FineStatus, LoanFine, WaiveFineInput } from '../types'
@@ -79,6 +80,7 @@ const columns = computed(() =>
 
 <template>
   <PageCard title="Denda">
+    <CollectedFinesBar />
     <ServiceUnavailable
       v-if="isError"
       subject="Daftar denda"

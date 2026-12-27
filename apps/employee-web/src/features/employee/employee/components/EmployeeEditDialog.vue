@@ -18,6 +18,7 @@ import { useEmployeeEditForm } from '../composables/useEmployeeEditForm'
 import type { Employee, UpdateEmployeeInput } from '../types'
 import { positionCategoryLabel } from '../utils'
 import EmployeeEditConfirmDialog from './EmployeeEditConfirmDialog.vue'
+import EmployeeExtraPositions from './EmployeeExtraPositions.vue'
 
 const props = defineProps<{
   open: boolean
@@ -57,7 +58,7 @@ const dialog = useEmployeeEditForm({
   <FormDialog
     v-model:open="openModel"
     title="Ubah Data Pegawai"
-    description="Perbarui informasi kepegawaian dan jabatan utama pegawai."
+    description="Perbarui informasi kepegawaian dan jabatan pegawai."
     size="xl"
     submit-label="Simpan Perubahan"
     submitting-label="Menyimpan..."
@@ -174,6 +175,12 @@ const dialog = useEmployeeEditForm({
         </Select>
       </FloatingField>
     </div>
+
+    <EmployeeExtraPositions
+      v-if="open && editData"
+      :employee-id="editData.id"
+      :positions="dialog.positions.value"
+    />
   </FormDialog>
 
   <EmployeeEditConfirmDialog

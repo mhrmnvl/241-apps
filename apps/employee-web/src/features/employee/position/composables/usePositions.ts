@@ -7,6 +7,7 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { positionApi } from '../api/positionApi'
 import type { CreatePositionInput, UpdatePositionInput } from '../types'
 
@@ -18,7 +19,9 @@ export const positionKeys = {
 }
 
 export function useActivePositions() {
+  const { can } = useRoleGuard()
   return useQuery({
+    enabled: computed(() => can('positions.read')),
     queryKey: positionKeys.active,
     queryFn: () => positionApi.listActiveAll(),
     staleTime: 5 * 60_000,

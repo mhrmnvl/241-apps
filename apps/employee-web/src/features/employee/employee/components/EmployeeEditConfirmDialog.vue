@@ -18,7 +18,7 @@ function accept() {
   <ConfirmDialog
     :open="open"
     title="Konfirmasi Perubahan"
-    description="Apakah Anda yakin ingin menyimpan perubahan data guru ini?"
+    description="Apakah Anda yakin ingin menyimpan perubahan data pegawai ini?"
     confirm-label="Ya, Simpan"
     @update:open="emit('update:open', $event)"
     @confirm="accept"
