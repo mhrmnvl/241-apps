@@ -4,7 +4,6 @@ import { toast } from 'vue-sonner'
 import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
 import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import type { AuthUser } from '../types'
 
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn() } }))
 
@@ -40,11 +39,12 @@ const { useAuthStore } = await import('../stores/authStore')
 
 addErrorSentences(identityErrors)
 
-const IDENTITY: AuthUser = {
+const IDENTITY = {
   id: 'user-1',
   username: 'guru01',
   isActive: true,
   roles: ['TEACHER'],
+  roleNames: ['Guru'],
   permissions: ['presence-records.read-own'],
   name: 'Ahmad',
 }

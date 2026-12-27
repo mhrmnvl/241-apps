@@ -293,7 +293,7 @@ describe('academic router landingPath and guards', () => {
   })
 
   it('redirects unauthenticated protected navigation to login', () => {
-    expect(academicRouteGuard(router.resolve('/profile'))).toEqual({
+    expect(academicRouteGuard(router.resolve('/profile'))).toMatchObject({
       name: 'login',
     })
   })

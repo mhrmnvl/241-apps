@@ -47,10 +47,6 @@ router.beforeEach(
   createRouteGuard({
     home: () => ({ name: 'launcher' }),
     before: () => (useAuthStore().user ? true : undefined),
-    onUnauthenticated: (to) => ({
-      name: 'login',
-      query: { redirect: to.fullPath },
-    }),
   }),
 )
 

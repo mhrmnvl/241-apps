@@ -50,7 +50,7 @@ describe('library router landingPath and guards', () => {
   })
 
   it('redirects unauthenticated protected navigation to login', () => {
-    expect(libraryRouteGuard(router.resolve('/catalog'))).toEqual({
+    expect(libraryRouteGuard(router.resolve('/catalog'))).toMatchObject({
       name: 'login',
     })
   })

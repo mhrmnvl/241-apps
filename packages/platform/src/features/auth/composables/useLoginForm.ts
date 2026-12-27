@@ -2,9 +2,10 @@ import { ref } from 'vue'
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { authConfig } from '../config'
 import { authService } from '../services/authService'
+import { signInTarget } from '../services/ssoService'
 
 export type LoginSubmit = (credentials: {
   login: string
@@ -12,6 +13,7 @@ export type LoginSubmit = (credentials: {
 }) => Promise<void>
 
 export function useLoginForm(submit?: LoginSubmit) {
+  const route = useRoute()
   const router = useRouter()
 
   const isSubmitting = ref(false)
@@ -48,7 +50,7 @@ export function useLoginForm(submit?: LoginSubmit) {
         await submit(credentials)
       } else {
         await authService.loginUser(credentials)
-        await router.push(authConfig.value.homeRoute)
+        await router.push(signInTarget(route.query))
       }
     } catch (error) {
       errorMessage.value =

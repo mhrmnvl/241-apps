@@ -7,7 +7,7 @@ import { authSessionService } from './services/authSessionService'
 import { useAuthStore } from './stores/authStore'
 
 type GuardedRoute = Pick<RouteLocationNormalized, 'path' | 'meta'> &
-  Partial<Pick<RouteLocationNormalized, 'fullPath'>> & {
+  Partial<Pick<RouteLocationNormalized, 'fullPath' | 'redirectedFrom'>> & {
     name?: RouteLocationNormalized['name'] | null
   }
 
@@ -18,7 +18,6 @@ interface RouteGuardOptions {
     to: GuardedRoute,
     permissions: readonly string[],
   ) => RouteLocationRaw | true | undefined
-  onUnauthenticated?: (to: GuardedRoute) => RouteLocationRaw
 }
 
 function restoredUser() {
@@ -46,7 +45,6 @@ export function createRouteGuard({
   home,
   permissionsFor = (permissions) => permissions,
   before,
-  onUnauthenticated = () => ({ name: 'login' }),
 }: RouteGuardOptions) {
   return (to: GuardedRoute): RouteLocationRaw | true => {
     const user = restoredUser()
@@ -60,7 +58,9 @@ export function createRouteGuard({
       Boolean(requiredPermission) ||
       Boolean(to.meta.requiredAnyPermission?.length)
     if (!user) {
-      return requiresAuth || needsPermission ? onUnauthenticated(to) : true
+      if (!requiresAuth && !needsPermission) return true
+      const { fullPath } = to.redirectedFrom ?? to
+      return { name: 'login', query: { redirect: fullPath } }
     }
     if (guestOnly) return home(permissions)
     if (isAllowed(to.meta, permissions)) return true

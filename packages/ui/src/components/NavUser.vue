@@ -144,7 +144,7 @@ const initials = computed(() => {
             @click="emit('logout')"
           >
             <LogOut class="size-[var(--icon-control,0.875rem)]" />
-            Logout
+            Keluar
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

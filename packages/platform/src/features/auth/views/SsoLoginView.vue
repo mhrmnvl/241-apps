@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { authConfig } from '../config'
-import { ssoService } from '../services/ssoService'
+import { signInTarget, ssoService } from '../services/ssoService'
 
 const route = useRoute()
 
 onMounted(() => {
-  const redirect = route.query.redirect
-  void ssoService.startSignIn(
-    typeof redirect === 'string' ? redirect : authConfig.value.homeRoute,
-  )
+  void ssoService.startSignIn(signInTarget(route.query))
 })
 </script>
 

@@ -28,7 +28,7 @@ describe('admin router and guards', () => {
   })
 
   it('redirects unauthenticated protected navigation to login', () => {
-    expect(adminRouteGuard(router.resolve('/profile'))).toEqual({
+    expect(adminRouteGuard(router.resolve('/profile'))).toMatchObject({
       name: 'login',
     })
   })

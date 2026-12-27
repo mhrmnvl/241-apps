@@ -132,15 +132,19 @@ describe('correspondence router landingPath and guards', () => {
   })
 
   it('redirects unauthenticated protected navigation to login', () => {
-    expect(correspondenceRouteGuard(router.resolve('/'))).toEqual({
+    expect(correspondenceRouteGuard(router.resolve('/'))).toMatchObject({
       name: 'login',
     })
-    expect(correspondenceRouteGuard(router.resolve('/outgoing'))).toEqual({
-      name: 'login',
-    })
-    expect(correspondenceRouteGuard(router.resolve('/settings'))).toEqual({
-      name: 'login',
-    })
+    expect(correspondenceRouteGuard(router.resolve('/outgoing'))).toMatchObject(
+      {
+        name: 'login',
+      },
+    )
+    expect(correspondenceRouteGuard(router.resolve('/settings'))).toMatchObject(
+      {
+        name: 'login',
+      },
+    )
   })
 
   it('redirects authenticated guestOnly navigation to landingPath', () => {

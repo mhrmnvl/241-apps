@@ -34,7 +34,7 @@ describe('employeeRouteGuard', () => {
       path: '/dashboard',
       meta: { requiresAuth: true },
     })
-    expect(result).toEqual({ name: 'login' })
+    expect(result).toMatchObject({ name: 'login' })
   })
 
   it('blocks authenticated users lacking requiredPermission and redirects to landingPath', () => {

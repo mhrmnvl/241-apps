@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { authConfig } from '../config'
-import { ssoService } from '../services/ssoService'
+import { useRoute } from 'vue-router'
+import { signInTarget, ssoService } from '../services/ssoService'
 import AuthLogo from '../components/AuthLogo.vue'
 import LoginForm from '../components/LoginForm.vue'
 import LoginHero from '../components/LoginHero.vue'
@@ -14,6 +14,8 @@ withDefaults(
   }>(),
   { google: true, staffLink: true, submit: undefined },
 )
+
+const route = useRoute()
 </script>
 
 <template>
@@ -40,7 +42,7 @@ withDefaults(
         <button
           type="button"
           class="cursor-pointer text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          @click="ssoService.startSignIn(authConfig.homeRoute)"
+          @click="ssoService.startSignIn(signInTarget(route.query))"
         >
           Masuk sebagai staf
         </button>

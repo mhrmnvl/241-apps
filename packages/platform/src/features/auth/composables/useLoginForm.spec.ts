@@ -7,9 +7,13 @@ import { authConfig, configureAuth } from '../config'
 import { useLoginForm } from './useLoginForm'
 
 const push = vi.fn()
+const route = { query: {} as Record<string, string> }
 const loginUser = vi.fn<(...args: unknown[]) => unknown>()
 
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
+vi.mock('vue-router', () => ({
+  useRoute: () => route,
+  useRouter: () => ({ push }),
+}))
 vi.mock('../services/authService', () => ({
   authService: { loginUser: (...args: unknown[]) => loginUser(...args) },
 }))
@@ -32,6 +36,7 @@ describe('useLoginForm', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     push.mockReset()
+    route.query = {}
     loginUser.mockReset().mockResolvedValue(undefined)
   })
 
@@ -41,6 +46,14 @@ describe('useLoginForm', () => {
     await api.onSubmit()
     await flushPromises()
     expect(push).toHaveBeenCalledWith('/beranda')
+  })
+
+  it('goes to the page that asked for the login', async () => {
+    route.query = { redirect: '/registration?step=2' }
+    const api = submit()
+    await api.onSubmit()
+    await flushPromises()
+    expect(push).toHaveBeenCalledWith('/registration?step=2')
   })
 
   it('goes to / with the default config', async () => {

@@ -1,83 +1,83 @@
 {
   "/profile/edit": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/profile/edit",
     "no permission": "profile-edit /profile/edit",
     "unrelated library-catalog.manage": "profile-edit /profile/edit"
   },
   "/profile/1/1/edit": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/profile/1/1/edit",
     "no permission": "profile-view /profile",
     "users.update": "profile-other-edit /profile/1/1/edit",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/profile/1/1": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/profile/1/1",
     "no permission": "profile-view /profile",
     "users.read": "profile-other-view /profile/1/1",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/catalog/1": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/catalog/1",
     "no permission": "profile-view /profile",
     "library-catalog.read": "library-title-detail /catalog/1",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/",
     "no permission": "profile-view /profile",
     "library-dashboards.read": "library-dashboard /",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/my-library": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/my-library",
     "no permission": "profile-view /profile",
     "library-loans.read-own": "library-me /my-library",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/catalog": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/catalog",
     "no permission": "profile-view /profile",
     "library-catalog.read": "library-catalog /catalog",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/categories": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/categories",
     "no permission": "profile-view /profile",
     "library-catalog.manage": "library-categories /categories",
     "unrelated library-catalog.read": "library-catalog /catalog"
   },
   "/circulation": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/circulation",
     "no permission": "profile-view /profile",
     "library-loans.manage": "library-circulation-desk /circulation",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/loans": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/loans",
     "no permission": "profile-view /profile",
     "library-loans.read": "library-loans /loans",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/fines": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/fines",
     "no permission": "profile-view /profile",
     "library-fines.read": "library-fines /fines",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/clearance": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/clearance",
     "no permission": "profile-view /profile",
     "library-clearance.read": "library-clearance /clearance",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/policies": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/policies",
     "no permission": "profile-view /profile",
     "library-policies.read": "library-policies /policies",
     "unrelated library-catalog.manage": "library-categories /categories"
   },
   "/profile": {
-    "no session": "login /login",
+    "no session": "login /login?redirect=/profile",
     "no permission": "profile-view /profile",
     "unrelated library-catalog.manage": "profile-view /profile"
   },

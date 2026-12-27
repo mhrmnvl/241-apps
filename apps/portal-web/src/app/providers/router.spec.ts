@@ -131,7 +131,7 @@ describe('portal router, adminLandingPath, and guards', () => {
 
   it('allows anonymous visitors onto public routes and redirects unauthenticated protected routes to login', () => {
     expect(portalRouteGuard(router.resolve('/'))).toBe(true)
-    expect(portalRouteGuard(router.resolve('/profile'))).toEqual({
+    expect(portalRouteGuard(router.resolve('/profile'))).toMatchObject({
       name: 'login',
     })
     expect(
@@ -139,7 +139,16 @@ describe('portal router, adminLandingPath, and guards', () => {
         path: '/admin/news',
         meta: { requiresAuth: true, requiredPermission: 'portal-posts.read' },
       }),
-    ).toEqual({ name: 'login' })
+    ).toMatchObject({ name: 'login' })
+  })
+
+  it('brings staff back to their dashboard after the login', async () => {
+    const instance = createRouter({ history: createMemoryHistory(), routes })
+    instance.beforeEach(portalRouteGuard)
+    await instance.push('/dashboard')
+    expect(instance.currentRoute.value.fullPath).toBe(
+      '/login?redirect=/dashboard',
+    )
   })
 
   it('hydrates user from authSessionService when store is empty', () => {

@@ -25,13 +25,31 @@ describe('admission router and guard', () => {
     expect(instance.currentRoute.value.query.signup).toBe('1')
   })
 
+  it('gives staff an entry of their own next to the public login page', async () => {
+    const instance = createRouter({ history: createMemoryHistory(), routes })
+    instance.beforeEach(admissionRouteGuard)
+    await instance.push('/login/staff')
+    expect(instance.currentRoute.value.name).toBe('staff-login')
+
+    useAuthStore().setUser({
+      id: 'staff-1',
+      username: 'panitia',
+      isActive: true,
+      roles: [],
+      permissions: ['admissions.read'],
+    })
+    expect(admissionRouteGuard(instance.resolve({ name: 'staff-login' }))).toBe(
+      '/admin',
+    )
+  })
+
   it('redirects unauthenticated protected navigation to login', () => {
     expect(
       admissionRouteGuard({
         path: '/dashboard',
         meta: { requiresAuth: true },
       }),
-    ).toEqual({ name: 'login' })
+    ).toMatchObject({ name: 'login' })
 
     expect(
       admissionRouteGuard({
@@ -41,7 +59,7 @@ describe('admission router and guard', () => {
           requiredPermission: 'admission-waves.read',
         },
       }),
-    ).toEqual({ name: 'login' })
+    ).toMatchObject({ name: 'login' })
   })
 
   it('redirects authenticated users away from guestOnly routes to home route', () => {

@@ -34,10 +34,10 @@ describe('createRouteGuard', () => {
   })
 
   it('sends visitors without a session to login', () => {
-    expect(guard(items)).toEqual({ name: 'login' })
+    expect(guard(items)).toMatchObject({ name: 'login' })
     expect(
       guard({ path: '/items', meta: { requiredPermission: 'items.read' } }),
-    ).toEqual({ name: 'login' })
+    ).toMatchObject({ name: 'login' })
     expect(guard({ path: '/open', meta: {} })).toBe(true)
   })
 
@@ -99,26 +99,23 @@ describe('createRouteGuard', () => {
     expect(open(items)).toBe(true)
   })
 
-  it('lets an app keep the requested address on the login page', async () => {
+  it.each([
+    ['the requested address', '/items?page=2', '/items?page=2'],
+    ['the address before the app redirected it', '/', '/'],
+  ])('keeps %s on the login page', async (_, opened, kept) => {
     const component = { render: () => null }
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
+        { path: '/', redirect: '/items' },
         { path: '/login', name: 'login', component },
         { path: '/items', component, meta: { requiresAuth: true } },
       ],
     })
-    router.beforeEach(
-      createRouteGuard({
-        home: () => '/',
-        onUnauthenticated: (to) => ({
-          name: 'login',
-          query: { redirect: to.fullPath },
-        }),
-      }),
-    )
-    await router.push('/items?page=2')
-    expect(router.currentRoute.value.query.redirect).toBe('/items?page=2')
+    router.beforeEach(createRouteGuard({ home: () => '/' }))
+    await router.push(opened)
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(router.currentRoute.value.query.redirect).toBe(kept)
   })
 
   it('decides access and home with the permissions the app derives', () => {

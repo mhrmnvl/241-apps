@@ -68,7 +68,7 @@ describe('counseling router landingPath and guards', () => {
   })
 
   it('redirects unauthenticated protected navigation to login', () => {
-    expect(counselingRouteGuard(router.resolve('/incidents'))).toEqual({
+    expect(counselingRouteGuard(router.resolve('/incidents'))).toMatchObject({
       name: 'login',
     })
   })
