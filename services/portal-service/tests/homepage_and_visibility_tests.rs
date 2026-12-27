@@ -2,15 +2,12 @@ mod common;
 
 use common::FakeProfileLookup;
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::http::header::{
-    AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, LOCATION, X_CONTENT_TYPE_OPTIONS,
-};
+use axum::http::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, LOCATION};
 use axum::http::{Method, Request, StatusCode};
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
@@ -33,30 +30,6 @@ use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
-
-struct TempDistDir {
-    root: PathBuf,
-    dist: PathBuf,
-}
-
-impl TempDistDir {
-    fn new() -> Result<Self, std::io::Error> {
-        let root = std::env::temp_dir().join(format!("portal-dist-test-{}", Uuid::new_v4()));
-        let dist = root.join("dist");
-        std::fs::create_dir_all(dist.join("assets"))?;
-        Ok(Self { root, dist })
-    }
-
-    fn dist_path(&self) -> String {
-        self.dist.to_string_lossy().into_owned()
-    }
-}
-
-impl Drop for TempDistDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.root);
-    }
-}
 
 const ALL_ADMIN_PERMS: &[&str] = &[
     "portal-posts.read",
@@ -195,11 +168,7 @@ fn test_portal_config() -> Result<PortalConfig, Box<dyn std::error::Error>> {
     Ok(PortalConfig::from_env_with(|k| env.get(k).cloned())?)
 }
 
-fn build_harness_with_dist(
-    pool: PgPool,
-    dist_path: Option<String>,
-    cache_html: bool,
-) -> Result<(Router, PortalState), Box<dyn std::error::Error>> {
+fn build_harness(pool: PgPool) -> Result<(Router, PortalState), Box<dyn std::error::Error>> {
     let user_id = Uuid::new_v4();
     let cfg = test_portal_config()?;
     let state = PortalState {
@@ -213,14 +182,8 @@ fn build_harness_with_dist(
         school_snapshot: Arc::new(NoopSchoolSnapshot),
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
-        portal_dist_path: dist_path.unwrap_or(cfg.portal_dist_path),
-        cache_html,
     };
     Ok((build_router(state.clone()), state))
-}
-
-fn build_harness(pool: PgPool) -> Result<(Router, PortalState), Box<dyn std::error::Error>> {
-    build_harness_with_dist(pool, None, false)
 }
 
 async fn send_json(
@@ -1053,16 +1016,6 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
     Ok(())
 }
 
-#[cfg(unix)]
-fn create_escape_symlink(dist: &Path, root: &Path) -> std::io::Result<()> {
-    std::os::unix::fs::symlink(root.join("outside.txt"), dist.join("leak.txt"))
-}
-
-#[cfg(not(unix))]
-fn create_escape_symlink(_dist: &Path, _root: &Path) -> std::io::Result<()> {
-    Ok(())
-}
-
 async fn assert_api_prefix_json_404(app: &Router) -> TestResult {
     for (method, uri) in [
         (Method::GET, "/portal/nope"),
@@ -1093,22 +1046,8 @@ async fn assert_api_prefix_json_404(app: &Router) -> TestResult {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn crawler_xml_robots_spa_meta_injection_and_path_traversal_guard(
-    pool: PgPool,
-) -> TestResult {
-    let temp = TempDistDir::new()?;
-    std::fs::write(
-        temp.dist.join("index.html"),
-        "<!doctype html><html><head><!-- speckit:meta:start -->OLD<!-- speckit:meta:end --></head><body><div id=\"app\"></div></body></html>",
-    )?;
-    std::fs::write(
-        temp.dist.join("assets").join("app.js"),
-        "console.log('ok');",
-    )?;
-    std::fs::write(temp.root.join("outside.txt"), "SECRET_OUTSIDE")?;
-    create_escape_symlink(&temp.dist, &temp.root)?;
-
-    let (app, _) = build_harness_with_dist(pool.clone(), Some(temp.dist_path()), true)?;
+async fn site_map_robots_and_link_previews(pool: PgPool) -> TestResult {
+    let (app, _) = build_harness(pool.clone())?;
     let cover_id = insert_test_file(&pool).await?;
     let (pid, slug) = create_post(
         &app,
@@ -1153,7 +1092,7 @@ async fn crawler_xml_robots_spa_meta_injection_and_path_traversal_guard(
         Some("text/html; charset=utf-8")
     );
     let html_detail = String::from_utf8(raw_detail)?;
-    assert!(!html_detail.contains("OLD"));
+    assert!(html_detail.starts_with("<!doctype html>"));
     assert!(html_detail.contains(
         "<title>Berita &amp; &quot;Unggulan&quot; &lt;2026&gt; &#39;Persis&#39;</title>"
     ));
@@ -1170,50 +1109,12 @@ async fn crawler_xml_robots_spa_meta_injection_and_path_traversal_guard(
     assert!(html_detail.contains("property=\"article:published_time\""));
     assert!(html_detail.contains("rel=\"canonical\""));
 
-    let (st_spa, _, raw_spa) =
-        send_raw(&app, Method::GET, "/rute-spa-tidak-ada", None, None).await?;
-    assert_eq!(st_spa, StatusCode::OK);
-    let html_spa = String::from_utf8(raw_spa)?;
-    assert!(html_spa.contains("<title>MTs Persis 241 Al-Ikhlash</title>"));
-    assert!(html_spa.contains("name=\"twitter:card\" content=\"summary\""));
-
-    let (st_js, hdr_js, raw_js) = send_raw(&app, Method::GET, "/assets/app.js", None, None).await?;
-    assert_eq!(st_js, StatusCode::OK);
-    assert_eq!(
-        hdr_js
-            .get(X_CONTENT_TYPE_OPTIONS.as_str())
-            .map(String::as_str),
-        Some("nosniff")
-    );
-    assert!(
-        hdr_js
-            .get(CONTENT_TYPE.as_str())
-            .is_some_and(|v| v.contains("javascript"))
-    );
-    assert_eq!(String::from_utf8(raw_js)?, "console.log('ok');");
-
-    let (st_idx, _, raw_idx) = send_raw(&app, Method::GET, "/index.html", None, None).await?;
-    assert_eq!(st_idx, StatusCode::OK);
-    assert!(!String::from_utf8(raw_idx)?.contains("OLD"));
-
-    std::fs::write(temp.dist.join("index.html"), "<html>MODIFIED</html>")?;
-    let (st_cached, _, raw_cached) = send_raw(&app, Method::GET, "/", None, None).await?;
-    assert_eq!(st_cached, StatusCode::OK);
-    assert!(!String::from_utf8(raw_cached)?.contains("MODIFIED"));
-
-    for trav in [
-        "/../../outside.txt",
-        "/%2e%2e/outside.txt",
-        "/leak.txt",
-        "/bad\\path",
-    ] {
-        let (st_t, _, raw_t) = send_raw(&app, Method::GET, trav, None, None).await?;
-        assert_eq!(
-            st_t,
-            StatusCode::NOT_FOUND,
-            "traversal {trav} must return 404"
-        );
-        assert!(!String::from_utf8_lossy(&raw_t).contains("SECRET_OUTSIDE"));
+    for path in ["/", "/berita", "/halaman/yang-tidak-ada"] {
+        let (status, _, raw) = send_raw(&app, Method::GET, path, None, None).await?;
+        assert_eq!(status, StatusCode::OK, "{path}");
+        let html = String::from_utf8(raw)?;
+        assert!(html.contains("<title>MTs Persis 241 Al-Ikhlash</title>"));
+        assert!(html.contains("name=\"twitter:card\" content=\"summary\""));
     }
 
     assert_api_prefix_json_404(&app).await?;
@@ -1232,13 +1133,6 @@ async fn crawler_xml_robots_spa_meta_injection_and_path_traversal_guard(
         .await?;
     assert_eq!(resp_413.status(), StatusCode::PAYLOAD_TOO_LARGE);
 
-    let (app_no_dist, _) = build_harness_with_dist(
-        pool,
-        Some(temp.root.join("missing").to_string_lossy().into_owned()),
-        false,
-    )?;
-    let (st_missing_html, _, _) = send_raw(&app_no_dist, Method::GET, "/", None, None).await?;
-    assert_eq!(st_missing_html, StatusCode::NOT_FOUND);
     Ok(())
 }
 

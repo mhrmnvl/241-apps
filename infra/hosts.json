@@ -54,6 +54,7 @@
     "portal": {
       "host": "mts241alikhlash.sch.id",
       "dev": "dev-portal.mts241alikhlash.sch.id",
+      "linkPreviews": "portal",
       "redirects": [
         "portal.mts241alikhlash.sch.id",
         "www.mts241alikhlash.sch.id"

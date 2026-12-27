@@ -49,7 +49,23 @@ function redirectBlock({ host, redirects = [] }) {
   ]
 }
 
-function appBlock(app, { host, dev }, routes, services) {
+function siteFileLocations(service) {
+  return ['/robots.txt', '/sitemap.xml']
+    .map(
+      (file) =>
+        `    location = ${file} { proxy_pass http://${service}_service; }\n`,
+    )
+    .join('')
+}
+
+function linkPreviewMap(app, service) {
+  return `map "$uri $http_user_agent" $${app}_page {
+    default ${app}_web;
+    "~^[^. ]* .*(facebookexternalhit|WhatsApp/|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot)" ${service}_service;
+}`
+}
+
+function appBlock(app, { host, dev, linkPreviews }, routes, services) {
   const prefixes = services
     .flatMap((service) =>
       routes[service].prefixes.map((prefix) => [prefix, service]),
@@ -75,7 +91,7 @@ ${securityHeaders('    ')}
 
 ${prefixes}
 ${health}
-
+${linkPreviews ? siteFileLocations(linkPreviews) : ''}
     location ^~ /_app/ {
         proxy_pass http://${app}_web;
         access_log off;
@@ -90,7 +106,7 @@ ${health}
         if ($serve_page = 0) {
             return 404 '{"statusCode":404,"message":"Route not handled by gateway"}';
         }
-        proxy_pass http://${app}_web;
+        proxy_pass http://${linkPreviews ? `$${app}_page` : `${app}_web`};
     }
 }`
 }
@@ -110,6 +126,9 @@ export function renderConfig({ hosts, routes, apps }) {
     "cors"        0;
     "same-origin" 0;
 }`,
+    ...live
+      .filter(([, { linkPreviews }]) => linkPreviews)
+      .map(([app, { linkPreviews }]) => linkPreviewMap(app, linkPreviews)),
     `server {
     listen 8080 default_server;
 

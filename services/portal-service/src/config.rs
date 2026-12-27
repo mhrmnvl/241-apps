@@ -10,7 +10,6 @@ pub const DEFAULT_SCHOOL_SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(3);
 pub const DEFAULT_SCHOOL_SNAPSHOT_CACHE_TTL: Duration = Duration::from_mins(5);
 pub const DEFAULT_PORTAL_PUBLIC_CACHE_TTL: Duration = Duration::from_mins(1);
 pub const DEFAULT_PORTAL_BASE_URL: &str = "http://localhost:3600";
-pub const DEFAULT_PORTAL_DIST_PATH: &str = "./public";
 
 #[derive(Debug, Clone)]
 pub struct PortalConfig {
@@ -27,8 +26,6 @@ pub struct PortalConfig {
     pub school_snapshot_cache_ttl: Duration,
     pub portal_public_cache_ttl: Duration,
     pub portal_base_url: String,
-    pub portal_dist_path: String,
-    pub portal_cache_html: bool,
 }
 
 impl PortalConfig {
@@ -65,14 +62,6 @@ impl PortalConfig {
             portal_public_cache_ttl: env
                 .duration("PORTAL_PUBLIC_CACHE_TTL", DEFAULT_PORTAL_PUBLIC_CACHE_TTL)?,
             portal_base_url: parse_base_url(&env),
-            portal_dist_path: env
-                .optional("PORTAL_DIST_PATH")
-                .unwrap_or_else(|| DEFAULT_PORTAL_DIST_PATH.to_owned()),
-            portal_cache_html: parse_optional_bool(
-                &lookup,
-                "PORTAL_CACHE_HTML",
-                is_node_production(&lookup),
-            )?,
         })
     }
 }
@@ -94,26 +83,4 @@ fn s3_from_lookup(env: &EnvReader) -> Result<S3StorageConfig, ConfigError> {
         access_key_id: env.required("S3_ACCESS_KEY_ID")?,
         secret_access_key: env.required("S3_SECRET_ACCESS_KEY")?,
     })
-}
-
-fn is_node_production<F: Fn(&str) -> Option<String>>(lookup: &F) -> bool {
-    lookup("NODE_ENV").is_some_and(|val| val.trim().eq_ignore_ascii_case("production"))
-}
-
-fn parse_optional_bool<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-    key: &'static str,
-    fallback: bool,
-) -> Result<bool, ConfigError> {
-    match lookup(key) {
-        Some(raw) if !raw.trim().is_empty() => match raw.trim().to_ascii_lowercase().as_str() {
-            "true" => Ok(true),
-            "false" => Ok(false),
-            other => Err(ConfigError::Invalid(
-                key,
-                format!("expected true or false, got '{other}'"),
-            )),
-        },
-        _ => Ok(fallback),
-    }
 }

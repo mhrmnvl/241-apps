@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Owns the public website backend, CMS editorial workflows, media authorization, live school profile snapshot aggregation, and crawler metadata endpoints for MTs Persis 241 Al-Ikhlash: files upload/library, authorized public/profile media access, post categories and tags, news/articles/announcements with slug history and scheduling, gallery albums and photos, agenda entries, static pages with navigation ordering, draft/published school profile with live snapshots, homepage section configuration, unified public search, page meta resolution, JSON/XML sitemaps, `robots.txt`, and `PORTAL_DIST_PATH` SPA HTML `<meta>` injection.
+Owns the public website backend, CMS editorial workflows, media authorization, live school profile snapshot aggregation, and crawler metadata endpoints for MTs Persis 241 Al-Ikhlash: files upload/library, authorized public/profile media access, post categories and tags, news/articles/announcements with slug history and scheduling, gallery albums and photos, agenda entries, static pages with navigation ordering, draft/published school profile with live snapshots, homepage section configuration, unified public search, page meta resolution, JSON/XML sitemaps, `robots.txt`, and the small page with title and picture that a link preview reads.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ Owns the public website backend, CMS editorial workflows, media authorization, l
 
 ## Good to know
 
-- `/sitemap.xml`, `/robots.txt`, and the SPA HTML fallback (`GET /` / `GET /{*path}`) are intentionally excluded from `contracts/portal/openapi.json`.
+- `/sitemap.xml`, `/robots.txt`, and the link preview pages (`GET /` and every other address) are intentionally excluded from `contracts/portal/openapi.json`. The gateway sends only link preview programs to those pages (`linkPreviews` in `infra/hosts.json`); visitors and search engines get `portal-web`.

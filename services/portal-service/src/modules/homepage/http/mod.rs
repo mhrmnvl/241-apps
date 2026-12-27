@@ -1,9 +1,8 @@
 mod admin;
 mod crawler;
+mod percent_path;
 mod public;
-mod static_assets;
 
-use axum::Extension;
 use axum::Router;
 use axum::routing::get;
 use utoipa::OpenApi;
@@ -76,7 +75,6 @@ pub(crate) fn crawler_router() -> Router<PortalState> {
     Router::new()
         .route("/sitemap.xml", get(crawler::handle_sitemap_xml))
         .route("/robots.txt", get(crawler::handle_robots_txt))
-        .route("/", get(crawler::handle_spa_root))
-        .fallback(crawler::handle_spa_fallback)
-        .layer(Extension(static_assets::HtmlCache::default()))
+        .route("/", get(crawler::handle_front_page_preview))
+        .fallback(crawler::handle_page_preview)
 }

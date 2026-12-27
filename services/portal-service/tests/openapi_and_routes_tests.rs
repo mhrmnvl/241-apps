@@ -319,8 +319,6 @@ fn build_test_router(pool: PgPool) -> Result<Router, Box<dyn std::error::Error>>
         school_snapshot: Arc::new(NoopSnapshot),
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
-        portal_dist_path: cfg.portal_dist_path,
-        cache_html: cfg.portal_cache_html,
     };
     Ok(build_router(state))
 }

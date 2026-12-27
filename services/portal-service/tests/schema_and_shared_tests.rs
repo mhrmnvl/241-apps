@@ -538,8 +538,6 @@ fn assert_default_portal_config(cfg: &PortalConfig) {
     assert_eq!(cfg.employee_service_url, None);
     assert_eq!(cfg.student_service_url, None);
     assert_eq!(cfg.portal_base_url, "http://localhost:3600");
-    assert_eq!(cfg.portal_dist_path, "./public");
-    assert!(!cfg.portal_cache_html);
 }
 
 #[test]
@@ -556,7 +554,6 @@ fn portal_config_parses_defaults_clamping_and_optional_urls() -> TestResult {
     let prod_cfg = PortalConfig::from_env_with(|k| prod.get(k).cloned())?;
     assert_eq!(prod_cfg.s3_public_endpoint, "https://cdn.example.com");
     assert_eq!(prod_cfg.s3_signed_url_ttl, Duration::from_secs(60));
-    assert!(prod_cfg.portal_cache_html);
     assert_eq!(
         prod_cfg.employee_service_url.as_deref(),
         Some("http://127.0.0.1:4200")

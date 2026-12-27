@@ -28,6 +28,21 @@ done
 expect "unknown host" "$(status -H "Host: other.example.test" "$gateway/")" 404
 expect "container check" "$(status "$gateway/gateway-health")" 200
 
+for path in /sitemap.xml /robots.txt; do
+  expect "$path" "$(status -H "Host: $main" "$gateway$path")" 200
+  expect "$path answers from the service" "$(json port <"$tmp/body")" 3600
+done
+for agent in WhatsApp/2.23.20.0 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' 'TelegramBot (like TwitterBot)'; do
+  expect "link preview" "$(status -H "Host: $main" -A "$agent" "$gateway/berita/judul-berita")" 200
+  expect "link preview for $agent" "$(json uri <"$tmp/body")" /berita/judul-berita
+done
+status -H "Host: $main" -A WhatsApp/2.23.20.0 "$gateway/index.html" >/dev/null
+expect "file asked by a link preview" "$(<"$tmp/body")" "page of portal-web"
+status -H "Host: $main" -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' "$gateway/berita/judul-berita" >/dev/null
+expect "search engine" "$(<"$tmp/body")" "page of portal-web"
+status -H "Host: $(host_of exam)" -A WhatsApp/2.23.20.0 "$gateway/login" >/dev/null
+expect "link preview of another app" "$(<"$tmp/body")" "page of exam-web"
+
 inventory="$(host_of inventory)"
 expect "reload of a page named like a foreign API" "$(status -H "Host: $inventory" -H 'Sec-Fetch-Mode: navigate' "$gateway/students/1")" 200
 expect "page" "$(<"$tmp/body")" "page of inventory-web"
