@@ -15,6 +15,7 @@ pub(crate) mod internal_reads;
 pub(crate) mod list;
 pub(crate) mod personal_data;
 pub(crate) mod resolve_bulk_import;
+pub(crate) mod save_nis;
 pub(crate) mod toggle_active;
 pub(crate) mod update;
 

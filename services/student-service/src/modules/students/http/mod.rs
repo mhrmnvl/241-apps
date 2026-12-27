@@ -8,7 +8,7 @@ pub(crate) mod me_handlers;
 pub(crate) mod options;
 
 use axum::Router;
-use axum::routing::{get, patch, post};
+use axum::routing::{get, patch, post, put};
 use utoipa::OpenApi;
 
 use crate::clients::academic_lookup::{
@@ -21,11 +21,12 @@ use crate::clients::account_provisioning::{AccountRecord, PersonAddressInput};
 use crate::modules::students::domain::{
     CreateStudentInput, CreateStudentWithRelationsInput, EnrollExistingAccountInput,
     EnrollExistingAccountResultDto, EnrollParentInput, EnrollProfileInput, FamilyStatus,
-    MyClassroomDto, MySemesterDto, ParentContactDto, ParentWithRelationInput, StudentByUserDto,
-    StudentCreatedDto, StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto,
-    StudentEnrollmentItemDto, StudentGradeDto, StudentIdsInput, StudentOptionDto,
-    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentSortKey,
-    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
+    MyClassroomDto, MySemesterDto, ParentContactDto, ParentWithRelationInput, SaveNisRequest,
+    StudentByUserDto, StudentCreatedDto, StudentDirectoryItemDto, StudentDto,
+    StudentEnrollmentClassroomDto, StudentEnrollmentItemDto, StudentGradeDto, StudentIdsInput,
+    StudentNisInput, StudentOptionDto, StudentPersonalDataDto, StudentPersonalDataPartyDto,
+    StudentPublicSummaryDto, StudentSortKey, StudentStatus, StudentUserDto, StudentUserProfileDto,
+    UpdateStudentInput,
 };
 use crate::modules::students::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
@@ -47,6 +48,7 @@ use service_kit::gender::UserGender;
         crud_handlers::handle_create_student,
         lifecycle_handlers::handle_create_with_relations,
         lifecycle_handlers::handle_enroll_student,
+        lifecycle_handlers::handle_save_nis,
         crud_handlers::handle_update_student,
         crud_handlers::handle_delete_student,
         lifecycle_handlers::handle_toggle_active,
@@ -82,6 +84,8 @@ use service_kit::gender::UserGender;
         EnrollParentInput,
         EnrollExistingAccountInput,
         UpdateStudentInput,
+        StudentNisInput,
+        SaveNisRequest,
         StudentIdsInput,
         StudentDirectoryItemDto,
         StudentByUserDto,
@@ -161,6 +165,7 @@ fn public_router() -> Router<StudentState> {
             "/students/enroll",
             post(lifecycle_handlers::handle_enroll_student),
         )
+        .route("/students/nis", put(lifecycle_handlers::handle_save_nis))
         .route(
             "/students/import-template",
             get(import_export_handlers::handle_import_template),

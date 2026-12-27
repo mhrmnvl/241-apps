@@ -978,11 +978,11 @@ async fn bulk_import_resolve_hashes_new_rows_with_argon2id_updates_existing_skip
     assert_eq!(errors[2]["existingId"], "NEW_ROW");
 
     assert_resolve_argon2_and_db(&pool, &mock, &fixtures).await?;
-    assert_students_openapi_20_ops();
+    assert_students_openapi_22_ops();
     Ok(())
 }
 
-fn assert_students_openapi_20_ops() {
+fn assert_students_openapi_22_ops() {
     let doc = StudentsApi::openapi();
     let paths: HashSet<String> = doc.paths.paths.keys().cloned().collect();
     for expected in [
@@ -1010,7 +1010,7 @@ fn assert_students_openapi_20_ops() {
             .count()
         })
         .sum();
-    assert_eq!(op_count, 21);
+    assert_eq!(op_count, 22);
 }
 
 #[sqlx::test(migrations = "./migrations")]

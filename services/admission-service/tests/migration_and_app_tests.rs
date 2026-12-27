@@ -13,7 +13,7 @@ use admission_service::clients::reference_lookup::{
 };
 use admission_service::clients::region_lookup::{RegionLookupPort, RegionRef};
 use admission_service::clients::student_enrollment::{
-    EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort,
+    EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort, StudentNis,
 };
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::shared::response::QueueResponse;
@@ -234,12 +234,7 @@ impl StudentEnrollmentPort for StubPlatform {
         Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
-    async fn update_nis(
-        &self,
-        _student_id: Uuid,
-        _nis: &str,
-        _bearer: &str,
-    ) -> Result<(), AppError> {
+    async fn save_nis(&self, _: &[StudentNis], _: &str) -> Result<Vec<Uuid>, AppError> {
         Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 }

@@ -156,3 +156,10 @@ pub struct EnrollStudentResult {
     pub enrollment_created: bool,
     pub already_enrolled: bool,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StudentNis {
+    pub student_id: Uuid,
+    pub nis: String,
+}

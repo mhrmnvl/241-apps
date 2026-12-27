@@ -11,10 +11,10 @@ use uuid::Uuid;
 use crate::clients::account_provisioning::AccountRecord;
 use crate::modules::students::domain::{
     CreateStudentWithRelationsInput, EnrollExistingAccountInput, EnrollExistingAccountResultDto,
-    StudentDto,
+    SaveNisRequest, StudentDto,
 };
 use crate::modules::students::http::dto::ToggleActiveQuery;
-use crate::modules::students::use_cases::{create_with_relations, enroll, toggle_active};
+use crate::modules::students::use_cases::{create_with_relations, enroll, save_nis, toggle_active};
 use crate::state::StudentState;
 
 #[utoipa::path(
@@ -44,6 +44,34 @@ pub(crate) async fn handle_create_with_relations(
     )
     .await;
     Ok(ApiResponse::created(created.for_reader(&user)))
+}
+
+#[utoipa::path(
+    put,
+    path = "/students/nis",
+    tag = "Students",
+    request_body = SaveNisRequest,
+    responses(
+        (status = 200, body = ApiResponse<Vec<Uuid>>),
+        (status = 409)
+    )
+)]
+pub(crate) async fn handle_save_nis(
+    user: AuthenticatedUser,
+    State(state): State<StudentState>,
+    Json(input): Json<SaveNisRequest>,
+) -> Result<ApiResponse<Vec<Uuid>>, AppError> {
+    assert_permissions(&user, &["students.update"])?;
+    let saved = save_nis::execute(&state.pool, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "students.save-nis",
+        None,
+        Some(json!({ "studentIds": saved })),
+    )
+    .await;
+    Ok(ApiResponse::ok(saved))
 }
 
 #[utoipa::path(

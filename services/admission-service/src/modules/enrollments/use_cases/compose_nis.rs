@@ -5,7 +5,7 @@ use service_kit::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::nis_plan::{fetch_year_and_code, plan_from_rows};
-use crate::clients::student_enrollment::StudentEnrollmentPort;
+use crate::clients::student_enrollment::{StudentEnrollmentPort, StudentNis};
 use crate::modules::enrollments::domain::dto_nis::{
     ComposeNisRequest, NisComposeDto, NisFailureDto,
 };
@@ -56,54 +56,33 @@ fn collect_sync_targets(
         .collect()
 }
 
-async fn park_student_nis(
-    students: &dyn StudentEnrollmentPort,
-    t: &SyncTarget,
-    bearer: &str,
-    failed_ids: &mut HashSet<Uuid>,
-) {
-    let hex = t.student_id.simple().to_string();
-    let temp_nis = format!("T{}", &hex[..18]);
-    if let Err(err) = students.update_nis(t.student_id, &temp_nis, bearer).await {
-        tracing::error!(student_id = %t.student_id, error = %err, "parking NIS failed");
-        failed_ids.insert(t.application_id);
-    }
-}
-
-async fn apply_final_student_nis(
-    students: &dyn StudentEnrollmentPort,
-    t: &SyncTarget,
-    bearer: &str,
-    failed_ids: &mut HashSet<Uuid>,
-) {
-    match students.update_nis(t.student_id, &t.nis, bearer).await {
-        Ok(()) => {
-            failed_ids.remove(&t.application_id);
-        }
-        Err(err) => {
-            tracing::error!(student_id = %t.student_id, error = %err, "setting final NIS failed");
-            failed_ids.insert(t.application_id);
-        }
-    }
-}
-
-async fn sync_student_nis_two_pass(
+async fn sync_student_nis(
     students: &dyn StudentEnrollmentPort,
     targets: &[SyncTarget],
     bearer: &str,
 ) -> Vec<NisFailureDto> {
-    let mut failed_ids = HashSet::new();
-    for t in targets {
-        park_student_nis(students, t, bearer, &mut failed_ids).await;
+    if targets.is_empty() {
+        return Vec::new();
     }
-    for t in targets {
-        apply_final_student_nis(students, t, bearer, &mut failed_ids).await;
-    }
+    let entries: Vec<StudentNis> = targets
+        .iter()
+        .map(|target| StudentNis {
+            student_id: target.student_id,
+            nis: target.nis.clone(),
+        })
+        .collect();
+    let saved: HashSet<Uuid> = match students.save_nis(&entries, bearer).await {
+        Ok(ids) => ids.into_iter().collect(),
+        Err(err) => {
+            tracing::error!(students = entries.len(), error = %err, "saving NIS failed");
+            HashSet::new()
+        }
+    };
     targets
         .iter()
-        .filter(|t| failed_ids.contains(&t.application_id))
-        .map(|t| NisFailureDto {
-            application_id: t.application_id,
+        .filter(|target| !saved.contains(&target.student_id))
+        .map(|target| NisFailureDto {
+            application_id: target.application_id,
             refusal: Refusal::new("STUDENT_NIS_NOT_UPDATED"),
         })
         .collect()
@@ -156,8 +135,7 @@ pub(in crate::modules::enrollments) async fn compose_nis(
     let changed_ids: HashSet<Uuid> = tx_result.changes.iter().map(|(id, _)| *id).collect();
     let targets =
         collect_sync_targets(&tx_result, &changed_ids, req.sync_students.unwrap_or(false));
-    let failed =
-        sync_student_nis_two_pass(state.student_enrollment.as_ref(), &targets, bearer).await;
+    let failed = sync_student_nis(state.student_enrollment.as_ref(), &targets, bearer).await;
     let written = i64::try_from(tx_result.changes.len()).unwrap_or(0);
     let actor = actor_id.to_string();
     let ay_str = req.academic_year_id.to_string();
@@ -192,13 +170,26 @@ mod tests {
     use super::*;
     use crate::clients::student_enrollment::{EnrollStudentPayload, EnrollStudentResult};
 
-    struct StubSyncPort {
-        calls: Mutex<Vec<(Uuid, String)>>,
-        fail_nis: Mutex<Vec<String>>,
+    struct StubStudents {
+        lists: Mutex<Vec<Vec<StudentNis>>>,
+        answer: Option<Vec<Uuid>>,
+    }
+
+    impl StubStudents {
+        fn answering(answer: Option<Vec<Uuid>>) -> Self {
+            Self {
+                lists: Mutex::new(Vec::new()),
+                answer,
+            }
+        }
+
+        fn sent(&self) -> Vec<Vec<StudentNis>> {
+            self.lists.lock().map_or_default(|lists| lists.clone())
+        }
     }
 
     #[async_trait]
-    impl StudentEnrollmentPort for StubSyncPort {
+    impl StudentEnrollmentPort for StubStudents {
         async fn enroll(
             &self,
             _: &EnrollStudentPayload,
@@ -207,56 +198,49 @@ mod tests {
             Err(AppError::internal("unused"))
         }
 
-        async fn update_nis(&self, student_id: Uuid, nis: &str, _: &str) -> Result<(), AppError> {
-            if let Ok(mut guard) = self.calls.lock() {
-                guard.push((student_id, nis.to_owned()));
+        async fn save_nis(&self, students: &[StudentNis], _: &str) -> Result<Vec<Uuid>, AppError> {
+            if let Ok(mut lists) = self.lists.lock() {
+                lists.push(students.to_vec());
             }
-            let should_fail = self
-                .fail_nis
-                .lock()
-                .is_ok_and(|list| list.iter().any(|x| x == nis));
-            if should_fail {
-                Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
-            } else {
-                Ok(())
-            }
+            self.answer
+                .clone()
+                .ok_or_else(|| AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
+        }
+    }
+
+    fn target(nis: &str) -> SyncTarget {
+        SyncTarget {
+            application_id: Uuid::new_v4(),
+            student_id: Uuid::new_v4(),
+            nis: nis.to_owned(),
         }
     }
 
     #[tokio::test]
-    async fn sync_clears_park_failure_when_final_pass_succeeds_and_retains_final_failures() {
-        let app_park_recovers = Uuid::new_v4();
-        let st_park_recovers = Uuid::new_v4();
-        let app_final_fails = Uuid::new_v4();
-        let st_final_fails = Uuid::new_v4();
-        let park_temp = format!("T{}", &st_park_recovers.simple().to_string()[..18]);
+    async fn all_numbers_go_in_one_list_and_only_unsaved_students_are_reported() {
+        let targets = [target("262707001"), target("262707002")];
+        let students = StubStudents::answering(Some(vec![targets[0].student_id]));
 
-        let port = StubSyncPort {
-            calls: Mutex::new(Vec::new()),
-            fail_nis: Mutex::new(vec![park_temp.clone(), "262707002".to_owned()]),
-        };
-        let targets = vec![
-            SyncTarget {
-                application_id: app_park_recovers,
-                student_id: st_park_recovers,
-                nis: "262707001".to_owned(),
-            },
-            SyncTarget {
-                application_id: app_final_fails,
-                student_id: st_final_fails,
-                nis: "262707002".to_owned(),
-            },
-        ];
+        let failed = sync_student_nis(&students, &targets, "tok").await;
 
-        let failed = sync_student_nis_two_pass(&port, &targets, "tok").await;
         assert_eq!(failed.len(), 1);
-        assert_eq!(failed[0].application_id, app_final_fails);
+        assert_eq!(failed[0].application_id, targets[1].application_id);
+        let sent = students.sent();
+        assert_eq!(sent.len(), 1);
+        assert_eq!(sent[0][0].nis, "262707001");
+        assert_eq!(sent[0][1].nis, "262707002");
+    }
 
-        let recorded = port.calls.lock().map_or_default(|g| g.clone());
-        assert_eq!(recorded.len(), 4);
-        assert!(recorded[0].1.starts_with('T') && recorded[0].1.len() == 19);
-        assert!(recorded[1].1.starts_with('T') && recorded[1].1.len() == 19);
-        assert_eq!(recorded[2].1, "262707001");
-        assert_eq!(recorded[3].1, "262707002");
+    #[tokio::test]
+    async fn an_unreachable_service_reports_everyone_and_no_targets_ask_nothing() {
+        let students = StubStudents::answering(None);
+        assert_eq!(
+            sync_student_nis(&students, &[target("1"), target("2")], "tok")
+                .await
+                .len(),
+            2
+        );
+        assert_eq!(sync_student_nis(&students, &[], "tok").await.len(), 0);
+        assert_eq!(students.sent().len(), 1);
     }
 }
