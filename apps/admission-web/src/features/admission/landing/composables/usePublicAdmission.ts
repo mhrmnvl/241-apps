@@ -14,13 +14,7 @@ export function usePublicAdmission() {
 
   const downloadsQuery = useQuery({
     queryKey: admissionKeys.public.activeDownloads(),
-    queryFn: async () => {
-      try {
-        return await getActiveDownloads()
-      } catch {
-        return []
-      }
-    },
+    queryFn: getActiveDownloads,
     staleTime: 5 * 60_000,
     retry: false,
   })
@@ -32,5 +26,7 @@ export function usePublicAdmission() {
     isLoading: computed(() => wavesQuery.isPending.value),
     hasError: computed(() => wavesQuery.isError.value),
     refetchWaves: wavesQuery.refetch,
+    hasDownloadsError: computed(() => downloadsQuery.isError.value),
+    refetchDownloads: downloadsQuery.refetch,
   }
 }
