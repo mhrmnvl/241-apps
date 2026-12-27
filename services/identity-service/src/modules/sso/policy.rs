@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use crate::catalog;
 use crate::modules::auth::session_policy::is_staff;
 
-const READ_BY_OTHER_APPS: &str = "academic-years.read";
+const READ_BY_OTHER_APPS: [&str; 2] = ["academic-years.read", "semesters.read"];
 
 pub fn can_open_app(app_key: &str, role_codes: &[String], permissions: &[String]) -> bool {
     if !is_staff(role_codes) {
@@ -19,7 +19,7 @@ pub fn can_open_app(app_key: &str, role_codes: &[String], permissions: &[String]
     };
     permissions
         .iter()
-        .filter(|code| *code != READ_BY_OTHER_APPS)
+        .filter(|code| !READ_BY_OTHER_APPS.contains(&code.as_str()))
         .any(|code| {
             let module = code.split('.').next().unwrap_or("");
             let app = catalog::app_for_module(module);

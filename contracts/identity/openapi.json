@@ -640,6 +640,12 @@
                 },
                 "type": "array"
               },
+              "roleNames": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "roles": {
                 "items": {
                   "type": "string"
@@ -655,6 +661,7 @@
               "username",
               "isActive",
               "roles",
+              "roleNames",
               "permissions"
             ],
             "type": "object"
@@ -3130,6 +3137,12 @@
             },
             "type": "array"
           },
+          "roleNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "roles": {
             "items": {
               "type": "string"
@@ -3145,6 +3158,7 @@
           "username",
           "isActive",
           "roles",
+          "roleNames",
           "permissions"
         ],
         "type": "object"
