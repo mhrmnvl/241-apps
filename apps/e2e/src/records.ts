@@ -1,0 +1,37 @@
+import { expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { SEARCH_DELAY_MS } from './watch'
+import type { Watch } from './watch'
+
+export const STAMP = Date.now().toString(36).toUpperCase()
+
+export function rowOf(page: Page, name: string) {
+  return page.getByRole('row').filter({ hasText: name })
+}
+
+export async function findRow(page: Page, name: string, seen: Watch) {
+  const search = page.locator('main').getByRole('searchbox')
+  if ((await search.count()) > 0) await search.first().fill(name)
+  await seen.settled(SEARCH_DELAY_MS)
+  await expect(rowOf(page, name)).toBeVisible()
+}
+
+export async function chooseAction(page: Page, name: string, action: string) {
+  await rowOf(page, name).getByRole('button', { name: 'Opsi' }).click()
+  await page.getByRole('menuitem', { name: action, exact: true }).click()
+}
+
+export async function deleteRow(page: Page, name: string) {
+  await chooseAction(page, name, 'Hapus')
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: /^(Ya, )?Hapus/ })
+    .click()
+  await expect(rowOf(page, name)).toBeHidden()
+}
+
+export async function chooseOption(page: Page, label: string, option?: string) {
+  await page.getByRole('combobox', { name: label }).click()
+  const options = page.getByRole('option')
+  await (option ? options.filter({ hasText: option }) : options).first().click()
+}
