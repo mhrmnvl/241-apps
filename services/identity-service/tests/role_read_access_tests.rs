@@ -1,4 +1,5 @@
 use identity_service::catalog;
+use identity_service::modules::sso::policy::can_open_app;
 use sqlx::PgPool;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -52,6 +53,34 @@ fn a_role_that_opens_a_page_reads_its_data() {
         })
         .collect();
     assert!(missing.is_empty(), "{missing:?}");
+}
+
+fn opens(role_code: &str, app: &str) -> bool {
+    let codes = [role_code.to_owned(), "EMPLOYEE".to_owned()];
+    let permissions: Vec<String> = catalog::default_roles()
+        .iter()
+        .filter(|role| codes.contains(&role.code))
+        .flat_map(|role| role.grants.iter().map(ToString::to_string))
+        .collect();
+    can_open_app(app, &codes, &permissions)
+}
+
+#[test]
+fn reading_school_years_alone_opens_no_academic_app() {
+    for (role, own_app) in [
+        ("ADMISSION_ADMIN", "admission"),
+        ("FINANCE_STAFF", "finance"),
+        ("HEAD_OF_ADMINISTRATION", "correspondence"),
+        ("TREASURER", "finance"),
+    ] {
+        assert!(opens(role, own_app), "{role} lost {own_app}");
+        for app in ["academic", "assessment"] {
+            assert!(!opens(role, app), "{role} opens {app}");
+        }
+    }
+    for role in ["EXAM_ADMIN", "STUDENT_AFFAIRS_STAFF", "TEACHER"] {
+        assert!(opens(role, "academic"), "{role} lost academic");
+    }
 }
 
 #[sqlx::test(migrations = "./migrations")]
