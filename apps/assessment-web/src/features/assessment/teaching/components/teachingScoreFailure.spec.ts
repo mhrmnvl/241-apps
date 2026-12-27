@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Component } from 'vue'
 import { finalScoreApi } from '@/features/assessment/final-score'
 import TeachingAssessmentTab from './TeachingAssessmentTab.vue'
 import TeachingClassDetailTab from './TeachingClassDetailTab.vue'
@@ -21,13 +22,11 @@ const answer = {
   subject: { submissionStatus: 'NOT_SUBMITTED', students: [] },
 } as never
 
-function mountTab(
-  tab: typeof TeachingAssessmentTab | typeof TeachingClassDetailTab,
-) {
+function mountTab(tab: Component) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return mount(tab as typeof TeachingAssessmentTab, {
+  return mount(tab, {
     props: {
       assignment: {
         id: 'ta-1',
