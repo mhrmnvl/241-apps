@@ -5,6 +5,8 @@ use sha2::{Digest, Sha256};
 use crate::catalog;
 use crate::modules::auth::session_policy::is_staff;
 
+const READ_BY_OTHER_APPS: &str = "academic-years.read";
+
 pub fn can_open_app(app_key: &str, role_codes: &[String], permissions: &[String]) -> bool {
     if !is_staff(role_codes) {
         return false;
@@ -15,11 +17,14 @@ pub fn can_open_app(app_key: &str, role_codes: &[String], permissions: &[String]
     let Some(meta) = catalog::sso_app_meta(app_key) else {
         return false;
     };
-    permissions.iter().any(|code| {
-        let module = code.split('.').next().unwrap_or("");
-        let app = catalog::app_for_module(module);
-        meta.permission_apps.iter().any(|wanted| wanted == app)
-    })
+    permissions
+        .iter()
+        .filter(|code| *code != READ_BY_OTHER_APPS)
+        .any(|code| {
+            let module = code.split('.').next().unwrap_or("");
+            let app = catalog::app_for_module(module);
+            meta.permission_apps.iter().any(|wanted| wanted == app)
+        })
 }
 
 pub fn pkce_s256_challenge(verifier: &str) -> String {
