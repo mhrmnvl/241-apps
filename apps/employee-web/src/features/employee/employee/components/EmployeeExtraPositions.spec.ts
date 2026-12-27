@@ -74,7 +74,9 @@ describe('EmployeeExtraPositions', () => {
     expect(wrapper.findAll('li').map((item) => item.text())).toEqual([
       'Pustakawan',
     ])
-    await wrapper.get('[aria-label="Hapus jabatan Pustakawan"]').trigger('click')
+    await wrapper
+      .get('[aria-label="Hapus jabatan Pustakawan"]')
+      .trigger('click')
     await flushPromises()
     expect(remove).toHaveBeenCalledWith('employee-1', 'link-position-2')
   })

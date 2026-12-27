@@ -17,7 +17,10 @@ function mountBar() {
 describe('CollectedFinesBar', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-27T03:00:00Z') })
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: new Date('2026-12-27T03:00:00Z'),
+    })
   })
   afterEach(() => {
     vi.useRealTimers()
