@@ -87,7 +87,7 @@ export function createEmployeeColumns(
           hideEdit: !actions.canUpdate,
           hideDelete: !actions.canDelete,
           deleteTitle: 'Hapus Pegawai?',
-          deleteDescription: `Yakin ingin menghapus data guru "${employee.user?.profile?.name ?? ''}"? Tindakan ini tidak dapat dibatalkan.`,
+          deleteDescription: `Yakin ingin menghapus data pegawai "${employee.user?.profile?.name ?? ''}"? Tindakan ini tidak dapat dibatalkan.`,
           onView: () => actions.onViewDetail(employee),
           onEdit: () => actions.onEdit(employee),
           onDelete: (callbacks: DeleteActionCallbacks) =>

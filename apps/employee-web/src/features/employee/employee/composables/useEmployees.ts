@@ -21,6 +21,8 @@ export const employeeKeys = {
   all: ['employees'] as const,
   list: (params: Record<string, unknown>) =>
     ['employees', 'list', params] as const,
+  positions: (employeeId: string) =>
+    ['employees', 'positions', employeeId] as const,
   accounts: (params: Record<string, unknown>) =>
     ['employees', 'accounts', params] as const,
 }

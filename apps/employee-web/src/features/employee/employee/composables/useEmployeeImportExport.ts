@@ -27,7 +27,7 @@ export function useEmployeeImportExport(options: {
       const blob = await employeeApi.downloadTemplate()
       downloadBlob(blob, 'template_import_pegawai.xlsx')
     } catch (error: unknown) {
-      notifyEmployeeError(error, 'Gagal mengunduh template impor guru')
+      notifyEmployeeError(error, 'Gagal mengunduh template impor pegawai')
     }
   }
 
@@ -36,7 +36,7 @@ export function useEmployeeImportExport(options: {
       const blob = await employeeApi.exportExcel(options.exportParams.value)
       downloadBlob(blob, `Data_Pegawai_${todayWib()}.xlsx`)
     } catch (error: unknown) {
-      notifyEmployeeError(error, 'Gagal mengekspor data guru')
+      notifyEmployeeError(error, 'Gagal mengekspor data pegawai')
     }
   }
 

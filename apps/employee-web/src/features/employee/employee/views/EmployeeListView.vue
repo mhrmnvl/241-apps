@@ -48,12 +48,13 @@ const view = useEmployeeListView()
       :total-items="view.totalItems.value"
       :page="view.page.value"
       :page-size="view.pageSize.value"
-      item-label="guru"
+      item-label="pegawai"
       @update:page="view.page.value = $event"
       @update:page-size="view.setPageSize"
     >
       <template #filters>
         <SelectFilter
+          v-if="view.canReadPositions.value"
           :model-value="view.positionCategoryId.value"
           label="Kategori"
           :options="[
@@ -79,7 +80,7 @@ const view = useEmployeeListView()
       <template #header-right>
         <SearchInput
           :model-value="view.keyword.value"
-          label="Cari guru"
+          label="Cari pegawai"
           @update:model-value="view.setKeyword"
         />
       </template>

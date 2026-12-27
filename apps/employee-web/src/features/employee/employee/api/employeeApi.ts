@@ -86,6 +86,22 @@ export const employeeApi = {
       }),
     ),
 
+  listPositions: (employeeId: string) =>
+    unwrap<EmployeePosition[]>(
+      employeeClient.GET('/employee-positions', {
+        params: { query: { employeeId } },
+      }),
+    ),
+
+  removePosition: async (employeeId: string, id: string) => {
+    const res = await employeeClient.DELETE('/employee-positions/{id}', {
+      params: { path: { id }, query: { employeeId } },
+    })
+    if (!res.response.ok) {
+      await unwrap(Promise.resolve(res))
+    }
+  },
+
   createPosition: (employeeId: string, body: CreateEmployeePositionInput) =>
     unwrap<EmployeePosition>(
       employeeClient.POST('/employee-positions', {

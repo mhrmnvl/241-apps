@@ -130,7 +130,7 @@ export function useEmployeeCreateForm() {
       toast.error(
         readServiceError(
           error,
-          'Gagal menyimpan data guru. Periksa kembali isian Anda.',
+          'Gagal menyimpan data pegawai. Periksa kembali isian Anda.',
         ),
       )
     } finally {

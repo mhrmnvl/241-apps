@@ -8,7 +8,7 @@ import * as z from 'zod'
 export const employeeCreateSchema = z.object({
   name: z
     .string()
-    .min(1, 'Mohon masukkan nama lengkap guru.')
+    .min(1, 'Mohon masukkan nama lengkap pegawai.')
     .max(100, 'Nama tidak boleh lebih dari 100 karakter.'),
   nik: nikSchema,
   gender: z.enum(['MALE', 'FEMALE']),
@@ -16,7 +16,7 @@ export const employeeCreateSchema = z.object({
     .string()
     .min(1, 'Kota tempat lahir wajib dicantumkan.')
     .max(100, 'Tempat lahir tidak boleh lebih dari 100 karakter.'),
-  birthDate: z.string().min(1, 'Mohon tentukan tanggal lahir guru.'),
+  birthDate: z.string().min(1, 'Mohon tentukan tanggal lahir pegawai.'),
   email: optionalField('email'),
   phone: optionalField('phone'),
   nip: z

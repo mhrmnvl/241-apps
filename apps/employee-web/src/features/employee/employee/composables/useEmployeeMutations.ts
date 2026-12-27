@@ -40,6 +40,22 @@ export function useEmployeeMutations() {
     onSuccess: invalidateEmployees,
   })
 
+  const addPositionMutation = useMutation({
+    mutationFn: (input: { employeeId: string; positionId: string }) =>
+      employeeApi.createPosition(input.employeeId, {
+        positionId: input.positionId,
+        hireDate: todayWib(),
+        isPrimary: false,
+      }),
+    onSuccess: invalidateEmployees,
+  })
+
+  const removePositionMutation = useMutation({
+    mutationFn: (input: { employeeId: string; id: string }) =>
+      employeeApi.removePosition(input.employeeId, input.id),
+    onSuccess: invalidateEmployees,
+  })
+
   const deleteMutation = useMutation({
     mutationFn: (id: string) => employeeApi.remove(id),
     onSuccess: invalidateEmployees,
@@ -95,6 +111,8 @@ export function useEmployeeMutations() {
     invalidateEmployees,
     updateMutation,
     replacePrimaryPositionMutation,
+    addPositionMutation,
+    removePositionMutation,
     deleteMutation,
     toggleActiveMutation,
     createWithRelationsMutation,

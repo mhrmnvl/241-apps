@@ -86,8 +86,8 @@ export function useEmployeeEditForm(options: {
     employmentTypes,
     categoryId,
     categoryOptions,
+    positions,
     filteredPositions,
-    clearPosition: () => setFieldValue('positionId', ''),
     setCategory: (value: string) => {
       categoryId.value = value
       setFieldValue('positionId', '')
