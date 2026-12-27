@@ -10,9 +10,11 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { TableBody, TableCell, TableRow } from '@mts241alikhlash/ui/table'
+import { computed } from 'vue'
+import { useLibraryClearance } from '../composables/useLibraryClearance'
 import type { GraduationCandidate, GraduationStudentDecision } from '../types'
 
-defineProps<{
+const props = defineProps<{
   isLoading?: boolean
   filterClass: string
   candidates: GraduationCandidate[]
@@ -25,6 +27,10 @@ const emit = defineEmits<{
   toggle: [studentId: string]
   setDecision: [studentId: string, action: string]
 }>()
+
+const { libraryNotes, hasLibraryError } = useLibraryClearance(
+  computed(() => props.candidates[0]?.classroomId ?? ''),
+)
 </script>
 
 <template>
@@ -96,6 +102,13 @@ const emit = defineEmits<{
           Ditahan {{ candidate.previousHold.academicYearName }}:
           {{ candidate.previousHold.reason }}
         </div>
+        <div
+          v-if="libraryNotes.has(candidate.studentId)"
+          data-test="library-note"
+          class="mt-0.5 text-xs text-warning"
+        >
+          {{ libraryNotes.get(candidate.studentId) }}
+        </div>
       </TableCell>
       <TableCell class="text-center text-xs">
         {{ candidate.classroomName }}
@@ -120,6 +133,16 @@ const emit = defineEmits<{
             <SelectItem value="HOLD">Tidak Lulus</SelectItem>
           </SelectContent>
         </Select>
+      </TableCell>
+    </TableRow>
+
+    <TableRow v-if="hasLibraryError">
+      <TableCell
+        colspan="5"
+        role="alert"
+        class="text-center text-xs text-destructive"
+      >
+        Pinjaman buku perpustakaan belum dapat diperiksa.
       </TableCell>
     </TableRow>
   </TableBody>

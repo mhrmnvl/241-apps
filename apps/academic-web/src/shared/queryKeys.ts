@@ -17,6 +17,8 @@ export const queryKeys = {
   infoMySchedules: ['academic', 'info', 'my-schedules'] as const,
   infoTimeSlots: ['academic', 'info', 'time-slots'] as const,
   lessonClassrooms: ['academic', 'lesson', 'classrooms'] as const,
+  libraryClearance: <A>(classroomId: A) =>
+    ['library', 'classroom-clearance', classroomId] as const,
   myClassroom: ['academic', 'my-classroom'] as const,
   parentsAll: ['academic', 'parents', 'all'] as const,
   promotionClassrooms: ['academic', 'promotion-classrooms'] as const,

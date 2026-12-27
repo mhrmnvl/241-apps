@@ -1,4 +1,5 @@
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
+import type { components as LibraryComponents } from '@mts241alikhlash/library-api'
 import type { components } from '@mts241alikhlash/student-api'
 
 export type StudentGraduation = components['schemas']['StudentGraduationDto']
@@ -14,6 +15,8 @@ export type GraduationCandidate =
 export type GraduationCandidateList =
   components['schemas']['GraduationCandidateListDto']
 export type GraduationHold = components['schemas']['GraduationHoldDto']
+export type LibraryClearance =
+  LibraryComponents['schemas']['ClassroomClearanceReport']
 
 export interface StudentGraduationListParams {
   page?: number

@@ -176,7 +176,7 @@ export const SERVICE_ROUTES = {
 export const APP_SERVICES = {
   academic: {
     port: 5173,
-    services: ['identity', 'academic', 'student', 'employee'],
+    services: ['identity', 'academic', 'student', 'employee', 'library'],
   },
   account: { port: 5180, services: ['identity', 'portal'] },
   admin: { port: 5178, services: ['identity', 'portal', 'inventory'] },

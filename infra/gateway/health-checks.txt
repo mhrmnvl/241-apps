@@ -3,12 +3,12 @@ admission.mts241alikhlash.sch.id /health/admission
 assessment.mts241alikhlash.sch.id /health/assessment
 correspondence.mts241alikhlash.sch.id /health/correspondence
 dev-counseling.mts241alikhlash.sch.id /health/counseling
-academic.mts241alikhlash.sch.id /health/employee
+employee.mts241alikhlash.sch.id /health/employee
 exam.mts241alikhlash.sch.id /health/exam
 finance.mts241alikhlash.sch.id /health/finance
 academic.mts241alikhlash.sch.id /health/identity
-admin.mts241alikhlash.sch.id /health/inventory
+inventory.mts241alikhlash.sch.id /health/inventory
 dev-library.mts241alikhlash.sch.id /health/library
-accounts.mts241alikhlash.sch.id /health/portal
+mts241alikhlash.sch.id /health/portal
 employee.mts241alikhlash.sch.id /health/presence
 academic.mts241alikhlash.sch.id /health/student

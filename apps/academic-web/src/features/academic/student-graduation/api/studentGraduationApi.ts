@@ -1,16 +1,30 @@
-import { studentClient, unwrap, unwrapPage } from '@/shared/api/clients'
+import {
+  libraryClient,
+  studentClient,
+  unwrap,
+  unwrapPage,
+} from '@/shared/api/clients'
 import type {
   BulkGraduatePayload,
   BulkGraduationResult,
   CreateStudentGraduationPayload,
   GraduationCandidateList,
   GraduationHold,
+  LibraryClearance,
   StudentGraduation,
   StudentGraduationListParams,
   UpdateStudentGraduationPayload,
 } from '../types'
 
 export const studentGraduationApi = {
+  libraryClearance(classroomId: string) {
+    return unwrap<LibraryClearance>(
+      libraryClient.GET('/library/clearance/classrooms/{classroomId}', {
+        params: { path: { classroomId } },
+      }),
+    )
+  },
+
   list(params?: StudentGraduationListParams) {
     return unwrapPage<StudentGraduation>(
       studentClient.GET('/student-graduations', {
