@@ -21,9 +21,13 @@ fn the_academic_admin_reads_employees_but_not_their_personal_data() {
     let role = catalog::default_roles()
         .iter()
         .find(|role| role.code == "ACADEMIC_ADMIN");
-    let grants = role.map(|role| role.grants.as_slice()).unwrap_or_default();
+    let grants = role.map_or_default(|role| role.grants.as_slice());
     assert!(grants.iter().any(|grant| grant == "employees.read"));
-    assert!(!grants.iter().any(|grant| grant == "employees.read-personal"));
+    assert!(
+        !grants
+            .iter()
+            .any(|grant| grant == "employees.read-personal")
+    );
 }
 
 #[sqlx::test(migrations = "./migrations")]
