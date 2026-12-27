@@ -5,12 +5,12 @@ use service_kit::ids::check_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::schedules::domain::time_slots::{SaveTimeSlotsInput, TimeSlotDto};
+use crate::modules::schedules::domain::time_slots::{SaveTimeSlotsRequest, TimeSlotDto};
 use crate::modules::schedules::repo::{time_slot_repo, time_slot_save_repo};
 
 pub(crate) async fn execute(
     pool: &PgPool,
-    input: SaveTimeSlotsInput,
+    input: SaveTimeSlotsRequest,
 ) -> Result<Vec<TimeSlotDto>, AppError> {
     check_batch(input.slots.len())?;
     let mut ids = Vec::with_capacity(input.slots.len());

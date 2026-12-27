@@ -44,7 +44,7 @@ pub(crate) struct SaveTimeSlotInput {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct SaveTimeSlotsInput {
+pub(crate) struct SaveTimeSlotsRequest {
     pub slots: Vec<SaveTimeSlotInput>,
 }
 

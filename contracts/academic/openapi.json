@@ -7423,7 +7423,7 @@
           }
         ]
       },
-      "SaveTimeSlotsInput": {
+      "SaveTimeSlotsRequest": {
         "properties": {
           "slots": {
             "items": {
@@ -21402,7 +21402,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SaveTimeSlotsInput"
+                "$ref": "#/components/schemas/SaveTimeSlotsRequest"
               }
             }
           },

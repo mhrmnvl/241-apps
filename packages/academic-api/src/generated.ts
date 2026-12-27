@@ -4875,7 +4875,7 @@ export interface components {
             /** Format: uuid */
             id?: string | null;
         };
-        SaveTimeSlotsInput: {
+        SaveTimeSlotsRequest: {
             slots: components["schemas"]["SaveTimeSlotInput"][];
         };
         ScheduleClassroomRefDto: {
@@ -12035,7 +12035,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveTimeSlotsInput"];
+                "application/json": components["schemas"]["SaveTimeSlotsRequest"];
             };
         };
         responses: {
