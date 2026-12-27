@@ -91,7 +91,6 @@ pub(crate) async fn handle_get_loan(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<InventoryLoanDto>),
-        (status = 403),
         (status = 404),
         (status = 409)
     )
