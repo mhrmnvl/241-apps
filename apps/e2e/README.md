@@ -29,6 +29,7 @@ bunx playwright show-report
 
 - `src/site.ts` refuses every host that does not start with `dev-`, so a test cannot reach production.
 - A test removes what it made. After a failed run a record with `Uji` and a code can stay behind; delete it in the app.
+- An exam period cannot be deleted in the app, so `exam-periods.spec.ts` keeps one named `Istiqra Uji` and renames it in every run.
 - `school.spec.ts` fills in the school profile. Without it the finance reports and the class pages of assessment stay empty.
 - They are not part of the [full gate](../../docs/standards/testing.md#full-gate), because they need a deployed version. Run them after a deploy to the dev site.
 - `.auth/`, `test-results/` and `playwright-report/` hold sessions. They stay out of Git.

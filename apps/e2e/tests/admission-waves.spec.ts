@@ -20,7 +20,7 @@ test('the admission admin makes a wave for a school year', async ({ page }) => {
   await form.getByRole('button', { name: 'Rentang Tanggal' }).click()
   await calendar.getByRole('gridcell').getByRole('button').nth(10).click()
   await calendar.getByRole('gridcell').getByRole('button').nth(20).click()
-  await page.keyboard.press('Escape')
+  await expect(calendar).toBeHidden()
   await form
     .getByRole('textbox', { name: 'Biaya Pendaftaran *' })
     .fill('150000')
