@@ -1,0 +1,22 @@
+{
+  "name": "e2e",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Browser tests that click through the web apps on the test site",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "accounts": "playwright test --project=accounts",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "check:comments": "bun ../../scripts/check-no-comments.mjs src tests",
+    "check": "bun run check:comments && bun run lint && bun run typecheck"
+  },
+  "devDependencies": {
+    "@mts241alikhlash/eslint-config": "workspace:*",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

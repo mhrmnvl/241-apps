@@ -6,3 +6,6 @@ contracts/
 packages/*-api/src/
 bun.lock
 Cargo.lock
+apps/e2e/.auth/
+apps/e2e/playwright-report/
+apps/e2e/test-results/

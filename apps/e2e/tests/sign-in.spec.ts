@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test'
+import { accountPassword, loginOf, sessionOf } from '../src/accounts'
+import { signIn } from '../src/session'
+import { address } from '../src/site'
+
+const LOGIN = loginOf('EMPLOYEE')
+
+test('a wrong password is refused with a clear message', async ({ page }) => {
+  await page.goto(address('library', '/login'))
+  await page.waitForURL(address('account', '/login?**'))
+  await page.getByRole('textbox', { name: 'Username atau email' }).fill(LOGIN)
+  await page.getByRole('textbox', { name: 'Kata sandi' }).fill('not-it-at-all')
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click()
+  await expect(
+    page.getByText('Username atau kata sandi salah.').first(),
+  ).toBeVisible()
+  await expect(page).toHaveURL(/dev-accounts/)
+})
+
+test('one sign-in opens the app and signing out closes it', async ({
+  page,
+}) => {
+  await signIn(page, 'library', LOGIN, accountPassword())
+  await page.getByRole('button', { name: /Uji Otomatis/ }).click()
+  await page.getByRole('menuitem', { name: 'Logout' }).click()
+  await page.waitForURL(/\/login/)
+
+  await page.goto(address('account', '/profile'))
+  await expect(
+    page.getByRole('button', { name: 'Masuk', exact: true }),
+  ).toBeVisible()
+})
+
+test.describe('signed in without access', () => {
+  test.use({ storageState: sessionOf('EMPLOYEE') })
+
+  test('an app outside the role stays closed', async ({ page }) => {
+    await page.goto(address('finance', '/login'))
+    await expect(
+      page.getByText('Akun Anda belum punya akses ke Keuangan.'),
+    ).toBeVisible()
+    expect(new URL(page.url()).origin).toBe(address('account', ''))
+  })
+})

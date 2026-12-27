@@ -77,6 +77,7 @@ The server must have run production once, because the certificate comes from its
 - **Deploy:** in the work repository open **Actions**, **Deploy**, **Run workflow**. Empty means the newest commit of `dev`. To go back, fill in an older commit id.
 - **Stop it**, for example during exams: `docker compose -p 241-apps-dev stop`. It stays off after a restart of the server.
 - **Start it again:** `docker compose -p 241-apps-dev start`.
+- **Check it in a browser:** after a deploy run the browser tests in [apps/e2e](../../apps/e2e/README.md).
 - **After a change in a `.env.example` or `infra/hosts.json`:** run `dev-setup.sh` again, then deploy.
 
 All containers of the dev site together may use 1 GB of memory, and production goes first when both need the processor. Without visitors they use about 100 MB (24 containers, measured on 24 December 2026). The limit is in `infra/host/mts241dev.slice`.
