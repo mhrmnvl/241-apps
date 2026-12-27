@@ -1,4 +1,6 @@
 mod auth_support;
+#[path = "auth_sso_e2e_tests/launcher.rs"]
+mod launcher;
 
 use auth_support::{PROV_TOKEN, build_auth_app, post_json, seed_user, test_config};
 use axum::Router;

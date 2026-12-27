@@ -1,20 +1,18 @@
-mod auth_support;
-
 use std::collections::HashMap;
 
-use auth_support::{seed_user, test_config};
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::AUTHORIZATION;
 use identity_service::catalog;
-use identity_service::modules::{auth, sso};
-use identity_service::state::IdentityState;
 use jiff::{SignedDuration, Timestamp};
 use jiff_sqlx::ToSqlx;
 use serde_json::Value;
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
+
+use crate::auth_support::seed_user;
+use crate::build_auth_sso_app;
 
 type TestError = Box<dyn std::error::Error>;
 
@@ -24,10 +22,7 @@ async fn read_as(
     role_codes: &[&str],
     path: &str,
 ) -> Result<Value, TestError> {
-    let state = IdentityState::from_config(pool.clone(), test_config()?, reqwest::Client::new());
-    let app = auth::router()
-        .merge(sso::router())
-        .with_state(state.clone());
+    let (app, state) = build_auth_sso_app(pool.clone())?;
     let (first, others) = role_codes.split_first().ok_or("no role")?;
     let user_id = seed_user(pool, username, None, first).await?;
     for code in others {
