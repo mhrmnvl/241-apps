@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { confirm, fill, press, send } from '../../src/form'
+import { confirm, fill, press, send, write } from '../../src/form'
 import {
   chooseAction,
   chooseOption,
@@ -108,7 +108,13 @@ test('the homeroom teacher completes the report data', async ({ browser }) => {
   await chooseAction(page, FIRST.name, 'Ubah')
   for (const trait of ['Ibadah', 'Akhlak', 'Kerajinan'])
     await chooseOption(page, trait, 'Sangat baik')
-  await fill(page, { Sakit: '1', 'Catatan wali kelas': NOTE })
+  const sickDays = page.getByRole('spinbutton', { name: 'Sakit' })
+  for (const _again of [1, 2]) {
+    await sickDays.click()
+    await page.keyboard.type('1')
+  }
+  await expect(sickDays).toHaveValue(/^1\b/)
+  await write(page, 'Catatan wali kelas', NOTE)
   await press(page, 'Simpan')
   await expect(page.getByText('Data rapor disimpan.')).toBeVisible()
 
@@ -126,7 +132,7 @@ test('a published report card reaches the student', async ({ browser }) => {
   await expect(rowOf(page, FIRST.name)).toContainText('Diterbitkan')
 
   const path = '/my/report-card'
-  const pupil = await openAs(browser, FIRST.role, 'assessment', path)
+  const pupil = await openAs(browser, FIRST.session, 'assessment', path)
   const card = rowOf(pupil, CLASSROOM)
   await expect(card).toContainText('83.00')
   await card.getByRole('button', { name: 'Lihat Rapor' }).click()

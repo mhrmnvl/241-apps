@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { sessionOf } from '../../src/accounts'
-import { fill, press } from '../../src/form'
+import { fill, press, write } from '../../src/form'
 import {
   chooseAction,
   chooseOption,
@@ -88,7 +88,8 @@ test('a lost book gives a fine that is paid', async ({ page }) => {
 
   await chooseAction(page, copy, 'Tandai Hilang')
   const form = page.getByRole('dialog')
-  await fill(form, { 'Biaya Ganti Rugi': '25000', Keterangan: 'Uji otomatis' })
+  await write(form, 'Biaya Ganti Rugi', '25000')
+  await write(form, 'Keterangan', 'Uji otomatis')
   await press(form, 'Tandai Hilang')
   await expect(form).toBeHidden()
 

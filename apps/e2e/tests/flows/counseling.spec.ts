@@ -25,7 +25,10 @@ test('a violation and a late arrival are recorded', async ({ page }) => {
   await openPage(page, 'counseling', '/incidents', seen)
   await press(page, 'Catat Pelanggaran')
   await choosePerson(page, 'Pilih siswa', STUDENT)
-  await fill(form, { 'Poin Pelanggaran': '5', 'Ringkasan Pelanggaran': summary })
+  await fill(form, {
+    'Poin Pelanggaran': '5',
+    'Ringkasan Pelanggaran': summary,
+  })
   await send(form, 'Simpan')
   await findRow(page, summary, seen)
   await expect(rowOf(page, summary)).toContainText(STUDENT)
@@ -102,7 +105,9 @@ test('a letter to the parents gets a number and is cancelled', async ({
   await choosePerson(page, 'Pilih siswa', STUDENT)
   await fill(page, { 'Perihal Surat': subject })
   await press(page, 'Simpan Draf Surat')
-  await expect(page.getByRole('heading', { name: subject }).first()).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: subject }).first(),
+  ).toBeVisible()
   await press(page, 'Terbitkan Surat')
   await confirm(page, 'Ya, Terbitkan')
   await expect(page.getByRole('heading', { name: /^\d{3}\/MTs/ })).toBeVisible()

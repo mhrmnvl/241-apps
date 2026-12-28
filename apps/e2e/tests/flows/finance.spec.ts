@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { sessionOf } from '../../src/accounts'
-import { choosePerson, fill, press, send } from '../../src/form'
+import { choosePerson, fill, press, send, write } from '../../src/form'
 import {
   chooseAction,
   chooseOption,
@@ -26,7 +26,7 @@ test('a bill is issued, paid at the counter and taken back', async ({
   await press(page, 'Terbitkan Tagihan')
   await choosePerson(form, 'Cari nama atau kode', student)
   await choosePerson(form, 'Pilih jenis biaya', 'LDKS')
-  await fill(form, { Catatan: note })
+  await write(form, 'Catatan', note)
   await form.getByRole('button', { name: 'Terbitkan Tagihan' }).click()
   await expect(form).toBeHidden()
   const bill = page
@@ -42,7 +42,7 @@ test('a bill is issued, paid at the counter and taken back', async ({
   await openPage(page, 'finance', '/payments/new', seen)
   await choosePerson(page, 'Cari nama atau kode', student)
   await press(page, 'Bayar Semua')
-  await fill(page, { Catatan: note })
+  await write(page, 'Catatan', note)
   await press(page, 'Simpan')
   await seen.settled()
 
@@ -57,20 +57,22 @@ test('savings are paid in and taken out', async ({ page }) => {
   const student = 'Siswa Contoh 803'
 
   await openPage(page, 'finance', '/savings', seen)
-  const balances: number[] = []
+  let before = 0
+  let after = 0
   for (const [button, amount, save] of [
     ['Setor', 'Nominal Setoran', 'Simpan Setoran'],
     ['Tarik', 'Nominal Penarikan', 'Simpan Penarikan'],
-  ]) {
+  ] as const) {
     await press(page, button)
     await choosePerson(form, 'Cari nama atau NIS siswa', student)
     await fill(form, { [amount]: '20000' })
     await send(form, save)
     await findRow(page, student, seen)
     const row = await rowOf(page, student).innerText()
-    balances.push(Number(/Rp\s([\d.]+)/.exec(row)?.[1].replaceAll('.', '')))
+    before = after
+    after = Number(/Rp\s([\d.]+)/.exec(row)?.[1]?.replaceAll('.', ''))
   }
-  expect(balances[0] - balances[1]).toBe(20_000)
+  expect(before - after).toBe(20_000)
   expect(await seen.problems()).toEqual([])
 })
 

@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { confirm, fill, press, send } from '../../src/form'
-import { chooseAction, chooseOption, findRow, rowOf, STAMP } from '../../src/records'
+import { fill, press, send, write } from '../../src/form'
+import {
+  chooseAction,
+  chooseOption,
+  findRow,
+  rowOf,
+  STAMP,
+} from '../../src/records'
 import { openAs, openPage } from '../../src/session'
 import { SEARCH_DELAY_MS, watch } from '../../src/watch'
 
@@ -19,9 +25,9 @@ test('an incoming letter is passed to a teacher, who finishes it', async ({
   await press(page, 'Tambah')
   await fill(form, {
     'Nomor Surat Asal': `UJI/${STAMP}/2026`,
-    Pengirim: 'Instansi Uji',
     'Perihal Surat': subject,
   })
+  await write(form, 'Pengirim', 'Instansi Uji')
   await press(form, 'Simpan')
   await expect(form).toBeHidden()
   await findRow(page, subject, seen)
@@ -54,12 +60,7 @@ test('an outgoing letter gets a number and is cancelled', async ({
   browser,
 }) => {
   const subject = `Uji Surat Keluar ${STAMP}`
-  const page = await openAs(
-    browser,
-    'OPERATOR',
-    'correspondence',
-    '/settings',
-  )
+  const page = await openAs(browser, 'OPERATOR', 'correspondence', '/settings')
   const seen = watch(page)
   const form = page.getByRole('dialog')
 
@@ -76,12 +77,16 @@ test('an outgoing letter gets a number and is cancelled', async ({
   await editor.getByRole('combobox').first().click()
   await page.getByRole('option', { name: 'Pemberitahuan Umum' }).click()
   await editor.getByRole('textbox').nth(2).fill(subject)
-  await editor.getByRole('combobox').filter({ hasText: 'Belum dipilih' }).click()
-  await page.getByRole('option').filter({ hasText: SIGNER }).click()
+  await expect(
+    editor.getByRole('combobox').filter({ hasText: SIGNER }),
+  ).toBeVisible()
   await press(page, 'Simpan & Terbitkan')
   await seen.settled()
   await openPage(page, 'correspondence', '/outgoing', seen)
   await findRow(page, subject, seen)
   await expect(rowOf(page, subject)).toContainText('Terbit')
-  await confirm(page, 'Batalkan')
+  await chooseAction(page, subject, 'Batalkan')
+  await write(form, 'Alasan Pembatalan', subject)
+  await send(form, 'Batalkan Surat')
+  await expect(rowOf(page, subject)).toContainText('Dibatalkan')
 })

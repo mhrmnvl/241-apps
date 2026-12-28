@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
@@ -12,6 +13,10 @@ export async function fill(area: Area, fields: Record<string, string>) {
       .fill(value)
 }
 
+export async function write(area: Area, name: string, value: string) {
+  await fill(area, { [name]: value })
+}
+
 export async function press(area: Area, name: string) {
   await area.getByRole('button', { name, exact: true }).first().click()
 }
@@ -20,23 +25,12 @@ export function daysFromNow(days: number): Date {
   return new Date(Date.now() + days * 86_400_000)
 }
 
-const DAY_NAME = new Intl.DateTimeFormat('id-ID', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'Asia/Jakarta',
-})
-
-const MONTH_NAME = new Intl.DateTimeFormat('id-ID', {
-  month: 'short',
-  timeZone: 'Asia/Jakarta',
-})
-
 export async function pickDate(page: Page, label: string, day = new Date()) {
   await page.getByRole('button', { name: label }).click()
   const calendar = page.getByRole('dialog', { name: label })
-  const wanted = calendar.getByRole('button', { name: DAY_NAME.format(day) })
+  const wanted = calendar.getByRole('button', {
+    name: formatDate(day, 'weekdayLong'),
+  })
   await calendar.getByRole('button', { name: 'Next page' }).waitFor()
   if ((await wanted.count()) === 0) {
     const year = calendar.getByRole('button', {
@@ -47,7 +41,8 @@ export async function pickDate(page: Page, label: string, day = new Date()) {
     while ((await year.count()) === 0)
       await press(calendar, day < new Date() ? 'Sebelumnya' : 'Berikutnya')
     await year.click()
-    await press(calendar, MONTH_NAME.format(day))
+    const [, month = ''] = formatDate(day).split(' ')
+    await press(calendar, month)
   }
   await wanted.click()
 }

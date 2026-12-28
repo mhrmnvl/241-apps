@@ -1,6 +1,10 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { confirm, fill, pickDate, press, send } from '../../src/form'
+import { confirm, fill, pickDate, press, send, write } from '../../src/form'
 import { chooseOption, isListed, rowOf } from '../../src/records'
 import { openAs, openPage } from '../../src/session'
 import { watch } from '../../src/watch'
@@ -8,10 +12,10 @@ import { watch } from '../../src/watch'
 const COMPONENT = 'Uji Tunjangan'
 const TEACHER = 'Uji Otomatis Guru'
 const AMOUNT = 100_000 + (Math.floor(Date.now() / 1000) % 900_000)
-const RUPIAH = `Rp ${AMOUNT.toLocaleString('id-ID')}`
+const RUPIAH = formatRupiah(AMOUNT)
 const NOW = new Date()
 const LAST_MONTH = new Date(NOW.getFullYear(), NOW.getMonth() - 1, 1)
-const MONTH_NAME = LAST_MONTH.toLocaleString('id-ID', { month: 'long' })
+const [, MONTH_NAME = ''] = formatDate(LAST_MONTH, 'long').split(' ')
 const NO_SALARY = 'Belum punya komponen gaji: '
 
 test.setTimeout(400_000)
@@ -20,7 +24,8 @@ async function prepareComponent(page: Page) {
   const form = page.getByRole('dialog')
   if (await isListed(page, COMPONENT, watch(page))) return
   await press(page, 'Tambah Komponen')
-  await fill(form, { Kode: 'UJI', Nama: COMPONENT })
+  await write(form, 'Kode', 'UJI')
+  await write(form, 'Nama', COMPONENT)
   await chooseOption(page, 'Jenis', 'Tunjangan Tetap')
   await send(form, 'Simpan')
 }
@@ -61,8 +66,9 @@ async function calculate(page: Page) {
   if (paid > 0) await chooseOption(page, 'Jenis Perhitungan', 'Penyesuaian')
   await press(page.getByRole('dialog'), 'Hitung')
   const refusal = page.getByText(NO_SALARY)
-  await expect(page.getByRole('button', { name: 'Ajukan' }).or(refusal))
-    .toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Ajukan' }).or(refusal),
+  ).toBeVisible()
   if (!(await refusal.isVisible())) return []
   const names = (await refusal.innerText()).replace(/\. .*$/s, '')
   return names.slice(NO_SALARY.length).split(', ')
