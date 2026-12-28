@@ -24,15 +24,15 @@ fn exam_helpers_normalize_names_and_types() {
         report_card_item_name_of(Some("ASAS"), "Fikih (Susulan)"),
         "ASAS"
     );
-    assert_eq!(
-        report_card_item_type_of(Some("MIDTERM")),
-        AssessmentType::Midterm
-    );
-    assert_eq!(
-        report_card_item_type_of(Some("DAILY")),
-        AssessmentType::Final
-    );
-    assert_eq!(report_card_item_type_of(None), AssessmentType::Final);
+    for (exam_type, item_type) in [
+        (Some("DAILY"), AssessmentType::Daily),
+        (Some("ASSIGNMENT"), AssessmentType::Assignment),
+        (Some("MIDTERM"), AssessmentType::Midterm),
+        (Some("FINAL"), AssessmentType::Final),
+        (None, AssessmentType::Final),
+    ] {
+        assert_eq!(report_card_item_type_of(exam_type), item_type);
+    }
 }
 
 fn exam_candidate(

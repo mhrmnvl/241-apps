@@ -4,12 +4,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { Calendar } from '.'
 
-async function open() {
+async function open(
+  minValue = new CalendarDate(2020, 3, 10),
+  maxValue = new CalendarDate(2026, 12, 26),
+) {
   const wrapper = mount(Calendar, {
     props: {
       placeholder: new CalendarDate(2026, 12, 26),
-      minValue: new CalendarDate(2020, 3, 10),
-      maxValue: new CalendarDate(2026, 12, 26),
+      minValue,
+      maxValue,
     },
     attachTo: document.body,
   })
@@ -43,6 +46,18 @@ describe('Calendar', () => {
     await button('Mar')?.trigger('click')
     expect(button('Maret')).toBeDefined()
     expect(button('2020')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('pages back to a range that ended years ago', async () => {
+    const { wrapper, button } = await open(
+      new CalendarDate(1940, 1, 1),
+      new CalendarDate(2011, 12, 26),
+    )
+    await button('2026')?.trigger('click')
+    const back = wrapper.get('button[aria-label=Sebelumnya]')
+    for (const _page of [1, 2, 3]) await back.trigger('click')
+    expect(wrapper.text()).toContain('1980 – 1991')
     wrapper.unmount()
   })
 })

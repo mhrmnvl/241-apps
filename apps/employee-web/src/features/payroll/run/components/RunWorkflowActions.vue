@@ -43,7 +43,8 @@ function confirmApprove() {
       <p class="font-medium">Final – disetujui</p>
       <p class="text-muted-foreground">
         Disetujui oleh {{ run.approvedBy?.displayName ?? '-' }}. Koreksi bulan
-        ini dilakukan lewat run penyesuaian, bukan dengan mengubah run ini.
+        ini dilakukan lewat perhitungan penyesuaian, bukan dengan mengubah
+        perhitungan ini.
       </p>
     </div>
   </div>
@@ -88,14 +89,14 @@ function confirmApprove() {
       "
       class="text-xs text-muted-foreground"
     >
-      Pembuat run tidak dapat menyetujui perhitungannya sendiri.
+      Pembuat perhitungan tidak dapat menyetujuinya sendiri.
     </p>
   </div>
 
   <ConfirmDialog
     v-model:open="approveDialogOpen"
     title="Setujui Penggajian?"
-    description="Setelah disetujui, seluruh slip gaji pada run ini akan terkunci dan diterbitkan ke pegawai. Koreksi berikutnya harus melalui run penyesuaian."
+    description="Setelah disetujui, seluruh slip gaji pada perhitungan ini akan terkunci dan diterbitkan ke pegawai. Koreksi berikutnya harus melalui perhitungan penyesuaian."
     confirm-label="Setujui"
     @confirm="confirmApprove"
   />

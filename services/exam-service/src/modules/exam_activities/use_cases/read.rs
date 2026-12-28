@@ -150,6 +150,10 @@ pub(crate) async fn find_one_activity(
             ends_at: row.ends_at,
         })
         .collect();
+    let activity = enrich_named(state, vec![activity])
+        .await?
+        .pop()
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     Ok(ActivityDetail {
         activity,
         schedules,

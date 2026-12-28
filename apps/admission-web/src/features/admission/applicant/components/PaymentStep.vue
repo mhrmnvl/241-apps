@@ -138,16 +138,16 @@ async function submitUpload(): Promise<void> {
           required
           always-float
         >
-          <FormControl>
-            <div class="birth-date-picker">
+          <div class="birth-date-picker">
+            <FormControl>
               <DatePicker
                 :model-value="toStr(value)"
                 :max-date="today"
                 placeholder=""
                 @update:model-value="setValue"
               />
-            </div>
-          </FormControl>
+            </FormControl>
+          </div>
         </AdmissionField>
 
         <div class="space-y-2 sm:col-span-2">

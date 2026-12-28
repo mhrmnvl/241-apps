@@ -25,6 +25,11 @@ export default defineConfig({
   projects: [
     { name: 'accounts', testMatch: 'setup/accounts.ts' },
     { name: 'sessions', testMatch: 'setup/sessions.ts' },
-    { name: 'pages', testMatch: '**/*.spec.ts', dependencies: ['sessions'] },
+    {
+      name: 'school',
+      testMatch: 'setup/school.ts',
+      dependencies: ['sessions'],
+    },
+    { name: 'pages', testMatch: '**/*.spec.ts', dependencies: ['school'] },
   ],
 })

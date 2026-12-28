@@ -269,6 +269,7 @@
       "version": "0.1.0",
       "devDependencies": {
         "@mts241alikhlash/eslint-config": "workspace:*",
+        "@mts241alikhlash/web-shared": "workspace:*",
         "@playwright/test": "^1.66.1",
         "@types/node": "catalog:",
         "eslint": "catalog:",

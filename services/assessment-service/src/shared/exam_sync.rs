@@ -67,11 +67,9 @@ pub fn report_card_item_name_of(event_name: Option<&str>, exam_title: &str) -> S
 }
 
 pub fn report_card_item_type_of(exam_type: Option<&str>) -> AssessmentType {
-    if exam_type == Some("MIDTERM") {
-        AssessmentType::Midterm
-    } else {
-        AssessmentType::Final
-    }
+    exam_type
+        .and_then(|raw| AssessmentType::from_db(raw).ok())
+        .unwrap_or(AssessmentType::Final)
 }
 
 pub fn find_exam_item<'a>(

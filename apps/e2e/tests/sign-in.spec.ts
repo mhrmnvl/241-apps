@@ -53,7 +53,7 @@ test('a session that ends on a page leads back to that page', async ({
   await page.locator('main').getByRole('searchbox').first().fill('Uji')
 
   await fillSignIn(page, 'library', LOGIN, accountPassword())
-  await expect(page).toHaveURL(address('library', path))
+  await expect(page).toHaveURL(address('library', `${path}?search=Uji`))
 })
 
 for (const [app, role, tile] of [

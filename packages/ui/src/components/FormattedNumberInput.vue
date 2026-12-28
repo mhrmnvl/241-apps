@@ -41,6 +41,15 @@ function commit(el: HTMLInputElement, raw: string) {
   el.value = body(clean)
 }
 
+function onFocus(event: FocusEvent) {
+  const el = event.target as HTMLInputElement
+  const selected =
+    el.selectionStart === 0 && el.selectionEnd === el.value.length
+  focused.value = true
+  el.value = display.value
+  if (selected) el.select()
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (event.key.length === 1 && !/\d/.test(event.key)) event.preventDefault()
@@ -73,7 +82,7 @@ function onInput(event: Event) {
     inputmode="numeric"
     class="tabular-nums"
     :disabled="props.disabled"
-    @focus="focused = true"
+    @focus="onFocus"
     @blur="focused = false"
     @keydown="onKeydown"
     @paste="onPaste"

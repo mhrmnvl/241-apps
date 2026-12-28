@@ -554,10 +554,10 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     )
     .await?;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(
-        assigned["data"]["schedules"].as_array().map(Vec::len),
-        Some(1)
-    );
+    let named = &assigned["data"];
+    assert_eq!(named["schedules"].as_array().map(Vec::len), Some(1));
+    assert_eq!(named["subjectName"], "Matematika");
+    assert_eq!(named["gradeName"], "7");
     assert_eq!(assigned["data"]["schedules"][0]["classroomName"], "VII A");
 
     let (status, attached) = send_json(

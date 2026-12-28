@@ -82,14 +82,16 @@ impl AcademicLookupPort for HttpAcademicLookup {
     }
 
     async fn classrooms_by_ids(&self, ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError> {
-        Self::classrooms_by_ids(self, ids).await
+        Self::classrooms_by_ids(self, ids).await.map(with_names)
     }
 
     async fn classrooms_of_year(
         &self,
         academic_year_id: Uuid,
     ) -> Result<Vec<ClassroomDetail>, AppError> {
-        Self::classrooms_of_year(self, academic_year_id).await
+        Self::classrooms_of_year(self, academic_year_id)
+            .await
+            .map(with_names)
     }
 
     async fn grades_by_ids(&self, ids: &[Uuid]) -> Result<Vec<GradeSummary>, AppError> {
@@ -98,5 +100,42 @@ impl AcademicLookupPort for HttpAcademicLookup {
 
     async fn subjects_by_ids(&self, ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError> {
         Self::subjects_by_ids(self, ids).await
+    }
+}
+
+fn with_names(mut rooms: Vec<ClassroomDetail>) -> Vec<ClassroomDetail> {
+    for room in &mut rooms {
+        if room.name.is_none() {
+            room.name = Some(room.code.clone());
+        }
+    }
+    rooms
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_classroom_without_an_alias_is_shown_by_its_code() {
+        let room = |name: Option<&str>| ClassroomDetail {
+            id: Uuid::nil(),
+            code: "VII-A".to_owned(),
+            name: name.map(str::to_owned),
+            display_name: None,
+            grade_id: Uuid::nil(),
+            academic_year_id: Uuid::nil(),
+            capacity: 30,
+            grade_level: None,
+            grade_name: None,
+        };
+        let names: Vec<Option<String>> = with_names(vec![room(None), room(Some("VII Putra"))])
+            .into_iter()
+            .map(|room| room.name)
+            .collect();
+        assert_eq!(
+            names,
+            [Some("VII-A".to_owned()), Some("VII Putra".to_owned())]
+        );
     }
 }

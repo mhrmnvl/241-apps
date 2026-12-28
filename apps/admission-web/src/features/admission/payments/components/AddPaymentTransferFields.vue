@@ -97,8 +97,8 @@ function toStr(val: string | number | null | undefined): string {
     required
     always-float
   >
-    <FormControl>
-      <div class="birth-date-picker">
+    <div class="birth-date-picker">
+      <FormControl>
         <DatePicker
           :model-value="toStr(value)"
           :max-date="today"
@@ -106,8 +106,8 @@ function toStr(val: string | number | null | undefined): string {
           :disabled="isSaving"
           @update:model-value="setValue"
         />
-      </div>
-    </FormControl>
+      </FormControl>
+    </div>
   </AdmissionField>
 
   <div class="space-y-1.5">

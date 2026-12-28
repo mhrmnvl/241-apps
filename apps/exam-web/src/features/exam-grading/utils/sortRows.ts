@@ -4,11 +4,11 @@ export type GradingProgress = 'DONE' | 'PARTIAL' | 'NONE'
 
 export function gradingProgress(
   sessions: number,
-  awaiting: number,
+  graded: number,
 ): GradingProgress | null {
   if (sessions === 0) return null
-  if (awaiting === 0) return 'DONE'
-  return awaiting >= sessions ? 'NONE' : 'PARTIAL'
+  if (graded === 0) return 'NONE'
+  return graded >= sessions ? 'DONE' : 'PARTIAL'
 }
 
 export const progressRank = (progress: GradingProgress | null): number =>

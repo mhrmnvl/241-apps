@@ -90,8 +90,8 @@ defineExpose({ validate })
       required
       always-float
     >
-      <FormControl>
-        <div class="birth-date-picker">
+      <div class="birth-date-picker">
+        <FormControl>
           <DatePicker
             :model-value="toStr(value)"
             min-date="2000-01-01"
@@ -99,8 +99,8 @@ defineExpose({ validate })
             :disabled="!editable"
             @update:model-value="setValue"
           />
-        </div>
-      </FormControl>
+        </FormControl>
+      </div>
     </AdmissionField>
 
     <AdmissionField

@@ -228,4 +228,13 @@ describe('applicationFormSchemas (Option 1A 8-field address & business rules)', 
     })
     expect(futurePayment.success).toBe(false)
   })
+
+  it('takes a pupil who graduates next year', () => {
+    const inYear = (year: number) =>
+      schoolSchema.shape.graduationYear.safeParse(String(year)).success
+    const year = Number(todayWib().slice(0, 4))
+    expect(inYear(year + 1)).toBe(true)
+    expect(inYear(year + 2)).toBe(false)
+    expect(inYear(year - 6)).toBe(false)
+  })
 })

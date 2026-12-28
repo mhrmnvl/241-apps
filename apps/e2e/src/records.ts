@@ -9,11 +9,20 @@ export function rowOf(page: Page, name: string) {
   return page.getByRole('row').filter({ hasText: name })
 }
 
-export async function findRow(page: Page, name: string, seen: Watch) {
+async function searchFor(page: Page, name: string, seen: Watch) {
   const search = page.locator('main').getByRole('searchbox')
   if ((await search.count()) > 0) await search.first().fill(name)
   await seen.settled(SEARCH_DELAY_MS)
+}
+
+export async function findRow(page: Page, name: string, seen: Watch) {
+  await searchFor(page, name, seen)
   await expect(rowOf(page, name)).toBeVisible()
+}
+
+export async function isListed(page: Page, name: string, seen: Watch) {
+  await searchFor(page, name, seen)
+  return (await rowOf(page, name).count()) > 0
 }
 
 export async function chooseAction(page: Page, name: string, action: string) {
