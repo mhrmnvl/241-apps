@@ -94,3 +94,29 @@ it('accepts a username or email and submits only login and password', async () =
   )
   wrapper.unmount()
 })
+
+it('shows why the sign-in was refused in the label of the password', async () => {
+  const refusal = 'Username atau kata sandi salah.'
+  const wrapper = mount(LoginForm, {
+    props: { submit: vi.fn().mockRejectedValue(new Error(refusal)) },
+    global: {
+      plugins: [
+        createPinia(),
+        createRouter({ history: createMemoryHistory(), routes: [] }),
+      ],
+    },
+  })
+  const password = wrapper.get('input[name="password"]')
+  const label = wrapper.get(`label[for="${password.attributes('id')}"]`)
+  await wrapper.get('input[name="login"]').setValue('guru')
+  await password.setValue('salah')
+  await wrapper.get('form').trigger('submit')
+
+  await vi.waitFor(() => expect(label.text()).toBe(refusal))
+  await password.trigger('blur')
+  expect(label.text()).toBe(refusal)
+
+  await password.setValue('benar')
+  await vi.waitFor(() => expect(label.text()).toBe('Kata sandi'))
+  wrapper.unmount()
+})

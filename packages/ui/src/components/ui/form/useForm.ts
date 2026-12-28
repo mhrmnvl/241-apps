@@ -35,6 +35,7 @@ export interface FormContext<
     value: FormValue,
     shouldValidate?: boolean,
   ) => void
+  setFieldError: (name: string, message: string) => void
   resetForm: (state?: { values?: Partial<TValues> }) => void
   validate: () => Promise<FormValidationResult<TOutput>>
   validateField: (name: string) => Promise<{ valid: boolean; errors: string[] }>
@@ -54,6 +55,7 @@ export function useForm<
   const values: FormRecord = reactive(cloneRecord(baseline))
   const errorMap = ref<Record<string, string>>({})
   const touchedMap = ref<Record<string, boolean>>({})
+  const refusedFields = new Set<string>()
   const submitCount = ref(0)
   const isSubmitting = ref(false)
 
@@ -78,6 +80,7 @@ export function useForm<
 
   async function validate(): Promise<FormValidationResult<TOutput>> {
     const result = await runSchema()
+    refusedFields.clear()
     errorMap.value = { ...(result.errors as Record<string, string>) }
     return result
   }
@@ -100,6 +103,7 @@ export function useForm<
     shouldValidate?: boolean,
   ): void {
     setByPath(values, name, value)
+    refusedFields.delete(name)
     const validateNow =
       shouldValidate ??
       (submitCount.value > 0 ||
@@ -113,11 +117,17 @@ export function useForm<
     if (shouldValidate) void validate()
   }
 
+  function setFieldError(name: string, message: string): void {
+    refusedFields.add(name)
+    errorMap.value = { ...errorMap.value, [name]: message }
+  }
+
   function resetForm(state?: { values?: Partial<TValues> }): void {
     baseline = cloneRecord(
       (state?.values ?? options.initialValues ?? {}) as FormRecord,
     )
     replaceRecord(values, cloneRecord(baseline))
+    refusedFields.clear()
     errorMap.value = {}
     touchedMap.value = {}
     submitCount.value = 0
@@ -127,6 +137,7 @@ export function useForm<
     if (!touchedMap.value[name]) {
       touchedMap.value = { ...touchedMap.value, [name]: true }
     }
+    if (refusedFields.has(name)) return
     if (submitCount.value > 0 || errorMap.value[name]) {
       void validateField(name)
     }
@@ -184,6 +195,7 @@ export function useForm<
     isSubmitting,
     setValues,
     setFieldValue,
+    setFieldError,
     resetForm,
     validate,
     validateField,

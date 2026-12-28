@@ -1,4 +1,8 @@
 // @vitest-environment happy-dom
+import {
+  SERVICE_FAULT_MESSAGE,
+  serviceUnavailableMessage,
+} from '@mts241alikhlash/web-shared/utils/service-error'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -78,14 +82,26 @@ describe('useLoginForm', () => {
     expect(push).not.toHaveBeenCalled()
   })
 
-  it('shows the message a custom sign-in fails with', async () => {
+  it('puts a refusal at the password', async () => {
     const api = submit(
-      vi
-        .fn()
-        .mockRejectedValue(new Error('Nama pengguna atau kata sandi salah.')),
+      vi.fn().mockRejectedValue(new Error('Username atau kata sandi salah.')),
     )
     await api.onSubmit()
     await flushPromises()
-    expect(api.errorMessage.value).toBe('Nama pengguna atau kata sandi salah.')
+    expect(api.form.errors.value.password).toBe(
+      'Username atau kata sandi salah.',
+    )
+    expect(api.errorMessage.value).toBeNull()
+  })
+
+  it.each([
+    serviceUnavailableMessage(new Error('Network Error')),
+    SERVICE_FAULT_MESSAGE,
+  ])('does not blame the password for "%s"', async (message) => {
+    const api = submit(vi.fn().mockRejectedValue(new Error(message)))
+    await api.onSubmit()
+    await flushPromises()
+    expect(api.errorMessage.value).toBe(message)
+    expect(api.form.errors.value.password).toBeUndefined()
   })
 })

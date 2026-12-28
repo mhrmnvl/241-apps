@@ -1,6 +1,10 @@
 import { ref } from 'vue'
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from '@mts241alikhlash/ui/form'
+import {
+  isOutageMessage,
+  SERVICE_FAULT_MESSAGE,
+} from '@mts241alikhlash/web-shared/utils/service-error'
 import * as z from 'zod'
 import { useRoute, useRouter } from 'vue-router'
 import { authConfig } from '../config'
@@ -53,10 +57,13 @@ export function useLoginForm(submit?: LoginSubmit) {
         await router.push(signInTarget(route.query))
       }
     } catch (error) {
-      errorMessage.value =
+      const message =
         error instanceof Error
           ? error.message
           : 'Login gagal. Silakan coba lagi.'
+      if (isOutageMessage(message) || message === SERVICE_FAULT_MESSAGE)
+        errorMessage.value = message
+      else form.setFieldError('password', message)
     } finally {
       isSubmitting.value = false
     }
