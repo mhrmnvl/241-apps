@@ -1,4 +1,7 @@
-import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -65,7 +68,7 @@ export function createCurrentSalaryAssignmentColumns(
       id: 'effectiveFrom',
       header: 'Berlaku Mulai',
       meta: { align: 'center' },
-      cell: ({ row }) => row.original.effectiveFrom.slice(0, 10),
+      cell: ({ row }) => formatDate(row.original.effectiveFrom),
     },
   ]
 

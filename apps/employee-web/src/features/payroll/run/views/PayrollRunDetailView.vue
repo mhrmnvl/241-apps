@@ -121,7 +121,7 @@ useBreadcrumbs(() => {
     "
     :subtitle="
       currentRun
-        ? `Dibuat oleh ${currentRun.createdBy.displayName ?? '-'} · pembulatan ${currentRun.roundingRule}`
+        ? `Dibuat oleh ${currentRun.createdBy.displayName ?? '-'} · dibulatkan ke rupiah terdekat`
         : undefined
     "
     back-label="Kembali ke daftar perhitungan"

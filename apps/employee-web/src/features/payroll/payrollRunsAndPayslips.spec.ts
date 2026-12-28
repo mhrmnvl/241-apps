@@ -169,7 +169,7 @@ describe('Payroll run workflow and detail', () => {
       .findAll('button')
       .find((b) => b.text().includes('Setujui'))
     expect(selfApproveBtn?.attributes('disabled')).toBeDefined()
-    expect(selfWrapper.text()).toContain('Pembuat run tidak dapat menyetujui')
+    expect(selfWrapper.text()).toContain('tidak dapat menyetujuinya sendiri')
 
     currentUserId = 'checker-2'
     const checkerWrapper = mount(RunWorkflowActions, {
