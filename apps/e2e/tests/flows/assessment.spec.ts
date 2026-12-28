@@ -99,10 +99,7 @@ test('the homeroom teacher completes the report data', async ({ browser }) => {
   for (const trait of ['Ibadah', 'Akhlak', 'Kerajinan'])
     await chooseOption(page, trait, 'Sangat baik')
   const sickDays = page.getByLabel('Sakit').first()
-  for (const _again of [1, 2]) {
-    await sickDays.click()
-    await page.keyboard.type('1')
-  }
+  for (const _again of [1, 2]) await sickDays.fill('1')
   await expect(sickDays).toHaveValue(/^1\b/)
   await write(page, 'Catatan wali kelas', NOTE)
   await press(page, 'Simpan')

@@ -5,7 +5,7 @@ import type { Watch } from './watch'
 
 export const STAMP = Date.now().toString(36).toUpperCase()
 
-export function rowOf(page: Page, name: string) {
+export function rowOf(page: Page, name: string | RegExp) {
   return page.getByRole('row').filter({ hasText: name })
 }
 
@@ -25,7 +25,11 @@ export async function isListed(page: Page, name: string, seen: Watch) {
   return (await rowOf(page, name).count()) > 0
 }
 
-export async function chooseAction(page: Page, name: string, action: string) {
+export async function chooseAction(
+  page: Page,
+  name: string | RegExp,
+  action: string,
+) {
   await rowOf(page, name).getByRole('button', { name: 'Opsi' }).click()
   await page.getByRole('menuitem', { name: action, exact: true }).click()
 }

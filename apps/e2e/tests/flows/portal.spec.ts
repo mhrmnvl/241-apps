@@ -47,7 +47,9 @@ test('a news item is written, read by visitors and removed', async ({
   await expect(rowOf(page, title)).toContainText('Terbit')
   await deleteRow(page, title)
   await visitor.goto(address('portal', '/news'))
-  await expect(visitor.getByRole('heading', { name: 'Berita' })).toBeVisible()
+  await expect(
+    visitor.getByRole('heading', { name: 'Berita', exact: true }),
+  ).toBeVisible()
   await expect(visitor.getByText(title)).toBeHidden()
   expect(await seen.problems()).toEqual([])
 })
