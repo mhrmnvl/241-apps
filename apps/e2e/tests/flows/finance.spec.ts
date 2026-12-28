@@ -1,8 +1,15 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { sessionOf } from '../../src/accounts'
 import { choosePerson, fill, press, send } from '../../src/form'
-import { chooseAction, findRow, rowOf, STAMP } from '../../src/records'
-import { openPage } from '../../src/session'
+import {
+  chooseAction,
+  chooseOption,
+  findRow,
+  rowOf,
+  STAMP,
+} from '../../src/records'
+import { openAs, openPage } from '../../src/session'
 import { watch } from '../../src/watch'
 
 test.use({ storageState: sessionOf('TREASURER') })
@@ -64,5 +71,44 @@ test('savings are paid in and taken out', async ({ page }) => {
     balances.push(Number(/Rp\s([\d.]+)/.exec(row)?.[1].replaceAll('.', '')))
   }
   expect(balances[0] - balances[1]).toBe(20_000)
+  expect(await seen.problems()).toEqual([])
+})
+
+async function addCash(page: Page, note: string, box?: string) {
+  const seen = watch(page)
+  await openPage(page, 'finance', '/transactions/new', seen)
+  if (!box) await chooseOption(page, 'Arah Transaksi', 'Pemasukan')
+  await choosePerson(page, 'Pilih pos dana', 'INFAQ')
+  await expect(page.getByRole('option')).toHaveCount(0)
+  await page.getByRole('combobox').filter({ hasText: 'Pilih kategori' }).click()
+  await page.getByRole('option').first().click()
+  await fill(page, { 'Nominal *': '15000', 'Uraian Transaksi *': note })
+  if (box) await page.getByRole('checkbox', { name: box }).click()
+  await press(page, 'Simpan')
+  await page.waitForURL('**/transactions')
+  await expect(rowOf(page, note)).toBeVisible()
+}
+
+test('an expense waits for the treasurer', async ({ browser, page }) => {
+  const seen = watch(page)
+  const [good, bad] = [`Uji disetujui ${STAMP}`, `Uji ditolak ${STAMP}`]
+  await addCash(page, `Uji infaq ${STAMP}`)
+
+  const staff = await openAs(browser, 'FINANCE_STAFF', 'finance', '/')
+  for (const note of [good, bad])
+    await addCash(staff, note, 'Simpan & Ajukan Persetujuan')
+  await expect(rowOf(staff, good)).toContainText('Menunggu Persetujuan')
+
+  await openPage(page, 'finance', '/approvals', seen)
+  await chooseAction(page, good, 'Setujui')
+  await expect(rowOf(page, good)).toBeHidden()
+  await chooseAction(page, bad, 'Tolak')
+  const refusal = page.getByRole('dialog')
+  await refusal.getByRole('textbox').fill(bad)
+  await send(refusal, 'Tolak Pengajuan')
+
+  await openPage(staff, 'finance', '/transactions', watch(staff))
+  await expect(rowOf(staff, good)).toContainText('Disetujui')
+  await expect(rowOf(staff, bad)).toContainText('Ditolak')
   expect(await seen.problems()).toEqual([])
 })
