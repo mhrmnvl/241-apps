@@ -33,6 +33,7 @@ pub struct ScheduleSessionDto {
     pub max_score: Option<f64>,
     pub device_bound: bool,
     pub violation_count: i32,
+    pub can_release: bool,
 }
 
 impl ScheduleSessionDto {
@@ -41,6 +42,7 @@ impl ScheduleSessionDto {
         student_name: Option<String>,
         student_nis: Option<String>,
         participant_number: Option<String>,
+        can_release: bool,
     ) -> Self {
         Self {
             session_id: s.id,
@@ -56,6 +58,7 @@ impl ScheduleSessionDto {
             max_score: s.max_score,
             device_bound: s.device_id.is_some(),
             violation_count: s.violation_count,
+            can_release,
         }
     }
 }

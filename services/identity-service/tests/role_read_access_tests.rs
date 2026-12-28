@@ -4,12 +4,13 @@ use sqlx::PgPool;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const MIGRATIONS: [&str; 2] = [
+const MIGRATIONS: [&str; 3] = [
     include_str!("../migrations/0013_roles_read_what_their_pages_show.sql"),
     include_str!("../migrations/0014_exam_rooms_and_achievements_read_semesters.sql"),
+    include_str!("../migrations/0015_teachers_release_devices.sql"),
 ];
 
-const GRANTS: [(&str, &str); 25] = [
+const GRANTS: [(&str, &str); 26] = [
     ("ACADEMIC_ADMIN", "library-clearance.read"),
     ("ADMISSION_ADMIN", "academic-years.read"),
     ("CURRICULUM_STAFF", "employees.read"),
@@ -27,6 +28,7 @@ const GRANTS: [(&str, &str); 25] = [
     ("OPERATOR", "library-clearance.read"),
     ("STUDENT_AFFAIRS_STAFF", "academic-years.read"),
     ("STUDENT_AFFAIRS_STAFF", "semesters.read"),
+    ("TEACHER", "exam-sessions.release"),
     ("TREASURER", "academic-years.read"),
     ("VICE_PRINCIPAL_CURRICULUM", "admission-document-types.read"),
     ("VICE_PRINCIPAL_CURRICULUM", "admission-waves.read"),

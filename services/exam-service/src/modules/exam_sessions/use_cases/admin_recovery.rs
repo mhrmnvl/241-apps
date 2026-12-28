@@ -5,7 +5,7 @@ use service_kit::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::{RoomAccessService, assert_recovery_reason};
-use crate::modules::exam_schedules::find_schedule_by_id;
+use crate::modules::exam_schedules::{ExamSchedule, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::session_times::{
     assert_extra_minutes, assert_total_extra_minutes, assert_within_past_end, shift_deadline_by,
 };
@@ -17,6 +17,7 @@ use crate::modules::exam_sessions::repo::recovery::{
 use crate::state::ExamState;
 
 use super::audit_session_mirror;
+use super::release_access::{PERM_RELEASE, assert_can_release};
 
 pub(crate) async fn load_session(
     state: &ExamState,
@@ -25,6 +26,12 @@ pub(crate) async fn load_session(
     repo::sessions::find_by_id(&state.pool, session_id)
         .await?
         .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))
+}
+
+async fn load_schedule(state: &ExamState, schedule_id: Uuid) -> Result<ExamSchedule, AppError> {
+    find_schedule_by_id(&state.pool, schedule_id)
+        .await?
+        .ok_or_else(|| AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"))
 }
 
 pub(crate) async fn authorize_technician(
@@ -37,23 +44,6 @@ pub(crate) async fn authorize_technician(
         Some(room_id) => {
             RoomAccessService::new(&state.pool)
                 .assert_can_act_as_technician(user, room_id)
-                .await?;
-            Ok(())
-        }
-    }
-}
-
-async fn authorize_release(
-    state: &ExamState,
-    user: &AuthenticatedUser,
-    session: &ExamSession,
-    now: Timestamp,
-) -> Result<(), AppError> {
-    match session.room_id {
-        None => RoomAccessService::assert_can_act_without_room(user),
-        Some(room_id) => {
-            RoomAccessService::new(&state.pool)
-                .assert_can_release(user, room_id, now)
                 .await?;
             Ok(())
         }
@@ -89,7 +79,8 @@ pub(crate) async fn release_session(
 ) -> Result<ExamSession, AppError> {
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
-    authorize_release(state, user, &session, now).await?;
+    let schedule = load_schedule(state, session.schedule_id).await?;
+    assert_can_release(state, user, &schedule, session.room_id, now).await?;
     let actor_id = user.user_uuid()?;
     let audit = RecoveryAuditHeader {
         action: SessionAuditAction::ReleaseDevice,
@@ -109,7 +100,7 @@ pub(crate) async fn release_session(
     audit_session_mirror(
         state,
         actor_id,
-        "exam-sessions.release",
+        PERM_RELEASE,
         released.id,
         json!({ "sessionId": released.id, "reason": trimmed, "roomId": released.room_id }),
     )
@@ -151,9 +142,7 @@ pub(crate) async fn extend_session_time(
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
     authorize_technician(state, user, &session).await?;
-    let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
-        .await?
-        .ok_or_else(|| AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"))?;
+    let schedule = load_schedule(state, session.schedule_id).await?;
     let ends_at = schedule.ends_at;
     let actor_id = user.user_uuid()?;
     let audit = RecoveryAuditHeader {

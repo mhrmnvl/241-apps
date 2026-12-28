@@ -1976,6 +1976,7 @@
         "exam-schedules.update",
         "exam-scores.read",
         "exam-sessions.read",
+        "exam-sessions.release",
         "financing-sources.read",
         "income-ranges.read",
         "leave-requests.create",

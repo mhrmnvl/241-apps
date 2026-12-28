@@ -43,6 +43,7 @@ const TEACHER_PERMISSIONS = [
   'exam-schedules.manage',
   'exam-schedules.access-code',
   'exam-sessions.read',
+  'exam-sessions.release',
   'exam-grading.read',
   'exam-grading.grade',
   'exam-scores.read',
