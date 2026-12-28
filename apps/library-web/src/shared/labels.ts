@@ -61,7 +61,7 @@ export const LOAN_STATUS_VARIANTS: Record<
   components['schemas']['LoanStatus'],
   BadgeVariant
 > = {
-  ACTIVE: 'info',
+  ACTIVE: 'success',
   RETURNED: 'success',
   LOST: 'destructive',
 }

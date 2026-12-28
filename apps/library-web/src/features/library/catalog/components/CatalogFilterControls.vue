@@ -28,7 +28,9 @@ const availableOnly = defineModel<boolean>('availableOnly', { required: true })
     :class="fullWidth && 'w-full'"
   />
 
-  <div class="flex h-[var(--control-h-md)] items-center gap-2 px-2">
+  <div
+    class="flex h-[var(--control-h-md)] items-center gap-2 rounded-r-md border border-input px-2 max-md:rounded-l-md"
+  >
     <Checkbox
       :id="checkboxId"
       v-model="availableOnly"

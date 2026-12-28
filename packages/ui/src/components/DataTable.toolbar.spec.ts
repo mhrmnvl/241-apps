@@ -131,6 +131,21 @@ describe('the bar', () => {
     expect(bar.text()).not.toContain('Tambah')
   })
 
+  it('joins fields in the bar and leaves a checkbox or switch whole', () => {
+    const bar = wideBar(mountTable({ slots })).get('[data-slot="table-bar"]')
+    const joined = [
+      ...bar
+        .classes()
+        .join(' ')
+        .matchAll(/_:is\((\S+)\)\]:rounded-[lr]-none/g),
+    ]
+    expect(joined).toHaveLength(2)
+    for (const [, controls] of joined) {
+      expect(controls).toContain('[role=checkbox]')
+      expect(controls).toContain('[role=switch]')
+    }
+  })
+
   it('shows the same search and filters on phones', () => {
     const table = mountTable({ slots, props: { mobile: 'cards' } })
     expect(phoneBar(table).find('input[type="search"]').exists()).toBe(true)
