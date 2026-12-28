@@ -69,7 +69,7 @@ function resetFilters() {
       data-slot="table-bar"
       :class="[
         'flex flex-col gap-2 sm:min-w-fit sm:flex-1 sm:flex-row sm:flex-wrap sm:items-end sm:gap-0',
-        'sm:[&>*:not(:first-child)]:-ml-px sm:[&>*:not(:first-child)_:is(button,input)]:rounded-l-none sm:[&>*:not(:last-child)_:is(button,input)]:rounded-r-none sm:[&>*:focus-within]:z-10',
+        'sm:[&>*:not(:first-child)]:-ml-px sm:[&>*:not(:first-child)_:is(button:not([role=checkbox],[role=switch]),input)]:rounded-l-none sm:[&>*:not(:last-child)_:is(button:not([role=checkbox],[role=switch]),input)]:rounded-r-none sm:[&>*:focus-within]:z-10',
         'sm:[&_[data-slot=button]]:border-input sm:[&>[data-slot=search-input]]:min-w-48 sm:[&>[data-slot=search-input]]:flex-1',
       ]"
     >
