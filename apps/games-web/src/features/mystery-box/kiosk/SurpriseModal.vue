@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { vFocus } from '@/shared/focus/vFocus'
+import { vModal } from '@/shared/focus/vModal'
 import type { SurpriseKind, TeamState } from '../domain/types'
 import ConfettiLayer from './ConfettiLayer.vue'
 
@@ -42,7 +42,7 @@ const artAlt = computed(() => {
 
 <template>
   <div
-    v-focus
+    v-modal
     data-testid="surprise-modal"
     role="dialog"
     aria-modal="true"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight, Flame } from '@lucide/vue'
+import { vModal } from '@/shared/focus/vModal'
 
 defineProps<{
   victimName: string
@@ -14,8 +15,13 @@ const emit = defineEmits<{
 
 <template>
   <div
+    v-modal
     data-testid="bomb-explosion-overlay"
-    class="fixed inset-0 z-40 flex items-center justify-center bg-rose-950/90 p-4 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Waktu Habis!"
+    tabindex="-1"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-rose-950/90 p-4 outline-none backdrop-blur-md"
   >
     <div
       class="explosion-bang w-full max-w-xl rounded-3xl border-2 border-rose-400 bg-gradient-to-b from-rose-900 via-rose-950 to-slate-950 p-8 text-center text-white shadow-2xl"

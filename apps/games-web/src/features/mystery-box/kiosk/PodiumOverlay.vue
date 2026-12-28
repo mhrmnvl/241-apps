@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Crown, Home, Medal, RotateCcw, Undo2 } from '@lucide/vue'
+import { vModal } from '@/shared/focus/vModal'
 import type { TeamRanking } from '../domain/types'
 import ConfettiLayer from './ConfettiLayer.vue'
 
@@ -28,8 +29,13 @@ function rankBadgeClass(rank: number): string {
 
 <template>
   <div
+    v-modal
     data-testid="podium-overlay"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 p-6 text-white backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Permainan Selesai!"
+    tabindex="-1"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 p-6 text-white outline-none backdrop-blur-md"
   >
     <ConfettiLayer />
 
