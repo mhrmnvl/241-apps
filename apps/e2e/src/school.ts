@@ -10,6 +10,8 @@ export const CLASS_TO_PROMOTE = 'VIII-UJI'
 export const CLASS_TO_GRADUATE = 'IX-UJI'
 export const SUBJECT = 'Matematika'
 export const EXAM_SUBJECT = 'Fikih'
+export const WAVE = 'Gelombang Uji Tetap'
+
 export interface Pupil {
   name: string
   nis: string

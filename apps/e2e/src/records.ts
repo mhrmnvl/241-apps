@@ -35,11 +35,14 @@ export async function chooseAction(
 }
 
 export async function deleteRow(page: Page, name: string) {
+  const question = page.getByRole('alertdialog')
   await chooseAction(page, name, 'Hapus')
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: /^(Ya, )?Hapus/ })
-    .click()
+  const deleted = page.waitForResponse(
+    (response) => response.request().method() === 'DELETE',
+  )
+  await question.getByRole('button', { name: /^(Ya, )?Hapus/ }).click()
+  expect((await deleted).ok()).toBe(true)
+  await expect(question).toBeHidden()
   await expect(rowOf(page, name)).toBeHidden()
 }
 
