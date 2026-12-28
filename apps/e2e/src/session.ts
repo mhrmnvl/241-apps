@@ -12,6 +12,19 @@ async function arriveInside(page: Page, app: App) {
   )
 }
 
+export async function fillSignIn(
+  page: Page,
+  app: App,
+  login: string,
+  password: string,
+) {
+  await page.waitForURL(address('account', '/login?**'))
+  await page.getByRole('textbox', { name: 'Username atau email' }).fill(login)
+  await page.getByRole('textbox', { name: 'Kata sandi' }).fill(password)
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click()
+  await arriveInside(page, app)
+}
+
 export async function signIn(
   page: Page,
   app: App,
@@ -20,11 +33,7 @@ export async function signIn(
   path = '/login',
 ) {
   await page.goto(address(app, path))
-  await page.waitForURL(address('account', '/login?**'))
-  await page.getByRole('textbox', { name: 'Username atau email' }).fill(login)
-  await page.getByRole('textbox', { name: 'Kata sandi' }).fill(password)
-  await page.getByRole('button', { name: 'Masuk', exact: true }).click()
-  await arriveInside(page, app)
+  await fillSignIn(page, app, login, password)
 }
 
 export async function enter(page: Page, app: App) {

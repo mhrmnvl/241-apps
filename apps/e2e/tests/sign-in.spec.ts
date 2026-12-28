@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { accountPassword, loginOf, sessionOf } from '../src/accounts'
-import { signIn } from '../src/session'
+import { fillSignIn, signIn } from '../src/session'
 import { address } from '../src/site'
 
 const LOGIN = loginOf('EMPLOYEE')
@@ -37,6 +37,22 @@ test('a link to a page still leads there after the sign-in', async ({
 }) => {
   const path = '/catalog'
   await signIn(page, 'library', LOGIN, accountPassword(), path)
+  await expect(page).toHaveURL(address('library', path))
+})
+
+test('a session that ends on a page leads back to that page', async ({
+  page,
+  context,
+}) => {
+  const path = '/catalog'
+  await signIn(page, 'library', LOGIN, accountPassword(), path)
+  await context.clearCookies()
+  await page.route('**/library/titles?**', (route) =>
+    route.fulfill({ status: 401, json: { code: 'UNAUTHORIZED' } }),
+  )
+  await page.locator('main').getByRole('searchbox').first().fill('Uji')
+
+  await fillSignIn(page, 'library', LOGIN, accountPassword())
   await expect(page).toHaveURL(address('library', path))
 })
 

@@ -21,7 +21,7 @@ bunx playwright show-report
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `menus.spec.ts`   | Every role, every app in its launcher, every menu link: the page opens, no request is refused or fails, no error text |
 | `records.spec.ts` | Add, change and delete one record in nine apps                                                                        |
-| `sign-in.spec.ts` | Wrong password, sign in, sign out, a link to a page, the launcher, an app outside the role                            |
+| `sign-in.spec.ts` | Wrong password, sign in, sign out, a link to a page, an ended session, the launcher, an app outside the role          |
 | `public.spec.ts`  | Portal, admission and games without an account                                                                        |
 | The other files   | One flow each: admission wave, exam period, assessment task, extra position, role, school profile                     |
 

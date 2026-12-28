@@ -14,7 +14,7 @@ async function signIn({
 }) {
   const result = await accountLoginService.signIn(login, password)
   if (result !== 'ok') throw new Error(result)
-  await accountLoginService.continueAfterSignIn(route.query.continue)
+  await accountLoginService.continueAfterSignIn(route.query)
 }
 </script>
 

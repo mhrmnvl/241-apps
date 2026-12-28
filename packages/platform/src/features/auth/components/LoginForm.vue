@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useLoginForm, type LoginSubmit } from '../composables/useLoginForm'
 import { cn } from '@mts241alikhlash/web-shared/utils/utils'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -8,7 +9,7 @@ import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Eye, EyeOff } from '@lucide/vue'
 
 import { authConfig } from '../config'
-import { authApi } from '../api/authApi'
+import { googleSignIn } from '../services/googleSignIn'
 
 const props = withDefaults(
   defineProps<{
@@ -19,6 +20,7 @@ const props = withDefaults(
   { class: undefined, google: true, submit: undefined },
 )
 
+const route = useRoute()
 const { isSubmitting, errorMessage, onSubmit } = useLoginForm(props.submit)
 
 const showPassword = ref(false)
@@ -27,10 +29,6 @@ const loginTitle = computed(() => authConfig.value.loginTitle)
 const loginSubtitle = computed(() => authConfig.value.loginSubtitle)
 const signUpUrl = computed(() => authConfig.value.signUpUrl)
 const signUpLabel = computed(() => authConfig.value.signUpLabel)
-
-function startGoogleSignIn() {
-  window.location.href = authApi.googleStartUrl(window.location.origin)
-}
 </script>
 
 <template>
@@ -54,7 +52,7 @@ function startGoogleSignIn() {
         size="lg"
         class="w-full cursor-pointer bg-background"
         :disabled="isSubmitting"
-        @click="startGoogleSignIn"
+        @click="googleSignIn.start(route.query)"
       >
         <svg
           class="size-4 mr-1.5"

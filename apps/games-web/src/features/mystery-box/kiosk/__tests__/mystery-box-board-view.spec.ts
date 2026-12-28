@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { nextTick } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { QuestionPack } from '@/features/question-bank/domain/types'
@@ -53,6 +54,12 @@ async function mountBoardView() {
     global: { plugins: [router] },
     attachTo: document.body,
   })
+}
+
+function reachable(wrapper: VueWrapper): Element[] {
+  return [...wrapper.element.children].filter(
+    (part) => !part.hasAttribute('inert'),
+  )
 }
 
 describe('MysteryBoxBoardView', () => {
@@ -126,12 +133,22 @@ describe('MysteryBoxBoardView', () => {
       saveMysteryBoxSession({ ...session, boxes }, window.sessionStorage)
       const wrapper = await mountBoardView()
 
-      await wrapper.get('[data-testid="box-1"]').trigger('click')
+      const box = wrapper.get<HTMLElement>('[data-testid="box-1"]')
+      box.element.focus()
+      await box.trigger('click')
 
       const dialog = wrapper.get('[role=dialog]')
       expect(dialog.attributes('aria-modal')).toBe('true')
       expect(dialog.attributes('aria-label')).toBe(name)
       expect(document.activeElement).toBe(dialog.element)
+      expect(reachable(wrapper)).toEqual([dialog.element])
+
+      const cancel = dialog
+        .findAll('button')
+        .find((button) => button.text().includes('Batal'))
+      await cancel!.trigger('click')
+      expect(reachable(wrapper)).toHaveLength(3)
+      expect(document.activeElement).toBe(box.element)
       wrapper.unmount()
     },
   )

@@ -11,6 +11,7 @@ vi.mock('@/shared/api/clients', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
+  signInTarget: ({ redirect }: { redirect?: string }) => redirect ?? '/',
   ssoService: {
     startSignIn: (...args: unknown[]) => startSignInMock(...args),
   },
@@ -91,11 +92,18 @@ describe('accountLoginService', () => {
       assign: assignMock,
     })
 
-    await accountLoginService.continueAfterSignIn('/sso/authorize?app=library')
+    await accountLoginService.continueAfterSignIn({
+      continue: '/sso/authorize?app=library',
+    })
     expect(assignMock).toHaveBeenCalledWith('/sso/authorize?app=library')
     expect(startSignInMock).not.toHaveBeenCalled()
 
-    await accountLoginService.continueAfterSignIn('https://evil.example')
+    await accountLoginService.continueAfterSignIn({
+      continue: 'https://evil.example',
+    })
     expect(startSignInMock).toHaveBeenCalledWith('/')
+
+    await accountLoginService.continueAfterSignIn({ redirect: '/profile/edit' })
+    expect(startSignInMock).toHaveBeenLastCalledWith('/profile/edit')
   })
 })

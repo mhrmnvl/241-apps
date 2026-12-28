@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { expect, it, vi } from 'vitest'
+import { googleSignIn } from '../services/googleSignIn'
 import LoginForm from './LoginForm.vue'
 
 it('connects the password label and validation state to the textbox', async () => {
@@ -22,6 +23,28 @@ it('connects the password label and validation state to the textbox', async () =
   expect(input.attributes('aria-describedby')).toBeTruthy()
   await wrapper.get('form').trigger('submit')
   await vi.waitFor(() => expect(input.attributes('aria-invalid')).toBe('true'))
+  wrapper.unmount()
+})
+
+it('hands the requested page to the Google sign-in', async () => {
+  const start = vi.spyOn(googleSignIn, 'start').mockReturnValue(undefined)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/login', component: LoginForm }],
+  })
+  await router.push('/login?redirect=/registration/form')
+  const wrapper = mount(LoginForm, {
+    global: { plugins: [createPinia(), router] },
+  })
+
+  const button = wrapper
+    .findAll('button')
+    .find((node) => node.text() === 'Lanjutkan dengan Google')
+  await button!.trigger('click')
+
+  expect(start).toHaveBeenCalledExactlyOnceWith({
+    redirect: '/registration/form',
+  })
   wrapper.unmount()
 })
 

@@ -6,6 +6,7 @@ import { Button } from '@mts241alikhlash/ui/button'
 import AuthLogo from '../components/AuthLogo.vue'
 import { authConfig } from '../config'
 import { authService, authSessionService, useAuthStore } from '../index'
+import { googleSignIn } from '../services/googleSignIn'
 import { ssoService } from '../services/ssoService'
 import { CALLBACK_STATES } from './oauthCallbackStates'
 import type { CallbackState } from './oauthCallbackStates'
@@ -75,16 +76,14 @@ async function proceed() {
     return
   }
 
+  const target = googleSignIn.takeTarget()
   if (profileIncomplete === 'true') {
     state.value = 'incomplete'
-    setTimeout(
-      () => void router.replace(authConfig.value.homeRoute),
-      REDIRECT_DELAY_MS,
-    )
+    setTimeout(() => void router.replace(target), REDIRECT_DELAY_MS)
     return
   }
 
-  await router.replace(authConfig.value.homeRoute)
+  await router.replace(target)
 }
 
 onMounted(proceed)

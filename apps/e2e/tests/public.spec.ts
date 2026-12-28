@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { address } from '../src/site'
 import type { App } from '../src/site'
 import { watch } from '../src/watch'
@@ -22,6 +23,18 @@ for (const { app, heading, link } of FRONT_PAGES) {
   })
 }
 
+async function expectFocusStaysInDialog(page: Page) {
+  for (let step = 0; step < 8; step += 1) {
+    await page.keyboard.press('Tab')
+    const isInside = await page.evaluate(
+      () =>
+        document.activeElement === document.body ||
+        document.activeElement?.closest('[role=dialog]') !== null,
+    )
+    expect(isInside).toBe(true)
+  }
+}
+
 test('a game starts with a ready-made question pack', async ({ page }) => {
   const seen = watch(page)
   await page.goto(address('games', '/main/kotak-bernomor?packId=seed-mts-umum'))
@@ -35,7 +48,19 @@ test('a game starts with a ready-made question pack', async ({ page }) => {
     name: /^Kotak #1( · Kartu Kejutan)?$/,
   })
   await expect(box).toBeFocused()
+  await expectFocusStaysInDialog(page)
   await box.getByRole('button', { name: /^(Tutup \(Batal\)|Batal)$/ }).click()
   await expect(page.getByText('Sisa 14 dari 14 kotak')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Akhiri Sesi' }).click()
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Akhiri Sesi' })
+    .click()
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await expect(
+    page.getByRole('dialog', { name: 'Permainan Selesai!' }),
+  ).toBeFocused()
+  await expectFocusStaysInDialog(page)
   expect(await seen.problems()).toEqual([])
 })

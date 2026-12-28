@@ -66,7 +66,21 @@ describe('TimeBombBoardView', () => {
     await router.push('/main/bom-waktu/papan')
     await router.isReady()
 
-    const wrapper = mount(TimeBombBoardView, { global: { plugins: [router] } })
+    const wrapper = mount(TimeBombBoardView, {
+      global: { plugins: [router] },
+      attachTo: document.body,
+    })
+    const expectOnlyDialog = (name: string) => {
+      const dialog = wrapper.get('[role=dialog]')
+      expect(dialog.attributes('aria-modal')).toBe('true')
+      expect(dialog.attributes('aria-label')).toBe(name)
+      expect(document.activeElement).toBe(dialog.element)
+      expect(
+        [...wrapper.element.children].filter(
+          (part) => !part.hasAttribute('inert'),
+        ),
+      ).toEqual([dialog.element])
+    }
 
     await wrapper.get('[data-testid="start-bomb-round-btn"]').trigger('click')
     await nextTick()
@@ -83,10 +97,12 @@ describe('TimeBombBoardView', () => {
     expect(
       wrapper.find('[data-testid="bomb-explosion-overlay"]').exists(),
     ).toBe(true)
+    expectOnlyDialog('Waktu Habis!')
 
     await wrapper.get('[data-testid="bomb-next-round-btn"]').trigger('click')
     await nextTick()
     expect(wrapper.find('[data-testid="podium-overlay"]').exists()).toBe(true)
+    expectOnlyDialog('Permainan Selesai!')
 
     wrapper.unmount()
     vi.useRealTimers()

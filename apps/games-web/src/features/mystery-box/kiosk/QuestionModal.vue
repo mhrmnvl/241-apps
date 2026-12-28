@@ -5,7 +5,7 @@ import type {
   ChoiceKey,
   QuestionItem,
 } from '@/features/question-bank/domain/types'
-import { vFocus } from '@/shared/focus/vFocus'
+import { vModal } from '@/shared/focus/vModal'
 import QuestionChoiceGrid from './QuestionChoiceGrid.vue'
 import QuestionTimerPill from './QuestionTimerPill.vue'
 
@@ -42,7 +42,7 @@ const title = computed(() => props.badgeLabel ?? `Kotak #${props.boxNumber}`)
 
 <template>
   <div
-    v-focus
+    v-modal
     data-testid="question-modal"
     role="dialog"
     aria-modal="true"

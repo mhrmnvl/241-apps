@@ -83,9 +83,19 @@ describe('handleRefreshFailure', () => {
     vi.useRealTimers()
   })
 
-  it('redirects to /login after 1500 ms', () => {
+  it.each([
+    ['/exams', '', '', '/login?redirect=%2Fexams'],
+    [
+      '/exams',
+      '?page=2&status=OPEN',
+      '#rooms',
+      '/login?redirect=%2Fexams%3Fpage%3D2%26status%3DOPEN%23rooms',
+    ],
+    ['/oauth/callback', '?code=used', '', '/login'],
+  ])('leaves %s%s%s for %s after 1500 ms', (pathname, search, hash, login) => {
     vi.useFakeTimers()
-    const location = { pathname: '/exams', href: '/exams' }
+    const here = pathname + search + hash
+    const location = { pathname, search, hash, href: here }
     vi.stubGlobal('window', {
       location,
       localStorage: { removeItem: vi.fn() },
@@ -93,9 +103,9 @@ describe('handleRefreshFailure', () => {
 
     handleRefreshFailure({ response: { status: 401 } })
     vi.advanceTimersByTime(1499)
-    expect(location.href).toBe('/exams')
+    expect(location.href).toBe(here)
     vi.advanceTimersByTime(1)
-    expect(location.href).toBe('/login')
+    expect(location.href).toBe(login)
 
     vi.unstubAllGlobals()
     vi.useRealTimers()
