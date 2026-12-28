@@ -5,6 +5,9 @@ import { openPage } from './session'
 import { watch } from './watch'
 
 export const CLASSROOM = 'VII-UJI'
+export const NEXT_YEAR = '2027/2028'
+export const CLASS_TO_PROMOTE = 'VIII-UJI'
+export const CLASS_TO_GRADUATE = 'IX-UJI'
 export const SUBJECT = 'Matematika'
 export const EXAM_SUBJECT = 'Fikih'
 export interface Pupil {
@@ -18,7 +21,15 @@ export const PUPILS: [Pupil, Pupil] = [
   { name: 'Siswa Uji 2', nis: '99992', session: 'PUPIL_2' },
 ]
 
-export async function addPupil(page: Page, pupil: Omit<Pupil, 'session'>) {
+export function gradeOf(classroom: string): string {
+  return classroom.replace('-UJI', '')
+}
+
+export async function addPupil(
+  page: Page,
+  pupil: Omit<Pupil, 'session'>,
+  classroom = CLASSROOM,
+) {
   const seen = watch(page)
   await openPage(page, 'academic', '/student/create', seen)
   await fill(page, {
@@ -32,8 +43,8 @@ export async function addPupil(page: Page, pupil: Omit<Pupil, 'session'>) {
     'NIS *': pupil.nis,
     NISN: `00${pupil.nis.padStart(8, '9')}`,
   })
-  await chooseOption(page, 'Tingkat', 'VII')
-  await chooseOption(page, 'Kelas', CLASSROOM)
+  await chooseOption(page, 'Tingkat', gradeOf(classroom))
+  await chooseOption(page, 'Kelas', classroom)
   for (const step of ['Alamat', 'Orang Tua', 'Ringkasan']) {
     await press(page, 'Lanjut')
     await page

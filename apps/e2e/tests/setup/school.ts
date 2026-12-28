@@ -1,7 +1,7 @@
 import { expect, test as setup } from '@playwright/test'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { accountPassword, sessionOf } from '../../src/accounts'
-import { choosePerson, fill, press, send } from '../../src/form'
+import { choosePerson, fill, pickDate, press, send } from '../../src/form'
 import {
   chooseAction,
   chooseOption,
@@ -11,8 +11,12 @@ import {
 } from '../../src/records'
 import {
   addPupil,
+  CLASS_TO_GRADUATE,
+  CLASS_TO_PROMOTE,
   CLASSROOM,
   EXAM_SUBJECT,
+  gradeOf,
+  NEXT_YEAR,
   PUPILS,
   SUBJECT,
 } from '../../src/school'
@@ -21,14 +25,15 @@ import { openAs, openPage } from '../../src/session'
 import { address } from '../../src/site'
 import { watch } from '../../src/watch'
 
-async function prepareClassroom(page: Page) {
+async function prepareClassrooms(page: Page) {
   const seen = watch(page)
   const form = page.getByRole('dialog')
   await openPage(page, 'academic', '/academic/classroom', seen)
-  if (!(await isListed(page, CLASSROOM, seen))) {
+  for (const classroom of [CLASSROOM, CLASS_TO_PROMOTE, CLASS_TO_GRADUATE]) {
+    if (await isListed(page, classroom, seen)) continue
     await press(page, 'Tambah')
-    await chooseOption(page, 'Tingkat', 'VII')
-    await fill(form, { 'Nama Kelas': CLASSROOM })
+    await chooseOption(page, 'Tingkat', gradeOf(classroom))
+    await fill(form, { 'Nama Kelas': classroom })
     await chooseOption(page, 'Status *', 'Aktif')
     await send(form, 'Simpan')
   }
@@ -39,6 +44,33 @@ async function prepareClassroom(page: Page) {
   await press(page, 'Kelola')
   await choosePerson(form, 'Pilih wali kelas', 'Uji Otomatis Wali Kelas')
   await send(form, 'Simpan')
+}
+
+async function prepareNextYear(page: Page) {
+  const seen = watch(page)
+  const form = page.getByRole('dialog').first()
+  const firstYear = NEXT_YEAR.slice(0, 4)
+  await openPage(page, 'academic', '/academic/academic-year', seen)
+  if (await rowOf(page, NEXT_YEAR).count()) return
+  await press(page, 'Tambah')
+  await fill(form, {
+    'Nama Tahun Ajaran': NEXT_YEAR,
+    'Tahun Dimulai': firstYear,
+  })
+  await form.getByRole('switch').click()
+  await send(form, 'Simpan')
+
+  await openPage(page, 'academic', '/academic/semester', seen)
+  await press(page, 'Tambah')
+  await chooseOption(page, 'Tahun Ajaran *', NEXT_YEAR)
+  await chooseOption(page, 'Tipe Semester *', 'Ganjil')
+  await pickDate(page, 'Tanggal Mulai', new Date(`${firstYear}-07-01`))
+  await pickDate(page, 'Tanggal Selesai', new Date(`${firstYear}-12-31`))
+  await send(form, 'Simpan')
+
+  await openPage(page, 'academic', '/academic/semester/promotion', seen)
+  await press(page, 'Salin Kelas')
+  await seen.settled()
 }
 
 async function prepareTeacher(page: Page) {
@@ -53,7 +85,7 @@ async function prepareTeacher(page: Page) {
     await choosePerson(form, 'Pilih Guru Pengampu', 'Uji Otomatis Guru')
     await choosePerson(form, 'Pilih Mata Pelajaran', subject)
     await form.getByRole('checkbox', { name: CLASSROOM }).click()
-    await choosePerson(form, 'Pilih Semester', 'Ganjil')
+    await choosePerson(form, 'Pilih Semester', 'Ganjil 2026/2027')
     await send(form, 'Simpan')
   }
 }
@@ -68,7 +100,8 @@ async function preparePupils(page: Page) {
 
 async function prepareSchool(browser: Browser) {
   const page = await openAs(browser, 'ACADEMIC_ADMIN', 'academic', '/')
-  await prepareClassroom(page)
+  await prepareClassrooms(page)
+  await prepareNextYear(page)
   await prepareTeacher(page)
   await preparePupils(page)
   await page.context().close()

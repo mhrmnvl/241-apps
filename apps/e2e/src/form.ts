@@ -29,7 +29,7 @@ export async function pickDate(page: Page, label: string, day = new Date()) {
   await page.getByRole('button', { name: label }).click()
   const calendar = page.getByRole('dialog', { name: label })
   const wanted = calendar.getByRole('button', {
-    name: formatDate(day, 'weekdayLong'),
+    name: formatDate(day, 'weekdayLong').replace(', 0', ', '),
   })
   await calendar.getByRole('button', { name: 'Next page' }).waitFor()
   if ((await wanted.count()) === 0) {
