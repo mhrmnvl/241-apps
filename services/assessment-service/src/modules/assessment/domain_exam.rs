@@ -1,7 +1,7 @@
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use crate::shared::exam_sync::report_card_item_name_of;
+use crate::shared::exam_sync::{report_card_item_name_of, report_card_item_type_of};
 use crate::shared::types::AssessmentType;
 
 const MAX_ITEM_NAME_CHARS: usize = 100;
@@ -98,7 +98,7 @@ pub(crate) fn choose_exam_import_type(exam_types: &[Option<&str>]) -> Assessment
     if exam_types.contains(&Some("MIDTERM")) {
         AssessmentType::Midterm
     } else {
-        AssessmentType::Final
+        report_card_item_type_of(exam_types.iter().copied().flatten().next())
     }
 }
 
@@ -131,6 +131,10 @@ mod tests {
         assert_eq!(
             choose_exam_import_type(&[None, Some("FINAL")]),
             AssessmentType::Final
+        );
+        assert_eq!(
+            choose_exam_import_type(&[None, Some("DAILY")]),
+            AssessmentType::Daily
         );
     }
 }
