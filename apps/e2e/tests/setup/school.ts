@@ -18,6 +18,7 @@ import {
   STAMP,
 } from '../../src/records'
 import {
+  ACCOUNT_HOLDER,
   addPupil,
   CLASS_TO_GRADUATE,
   CLASS_TO_PROMOTE,
@@ -127,6 +128,26 @@ async function prepareWave(browser: Browser) {
   await page.context().close()
 }
 
+async function prepareBankAccount(browser: Browser) {
+  const page = await openAs(
+    browser,
+    'ADMISSION_ADMIN',
+    'admission',
+    '/admin/bank-accounts',
+  )
+  const form = page.getByRole('dialog')
+  if (!(await isListed(page, ACCOUNT_HOLDER, watch(page)))) {
+    await press(page, 'Tambah Rekening')
+    await fill(form, {
+      'Nama Bank': 'Bank Uji',
+      'Nomor Rekening': '1234567890',
+      'Atas Nama': ACCOUNT_HOLDER,
+    })
+    await send(form, 'Simpan')
+  }
+  await page.context().close()
+}
+
 async function preparePupils(page: Page) {
   const seen = watch(page)
   for (const pupil of PUPILS) {
@@ -171,6 +192,7 @@ setup(
     setup.setTimeout(240_000)
     await prepareSchool(browser)
     await prepareWave(browser)
+    await prepareBankAccount(browser)
     for (const pupil of PUPILS) {
       const request = await playwright.request.newContext()
       if (!(await signedIn(request, pupil.nis))) {
