@@ -95,8 +95,6 @@ export function useAnnouncementList(
     isSaving: saveMutation.isPending,
     publish: (id: string) => publishMutation.mutateAsync(id),
     remove: (id: string) => deleteMutation.mutateAsync(id),
-    isActing: computed(
-      () => publishMutation.isPending.value || deleteMutation.isPending.value,
-    ),
+    isPublishing: publishMutation.isPending,
   }
 }

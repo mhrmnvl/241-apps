@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { Plus } from '@lucide/vue'
-import { ActionCell, DataTable } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete, DataTable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -68,7 +68,9 @@ const achColumns = computed<TableColumn<AchievementForm>[]>(() => [
         hideEdit: !props.editable,
         hideDelete: !props.editable,
         onEdit: () => editor.openEdit('achievements', row.index),
-        onDelete: () => editor.removeRow('achievements', row.index),
+        onDelete: confirmedDelete(async () =>
+          editor.removeRow('achievements', row.index),
+        ),
       }),
   },
 ])
@@ -85,7 +87,9 @@ const schColumns = computed<TableColumn<ScholarshipForm>[]>(() => [
         hideEdit: !props.editable,
         hideDelete: !props.editable,
         onEdit: () => editor.openEdit('scholarships', row.index),
-        onDelete: () => editor.removeRow('scholarships', row.index),
+        onDelete: confirmedDelete(async () =>
+          editor.removeRow('scholarships', row.index),
+        ),
       }),
   },
 ])

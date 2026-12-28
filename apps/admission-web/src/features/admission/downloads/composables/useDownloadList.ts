@@ -76,7 +76,6 @@ export function useDownloadList() {
       saveMutation.mutateAsync({ id, payload }),
     isSaving: saveMutation.isPending,
     removeDownload: (id: string) => deleteMutation.mutateAsync(id),
-    isDeleting: deleteMutation.isPending,
     reorderDownloads: (ids: string[]) => reorderMutation.mutateAsync(ids),
   }
 }

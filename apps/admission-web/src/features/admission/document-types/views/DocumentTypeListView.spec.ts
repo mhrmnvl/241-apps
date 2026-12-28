@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { ActionCell } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -73,7 +74,7 @@ describe('DocumentTypeListView and documentTypeSchema', () => {
         lateDueMonths: 3,
         isActive: true,
         sortOrder: 1,
-        documentCount: 4,
+        documentCount: 0,
       },
     ])
 
@@ -91,5 +92,11 @@ describe('DocumentTypeListView and documentTypeSchema', () => {
 
     expect(wrapper.text()).toContain('Ijazah SD')
     expect(wrapper.text()).toContain('Susulan · 3 bln')
+
+    const dialog = { closeAlert: vi.fn(), setLoading: vi.fn() }
+    wrapper.getComponent(ActionCell).vm.$emit('delete', dialog)
+    await flushPromises()
+    expect(mocks.deleteDocumentType.mock.calls[0]?.[0]).toBe('dt-1')
+    expect(dialog.closeAlert).toHaveBeenCalledOnce()
   }, 15_000)
 })

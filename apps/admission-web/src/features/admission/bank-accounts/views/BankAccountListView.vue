@@ -3,7 +3,6 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
-  ConfirmDialog,
   DataTable,
   FilterDialog,
   PageCard,
@@ -31,7 +30,7 @@ const canCreate = computed(() => can('admission-bank-accounts.create'))
 const canUpdate = computed(() => can('admission-bank-accounts.update'))
 const canDelete = computed(() => can('admission-bank-accounts.delete'))
 
-const { accountsQuery, saveAccount, isSaving, removeAccount, isDeleting } =
+const { accountsQuery, saveAccount, isSaving, removeAccount } =
   useBankAccountList()
 
 const search = ref('')
@@ -41,7 +40,6 @@ const filterOpen = ref(false)
 const activeFilterCount = computed(() => (statusFilter.value !== 'ALL' ? 1 : 0))
 const isFormOpen = ref(false)
 const editing = ref<BankAccountDto | null>(null)
-const pendingDelete = ref<BankAccountDto | null>(null)
 
 const filteredAccounts = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase('id')
@@ -64,9 +62,7 @@ const columns = computed(() =>
       editing.value = account
       isFormOpen.value = true
     },
-    onDelete: (account) => {
-      pendingDelete.value = account
-    },
+    onDelete: (account) => removeAccount(account.id),
   }),
 )
 
@@ -82,12 +78,6 @@ const loadError = computed(() =>
 async function handleSave(payload: BankAccountFormPayload): Promise<void> {
   await saveAccount(editing.value?.id ?? null, payload)
   isFormOpen.value = false
-}
-
-async function confirmDelete(): Promise<void> {
-  if (!pendingDelete.value) return
-  await removeAccount(pendingDelete.value.id)
-  pendingDelete.value = null
 }
 </script>
 
@@ -198,16 +188,6 @@ async function confirmDelete(): Promise<void> {
         :account="editing"
         :is-saving="isSaving"
         @save="handleSave"
-      />
-      <ConfirmDialog
-        :open="pendingDelete !== null"
-        title="Hapus rekening?"
-        :description="`Rekening ${pendingDelete?.bankName ?? ''} (${pendingDelete?.accountNumber ?? ''}) akan dihapus permanen.`"
-        confirm-label="Hapus"
-        destructive
-        :busy="isDeleting"
-        @update:open="!$event && (pendingDelete = null)"
-        @confirm="confirmDelete"
       />
     </template>
   </PageCard>

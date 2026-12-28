@@ -1,7 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { Send } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
@@ -12,7 +12,7 @@ interface AnnouncementColumnCallbacks {
   canDelete: boolean
   onEdit: (item: AnnouncementDto) => void
   onPublish: (item: AnnouncementDto) => void
-  onDelete: (item: AnnouncementDto) => void
+  onDelete: (item: AnnouncementDto) => Promise<void>
 }
 
 export function buildAnnouncementColumns(
@@ -80,7 +80,9 @@ export function buildAnnouncementColumns(
                   hideEdit: !cb.canUpdate,
                   hideDelete: !cb.canDelete,
                   onEdit: () => cb.onEdit(row.original),
-                  onDelete: () => cb.onDelete(row.original),
+                  deleteTitle: 'Hapus pengumuman?',
+                  deleteDescription: 'Pengumuman ini akan dihapus permanen.',
+                  onDelete: confirmedDelete(() => cb.onDelete(row.original)),
                 }),
               ]),
           },

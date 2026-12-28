@@ -5,7 +5,7 @@ import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   ActionCell,
-  ConfirmDialog,
+  confirmedDelete,
   DataTable,
   PageCard,
   ServiceUnavailable,
@@ -22,12 +22,10 @@ const canCreate = computed(() => can('admission-document-types.create'))
 const canUpdate = computed(() => can('admission-document-types.update'))
 const canDelete = computed(() => can('admission-document-types.delete'))
 
-const { typesQuery, saveType, isSaving, removeType, isDeleting } =
-  useDocumentTypeList()
+const { typesQuery, saveType, isSaving, removeType } = useDocumentTypeList()
 
 const isFormOpen = ref(false)
 const editing = ref<DocumentTypeDto | null>(null)
-const pendingDelete = ref<DocumentTypeDto | null>(null)
 
 function requirementLabel(item: DocumentTypeDto): string {
   if (item.requirement === 'LATER') {
@@ -89,9 +87,9 @@ const columns = computed<TableColumn<DocumentTypeDto>[]>(() => [
                 editing.value = row.original
                 isFormOpen.value = true
               },
-              onDelete: () => {
-                pendingDelete.value = row.original
-              },
+              deleteTitle: 'Hapus jenis berkas?',
+              deleteDescription: `Jenis berkas “${row.original.name}” belum pernah diunggah dan akan dihapus permanen.`,
+              onDelete: confirmedDelete(() => removeType(row.original.id)),
             }),
         },
       ]
@@ -107,12 +105,6 @@ const loadError = computed(() =>
 async function handleSave(payload: DocumentTypeFormPayload): Promise<void> {
   await saveType(editing.value?.id ?? null, payload)
   isFormOpen.value = false
-}
-
-async function confirmDelete(): Promise<void> {
-  if (!pendingDelete.value) return
-  await removeType(pendingDelete.value.id)
-  pendingDelete.value = null
 }
 </script>
 
@@ -151,16 +143,6 @@ async function confirmDelete(): Promise<void> {
         :document-type="editing"
         :is-saving="isSaving"
         @save="handleSave"
-      />
-      <ConfirmDialog
-        :open="pendingDelete !== null"
-        title="Hapus jenis berkas?"
-        :description="`Jenis berkas “${pendingDelete?.name ?? ''}” belum pernah diunggah dan akan dihapus permanen.`"
-        confirm-label="Hapus"
-        :busy="isDeleting"
-        destructive
-        @update:open="!$event && (pendingDelete = null)"
-        @confirm="confirmDelete"
       />
     </template>
   </PageCard>

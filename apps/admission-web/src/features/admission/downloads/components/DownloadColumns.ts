@@ -1,7 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
@@ -13,7 +13,7 @@ interface DownloadColumnCallbacks {
   canDelete: boolean
   onMove: (index: number, step: -1 | 1) => void
   onEdit: (item: DownloadAdminDto) => void
-  onDelete: (item: DownloadAdminDto) => void
+  onDelete: (item: DownloadAdminDto) => Promise<void>
 }
 
 export function buildDownloadColumns(
@@ -109,7 +109,9 @@ export function buildDownloadColumns(
                 hideEdit: !cb.canUpdate,
                 hideDelete: !cb.canDelete,
                 onEdit: () => cb.onEdit(row.original),
-                onDelete: () => cb.onDelete(row.original),
+                deleteTitle: 'Hapus berkas?',
+                deleteDescription: `Berkas “${row.original.title}” akan dihapus permanen dan tidak bisa diunduh lagi dari halaman depan.`,
+                onDelete: confirmedDelete(() => cb.onDelete(row.original)),
               }),
           },
         ]

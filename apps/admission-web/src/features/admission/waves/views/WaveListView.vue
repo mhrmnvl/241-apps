@@ -3,7 +3,6 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
-  ConfirmDialog,
   DataTable,
   FilterDialog,
   PageCard,
@@ -67,12 +66,10 @@ const academicYears = computed(() =>
   ),
 )
 
-const { wavesQuery, saveWave, isSaving, removeWave, isDeleting } =
-  useWaveList(queryParams)
+const { wavesQuery, saveWave, isSaving, removeWave } = useWaveList(queryParams)
 
 const isFormOpen = ref(false)
 const selectedWave = ref<WaveSummaryDto | null>(null)
-const pendingDelete = ref<WaveSummaryDto | null>(null)
 
 const columns = computed(() =>
   buildWaveColumns({
@@ -82,9 +79,7 @@ const columns = computed(() =>
       selectedWave.value = wave
       isFormOpen.value = true
     },
-    onDelete: (wave) => {
-      pendingDelete.value = wave
-    },
+    onDelete: (wave) => removeWave(wave.id),
   }),
 )
 
@@ -97,12 +92,6 @@ const loadError = computed(() =>
 async function handleSave(payload: WaveFormPayload): Promise<void> {
   await saveWave(selectedWave.value?.id ?? null, payload)
   isFormOpen.value = false
-}
-
-async function confirmDelete(): Promise<void> {
-  if (!pendingDelete.value) return
-  await removeWave(pendingDelete.value.id)
-  pendingDelete.value = null
 }
 </script>
 
@@ -189,16 +178,6 @@ async function confirmDelete(): Promise<void> {
         :academic-years="academicYears"
         :is-saving="isSaving"
         @save="handleSave"
-      />
-      <ConfirmDialog
-        :open="pendingDelete !== null"
-        title="Hapus gelombang?"
-        :description="`Gelombang &quot;${pendingDelete?.name ?? ''}&quot; akan dihapus permanen.`"
-        confirm-label="Hapus"
-        destructive
-        :busy="isDeleting"
-        @update:open="!$event && (pendingDelete = null)"
-        @confirm="confirmDelete"
       />
     </template>
   </PageCard>

@@ -73,7 +73,6 @@ export function useDocumentTypeList() {
       saveMutation.mutateAsync({ id, payload }),
     isSaving: saveMutation.isPending,
     removeType: (id: string) => deleteMutation.mutateAsync(id),
-    isDeleting: deleteMutation.isPending,
     reorderTypes: (ids: string[]) => reorderMutation.mutateAsync(ids),
   }
 }

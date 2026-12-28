@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { ActionCell } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -80,5 +81,11 @@ describe('DownloadListView and buildDownloadFormData', () => {
 
     expect(wrapper.text()).toContain('Brosur PPDB')
     expect(wrapper.text()).toContain('brosur.pdf')
+
+    const dialog = { closeAlert: vi.fn(), setLoading: vi.fn() }
+    wrapper.getComponent(ActionCell).vm.$emit('delete', dialog)
+    await flushPromises()
+    expect(mocks.deleteDownload.mock.calls[0]?.[0]).toBe('dl-1')
+    expect(dialog.closeAlert).toHaveBeenCalledOnce()
   }, 15_000)
 })

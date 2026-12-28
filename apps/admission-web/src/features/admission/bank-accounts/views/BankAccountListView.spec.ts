@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { ActionCell } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -57,5 +58,11 @@ describe('BankAccountListView', () => {
 
     expect(wrapper.text()).toContain('BSI')
     expect(wrapper.text()).toContain('7001234567')
+
+    const dialog = { closeAlert: vi.fn(), setLoading: vi.fn() }
+    wrapper.getComponent(ActionCell).vm.$emit('delete', dialog)
+    await flushPromises()
+    expect(mocks.deleteBankAccount.mock.calls[0]?.[0]).toBe('ba-1')
+    expect(dialog.closeAlert).toHaveBeenCalledOnce()
   }, 15_000)
 })

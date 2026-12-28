@@ -1,5 +1,5 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { h } from 'vue'
 import type { BankAccountDto } from '../types'
@@ -8,7 +8,7 @@ interface BankAccountColumnCallbacks {
   canUpdate: boolean
   canDelete: boolean
   onEdit: (account: BankAccountDto) => void
-  onDelete: (account: BankAccountDto) => void
+  onDelete: (account: BankAccountDto) => Promise<void>
 }
 
 export function buildBankAccountColumns(
@@ -49,7 +49,9 @@ export function buildBankAccountColumns(
                 hideEdit: !cb.canUpdate,
                 hideDelete: !cb.canDelete,
                 onEdit: () => cb.onEdit(row.original),
-                onDelete: () => cb.onDelete(row.original),
+                deleteTitle: 'Hapus rekening?',
+                deleteDescription: `Rekening ${row.original.bankName} (${row.original.accountNumber}) akan dihapus permanen.`,
+                onDelete: confirmedDelete(() => cb.onDelete(row.original)),
               }),
           },
         ]

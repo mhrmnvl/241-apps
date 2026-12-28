@@ -62,6 +62,5 @@ export function useBankAccountList() {
       saveMutation.mutateAsync({ id, payload }),
     isSaving: saveMutation.isPending,
     removeAccount: (id: string) => deleteMutation.mutateAsync(id),
-    isDeleting: deleteMutation.isPending,
   }
 }
