@@ -71,9 +71,13 @@ async function handleClosePeriod(month: number) {
 }
 
 const tableColumns = computed(() =>
-  createAttendancePeriodColumns(can('presence-periods.close'), (month) => {
-    void handleClosePeriod(month)
-  }),
+  createAttendancePeriodColumns(
+    can('presence-periods.close'),
+    year.value,
+    (month) => {
+      void handleClosePeriod(month)
+    },
+  ),
 )
 </script>
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { sessionOf } from '../../src/accounts'
-import { choosePerson, fill, press, send, write } from '../../src/form'
+import { choosePerson, confirm, fill, press, send, write } from '../../src/form'
 import {
   chooseAction,
   chooseOption,
@@ -103,6 +103,7 @@ test('an expense waits for the treasurer', async ({ browser, page }) => {
 
   await openPage(page, 'finance', '/approvals', seen)
   await chooseAction(page, good, 'Setujui')
+  await confirm(page, 'Setujui')
   await expect(rowOf(page, good)).toBeHidden()
   await chooseAction(page, bad, 'Tolak')
   const refusal = page.getByRole('dialog')

@@ -2775,6 +2775,9 @@
         "properties": {
           "data": {
             "properties": {
+              "canRelease": {
+                "type": "boolean"
+              },
               "client": {
                 "$ref": "#/components/schemas/ExamClient"
               },
@@ -2847,7 +2850,8 @@
               "client",
               "startedAt",
               "deviceBound",
-              "violationCount"
+              "violationCount",
+              "canRelease"
             ],
             "type": "object"
           },
@@ -8917,6 +8921,9 @@
           "data": {
             "items": {
               "properties": {
+                "canRelease": {
+                  "type": "boolean"
+                },
                 "client": {
                   "$ref": "#/components/schemas/ExamClient"
                 },
@@ -8989,7 +8996,8 @@
                 "client",
                 "startedAt",
                 "deviceBound",
-                "violationCount"
+                "violationCount",
+                "canRelease"
               ],
               "type": "object"
             },
@@ -11159,6 +11167,9 @@
       },
       "ScheduleSessionDto": {
         "properties": {
+          "canRelease": {
+            "type": "boolean"
+          },
           "client": {
             "$ref": "#/components/schemas/ExamClient"
           },
@@ -11231,7 +11242,8 @@
           "client",
           "startedAt",
           "deviceBound",
-          "violationCount"
+          "violationCount",
+          "canRelease"
         ],
         "type": "object"
       },

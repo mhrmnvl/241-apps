@@ -1,7 +1,7 @@
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Check, X } from '@lucide/vue'
-import type { DataTableColumnDef } from '@mts241alikhlash/ui'
+import { ConfirmButton, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { STATUS_LABEL, STATUS_VARIANT, type LeaveRequest } from '../types'
@@ -66,12 +66,16 @@ export function createLeaveApprovalColumns(
         }
         return h('div', { class: 'flex items-center justify-center gap-1.5' }, [
           h(
-            Button,
+            ConfirmButton,
             {
               size: 'sm',
               variant: 'outline',
               disabled: isSaving,
-              onClick: () => onApprove(req.id),
+              title: 'Setujui Pengajuan?',
+              description:
+                'Hari yang diajukan langsung tercatat di kehadiran pegawai. Persetujuan tidak bisa ditarik kembali.',
+              confirmLabel: 'Setujui',
+              onConfirm: () => onApprove(req.id),
             },
             () => [h(Check, { class: 'mr-1 size-4' }), 'Setujui Pengajuan'],
           ),

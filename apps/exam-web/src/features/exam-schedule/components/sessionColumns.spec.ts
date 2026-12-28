@@ -19,11 +19,11 @@ const session = (
   maxScore: null,
   deviceBound: true,
   violationCount: 0,
+  canRelease: true,
   ...overrides,
 })
 
-const columns = (canRelease = true, onRelease = vi.fn()) =>
-  buildSessionColumns({ canRelease, onRelease })
+const columns = (onRelease = vi.fn()) => buildSessionColumns({ onRelease })
 
 const mobile = (id: string, row: ScheduleSession) =>
   (
@@ -32,10 +32,11 @@ const mobile = (id: string, row: ScheduleSession) =>
     }
   ).mobileValue(row)
 
-const action = (canRelease: boolean, row: ScheduleSession) =>
+const action = (row: ScheduleSession) =>
   (
-    columns(canRelease).find((column) => column.id === 'actions')!
-      .cell as (ctx: { row: { original: ScheduleSession } }) => VNode | null
+    columns().find((column) => column.id === 'actions')!.cell as (ctx: {
+      row: { original: ScheduleSession }
+    }) => VNode | null
   )({ row: { original: row } })
 
 interface Item {
@@ -74,16 +75,14 @@ describe('buildSessionColumns', () => {
     expect(mobile('device', session({ status: 'SUBMITTED' }))).toBe('-')
   })
 
-  it('offers the release only for a session in progress and with the permission', () => {
-    expect(labelsOf(action(true, session()))).toContain('Lepas Sesi')
-    expect(action(true, session({ status: 'SUBMITTED' }))).toBeNull()
-    expect(action(false, session())).toBeNull()
+  it('offers the release when the server allows it', () => {
+    expect(labelsOf(action(session()))).toContain('Lepas Sesi')
+    expect(action(session({ canRelease: false }))).toBeNull()
   })
 
   it('offers reset and history to the recovery roles', () => {
     const cell = (
       buildSessionColumns({
-        canRelease: false,
         onRelease: vi.fn(),
         canRecover: true,
         onReset: vi.fn(),
@@ -92,16 +91,17 @@ describe('buildSessionColumns', () => {
       }).find((column) => column.id === 'actions')!.cell as (ctx: {
         row: { original: ScheduleSession }
       }) => VNode | null
-    )({ row: { original: session({ status: 'SUBMITTED' }) } })
+    )({
+      row: { original: session({ status: 'SUBMITTED', canRelease: false }) },
+    })
 
     expect(labelsOf(cell)).toEqual(['Atur Ulang', 'Riwayat'])
   })
 
   it('releases the session of the row', () => {
     const onRelease = vi.fn()
-    const cell = columns(true, onRelease).find(
-      (column) => column.id === 'actions',
-    )!.cell as (ctx: { row: { original: ScheduleSession } }) => VNode
+    const cell = columns(onRelease).find((column) => column.id === 'actions')!
+      .cell as (ctx: { row: { original: ScheduleSession } }) => VNode
 
     items(cell({ row: { original: session() } }))[0].onClick()
 

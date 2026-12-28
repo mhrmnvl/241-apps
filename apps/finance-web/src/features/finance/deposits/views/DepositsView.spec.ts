@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { depositsApi } from '../api/depositsApi'
 import DepositsView from './DepositsView.vue'
 
@@ -411,6 +412,8 @@ describe('DepositsView', () => {
     await wrapper
       .get('[data-testid="receive-deposit-button-dep-sub-1"]')
       .trigger('click')
+    expect(depositsApi.receive).not.toHaveBeenCalled()
+    wrapper.getComponent(ConfirmDialog).vm.$emit('confirm')
     await flushPromises()
     expect(depositsApi.receive).toHaveBeenCalledWith('dep-sub-1')
 

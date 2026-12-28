@@ -152,6 +152,10 @@ export function createDepositColumns(options: {
                   icon: Check,
                   variant: 'default',
                   disabled: options.receivePending,
+                  question: {
+                    title: `Terima Setoran ${deposit.depositNumber}?`,
+                    description: `Pastikan uang ${formatRupiah(deposit.totalAmount)} sudah dihitung. Setoran yang diterima tidak bisa dikembalikan.`,
+                  },
                   onClick: () => options.onReceive(deposit),
                 }),
                 rowActionButton({

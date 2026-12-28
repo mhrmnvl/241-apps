@@ -135,11 +135,11 @@ async function openExam(browser: Browser, start: string, token: string) {
   return page
 }
 
-async function releaseDevice(admin: Page, start: string) {
-  const form = admin.getByRole('dialog')
-  await openToday(admin)
-  await chooseAction(admin, start, 'Sesi')
-  await chooseAction(admin, PUPIL.name, 'Lepas Sesi')
+async function releaseDevice(page: Page, start: string) {
+  const form = page.getByRole('dialog')
+  await openToday(page)
+  await chooseAction(page, start, 'Sesi')
+  await chooseAction(page, PUPIL.name, 'Lepas Sesi')
   await write(form, 'Alasan', STAMP)
   await send(form, 'Simpan')
 }
@@ -196,7 +196,7 @@ test('an exam is written, taken, graded and sent to the scores', async ({
   await openExam(browser, start, token)
   const phone = await openExam(browser, start, token)
   await expect(phone.getByRole('alert')).toContainText('perangkat lain')
-  await releaseDevice(admin, start)
+  await releaseDevice(teacher, start)
   await phone.close()
   const again = await openExam(browser, start, token)
   await answerAndSubmit(again)

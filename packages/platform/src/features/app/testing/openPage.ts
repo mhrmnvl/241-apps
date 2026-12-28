@@ -99,6 +99,13 @@ export async function openPage(
     history: createMemoryHistory(),
     routes: withoutShell(router.options.routes),
   })
+  let isMoving = false
+  const arrive = () => (isMoving = false)
+  pages.beforeEach(() => {
+    isMoving = true
+  })
+  pages.afterEach(arrive)
+  pages.onError(arrive)
   await pages.push(path.replaceAll(PARAMETER, SAMPLE_ID))
   const wrapper = mount(
     {
@@ -125,7 +132,7 @@ export async function openPage(
     await new Promise((done) => setTimeout(done, 10))
     await flushPromises()
     const now = document.body.innerHTML
-    const isLoading = waiting > 0 || queryClient.isFetching() > 0
+    const isLoading = isMoving || waiting > 0 || queryClient.isFetching() > 0
     quiet = !isLoading && now === before ? quiet + 1 : 0
     before = now
   }

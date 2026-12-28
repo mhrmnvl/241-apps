@@ -44,7 +44,6 @@ useBreadcrumbs(() => [
   { title: title.value },
 ])
 
-const canRelease = computed(() => can('exam-sessions.release'))
 const canRecover = computed(
   () => can('exam-rooms.technician') || can('exam-rooms.manage-all'),
 )
@@ -60,7 +59,6 @@ const columns = computed(() =>
   buildSessionColumns({
     classroomName:
       typeof route.query.classroom === 'string' ? route.query.classroom : null,
-    canRelease: canRelease.value,
     onRelease: (session) => {
       recoverySession.value = session
       recoveryAction.value = 'release'

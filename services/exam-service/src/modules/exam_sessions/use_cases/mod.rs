@@ -9,6 +9,7 @@ pub(super) mod list_my_exams;
 pub(super) mod my_exam_mapper;
 pub(super) mod my_exam_planner;
 pub(super) mod paper_and_files;
+pub(super) mod release_access;
 pub(super) mod resume;
 pub(super) mod session_access;
 pub(super) mod start_guards;

@@ -2550,6 +2550,7 @@ export interface components {
         };
         ApiResponse_ScheduleSessionDto: {
             data: {
+                canRelease: boolean;
                 client: components["schemas"]["ExamClient"];
                 deviceBound: boolean;
                 /** Format: double */
@@ -4243,6 +4244,7 @@ export interface components {
         };
         PaginatedResponse_ScheduleSessionDto: {
             data: {
+                canRelease: boolean;
                 client: components["schemas"]["ExamClient"];
                 deviceBound: boolean;
                 /** Format: double */
@@ -4854,6 +4856,7 @@ export interface components {
             rawScore: number | null;
         };
         ScheduleSessionDto: {
+            canRelease: boolean;
             client: components["schemas"]["ExamClient"];
             deviceBound: boolean;
             /** Format: double */

@@ -3,6 +3,8 @@ import { defineComponent, h } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { leaveTypeSchema } from './leave-type/schemas/leaveTypeSchema'
 import {
@@ -325,6 +327,12 @@ describe('Leave & work-pattern views', () => {
       .find((b) => b.text().includes('Tutup Periode'))
     expect(closeBtn).toBeDefined()
     await closeBtn?.trigger('click')
+    const question = adminWrapper.getComponent(ConfirmDialog)
+    expect(question.props('title')).toBe(
+      `Tutup Kehadiran Januari ${currentYearWib()}?`,
+    )
+    expect(closePeriodMock).not.toHaveBeenCalled()
+    question.vm.$emit('confirm')
     await flushPromises()
 
     expect(adminWrapper.text()).toContain('Periode belum bisa ditutup')

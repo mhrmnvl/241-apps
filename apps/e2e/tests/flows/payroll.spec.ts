@@ -55,7 +55,10 @@ async function closeMonth(page: Page) {
   const month = rowOf(page, MONTH_NAME)
   await expect(month).toBeVisible()
   const close = month.getByRole('button', { name: 'Tutup Periode' })
-  if (await close.count()) await close.click()
+  if (await close.count()) {
+    await close.click()
+    await confirm(page, 'Tutup Periode')
+  }
   await expect(close).toBeHidden()
 }
 

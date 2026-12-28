@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use jiff::Timestamp;
 use serde_json::json;
 use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
@@ -13,6 +14,8 @@ use crate::modules::exam_sessions::dto::{ScheduleSessionDto, ScheduleSessionsQue
 use crate::modules::exam_sessions::repo;
 use crate::shared::schedule_scope::{ScheduleScope, ScheduleScopeTarget};
 use crate::state::ExamState;
+
+use super::release_access::releasable_sessions;
 
 pub(crate) struct PaginatedScheduleSessions {
     pub data: Vec<ScheduleSessionDto>,
@@ -92,6 +95,8 @@ pub(crate) async fn list_schedule_sessions(
         repo::sessions::find_page_by_schedule(&state.pool, schedule_id, limit, offset).await?;
     let student_ids: Vec<Uuid> = sessions.iter().map(|s| s.student_id).collect();
     let (refs, numbers) = resolve_student_meta(state, &student_ids, schedule.semester_id).await?;
+    let releasable =
+        releasable_sessions(state, user, &schedule, &sessions, Timestamp::now()).await?;
     let data = sessions
         .into_iter()
         .map(|s| {
@@ -100,7 +105,7 @@ pub(crate) async fn list_schedule_sessions(
                 .get(&sid)
                 .map_or((None, None), |(n, i)| (n.clone(), i.clone()));
             let pnum = numbers.get(&sid).cloned();
-            ScheduleSessionDto::from_session(&s, name, nis, pnum)
+            ScheduleSessionDto::from_session(&s, name, nis, pnum, releasable.contains(&s.id))
         })
         .collect();
     Ok(PaginatedScheduleSessions {

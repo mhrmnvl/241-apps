@@ -6,6 +6,7 @@ import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { ReportCardRow, ReportCardDto } from '../types'
+import { publishQuestion } from './publishQuestion'
 
 export const formatAverage = (row: ReportCardDto) => {
   const val = row.totalAverage
@@ -109,6 +110,7 @@ export function buildReportCardColumns(options: {
                     ? 'Batalkan Terbit'
                     : 'Terbitkan',
                   icon: reportCard.isPublished ? ToggleLeft : ToggleRight,
+                  question: publishQuestion(reportCard),
                   onClick: () => options.onTogglePublish(reportCard),
                 },
               ]

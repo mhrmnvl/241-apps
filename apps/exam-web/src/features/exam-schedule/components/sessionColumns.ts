@@ -16,7 +16,6 @@ import { sessionStatusLabel } from '../types'
 
 export interface SessionColumnOptions {
   classroomName?: string | null
-  canRelease: boolean
   onRelease: (session: ScheduleSession) => void
   canRecover?: boolean
   onReset?: (session: ScheduleSession) => void
@@ -167,7 +166,7 @@ export function buildSessionColumns(
           destructive?: boolean
           onClick: () => void
         }[] = []
-        if (options.canRelease && session.status === 'IN_PROGRESS') {
+        if (session.canRelease) {
           items.push({
             label: 'Lepas Sesi',
             icon: Laptop,

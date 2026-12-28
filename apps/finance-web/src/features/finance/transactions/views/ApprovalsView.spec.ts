@@ -338,8 +338,14 @@ describe('ApprovalsView', () => {
       .findAllComponents(ActionCell)
       .find((item) => item.attributes('data-approval-id') === 'tx-pending-1')
     const approveMenu = (
-      cell!.props('items') as { label: string; onClick: () => void }[]
+      cell!.props('items') as {
+        label: string
+        question: { title: string; description: string }
+        onClick: () => void
+      }[]
     ).find((item) => item.label === 'Setujui')
+    expect(approveMenu!.question.title).toBe('Setujui KK-202612-0005?')
+    expect(approveMenu!.question.description).toContain('325.000')
     approveMenu!.onClick()
     await flushPromises()
 

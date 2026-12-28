@@ -34,7 +34,7 @@ pub(crate) async fn handle_release_session(
     Path(id): Path<Uuid>,
     Json(req): Json<RecoveryReasonRequest>,
 ) -> Result<ApiResponse<ScheduleSessionDto>, AppError> {
-    assert_permissions(&user, &["exam-sessions.release"])?;
+    assert_permissions(&user, &[use_cases::release_access::PERM_RELEASE])?;
     let released = use_cases::admin_recovery::release_session(
         &state,
         &user,
@@ -44,7 +44,7 @@ pub(crate) async fn handle_release_session(
     )
     .await?;
     Ok(ApiResponse::created(ScheduleSessionDto::from_session(
-        &released, None, None, None,
+        &released, None, None, None, true,
     )))
 }
 

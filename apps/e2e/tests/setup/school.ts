@@ -1,7 +1,14 @@
 import { expect, test as setup } from '@playwright/test'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { accountPassword, sessionOf } from '../../src/accounts'
-import { choosePerson, fill, pickDate, press, send } from '../../src/form'
+import {
+  choosePerson,
+  confirm,
+  fill,
+  pickDate,
+  press,
+  send,
+} from '../../src/form'
 import {
   chooseAction,
   chooseOption,
@@ -72,6 +79,7 @@ async function prepareNextYear(page: Page) {
 
   await openPage(page, 'academic', '/academic/semester/promotion', seen)
   await press(page, 'Salin Kelas')
+  await confirm(page, 'Salin Kelas')
   await seen.settled()
 }
 
