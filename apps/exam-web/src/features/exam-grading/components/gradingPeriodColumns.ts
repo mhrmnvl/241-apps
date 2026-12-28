@@ -16,7 +16,7 @@ export const sumOf = (
 ) => rows.reduce((total, row) => total + row[key], 0)
 
 export const progressOfRows = (rows: GradingSchedule[]) =>
-  gradingProgress(sumOf(rows, 'sessions'), sumOf(rows, 'awaitingGrading'))
+  gradingProgress(sumOf(rows, 'sessions'), sumOf(rows, 'graded'))
 
 export function withProgress<T extends object>(
   columns: DataTableColumnDef<T>[],

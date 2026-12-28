@@ -9,9 +9,9 @@ interface Row {
 describe('gradingProgress', () => {
   it('tells apart done, partly done and not started', () => {
     expect(gradingProgress(0, 0)).toBeNull()
-    expect(gradingProgress(30, 0)).toBe('DONE')
-    expect(gradingProgress(30, 12)).toBe('PARTIAL')
-    expect(gradingProgress(30, 30)).toBe('NONE')
+    expect(gradingProgress(30, 30)).toBe('DONE')
+    expect(gradingProgress(30, 18)).toBe('PARTIAL')
+    expect(gradingProgress(30, 0)).toBe('NONE')
   })
 
   it('ranks not started below partly done below done', () => {
