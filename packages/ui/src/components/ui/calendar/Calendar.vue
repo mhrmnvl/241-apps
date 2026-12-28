@@ -55,6 +55,10 @@ const months = computed(() =>
     disabled: isOutside(startOfMonth(month), endOfMonth(month)),
   })),
 )
+const openYears = computed(() => ({
+  first: props.minValue?.year ?? -Infinity,
+  last: props.maxValue?.year ?? Infinity,
+}))
 const years = computed(() =>
   Array.from({ length: YEARS_PER_PAGE }, (_, index) => {
     const year = firstYear.value + index
@@ -65,8 +69,10 @@ const pages = computed(() => {
   const isMonth = view.value === 'month'
   const { year } = placeholder.value
   return {
-    hasPrev: isYearOpen((isMonth ? year : firstYear.value) - 1),
-    hasNext: isYearOpen(isMonth ? year + 1 : firstYear.value + YEARS_PER_PAGE),
+    hasPrev: (isMonth ? year : firstYear.value) > openYears.value.first,
+    hasNext:
+      (isMonth ? year : firstYear.value + YEARS_PER_PAGE - 1) <
+      openYears.value.last,
   }
 })
 
@@ -76,13 +82,10 @@ function isOutside(first: DateValue, last: DateValue): boolean {
 }
 
 function isYearOpen(year: number): boolean {
-  return (
-    year >= (props.minValue?.year ?? -Infinity) &&
-    year <= (props.maxValue?.year ?? Infinity)
-  )
+  return year >= openYears.value.first && year <= openYears.value.last
 }
 
-function openYears() {
+function showYears() {
   firstYear.value =
     Math.floor(placeholder.value.year / YEARS_PER_PAGE) * YEARS_PER_PAGE
   view.value = 'year'
@@ -167,7 +170,7 @@ function selectYear(year: number) {
           v-else
           type="button"
           :class="HEADING"
-          @click="openYears"
+          @click="showYears"
         >
           {{ date.year }}
         </button>
