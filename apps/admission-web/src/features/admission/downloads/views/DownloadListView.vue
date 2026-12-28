@@ -2,12 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import {
-  ConfirmDialog,
-  DataTable,
-  PageCard,
-  ServiceUnavailable,
-} from '@mts241alikhlash/ui'
+import { DataTable, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
 import { buildDownloadColumns } from '../components/DownloadColumns'
@@ -25,13 +20,11 @@ const {
   saveDownload,
   isSaving,
   removeDownload,
-  isDeleting,
   reorderDownloads,
 } = useDownloadList()
 
 const isFormOpen = ref(false)
 const editing = ref<DownloadAdminDto | null>(null)
-const pendingDelete = ref<DownloadAdminDto | null>(null)
 const rows = computed(() => downloadsQuery.data.value ?? [])
 
 async function move(index: number, step: -1 | 1): Promise<void> {
@@ -56,9 +49,7 @@ const columns = computed(() =>
       editing.value = item
       isFormOpen.value = true
     },
-    onDelete: (item) => {
-      pendingDelete.value = item
-    },
+    onDelete: (item) => removeDownload(item.id),
   }),
 )
 
@@ -74,12 +65,6 @@ const loadError = computed(() =>
 async function handleSave(payload: DownloadSavePayload): Promise<void> {
   await saveDownload(editing.value?.id ?? null, payload)
   isFormOpen.value = false
-}
-
-async function confirmDelete(): Promise<void> {
-  if (!pendingDelete.value) return
-  await removeDownload(pendingDelete.value.id)
-  pendingDelete.value = null
 }
 </script>
 
@@ -118,16 +103,6 @@ async function confirmDelete(): Promise<void> {
         :item="editing"
         :is-saving="isSaving"
         @save="handleSave"
-      />
-      <ConfirmDialog
-        :open="pendingDelete !== null"
-        title="Hapus berkas?"
-        :description="`Berkas “${pendingDelete?.title ?? ''}” akan dihapus permanen dan tidak bisa diunduh lagi dari halaman depan.`"
-        confirm-label="Hapus"
-        :busy="isDeleting"
-        destructive
-        @update:open="!$event && (pendingDelete = null)"
-        @confirm="confirmDelete"
       />
     </template>
   </PageCard>

@@ -26,6 +26,14 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({ can: () => true }),
 }))
 
+const OPTIONAL_SLOT = {
+  documentTypeId: 'dt-2',
+  code: 'KIP',
+  name: 'KIP',
+  isRequired: false,
+  document: null,
+}
+
 describe('DocumentReviewView', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((fn) => fn.mockReset())
@@ -84,6 +92,7 @@ describe('DocumentReviewView', () => {
               },
             },
           },
+          OPTIONAL_SLOT,
         ],
       })
       .mockResolvedValue({
@@ -116,6 +125,7 @@ describe('DocumentReviewView', () => {
               },
             },
           },
+          OPTIONAL_SLOT,
         ],
       })
 

@@ -8,6 +8,7 @@ import {
   findRow,
   isListed,
   rowOf,
+  STAMP,
 } from '../../src/records'
 import {
   addPupil,
@@ -19,6 +20,7 @@ import {
   NEXT_YEAR,
   PUPILS,
   SUBJECT,
+  WAVE,
 } from '../../src/school'
 import type { Pupil } from '../../src/school'
 import { openAs, openPage } from '../../src/session'
@@ -90,6 +92,33 @@ async function prepareTeacher(page: Page) {
   }
 }
 
+async function prepareWave(browser: Browser) {
+  const page = await openAs(
+    browser,
+    'ADMISSION_ADMIN',
+    'admission',
+    '/admin/waves',
+  )
+  const form = page.getByRole('dialog', { name: 'Tambah Gelombang' })
+  if (!(await isListed(page, WAVE, watch(page)))) {
+    const calendar = page.getByRole('dialog', { name: 'Rentang Tanggal' })
+    const days = calendar.getByRole('gridcell').getByRole('button')
+    await press(page, 'Tambah Gelombang')
+    await fill(form, {
+      'Kode *': `UJI${STAMP}`,
+      'Nama Gelombang': WAVE,
+      'Biaya Pendaftaran': '150000',
+    })
+    await chooseOption(page, 'Tahun Ajaran *')
+    await press(form, 'Rentang Tanggal')
+    await days.first().click()
+    for (let month = 0; month < 12; month++) await press(calendar, 'Next page')
+    await days.first().click()
+    await send(form, 'Simpan')
+  }
+  await page.context().close()
+}
+
 async function preparePupils(page: Page) {
   const seen = watch(page)
   for (const pupil of PUPILS) {
@@ -133,6 +162,7 @@ setup(
   async ({ browser, playwright }) => {
     setup.setTimeout(240_000)
     await prepareSchool(browser)
+    await prepareWave(browser)
     for (const pupil of PUPILS) {
       const request = await playwright.request.newContext()
       if (!(await signedIn(request, pupil.nis))) {

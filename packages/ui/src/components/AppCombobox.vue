@@ -17,6 +17,8 @@ import { cn } from '@mts241alikhlash/web-shared/utils/utils'
 import { Check, ChevronDown } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
+defineOptions({ inheritAttrs: false })
+
 export interface ComboboxOption {
   value: string
   label: string
@@ -62,6 +64,7 @@ function onSelect(val: string) {
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <Button
+        v-bind="$attrs"
         variant="outline"
         role="combobox"
         :aria-expanded="open"

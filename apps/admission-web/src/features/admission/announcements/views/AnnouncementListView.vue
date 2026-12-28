@@ -62,23 +62,20 @@ const queryParams = computed(() => ({
 
 const waves = useWaveOptions()
 
-const { listQuery, saveAnnouncement, isSaving, publish, remove, isActing } =
+const { listQuery, saveAnnouncement, isSaving, publish, remove, isPublishing } =
   useAnnouncementList(queryParams)
 
 const isFormOpen = ref(false)
 const selected = ref<AnnouncementDto | null>(null)
-const pendingAction = ref<{
-  kind: 'publish' | 'delete'
-  item: AnnouncementDto
-} | null>(null)
+const pendingPublish = ref<AnnouncementDto | null>(null)
 
 const columns = computed(() =>
   buildAnnouncementColumns({
     canUpdate: canUpdate.value,
     canDelete: canDelete.value,
     onEdit: (item) => ((selected.value = item), (isFormOpen.value = true)),
-    onPublish: (item) => (pendingAction.value = { kind: 'publish', item }),
-    onDelete: (item) => (pendingAction.value = { kind: 'delete', item }),
+    onPublish: (item) => (pendingPublish.value = item),
+    onDelete: (item) => remove(item.id),
   }),
 )
 
@@ -93,13 +90,10 @@ async function handleSave(payload: AnnouncementFormPayload): Promise<void> {
   isFormOpen.value = false
 }
 
-async function confirmPendingAction(): Promise<void> {
-  const action = pendingAction.value
-  if (!action) return
-  await (action.kind === 'publish'
-    ? publish(action.item.id)
-    : remove(action.item.id))
-  pendingAction.value = null
+async function confirmPublish(): Promise<void> {
+  if (!pendingPublish.value) return
+  await publish(pendingPublish.value.id)
+  pendingPublish.value = null
 }
 </script>
 
@@ -185,24 +179,13 @@ async function confirmPendingAction(): Promise<void> {
         @save="handleSave"
       />
       <ConfirmDialog
-        :open="pendingAction !== null"
-        :title="
-          pendingAction?.kind === 'publish'
-            ? 'Terbitkan pengumuman?'
-            : 'Hapus pengumuman?'
-        "
-        :description="
-          pendingAction?.kind === 'publish'
-            ? 'Pendaftar dalam cakupan pengumuman akan menerima notifikasi.'
-            : 'Pengumuman ini akan dihapus permanen.'
-        "
-        :confirm-label="
-          pendingAction?.kind === 'publish' ? 'Terbitkan' : 'Hapus'
-        "
-        :destructive="pendingAction?.kind !== 'publish'"
-        :busy="isActing"
-        @update:open="!$event && (pendingAction = null)"
-        @confirm="confirmPendingAction"
+        :open="pendingPublish !== null"
+        title="Terbitkan pengumuman?"
+        description="Pendaftar dalam cakupan pengumuman akan menerima notifikasi."
+        confirm-label="Terbitkan"
+        :busy="isPublishing"
+        @update:open="!$event && (pendingPublish = null)"
+        @confirm="confirmPublish"
       />
     </template>
   </PageCard>

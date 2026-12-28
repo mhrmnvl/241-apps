@@ -6,17 +6,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import {
-  FloatingLabelField,
-  toTypedSchema,
-  useForm,
-} from '@mts241alikhlash/ui/form'
-import { watch } from 'vue'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import OptionSelect from '../../shared/components/OptionSelect.vue'
-import { useFormOptions } from '../../shared/composables/useFormOptions'
 import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
-import { normalizeParentForm } from '../domain/blankForms'
-import { parentsSchemaFor } from '../schemas/parentsSchema'
+import { useParentsForm } from '../composables/useParentsForm'
 import type { ParentForm, ParentRelation } from '../types'
 import ParentCardFields from './ParentCardFields.vue'
 
@@ -27,29 +20,7 @@ const props = defineProps<{
 }>()
 
 const parents = defineModel<ParentForm[]>({ required: true })
-const formOptions = useFormOptions()
-
-const { values, validate, setValues } = useForm({
-  validationSchema: toTypedSchema(
-    parentsSchemaFor(() => formOptions.data.value?.parentLifeStatuses ?? []),
-  ),
-  initialValues: { parents: parents.value },
-})
-
-watch(parents, (next) => setValues({ parents: next }, false))
-watch(
-  values,
-  (next) => {
-    if (next.parents) {
-      parents.value.splice(
-        0,
-        parents.value.length,
-        ...next.parents.map((p) => normalizeParentForm(p)),
-      )
-    }
-  },
-  { deep: true },
-)
+const { validate } = useParentsForm(parents)
 
 const GUARDIAN_CHOICES = [
   { id: 'FATHER', name: 'Sama dengan ayah' },

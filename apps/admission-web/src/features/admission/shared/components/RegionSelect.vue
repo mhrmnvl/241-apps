@@ -108,6 +108,7 @@ function choose(index: number, raw: string | null): void {
         :model-value="level.value"
         :options="level.options"
         :disabled="level.disabled"
+        :aria-label="level.label"
         :placeholder="`Pilih ${level.label}`"
         :search-placeholder="`Cari ${level.label.toLowerCase()}...`"
         empty-text="Wilayah tidak ditemukan."

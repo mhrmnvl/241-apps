@@ -92,6 +92,5 @@ export function useWaveList(queryParams: ComputedRef<WaveListQuery>) {
       saveMutation.mutateAsync({ id, payload }),
     isSaving: saveMutation.isPending,
     removeWave: (id: string) => deleteMutation.mutateAsync(id),
-    isDeleting: deleteMutation.isPending,
   }
 }

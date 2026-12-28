@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { ActionCell } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -100,5 +101,11 @@ describe('WaveListView and waveSchema', () => {
     )
     expect(wrapper.text()).toContain('Gelombang 1')
     expect(wrapper.text()).toContain('150.000')
+
+    const dialog = { closeAlert: vi.fn(), setLoading: vi.fn() }
+    wrapper.getComponent(ActionCell).vm.$emit('delete', dialog)
+    await flushPromises()
+    expect(mocks.deleteWave.mock.calls[0]?.[0]).toBe('w-1')
+    expect(dialog.closeAlert).toHaveBeenCalledOnce()
   }, 15_000)
 })

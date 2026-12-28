@@ -23,7 +23,7 @@ test('the attendance of a day reaches the recap', async ({ browser }) => {
     '/attendance/input',
   )
   const seen = watch(page)
-  await chooseAction(page, '2 kelas', 'Buka')
+  await chooseAction(page, /^VII\d/, 'Buka')
   await chooseAction(page, CLASSROOM, 'Buka')
   await press(page, 'Semua Hadir')
   await rowOf(page, FIRST.name).getByRole('combobox').click()

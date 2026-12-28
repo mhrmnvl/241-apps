@@ -36,8 +36,8 @@ const editable = computed(
 
 const undecided = computed(
   () =>
-    review.value?.slots.filter(
-      (slot) => !slot.document || slot.document.status === 'PENDING',
+    review.value?.slots.filter((slot) =>
+      slot.document ? slot.document.status === 'PENDING' : slot.isRequired,
     ).length ?? 0,
 )
 

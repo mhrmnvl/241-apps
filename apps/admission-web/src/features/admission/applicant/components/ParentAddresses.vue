@@ -7,22 +7,15 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
-import {
-  FormControl,
-  FormField,
-  toTypedSchema,
-  useForm,
-} from '@mts241alikhlash/ui/form'
+import { FormControl, FormField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, useId } from 'vue'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import RegionSelect from '../../shared/components/RegionSelect.vue'
-import { useFormOptions } from '../../shared/composables/useFormOptions'
 import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { RegionCodes } from '../../shared/types'
-import { normalizeParentForm } from '../domain/blankForms'
+import { useParentsForm } from '../composables/useParentsForm'
 import { addressOwnerOf, isGone } from '../schemas/commonSchemas'
-import { parentsSchemaFor } from '../schemas/parentsSchema'
 import type { ParentForm } from '../types'
 
 defineProps<{
@@ -30,35 +23,12 @@ defineProps<{
 }>()
 
 const parents = defineModel<ParentForm[]>({ required: true })
-const formOptions = useFormOptions()
 const checkboxId = useId()
-
-const lifeStatuses = computed(
-  () => formOptions.data.value?.parentLifeStatuses ?? [],
+const { values, errors, validate, setValues, lifeStatuses } = useParentsForm(
+  parents,
+  'addresses',
 )
 const owner = computed(() => addressOwnerOf(parents.value, lifeStatuses.value))
-
-const { values, errors, validate, setValues } = useForm({
-  validationSchema: toTypedSchema(
-    parentsSchemaFor(() => lifeStatuses.value, 'addresses'),
-  ),
-  initialValues: { parents: parents.value },
-})
-
-watch(parents, (next) => setValues({ parents: next }, false))
-watch(
-  values,
-  (next) => {
-    if (next.parents) {
-      parents.value.splice(
-        0,
-        parents.value.length,
-        ...next.parents.map((p) => normalizeParentForm(p)),
-      )
-    }
-  },
-  { deep: true },
-)
 
 function regionOf(index: number): RegionCodes {
   const parent = values.parents?.[index]

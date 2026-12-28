@@ -101,6 +101,14 @@ const PAGES: RecordPage[] = [
     name: 'Atas Nama',
     fields: { 'Nama Bank': 'Bank Uji', 'Nomor Rekening': '1234567890' },
   },
+  {
+    role: 'ADMISSION_ADMIN',
+    app: 'admission',
+    path: '/admin/announcements',
+    add: 'Buat Pengumuman',
+    name: 'Judul',
+    fields: { 'Isi Pengumuman': 'Dibuat oleh uji otomatis' },
+  },
 ]
 
 async function agreeWhenAsked(

@@ -3,7 +3,7 @@ import {
   formatDate,
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { h } from 'vue'
 import type { WaveSummaryDto } from '../types'
@@ -12,7 +12,7 @@ interface WaveColumnCallbacks {
   canUpdate: boolean
   canDelete: boolean
   onEdit: (wave: WaveSummaryDto) => void
-  onDelete: (wave: WaveSummaryDto) => void
+  onDelete: (wave: WaveSummaryDto) => Promise<void>
 }
 
 function quotaLabel(wave: WaveSummaryDto): string {
@@ -90,7 +90,11 @@ export function buildWaveColumns(
                 hideEdit: !callbacks.canUpdate,
                 hideDelete: !callbacks.canDelete,
                 onEdit: () => callbacks.onEdit(row.original),
-                onDelete: () => callbacks.onDelete(row.original),
+                deleteTitle: 'Hapus gelombang?',
+                deleteDescription: `Gelombang "${row.original.name}" akan dihapus permanen.`,
+                onDelete: confirmedDelete(() =>
+                  callbacks.onDelete(row.original),
+                ),
               }),
           },
         ]
