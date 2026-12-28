@@ -3,6 +3,11 @@ import type { VNodeChild } from 'vue'
 import type { DataTableColumnDef } from './dataTableFeatures'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 
+export interface ActionQuestion {
+  title: string
+  description: string
+}
+
 export interface DeleteActionCallbacks {
   closeAlert: () => void
   setLoading: (state: boolean) => void

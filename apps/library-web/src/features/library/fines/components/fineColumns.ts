@@ -122,6 +122,10 @@ export function createFineColumns(
             {
               label: 'Tandai Lunas',
               icon: Banknote,
+              question: {
+                title: 'Tandai Denda Lunas?',
+                description: `Denda ${formatRupiah(row.original.amountRupiah)} dicatat sudah dibayar dan tidak bisa dikembalikan ke belum lunas.`,
+              },
               onClick: () => handlers.onPay(row.original),
             },
             {

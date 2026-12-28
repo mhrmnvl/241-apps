@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, type Component } from 'vue'
+import { ref, computed, shallowRef, type Component } from 'vue'
 import { Edit2, Eye, Trash2, Settings2, UserCheck } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { cn } from '@mts241alikhlash/ui/utils'
@@ -22,6 +22,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
+import ConfirmDialog from './ConfirmDialog.vue'
+import type { ActionQuestion } from './tableColumn'
+
+interface ActionItem {
+  label: string
+  icon?: Component
+  destructive?: boolean
+  disabled?: boolean
+  question?: ActionQuestion
+  onClick: () => void
+}
 
 const props = defineProps<{
   editLabel?: string
@@ -33,13 +44,7 @@ const props = defineProps<{
   deleteDescription?: string
   hideEdit?: boolean
   hideDelete?: boolean
-  items?: {
-    label: string
-    icon?: Component
-    destructive?: boolean
-    disabled?: boolean
-    onClick: () => void
-  }[]
+  items?: ActionItem[]
 }>()
 
 const EditIcon = computed(() => (props.editIcon === 'eye' ? Eye : Edit2))
@@ -55,6 +60,7 @@ const emit = defineEmits<{
 
 const isAlertOpen = ref(false)
 const isDeleting = ref(false)
+const asked = shallowRef<ActionItem | null>(null)
 
 function fireEdit() {
   emit('edit')
@@ -66,6 +72,17 @@ function fireView() {
 
 function fireManage() {
   emit('manage')
+}
+
+function fireItem(item: ActionItem) {
+  if (item.question) asked.value = item
+  else item.onClick()
+}
+
+function confirmItem() {
+  const item = asked.value
+  asked.value = null
+  item?.onClick()
 }
 
 function fireDelete() {
@@ -130,7 +147,7 @@ function confirmDelete() {
                     'text-destructive focus:bg-destructive/10 focus:text-destructive',
                 )
               "
-              @click="item.onClick()"
+              @click="fireItem(item)"
             >
               <div class="flex items-center gap-2">
                 <component
@@ -168,6 +185,17 @@ function confirmDelete() {
         <p>Pilihan Aksi</p>
       </TooltipContent>
     </Tooltip>
+
+    <ConfirmDialog
+      v-if="asked?.question"
+      open
+      :title="asked.question.title"
+      :description="asked.question.description"
+      :confirm-label="asked.label"
+      :destructive="asked.destructive"
+      @update:open="asked = null"
+      @confirm="confirmItem"
+    />
 
     <AlertDialog v-model:open="isAlertOpen">
       <AlertDialogContent>

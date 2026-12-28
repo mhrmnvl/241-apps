@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, type VNode } from 'vue'
+import type { ActionQuestion } from '@mts241alikhlash/ui'
 import ReportCardView from './ReportCardView.vue'
+import { buildReportCardColumns } from '../components/reportCardColumns'
 import { reportCardApi } from '../api/reportCardApi'
 import { homeroomApi } from '../../homeroom/api/homeroomApi'
 import { classroomApi } from '@/features/lookup/classroom'
@@ -172,5 +174,38 @@ describe('ReportCardView', () => {
       wrapper.findAll('button').some((b) => b.text().includes('Terbitkan')),
     ).toBe(false)
     expect(wrapper.html()).not.toContain('Batalkan Terbit')
+  })
+})
+
+describe('the question before one report card is published', () => {
+  const question = (reportCard: ReportCardDto) => {
+    const cell = buildReportCardColumns({
+      canPublish: true,
+      onTogglePublish: vi.fn(),
+    }).find((column) => column.id === 'actions')!.cell as unknown as (ctx: {
+      row: { original: ReportCardDto }
+    }) => VNode
+    const { items } = cell({ row: { original: reportCard } }).props as {
+      items: { question?: ActionQuestion }[]
+    }
+    return items[0].question
+  }
+
+  it('names the student, and what publishing and taking back do', () => {
+    expect(question(sampleReportCard)).toEqual({
+      title: 'Terbitkan Rapor?',
+      description:
+        'Rapor Ahmad Fauzi langsung terlihat oleh siswa dan orang tua.',
+    })
+    expect(
+      question({ ...sampleReportCard, isPublished: true })?.description,
+    ).toContain('Ahmad Fauzi dikembalikan ke draf')
+  })
+
+  it('asks nothing about a card without scores, which is refused at once', () => {
+    expect(question({ ...sampleReportCard, totalAverage: null })).toBe(
+      undefined,
+    )
+    expect(question({ ...sampleReportCard, totalAverage: 0 })).toBeDefined()
   })
 })

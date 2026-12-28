@@ -14,6 +14,7 @@ import {
   ClassroomScopeFilterDialog,
   ClassroomScopeFilters,
 } from '@/features/lookup/classroom'
+import { hasScores } from '../components/publishQuestion'
 import { buildReportCardColumns } from '../components/reportCardColumns'
 import { useReportCardList } from '../composables/useReportCardList'
 import type { ReportCardDto } from '../types'
@@ -24,10 +25,7 @@ const confirmOpen = ref(false)
 const confirmMode = ref<'publish' | 'unpublish'>('publish')
 
 function handleRowToggle(reportCard: ReportCardDto) {
-  if (
-    !reportCard.isPublished &&
-    (reportCard.totalAverage === null || reportCard.totalAverage === undefined)
-  ) {
+  if (!reportCard.isPublished && !hasScores(reportCard)) {
     toast.error('Rapor belum bisa diterbitkan karena belum ada nilai.')
     return
   }

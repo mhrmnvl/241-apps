@@ -39,7 +39,7 @@ These things have one form, and ESLint (`packages/eslint-config`, the same for e
 - A permission is asked with `can(...)` from `useRoleGuard`; several names mean any of them. A menu item names its permission in `requiredPermission`; `useMenuVisibility` hides the rest, in the sidebar and in the page search. A role name in the code is refused.
 - A table is a `DataTable` from `packages/ui`; only that package imports `@tanstack/vue-table`.
 - A source file has at most 220 non-empty lines. Split it by what a part does.
-- A question before an action is a `ConfirmDialog`. A form page that can lose changes adds `UnsavedChangesDialog` from `platform/layout`.
+- An action that no button takes back, that moves money or that students and parents see at once asks first. The question says what happens. Give an `ActionCell` item a `question`, use `ConfirmButton` for a button, and `ConfirmDialog` where a page needs more than that. A dialog that already shows what is decided is the question itself. Every other action starts at once. A form page that can lose changes adds `UnsavedChangesDialog` from `platform/layout`.
 
 ## Rendering, lifetime and network
 

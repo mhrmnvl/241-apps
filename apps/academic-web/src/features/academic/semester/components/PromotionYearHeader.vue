@@ -8,6 +8,7 @@ import {
   Pencil,
 } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
+import { ConfirmButton } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Select,
@@ -166,20 +167,22 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <Button
+      <ConfirmButton
         v-if="canCopyClassrooms"
-        type="button"
         size="sm"
         variant="outline"
         :disabled="isCopyingClassrooms"
-        @click="emit('copyClassrooms')"
+        :title="`Salin Kelas ke ${selectedTargetYear?.name ?? 'tahun ajaran tujuan'}?`"
+        :description="`Semua kelas ${selectedSourceYear?.name ?? 'tahun ini'} dibuat juga di tahun ajaran tujuan. Kelas yang sudah ada dilewati.`"
+        confirm-label="Salin Kelas"
+        @confirm="emit('copyClassrooms')"
       >
         <Loader2
           v-if="isCopyingClassrooms"
           class="size-4 animate-spin"
         />
         Salin Kelas
-      </Button>
+      </ConfirmButton>
     </div>
 
     <div

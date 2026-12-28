@@ -98,6 +98,10 @@ export function createApprovalColumns(options: {
             {
               label: 'Setujui',
               icon: CheckCircle2,
+              question: {
+                title: `Setujui ${tx.documentNumber}?`,
+                description: `Pengeluaran ${formatRupiah(tx.amount)} untuk "${tx.description}" langsung dicatat di buku kas.`,
+              },
               onClick: () => options.onApprove(tx),
             },
             {

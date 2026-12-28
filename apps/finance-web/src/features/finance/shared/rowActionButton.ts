@@ -1,4 +1,5 @@
 import { h, type Component } from 'vue'
+import { ConfirmButton, type ActionQuestion } from '@mts241alikhlash/ui'
 import { Button, type ButtonVariants } from '@mts241alikhlash/ui/button'
 
 export function rowActionButton(options: {
@@ -8,17 +9,30 @@ export function rowActionButton(options: {
   onClick: () => void
   variant?: ButtonVariants['variant']
   disabled?: boolean
+  question?: ActionQuestion
 }) {
+  const looks = {
+    size: 'sm' as const,
+    variant: options.variant ?? 'outline',
+    disabled: options.disabled,
+    'data-testid': options.testId,
+  }
+  const content = () => [
+    h(options.icon, { 'aria-hidden': 'true' }),
+    options.label,
+  ]
+  if (!options.question) {
+    const props = { ...looks, type: 'button', onClick: options.onClick }
+    return h(Button, props, content)
+  }
   return h(
-    Button,
+    ConfirmButton,
     {
-      type: 'button',
-      size: 'sm',
-      variant: options.variant ?? 'outline',
-      disabled: options.disabled,
-      'data-testid': options.testId,
-      onClick: options.onClick,
+      ...looks,
+      ...options.question,
+      confirmLabel: options.label,
+      onConfirm: options.onClick,
     },
-    () => [h(options.icon, { 'aria-hidden': 'true' }), options.label],
+    content,
   )
 }

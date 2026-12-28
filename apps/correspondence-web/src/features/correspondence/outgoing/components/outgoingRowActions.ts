@@ -1,11 +1,13 @@
 import type { Component } from 'vue'
 import { Ban, Copy, Download, Printer, Send, Upload } from '@lucide/vue'
+import type { ActionQuestion } from '@mts241alikhlash/ui'
 import type { OutgoingLetter } from '../types'
 
 export interface OutgoingRowActionItem {
   label: string
   icon?: Component
   destructive?: boolean
+  question?: ActionQuestion
   onClick: () => void
 }
 
@@ -43,6 +45,11 @@ export function buildOutgoingRowActions(
     items.push({
       label: 'Terbitkan',
       icon: Send,
+      question: {
+        title: 'Terbitkan Surat?',
+        description:
+          'Surat mendapat nomor resmi dan isinya dikunci. Setelah terbit, surat hanya bisa dibatalkan.',
+      },
       onClick: () => handlers.onIssue(row),
     })
   }

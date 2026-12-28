@@ -104,3 +104,46 @@ it('locks background interaction while open and releases it cleanly after closin
 
   expect(document.body.style.pointerEvents).toBe('')
 })
+
+function press(role: 'menuitem' | 'button', label: string) {
+  const found = [
+    ...document.body.querySelectorAll<HTMLElement>(
+      role === 'button' ? '[role="alertdialog"] button' : '[role="menuitem"]',
+    ),
+  ].find((node) => node.textContent?.trim() === label)
+  if (!found) throw new Error(`${role} ${label} missing`)
+  found.click()
+  return flushPromises()
+}
+
+it('asks the question of an item before it runs', async () => {
+  const approve = vi.fn()
+  const wrapper = mountCell({
+    items: [
+      {
+        label: 'Setujui',
+        question: { title: 'Setujui pengeluaran?', description: 'Rp10.000' },
+        onClick: approve,
+      },
+    ],
+    hideEdit: true,
+    hideDelete: true,
+  })
+
+  await openMenu(wrapper)
+  await press('menuitem', 'Setujui')
+  const dialog = document.body.querySelector('[role="alertdialog"]')
+  expect(dialog?.textContent).toContain('Setujui pengeluaran?')
+  expect(dialog?.textContent).toContain('Rp10.000')
+  expect(approve).not.toHaveBeenCalled()
+
+  await press('button', 'Batal')
+  expect(document.body.querySelector('[role="alertdialog"]')).toBeNull()
+  expect(approve).not.toHaveBeenCalled()
+
+  await openMenu(wrapper)
+  await press('menuitem', 'Setujui')
+  await press('button', 'Setujui')
+  expect(approve).toHaveBeenCalledTimes(1)
+  expect(document.body.querySelector('[role="alertdialog"]')).toBeNull()
+})
