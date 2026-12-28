@@ -27,6 +27,7 @@ async function addBook(page: Page, title: string, copy: string, seen: Watch) {
 
   await findRow(page, title, seen)
   await chooseAction(page, title, 'Eksemplar')
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await press(page, 'Tambah')
   await fill(form, { 'Kode Eksemplar': copy })
   await press(form, 'Simpan')
