@@ -67,7 +67,7 @@ const detailed: InventoryAsset = {
   ],
 }
 
-async function open(view: Component) {
+async function open(view: Component, stubs = { teleport: true }) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/', component: { template: '<div />' } }],
@@ -79,7 +79,7 @@ async function open(view: Component) {
   const wrapper = mount(view, {
     global: {
       plugins: [router, [VueQueryPlugin, { queryClient }]],
-      stubs: { teleport: true },
+      stubs,
     },
   })
   await flushPromises()
@@ -112,13 +112,15 @@ describe('asset pages', () => {
 
   it('offers the filters only to an account that may read reference data', async () => {
     const hidden = await open(AssetListView)
-    expect(hidden.text()).not.toContain('Kondisi')
+    expect(hidden.find('[data-slot="filter-button"]').exists()).toBe(false)
     hidden.unmount()
 
     held.codes.push('inventory-reference-data.read')
-    const shown = await open(AssetListView)
+    const shown = await open(AssetListView, { teleport: false })
+    await shown.get('[data-slot="filter-button"]').trigger('click')
+    await flushPromises()
     for (const label of ['Kategori', 'Lokasi', 'Status', 'Kondisi']) {
-      expect(shown.text()).toContain(label)
+      expect(document.body.textContent).toContain(label)
     }
     shown.unmount()
   })

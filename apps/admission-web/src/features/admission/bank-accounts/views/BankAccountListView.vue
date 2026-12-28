@@ -4,6 +4,7 @@ import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -19,7 +20,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { computed, ref, useId } from 'vue'
-import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { buildBankAccountColumns } from '../components/BankAccountColumns'
 import BankAccountFormDialog from '../components/BankAccountFormDialog.vue'
 import { useBankAccountList } from '../composables/useBankAccountList'
@@ -131,25 +131,16 @@ async function handleSave(payload: BankAccountFormPayload): Promise<void> {
           </Select>
         </FloatingLabelField>
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="search"
-          class="sm:w-48"
-          label="Cari rekening"
-          @update:model-value="search = $event ?? ''"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="search"
-          class="w-full"
           label="Cari rekening"
           @update:model-value="search = $event ?? ''"
         />
       </template>
       <template #mobile-filter>
-        <AdmissionMobileFilterButton
-          :active-count="activeFilterCount"
+        <FilterButton
+          :count="activeFilterCount"
           @click="filterOpen = true"
         />
       </template>

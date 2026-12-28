@@ -121,7 +121,7 @@ watch(isFormOpen, (open) => {
       :is-loading="isLoading"
       item-label="tingkat kelas"
     >
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchKeyword"
           label="Cari tingkat kelas"

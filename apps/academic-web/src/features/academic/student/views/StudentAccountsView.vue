@@ -137,7 +137,7 @@ function handleClassroomChange(val: string) {
           @update:classroom-id="handleClassroomChange"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchInput"
           label="Cari siswa"

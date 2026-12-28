@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { FilterDialog } from '@mts241alikhlash/ui'
 import type { useOutgoingLetters } from '../composables/useOutgoingLetters'
 import type { useOutgoingListDialogs } from '../composables/useOutgoingListDialogs'
 import ExternalUploadDialog from './ExternalUploadDialog.vue'
-import OutgoingFilterControls from './OutgoingFilterControls.vue'
 import ReserveNumberDialog from './ReserveNumberDialog.vue'
 import UploadScanDialog from './UploadScanDialog.vue'
 import VoidLetterDialog from './VoidLetterDialog.vue'
@@ -15,25 +13,6 @@ defineProps<{
 </script>
 
 <template>
-  <FilterDialog
-    :open="dialogs.filterOpen.value"
-    title="Filter Surat Keluar"
-    description="Saring daftar surat keluar berdasarkan tahun, kategori, dan status."
-    @update:open="dialogs.setFilterOpen"
-    @reset="list.resetFilters"
-  >
-    <OutgoingFilterControls
-      :year-filter="list.yearFilter.value"
-      :year-options="list.yearOptions.value"
-      :category-filter="list.categoryFilter.value"
-      :categories="list.categories.value"
-      :status-filter="list.statusFilter.value"
-      @update:year-filter="list.setYearFilter"
-      @update:category-filter="list.setCategoryFilter"
-      @update:status-filter="list.setStatusFilter"
-    />
-  </FilterDialog>
-
   <ReserveNumberDialog
     :open="dialogs.reserveDialogOpen.value"
     :categories="list.categories.value"

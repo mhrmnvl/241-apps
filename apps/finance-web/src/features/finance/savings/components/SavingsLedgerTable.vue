@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { computed } from 'vue'
+import {
+  activeDateRange,
+  activeFilter,
+  DataTable,
+  DataTableEmpty,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   DateRangeValue,
@@ -9,17 +14,19 @@ import type {
 } from '../../shared/types'
 import type { SavingsLedgerSortState } from '../composables/useStudentSavingsDetail'
 import SavingsLedgerFilterFields from './SavingsLedgerFilterFields.vue'
+import {
+  SAVINGS_TX_STATUS_LABELS,
+  SAVINGS_TX_TYPE_LABELS,
+} from '../../shared/config'
 
 defineProps<{
   columns: TableColumn<StudentSavingsTransactionItem>[]
   transactions: StudentSavingsTransactionItem[]
   isFetching: boolean
   totalItems: number
-  activeFiltersCount: number
 }>()
 
 const emit = defineEmits<{
-  openFilter: []
   resetFilters: []
   rowClick: [row: StudentSavingsTransactionItem]
 }>()
@@ -35,6 +42,12 @@ const statusFilter = defineModel<
   'ALL' | StudentSavingsTransactionItem['status']
 >('status', { required: true })
 const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
+
+const activeFilters = computed(() => [
+  ...activeFilter('Jenis', typeFilter, SAVINGS_TX_TYPE_LABELS),
+  ...activeFilter('Status', statusFilter, SAVINGS_TX_STATUS_LABELS),
+  ...activeDateRange('Tanggal', dateRange),
+])
 </script>
 
 <template>
@@ -48,6 +61,7 @@ const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
     :page-size="pageSize"
     :sort="sort"
     item-label="mutasi tabungan"
+    :active-filters="activeFilters"
     @update:page="page = $event"
     @update:page-size="pageSize = $event"
     @update:sort="sort = $event"
@@ -58,54 +72,19 @@ const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
         v-model:type="typeFilter"
         v-model:status="statusFilter"
         v-model:date-range="dateRange"
-        inline
       />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
-        data-testid="savings-ledger-mobile-filter"
-        @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
-    </template>
-
-    <template #mobile-chips>
-      <div
-        v-if="activeFiltersCount"
-        class="flex flex-wrap gap-2"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('resetFilters')"
-        >
-          Atur Ulang Filter ({{ activeFiltersCount }})
-        </Button>
-      </div>
     </template>
 
     <template #empty>
       <DataTableEmpty
         :message="
-          activeFiltersCount
+          activeFilters.length
             ? 'Tidak ada mutasi tabungan yang cocok dengan filter saat ini.'
             : 'Belum ada riwayat mutasi tabungan untuk siswa ini.'
         "
       >
         <Button
-          v-if="activeFiltersCount"
+          v-if="activeFilters.length"
           type="button"
           variant="outline"
           @click="emit('resetFilters')"

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
   PageCard,
@@ -23,6 +24,7 @@ import { usePackageList } from '../composables/usePackageList'
 import { usePackageListActions } from '../composables/usePackageListActions'
 import { usePackageListScope } from '../composables/usePackageListScope'
 import { useExamPackageStore } from '../stores/examPackageStore'
+import { PACKAGE_STATUS_LABELS } from '../types'
 
 const router = useRouter()
 const { can } = useRoleGuard()
@@ -40,12 +42,9 @@ const {
   pageSize,
   subjectTitle,
   showBack,
-  activeFiltersCount,
-  resetFilters,
+
   changePageSize,
 } = usePackageListScope()
-
-const filterOpen = ref(false)
 
 const { packages, totalItems, loading, listError, filtersPending, refresh } =
   usePackageList({ search, subjectId, gradeId, status }, page, pageSize)
@@ -65,6 +64,14 @@ const {
 
 const onScheduled = (type: ExamType) =>
   void router.push(`${sectionPrefixOf(categoryOf(type))}/schedules`)
+
+const activeFilters = computed(() => [
+  ...(scopedBySubject.value
+    ? []
+    : activeFilter('Mata Pelajaran', subjectId, subjectOptions.value)),
+  ...activeFilter('Tingkat', gradeId, gradeOptions.value),
+  ...activeFilter('Status', status, PACKAGE_STATUS_LABELS),
+])
 </script>
 
 <template>
@@ -97,6 +104,7 @@ const onScheduled = (type: ExamType) =>
       :total-items="totalItems"
       :is-loading="loading || filtersPending"
       item-label="paket"
+      :active-filters="activeFilters"
       @row-click="openPackage"
       @update:page="page = $event"
       @update:page-size="changePageSize"
@@ -111,39 +119,16 @@ const onScheduled = (type: ExamType) =>
           :grades="gradeOptions"
         />
       </template>
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-48"
-          label="Cari paket"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari paket"
-          class="w-full"
         />
-      </template>
-      <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="relative shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter class="size-4" /> Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
       </template>
       <template #empty>
         <DataTableEmpty
           :message="
-            activeFiltersCount || search
+            activeFilters.length || search
               ? 'Tidak ada paket yang cocok dengan filter.'
               : 'Belum ada paket soal.'
           "
@@ -152,23 +137,14 @@ const onScheduled = (type: ExamType) =>
     </DataTable>
     <template #dialogs>
       <PackageListDialogs
-        v-model:filter-open="filterOpen"
-        v-model:subject-id="subjectId"
-        v-model:grade-id="gradeId"
-        v-model:status="status"
         v-model:create-open="createOpen"
         v-model:history-target="historyTarget"
         v-model:submit-target="submitTarget"
         v-model:rename-target="renameTarget"
         v-model:schedule-target="scheduleTarget"
-        :hide-subject="scopedBySubject"
         :default-subject-id="routeSubjectId || undefined"
-        :subjects="subjectOptions"
-        :grades="gradeOptions"
-        :active-filters-count="activeFiltersCount"
         :submitting="submitting"
         :submit-error="submitError"
-        @reset-filters="resetFilters"
         @created="router.push(`/exam/packages/${$event}`)"
         @confirm-submit="confirmSubmit"
         @renamed="refresh()"

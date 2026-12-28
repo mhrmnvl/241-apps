@@ -2,11 +2,12 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   SearchInput,
   ServiceUnavailable,
@@ -143,35 +144,17 @@ function openAddForm() {
           :classroom-selected="scope.taskClassroomId.value !== EVERY_CLASSROOM"
         />
       </template>
-      <template #header-right>
-        <SearchInput
-          v-model="scope.search.value"
-          class="sm:w-48"
-          :label="`Cari nama ${itemNoun}`"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="scope.search.value"
           :label="`Cari nama ${itemNoun}`"
-          class="w-full"
         />
       </template>
       <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="relative shrink-0"
+        <FilterButton
+          :count="scope.activeFiltersCount.value"
           @click="filterOpen = true"
-        >
-          <Filter class="size-4" />
-          Filter
-          <span
-            v-if="scope.activeFiltersCount.value"
-            class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ scope.activeFiltersCount.value }}
-          </span>
-        </Button>
+        />
       </template>
       <template #empty>
         <DataTableEmpty :message="emptyMessage" />

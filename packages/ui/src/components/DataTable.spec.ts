@@ -195,9 +195,9 @@ describe('DataTable mobile cards', () => {
         pageSize: 10,
       },
       slots: {
-        'header-left': 'Tambah',
+        actions: 'Tambah',
         'mobile-filter': 'Filter',
-        'mobile-toolbar': 'Cari',
+        search: 'Cari',
       },
     })
     const bar = w.findAll('div').find((d) => d.classes().includes('md:hidden'))!
@@ -220,22 +220,18 @@ describe('DataTable mobile cards', () => {
   it('shows the desktop filters and search on phones by default', () => {
     const w = mount(DataTable, {
       props: { columns: cardColumns, data: rows, mobile: 'cards' },
-      slots: { filters: 'Tahun', 'header-right': 'Kirim' },
+      slots: { filters: 'Tahun', search: 'Kirim' },
     })
     expect(phoneToolbar(w)[0].text()).toContain('Tahun')
     expect(phoneToolbar(w)[0].text()).toContain('Kirim')
   })
 
-  it('leaves the phone toolbar to a page that gives its own', () => {
+  it('leaves the phone filters to a page that gives its own button', () => {
     const w = mount(DataTable, {
       props: { columns: cardColumns, data: rows, mobile: 'cards' },
-      slots: {
-        filters: 'Tahun',
-        'header-right': 'Kirim',
-        'mobile-toolbar': 'Cari',
-      },
+      slots: { filters: 'Tahun', 'mobile-filter': 'Filter', search: 'Cari' },
     })
-    expect(phoneToolbar(w)[0].text()).toBe('Cari')
+    expect(phoneToolbar(w)[0].text()).toBe('FilterCari')
   })
 
   it('draws no phone toolbar when there is nothing to put in it', () => {

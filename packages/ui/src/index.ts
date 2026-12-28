@@ -85,6 +85,7 @@ export { default as AppRoot } from './components/AppRoot.vue'
 export { default as ConfirmButton } from './components/ConfirmButton.vue'
 export { default as ConfirmDialog } from './components/ConfirmDialog.vue'
 export { default as DashboardCard } from './components/DashboardCard.vue'
+export { default as FilterButton } from './components/FilterButton.vue'
 export { default as FilterDialog } from './components/FilterDialog.vue'
 export { default as FormDialog } from './components/FormDialog.vue'
 export { default as DataTableEmpty } from './components/DataTableEmpty.vue'
@@ -94,7 +95,7 @@ export { default as DatePicker } from './components/DatePicker.vue'
 export { default as TimePicker } from './components/TimePicker.vue'
 export { default as FileDropzone } from './components/FileDropzone.vue'
 export { default as DateRangePicker } from './components/DateRangePicker.vue'
-export type { DateRangeValue } from './components/DateRangePicker.vue'
+export type { DateRangeValue } from './components/dateRangeValue'
 export { default as ErrorBoundary } from './components/ErrorBoundary.vue'
 export { default as HorizontalStepper } from './components/HorizontalStepper.vue'
 export { default as PageCard } from './components/PageCard.vue'
@@ -102,6 +103,11 @@ export { default as NavUser } from './components/NavUser.vue'
 export { default as SearchInput } from './components/SearchInput.vue'
 export { default as SelectFilter } from './components/SelectFilter.vue'
 export { filterOptions } from './components/filterOptions'
+export {
+  activeDateRange,
+  activeFilter,
+  type ActiveFilter,
+} from './components/activeFilter'
 export { default as ServiceUnavailable } from './components/ServiceUnavailable.vue'
 
 export type { StepperStep } from './components/HorizontalStepper.vue'

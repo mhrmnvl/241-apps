@@ -54,23 +54,11 @@ function changePageSize(size: number) {
     </template>
     <template
       v-if="showSearch"
-      #header-right
-    >
-      <SearchInput
-        :model-value="search ?? ''"
-        class="sm:w-48"
-        :label="searchLabel ?? 'Cari'"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-    <template
-      v-if="showSearch"
-      #mobile-toolbar
+      #search
     >
       <SearchInput
         :model-value="search ?? ''"
         :label="searchLabel ?? 'Cari'"
-        class="w-full"
         @update:model-value="emit('update:search', $event ?? '')"
       />
     </template>

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
-  FilterDialog,
   SearchInput,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
@@ -13,6 +12,7 @@ import { isOperationalFund } from '../../shared/format'
 import type { AccountItem, FeeTypeItem, FundItem } from '../../shared/types'
 import { createFeeTypeColumns } from './feeTypeColumns'
 import FeeTypesFilterFields from './FeeTypesFilterFields.vue'
+import { BILLING_CYCLE_LABELS } from '../../shared/config'
 
 const props = defineProps<{
   feeTypes: FeeTypeItem[]
@@ -33,7 +33,6 @@ const fundFilter = ref('ALL')
 const cycleFilter = ref<'ALL' | FeeTypeItem['billingCycle']>('ALL')
 const statusFilter = ref<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
 const search = ref('')
-const filterOpen = ref(false)
 
 const operationalFunds = computed(() => props.funds.filter(isOperationalFund))
 const fundsById = computed(
@@ -62,14 +61,6 @@ const filteredFeeTypes = computed(() => {
   })
 })
 
-const activeFiltersCount = computed(() => {
-  let count = 0
-  if (fundFilter.value !== 'ALL') count += 1
-  if (cycleFilter.value !== 'ALL') count += 1
-  if (statusFilter.value !== 'ALL') count += 1
-  return count
-})
-
 function resetFilters() {
   fundFilter.value = 'ALL'
   cycleFilter.value = 'ALL'
@@ -86,6 +77,15 @@ const columns = computed(() =>
     onToggleStatus: (row) => emit('toggleStatus', row),
   }),
 )
+
+const activeFilters = computed(() => [
+  ...activeFilter('Pos Dana', fundFilter, props.funds),
+  ...activeFilter('Siklus', cycleFilter, BILLING_CYCLE_LABELS),
+  ...activeFilter('Status', statusFilter, {
+    ACTIVE: 'Aktif',
+    INACTIVE: 'Nonaktif',
+  }),
+])
 </script>
 
 <template>
@@ -104,6 +104,7 @@ const columns = computed(() =>
       :data="filteredFeeTypes"
       :is-loading="isLoading"
       item-label="jenis biaya"
+      :active-filters="activeFilters"
     >
       <template #filters>
         <FeeTypesFilterFields
@@ -111,70 +112,26 @@ const columns = computed(() =>
           v-model:cycle-filter="cycleFilter"
           v-model:status-filter="statusFilter"
           :operational-funds="operationalFunds"
-          inline
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-44"
           label="Cari kode atau nama biaya"
         />
-      </template>
-
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          data-testid="fee-types-mobile-filter"
-          @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
-          label="Cari kode atau nama biaya"
-        />
-      </template>
-
-      <template #mobile-chips>
-        <div
-          v-if="activeFiltersCount"
-          class="flex flex-wrap gap-2"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            @click="resetFilters"
-          >
-            Atur Ulang Filter ({{ activeFiltersCount }})
-          </Button>
-        </div>
       </template>
 
       <template #empty>
         <DataTableEmpty
           :message="
-            activeFiltersCount || search
+            activeFilters.length || search
               ? 'Tidak ada jenis biaya yang sesuai dengan filter.'
               : 'Belum ada jenis biaya yang terdaftar.'
           "
         >
           <Button
-            v-if="activeFiltersCount || search"
+            v-if="activeFilters.length || search"
             type="button"
             variant="outline"
             @click="resetFilters"
@@ -184,19 +141,5 @@ const columns = computed(() =>
         </DataTableEmpty>
       </template>
     </DataTable>
-
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Jenis Biaya"
-      description="Saring daftar jenis biaya berdasarkan pos dana, siklus, dan status."
-      @reset="resetFilters"
-    >
-      <FeeTypesFilterFields
-        v-model:fund-filter="fundFilter"
-        v-model:cycle-filter="cycleFilter"
-        v-model:status-filter="statusFilter"
-        :operational-funds="operationalFunds"
-      />
-    </FilterDialog>
   </div>
 </template>

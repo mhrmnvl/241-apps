@@ -60,7 +60,6 @@ export function usePaymentsDialogs(actions: {
     payload: VoidPaymentPayload
   }) => Promise<StudentPaymentItem>
 }) {
-  const filterOpen = ref(false)
   const receiptPaymentId = ref<string | null>(null)
   const receiptOpen = ref(false)
   const uploadTarget = ref<StudentPaymentItem | null>(null)
@@ -115,7 +114,6 @@ export function usePaymentsDialogs(actions: {
   }
 
   return {
-    filterOpen,
     receiptPaymentId,
     receiptOpen,
     uploadTarget,

@@ -360,10 +360,7 @@ describe('BillsView', () => {
 
     expect(wrapper.text()).toContain('INV-202612-0001')
     expect(wrapper.text()).toContain('Ahmad Zaki')
-    expect(wrapper.find('[data-testid="bills-mobile-filter"]').exists()).toBe(
-      true,
-    )
-
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     await wrapper
       .get('[data-testid="filter-overdue-select"]')
       .setValue('OVERDUE')

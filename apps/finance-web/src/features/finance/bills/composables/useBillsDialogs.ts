@@ -49,7 +49,6 @@ export function useBillsDialogs(actions: {
   issueBill: (payload: IssueBillPayload) => Promise<StudentBillItem>
   runBulkSpp: (payload: BulkSppPayload) => Promise<BulkSppResult>
 }) {
-  const filterOpen = ref(false)
   const issueDialogOpen = ref(false)
   const issueError = ref<string | null>(null)
   const bulkDialogOpen = ref(false)
@@ -90,7 +89,6 @@ export function useBillsDialogs(actions: {
   }
 
   return {
-    filterOpen,
     issueDialogOpen,
     issueError,
     bulkDialogOpen,

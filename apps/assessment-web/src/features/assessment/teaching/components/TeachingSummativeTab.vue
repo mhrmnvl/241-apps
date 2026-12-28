@@ -110,17 +110,9 @@ const state = useTeachingSummative(
           @update:page="state.page.value = $event"
           @update:page-size="state.updatePageSize"
         >
-          <template #header-right>
+          <template #search>
             <SearchInput
               v-model="state.search.value"
-              class="sm:w-48"
-              label="Cari nama tugas"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="state.search.value"
-              class="w-full"
               label="Cari nama tugas"
             />
           </template>

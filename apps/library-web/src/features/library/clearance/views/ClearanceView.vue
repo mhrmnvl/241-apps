@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   PageCard,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import ClearanceFilters from '../components/ClearanceFilters.vue'
 import { createClearanceColumns } from '../components/clearanceColumns'
 import { useClearance } from '../composables/useClearance'
@@ -86,14 +85,7 @@ function resetFilters() {
           />
         </template>
         <template #mobile-filter>
-          <Button
-            type="button"
-            variant="outline"
-            class="shrink-0"
-            @click="filterOpen = true"
-          >
-            <Filter aria-hidden="true" /> Filter
-          </Button>
+          <FilterButton @click="filterOpen = true" />
         </template>
         <template #empty>
           <DataTableEmpty message="Belum ada data siswa pada kelas terpilih." />

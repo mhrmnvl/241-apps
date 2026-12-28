@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { STATUS_LABELS } from './LateDocumentColumns'
+import { STATUS_FILTER_LABELS } from './LateDocumentColumns'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -13,14 +13,10 @@ import type { DocumentTypeDto } from '../../document-types/types'
 import type { WaveDto } from '../../waves/types'
 import type { LateDocumentStatusFilter } from '../types'
 
-withDefaults(
-  defineProps<{
-    lateTypes: DocumentTypeDto[]
-    waves: WaveDto[]
-    fullWidth?: boolean
-  }>(),
-  { fullWidth: false },
-)
+defineProps<{
+  lateTypes: DocumentTypeDto[]
+  waves: WaveDto[]
+}>()
 
 const statusFilter = defineModel<LateDocumentStatusFilter>('statusFilter', {
   required: true,
@@ -31,21 +27,12 @@ const waveFilter = defineModel<string>('waveFilter', { required: true })
 const stateId = useId()
 const typeId = useId()
 const waveId = useId()
-
-const STATUS_FILTERS: { value: LateDocumentStatusFilter; label: string }[] = [
-  { value: 'OPEN', label: 'Belum lengkap' },
-  { value: 'MISSING', label: STATUS_LABELS.MISSING },
-  { value: 'PENDING', label: STATUS_LABELS.PENDING },
-  { value: 'REJECTED', label: STATUS_LABELS.REJECTED },
-  { value: 'APPROVED', label: STATUS_LABELS.APPROVED },
-]
 </script>
 
 <template>
   <FloatingLabelField
     label="Status"
     :for="stateId"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-36'"
     floating
   >
     <Select v-model="statusFilter">
@@ -57,11 +44,11 @@ const STATUS_FILTERS: { value: LateDocumentStatusFilter; label: string }[] = [
       </SelectTrigger>
       <SelectContent>
         <SelectItem
-          v-for="item in STATUS_FILTERS"
-          :key="item.value"
-          :value="item.value"
+          v-for="(label, value) in STATUS_FILTER_LABELS"
+          :key="value"
+          :value="value"
         >
-          {{ item.label }}
+          {{ label }}
         </SelectItem>
       </SelectContent>
     </Select>
@@ -70,7 +57,6 @@ const STATUS_FILTERS: { value: LateDocumentStatusFilter; label: string }[] = [
   <FloatingLabelField
     label="Jenis berkas"
     :for="typeId"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <Select v-model="typeFilter">
@@ -96,7 +82,6 @@ const STATUS_FILTERS: { value: LateDocumentStatusFilter; label: string }[] = [
   <FloatingLabelField
     label="Gelombang"
     :for="waveId"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <Select v-model="waveFilter">

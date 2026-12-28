@@ -1,5 +1,5 @@
 import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -17,7 +17,6 @@ import { outgoingService } from '../services/outgoingService'
 import type {
   ListOutgoingLettersQuery,
   OutgoingLetterSortField,
-  OutgoingLetterStatus,
 } from '../types'
 import { downloadLetterArchiveWithToast } from './downloadArchive'
 import { useOutgoingMutations } from './useOutgoingMutations'
@@ -65,6 +64,14 @@ export function useOutgoingLetters() {
   const sort = useQueryState(
     'sort',
     querySort({ id: 'letterDate', desc: true }),
+  )
+
+  watch(
+    [yearFilter, categoryFilter, statusFilter],
+    () => {
+      page.value = 1
+    },
+    { flush: 'sync' },
   )
 
   const yearOptions = computed(() =>
@@ -132,18 +139,6 @@ export function useOutgoingLetters() {
     },
     setPageSize: (next: number) => {
       pageSize.value = next
-      page.value = 1
-    },
-    setYearFilter: (next: number | 'ALL') => {
-      yearFilter.value = next
-      page.value = 1
-    },
-    setCategoryFilter: (next: string) => {
-      categoryFilter.value = next
-      page.value = 1
-    },
-    setStatusFilter: (next: 'ALL' | OutgoingLetterStatus) => {
-      statusFilter.value = next
       page.value = 1
     },
     setSearch: (next: string) => {

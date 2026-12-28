@@ -67,15 +67,6 @@ const activeSemesterId = computed(() =>
   semesterId.value !== 'ALL' ? semesterId.value : undefined,
 )
 
-function resetFilters() {
-  direction.value = 'ALL'
-  status.value = 'ALL'
-  classroomId.value = 'ALL'
-  semesterId.value = 'ALL'
-  passDate.value = ''
-  studentId.value = ''
-}
-
 const columns = computed(() =>
   createGatePassesColumns({
     canManage: canManage.value,
@@ -137,7 +128,6 @@ const columns = computed(() =>
       :classrooms="classrooms"
       :semesters="semesters"
       :is-loading="isPending"
-      @reset-filters="resetFilters"
     />
     <template #dialogs>
       <GatePassesDialogs

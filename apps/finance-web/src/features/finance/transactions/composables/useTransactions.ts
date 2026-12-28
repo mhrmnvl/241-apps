@@ -159,15 +159,6 @@ export function useTransactions() {
     search.value = ''
   }
 
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (directionFilter.value !== 'ALL') count += 1
-    if (statusFilter.value !== 'ALL') count += 1
-    if (fundFilter.value !== 'ALL') count += 1
-    if (dateRange.value.start || dateRange.value.end) count += 1
-    return count
-  })
-
   return {
     canRead,
     canCreate,
@@ -181,7 +172,6 @@ export function useTransactions() {
     fundFilter,
     dateRange,
     search,
-    activeFiltersCount,
     resetFilters,
     transactions: computed(() => transactionsQuery.data.value?.data ?? []),
     totalItems: computed(() => transactionsQuery.data.value?.meta.total ?? 0),

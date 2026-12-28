@@ -19,7 +19,6 @@ export function useSavingsDetailDialogs(options: {
     payload: VoidSavingsTransactionPayload
   }) => Promise<StudentSavingsTransactionItem>
 }) {
-  const filterOpen = ref(false)
   const depositOpen = ref(false)
   const depositError = ref<string | null>(null)
   const withdrawOpen = ref(false)
@@ -90,7 +89,6 @@ export function useSavingsDetailDialogs(options: {
   }
 
   return {
-    filterOpen,
     depositOpen,
     depositError,
     withdrawOpen,

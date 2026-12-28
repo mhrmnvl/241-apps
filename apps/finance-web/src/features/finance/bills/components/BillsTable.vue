@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import { computed } from 'vue'
+import {
+  activeFilter,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   AcademicYearRefItem,
@@ -11,8 +16,9 @@ import type {
 } from '../../shared/types'
 import type { BillSortState } from '../composables/useBills'
 import BillFilterFields from './BillFilterFields.vue'
+import { BILL_STATUS_LABELS } from '../../shared/config'
 
-defineProps<{
+const props = defineProps<{
   columns: TableColumn<StudentBillItem>[]
   bills: StudentBillItem[]
   isPending: boolean
@@ -20,11 +26,9 @@ defineProps<{
   funds: FundItem[]
   academicYears: AcademicYearRefItem[]
   grades: GradeRefItem[]
-  activeFiltersCount: number
 }>()
 
 const emit = defineEmits<{
-  openFilter: []
   resetFilters: []
   rowClick: [row: StudentBillItem]
 }>()
@@ -49,6 +53,20 @@ const openingBalanceFilter = defineModel<'ALL' | 'OPENING' | 'REGULAR'>(
   { required: true },
 )
 const search = defineModel<string>('search', { required: true })
+
+const activeFilters = computed(() => [
+  ...activeFilter('Pos Dana', fundFilter, props.funds),
+  ...activeFilter('Tahun Ajaran', academicYearFilter, props.academicYears),
+  ...activeFilter('Tingkat / Kelas', gradeFilter, props.grades ?? []),
+  ...activeFilter('Status', statusFilter, BILL_STATUS_LABELS),
+  ...activeFilter('Tunggakan', overdueOnlyFilter, {
+    OVERDUE: 'Lewat Jatuh Tempo',
+  }),
+  ...activeFilter('Jenis Tagihan', openingBalanceFilter, {
+    REGULAR: 'Tagihan Reguler',
+    OPENING: 'Saldo Awal',
+  }),
+])
 </script>
 
 <template>
@@ -62,6 +80,7 @@ const search = defineModel<string>('search', { required: true })
     :page-size="pageSize"
     :sort="sort"
     item-label="tagihan"
+    :active-filters="activeFilters"
     @update:page="page = $event"
     @update:page-size="pageSize = $event"
     @update:sort="sort = $event"
@@ -78,70 +97,26 @@ const search = defineModel<string>('search', { required: true })
         :funds="funds"
         :academic-years="academicYears"
         :grades="grades"
-        inline
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
         v-model="search"
-        class="sm:w-44"
         label="Cari nomor tagihan atau nama"
       />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
-        data-testid="bills-mobile-filter"
-        @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        v-model="search"
-        class="w-full"
-        label="Cari nomor tagihan atau nama"
-      />
-    </template>
-
-    <template #mobile-chips>
-      <div
-        v-if="activeFiltersCount"
-        class="flex flex-wrap gap-2"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('resetFilters')"
-        >
-          Atur Ulang Filter ({{ activeFiltersCount }})
-        </Button>
-      </div>
     </template>
 
     <template #empty>
       <DataTableEmpty
         :message="
-          activeFiltersCount || search
+          activeFilters.length || search
             ? 'Tidak ada tagihan yang cocok dengan filter saat ini.'
             : 'Belum ada tagihan siswa atau pendaftar yang diterbitkan.'
         "
       >
         <Button
-          v-if="activeFiltersCount || search"
+          v-if="activeFilters.length || search"
           type="button"
           variant="outline"
           @click="emit('resetFilters')"

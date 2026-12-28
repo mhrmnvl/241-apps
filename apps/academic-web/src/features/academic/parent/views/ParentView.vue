@@ -183,7 +183,7 @@ watch(isModalOpen, (isOpen) => {
           />
         </FloatingLabelField>
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchInput"
           label="Cari orang tua"

@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import { computed } from 'vue'
+import {
+  activeDateRange,
+  activeFilter,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   CashTransactionItem,
@@ -10,14 +16,17 @@ import type {
 } from '../../shared/types'
 import type { TransactionSortState } from '../composables/useTransactions'
 import TransactionFilterFields from './TransactionFilterFields.vue'
+import {
+  CASH_TRANSACTION_STATUS_LABELS,
+  CATEGORY_DIRECTION_LABELS,
+} from '../../shared/config'
 
-defineProps<{
+const props = defineProps<{
   columns: TableColumn<CashTransactionItem>[]
   transactions: CashTransactionItem[]
   isPending: boolean
   totalItems: number
   funds: FundItem[]
-  activeFiltersCount: number
 }>()
 
 const page = defineModel<number>('page', { required: true })
@@ -37,9 +46,15 @@ const search = defineModel<string>('search', { required: true })
 
 const emit = defineEmits<{
   rowClick: [tx: CashTransactionItem]
-  openFilter: []
   resetFilters: []
 }>()
+
+const activeFilters = computed(() => [
+  ...activeFilter('Arah', directionFilter, CATEGORY_DIRECTION_LABELS),
+  ...activeFilter('Status', statusFilter, CASH_TRANSACTION_STATUS_LABELS),
+  ...activeFilter('Pos Dana', fundFilter, props.funds),
+  ...activeDateRange('Tanggal', dateRange),
+])
 </script>
 
 <template>
@@ -53,6 +68,7 @@ const emit = defineEmits<{
     :page-size="pageSize"
     :sort="sort"
     item-label="transaksi kas"
+    :active-filters="activeFilters"
     @update:page="page = $event"
     @update:page-size="pageSize = $event"
     @update:sort="sort = $event"
@@ -65,70 +81,26 @@ const emit = defineEmits<{
         v-model:fund-id="fundFilter"
         v-model:date-range="dateRange"
         :funds="funds"
-        inline
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
         v-model="search"
-        class="sm:w-44"
         label="Cari nomor bukti atau uraian"
       />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
-        data-testid="transactions-mobile-filter"
-        @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        v-model="search"
-        class="w-full"
-        label="Cari nomor bukti atau uraian"
-      />
-    </template>
-
-    <template #mobile-chips>
-      <div
-        v-if="activeFiltersCount"
-        class="flex flex-wrap gap-2"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('resetFilters')"
-        >
-          Atur Ulang Filter ({{ activeFiltersCount }})
-        </Button>
-      </div>
     </template>
 
     <template #empty>
       <DataTableEmpty
         :message="
-          activeFiltersCount || search
+          activeFilters.length || search
             ? 'Tidak ada transaksi kas yang cocok dengan filter saat ini.'
             : 'Belum ada transaksi kas harian. Gunakan tombol Tambah untuk mencatat pemasukan atau pengeluaran.'
         "
       >
         <Button
-          v-if="activeFiltersCount || search"
+          v-if="activeFilters.length || search"
           type="button"
           variant="outline"
           @click="emit('resetFilters')"

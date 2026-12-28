@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterButton,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { SavingsRecapItem, TableColumn } from '../../shared/types'
 import SavingsRecapFilterFields from './SavingsRecapFilterFields.vue'
@@ -50,38 +54,18 @@ const emit = defineEmits<{
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
         v-model="search"
-        class="sm:w-44"
         label="Cari nama atau NIS siswa"
       />
     </template>
 
     <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
+      <FilterButton
+        :count="activeFiltersCount"
         data-testid="savings-recap-mobile-filter"
         @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        v-model="search"
-        class="w-full"
-        label="Cari nama atau NIS siswa"
       />
     </template>
 

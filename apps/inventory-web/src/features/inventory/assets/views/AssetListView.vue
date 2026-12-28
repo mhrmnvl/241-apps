@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
+  activeFilter,
   confirmedDelete,
   DataTable,
   DataTableEmpty,
@@ -51,6 +52,13 @@ const tableColumns = computed(() =>
       confirmedDelete(() => deleteMutation.mutateAsync(asset.id))(callbacks),
   }),
 )
+
+const activeFilters = computed(() => [
+  ...activeFilter('Kategori', categoryId, metadata.value.categories, 'all'),
+  ...activeFilter('Lokasi', locationId, metadata.value.locations, 'all'),
+  ...activeFilter('Status', statusId, metadata.value.statuses, 'all'),
+  ...activeFilter('Kondisi', conditionId, metadata.value.conditions, 'all'),
+])
 </script>
 
 <template>
@@ -80,6 +88,9 @@ const tableColumns = computed(() =>
       :page-size="pageSize"
       :is-loading="isPending"
       item-label="aset"
+      :active-filters="
+        can('inventory-reference-data.read') ? activeFilters : undefined
+      "
       @update:page="page = $event"
       @update:page-size="pageSize = $event"
     >
@@ -95,7 +106,7 @@ const tableColumns = computed(() =>
           :metadata="metadata"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari aset"

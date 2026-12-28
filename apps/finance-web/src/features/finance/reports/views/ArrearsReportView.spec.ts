@@ -333,6 +333,7 @@ describe('ArrearsReportView', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('2 / 2')
 
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     await wrapper
       .get('[data-testid="arrears-payer-kind-filter"]')
       .setValue('STUDENT')
@@ -432,6 +433,7 @@ describe('ArrearsReportView', () => {
     })
     vi.mocked(reportsApi.getArrears).mockReturnValueOnce(pendingRefetch)
 
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     await wrapper
       .get('[data-testid="arrears-payer-kind-filter"]')
       .setValue('APPLICANT')
@@ -578,6 +580,7 @@ describe('ArrearsReportView', () => {
     expect(reportsApi.getArrears).toHaveBeenCalledWith(
       expect.objectContaining({ studentStatus: 'GRADUATED' }),
     )
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     const statusSelect = wrapper.get(
       '[data-testid="arrears-student-status-filter"]',
     )

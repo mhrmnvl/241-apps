@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FilterDialog, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Download, Layers, Plus } from '@lucide/vue'
@@ -7,7 +7,6 @@ import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { StudentBillItem } from '../../shared/types'
 import { createBillColumns } from '../components/billColumns'
-import BillFilterFields from '../components/BillFilterFields.vue'
 import BillsTable from '../components/BillsTable.vue'
 import BulkSppDialog from '../components/BulkSppDialog.vue'
 import IssueBillDialog from '../components/IssueBillDialog.vue'
@@ -116,30 +115,10 @@ const columns = computed(() =>
       :funds="state.funds.value"
       :academic-years="state.academicYears.value"
       :grades="state.grades.value"
-      :active-filters-count="state.activeFiltersCount.value"
-      @open-filter="dialogs.filterOpen.value = true"
       @reset-filters="state.resetFilters"
       @row-click="openDetail"
     />
     <template #dialogs>
-      <FilterDialog
-        v-model:open="dialogs.filterOpen.value"
-        title="Filter Tagihan & Tunggakan"
-        description="Saring daftar tagihan berdasarkan pos dana, tahun ajaran, status, jatuh tempo, dan saldo awal."
-        @reset="state.resetFilters"
-      >
-        <BillFilterFields
-          v-model:fund-id="state.fundFilter.value"
-          v-model:academic-year-id="state.academicYearFilter.value"
-          v-model:grade-id="state.gradeFilter.value"
-          v-model:status="state.statusFilter.value"
-          v-model:overdue-only="state.overdueOnlyFilter.value"
-          v-model:opening-balance="state.openingBalanceFilter.value"
-          :funds="state.funds.value"
-          :academic-years="state.academicYears.value"
-          :grades="state.grades.value"
-        />
-      </FilterDialog>
       <IssueBillDialog
         v-model:open="dialogs.issueDialogOpen.value"
         :fee-types="state.feeTypes.value"

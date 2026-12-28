@@ -1,46 +1,49 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { TableColumn } from '@mts241alikhlash/ui'
-import { ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
-  FilterDialog,
   SearchInput,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import type { SemesterRef } from '@/features/counseling/references/types'
+import {
+  ACTIVITY_CATEGORY_LABELS,
+  ACTIVITY_STATUS_LABELS,
+} from '@/shared/labels'
 import type { Activity, ActivityCategory, ActivityStatus } from '../types'
 import ActivitiesFilterControls from './ActivitiesFilterControls.vue'
 
-defineProps<{
+const props = defineProps<{
   columns: TableColumn<Activity>[]
   activities: Activity[]
   totalItems: number
-  page: number
-  pageSize: number
-  sort: { id: string; desc: boolean } | null
-  search: string
-  category: ActivityCategory | 'ALL'
-  semesterId: string
-  status: ActivityStatus | 'ALL'
   semesters: readonly SemesterRef[]
   isLoading: boolean
 }>()
 
 const emit = defineEmits<{
-  'update:page': [value: number]
-  'update:pageSize': [value: number]
-  'update:sort': [value: { id: string; desc: boolean } | null]
-  'update:search': [value: string]
-  'update:category': [value: ActivityCategory | 'ALL']
-  'update:semesterId': [value: string]
-  'update:status': [value: ActivityStatus | 'ALL']
   rowClick: [row: Activity]
-  resetFilters: []
 }>()
 
-const filterOpen = ref(false)
+const page = defineModel<number>('page', { required: true })
+const pageSize = defineModel<number>('pageSize', { required: true })
+const sort = defineModel<{ id: string; desc: boolean } | null>('sort', {
+  required: true,
+})
+const search = defineModel<string>('search', { required: true })
+const category = defineModel<ActivityCategory | 'ALL'>('category', {
+  required: true,
+})
+const semesterId = defineModel<string>('semesterId', { required: true })
+const status = defineModel<ActivityStatus | 'ALL'>('status', { required: true })
+
+const activeFilters = computed(() => [
+  ...activeFilter('Kategori', category, ACTIVITY_CATEGORY_LABELS),
+  ...activeFilter('Semester', semesterId, props.semesters),
+  ...activeFilter('Status', status, ACTIVITY_STATUS_LABELS),
+])
 </script>
 
 <template>
@@ -54,50 +57,25 @@ const filterOpen = ref(false)
     :sort="sort"
     :is-loading="isLoading"
     item-label="kegiatan"
-    @update:page="emit('update:page', $event)"
-    @update:page-size="emit('update:pageSize', $event)"
-    @update:sort="emit('update:sort', $event)"
+    :active-filters="activeFilters"
+    @update:page="page = $event"
+    @update:page-size="pageSize = $event"
+    @update:sort="sort = $event"
     @row-click="emit('rowClick', $event)"
   >
     <template #filters>
       <ActivitiesFilterControls
-        :category="category"
-        :semester-id="semesterId"
-        :status="status"
+        v-model:category="category"
+        v-model:semester-id="semesterId"
+        v-model:status="status"
         :semesters="semesters"
-        @update:category="emit('update:category', $event)"
-        @update:semester-id="emit('update:semesterId', $event)"
-        @update:status="emit('update:status', $event)"
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
-        :model-value="search"
-        placeholder="Cari judul, lokasi, PIC..."
-        class="w-48"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="shrink-0"
-        @click="filterOpen = true"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        :model-value="search"
-        placeholder="Cari judul, lokasi, PIC..."
-        class="w-full"
-        @update:model-value="emit('update:search', $event ?? '')"
+        v-model="search"
+        label="Cari judul, lokasi, PIC"
       />
     </template>
 
@@ -105,22 +83,4 @@ const filterOpen = ref(false)
       <DataTableEmpty message="Belum ada arsip kegiatan kesantrian." />
     </template>
   </DataTable>
-
-  <FilterDialog
-    v-model:open="filterOpen"
-    title="Filter Arsip Kegiatan"
-    description="Saring kegiatan berdasarkan kategori, semester, dan status."
-    @reset="emit('resetFilters')"
-  >
-    <ActivitiesFilterControls
-      :category="category"
-      :semester-id="semesterId"
-      :status="status"
-      :semesters="semesters"
-      full-width
-      @update:category="emit('update:category', $event)"
-      @update:semester-id="emit('update:semesterId', $event)"
-      @update:status="emit('update:status', $event)"
-    />
-  </FilterDialog>
 </template>

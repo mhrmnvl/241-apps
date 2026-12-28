@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FilterDialog, PageCard } from '@mts241alikhlash/ui'
+import { PageCard } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -15,7 +15,6 @@ import type {
   ArrearsPayerItem,
   StudentBillsReportQuery,
 } from '../../shared/types'
-import ArrearsFilterFields from '../components/ArrearsFilterFields.vue'
 import ArrearsListTab from '../components/ArrearsListTab.vue'
 import ArrearsProgressTab from '../components/ArrearsProgressTab.vue'
 import ReportActions from '../components/ReportActions.vue'
@@ -39,7 +38,6 @@ const {
   gradeOptions,
   asOfDate,
   search,
-  activeFiltersCount,
   resetFilters,
   report,
   items,
@@ -53,7 +51,6 @@ const {
 
 const { printReport } = usePrintReport()
 const activeTab = ref('arrears')
-const filterOpen = ref(false)
 const detailOpen = ref(false)
 const selectedUserId = ref<string | null>(null)
 
@@ -156,7 +153,6 @@ const selectedFundLabel = computed(() => {
               :columns="columns"
               :is-fetching="isFetching"
               :is-error="isError"
-              :active-filters-count="activeFiltersCount"
               :funds="funds"
               :academic-years="academicYears"
               :grade-options="gradeOptions"
@@ -164,7 +160,6 @@ const selectedFundLabel = computed(() => {
               :selected-fund-label="selectedFundLabel"
               @refetch="() => void refetch()"
               @reset-filters="resetFilters"
-              @open-filter="filterOpen = true"
               @row-click="openStudentDetail"
             />
           </TabsContent>
@@ -181,25 +176,6 @@ const selectedFundLabel = computed(() => {
     </Tabs>
 
     <template #dialogs>
-      <FilterDialog
-        v-model:open="filterOpen"
-        title="Filter Tunggakan & Piutang"
-        description="Saring laporan piutang berdasarkan kategori pembayar, pos dana, tahun ajaran, jatuh tempo, dan tanggal."
-        @reset="resetFilters"
-      >
-        <ArrearsFilterFields
-          v-model:payer-kind="payerKindFilter"
-          v-model:student-status="studentStatusFilter"
-          v-model:fund-id="fundFilter"
-          v-model:academic-year-id="academicYearFilter"
-          v-model:overdue-only="overdueOnlyFilter"
-          v-model:grade-name="gradeFilter"
-          v-model:as-of-date="asOfDate"
-          :funds="funds"
-          :academic-years="academicYears"
-          :grade-options="gradeOptions"
-        />
-      </FilterDialog>
       <StudentBillsDetailDialog
         v-model:open="detailOpen"
         :user-id="selectedUserId"

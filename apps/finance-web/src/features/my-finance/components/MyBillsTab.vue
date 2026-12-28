@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -74,22 +74,11 @@ const emit = defineEmits<{
     </template>
 
     <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
+      <FilterButton
+        :count="activeFiltersCount"
         data-testid="my-bills-mobile-filter"
         @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
+      />
     </template>
 
     <template #mobile-chips>

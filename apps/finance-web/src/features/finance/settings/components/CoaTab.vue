@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
   SearchInput,
@@ -9,6 +10,7 @@ import {
 import type { AccountItem } from '../../shared/types'
 import { createCoaColumns } from './coaColumns'
 import CoaFilterFields from './CoaFilterFields.vue'
+import { ACCOUNT_TYPE_LABELS, NORMAL_BALANCE_LABELS } from '../../shared/config'
 
 const props = defineProps<{
   accounts: AccountItem[]
@@ -60,6 +62,19 @@ const columns = computed(() =>
     onDelete: (acc) => props.deleteAccount(acc),
   }),
 )
+
+const activeFilters = computed(() => [
+  ...activeFilter('Tipe', typeFilter, ACCOUNT_TYPE_LABELS),
+  ...activeFilter('Saldo Normal', normalBalanceFilter, NORMAL_BALANCE_LABELS),
+  ...activeFilter('Jenis', kindFilter, {
+    POSTING: 'Posting',
+    HEADER: 'Header',
+  }),
+  ...activeFilter('Status', statusFilter, {
+    ACTIVE: 'Aktif',
+    INACTIVE: 'Nonaktif',
+  }),
+])
 </script>
 
 <template>
@@ -78,6 +93,7 @@ const columns = computed(() =>
       :data="filteredAccounts"
       :is-loading="isLoading"
       item-label="akun COA"
+      :active-filters="activeFilters"
     >
       <template #filters>
         <CoaFilterFields
@@ -88,29 +104,9 @@ const columns = computed(() =>
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-44"
-          label="Cari kode atau nama akun"
-        />
-      </template>
-
-      <template #mobile-filter>
-        <CoaFilterFields
-          v-model:type-filter="typeFilter"
-          v-model:normal-balance-filter="normalBalanceFilter"
-          v-model:kind-filter="kindFilter"
-          v-model:status-filter="statusFilter"
-          compact
-          type-test-id="coa-mobile-type-filter"
-        />
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
           label="Cari kode atau nama akun"
         />
       </template>

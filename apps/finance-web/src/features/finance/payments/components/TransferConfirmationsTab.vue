@@ -91,7 +91,7 @@ const columns = computed(() =>
           data-testid="transfer-status-filter"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari no. konfirmasi, nama, atau NIS"

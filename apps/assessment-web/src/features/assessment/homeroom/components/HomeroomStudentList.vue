@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, h } from 'vue'
-import { Filter } from '@lucide/vue'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import {
   ActionCell,
   DataTable,
   DataTableEmpty,
   type DataTableColumnDef,
+  FilterButton,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   ClassroomScopeFilters,
   type ScopedClassroom,
@@ -143,14 +142,7 @@ const emptyMessage = computed(() => {
       />
     </template>
     <template #mobile-filter>
-      <Button
-        variant="outline"
-        class="shrink-0"
-        @click="emit('openFilter')"
-      >
-        <Filter />
-        Filter
-      </Button>
+      <FilterButton @click="emit('openFilter')" />
     </template>
     <template #empty>
       <DataTableEmpty :message="emptyMessage" />

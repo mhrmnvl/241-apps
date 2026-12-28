@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -140,29 +141,14 @@ const columns = computed(() =>
           v-model:active-filter="activeFilter"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          placeholder="Cari kode, pasal, judul..."
-          class="w-44"
+          label="Cari kode, pasal, judul"
         />
       </template>
       <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" /> Filter
-        </Button>
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          placeholder="Cari kode, pasal, judul..."
-          class="w-full"
-        />
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty

@@ -17,7 +17,6 @@ defineProps<{
   grades: NamedOption[]
   hideSubject?: boolean
   hideStatus?: boolean
-  fullWidth?: boolean
 }>()
 
 const subjectId = defineModel<string>('subjectId', { required: true })
@@ -32,7 +31,7 @@ const id = useId()
     v-if="!hideSubject"
     label="Mata Pelajaran"
     :for="`${id}-subject`"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
+    class="w-fit min-w-44 max-w-64"
     floating
   >
     <Select v-model="subjectId">
@@ -57,7 +56,7 @@ const id = useId()
   <FloatingLabelField
     label="Tingkat"
     :for="`${id}-grade`"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
+    class="w-fit min-w-28"
     floating
   >
     <Select v-model="gradeId">
@@ -83,7 +82,7 @@ const id = useId()
     v-if="!hideStatus"
     label="Status"
     :for="`${id}-status`"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
+    class="w-fit min-w-28"
     floating
   >
     <Select v-model="status">

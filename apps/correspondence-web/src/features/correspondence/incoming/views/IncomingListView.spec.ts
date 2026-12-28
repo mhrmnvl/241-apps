@@ -317,6 +317,7 @@ describe('IncomingListView', () => {
       }),
     )
 
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     const selects = wrapper.findAllComponents(selectStub)
     const urgencySelect = selects.find(
       (comp) => comp.attributes('data-testid') === 'urgency-filter-select',

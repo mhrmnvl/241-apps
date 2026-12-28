@@ -28,7 +28,7 @@ const model = defineModel<string>()
       :model-value="model"
       type="search"
       :aria-label="label"
-      placeholder="Cari"
+      :placeholder="label"
       class="pl-8 [&::-webkit-search-cancel-button]:appearance-none"
       @update:model-value="model = String($event)"
     />

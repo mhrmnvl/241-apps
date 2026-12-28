@@ -171,7 +171,7 @@ watch(isFormOpen, (open) => {
       </template>
       <template
         v-if="state.canReadAll.value"
-        #header-right
+        #search
       >
         <SearchInput
           v-model="searchInput"

@@ -81,7 +81,7 @@ const roleFilterModel = computed({
           :options="roleOptions"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchInput"
           label="Cari pengguna"

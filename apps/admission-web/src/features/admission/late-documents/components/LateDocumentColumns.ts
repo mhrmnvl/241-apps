@@ -9,6 +9,7 @@ import { jakartaDaysUntil } from '@/shared/format'
 import type {
   LateDocumentRowDto,
   LateDocumentStatus,
+  LateDocumentStatusFilter,
   LateDocumentUrgency,
 } from '../types'
 
@@ -19,6 +20,11 @@ export const STATUS_LABELS: Record<LateDocumentStatus, string> = {
   PENDING: 'Menunggu pemeriksaan',
   REJECTED: 'Ditolak',
   APPROVED: 'Lengkap',
+}
+
+export const STATUS_FILTER_LABELS: Record<LateDocumentStatusFilter, string> = {
+  OPEN: 'Belum lengkap',
+  ...STATUS_LABELS,
 }
 
 const URGENCY_TEXT_CLASS: Record<LateDocumentUrgency, string> = {

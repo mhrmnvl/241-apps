@@ -81,14 +81,6 @@ function openDetail(row: Incident) {
   void router.push(`/incidents/${row.id}`)
 }
 
-function resetFilters() {
-  classroomId.value = 'ALL'
-  semesterId.value = 'ALL'
-  severity.value = 'ALL'
-  status.value = 'ALL'
-  studentId.value = ''
-}
-
 const columns = computed(() =>
   createIncidentColumns({
     kind: kind.value,
@@ -160,7 +152,6 @@ const columns = computed(() =>
       :semesters="semesters"
       :is-loading="isPending"
       @row-click="openDetail"
-      @reset-filters="resetFilters"
     />
     <template #dialogs>
       <IncidentsDialogs

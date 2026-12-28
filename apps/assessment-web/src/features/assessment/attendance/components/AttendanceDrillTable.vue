@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, h } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
   ActionCell,
   DataTable,
   DataTableEmpty,
   type DataTableColumnDef,
+  FilterButton,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import { AcademicPeriodFilter, type Semester } from '@/features/lookup/semester'
 import type { ClassroomDrillRow, GradeDrillRow } from '../types'
 
@@ -123,14 +122,7 @@ const classroomColumns = computed<DataTableColumnDef<ClassroomDrillRow>[]>(
       />
     </template>
     <template #mobile-filter>
-      <Button
-        variant="outline"
-        class="shrink-0"
-        @click="emit('openFilter')"
-      >
-        <Filter class="size-4" />
-        Filter
-      </Button>
+      <FilterButton @click="emit('openFilter')" />
     </template>
     <template #empty>
       <DataTableEmpty :message="emptyMessage" />

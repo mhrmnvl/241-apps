@@ -2,13 +2,12 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDownCircle, ArrowUpCircle } from '@lucide/vue'
-import { FilterDialog, PageCard } from '@mts241alikhlash/ui'
+import { PageCard } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import SavingsAccountSummaryCard from '../components/SavingsAccountSummaryCard.vue'
 import SavingsDetailStatusAlerts from '../components/SavingsDetailStatusAlerts.vue'
 import { createSavingsLedgerColumns } from '../components/savingsLedgerColumns'
-import SavingsLedgerFilterFields from '../components/SavingsLedgerFilterFields.vue'
 import SavingsLedgerTable from '../components/SavingsLedgerTable.vue'
 import StudentSavingsDetailDialogs from '../components/StudentSavingsDetailDialogs.vue'
 import { useSavingsDetailDialogs } from '../composables/useSavingsDetailDialogs'
@@ -28,7 +27,6 @@ const {
   typeFilter,
   statusFilter,
   dateRange,
-  activeFiltersCount,
   resetFilters,
   accountMeta,
   transactions,
@@ -139,8 +137,6 @@ const columns = computed(() =>
         :transactions="transactions"
         :is-fetching="isFetching"
         :total-items="totalItems"
-        :active-filters-count="activeFiltersCount"
-        @open-filter="dialogs.filterOpen.value = true"
         @reset-filters="resetFilters"
         @row-click="dialogs.openSlip"
       />
@@ -173,18 +169,6 @@ const columns = computed(() =>
         @void-submit="dialogs.handleVoid"
         @close-void="dialogs.voidTarget.value = null"
       />
-      <FilterDialog
-        v-model:open="dialogs.filterOpen.value"
-        title="Filter Mutasi Tabungan"
-        description="Saring mutasi tabungan berdasarkan jenis, status, dan rentang tanggal."
-        @reset="resetFilters"
-      >
-        <SavingsLedgerFilterFields
-          v-model:type="typeFilter"
-          v-model:status="statusFilter"
-          v-model:date-range="dateRange"
-        />
-      </FilterDialog>
     </template>
   </PageCard>
 </template>

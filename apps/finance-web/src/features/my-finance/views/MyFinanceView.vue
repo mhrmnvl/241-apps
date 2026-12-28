@@ -23,7 +23,6 @@ provide(MY_FINANCE_KEY, state)
 
 const billFilterOpen = ref(false)
 const paymentFilterOpen = ref(false)
-const savingsFilterOpen = ref(false)
 const selectedBill = ref<StudentBillItem | null>(null)
 const billDetailOpen = ref(false)
 const receiptPaymentId = ref<string | null>(null)
@@ -121,7 +120,6 @@ const savingsColumns = computed(() => createMySavingsColumns())
       :savings-columns="savingsColumns"
       @open-bill-filter="billFilterOpen = true"
       @open-payment-filter="paymentFilterOpen = true"
-      @open-savings-filter="savingsFilterOpen = true"
       @open-bill-detail="openBillDetail"
       @open-receipt="openReceipt"
       @open-transfer-dialog="openTransferDialog"
@@ -135,7 +133,6 @@ const savingsColumns = computed(() => createMySavingsColumns())
       <MyFinanceDialogs
         v-model:bill-filter-open="billFilterOpen"
         v-model:payment-filter-open="paymentFilterOpen"
-        v-model:savings-filter-open="savingsFilterOpen"
         v-model:bill-detail-open="billDetailOpen"
         v-model:receipt-open="receiptOpen"
         v-model:transfer-dialog-open="state.transferDialogOpen.value"
@@ -143,9 +140,6 @@ const savingsColumns = computed(() => createMySavingsColumns())
         v-model:bill-schedule-filter="state.billScheduleFilter.value"
         v-model:payment-status-filter="state.paymentStatusFilter.value"
         v-model:payment-date-range="state.paymentDateRange.value"
-        v-model:savings-type-filter="state.savingsTypeFilter.value"
-        v-model:savings-status-filter="state.savingsStatusFilter.value"
-        v-model:savings-date-range="state.savingsDateRange.value"
         :selected-bill="selectedBill"
         :receipt-payment-id="receiptPaymentId"
         :bank-accounts="state.bankAccounts.value"
@@ -156,7 +150,6 @@ const savingsColumns = computed(() => createMySavingsColumns())
         :transfer-dialog-error="transferDialogError"
         @reset-bill-filters="state.resetBillFilters"
         @reset-payment-filters="state.resetPaymentFilters"
-        @reset-savings-filters="state.resetSavingsFilters"
         @submit-transfer-confirmation="handleSubmitTransferConfirmation"
       />
     </template>

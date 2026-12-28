@@ -1,53 +1,54 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { TableColumn } from '@mts241alikhlash/ui'
-import { ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
-  FilterDialog,
   SearchInput,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import type {
   ClassroomRef,
   SemesterRef,
 } from '@/features/counseling/references/types'
+import {
+  GATE_PASS_DIRECTION_LABELS,
+  GATE_PASS_STATUS_LABELS,
+} from '@/shared/labels'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type { GatePass, GatePassDirection, GatePassStatus } from '../types'
 import GatePassesFilterControls from './GatePassesFilterControls.vue'
 
-defineProps<{
+const props = defineProps<{
   columns: TableColumn<GatePass>[]
   gatePasses: GatePass[]
   totalItems: number
-  page: number
-  pageSize: number
-  sort: { id: string; desc: boolean } | null
-  search: string
-  direction: GatePassDirection | 'ALL'
-  status: GatePassStatus | 'ALL'
-  classroomId: string
-  semesterId: string
-  passDate: string
   classrooms: readonly ClassroomRef[]
   semesters: readonly SemesterRef[]
   isLoading: boolean
 }>()
 
-const emit = defineEmits<{
-  'update:page': [value: number]
-  'update:pageSize': [value: number]
-  'update:sort': [value: { id: string; desc: boolean } | null]
-  'update:search': [value: string]
-  'update:direction': [value: GatePassDirection | 'ALL']
-  'update:status': [value: GatePassStatus | 'ALL']
-  'update:classroomId': [value: string]
-  'update:semesterId': [value: string]
-  'update:passDate': [value: string]
-  resetFilters: []
-}>()
+const page = defineModel<number>('page', { required: true })
+const pageSize = defineModel<number>('pageSize', { required: true })
+const sort = defineModel<{ id: string; desc: boolean } | null>('sort', {
+  required: true,
+})
+const search = defineModel<string>('search', { required: true })
+const direction = defineModel<GatePassDirection | 'ALL'>('direction', {
+  required: true,
+})
+const status = defineModel<GatePassStatus | 'ALL'>('status', { required: true })
+const classroomId = defineModel<string>('classroomId', { required: true })
+const semesterId = defineModel<string>('semesterId', { required: true })
+const passDate = defineModel<string>('passDate', { required: true })
 
-const filterOpen = ref(false)
+const activeFilters = computed(() => [
+  ...activeFilter('Jenis izin', direction, GATE_PASS_DIRECTION_LABELS),
+  ...activeFilter('Status', status, GATE_PASS_STATUS_LABELS),
+  ...activeFilter('Kelas', classroomId, props.classrooms),
+  ...activeFilter('Semester', semesterId, props.semesters),
+  ...activeFilter('Tanggal izin', passDate, formatDate, ''),
+])
 </script>
 
 <template>
@@ -61,54 +62,27 @@ const filterOpen = ref(false)
     :sort="sort"
     :is-loading="isLoading"
     item-label="izin keluar-masuk"
-    @update:page="emit('update:page', $event)"
-    @update:page-size="emit('update:pageSize', $event)"
-    @update:sort="emit('update:sort', $event)"
+    :active-filters="activeFilters"
+    @update:page="page = $event"
+    @update:page-size="pageSize = $event"
+    @update:sort="sort = $event"
   >
     <template #filters>
       <GatePassesFilterControls
-        :direction="direction"
-        :status="status"
-        :classroom-id="classroomId"
-        :semester-id="semesterId"
-        :pass-date="passDate"
+        v-model:direction="direction"
+        v-model:status="status"
+        v-model:classroom-id="classroomId"
+        v-model:semester-id="semesterId"
+        v-model:pass-date="passDate"
         :classrooms="classrooms"
         :semesters="semesters"
-        @update:direction="emit('update:direction', $event)"
-        @update:status="emit('update:status', $event)"
-        @update:classroom-id="emit('update:classroomId', $event)"
-        @update:semester-id="emit('update:semesterId', $event)"
-        @update:pass-date="emit('update:passDate', $event)"
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
-        :model-value="search"
-        placeholder="Cari no. izin, siswa, alasan..."
-        class="w-48"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="shrink-0"
-        @click="filterOpen = true"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        :model-value="search"
-        placeholder="Cari no. izin, siswa, alasan..."
-        class="w-full"
-        @update:model-value="emit('update:search', $event ?? '')"
+        v-model="search"
+        label="Cari no. izin, siswa, alasan"
       />
     </template>
 
@@ -116,27 +90,4 @@ const filterOpen = ref(false)
       <DataTableEmpty message="Belum ada catatan izin keluar-masuk siswa." />
     </template>
   </DataTable>
-
-  <FilterDialog
-    v-model:open="filterOpen"
-    title="Filter Izin Keluar-Masuk"
-    description="Saring catatan izin berdasarkan jenis, status, kelas, semester, dan tanggal."
-    @reset="emit('resetFilters')"
-  >
-    <GatePassesFilterControls
-      :direction="direction"
-      :status="status"
-      :classroom-id="classroomId"
-      :semester-id="semesterId"
-      :pass-date="passDate"
-      :classrooms="classrooms"
-      :semesters="semesters"
-      full-width
-      @update:direction="emit('update:direction', $event)"
-      @update:status="emit('update:status', $event)"
-      @update:classroom-id="emit('update:classroomId', $event)"
-      @update:semester-id="emit('update:semesterId', $event)"
-      @update:pass-date="emit('update:passDate', $event)"
-    />
-  </FilterDialog>
 </template>

@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterButton,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   AcademicYearRefItem,
@@ -49,38 +53,18 @@ const emit = defineEmits<{
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
         v-model="search"
         label="Cari nama rencana atau tahun ajaran"
-        class="sm:w-56"
       />
     </template>
 
     <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
+      <FilterButton
+        :count="activeFiltersCount"
         data-testid="budgets-mobile-filter"
         @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        v-model="search"
-        label="Cari nama rencana atau tahun ajaran"
-        class="w-full"
       />
     </template>
 

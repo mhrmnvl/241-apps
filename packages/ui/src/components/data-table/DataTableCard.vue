@@ -2,37 +2,27 @@
 import { computed } from 'vue'
 import { FlexRender } from '@tanstack/vue-table'
 import type { RowData } from '@tanstack/vue-table'
+import { columnLabel, mainColumn } from './columnChoice'
 import { FIXED_COLUMNS, metaOf } from './columnSorting'
 import type { TableCellOf, TableRowOf } from './types'
 
 const props = defineProps<{ row: TableRowOf<TData> }>()
 
 const parts = computed(() => {
-  const cells = props.row.getVisibleCells()
+  const cells = props.row.getAllCells()
+  const main = mainColumn(cells.map((cell) => cell.column))
   const shown = cells.filter(
     (cell) =>
       !FIXED_COLUMNS.includes(cell.column.id) &&
       metaOf(cell.column.columnDef).mobile !== 'hide',
   )
-  const title =
-    shown.find((cell) => metaOf(cell.column.columnDef).mobile === 'title') ??
-    shown.find((cell) => metaOf(cell.column.columnDef).strong) ??
-    shown.at(0)
   return {
-    title,
-    details: shown.filter((cell) => cell !== title),
+    title: shown.find((cell) => cell.column === main),
+    details: shown.filter((cell) => cell.column !== main),
     actions: cells.find((cell) => cell.column.id === 'actions'),
     select: cells.find((cell) => cell.column.id === 'select'),
   }
 })
-
-function cellLabel(cell: TableCellOf<TData>): string {
-  const { header } = cell.column.columnDef
-  return (
-    metaOf(cell.column.columnDef).mobileLabel ??
-    (typeof header === 'string' ? header : cell.column.id)
-  )
-}
 
 function cellText(cell: TableCellOf<TData>): string | null {
   const { mobileValue } = metaOf(cell.column.columnDef)
@@ -91,7 +81,9 @@ function cellText(cell: TableCellOf<TData>): string | null {
         v-for="detail in parts.details"
         :key="detail.id"
       >
-        <dt class="text-muted-foreground">{{ cellLabel(detail) }}</dt>
+        <dt class="text-muted-foreground">
+          {{ columnLabel(detail.column) ?? detail.column.id }}
+        </dt>
         <dd class="min-w-0 break-words text-right">
           <template v-if="cellText(detail) !== null">{{
             cellText(detail)

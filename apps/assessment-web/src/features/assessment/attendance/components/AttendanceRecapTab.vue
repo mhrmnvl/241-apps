@@ -58,18 +58,10 @@ watch(search, () => {
       @update:page="page = $event"
       @update:page-size="changePageSize"
     >
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-48"
-          label="Cari nama siswa"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari nama siswa"
-          class="w-full"
         />
       </template>
       <template #empty>

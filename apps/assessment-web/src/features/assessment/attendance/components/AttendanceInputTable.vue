@@ -163,7 +163,7 @@ const tableData = computed(() => {
       </template>
       <template
         v-if="rows.length > 0"
-        #header-left
+        #actions
       >
         <div class="flex flex-wrap items-center gap-2">
           <Button
@@ -197,18 +197,10 @@ const tableData = computed(() => {
           </Select>
         </div>
       </template>
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-48"
-          label="Cari nama atau NIS"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari nama atau NIS"
-          class="w-full"
         />
       </template>
       <template

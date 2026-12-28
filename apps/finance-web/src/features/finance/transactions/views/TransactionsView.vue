@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { FilterDialog, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { Download, Plus } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import VoidReasonDialog from '../../shared/components/VoidReasonDialog.vue'
 import TransactionDetailDialog from '../components/TransactionDetailDialog.vue'
-import TransactionFilterFields from '../components/TransactionFilterFields.vue'
 import TransactionsTable from '../components/TransactionsTable.vue'
 import { createTransactionColumns } from '../components/transactionColumns'
 import { useTransactions } from '../composables/useTransactions'
@@ -109,27 +108,11 @@ const columns = computed(() =>
       :is-pending="state.isPending.value"
       :total-items="state.totalItems.value"
       :funds="state.funds.value"
-      :active-filters-count="state.activeFiltersCount.value"
       @row-click="dialogs.openDetail"
-      @open-filter="dialogs.filterOpen.value = true"
       @reset-filters="state.resetFilters"
     />
 
     <template #dialogs>
-      <FilterDialog
-        v-model:open="dialogs.filterOpen.value"
-        title="Filter Transaksi Kas"
-        description="Saring daftar transaksi berdasarkan arah, status, pos dana, dan tanggal."
-        @reset="state.resetFilters"
-      >
-        <TransactionFilterFields
-          v-model:direction="state.directionFilter.value"
-          v-model:status="state.statusFilter.value"
-          v-model:fund-id="state.fundFilter.value"
-          v-model:date-range="state.dateRange.value"
-          :funds="state.funds.value"
-        />
-      </FilterDialog>
       <TransactionDetailDialog
         v-model:open="dialogs.detailOpen.value"
         :transaction="dialogs.detailTx.value"

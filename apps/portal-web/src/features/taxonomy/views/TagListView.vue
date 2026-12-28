@@ -102,7 +102,7 @@ const columns = computed(() =>
       hide-per-page
       item-label="tag"
     >
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari tag"

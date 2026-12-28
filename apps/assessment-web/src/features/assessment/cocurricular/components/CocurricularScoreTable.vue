@@ -48,18 +48,10 @@ const shownStudents = computed(() =>
     item-label="siswa"
     hide-pagination
   >
-    <template #header-right>
-      <SearchInput
-        v-model="search"
-        class="sm:w-48"
-        label="Cari siswa"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         v-model="search"
         label="Cari siswa"
-        class="w-full"
       />
     </template>
     <template #empty>

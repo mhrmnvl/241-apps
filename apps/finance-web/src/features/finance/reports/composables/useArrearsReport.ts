@@ -131,18 +131,6 @@ export function useArrearsReport() {
     page.value = 1
   }
 
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (payerKindFilter.value !== 'ALL') count += 1
-    if (studentStatusFilter.value !== 'ALL') count += 1
-    if (fundFilter.value !== 'ALL') count += 1
-    if (academicYearFilter.value !== 'ALL') count += 1
-    if (overdueOnlyFilter.value !== 'ALL') count += 1
-    if (gradeFilter.value !== 'ALL') count += 1
-    if (asOfDate.value && asOfDate.value !== todayWib()) count += 1
-    return count
-  })
-
   const gradeOptions = computed(() => {
     const names = new Set<string>()
     for (const item of reportQuery.data.value?.items ?? []) {
@@ -177,7 +165,6 @@ export function useArrearsReport() {
     gradeOptions,
     asOfDate,
     search,
-    activeFiltersCount,
     resetFilters,
     report: reportQuery.data,
     items: filteredItems,

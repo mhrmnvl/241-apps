@@ -145,7 +145,7 @@ function handleCancel() {
       @update:page="page = $event"
       @update:page-size="pageSize = $event"
     >
-      <template #header-left>
+      <template #actions>
         <p class="text-sm text-muted-foreground">
           {{ selection.selectedCount.value }} unit dipilih
         </p>
@@ -159,7 +159,7 @@ function handleCancel() {
           Atur Ulang Pilihan
         </Button>
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari unit tersedia"

@@ -107,7 +107,7 @@ function confirmBulkDelete() {
     >
       <template
         v-if="canDelete && selectedCount > 0"
-        #header-left
+        #actions
       >
         <div class="flex items-center gap-2">
           <span class="text-sm text-muted-foreground">

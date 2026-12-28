@@ -124,18 +124,10 @@ const columns = createPackageSubjectColumns(openSubject)
       :row-clickable="() => true"
       @row-click="openSubject"
     >
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-48"
-          label="Cari mata pelajaran"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari mata pelajaran"
-          class="w-full"
         />
       </template>
       <template #empty>

@@ -269,8 +269,13 @@ describe('GatePassesView', () => {
     ])
     await flushPromises()
 
-    const directionTrigger = wrapper.find('[role="combobox"]')
-    await directionTrigger.trigger('keydown', { key: 'Enter' })
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
+    await flushPromises()
+    document.body
+      .querySelector('[role="dialog"] [role="combobox"]')
+      ?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      )
     await flushPromises()
 
     const filterOptionsText = document.body.textContent ?? ''
@@ -282,10 +287,10 @@ describe('GatePassesView', () => {
     await wrapper.find('[data-testid="add-gate-pass-button"]').trigger('click')
     await flushPromises()
 
-    const formDialog = document.body.querySelector(
-      '[data-slot="dialog-content"]',
-    )
-    expect(formDialog).not.toBeNull()
+    const formDialog = [
+      ...document.body.querySelectorAll('[data-slot="dialog-content"]'),
+    ].at(-1)
+    expect(formDialog?.textContent).toContain('Izin')
     expect(formDialog?.textContent).not.toContain('LATE_ENTRY')
 
     wrapper.unmount()

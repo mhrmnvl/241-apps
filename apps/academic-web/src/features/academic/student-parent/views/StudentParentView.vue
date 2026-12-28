@@ -186,7 +186,7 @@ watch(isFormOpen, (isOpen) => {
           @update:model-value="handlePrimaryChange"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchInput"
           label="Cari siswa atau orang tua"

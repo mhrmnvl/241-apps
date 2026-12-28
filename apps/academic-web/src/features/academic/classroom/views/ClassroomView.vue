@@ -136,7 +136,7 @@ watch(isFormOpen, (open) => {
           :options="academicYearOptions"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchKeyword"
           label="Cari kelas"

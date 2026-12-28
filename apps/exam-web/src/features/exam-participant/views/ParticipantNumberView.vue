@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter, Hash } from '@lucide/vue'
+import { Hash } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   SearchInput,
   ServiceUnavailable,
@@ -131,35 +132,17 @@ function resetFilters() {
               :classroom-options="state.classroomOptions.value"
             />
           </template>
-          <template #header-right>
-            <SearchInput
-              v-model="state.search.value"
-              class="sm:w-48"
-              label="Cari nama atau NIS"
-            />
-          </template>
-          <template #mobile-toolbar>
+          <template #search>
             <SearchInput
               v-model="state.search.value"
               label="Cari nama atau NIS"
-              class="w-full"
             />
           </template>
           <template #mobile-filter>
-            <Button
-              variant="outline"
-              class="relative shrink-0"
+            <FilterButton
+              :count="activeFiltersCount"
               @click="filterOpen = true"
-            >
-              <Filter class="size-4" />
-              Filter
-              <span
-                v-if="activeFiltersCount"
-                class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-              >
-                {{ activeFiltersCount }}
-              </span>
-            </Button>
+            />
           </template>
           <template #empty>
             <ServiceUnavailable

@@ -192,9 +192,7 @@ describe('AccountsView', () => {
     expect(wrapper.text()).toContain('Kas & Bank')
     expect(wrapper.text()).toContain('1101')
     expect(wrapper.text()).toContain('Beban ATK')
-    expect(
-      wrapper.find('[data-testid="coa-mobile-type-filter"]').exists(),
-    ).toBe(true)
+    expect(wrapper.find('[data-slot="filter-button"]').exists()).toBe(true)
 
     const sysCell = wrapper
       .findAllComponents(ActionCell)

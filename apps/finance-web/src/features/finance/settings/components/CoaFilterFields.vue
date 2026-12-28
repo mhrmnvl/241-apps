@@ -16,8 +16,6 @@ defineProps<{
   normalBalanceFilter: 'ALL' | AccountItem['normalBalance']
   kindFilter: 'ALL' | 'POSTING' | 'HEADER'
   statusFilter: 'ALL' | 'ACTIVE' | 'INACTIVE'
-  compact?: boolean
-  typeTestId?: string
 }>()
 
 const emit = defineEmits<{
@@ -37,8 +35,6 @@ const statusFieldId = useId()
   <FloatingLabelField
     label="Tipe"
     :for="typeFieldId"
-    :class="compact ? 'w-fit min-w-28' : 'w-fit min-w-32'"
-    :data-testid="typeTestId"
     floating
   >
     <Select
@@ -69,7 +65,6 @@ const statusFieldId = useId()
   <FloatingLabelField
     label="Saldo Normal"
     :for="balanceFieldId"
-    :class="compact ? 'w-fit min-w-28' : 'w-fit min-w-32'"
     floating
   >
     <Select
@@ -104,7 +99,6 @@ const statusFieldId = useId()
   <FloatingLabelField
     label="Jenis"
     :for="kindFieldId"
-    :class="compact ? 'w-fit min-w-24' : 'w-fit min-w-28'"
     floating
   >
     <Select
@@ -130,7 +124,6 @@ const statusFieldId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusFieldId"
-    :class="compact ? 'w-fit min-w-24' : 'w-fit min-w-28'"
     floating
   >
     <Select

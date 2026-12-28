@@ -5,6 +5,7 @@ import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -21,7 +22,6 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getActiveWaves } from '../../landing/api/landingPublicApi'
-import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { usePublicGrades } from '../../shared/composables/usePublicGrades'
 import { STATUS_LABELS } from '../../shared/constants'
 import { admissionKeys } from '../../shared/queryKeys'
@@ -155,25 +155,16 @@ function fillForm(): void {
           :waves="waves"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="search"
-          class="sm:w-48"
-          label="Cari nama atau no. daftar"
-          @update:model-value="search = $event ?? ''"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="search"
-          class="w-full"
           label="Cari nama atau no. daftar"
           @update:model-value="search = $event ?? ''"
         />
       </template>
       <template #mobile-filter>
-        <AdmissionMobileFilterButton
-          :active-count="activeFilterCount"
+        <FilterButton
+          :count="activeFilterCount"
           @click="filterOpen = true"
         />
       </template>

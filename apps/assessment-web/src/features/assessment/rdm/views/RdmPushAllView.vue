@@ -175,18 +175,9 @@ async function handleConfirmPush() {
           </Select>
         </FloatingLabelField>
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="state.search.value"
-          class="sm:w-48"
-          label="Cari mapel atau guru"
-          :disabled="!state.selectedClassroom.value"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="state.search.value"
-          class="w-full"
           label="Cari mapel atau guru"
           :disabled="!state.selectedClassroom.value"
         />

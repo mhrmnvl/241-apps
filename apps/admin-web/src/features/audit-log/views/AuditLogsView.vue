@@ -77,7 +77,7 @@ const columns = computed(() =>
           v-model:action="actionInput"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchInput"
           label="Cari kata kunci, IP, agent"

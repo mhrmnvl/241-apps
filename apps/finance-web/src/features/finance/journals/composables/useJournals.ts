@@ -133,16 +133,6 @@ export function useJournals() {
     dateRange.value = { start: '', end: '' }
   }
 
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (sourceTypeFilter.value !== 'ALL') count += 1
-    if (statusFilter.value !== 'ALL') count += 1
-    if (fundFilter.value !== 'ALL') count += 1
-    if (accountFilter.value !== 'ALL') count += 1
-    if (dateRange.value.start || dateRange.value.end) count += 1
-    return count
-  })
-
   return {
     canManageJournals,
     page,
@@ -153,7 +143,6 @@ export function useJournals() {
     fundFilter,
     accountFilter,
     dateRange,
-    activeFiltersCount,
     resetFilters,
     journals: computed(() => journalsQuery.data.value?.data ?? []),
     totalItems: computed(() => journalsQuery.data.value?.meta.total ?? 0),

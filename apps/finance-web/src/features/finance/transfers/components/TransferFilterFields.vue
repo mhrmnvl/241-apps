@@ -19,7 +19,6 @@ import type {
 defineProps<{
   cashAccounts: CashAccountItem[]
   funds: FundItem[]
-  inline?: boolean
 }>()
 
 const status = defineModel<'ALL' | 'POSTED' | 'VOIDED'>('status', {
@@ -41,7 +40,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select v-model="status">
@@ -67,7 +65,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Akun Kas"
     :for="cashId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select v-model="cashAccountId">
@@ -93,7 +90,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Pos Dana"
     :for="fundSelectId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select v-model="fundId">
@@ -117,9 +113,8 @@ const dateId = useId()
   </FloatingLabelField>
 
   <FloatingLabelField
-    :label="inline ? 'Tanggal' : 'Rentang Tanggal'"
+    label="Tanggal"
     :for="dateId"
-    :class="inline ? 'w-fit min-w-44' : undefined"
     floating
   >
     <DateRangePicker

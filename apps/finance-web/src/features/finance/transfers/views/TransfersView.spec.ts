@@ -289,9 +289,7 @@ describe('TransfersView', () => {
       wrapper.find('[data-testid="add-cash-transfer-button"]').exists(),
     ).toBe(false)
     expect(wrapper.findAllComponents(ActionCell)).toHaveLength(0)
-    expect(
-      wrapper.find('[data-testid="cash-transfers-mobile-filter"]').exists(),
-    ).toBe(true)
+    expect(wrapper.find('[data-slot="filter-button"]').exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -440,9 +438,7 @@ describe('TransfersView', () => {
     await fundTab!.trigger('mousedown')
     await flushPromises()
 
-    expect(
-      wrapper.find('[data-testid="fund-transfers-mobile-filter"]').exists(),
-    ).toBe(true)
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     expect(wrapper.text()).not.toContain('Tabungan Siswa')
 
     await wrapper

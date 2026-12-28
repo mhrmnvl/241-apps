@@ -34,7 +34,6 @@ export function useTransactionsDialogs(options: {
   )
   const voidTarget = ref<CashTransactionItem | null>(null)
   const voidError = ref<string | null>(null)
-  const filterOpen = ref(false)
 
   function openCreate() {
     void router.push({ name: 'finance-transaction-create' })
@@ -120,7 +119,6 @@ export function useTransactionsDialogs(options: {
     detailTx,
     voidTarget,
     voidError,
-    filterOpen,
     openCreate,
     openEdit,
     openDetail,

@@ -1,6 +1,6 @@
 import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, type Ref } from 'vue'
+import { computed, type Ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -77,6 +77,14 @@ export function useIncomingLetters() {
   const sort = useQueryState(
     'sort',
     querySort({ id: 'receivedDate', desc: true }),
+  )
+
+  watch(
+    [yearFilter, urgencyFilter, dispositionStatusFilter],
+    () => {
+      page.value = 1
+    },
+    { flush: 'sync' },
   )
 
   const yearOptions = computed(() => [
@@ -188,9 +196,6 @@ export function useIncomingLetters() {
       page.value = next
     },
     setPageSize: withPageReset(pageSize),
-    setYearFilter: withPageReset(yearFilter),
-    setUrgencyFilter: withPageReset(urgencyFilter),
-    setDispositionStatusFilter: withPageReset(dispositionStatusFilter),
     setSearch: withPageReset(search),
     setSort: withPageReset(sort),
     resetFilters: () => {

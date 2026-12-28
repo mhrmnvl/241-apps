@@ -12,7 +12,6 @@ defineProps<{
   kind: IncidentKind
   classrooms: readonly ClassroomRef[]
   semesters: readonly SemesterRef[]
-  fullWidth?: boolean
 }>()
 
 const classroomId = defineModel<string>('classroomId', { required: true })
@@ -34,14 +33,12 @@ const statusOptions = filterOptions('Semua status', INCIDENT_STATUS_LABELS)
       { value: 'ALL', label: 'Semua kelas' },
       ...classrooms.map((room) => ({ value: room.id, label: room.name })),
     ]"
-    :class="fullWidth && 'w-full'"
   />
 
   <SelectFilter
     v-model="semesterId"
     label="Semester"
     :options="semesterFilterOptions(semesters)"
-    :class="fullWidth && 'w-full'"
   />
 
   <SelectFilter
@@ -49,13 +46,11 @@ const statusOptions = filterOptions('Semua status', INCIDENT_STATUS_LABELS)
     v-model="severity"
     label="Tingkat"
     :options="severityOptions"
-    :class="fullWidth && 'w-full'"
   />
 
   <SelectFilter
     v-model="status"
     label="Status"
     :options="statusOptions"
-    :class="fullWidth && 'w-full'"
   />
 </template>

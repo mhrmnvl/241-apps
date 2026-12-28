@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter, Send, Undo2 } from '@lucide/vue'
+import { Send, Undo2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import {
   ConfirmDialog,
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
@@ -99,14 +100,7 @@ async function runConfirm() {
         />
       </template>
       <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter class="size-4" />
-          Filter
-        </Button>
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty :message="state.emptyMessage.value" />

@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T extends object">
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   SearchInput,
   type DataTableColumnDef,
 } from '@mts241alikhlash/ui'
@@ -59,31 +59,15 @@ function changePageSize(size: number) {
         @change-event="emit('changeEvent', $event)"
       />
     </template>
-    <template #header-right>
-      <SearchInput
-        :model-value="search"
-        class="sm:w-48"
-        label="Cari ruangan atau mapel"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         :model-value="search"
         label="Cari ruangan atau mapel"
-        class="w-full"
         @update:model-value="emit('update:search', $event ?? '')"
       />
     </template>
     <template #mobile-filter>
-      <Button
-        variant="outline"
-        class="shrink-0"
-        @click="emit('openFilter')"
-      >
-        <Filter class="size-4" />
-        Filter
-      </Button>
+      <FilterButton @click="emit('openFilter')" />
     </template>
     <template #mobile-chips>
       <div

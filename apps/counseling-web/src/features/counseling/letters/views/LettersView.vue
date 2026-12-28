@@ -47,13 +47,6 @@ function openPrint(row: LetterSummary) {
   void router.push(`/letters/${row.id}/print`)
 }
 
-function resetFilters() {
-  letterType.value = 'ALL'
-  status.value = 'ALL'
-  letterYear.value = 'ALL'
-  studentId.value = ''
-}
-
 const columns = computed(() =>
   createLetterColumns({
     canUpdate: canUpdate.value,
@@ -122,7 +115,6 @@ const columns = computed(() =>
       :total-items="totalItems"
       :is-loading="isPending"
       @row-click="openDetail"
-      @reset-filters="resetFilters"
     />
   </PageCard>
 </template>

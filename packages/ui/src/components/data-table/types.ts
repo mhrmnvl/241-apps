@@ -1,4 +1,5 @@
 import type { Cell, Column, Row, RowData } from '@tanstack/vue-table'
+import type { ActiveFilter } from '../activeFilter'
 import type {
   DataTableColumnDef,
   DataTableFeatures,
@@ -15,6 +16,7 @@ export interface DataTableProps<TData extends RowData> {
   totalItems?: number
   page?: number
   itemLabel?: string
+  activeFilters?: ActiveFilter[]
   filterColumn?: string
   filterPlaceholder?: string
   hidePerPage?: boolean
