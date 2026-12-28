@@ -34,11 +34,11 @@ export const schoolSchema = z.object({
       (v) =>
         /^\d{4}$/.test(v) &&
         Number(v) >= currentYear() - 5 &&
-        Number(v) <= currentYear(),
+        Number(v) <= currentYear() + 1,
       {
         error: (issue) =>
           issue.input
-            ? `Tahun lulus harus antara ${currentYear() - 5} dan ${currentYear()}`
+            ? `Tahun lulus harus antara ${currentYear() - 5} dan ${currentYear() + 1}`
             : 'Tahun lulus wajib diisi',
       },
     ),
