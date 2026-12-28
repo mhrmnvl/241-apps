@@ -24,12 +24,11 @@ test('one sign-in opens the app and signing out closes it', async ({
   await page.getByRole('button', { name: /Uji Otomatis/ }).click()
   await expect(page.getByRole('menu')).toContainText('Pegawai')
   await page.getByRole('menuitem', { name: 'Keluar' }).click()
-  await page.waitForURL(/\/login/)
+  const signInButton = page.getByRole('button', { name: 'Masuk', exact: true })
+  await expect(signInButton).toBeVisible()
 
   await page.goto(address('account', '/profile'))
-  await expect(
-    page.getByRole('button', { name: 'Masuk', exact: true }),
-  ).toBeVisible()
+  await expect(signInButton).toBeVisible()
 })
 
 test('a link to a page still leads there after the sign-in', async ({
