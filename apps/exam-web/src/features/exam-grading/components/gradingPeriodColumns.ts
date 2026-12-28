@@ -12,7 +12,7 @@ import { gradingProgressColumn } from './gradingProgressColumn'
 
 export const sumOf = (
   rows: GradingSchedule[],
-  key: 'sessions' | 'awaitingGrading',
+  key: 'sessions' | 'graded' | 'awaitingGrading',
 ) => rows.reduce((total, row) => total + row[key], 0)
 
 export const progressOfRows = (rows: GradingSchedule[]) =>
