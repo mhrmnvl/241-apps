@@ -9,6 +9,7 @@ import {
   STAMP,
 } from '../../src/records'
 import { CLASSROOM, PUPILS, SUBJECT } from '../../src/school'
+import { openScores } from '../../src/scores'
 import { openAs, openPage } from '../../src/session'
 import { watch } from '../../src/watch'
 
@@ -17,17 +18,6 @@ const NOTE = `Pertahankan ${STAMP}`
 const [FIRST, SECOND] = PUPILS
 
 test.describe.configure({ mode: 'serial' })
-
-async function openClass(page: Page, part?: string) {
-  const seen = watch(page)
-  await openPage(page, 'assessment', '/', seen)
-  await press(page, SUBJECT)
-  await press(page, 'Tingkat 7')
-  await page.getByRole('link', { name: `Kelas ${CLASSROOM}` }).click()
-  await page.getByRole('tab', { name: 'Penilaian' }).click()
-  if (part) await press(page, part)
-  await seen.settled()
-}
 
 async function enterScores(page: Page, scores: string[]) {
   const fields = page.getByRole('main').getByRole('spinbutton')
@@ -59,13 +49,13 @@ test('a teacher weighs, enters and sends scores', async ({ browser }) => {
   const page = await openAs(browser, 'TEACHER', 'assessment', '/')
   const seen = watch(page)
   const form = page.getByRole('dialog')
-  await openClass(page)
+  await openScores(page, SUBJECT)
   await page.getByRole('tab', { name: 'Bobot' }).click()
   await press(page, 'Atur Bobot')
   await press(form, 'Isi Standar')
   await send(form, 'Simpan')
 
-  await openClass(page, 'Sumatif')
+  await openScores(page, SUBJECT, 'Sumatif')
   const old = page.getByRole('row').filter({ hasText: 'Uji Harian' })
   while ((await old.count()) > 0) {
     const name = await old.first().getByRole('cell').nth(1).innerText()
@@ -77,7 +67,7 @@ test('a teacher weighs, enters and sends scores', async ({ browser }) => {
   await chooseAction(page, TASK, 'Nilai')
   await enterScores(page, ['85', '90'])
 
-  await openClass(page, 'ASAS')
+  await openScores(page, SUBJECT, 'ASAS')
   const create = page.getByRole('button', { name: 'Buat Penilaian ASAS' })
   if (await create.isVisible()) {
     await create.click()
@@ -85,7 +75,7 @@ test('a teacher weighs, enters and sends scores', async ({ browser }) => {
   }
   await enterScores(page, ['80', '95'])
 
-  await openClass(page)
+  await openScores(page, SUBJECT)
   await expect(rowOf(page, FIRST.name)).toContainText(/85\s*80\s*83\s*B/)
   await expect(rowOf(page, SECOND.name)).toContainText(/90\s*95\s*92\s*A/)
   await page.getByRole('button', { name: /^Kirim/ }).click()

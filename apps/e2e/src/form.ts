@@ -26,7 +26,7 @@ export function daysFromNow(days: number): Date {
 }
 
 export async function pickDate(page: Page, label: string, day = new Date()) {
-  await page.getByRole('button', { name: label }).click()
+  await page.getByRole('button', { name: label }).first().click()
   const calendar = page.getByRole('dialog', { name: label })
   const wanted = calendar.getByRole('button', {
     name: formatDate(day, 'weekdayLong').replace(', 0', ', '),
