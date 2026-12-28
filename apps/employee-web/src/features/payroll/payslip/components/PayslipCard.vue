@@ -31,7 +31,7 @@ defineProps<{ payslip: PayslipDetail }>()
         </p>
       </div>
       <Badge
-        :variant="payslip.run.status === 'APPROVED' ? 'default' : 'secondary'"
+        :variant="payslip.run.status === 'APPROVED' ? 'success' : 'warning'"
       >
         {{ payslip.run.status === 'APPROVED' ? 'Disetujui' : 'Belum final' }}
       </Badge>

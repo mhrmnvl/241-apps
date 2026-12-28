@@ -1,10 +1,9 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type {
   ExamPackageStatus,
   ItemResolution,
   QuestionMarker,
 } from './package'
-
-export type PackageTone = 'neutral' | 'info' | 'success' | 'warning'
 
 export const PACKAGE_STATUS_LABELS: Record<ExamPackageStatus, string> = {
   DRAFT: 'Draf',
@@ -14,12 +13,12 @@ export const PACKAGE_STATUS_LABELS: Record<ExamPackageStatus, string> = {
   LOCKED: 'Terjadwal',
 }
 
-const STATUS_TONES: Record<ExamPackageStatus, PackageTone> = {
-  DRAFT: 'neutral',
-  SUBMITTED: 'info',
-  RETURNED: 'warning',
+const STATUS_VARIANTS: Record<ExamPackageStatus, BadgeVariant> = {
+  DRAFT: 'secondary',
+  SUBMITTED: 'warning',
+  RETURNED: 'destructive',
   APPROVED: 'success',
-  LOCKED: 'neutral',
+  LOCKED: 'info',
 }
 
 const MARKER_LABELS: Record<QuestionMarker, string> = {
@@ -37,26 +36,14 @@ const RESOLUTION_LABELS: Record<ItemResolution, string> = {
 export const resolutionLabel = (resolution: ItemResolution): string =>
   RESOLUTION_LABELS[resolution]
 
-export type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
-
-const TONE_VARIANT = {
-  neutral: 'outline',
-  info: 'secondary',
-  success: 'default',
-  warning: 'destructive',
-} as const satisfies Record<PackageTone, BadgeVariant>
-
 export const statusVariant = (status: ExamPackageStatus): BadgeVariant =>
-  TONE_VARIANT[STATUS_TONES[status]]
+  STATUS_VARIANTS[status]
 
 export const markerVariant = (marker: QuestionMarker): BadgeVariant =>
   marker === 'COPIED' ? 'outline' : 'default'
 
 export const packageStatusLabel = (status: ExamPackageStatus): string =>
   PACKAGE_STATUS_LABELS[status]
-
-export const packageStatusTone = (status: ExamPackageStatus): PackageTone =>
-  STATUS_TONES[status]
 
 export const markerLabel = (marker: QuestionMarker): string =>
   MARKER_LABELS[marker]

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { AlertCircle } from '@lucide/vue'
-import { AppCombobox, type ComboboxOption } from '@mts241alikhlash/ui'
+import {
+  DatePicker,
+  AppCombobox,
+  type ComboboxOption,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -96,17 +100,16 @@ defineProps<{
   </FloatingField>
 
   <FloatingField
-    v-slot="{ componentField }"
+    v-slot="{ value, handleChange }"
     name="graduationDate"
     label="Tanggal Lulus"
     always-float
   >
-    <FormControl>
-      <Input
-        type="date"
-        v-bind="componentField"
-      />
-    </FormControl>
+    <DatePicker
+      :model-value="typeof value === 'string' ? value : ''"
+      allow-future-dates
+      @update:model-value="handleChange"
+    />
   </FloatingField>
 
   <FloatingField

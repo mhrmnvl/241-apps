@@ -4,8 +4,11 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell, createPersonColumn } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import {
+  ActiveBadge,
+  ActionCell,
+  createPersonColumn,
+} from '@mts241alikhlash/ui'
 import type {
   FeeTypeItem,
   StudentFeeConcessionItem,
@@ -113,12 +116,7 @@ export function createConcessionColumns(options: {
         mobileValue: (row: StudentFeeConcessionItem) =>
           row.isActive ? 'Aktif' : 'Nonaktif',
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'actions',

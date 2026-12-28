@@ -62,7 +62,7 @@ export function createPaymentActionColumn(options: {
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'sm',
             'data-testid': `payment-receipt-button-${payment.id}`,
             onClick: items[0].onClick,

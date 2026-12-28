@@ -2,68 +2,87 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+type Rgb = [number, number, number]
+
 const css = readFileSync(
   fileURLToPath(new URL('./theme.css', import.meta.url)),
   'utf8',
 )
+const [screen, print] = [
+  css.slice(css.indexOf(':root {'), css.indexOf('@media')),
+  css.slice(css.indexOf('@media print')),
+]
 
-const mobile = css.slice(css.indexOf('@media (max-width: 767px)'))
+function token(name: string, block = screen): string {
+  const value = new RegExp(`--${name}: ([^;]+);`).exec(block)?.[1] ?? ''
+  const other = /^var\(--([a-z-]+)\)$/.exec(value)?.[1]
+  return other ? token(other) : value
+}
 
-describe('theme.css', () => {
-  it('defines every size token for desktop', () => {
-    expect(css).toContain('--control-h-xs: 1.25rem')
-    expect(css).toContain('--control-h-sm: 1.5rem')
-    expect(css).toContain('--control-h-md: 2rem')
-    expect(css).toContain('--control-h-lg: 2.25rem')
-    expect(css).toContain('--text-control: 0.75rem')
-    expect(css).toContain('--icon-control: 0.875rem')
+const encode = (part: number) =>
+  part <= 0.0031308 ? 12.92 * part : 1.055 * part ** (1 / 2.4) - 0.055
+const decode = (part: number) =>
+  part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
+
+function rgb(value: string): Rgb {
+  const [light, chroma, hue] = value.match(/[\d.]+/g)?.map(Number) ?? []
+  const a = chroma * Math.cos((hue * Math.PI) / 180)
+  const b = chroma * Math.sin((hue * Math.PI) / 180)
+  const l = (light + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (light - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (light - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const linear: Rgb = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ]
+  return linear.map((part) => encode(Math.min(1, Math.max(0, part)))) as Rgb
+}
+
+function contrast(one: Rgb, two: Rgb): number {
+  const [low, high] = [one, two]
+    .map((color) => color.map(decode))
+    .map(([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b)
+    .sort((x, y) => x - y)
+  return (high + 0.05) / (low + 0.05)
+}
+
+const between = (text: string, ground: string, block = screen) =>
+  contrast(rgb(token(text, block)), rgb(token(ground, block)))
+
+describe('colours of the theme', () => {
+  it.each([
+    ['primary-foreground', 'primary'],
+    ['table-header-foreground', 'table-header'],
+    ['warning-foreground', 'warning'],
+    ['secondary-foreground', 'secondary'],
+    ['accent-foreground', 'accent'],
+    ['foreground', 'table-footer'],
+    ['muted-foreground', 'background'],
+    ['muted-foreground', 'muted'],
+    ['muted-foreground', 'secondary'],
+    ['muted-foreground', 'table-stripe-hover'],
+  ])('%s can be read on %s', (text, ground) => {
+    expect(between(text, ground)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('declares a light colour scheme so a dark phone does not darken the pages', () => {
-    expect(css).toMatch(/:root \{\s*color-scheme: light;/)
+  it.each(['success', 'warning', 'info', 'destructive'])(
+    '%s has its own thin background, clear and easy to read',
+    (status) => {
+      expect(between(status, `${status}-soft`)).toBeGreaterThanOrEqual(4.5)
+      expect(token(`${status}-soft`)).toMatch(/^oklch\(0\.9/)
+    },
+  )
+
+  it('fields keep a border that stands out', () => {
+    expect(between('input', 'card')).toBeGreaterThanOrEqual(3)
   })
 
-  it('raises the size tokens below md', () => {
-    expect(mobile).toContain('--control-h-xs: 1.5rem')
-    expect(mobile).toContain('--control-h-sm: 2rem')
-    expect(mobile).toContain('--control-h-md: 2.25rem')
-    expect(mobile).toContain('--control-h-lg: 2.5rem')
-    expect(mobile).toContain('--text-control: 0.8125rem')
-    expect(mobile).toContain('--icon-control: 1rem')
-  })
-
-  it('uses the logo navy as primary and as ring and sidebar primary', () => {
-    expect(css).toContain('--primary: oklch(0.37 0.105 261)')
-    expect(css).toContain('--ring: oklch(0.37 0.105 261)')
-    expect(css).toContain('--sidebar-primary: oklch(0.37 0.105 261)')
-    expect(css).toContain('--brand-gold: oklch(0.694 0.072 97)')
-  })
-
-  it('uses a deep red for destructive that sits next to the navy primary', () => {
-    expect(css).toContain('--destructive: oklch(0.48 0.17 27)')
-  })
-
-  it('carries a status colour per meaning, each readable on white', () => {
-    for (const token of ['success', 'warning', 'info']) {
-      expect(css).toContain(`--${token}: oklch(`)
-      expect(css).toContain(`--${token}-foreground: oklch(`)
-      expect(css).toContain(`--color-${token}: var(--${token})`)
-    }
-  })
-
-  it('lets the sidebar use the card background', () => {
-    expect(css).toContain('--sidebar: var(--card)')
-  })
-
-  it('steps the radius up from md instead of flattening every corner', () => {
-    expect(css).toContain('--radius-md: calc(var(--radius) * 0.8)')
-    expect(css).toContain('--radius-lg: var(--radius)')
-    expect(css).toContain('--radius-xl: calc(var(--radius) * 1.4)')
-  })
-
-  it('keeps the identity colors the apps already use', () => {
-    expect(css).toContain('--background: oklch(0.96 0.005 260)')
-    expect(css).toContain('--chart-1: oklch(0.646 0.222 41.116)')
-    expect(css).toContain('--radius: 0.625rem')
+  it('table heads use the main colour, and dark text on paper', () => {
+    expect(token('table-header')).toBe(token('primary'))
+    expect(rgb(token('table-header', print))[0]).toBeGreaterThan(0.8)
+    expect(
+      between('table-header-foreground', 'table-header', print),
+    ).toBeGreaterThanOrEqual(4.5)
   })
 })

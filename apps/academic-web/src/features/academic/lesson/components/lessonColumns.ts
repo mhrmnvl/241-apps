@@ -1,4 +1,4 @@
-import type { DataTableColumnDef } from '@mts241alikhlash/ui'
+import { ActiveBadge, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { CalendarDays } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -20,7 +20,7 @@ export function createLessonColumns(
       id: 'status',
       header: 'Status',
       meta: { align: 'center' },
-      cell: ({ row }) => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'actions',

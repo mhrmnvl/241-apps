@@ -32,7 +32,7 @@ export const baseEnrollmentColumns: DataTableColumnDef<ClassroomEnrollment>[] =
         const status = row.original.status
         return h(
           Badge,
-          { variant: status === 'ACTIVE' ? 'default' : 'secondary' },
+          { variant: enrollmentOutcome(status).variant },
           () => enrollmentOutcome(status).label,
         )
       },

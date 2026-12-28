@@ -100,7 +100,7 @@ const onSubmit = handleSubmit(async (values) => {
             class="space-y-6 text-center flex flex-col items-center"
           >
             <div
-              class="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center text-destructive mb-2"
+              class="w-12 h-12 rounded-full bg-destructive-soft flex items-center justify-center text-destructive mb-2"
             >
               <AlertTriangle class="size-6" />
             </div>
@@ -123,7 +123,7 @@ const onSubmit = handleSubmit(async (values) => {
             class="space-y-6 text-center flex flex-col items-center"
           >
             <div
-              class="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success mb-2"
+              class="w-12 h-12 rounded-full bg-success-soft flex items-center justify-center text-success mb-2"
             >
               <CheckCircle2 class="size-6" />
             </div>

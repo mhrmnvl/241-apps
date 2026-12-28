@@ -110,7 +110,7 @@ const emit = defineEmits<{
         class="flex min-h-[var(--control-h-lg,2.25rem)] shrink-0 items-center gap-1.5 rounded-md border px-3 text-control font-medium transition-colors motion-reduce:transition-none"
         :class="
           isDoubtful
-            ? 'border-warning bg-warning/10 text-warning'
+            ? 'border-warning bg-warning-soft text-warning'
             : 'border-input bg-card text-muted-foreground'
         "
         :disabled="controlsLocked"

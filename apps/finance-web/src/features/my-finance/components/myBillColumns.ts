@@ -133,7 +133,7 @@ export function createMyBillColumns(options: {
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'sm',
             'data-testid': `my-bill-detail-button-${row.original.id}`,
             onClick: () => options.onView(row.original),

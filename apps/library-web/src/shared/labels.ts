@@ -1,13 +1,5 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type { components } from '@mts241alikhlash/library-api'
-
-type BadgeVariant =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'success'
-  | 'warning'
-  | 'info'
 
 export const BORROWER_TYPE_LABELS: Record<
   components['schemas']['BorrowerType'],

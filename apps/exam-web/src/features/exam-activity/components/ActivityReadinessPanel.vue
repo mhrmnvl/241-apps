@@ -166,7 +166,7 @@ onMounted(load)
                 class="mt-0.5 size-4 shrink-0 text-destructive"
                 aria-hidden="true"
               />
-              <span>
+              <span class="flex flex-wrap gap-x-2">
                 <span class="font-medium">
                   {{ CHECK_LABELS[check.key] }}
                 </span>

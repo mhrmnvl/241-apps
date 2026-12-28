@@ -65,7 +65,7 @@ async function copy() {
       <DialogBody class="flex min-h-0 flex-col gap-4">
         <div
           v-if="take.error.value"
-          class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
+          class="rounded-md border border-destructive/40 bg-destructive-soft p-3 text-control"
           role="alert"
         >
           {{ take.error.value }}

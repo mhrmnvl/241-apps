@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { ChevronDown, ChevronUp, Plus, Power } from '@lucide/vue'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FUND_KIND_LABELS, RESTRICTION_LABELS } from '../../shared/config'
@@ -115,12 +115,7 @@ export function createFundColumns(
         mobileLabel: 'Status',
         mobileValue: (row: FundItem) => (row.isActive ? 'Aktif' : 'Nonaktif'),
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'actions',

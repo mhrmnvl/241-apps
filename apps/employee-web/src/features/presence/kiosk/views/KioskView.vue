@@ -174,9 +174,9 @@ onUnmounted(() => {
       v-else-if="lastResult"
       class="flex w-full max-w-2xl flex-col items-center gap-6 rounded-2xl p-12 text-center"
       :class="{
-        'bg-success/15 ring-4 ring-success': accepted,
+        'bg-success-soft ring-4 ring-success': accepted,
         'bg-slate-800 ring-4 ring-slate-600': duplicate || lastQueued,
-        'bg-destructive/15 ring-4 ring-destructive': rejected,
+        'bg-destructive-soft ring-4 ring-destructive': rejected,
       }"
     >
       <img

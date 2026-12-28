@@ -92,7 +92,7 @@ const tableColumns = computed(() =>
 
     <div
       v-if="lastIssued"
-      class="space-y-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning"
+      class="space-y-3 rounded-lg border border-warning/30 bg-warning-soft p-4 text-warning"
     >
       <div class="flex items-start gap-2 text-xs font-medium md:text-sm">
         <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />

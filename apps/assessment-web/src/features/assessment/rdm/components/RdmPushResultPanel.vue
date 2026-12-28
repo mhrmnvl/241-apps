@@ -27,7 +27,7 @@ const stepLabel = (step: string | null | undefined) =>
 <template>
   <Alert
     v-if="result.status === 'SUCCESS'"
-    class="border-success/30 bg-success/10 text-success"
+    variant="success"
   >
     <CheckCircle2 class="size-4" />
     <AlertDescription class="text-success">
@@ -46,7 +46,7 @@ const stepLabel = (step: string | null | undefined) =>
   </Alert>
   <Alert
     v-if="result.unsentChanges"
-    class="border-warning/30 bg-warning/10 text-warning"
+    variant="warning"
   >
     <AlertTriangle class="size-4" />
     <AlertDescription class="text-warning">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
-import { AlertTriangle, ArrowUpDown, CheckCircle2 } from '@lucide/vue'
+import { ArrowUpDown } from '@lucide/vue'
 import { DateRangePicker, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -150,14 +150,6 @@ const dateId = useId()
           <dt class="text-control text-muted-foreground">Rekonsiliasi</dt>
           <dd>
             <Badge :variant="report.isReconciled ? 'success' : 'destructive'">
-              <CheckCircle2
-                v-if="report.isReconciled"
-                aria-hidden="true"
-              />
-              <AlertTriangle
-                v-else
-                aria-hidden="true"
-              />
               {{ report.isReconciled ? 'Terekonsiliasi' : 'Selisih' }}
             </Badge>
           </dd>

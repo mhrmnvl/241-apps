@@ -8,6 +8,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@mts241alikhlash/ui/dropdown-menu'
@@ -42,15 +43,28 @@ const hasHidden = computed(() => shownCount.value < columns.value.length)
         </span>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
+    <DropdownMenuContent align="start">
+      <DropdownMenuLabel
+        class="rounded-sm bg-secondary text-secondary-foreground"
+      >
+        {{ shownCount }} dari {{ columns.length }} tampil
+      </DropdownMenuLabel>
       <DropdownMenuCheckboxItem
         v-for="column in choosableColumns(columns)"
         :key="column.id"
         :model-value="column.getIsVisible()"
+        class="justify-between gap-6 pl-2 [&>span:first-child]:hidden"
         @update:model-value="column.toggleVisibility($event === true)"
         @select.prevent
       >
         {{ columnLabel(column) }}
+        <i
+          aria-hidden="true"
+          :class="[
+            'flex h-4 w-7 rounded-full p-0.5 after:size-3 after:rounded-full after:bg-card',
+            column.getIsVisible() ? 'justify-end bg-primary' : 'bg-input',
+          ]"
+        />
       </DropdownMenuCheckboxItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem

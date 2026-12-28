@@ -1,8 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
 import type { DownloadAdminDto } from '../types'
@@ -91,12 +90,7 @@ export function buildDownloadColumns(
         align: 'center',
         mobileValue: (row) => (row.isActive ? 'Aktif' : 'Nonaktif'),
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     ...(cb.canUpdate || cb.canDelete
       ? [

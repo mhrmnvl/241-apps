@@ -66,7 +66,7 @@ defineProps<{
       >
         <Table>
           <TableHeader>
-            <TableRow class="bg-table-header hover:bg-table-header">
+            <TableRow>
               <TableHead class="px-4">Kategori</TableHead>
               <TableHead class="px-4">Arah</TableHead>
               <TableHead class="px-4">Cakupan</TableHead>

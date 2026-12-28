@@ -26,7 +26,7 @@ const detailColumns: TableColumn<InventoryStatus>[] = [
     cell: ({ row }) =>
       h(
         Badge,
-        { variant: row.original.allowTransactions ? 'default' : 'destructive' },
+        { variant: row.original.allowTransactions ? 'success' : 'destructive' },
         () => (row.original.allowTransactions ? 'Diizinkan' : 'Dilarang'),
       ),
   },

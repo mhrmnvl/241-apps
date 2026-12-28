@@ -40,7 +40,7 @@ function visibleOnMobile(index: number): boolean {
           flagged?.includes(index)
             ? index === currentStep
               ? 'border-destructive bg-destructive text-destructive-foreground'
-              : 'border-destructive text-destructive hover:bg-destructive/10'
+              : 'border-destructive text-destructive hover:bg-destructive-soft'
             : index === currentStep
               ? 'border-primary bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:border-primary'

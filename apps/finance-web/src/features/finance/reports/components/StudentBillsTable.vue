@@ -24,7 +24,7 @@ defineProps<{
   <div class="overflow-x-auto rounded-md border">
     <Table>
       <TableHeader>
-        <TableRow class="bg-table-header hover:bg-table-header">
+        <TableRow>
           <TableHead class="px-3">No. Tagihan</TableHead>
           <TableHead class="px-3">Terbit</TableHead>
           <TableHead class="px-3">Jatuh Tempo</TableHead>

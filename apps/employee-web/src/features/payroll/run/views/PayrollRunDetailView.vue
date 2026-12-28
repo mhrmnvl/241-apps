@@ -28,6 +28,7 @@ import {
 import {
   RUN_KIND_LABEL,
   RUN_STATUS_LABEL,
+  RUN_STATUS_VARIANTS,
   type PreviousDraftComparison,
 } from '../types'
 
@@ -131,9 +132,7 @@ useBreadcrumbs(() => {
       v-if="currentRun"
       #badge
     >
-      <Badge
-        :variant="currentRun.status === 'APPROVED' ? 'default' : 'secondary'"
-      >
+      <Badge :variant="RUN_STATUS_VARIANTS[currentRun.status]">
         {{ RUN_STATUS_LABEL[currentRun.status] }}
       </Badge>
       <Badge variant="outline">{{ RUN_KIND_LABEL[currentRun.kind] }}</Badge>

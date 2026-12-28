@@ -1,10 +1,15 @@
 <script setup lang="ts" generic="TData extends RowData">
-import { computed } from 'vue'
+import { computed, isVNode } from 'vue'
 import { FlexRender } from '@tanstack/vue-table'
 import type { RowData } from '@tanstack/vue-table'
+import { Badge } from '@mts241alikhlash/ui/badge'
+import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
+import ActiveBadge from '../ActiveBadge.vue'
 import { columnLabel, mainColumn } from './columnChoice'
 import { FIXED_COLUMNS, metaOf } from './columnSorting'
 import type { TableCellOf, TableRowOf } from './types'
+
+const BADGES: unknown[] = [Badge, ActiveBadge, TooltipProvider]
 
 const props = defineProps<{ row: TableRowOf<TData> }>()
 
@@ -24,9 +29,16 @@ const parts = computed(() => {
   }
 })
 
+function isBadge(cell: TableCellOf<TData>): boolean {
+  const { cell: render } = cell.column.columnDef
+  const node: unknown =
+    typeof render === 'function' ? render(cell.getContext()) : null
+  return isVNode(node) && BADGES.includes(node.type)
+}
+
 function cellText(cell: TableCellOf<TData>): string | null {
   const { mobileValue } = metaOf(cell.column.columnDef)
-  if (!mobileValue) return null
+  if (!mobileValue || isBadge(cell)) return null
   const value = mobileValue(cell.row.original)
   return value === null || value === undefined || value === ''
     ? '-'

@@ -36,7 +36,7 @@ const emit = defineEmits<{
         class="h-11 rounded-lg border px-2 text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-60"
         :class="
           isDoubtful
-            ? 'border-warning bg-warning/10 text-warning'
+            ? 'border-warning bg-warning-soft text-warning'
             : 'border-border bg-transparent text-foreground/80'
         "
         :disabled="controlsLocked"

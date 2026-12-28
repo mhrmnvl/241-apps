@@ -37,7 +37,7 @@ export const OUTGOING_STATUS_VARIANTS: Record<
   DRAFT: 'secondary',
   RESERVED: 'warning',
   ISSUED: 'success',
-  VOIDED: 'destructive',
+  VOIDED: 'secondary',
 }
 
 export const reserveNumberZod = z.object({

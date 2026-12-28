@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { Badge, badgeVariants } from './badge'
+import { Badge, badgeVariants, type BadgeVariants } from './badge'
 import { Button, buttonVariants } from './button'
 import { Checkbox } from './checkbox'
 import { Input } from './input'
@@ -78,6 +78,26 @@ describe('button', () => {
     }
   })
 
+  it('the second button is a thin tint of the main colour', () => {
+    const c = buttonVariants({ variant: 'outline' })
+    expect(c).toContain('bg-secondary')
+    expect(c).toContain('text-secondary-foreground')
+    expect(c).not.toContain('bg-background')
+  })
+
+  it('a red second button is tinted red', () => {
+    const c = buttonVariants({ variant: 'outline-destructive' })
+    expect(c).toContain('text-destructive')
+    expect(c).toContain('bg-destructive-soft')
+  })
+
+  it('a button that opens a choice looks like a field', () => {
+    const c = buttonVariants({ variant: 'field' })
+    expect(c).toContain('border-input')
+    expect(c).toContain('bg-transparent')
+    expect(c).toContain('font-normal')
+  })
+
   it('a per-page height still wins', () => {
     const w = mount(Button, { props: { class: 'h-10' } })
     expect(w.classes()).toContain('h-10')
@@ -86,14 +106,38 @@ describe('button', () => {
 })
 
 describe('badge', () => {
-  it('is plain coloured text with an optional icon, never a box', () => {
-    const c = badgeVariants()
+  it.each([
+    'default',
+    'secondary',
+    'outline',
+    'success',
+    'warning',
+    'info',
+    'destructive',
+  ] as const)('%s is a pill with a thin background', (variant) => {
+    const c = badgeVariants({ variant })
     expect(c).toContain('text-control')
-    expect(c).toContain('[&>svg]:size-[var(--icon-control,0.875rem)]')
-    expect(c).not.toContain('border')
-    expect(c).not.toContain('rounded-')
-    expect(c).not.toContain('h-[var(--control-h-xs')
-    expect(mount(Badge).exists()).toBe(true)
+    expect(c).toContain('rounded-full')
+    expect(c).toMatch(/\bbg-/)
+  })
+
+  it('a status has an icon, a plain tag has none', () => {
+    const icons = (variant: BadgeVariants['variant']) =>
+      mount(Badge, { props: { variant }, slots: { default: 'Teks' } }).findAll(
+        'svg[aria-hidden="true"]',
+      ).length
+    for (const status of ['success', 'warning', 'info', 'destructive'] as const)
+      expect(icons(status), status).toBe(1)
+    for (const tag of ['default', 'secondary', 'outline'] as const)
+      expect(icons(tag), tag).toBe(0)
+  })
+
+  it('an icon of the page takes the place of the standard one', () => {
+    const badge = mount(Badge, {
+      props: { variant: 'success' },
+      slots: { default: '<svg id="own" /> Terkunci' },
+    })
+    expect(badge.get('svg:not(#own)').classes()).toContain('has-[~svg]:hidden')
   })
 })
 

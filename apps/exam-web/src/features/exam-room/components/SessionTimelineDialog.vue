@@ -85,7 +85,7 @@ watch(
       <DialogBody>
         <p
           v-if="error"
-          class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control text-destructive"
+          class="rounded-md border border-destructive/40 bg-destructive-soft p-3 text-control text-destructive"
           role="alert"
         >
           {{ error }}

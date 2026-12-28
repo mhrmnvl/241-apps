@@ -4,7 +4,7 @@ import {
   phaseLabel,
   reasonLabel,
   refusalLabel,
-  phaseTone,
+  phaseVariant,
   scheduleStatusLabel,
   sessionStatusLabel,
 } from './labels'
@@ -22,11 +22,11 @@ describe('schedule labels', () => {
     expect(phaseLabel('FINISHED')).toBe('Selesai')
   })
 
-  it('warns for a cancelled schedule and marks a running one as success', () => {
-    expect(phaseTone('CANCELLED')).toBe('warning')
-    expect(phaseTone('OPEN')).toBe('success')
-    expect(phaseTone('UPCOMING')).toBe('info')
-    expect(phaseTone('FINISHED')).toBe('neutral')
+  it('greys a cancelled schedule and sets a running one apart', () => {
+    expect(phaseVariant('CANCELLED')).toBe('secondary')
+    expect(phaseVariant('OPEN')).toBe('warning')
+    expect(phaseVariant('UPCOMING')).toBe('info')
+    expect(phaseVariant('FINISHED')).toBe('success')
   })
 
   it('names every session status', () => {

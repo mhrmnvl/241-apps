@@ -16,10 +16,10 @@ const FILE_UPLOADED = 'Berkas terunggah'
 
 const statusVariant = (status: string) =>
   status === 'VERIFIED'
-    ? 'default'
+    ? 'success'
     : status === 'SUBMITTED'
-      ? 'secondary'
-      : 'outline'
+      ? 'warning'
+      : 'secondary'
 
 export function buildRoomReportColumns(
   options: NodeActions<RoomReportSummary>,

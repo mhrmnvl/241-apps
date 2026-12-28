@@ -3,7 +3,11 @@ import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Trash2 } from '@lucide/vue'
 import type { MakeupParticipant } from '../types'
-import { participantStatusLabel, reasonLabel } from '../types'
+import {
+  participantStatusLabel,
+  participantStatusVariant,
+  reasonLabel,
+} from '../types'
 
 export interface ParticipantColumnOptions {
   canRemove: boolean
@@ -48,7 +52,7 @@ export function buildParticipantColumns(
       cell: ({ row }) =>
         h(
           Badge,
-          { variant: row.original.status === 'DONE' ? 'default' : 'outline' },
+          { variant: participantStatusVariant(row.original.status) },
           () => participantStatusLabel(row.original.status),
         ),
     },

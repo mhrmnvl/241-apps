@@ -1,8 +1,7 @@
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import { BILLING_CYCLE_LABELS } from '../../shared/config'
 import type {
   AccountItem,
@@ -97,12 +96,7 @@ export function createFeeTypeColumns(options: {
         mobileValue: (row: FeeTypeItem) =>
           row.isActive ? 'Aktif' : 'Nonaktif',
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'actions',

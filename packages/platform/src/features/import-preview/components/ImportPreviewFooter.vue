@@ -38,19 +38,19 @@ const emit = defineEmits<{
       class="flex flex-wrap items-center justify-center gap-2 text-xs sm:justify-start"
     >
       <div
-        class="flex min-h-[var(--control-h-md,2rem)] select-none items-center gap-1.5 rounded-md border border-success/30 bg-success/10 px-3 font-medium text-foreground"
+        class="flex min-h-[var(--control-h-md,2rem)] select-none items-center gap-1.5 rounded-md border border-success/30 bg-success-soft px-3 font-medium text-foreground"
       >
         <CheckCircle2 class="h-4 w-4 shrink-0 text-success" />
         <span>{{ willProcess }} akan diproses</span>
       </div>
       <div
-        class="flex min-h-[var(--control-h-md,2rem)] select-none items-center gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-3 font-medium text-foreground"
+        class="flex min-h-[var(--control-h-md,2rem)] select-none items-center gap-1.5 rounded-md border border-warning/30 bg-warning-soft px-3 font-medium text-foreground"
       >
         <AlertTriangle class="h-4 w-4 shrink-0 text-warning" />
         <span>{{ skipConflicts }} akan dilewati</span>
       </div>
       <div
-        class="flex min-h-[var(--control-h-md,2rem)] select-none items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-3 font-medium text-foreground"
+        class="flex min-h-[var(--control-h-md,2rem)] select-none items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive-soft px-3 font-medium text-foreground"
       >
         <AlertCircle class="h-4 w-4 shrink-0 text-destructive" />
         <span>{{ failedRows }} gagal</span>

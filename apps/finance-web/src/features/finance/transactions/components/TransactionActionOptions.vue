@@ -75,7 +75,7 @@ const overBudgetCheckboxId = useId()
 
   <div
     v-if="overBudgetRequired"
-    class="flex items-center gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 sm:col-span-2"
+    class="flex items-center gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2 sm:col-span-2"
   >
     <Checkbox
       :id="overBudgetCheckboxId"

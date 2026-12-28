@@ -1,7 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Hash } from '@lucide/vue'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { LAYOUT_TYPE_LABELS } from '../config/placeholders'
 import type { LetterCategoryWithSequence } from '../types'
@@ -87,12 +87,7 @@ export function createCategoryColumns(
         mobileLabel: 'Status',
         mobileValue: (row) => (row.isActive ? 'Aktif' : 'Nonaktif'),
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

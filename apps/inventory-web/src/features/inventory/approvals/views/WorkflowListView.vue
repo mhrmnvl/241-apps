@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { ArrowRight, Plus, Shield } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { ActiveBadge, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
@@ -106,9 +106,7 @@ async function handleCreate(payload: CreateWorkflowInput) {
               {{ wf.description }}
             </p>
           </div>
-          <Badge :variant="wf.isActive ? 'default' : 'secondary'">
-            {{ wf.isActive ? 'Aktif' : 'Nonaktif' }}
-          </Badge>
+          <ActiveBadge :is-active="wf.isActive" />
         </div>
 
         <div class="p-4">

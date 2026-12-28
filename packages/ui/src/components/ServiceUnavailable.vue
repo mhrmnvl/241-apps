@@ -19,11 +19,11 @@ const title = computed(() =>
 
 <template>
   <div
-    class="my-2 flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 sm:flex-row sm:items-start"
+    class="my-2 flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive-soft p-4 sm:flex-row sm:items-start"
     role="alert"
   >
     <span
-      class="flex size-9 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"
+      class="flex size-9 shrink-0 items-center justify-center rounded-full bg-destructive-soft text-destructive"
       aria-hidden="true"
     >
       <ServerCrash class="size-4" />

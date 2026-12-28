@@ -36,7 +36,7 @@ export function buildReferenceColumns<T extends ReferenceRecord>(
           return h(
             'div',
             { class: 'flex justify-center' },
-            h(Badge, { variant: active ? 'outline' : 'secondary' }, () =>
+            h(Badge, { variant: active ? 'success' : 'secondary' }, () =>
               active
                 ? (field.trueLabel ?? 'Aktif')
                 : (field.falseLabel ?? 'Nonaktif'),

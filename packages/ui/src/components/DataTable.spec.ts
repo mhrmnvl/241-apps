@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { DataTableColumnDef } from './dataTableFeatures'
+import ActiveBadge from './ActiveBadge.vue'
 import DataTable from './DataTable.vue'
+import { Badge } from './ui/badge'
+import { TooltipProvider } from './ui/tooltip'
 
 interface Row {
   id: string
@@ -183,6 +186,36 @@ describe('DataTable mobile cards', () => {
     expect(text).toContain('Info')
     expect(text).toContain('plain')
     expect(text).not.toContain('rich')
+  })
+
+  it('shows a status as a badge on phones too, not as plain text', () => {
+    const columns: DataTableColumnDef[] = [
+      { accessorKey: 'name', header: 'Nama', meta: { strong: true } },
+      {
+        id: 'status',
+        header: 'Status',
+        cell: () => h(Badge, { variant: 'success' }, () => 'Lunas'),
+        meta: { mobileValue: () => 'Lunas' },
+      },
+      {
+        id: 'active',
+        header: 'Keaktifan',
+        cell: () => h(ActiveBadge, { isActive: true }),
+        meta: { mobileValue: () => 'Aktif' },
+      },
+      {
+        id: 'noted',
+        header: 'Pembatalan',
+        cell: () => h(TooltipProvider, null, () => h(Badge, () => 'Batal')),
+        meta: { mobileValue: () => 'Batal' },
+      },
+    ]
+    const w = mount(DataTable, {
+      props: { columns, data: rows, mobile: 'cards' },
+    })
+    const card = w.get('[data-slot="data-table-cards"] li')
+    const badges = card.findAll('[data-slot="badge"]').map((b) => b.text())
+    expect(badges).toEqual(['Lunas', 'Aktif', 'Batal'])
   })
 
   it('puts the phone filter beside the toolbar and the header actions below', () => {

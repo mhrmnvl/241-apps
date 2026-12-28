@@ -83,8 +83,7 @@ export function createLeaveApprovalColumns(
             Button,
             {
               size: 'sm',
-              variant: 'outline',
-              class: 'text-destructive',
+              variant: 'outline-destructive',
               disabled: isSaving,
               onClick: () => onReject(req.id),
             },

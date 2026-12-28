@@ -3,8 +3,7 @@ import type {
   DeleteActionCallbacks,
 } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import type { Employee } from '../types'
 import { getPrimaryPosition } from '../utils'
 
@@ -45,9 +44,7 @@ export function createAccountColumns(
       meta: { align: 'center' },
       cell: ({ row }) => {
         const isActive = row.original.user?.isActive ?? false
-        return h(Badge, { variant: isActive ? 'default' : 'secondary' }, () =>
-          isActive ? 'Aktif' : 'Nonaktif',
-        )
+        return h(ActiveBadge, { isActive })
       },
     },
   ]

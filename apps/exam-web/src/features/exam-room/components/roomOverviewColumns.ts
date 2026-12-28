@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { Badge, type BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type { RoomOverview, RoomSlotPhase } from '../types'
 
 export type { RoomSlotPhase }
@@ -16,13 +16,10 @@ export const SLOT_PHASE_LABELS: Record<RoomSlotPhase, string> = {
   FINISHED: 'Selesai',
 }
 
-export const SLOT_PHASE_VARIANTS: Record<
-  RoomSlotPhase,
-  'default' | 'outline' | 'secondary'
-> = {
-  OPEN: 'default',
-  UPCOMING: 'outline',
-  FINISHED: 'secondary',
+export const SLOT_PHASE_VARIANTS: Record<RoomSlotPhase, BadgeVariant> = {
+  OPEN: 'warning',
+  UPCOMING: 'info',
+  FINISHED: 'success',
 }
 
 const statusOf = (row: RoomOverviewRow): RoomSlotPhase =>
@@ -72,10 +69,10 @@ export function buildRoomOverviewColumns(
           ? h('span', { class: 'flex items-center gap-2' }, [
               row.original.currentSupervisorName,
               row.original.isSubstituted
-                ? h(Badge, { variant: 'secondary' }, () => 'Pengganti')
+                ? h(Badge, { variant: 'outline' }, () => 'Pengganti')
                 : null,
             ])
-          : h(Badge, { variant: 'outline' }, () => 'Belum ditugaskan'),
+          : h(Badge, { variant: 'warning' }, () => 'Belum ditugaskan'),
     },
     {
       id: 'technician',

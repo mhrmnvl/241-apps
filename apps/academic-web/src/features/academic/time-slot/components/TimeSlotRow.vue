@@ -123,7 +123,7 @@ function handleTypeChange(value: AcceptableValue) {
           type="button"
           size="icon"
           variant="ghost"
-          class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+          class="text-destructive hover:bg-destructive-soft hover:text-destructive"
           aria-label="Hapus jam pelajaran"
           @click="emit('requestDelete')"
         >

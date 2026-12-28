@@ -50,7 +50,7 @@ defineProps<{
       <div class="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow class="bg-table-header hover:bg-table-header">
+            <TableRow>
               <TableHead class="px-4">Tanggal</TableHead>
               <TableHead class="px-4">No. Bukti</TableHead>
               <TableHead class="px-4">Sumber</TableHead>

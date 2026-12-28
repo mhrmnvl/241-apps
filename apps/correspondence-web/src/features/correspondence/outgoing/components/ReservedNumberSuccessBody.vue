@@ -40,7 +40,7 @@ async function copyNumber(): Promise<void> {
 
 <template>
   <DialogBody class="space-y-3">
-    <Alert class="border-success/30 bg-success/10 text-success">
+    <Alert variant="success">
       <CheckCircle2 class="size-4" />
       <AlertTitle>Nomor Surat Berhasil Dipesan</AlertTitle>
       <AlertDescription class="space-y-2">

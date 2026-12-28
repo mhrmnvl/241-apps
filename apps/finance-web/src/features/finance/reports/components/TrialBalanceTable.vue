@@ -3,7 +3,6 @@ import {
   formatDate,
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
-import { AlertTriangle, CheckCircle2 } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -38,14 +37,6 @@ defineProps<{
         :variant="report.isBalanced ? 'success' : 'destructive'"
         data-testid="trial-balance-status-badge"
       >
-        <CheckCircle2
-          v-if="report.isBalanced"
-          aria-hidden="true"
-        />
-        <AlertTriangle
-          v-else
-          aria-hidden="true"
-        />
         {{
           report.isBalanced
             ? 'Total Debit = Total Kredit (Seimbang)'
@@ -57,7 +48,7 @@ defineProps<{
       <div class="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow class="bg-table-header hover:bg-table-header">
+            <TableRow>
               <TableHead class="px-4">Kode</TableHead>
               <TableHead class="px-4">Nama Akun</TableHead>
               <TableHead class="px-4">Tipe</TableHead>

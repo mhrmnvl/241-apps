@@ -4,12 +4,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
+import { statusBadge } from '@/features/finance/shared/statusBadge'
 import {
   SAVINGS_TX_STATUS_LABELS,
   SAVINGS_TX_STATUS_VARIANTS,
@@ -22,19 +17,10 @@ import type {
 } from '@/features/finance/shared/types'
 
 function renderSavingsStatusBadge(row: StudentSavingsTransactionItem) {
-  const badge = h(
-    Badge,
-    { variant: SAVINGS_TX_STATUS_VARIANTS[row.status] },
-    () => SAVINGS_TX_STATUS_LABELS[row.status],
-  )
-  if (!row.voidReason) return badge
-  return h(TooltipProvider, null, () =>
-    h(Tooltip, null, {
-      default: () => [
-        h(TooltipTrigger, { asChild: true }, () => badge),
-        h(TooltipContent, null, () => row.voidReason),
-      ],
-    }),
+  return statusBadge(
+    SAVINGS_TX_STATUS_LABELS[row.status],
+    SAVINGS_TX_STATUS_VARIANTS[row.status],
+    row.voidReason,
   )
 }
 

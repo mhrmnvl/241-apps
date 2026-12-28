@@ -104,7 +104,7 @@ function handleCancel() {
 
           <Alert
             v-if="state.resendMessage.value"
-            class="border-warning/30 bg-warning/10 text-warning"
+            variant="warning"
           >
             <AlertTriangle />
             <AlertDescription class="text-warning">

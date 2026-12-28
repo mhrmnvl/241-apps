@@ -11,11 +11,15 @@ export const buttonVariants = cva(
         default:
           'bg-primary text-primary-foreground hover:bg-primary/80 focus-visible:bg-primary/80',
         outline:
-          'border-border bg-background dark:bg-input/30 hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground',
+          'border-primary/20 bg-secondary text-secondary-foreground hover:bg-primary/20 focus-visible:bg-primary/20 aria-expanded:bg-primary/20',
+        'outline-destructive':
+          'border-destructive/20 bg-destructive-soft text-destructive hover:bg-destructive/20 focus-visible:bg-destructive/20',
+        field:
+          'border-input bg-transparent font-normal text-foreground aria-expanded:border-ring focus-visible:border-ring',
         secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
+          'bg-secondary text-secondary-foreground hover:bg-primary/20 focus-visible:bg-primary/20 aria-expanded:bg-primary/20',
         ghost:
-          'hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground focus-visible:bg-foreground/10',
+          'hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground focus-visible:bg-primary/15',
         destructive:
           'bg-destructive text-white hover:bg-destructive/90 focus-visible:bg-destructive/90 dark:bg-destructive/60',
         link: 'text-primary underline-offset-4 hover:underline focus-visible:underline',

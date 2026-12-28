@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { ACCOUNT_TYPE_LABELS, NORMAL_BALANCE_LABELS } from '../../shared/config'
 import type { AccountItem, TableColumn } from '../../shared/types'
@@ -79,12 +79,7 @@ export function createCoaColumns(
         mobileValue: (row: AccountItem) =>
           row.isActive ? 'Aktif' : 'Nonaktif',
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'actions',

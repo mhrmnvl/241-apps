@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
-import { AlertTriangle, CheckCircle2, Landmark } from '@lucide/vue'
+import { Landmark } from '@lucide/vue'
 import { DatePicker, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -113,14 +113,6 @@ const asOfId = useId()
               :variant="report.isBalanced ? 'success' : 'destructive'"
               data-testid="balance-sheet-status-badge"
             >
-              <CheckCircle2
-                v-if="report.isBalanced"
-                aria-hidden="true"
-              />
-              <AlertTriangle
-                v-else
-                aria-hidden="true"
-              />
               {{
                 report.isBalanced ? 'Neraca Seimbang' : 'Neraca Tidak Seimbang'
               }}

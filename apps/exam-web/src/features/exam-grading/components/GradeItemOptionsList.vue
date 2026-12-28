@@ -36,10 +36,10 @@ defineProps<{
       :key="option.key"
       :class="[
         'flex items-start gap-2 rounded px-2 py-1',
-        option.correct && 'bg-success/10 text-success',
+        option.correct && 'bg-success-soft text-success',
         option.chosen &&
           !option.correct &&
-          'bg-destructive/10 text-destructive',
+          'bg-destructive-soft text-destructive',
       ]"
     >
       <span

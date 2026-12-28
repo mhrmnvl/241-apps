@@ -43,7 +43,7 @@ const emit = defineEmits<{
   <div
     v-if="absentSentRows.length > 0"
     data-test="sent-absent-warning"
-    class="rounded-md border border-warning/30 bg-warning/10 px-4 py-2 text-control text-warning"
+    class="rounded-md border border-warning/30 bg-warning-soft px-4 py-2 text-control text-warning"
     role="alert"
   >
     <p>{{ SENT_BEFORE_ABSENT_WARNING }}:</p>

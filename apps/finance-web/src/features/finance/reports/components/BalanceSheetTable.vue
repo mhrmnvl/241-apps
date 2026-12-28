@@ -38,7 +38,7 @@ defineProps<{
       <div class="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow class="bg-table-header hover:bg-table-header">
+            <TableRow>
               <TableHead class="px-4">Kode</TableHead>
               <TableHead class="px-4">Pos Posisi Keuangan</TableHead>
               <TableHead class="px-4 text-right">Tanpa Pembatasan</TableHead>

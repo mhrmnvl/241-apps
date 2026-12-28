@@ -78,7 +78,7 @@ const sections = computed<SectionBlock[]>(() => [
       <div class="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow class="bg-table-header hover:bg-table-header">
+            <TableRow>
               <TableHead class="px-4">Kode</TableHead>
               <TableHead class="px-4">Pos Arus Kas</TableHead>
               <TableHead class="px-4 text-right">Jumlah</TableHead>

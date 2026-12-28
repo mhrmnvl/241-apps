@@ -3,7 +3,6 @@ import {
   markerLabel,
   markerVariant,
   packageStatusLabel,
-  packageStatusTone,
   statusVariant,
 } from './labels'
 
@@ -16,14 +15,6 @@ describe('package labels', () => {
     expect(packageStatusLabel('LOCKED')).toBe('Terjadwal')
   })
 
-  it('gives each status a tone', () => {
-    expect(packageStatusTone('DRAFT')).toBe('neutral')
-    expect(packageStatusTone('SUBMITTED')).toBe('info')
-    expect(packageStatusTone('RETURNED')).toBe('warning')
-    expect(packageStatusTone('APPROVED')).toBe('success')
-    expect(packageStatusTone('LOCKED')).toBe('neutral')
-  })
-
   it('names the question markers', () => {
     expect(markerLabel('NEW')).toBe('Baru')
     expect(markerLabel('CHANGED')).toBe('Diubah')
@@ -31,9 +22,10 @@ describe('package labels', () => {
   })
 
   it('badges every status the same way in the list and on the page', () => {
-    expect(statusVariant('DRAFT')).toBe('outline')
-    expect(statusVariant('SUBMITTED')).toBe('secondary')
-    expect(statusVariant('APPROVED')).toBe('default')
+    expect(statusVariant('DRAFT')).toBe('secondary')
+    expect(statusVariant('SUBMITTED')).toBe('warning')
+    expect(statusVariant('APPROVED')).toBe('success')
+    expect(statusVariant('LOCKED')).toBe('info')
     expect(statusVariant('RETURNED')).toBe('destructive')
   })
 

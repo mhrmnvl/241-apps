@@ -1,7 +1,6 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import type { PostCategory } from '../types'
 
 export interface CategoryColumnHandlers {
@@ -36,12 +35,7 @@ export function createCategoryColumns(
       accessorKey: 'isActive',
       header: 'Status',
       meta: { mobileLabel: 'Status' },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

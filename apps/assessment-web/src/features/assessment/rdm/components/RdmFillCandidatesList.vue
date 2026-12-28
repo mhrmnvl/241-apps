@@ -94,7 +94,7 @@ const emit = defineEmits<{
       </div>
       <Alert
         v-else
-        class="border-warning/30 bg-warning/10 text-warning"
+        variant="warning"
       >
         <AlertTriangle class="size-4" />
         <AlertDescription class="text-warning">

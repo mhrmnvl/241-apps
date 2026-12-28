@@ -50,7 +50,7 @@ defineProps<{
       <Alert
         v-if="context?.degraded"
         data-testid="context-degraded-alert"
-        class="border-warning/30 bg-warning/10 text-warning"
+        variant="warning"
       >
         <AlertTriangle class="size-4" />
         <AlertTitle>Mode konteks terbatas</AlertTitle>

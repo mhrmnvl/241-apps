@@ -19,13 +19,12 @@ const emit = defineEmits<{ select: [day: CalendarDayCell] }>()
 <template>
   <div class="overflow-hidden rounded-md border bg-card">
     <div
-      class="grid grid-cols-7 border-b bg-table-header text-center text-control font-medium"
+      class="grid grid-cols-7 border-b bg-table-header text-center text-control font-medium text-table-header-foreground"
     >
       <div
-        v-for="(day, idx) in MONDAY_FIRST"
+        v-for="day in MONDAY_FIRST"
         :key="day"
-        class="border-r py-2 last:border-r-0"
-        :class="idx === 6 ? 'text-destructive' : 'text-muted-foreground'"
+        class="border-r border-table-header-foreground/25 py-2 last:border-r-0"
       >
         {{ day }}
       </div>
@@ -42,7 +41,7 @@ const emit = defineEmits<{ select: [day: CalendarDayCell] }>()
           !day.isCurrentMonth
             ? 'bg-muted/20 text-muted-foreground/40'
             : day.isSunday
-              ? 'bg-destructive/5'
+              ? 'bg-destructive-soft'
               : 'bg-card hover:bg-muted/20',
           day.attendances.length > 0 ? 'cursor-pointer' : '',
         ]"

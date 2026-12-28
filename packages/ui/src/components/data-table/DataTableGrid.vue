@@ -44,7 +44,6 @@ function keepInCell(columnId: string, event: MouseEvent) {
       <TableRow
         v-for="headerGroup in state.table.getHeaderGroups()"
         :key="headerGroup.id"
-        class="bg-table-header hover:bg-table-header"
       >
         <DataTableHeadCell
           v-for="header in headerGroup.headers"

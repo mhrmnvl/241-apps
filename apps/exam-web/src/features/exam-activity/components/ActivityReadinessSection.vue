@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import { DatePicker } from '@mts241alikhlash/ui'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import { Input } from '@mts241alikhlash/ui/input'
 import ActivityReadinessPanel from './ActivityReadinessPanel.vue'
 
 defineProps<{
@@ -25,11 +25,11 @@ const fieldId = useId()
       class="w-fit min-w-36"
       floating
     >
-      <Input
+      <DatePicker
         :id="fieldId"
         :model-value="date"
-        type="date"
-        @update:model-value="emit('update:date', String($event ?? ''))"
+        allow-future-dates
+        @update:model-value="emit('update:date', $event)"
       />
     </FloatingLabelField>
     <ActivityReadinessPanel

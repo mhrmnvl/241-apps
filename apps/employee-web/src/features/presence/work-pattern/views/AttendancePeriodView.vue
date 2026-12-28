@@ -85,7 +85,7 @@ const tableColumns = computed(() =>
   <PageCard title="Periode Kehadiran">
     <div
       v-if="blockingRecords.length > 0"
-      class="space-y-2 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning"
+      class="space-y-2 rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning"
     >
       <div class="flex items-start gap-2 font-medium">
         <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />

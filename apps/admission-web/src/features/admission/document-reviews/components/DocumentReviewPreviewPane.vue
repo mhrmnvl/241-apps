@@ -102,9 +102,8 @@ const {
           />
           <Button
             v-if="activeSlot.document.status !== 'REJECTED'"
-            variant="outline"
+            variant="outline-destructive"
             size="sm"
-            class="border-destructive/40 text-destructive hover:bg-destructive/10"
             :disabled="acting"
             @click="emit('reject', activeSlot)"
           >
@@ -130,7 +129,7 @@ const {
     >
       <div
         v-if="activeSlot?.document?.note"
-        class="mb-3 shrink-0 rounded-lg border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive"
+        class="mb-3 shrink-0 rounded-lg border border-destructive/20 bg-destructive-soft p-2.5 text-xs text-destructive"
       >
         Catatan penolakan: {{ activeSlot.document.note }}
       </div>

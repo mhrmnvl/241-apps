@@ -66,7 +66,7 @@ const showManualFields = computed(() => degraded.value || manualMode.value)
     <Alert
       v-if="degraded"
       data-testid="employee-lookup-degraded-alert"
-      class="border-warning/30 bg-warning/10 text-warning"
+      variant="warning"
     >
       <AlertTriangle class="size-4" />
       <AlertTitle>Direktori pegawai terbatas</AlertTitle>

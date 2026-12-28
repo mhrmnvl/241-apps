@@ -7,7 +7,12 @@ import { Eye } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { RUN_KIND_LABEL, RUN_STATUS_LABEL, type PayrollRun } from '../types'
+import {
+  RUN_KIND_LABEL,
+  RUN_STATUS_LABEL,
+  RUN_STATUS_VARIANTS,
+  type PayrollRun,
+} from '../types'
 
 export function createPayrollRunColumns(
   onViewDetail: (run: PayrollRun) => void,
@@ -60,13 +65,11 @@ export function createPayrollRunColumns(
       meta: { align: 'center' },
       cell: ({ row }) => {
         const status = row.original.status
-        const variant =
-          status === 'APPROVED'
-            ? 'default'
-            : status === 'SUBMITTED'
-              ? 'outline'
-              : 'secondary'
-        return h(Badge, { variant }, () => RUN_STATUS_LABEL[status])
+        return h(
+          Badge,
+          { variant: RUN_STATUS_VARIANTS[status] },
+          () => RUN_STATUS_LABEL[status],
+        )
       },
     },
     {

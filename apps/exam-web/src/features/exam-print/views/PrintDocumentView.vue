@@ -101,7 +101,7 @@ const roomColumns = buildPrintRoomColumns({
       <p
         v-for="warning in warnings"
         :key="warning"
-        class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-destructive print:hidden"
+        class="rounded-md border border-destructive/40 bg-destructive-soft p-3 text-destructive print:hidden"
         role="alert"
       >
         {{ warning }}

@@ -1,4 +1,4 @@
-import type { TableColumn } from '@mts241alikhlash/ui'
+import { ActiveBadge, type TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -40,11 +40,7 @@ export function createUserColumns(
       meta: { align: 'center', mobileLabel: 'Status Akun' },
       cell: ({ row }) =>
         h('div', { class: 'flex flex-wrap justify-center gap-1.5' }, [
-          h(
-            Badge,
-            { variant: row.original.isActive ? 'outline' : 'destructive' },
-            () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-          ),
+          h(ActiveBadge, { isActive: row.original.isActive }),
           row.original.lockedUntil
             ? h(Badge, { variant: 'destructive' }, () => 'Terkunci')
             : null,

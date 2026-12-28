@@ -83,8 +83,7 @@ export function createCurrentSalaryAssignmentColumns(
           Button,
           {
             size: 'sm',
-            variant: 'outline',
-            class: 'text-destructive',
+            variant: 'outline-destructive',
             onClick: () => onRemove(item),
           },
           () => [h(Trash2, { class: 'mr-1.5 size-4' }), 'Hapus Penetapan'],

@@ -154,7 +154,7 @@ const emit = defineEmits<{
 
     <div
       v-if="!isLoadingRecommendations && studentsWithoutTargetCount > 0"
-      class="flex flex-wrap items-start justify-between gap-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs"
+      class="flex flex-wrap items-start justify-between gap-3 rounded-md border border-warning/30 bg-warning-soft p-3 text-xs"
     >
       <div class="flex items-start gap-3">
         <AlertCircle class="mt-0.5 size-4 shrink-0 text-warning" />
@@ -187,7 +187,7 @@ const emit = defineEmits<{
 
     <div
       v-if="!isLoadingRecommendations && excludedGraduatingCount > 0"
-      class="flex items-start gap-3 rounded-md border border-info/30 bg-info/10 p-3 text-xs"
+      class="flex items-start gap-3 rounded-md border border-info/30 bg-info-soft p-3 text-xs"
     >
       <GraduationCap class="mt-0.5 size-4 shrink-0 text-info" />
       <div>

@@ -133,7 +133,7 @@ watch(
               class="space-y-3 rounded-xl border bg-muted/30 p-6 text-center"
             >
               <div
-                class="mx-auto flex size-12 items-center justify-center rounded-full bg-success/10 text-success"
+                class="mx-auto flex size-12 items-center justify-center rounded-full bg-success-soft text-success"
               >
                 <Inbox class="size-6" />
               </div>

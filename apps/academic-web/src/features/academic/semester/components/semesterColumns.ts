@@ -4,8 +4,7 @@ import type {
 } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import type { Semester, SemesterColumnActions } from '../types'
 
 export function createSemesterColumns(
@@ -42,12 +41,7 @@ export function createSemesterColumns(
       id: 'isActive',
       header: 'Status',
       meta: { align: 'center', mobileLabel: 'Status' },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

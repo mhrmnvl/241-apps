@@ -31,7 +31,7 @@ function goHome() {
     <Card class="max-w-md w-full">
       <CardContent class="p-8 flex flex-col items-center">
         <div
-          class="w-16 h-16 rounded-full bg-warning/10 flex items-center justify-center text-warning mb-6 ring-8 ring-warning/30"
+          class="w-16 h-16 rounded-full bg-warning-soft flex items-center justify-center text-warning mb-6 ring-8 ring-warning/30"
         >
           <AlertTriangle class="size-8" />
         </div>

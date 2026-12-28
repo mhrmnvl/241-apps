@@ -3,8 +3,7 @@ import type {
   DeleteActionCallbacks,
 } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import type { Grade, GradeColumnActions } from '../types'
 
 export function createGradeColumns(
@@ -30,12 +29,7 @@ export function createGradeColumns(
       header: 'Status',
       meta: { align: 'center' },
       accessorFn: (row) => (row.isActive ? 'active' : 'inactive'),
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

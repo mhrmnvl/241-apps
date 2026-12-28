@@ -141,7 +141,7 @@ function confirmDelete() {
         type="button"
         variant="ghost"
         size="sm"
-        class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+        class="text-destructive hover:bg-destructive-soft hover:text-destructive"
         :disabled="busy"
         @click="confirmOpen = true"
       >

@@ -10,8 +10,8 @@ const props = defineProps<{
 }>()
 
 const GENDER_TONE: Partial<Record<string, string>> = {
-  FEMALE: 'border-info/30 bg-info/10',
-  MALE: 'border-success/30 bg-success/10',
+  FEMALE: 'border-info/30 bg-info-soft',
+  MALE: 'border-success/30 bg-success-soft',
 }
 
 const seatAt = computed(

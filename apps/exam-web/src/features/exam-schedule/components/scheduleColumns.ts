@@ -8,7 +8,7 @@ import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import type { ExamSchedule } from '../types'
-import { examTypeLabel, phaseLabel, phaseTone } from '../types'
+import { examTypeLabel, phaseLabel, phaseVariant } from '../types'
 import { schedulePhase } from '../utils/schedulePhase'
 import {
   scheduleActions,
@@ -17,13 +17,6 @@ import {
 } from './scheduleColumnActions'
 
 export { scheduleActions, scheduleHasActions, type ScheduleColumnOptions }
-
-const BADGE_VARIANT = {
-  neutral: 'outline',
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-} as const
 
 const typeText = (schedule: ExamSchedule) =>
   schedule.kind === 'MAKEUP'
@@ -140,10 +133,8 @@ export function buildScheduleColumns(
         mobileValue: (row: ExamSchedule) => phaseLabel(phase(row)),
       },
       cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: BADGE_VARIANT[phaseTone(phase(row.original))] },
-          () => phaseLabel(phase(row.original)),
+        h(Badge, { variant: phaseVariant(phase(row.original)) }, () =>
+          phaseLabel(phase(row.original)),
         ),
     },
     {

@@ -212,7 +212,7 @@ export function createMyReportCardColumns(
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'icon-sm',
             'aria-label': 'Lihat Rapor',
             onClick: (event: MouseEvent) => {

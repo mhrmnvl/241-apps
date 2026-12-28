@@ -74,10 +74,10 @@ function onSelect(range: DateRange) {
       <Button
         v-bind="$attrs"
         :id="id"
-        variant="outline"
+        variant="field"
         :disabled="disabled"
         :class="[
-          'w-full justify-start border-input bg-transparent hover:bg-transparent aria-expanded:bg-transparent aria-expanded:border-ring aria-invalid:ring-0 focus-visible:ring-0 text-left font-normal tabular-nums h-[var(--control-h-md,2rem)]',
+          'w-full justify-start aria-invalid:ring-0 text-left tabular-nums h-[var(--control-h-md,2rem)]',
           isEmpty && 'text-muted-foreground',
         ]"
       >

@@ -77,7 +77,7 @@ function colorClass(state: TimelineState): string {
             </p>
             <p
               v-if="event.note"
-              class="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+              class="rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-xs text-destructive"
             >
               {{ event.note }}
             </p>

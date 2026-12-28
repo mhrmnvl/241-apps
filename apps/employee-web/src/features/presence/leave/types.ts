@@ -1,3 +1,4 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type { components } from '@mts241alikhlash/presence-api'
 
 export type LeaveRequest = components['schemas']['LeaveRequestDto']
@@ -13,12 +14,9 @@ export const STATUS_LABEL: Record<LeaveRequestStatus, string> = {
   WITHDRAWN: 'Ditarik',
 }
 
-export const STATUS_VARIANT: Record<
-  LeaveRequestStatus,
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  PENDING: 'secondary',
-  APPROVED: 'default',
+export const STATUS_VARIANT: Record<LeaveRequestStatus, BadgeVariant> = {
+  PENDING: 'warning',
+  APPROVED: 'success',
   REJECTED: 'destructive',
-  WITHDRAWN: 'outline',
+  WITHDRAWN: 'secondary',
 }

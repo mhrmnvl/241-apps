@@ -171,9 +171,8 @@ function confirmDelete(): void {
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="outline-destructive"
               size="xs"
-              class="text-destructive"
               :disabled="deletingId === item.id"
               :data-testid="`disposition-delete-button-${item.id}`"
               @click="deleteTarget = item"

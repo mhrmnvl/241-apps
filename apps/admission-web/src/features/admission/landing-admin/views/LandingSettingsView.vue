@@ -153,7 +153,13 @@ async function runConfirm(): Promise<void> {
           class="flex flex-wrap items-center justify-between gap-2"
         >
           <Badge
-            :variant="overview.hasUnpublishedChanges ? 'default' : 'secondary'"
+            :variant="
+              overview.hasUnpublishedChanges
+                ? 'warning'
+                : overview.publishedAt
+                  ? 'success'
+                  : 'secondary'
+            "
           >
             {{
               overview.hasUnpublishedChanges

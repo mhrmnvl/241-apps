@@ -1,13 +1,10 @@
 import { ActionCell, type TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { Badge, type BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type { AuditLog } from '../types'
 
-export type ActionBadgeVariant =
-  'default' | 'outline' | 'destructive' | 'secondary'
-
-function getActionBadgeVariant(action: string): ActionBadgeVariant {
+function getActionBadgeVariant(action: string): BadgeVariant {
   const lower = action.toLowerCase()
   if (
     lower.includes('create') ||
@@ -90,7 +87,6 @@ export function createAuditLogColumns(
           Badge,
           {
             variant: getActionBadgeVariant(row.original.action),
-            class: 'font-medium',
           },
           () => row.original.action,
         ),
@@ -99,14 +95,7 @@ export function createAuditLogColumns(
       accessorKey: 'resource',
       header: 'Modul / Entitas',
       cell: ({ row }) =>
-        h(
-          Badge,
-          {
-            variant: 'secondary',
-            class: 'border',
-          },
-          () => row.original.resource,
-        ),
+        h(Badge, { variant: 'outline' }, () => row.original.resource),
     },
     {
       accessorKey: 'ipAddress',

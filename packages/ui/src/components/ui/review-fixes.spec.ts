@@ -31,20 +31,13 @@ describe('review fixes', () => {
     expect(mount(Textarea).classes()).not.toContain('resize-none')
   })
 
-  it('the destructive button stays solid red while the badge is red text', () => {
+  it('the destructive button stays solid red while the badge has red text', () => {
     expect(buttonVariants({ variant: 'destructive' })).toContain(
       'bg-destructive text-white',
     )
     expect(badgeVariants({ variant: 'destructive' })).toContain(
       'text-destructive',
     )
-  })
-
-  it('outline button keeps the page background and a muted hover', () => {
-    const c = buttonVariants({ variant: 'outline' })
-    expect(c).toContain('bg-background')
-    expect(c).toContain('hover:bg-muted')
-    expect(c).not.toContain('hover:bg-input/50')
   })
 
   it('select content keeps the viewport padding and items read the md token', async () => {

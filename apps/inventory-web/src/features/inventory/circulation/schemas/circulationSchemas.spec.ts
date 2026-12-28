@@ -107,7 +107,7 @@ describe('circulationSchemas', () => {
   it('resolves loan badge variant and returnability with and without metadata', () => {
     expect(resolveLoanStatusBadge(makeLoan(), STATUSES)).toEqual({
       label: 'Disetujui',
-      variant: 'default',
+      variant: 'success',
       isReturnable: true,
     })
 
@@ -118,7 +118,7 @@ describe('circulationSchemas', () => {
       ),
     ).toEqual({
       label: 'Menunggu',
-      variant: 'secondary',
+      variant: 'warning',
       isReturnable: false,
     })
 

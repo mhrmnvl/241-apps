@@ -59,7 +59,7 @@ const onSubmit = handleSubmit((form) => {
     @update:open="emit('update:open', $event)"
     @submit="onSubmit"
   >
-    <Alert class="border-warning/30 bg-warning/10 text-warning">
+    <Alert variant="warning">
       <AlertTriangle class="size-4" />
       <AlertTitle>Nomor tidak digunakan ulang</AlertTitle>
       <AlertDescription>

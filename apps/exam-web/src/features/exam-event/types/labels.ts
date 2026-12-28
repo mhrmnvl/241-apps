@@ -1,3 +1,4 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type { ExamEventStatus } from './event'
 
 const EVENT_STATUS_LABELS: Record<ExamEventStatus, string> = {
@@ -9,16 +10,13 @@ const EVENT_STATUS_LABELS: Record<ExamEventStatus, string> = {
 export const eventStatusLabel = (status: ExamEventStatus): string =>
   EVENT_STATUS_LABELS[status]
 
-const EVENT_STATUS_TONES: Record<
-  ExamEventStatus,
-  'outline' | 'secondary' | 'default'
-> = {
-  DRAFT: 'outline',
-  ACTIVE: 'secondary',
-  COMPLETED: 'default',
+const EVENT_STATUS_VARIANTS: Record<ExamEventStatus, BadgeVariant> = {
+  DRAFT: 'secondary',
+  ACTIVE: 'warning',
+  COMPLETED: 'success',
 }
 
 export const eventStatusVariant = (status: ExamEventStatus) =>
-  EVENT_STATUS_TONES[status]
+  EVENT_STATUS_VARIANTS[status]
 
 export const seatLabel = (seatNumber: number): string => `Kursi ${seatNumber}`

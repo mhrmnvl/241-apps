@@ -65,7 +65,7 @@ const emit = defineEmits<{ confirm: [] }>()
               <TableRow
                 v-for="row in rows"
                 :key="row.studentId"
-                :class="{ 'bg-destructive/5': !row.approved }"
+                :class="{ 'bg-destructive-soft': !row.approved }"
               >
                 <TableCell class="text-center text-xs">{{ row.nis }}</TableCell>
                 <TableCell>

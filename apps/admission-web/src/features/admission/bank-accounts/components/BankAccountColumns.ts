@@ -1,6 +1,5 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import type { BankAccountDto } from '../types'
 
@@ -31,12 +30,7 @@ export function buildBankAccountColumns(
         align: 'center',
         mobileValue: (row) => (row.isActive ? 'Aktif' : 'Nonaktif'),
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     ...(cb.canUpdate || cb.canDelete
       ? [

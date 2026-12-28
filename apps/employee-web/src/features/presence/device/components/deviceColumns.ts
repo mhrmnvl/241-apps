@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { KeyRound } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { formatRelativeSeenAt, isDeviceStale } from '@/shared/date'
 import type { GateDevice } from '../types'
@@ -40,12 +40,7 @@ export function createDeviceColumns(
       id: 'isActive',
       header: 'Status',
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

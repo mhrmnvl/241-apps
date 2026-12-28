@@ -1,7 +1,7 @@
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Eye } from '@lucide/vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { SavingsRecapItem, TableColumn } from '../../shared/types'
 
@@ -56,12 +56,7 @@ export function createSavingsRecapColumns(options: {
         mobileValue: (row: SavingsRecapItem) =>
           row.isActive ? 'Aktif' : 'Nonaktif',
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'totalDeposits',
@@ -126,7 +121,7 @@ export function createSavingsRecapColumns(options: {
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'sm',
             'data-testid': `savings-card-button-${row.original.userId}`,
             onClick: () => options.onViewCard(row.original),

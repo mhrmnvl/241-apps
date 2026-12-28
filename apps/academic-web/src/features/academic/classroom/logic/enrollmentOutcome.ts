@@ -1,15 +1,16 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type { EnrollmentStatus } from '../types'
 
 export interface EnrollmentOutcome {
   label: string
-  variant: 'default' | 'secondary' | 'destructive' | 'outline'
+  variant: BadgeVariant
   noteIsAReason: boolean
 }
 
 const OUTCOMES: Record<EnrollmentStatus, EnrollmentOutcome> = {
   ACTIVE: {
     label: 'Aktif',
-    variant: 'outline',
+    variant: 'success',
     noteIsAReason: false,
   },
   PROMOTED: { label: 'Naik Kelas', variant: 'default', noteIsAReason: false },
@@ -24,7 +25,7 @@ const OUTCOMES: Record<EnrollmentStatus, EnrollmentOutcome> = {
     noteIsAReason: false,
   },
   DROPPED: { label: 'Keluar', variant: 'destructive', noteIsAReason: true },
-  GRADUATED: { label: 'Lulus', variant: 'secondary', noteIsAReason: false },
+  GRADUATED: { label: 'Lulus', variant: 'default', noteIsAReason: false },
 }
 
 function isEnrollmentStatus(value: string): value is EnrollmentStatus {

@@ -82,7 +82,7 @@ const onSubmit = handleSubmit(async (values) => {
           >
             <div class="flex flex-col items-center gap-2 text-center">
               <div
-                class="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success mb-2"
+                class="w-12 h-12 rounded-full bg-success-soft flex items-center justify-center text-success mb-2"
               >
                 <CheckCircle2 class="size-6" />
               </div>
@@ -94,7 +94,7 @@ const onSubmit = handleSubmit(async (values) => {
 
             <div
               v-if="debugToken"
-              class="p-4 rounded-lg bg-warning/10 border border-warning/30 text-warning text-xs space-y-2"
+              class="p-4 rounded-lg bg-warning-soft border border-warning/30 text-warning text-xs space-y-2"
             >
               <p class="font-semibold flex items-center gap-1">
                 <AlertCircle class="size-4" /> [DEVELOPMENT MODE]

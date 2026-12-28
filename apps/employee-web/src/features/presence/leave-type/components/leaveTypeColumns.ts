@@ -1,6 +1,10 @@
 import { h } from 'vue'
 import { Pencil, Trash2 } from '@lucide/vue'
-import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import {
+  ActiveBadge,
+  ActionCell,
+  type DataTableColumnDef,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { APPLIES_TO_LABEL, TREATMENT_LABEL, type LeaveType } from '../types'
 
@@ -49,7 +53,7 @@ export function createLeaveTypeColumns(
       cell: ({ row }) =>
         h(
           Badge,
-          { variant: row.original.requiresDocument ? 'default' : 'outline' },
+          { variant: row.original.requiresDocument ? 'default' : 'secondary' },
           () => (row.original.requiresDocument ? 'Wajib' : 'Tidak'),
         ),
     },
@@ -66,12 +70,7 @@ export function createLeaveTypeColumns(
       id: 'isActive',
       header: 'Status',
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

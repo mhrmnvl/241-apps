@@ -87,7 +87,7 @@ const tableColumns = computed(() =>
 
     <div
       v-if="anomalies.length > 0"
-      class="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
+      class="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft p-3 text-sm text-warning"
     >
       <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
       <p>

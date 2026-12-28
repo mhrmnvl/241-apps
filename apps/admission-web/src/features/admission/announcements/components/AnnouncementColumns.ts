@@ -48,7 +48,7 @@ export function buildAnnouncementColumns(
       cell: ({ row }) =>
         h(
           Badge,
-          { variant: row.original.isPublished ? 'default' : 'secondary' },
+          { variant: row.original.isPublished ? 'success' : 'secondary' },
           () => (row.original.isPublished ? 'Terbit' : 'Draf'),
         ),
     },

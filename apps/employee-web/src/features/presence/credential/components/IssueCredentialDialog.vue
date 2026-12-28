@@ -65,7 +65,7 @@ const form = useIssueCredentialForm({
           class="space-y-3"
         >
           <div
-            class="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning"
+            class="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-xs text-warning"
           >
             <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
             <p>

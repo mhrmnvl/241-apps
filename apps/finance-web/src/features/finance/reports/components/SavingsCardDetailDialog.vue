@@ -5,8 +5,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -107,9 +106,7 @@ const card = computed(() => cardQuery.data.value ?? null)
             <div class="flex flex-col gap-0.5">
               <dt class="text-control text-muted-foreground">Status</dt>
               <dd>
-                <Badge :variant="card.isActive ? 'success' : 'secondary'">
-                  {{ card.isActive ? 'Aktif' : 'Nonaktif' }}
-                </Badge>
+                <ActiveBadge :is-active="card.isActive" />
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">

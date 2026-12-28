@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { Ban } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { Badge, type BadgeVariant } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { Credential, CredentialStatus } from '../types'
 
@@ -11,19 +11,10 @@ const STATUS_LABEL: Record<CredentialStatus, string> = {
   REPLACED: 'Diganti',
 }
 
-function statusVariant(
-  status: CredentialStatus,
-): 'default' | 'destructive' | 'secondary' | 'outline' {
-  switch (status) {
-    case 'ACTIVE':
-      return 'default'
-    case 'REVOKED':
-      return 'destructive'
-    case 'REPLACED':
-      return 'secondary'
-    default:
-      return 'outline'
-  }
+const STATUS_VARIANTS: Record<CredentialStatus, BadgeVariant> = {
+  ACTIVE: 'success',
+  REVOKED: 'destructive',
+  REPLACED: 'secondary',
 }
 
 export function createCredentialColumns(
@@ -64,7 +55,7 @@ export function createCredentialColumns(
       cell: ({ row }) =>
         h(
           Badge,
-          { variant: statusVariant(row.original.status) },
+          { variant: STATUS_VARIANTS[row.original.status] },
           () => STATUS_LABEL[row.original.status],
         ),
     },
@@ -82,8 +73,7 @@ export function createCredentialColumns(
           Button,
           {
             size: 'sm',
-            variant: 'outline',
-            class: 'text-destructive',
+            variant: 'outline-destructive',
             onClick: () => onRevoke(item),
           },
           () => [h(Ban, { class: 'mr-1.5 size-4' }), 'Cabut Kartu'],

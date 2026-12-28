@@ -1,7 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ActionCell } from '@mts241alikhlash/ui'
-import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
+import { Badge, type BadgeVariant } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { gradeText as formatGrade } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
@@ -12,8 +12,6 @@ import type {
   LateDocumentStatusFilter,
   LateDocumentUrgency,
 } from '../types'
-
-type BadgeVariant = NonNullable<BadgeVariants['variant']>
 
 export const STATUS_LABELS: Record<LateDocumentStatus, string> = {
   MISSING: 'Belum diunggah',
@@ -33,15 +31,14 @@ const URGENCY_TEXT_CLASS: Record<LateDocumentUrgency, string> = {
   OVERDUE: 'text-destructive',
 }
 
-const BADGE_URGENCY_CLASS: Record<LateDocumentUrgency, string> = {
-  ON_TIME: '',
-  LATE: 'border-warning text-warning',
-  OVERDUE: '',
+const URGENCY_VARIANTS: Record<LateDocumentUrgency, BadgeVariant> = {
+  ON_TIME: 'info',
+  LATE: 'warning',
+  OVERDUE: 'destructive',
 }
 
 function stateVariant(row: LateDocumentRowDto): BadgeVariant {
-  if (row.status === 'APPROVED') return 'default'
-  return row.urgency === 'OVERDUE' ? 'destructive' : 'outline'
+  return row.status === 'APPROVED' ? 'success' : URGENCY_VARIANTS[row.urgency]
 }
 
 function applicantSubtitle(row: LateDocumentRowDto): string {
@@ -134,7 +131,6 @@ export function buildLateDocumentColumns(
           Badge,
           {
             variant: stateVariant(row.original),
-            class: BADGE_URGENCY_CLASS[row.original.urgency],
           },
           () => STATUS_LABELS[row.original.status],
         ),
