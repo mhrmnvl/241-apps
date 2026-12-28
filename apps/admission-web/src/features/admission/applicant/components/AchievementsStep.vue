@@ -68,8 +68,8 @@ const achColumns = computed<TableColumn<AchievementForm>[]>(() => [
         hideEdit: !props.editable,
         hideDelete: !props.editable,
         onEdit: () => editor.openEdit('achievements', row.index),
-        onDelete: confirmedDelete(async () =>
-          editor.removeRow('achievements', row.index),
+        onDelete: confirmedDelete(() =>
+          Promise.resolve(editor.removeRow('achievements', row.index)),
         ),
       }),
   },
@@ -87,8 +87,8 @@ const schColumns = computed<TableColumn<ScholarshipForm>[]>(() => [
         hideEdit: !props.editable,
         hideDelete: !props.editable,
         onEdit: () => editor.openEdit('scholarships', row.index),
-        onDelete: confirmedDelete(async () =>
-          editor.removeRow('scholarships', row.index),
+        onDelete: confirmedDelete(() =>
+          Promise.resolve(editor.removeRow('scholarships', row.index)),
         ),
       }),
   },
