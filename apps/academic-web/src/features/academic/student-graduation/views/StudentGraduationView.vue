@@ -166,7 +166,7 @@ watch(isModalOpen, (isOpen) => {
           @update:model-value="handleAcademicYearFilter"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchInput"
           label="Cari nama siswa"

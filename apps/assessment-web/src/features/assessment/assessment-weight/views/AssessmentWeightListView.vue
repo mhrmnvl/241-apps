@@ -4,11 +4,11 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   SearchInput,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import AssessmentWeightDialog from '../components/AssessmentWeightDialog.vue'
 import AssessmentWeightFilterDialog from '../components/AssessmentWeightFilterDialog.vue'
@@ -110,28 +110,14 @@ function openEdit(row: AssessmentWeightRow) {
           :semesters="drill.semesters.value"
         />
       </template>
-      <template #header-right>
-        <SearchInput
-          v-model="drill.search.value"
-          class="sm:w-48"
-          label="Cari mata pelajaran"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="drill.search.value"
           label="Cari mata pelajaran"
-          class="w-full"
         />
       </template>
       <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          Filter
-        </Button>
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty message="Tidak ada mata pelajaran pada semester ini." />

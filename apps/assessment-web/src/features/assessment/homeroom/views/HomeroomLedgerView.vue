@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter, Printer } from '@lucide/vue'
+import { Printer } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   SearchInput,
   ServiceUnavailable,
@@ -81,17 +82,9 @@ useBreadcrumbs(() => [
       >
         <HomeroomScopeFilters />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-48"
-          label="Cari nama atau NIS"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
           label="Cari nama atau NIS"
         />
       </template>
@@ -99,14 +92,7 @@ useBreadcrumbs(() => [
         v-if="ledger.showFilters.value"
         #mobile-filter
       >
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter />
-          Filter
-        </Button>
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty :message="emptyMessage" />

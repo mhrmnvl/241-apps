@@ -368,9 +368,7 @@ describe('JournalsView', () => {
     const { wrapper, invalidateSpy } = mountJournals()
     await flushPromises()
 
-    expect(
-      wrapper.find('[data-testid="journals-mobile-filter"]').exists(),
-    ).toBe(true)
+    expect(wrapper.find('[data-slot="filter-button"]').exists()).toBe(true)
 
     await wrapper.get('[data-testid="add-journal-button"]').trigger('click')
     await flushPromises()

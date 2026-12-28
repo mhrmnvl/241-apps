@@ -113,39 +113,34 @@ const memberColumns = computed(() =>
           />
         </template>
 
-        <template #header-right>
-          <div class="flex items-center gap-2">
-            <DropdownMenu v-if="canManage && filteredMembers.length > 0">
-              <DropdownMenuTrigger as-child>
-                <Button variant="outline">
-                  <CheckCheck />
-                  Isi Semua
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  v-for="opt in predicateOptions"
-                  :key="opt.value"
-                  @click="applyBulkGrade(opt.value)"
-                >
-                  {{ opt.label }}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari nama atau NIS"
-            />
-          </div>
-        </template>
-
-        <template #mobile-toolbar>
+        <template #search>
           <SearchInput
             v-model="search"
-            class="w-full"
             label="Cari nama atau NIS"
           />
+        </template>
+
+        <template
+          v-if="canManage && filteredMembers.length > 0"
+          #actions
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <Button variant="outline">
+                <CheckCheck />
+                Isi Semua
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                v-for="opt in predicateOptions"
+                :key="opt.value"
+                @click="applyBulkGrade(opt.value)"
+              >
+                {{ opt.label }}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </template>
 
         <template #empty>

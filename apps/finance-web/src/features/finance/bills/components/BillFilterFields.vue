@@ -21,7 +21,6 @@ const props = defineProps<{
   funds: FundItem[]
   academicYears: AcademicYearRefItem[]
   grades?: GradeRefItem[]
-  inline?: boolean
 }>()
 
 const operationalFunds = computed(() => props.funds.filter(isOperationalFund))
@@ -52,7 +51,6 @@ const openingSelectId = useId()
   <FloatingLabelField
     label="Pos Dana"
     :for="fundSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -81,7 +79,6 @@ const openingSelectId = useId()
   <FloatingLabelField
     label="Tahun Ajaran"
     :for="yearSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -111,7 +108,6 @@ const openingSelectId = useId()
     v-if="grades && grades.length > 0"
     label="Tingkat / Kelas"
     :for="gradeSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -140,7 +136,6 @@ const openingSelectId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -169,7 +164,6 @@ const openingSelectId = useId()
   <FloatingLabelField
     label="Tunggakan"
     :for="overdueSelectId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
@@ -192,7 +186,6 @@ const openingSelectId = useId()
   <FloatingLabelField
     label="Jenis Tagihan"
     :for="openingSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select

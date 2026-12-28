@@ -172,18 +172,9 @@ const columns = createTeachingDirectoryColumns(openClass)
           :classroom-options="classroomOptions"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="searchQuery"
-          class="sm:w-48"
-          label="Cari mapel atau guru"
-          :disabled="!selectedClassroom"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="searchQuery"
-          class="w-full"
           label="Cari mapel atau guru"
           :disabled="!selectedClassroom"
         />

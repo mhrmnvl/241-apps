@@ -30,24 +30,20 @@ const options = computed(() => ({
     v-model="categoryId"
     label="Kategori"
     :options="options.categories"
-    class="min-w-32"
   />
   <SelectFilter
     v-model="locationId"
     label="Lokasi"
     :options="options.locations"
-    class="min-w-32"
   />
   <SelectFilter
     v-model="statusId"
     label="Status"
     :options="options.statuses"
-    class="min-w-32"
   />
   <SelectFilter
     v-model="conditionId"
     label="Kondisi"
     :options="options.conditions"
-    class="min-w-32"
   />
 </template>

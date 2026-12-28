@@ -71,7 +71,7 @@ const columns = computed(() =>
     >
       <template
         v-if="canManage"
-        #header-left
+        #actions
       >
         <Button
           type="button"
@@ -83,18 +83,9 @@ const columns = computed(() =>
         </Button>
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-44"
-          label="Cari nama atau jabatan"
-        />
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
           label="Cari nama atau jabatan"
         />
       </template>

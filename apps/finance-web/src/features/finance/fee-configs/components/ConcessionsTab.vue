@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   SearchInput,
   ServiceUnavailable,
@@ -109,35 +109,17 @@ const columns = computed(() =>
           inline
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-44"
           label="Cari siswa atau alasan"
         />
       </template>
       <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
+        <FilterButton
+          :count="activeFiltersCount"
           data-testid="concessions-mobile-filter"
           @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" /> Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
-          label="Cari siswa atau alasan"
         />
       </template>
       <template #mobile-chips>

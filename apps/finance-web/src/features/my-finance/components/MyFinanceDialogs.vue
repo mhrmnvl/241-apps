@@ -6,14 +6,12 @@ import type {
   MeBankAccountItem,
   StudentBillItem,
   StudentPaymentItem,
-  StudentSavingsTransactionItem,
 } from '@/features/finance/shared/types'
 import type { CreateMeTransferConfirmationPayload } from '../api/myFinanceApi'
 import { myFinanceService } from '../services/myFinanceService'
 import MyBillDetailDialog from './MyBillDetailDialog.vue'
 import MyBillFilterFields from './MyBillFilterFields.vue'
 import MyPaymentFilterFields from './MyPaymentFilterFields.vue'
-import MySavingsFilterFields from './MySavingsFilterFields.vue'
 import TransferConfirmationDialog from './TransferConfirmationDialog.vue'
 
 defineProps<{
@@ -29,9 +27,6 @@ const billFilterOpen = defineModel<boolean>('billFilterOpen', {
   required: true,
 })
 const paymentFilterOpen = defineModel<boolean>('paymentFilterOpen', {
-  required: true,
-})
-const savingsFilterOpen = defineModel<boolean>('savingsFilterOpen', {
   required: true,
 })
 const billDetailOpen = defineModel<boolean>('billDetailOpen', {
@@ -57,20 +52,10 @@ const paymentStatusFilter = defineModel<'ALL' | StudentPaymentItem['status']>(
 const paymentDateRange = defineModel<DateRangeValue>('paymentDateRange', {
   required: true,
 })
-const savingsTypeFilter = defineModel<
-  'ALL' | StudentSavingsTransactionItem['type']
->('savingsTypeFilter', { required: true })
-const savingsStatusFilter = defineModel<
-  'ALL' | StudentSavingsTransactionItem['status']
->('savingsStatusFilter', { required: true })
-const savingsDateRange = defineModel<DateRangeValue>('savingsDateRange', {
-  required: true,
-})
 
 const emit = defineEmits<{
   resetBillFilters: []
   resetPaymentFilters: []
-  resetSavingsFilters: []
   submitTransferConfirmation: [payload: CreateMeTransferConfirmationPayload]
 }>()
 </script>
@@ -97,19 +82,6 @@ const emit = defineEmits<{
     <MyPaymentFilterFields
       v-model:status="paymentStatusFilter"
       v-model:date-range="paymentDateRange"
-    />
-  </FilterDialog>
-
-  <FilterDialog
-    v-model:open="savingsFilterOpen"
-    title="Filter Mutasi Tabungan"
-    description="Saring mutasi tabungan berdasarkan jenis, status, dan rentang tanggal."
-    @reset="emit('resetSavingsFilters')"
-  >
-    <MySavingsFilterFields
-      v-model:type="savingsTypeFilter"
-      v-model:status="savingsStatusFilter"
-      v-model:date-range="savingsDateRange"
     />
   </FilterDialog>
 

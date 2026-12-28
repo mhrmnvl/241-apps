@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Filter, Hash, Plus, Upload } from '@lucide/vue'
+import { Hash, Plus, Upload } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
   PageCard,
@@ -16,6 +17,7 @@ import OutgoingListDialogs from '../components/OutgoingListDialogs.vue'
 import { useOutgoingLetters } from '../composables/useOutgoingLetters'
 import { useOutgoingListDialogs } from '../composables/useOutgoingListDialogs'
 import type { OutgoingLetter } from '../types'
+import { OUTGOING_STATUS_LABELS } from '../schemas/outgoingSchemas'
 
 const router = useRouter()
 const list = useOutgoingLetters()
@@ -38,14 +40,6 @@ function categoryLabel(categoryId: string): string {
   return cat ? `${cat.code} — ${cat.name}` : '-'
 }
 
-const activeFiltersCount = computed(() => {
-  let count = 0
-  if (list.yearFilter.value !== 'ALL') count += 1
-  if (list.categoryFilter.value !== 'ALL') count += 1
-  if (list.statusFilter.value !== 'ALL') count += 1
-  return count
-})
-
 function openLetter(letter: OutgoingLetter): void {
   void router.push(`/outgoing/${letter.id}`)
 }
@@ -67,6 +61,12 @@ const columns = computed(() =>
     onDelete: (letter) => list.deleteMutation.mutateAsync(letter.id),
   }),
 )
+
+const activeFilters = computed(() => [
+  ...activeFilter('Tahun', list.yearFilter, (year) => year),
+  ...activeFilter('Kategori', list.categoryFilter, categoryLabel),
+  ...activeFilter('Status', list.statusFilter, OUTGOING_STATUS_LABELS),
+])
 </script>
 
 <template>
@@ -124,6 +124,7 @@ const columns = computed(() =>
       :is-loading="list.isLoading.value"
       :row-clickable="() => true"
       item-label="surat keluar"
+      :active-filters="activeFilters"
       @update:page="list.setPage"
       @update:page-size="list.setPageSize"
       @update:sort="list.setSort"
@@ -131,49 +132,17 @@ const columns = computed(() =>
     >
       <template #filters>
         <OutgoingFilterControls
-          :year-filter="list.yearFilter.value"
+          v-model:year-filter="list.yearFilter.value"
+          v-model:category-filter="list.categoryFilter.value"
+          v-model:status-filter="list.statusFilter.value"
           :year-options="list.yearOptions.value"
-          :category-filter="list.categoryFilter.value"
           :categories="list.categories.value"
-          :status-filter="list.statusFilter.value"
-          inline
-          @update:year-filter="list.setYearFilter"
-          @update:category-filter="list.setCategoryFilter"
-          @update:status-filter="list.setStatusFilter"
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="list.search.value"
-          class="sm:w-44"
-          label="Cari nomor, perihal, atau tujuan"
-          @update:model-value="(val) => list.setSearch(val ?? '')"
-        />
-      </template>
-
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          @click="dialogs.filterOpen.value = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="list.search.value"
-          class="w-full"
           label="Cari nomor, perihal, atau tujuan"
           @update:model-value="(val) => list.setSearch(val ?? '')"
         />
@@ -182,13 +151,13 @@ const columns = computed(() =>
       <template #empty>
         <DataTableEmpty
           :message="
-            activeFiltersCount || list.search.value
+            activeFilters.length || list.search.value
               ? 'Tidak ada surat keluar yang sesuai dengan filter.'
               : 'Belum ada surat keluar yang tercatat.'
           "
         >
           <Button
-            v-if="activeFiltersCount || list.search.value"
+            v-if="activeFilters.length || list.search.value"
             type="button"
             variant="outline"
             @click="list.resetFilters"

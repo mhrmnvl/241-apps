@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import MyAssignedRoomsFilterDialog from './MyAssignedRoomsFilterDialog.vue'
+import {
+  activeFilter,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import MyAssignedRoomsFilterFields from './MyAssignedRoomsFilterFields.vue'
 import {
   buildMyAssignedRoomColumns,
   pickDefaultAssignedDay,
   type MyAssignedRoomRow,
 } from './myAssignedRoomColumns'
-import type { RoomSlotPhase } from './roomOverviewColumns'
+import { type RoomSlotPhase, SLOT_PHASE_LABELS } from './roomOverviewColumns'
 
 const props = defineProps<{
   rows: MyAssignedRoomRow[]
@@ -29,7 +31,6 @@ const statusFilter = ref<'ALL' | RoomSlotPhase>('ALL')
 const dayInitialized = ref(false)
 const page = ref(1)
 const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
-const filterOpen = ref(false)
 
 const dayOptions = computed(() => {
   const map = new Map<string, string>()
@@ -90,20 +91,18 @@ const filtered = computed(() => {
   })
 })
 
-const activeFiltersCount = computed(
-  () =>
-    (dayFilter.value !== 'ALL' ? 1 : 0) +
-    (roomFilter.value !== 'ALL' ? 1 : 0) +
-    (statusFilter.value !== 'ALL' ? 1 : 0),
-)
+const activeFilters = computed(() => [
+  ...activeFilter(
+    'Hari',
+    dayFilter,
+    (day) => dayOptions.value.find(({ key }) => key === day)?.label ?? '',
+  ),
+  ...activeFilter('Ruangan', roomFilter, roomOptions.value),
+  ...activeFilter('Status', statusFilter, SLOT_PHASE_LABELS),
+])
 const hasActiveFilter = computed(
-  () => activeFiltersCount.value > 0 || search.value.trim() !== '',
+  () => activeFilters.value.length > 0 || search.value.trim() !== '',
 )
-function resetFilters() {
-  dayFilter.value = 'ALL'
-  roomFilter.value = 'ALL'
-  statusFilter.value = 'ALL'
-}
 
 watch([search, dayFilter, roomFilter, statusFilter], () => {
   page.value = 1
@@ -124,6 +123,7 @@ function changePageSize(size: number) {
     :page-size="pageSize"
     :is-loading="loading"
     item-label="ruangan"
+    :active-filters="activeFilters"
     @row-click="emit('openRoom', $event)"
     @update:page="page = $event"
     @update:page-size="changePageSize"
@@ -137,35 +137,11 @@ function changePageSize(size: number) {
         :room-options="roomOptions"
       />
     </template>
-    <template #header-right>
-      <SearchInput
-        v-model="search"
-        class="sm:w-48"
-        label="Cari ruangan atau mapel"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         v-model="search"
         label="Cari ruangan atau mapel"
-        class="w-full"
       />
-    </template>
-    <template #mobile-filter>
-      <Button
-        variant="outline"
-        class="relative shrink-0"
-        @click="filterOpen = true"
-      >
-        <Filter class="size-4" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
     </template>
     <template #empty>
       <DataTableEmpty
@@ -177,16 +153,4 @@ function changePageSize(size: number) {
       />
     </template>
   </DataTable>
-  <MyAssignedRoomsFilterDialog
-    v-if="filterOpen"
-    v-model:day-filter="dayFilter"
-    v-model:room-filter="roomFilter"
-    v-model:status-filter="statusFilter"
-    :open="true"
-    :day-options="dayOptions"
-    :room-options="roomOptions"
-    :active-filters-count="activeFiltersCount"
-    @update:open="(value: boolean) => !value && (filterOpen = false)"
-    @reset="resetFilters"
-  />
 </template>

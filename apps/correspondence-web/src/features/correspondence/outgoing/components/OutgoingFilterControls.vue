@@ -13,19 +13,13 @@ import type { LetterCategoryWithSequence } from '@/features/correspondence/templ
 import { OUTGOING_STATUS_LABELS } from '../schemas/outgoingSchemas'
 import type { OutgoingLetterStatus } from '../types'
 
-withDefaults(
-  defineProps<{
-    yearFilter: number | 'ALL'
-    yearOptions: number[]
-    categoryFilter: string
-    categories: LetterCategoryWithSequence[]
-    statusFilter: 'ALL' | OutgoingLetterStatus
-    inline?: boolean
-  }>(),
-  {
-    inline: false,
-  },
-)
+defineProps<{
+  yearFilter: number | 'ALL'
+  yearOptions: number[]
+  categoryFilter: string
+  categories: LetterCategoryWithSequence[]
+  statusFilter: 'ALL' | OutgoingLetterStatus
+}>()
 
 const emit = defineEmits<{
   'update:yearFilter': [value: number | 'ALL']
@@ -76,7 +70,6 @@ function handleStatusChange(value: AcceptableValue): void {
   <FloatingLabelField
     label="Tahun"
     :for="yearFilterId"
-    :class="inline ? 'w-fit min-w-28' : undefined"
     floating
   >
     <Select
@@ -105,7 +98,6 @@ function handleStatusChange(value: AcceptableValue): void {
   <FloatingLabelField
     label="Kategori"
     :for="categoryFilterId"
-    :class="inline ? 'w-fit min-w-40' : undefined"
     floating
   >
     <Select
@@ -134,12 +126,11 @@ function handleStatusChange(value: AcceptableValue): void {
   <FloatingLabelField
     label="Status"
     :for="statusFilterId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
       :model-value="statusFilter"
-      :data-testid="inline ? 'status-filter-select' : undefined"
+      data-testid="status-filter-select"
       @update:model-value="handleStatusChange"
     >
       <SelectTrigger

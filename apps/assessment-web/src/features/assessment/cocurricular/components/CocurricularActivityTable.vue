@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Filter } from '@lucide/vue'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterButton,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import {
   ClassroomScopeFilters,
   type ScopedClassroom,
@@ -94,32 +97,17 @@ const emptyMessage = computed(() => {
         without-all
       />
     </template>
-    <template #header-right>
-      <SearchInput
-        v-model="search"
-        class="sm:w-48"
-        label="Cari kegiatan"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         v-model="search"
         label="Cari kegiatan"
-        class="w-full"
       />
     </template>
     <template
       v-if="!hideFilters"
       #mobile-filter
     >
-      <Button
-        variant="outline"
-        class="shrink-0"
-        @click="emit('openFilter')"
-      >
-        <Filter />
-        Filter
-      </Button>
+      <FilterButton @click="emit('openFilter')" />
     </template>
     <template #empty>
       <DataTableEmpty :message="emptyMessage" />

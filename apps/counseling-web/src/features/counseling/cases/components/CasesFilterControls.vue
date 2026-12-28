@@ -7,7 +7,6 @@ import type { CaseCategory, CaseStatus } from '../types'
 
 defineProps<{
   semesters: readonly SemesterRef[]
-  fullWidth?: boolean
 }>()
 
 const category = defineModel<CaseCategory | 'ALL'>('category', {
@@ -25,20 +24,17 @@ const statusOptions = filterOptions('Semua status', CASE_STATUS_LABELS)
     v-model="category"
     label="Bidang"
     :options="categoryOptions"
-    :class="fullWidth && 'w-full'"
   />
 
   <SelectFilter
     v-model="status"
     label="Status"
     :options="statusOptions"
-    :class="fullWidth && 'w-full'"
   />
 
   <SelectFilter
     v-model="semesterId"
     label="Semester"
     :options="semesterFilterOptions(semesters)"
-    :class="fullWidth && 'w-full'"
   />
 </template>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Filter, Loader2, Lock, LockOpen } from '@lucide/vue'
+import { Loader2, Lock, LockOpen } from '@lucide/vue'
 import {
   ConfirmDialog,
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   SearchInput,
   ServiceUnavailable,
@@ -78,17 +79,9 @@ useBreadcrumbs(() => [
       >
         <HomeroomScopeFilters />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="state.search.value"
-          class="sm:w-48"
-          label="Cari mapel atau guru"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="state.search.value"
-          class="w-full"
           label="Cari mapel atau guru"
         />
       </template>
@@ -96,14 +89,7 @@ useBreadcrumbs(() => [
         v-if="state.showFilters.value"
         #mobile-filter
       >
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter />
-          Filter
-        </Button>
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty

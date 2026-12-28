@@ -151,16 +151,6 @@ export function usePayments() {
     search.value = ''
   }
 
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (payerFilter.value !== 'ALL' && payerFilter.value !== '') count += 1
-    if (gradeFilter.value !== 'ALL') count += 1
-    if (cashAccountFilter.value !== 'ALL') count += 1
-    if (statusFilter.value !== 'ALL') count += 1
-    if (dateRange.value.start || dateRange.value.end) count += 1
-    return count
-  })
-
   const mutations = usePaymentsMutations()
 
   return {
@@ -177,7 +167,6 @@ export function usePayments() {
     statusFilter,
     dateRange,
     search,
-    activeFiltersCount,
     resetFilters,
     payments: computed(() => paymentsQuery.data.value?.data ?? []),
     totalItems: computed(() => paymentsQuery.data.value?.meta.total ?? 0),

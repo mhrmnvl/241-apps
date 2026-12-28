@@ -151,17 +151,9 @@ useBreadcrumbs(() => [
           :semesters="semestersQuery.data.value ?? []"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-48"
-          label="Cari ekstrakurikuler"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
           label="Cari ekstrakurikuler"
         />
       </template>

@@ -135,17 +135,6 @@ export function useBills() {
     search.value = ''
   }
 
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (fundFilter.value !== 'ALL') count += 1
-    if (academicYearFilter.value !== 'ALL') count += 1
-    if (gradeFilter.value !== 'ALL') count += 1
-    if (statusFilter.value !== 'ALL') count += 1
-    if (overdueOnlyFilter.value !== 'ALL') count += 1
-    if (openingBalanceFilter.value !== 'ALL') count += 1
-    return count
-  })
-
   return {
     canRead,
     canCreate,
@@ -160,7 +149,6 @@ export function useBills() {
     overdueOnlyFilter,
     openingBalanceFilter,
     search,
-    activeFiltersCount,
     resetFilters,
     bills: computed(() => billsQuery.data.value?.data ?? []),
     totalItems: computed(() => billsQuery.data.value?.meta.total ?? 0),

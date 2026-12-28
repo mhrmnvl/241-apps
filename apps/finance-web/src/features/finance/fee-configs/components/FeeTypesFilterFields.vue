@@ -13,7 +13,6 @@ import type { FeeTypeItem, FundItem } from '../../shared/types'
 
 defineProps<{
   operationalFunds: FundItem[]
-  inline?: boolean
 }>()
 
 const fundFilter = defineModel<string>('fundFilter', { required: true })
@@ -35,7 +34,6 @@ const statusFilterId = useId()
   <FloatingLabelField
     label="Pos Dana"
     :for="fundFilterId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select v-model="fundFilter">
@@ -61,7 +59,6 @@ const statusFilterId = useId()
   <FloatingLabelField
     label="Siklus"
     :for="cycleFilterId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select v-model="cycleFilter">
@@ -87,7 +84,6 @@ const statusFilterId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusFilterId"
-    :class="inline ? 'w-fit min-w-28' : undefined"
     floating
   >
     <Select v-model="statusFilter">

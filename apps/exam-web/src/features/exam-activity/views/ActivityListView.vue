@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   SearchInput,
   ServiceUnavailable,
@@ -137,35 +138,17 @@ const periodColumns = buildActivityPeriodColumns({
           </Select>
         </FloatingLabelField>
       </template>
-      <template #header-right>
-        <SearchInput
-          v-model="list.search.value"
-          class="sm:w-48"
-          label="Cari mapel atau tingkat"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="list.search.value"
           label="Cari mapel atau tingkat"
-          class="w-full"
         />
       </template>
       <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="relative shrink-0"
+        <FilterButton
+          :count="list.activeFilters.value"
           @click="list.filterOpen.value = true"
-        >
-          <Filter class="size-4" />
-          Filter
-          <span
-            v-if="list.activeFilters.value"
-            class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ list.activeFilters.value }}
-          </span>
-        </Button>
+        />
       </template>
       <template #empty>
         <DataTableEmpty

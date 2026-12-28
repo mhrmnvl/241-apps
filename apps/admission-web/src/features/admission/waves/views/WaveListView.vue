@@ -4,6 +4,7 @@ import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -18,7 +19,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
-import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { useAcademicYears } from '../../shared/composables/useAcademicYears'
 import { buildWaveColumns } from '../components/WaveColumns'
 import WaveFilterControls from '../components/WaveFilterControls.vue'
@@ -134,25 +134,16 @@ async function handleSave(payload: WaveFormPayload): Promise<void> {
           :academic-years="academicYears"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="search"
-          class="sm:w-48"
-          label="Cari gelombang"
-          @update:model-value="search = $event ?? ''"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="search"
-          class="w-full"
           label="Cari gelombang"
           @update:model-value="search = $event ?? ''"
         />
       </template>
       <template #mobile-filter>
-        <AdmissionMobileFilterButton
-          :active-count="activeFilterCount"
+        <FilterButton
+          :count="activeFilterCount"
           @click="filterOpen = true"
         />
       </template>

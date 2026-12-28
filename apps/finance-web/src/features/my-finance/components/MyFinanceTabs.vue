@@ -28,7 +28,6 @@ defineProps<{
 const emit = defineEmits<{
   openBillFilter: []
   openPaymentFilter: []
-  openSavingsFilter: []
   openBillDetail: [bill: StudentBillItem]
   openReceipt: [payment: StudentPaymentItem]
   openTransferDialog: []
@@ -158,8 +157,6 @@ const state = injected
         :total-items="state.savingsTotalItems.value"
         :is-loading="state.savingsLoading.value"
         :is-error="state.savingsError.value"
-        :active-filters-count="state.activeSavingsFiltersCount.value"
-        @open-filter="emit('openSavingsFilter')"
         @reset-filters="state.resetSavingsFilters"
       />
     </TabsContent>

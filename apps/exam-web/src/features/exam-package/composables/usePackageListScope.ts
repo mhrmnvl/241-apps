@@ -73,19 +73,6 @@ export function usePackageListScope() {
         ],
   )
 
-  const activeFiltersCount = computed(() => {
-    const active = scopedBySubject.value
-      ? [gradeId, status]
-      : [subjectId, gradeId, status]
-    return active.filter((filter) => filter.value !== 'ALL').length
-  })
-
-  function resetFilters() {
-    if (!scopedBySubject.value) subjectId.value = 'ALL'
-    gradeId.value = 'ALL'
-    status.value = 'ALL'
-  }
-
   function changePageSize(size: number) {
     pageSize.value = size
     page.value = 1
@@ -109,8 +96,6 @@ export function usePackageListScope() {
     pageSize,
     subjectTitle,
     showBack,
-    activeFiltersCount,
-    resetFilters,
     changePageSize,
   }
 }

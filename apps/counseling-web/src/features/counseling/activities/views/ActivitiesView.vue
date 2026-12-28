@@ -60,12 +60,6 @@ function openDetail(row: Activity) {
   void router.push(`/activities/${row.id}`)
 }
 
-function resetFilters() {
-  category.value = 'ALL'
-  semesterId.value = 'ALL'
-  status.value = 'ALL'
-}
-
 const columns = computed(() =>
   createActivitiesColumns({
     canManage: canManage.value,
@@ -109,7 +103,6 @@ const columns = computed(() =>
       :semesters="semesters"
       :is-loading="isPending"
       @row-click="openDetail"
-      @reset-filters="resetFilters"
     />
     <template #dialogs>
       <ActivityFormDialog

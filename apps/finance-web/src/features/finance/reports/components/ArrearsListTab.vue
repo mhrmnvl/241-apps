@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
+import { computed } from 'vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
   SearchInput,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
+import { formatDate, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import type {
   AcademicYearRefItem,
   ArrearsPayerItem,
@@ -19,14 +21,17 @@ import ArrearsFilterFields from './ArrearsFilterFields.vue'
 import ArrearsPrintTable from './ArrearsPrintTable.vue'
 import ArrearsSummaryStrip from './ArrearsSummaryStrip.vue'
 import ReportPrintHeader from './ReportPrintHeader.vue'
+import {
+  ARREARS_STUDENT_STATUS_LABELS,
+  PAYER_KIND_LABELS,
+} from '../../shared/config'
 
-defineProps<{
+const props = defineProps<{
   report: ArrearsReport | undefined
   items: ArrearsPayerItem[]
   columns: TableColumn<ArrearsPayerItem>[]
   isFetching: boolean
   isError: boolean
-  activeFiltersCount: number
   funds: FundItem[]
   academicYears: AcademicYearRefItem[]
   gradeOptions: string[]
@@ -58,9 +63,26 @@ const search = defineModel<string>('search', { required: true })
 const emit = defineEmits<{
   refetch: []
   resetFilters: []
-  openFilter: []
   rowClick: [row: ArrearsPayerItem]
 }>()
+
+const activeFilters = computed(() => [
+  ...activeFilter('Kategori', payerKindFilter, PAYER_KIND_LABELS),
+  ...activeFilter('Pos Dana', fundFilter, props.funds),
+  ...activeFilter('Tahun Ajaran', academicYearFilter, props.academicYears),
+  ...activeFilter('Jatuh Tempo', overdueOnlyFilter, {
+    OVERDUE: 'Menunggak Saja',
+  }),
+  ...activeFilter('Tingkat / Kelas', gradeFilter, (name) => name),
+  ...activeFilter(
+    'Status Siswa',
+    studentStatusFilter,
+    ARREARS_STUDENT_STATUS_LABELS,
+  ),
+  ...(asOfDate.value
+    ? activeFilter('Per Tanggal', asOfDate, formatDate, todayWib())
+    : []),
+])
 </script>
 
 <template>
@@ -96,6 +118,7 @@ const emit = defineEmits<{
       :page="page"
       :page-size="pageSize"
       item-label="pembayar"
+      :active-filters="activeFilters"
       @update:page="page = $event"
       @update:page-size="pageSize = $event"
       @row-click="emit('rowClick', $event)"
@@ -112,70 +135,26 @@ const emit = defineEmits<{
           :funds="funds"
           :academic-years="academicYears"
           :grade-options="gradeOptions"
-          inline
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-44"
           label="Cari nama atau kode pembayar"
         />
-      </template>
-
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          data-testid="arrears-mobile-filter"
-          @click="emit('openFilter')"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
-          label="Cari nama atau kode pembayar"
-        />
-      </template>
-
-      <template #mobile-chips>
-        <div
-          v-if="activeFiltersCount"
-          class="flex flex-wrap gap-2"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            @click="emit('resetFilters')"
-          >
-            Atur Ulang Filter ({{ activeFiltersCount }})
-          </Button>
-        </div>
       </template>
 
       <template #empty>
         <DataTableEmpty
           :message="
-            activeFiltersCount || search
+            activeFilters.length || search
               ? 'Tidak ada data piutang yang cocok dengan filter saat ini.'
               : 'Tidak ada piutang terbuka per tanggal yang dipilih.'
           "
         >
           <Button
-            v-if="activeFiltersCount || search"
+            v-if="activeFilters.length || search"
             type="button"
             variant="outline"
             @click="emit('resetFilters')"

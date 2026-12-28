@@ -146,8 +146,6 @@ const columns = computed(() =>
               :grades="state.grades.value"
               :students="state.students.value"
               :applicants="state.applicants.value"
-              :active-filters-count="state.activeFiltersCount.value"
-              @open-filter="dialogs.filterOpen.value = true"
               @reset-filters="state.resetFilters"
               @row-click="dialogs.openReceipt"
             />
@@ -167,17 +165,7 @@ const columns = computed(() =>
 
     <template #dialogs>
       <PaymentsDialogs
-        v-model:filter-open="dialogs.filterOpen.value"
         v-model:receipt-open="dialogs.receiptOpen.value"
-        v-model:payer-filter="state.payerFilter.value"
-        v-model:grade-filter="state.gradeFilter.value"
-        v-model:cash-account-filter="state.cashAccountFilter.value"
-        v-model:status-filter="state.statusFilter.value"
-        v-model:date-range="state.dateRange.value"
-        :cash-accounts="state.cashAccounts.value"
-        :grades="state.grades.value"
-        :students="state.students.value"
-        :applicants="state.applicants.value"
         :receipt-payment-id="dialogs.receiptPaymentId.value"
         :upload-target="dialogs.uploadTarget.value"
         :upload-submitting="state.uploadProofMutation.isPending.value"
@@ -185,7 +173,6 @@ const columns = computed(() =>
         :void-target="dialogs.voidTarget.value"
         :void-submitting="state.voidMutation.isPending.value"
         :void-error="dialogs.voidError.value"
-        @reset-filters="state.resetFilters"
         @close-upload="dialogs.uploadTarget.value = null"
         @submit-upload="dialogs.handleUploadProof"
         @close-void="dialogs.voidTarget.value = null"

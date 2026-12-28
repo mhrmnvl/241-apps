@@ -152,14 +152,6 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
     dateRange.value = { start: '', end: '' }
   }
 
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (typeFilter.value !== 'ALL') count += 1
-    if (statusFilter.value !== 'ALL') count += 1
-    if (dateRange.value.start || dateRange.value.end) count += 1
-    return count
-  })
-
   return {
     canRead,
     canTransact,
@@ -170,7 +162,6 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
     typeFilter,
     statusFilter,
     dateRange,
-    activeFiltersCount,
     resetFilters,
     accountMeta,
     transactions: computed(() => transactionsQuery.data.value?.data ?? []),

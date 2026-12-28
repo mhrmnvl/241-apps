@@ -3,12 +3,13 @@
   lang="ts"
   generic="TRow extends CashTransferItem | FundTransferItem"
 >
-import { computed, ref } from 'vue'
-import { Filter, Plus } from '@lucide/vue'
+import { computed } from 'vue'
+import { Plus } from '@lucide/vue'
 import {
+  activeDateRange,
+  activeFilter,
   DataTable,
   DataTableEmpty,
-  FilterDialog,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -23,13 +24,13 @@ import type {
 } from '../../shared/types'
 import type { TransferSortState } from '../composables/useTransfers'
 import TransferFilterFields from './TransferFilterFields.vue'
+import { TRANSFER_STATUS_LABELS } from '../../shared/config'
 
-defineProps<{
+const props = defineProps<{
   title: string
   itemLabel: string
   emptyMessage: string
   errorSubject: string
-  mobileFilterTestId: string
   addTestId: string
   columns: TableColumn<TRow>[]
   rows: TRow[]
@@ -56,16 +57,6 @@ const fundFilter = defineModel<string>('fundFilter', { required: true })
 const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
 
 const emit = defineEmits<{ add: []; retry: [] }>()
-const filterOpen = ref(false)
-
-const activeFiltersCount = computed(() => {
-  let count = 0
-  if (statusFilter.value !== 'ALL') count += 1
-  if (cashAccountFilter.value !== 'ALL') count += 1
-  if (fundFilter.value !== 'ALL') count += 1
-  if (dateRange.value.start || dateRange.value.end) count += 1
-  return count
-})
 
 function resetFilters() {
   statusFilter.value = 'ALL'
@@ -73,6 +64,13 @@ function resetFilters() {
   fundFilter.value = 'ALL'
   dateRange.value = { start: '', end: '' }
 }
+
+const activeFilters = computed(() => [
+  ...activeFilter('Status', statusFilter, TRANSFER_STATUS_LABELS),
+  ...activeFilter('Akun Kas', cashAccountFilter, props.cashAccounts),
+  ...activeFilter('Pos Dana', fundFilter, props.funds),
+  ...activeDateRange('Tanggal', dateRange),
+])
 </script>
 
 <template>
@@ -115,6 +113,7 @@ function resetFilters() {
       :page-size="pageSize"
       :sort="sort"
       :item-label="itemLabel"
+      :active-filters="activeFilters"
       @update:page="page = $event"
       @update:page-size="pageSize = $event"
       @update:sort="sort = $event"
@@ -127,11 +126,10 @@ function resetFilters() {
           v-model:date-range="dateRange"
           :cash-accounts="cashAccounts"
           :funds="funds"
-          inline
         />
       </template>
 
-      <template #header-left>
+      <template #actions>
         <Button
           v-if="canAdd"
           type="button"
@@ -143,50 +141,16 @@ function resetFilters() {
         </Button>
       </template>
 
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          :data-testid="mobileFilterTestId"
-          @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-chips>
-        <div
-          v-if="activeFiltersCount"
-          class="flex flex-wrap gap-2"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            @click="resetFilters"
-          >
-            Atur Ulang Filter ({{ activeFiltersCount }})
-          </Button>
-        </div>
-      </template>
-
       <template #empty>
         <DataTableEmpty
           :message="
-            activeFiltersCount
+            activeFilters.length
               ? 'Tidak ada catatan transfer yang cocok dengan filter.'
               : emptyMessage
           "
         >
           <Button
-            v-if="activeFiltersCount"
+            v-if="activeFilters.length"
             type="button"
             variant="outline"
             @click="resetFilters"
@@ -196,21 +160,5 @@ function resetFilters() {
         </DataTableEmpty>
       </template>
     </DataTable>
-
-    <FilterDialog
-      v-model:open="filterOpen"
-      :title="`Filter ${title}`"
-      :description="`Saring daftar ${itemLabel} berdasarkan status, akun kas, pos dana, dan tanggal.`"
-      @reset="resetFilters"
-    >
-      <TransferFilterFields
-        v-model:status="statusFilter"
-        v-model:cash-account-id="cashAccountFilter"
-        v-model:fund-id="fundFilter"
-        v-model:date-range="dateRange"
-        :cash-accounts="cashAccounts"
-        :funds="funds"
-      />
-    </FilterDialog>
   </div>
 </template>

@@ -3,6 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -17,7 +18,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
 import DecisionActionDialog from '../components/DecisionActionDialog.vue'
 import { buildDecisionColumns } from '../components/DecisionColumns'
@@ -129,25 +129,16 @@ const loadError = computed(() =>
           :waves="service.waves.value"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="search"
-          class="sm:w-48"
-          label="Cari pendaftar"
-          @update:model-value="search = $event ?? ''"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="search"
-          class="w-full"
           label="Cari pendaftar"
           @update:model-value="search = $event ?? ''"
         />
       </template>
       <template #mobile-filter>
-        <AdmissionMobileFilterButton
-          :active-count="activeFilterCount"
+        <FilterButton
+          :count="activeFilterCount"
           @click="filterOpen = true"
         />
       </template>

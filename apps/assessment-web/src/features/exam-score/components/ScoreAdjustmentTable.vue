@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterButton,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import ScoreListFilters from './ScoreListFilters.vue'
 import { buildScoreColumns } from './scoreListColumns'
 import type { ExamScore, ExamScoreOption } from '../types'
@@ -70,35 +73,17 @@ const columns = computed(() =>
         :subject-options="subjectOptions"
       />
     </template>
-    <template #header-right>
-      <SearchInput
-        v-model="search"
-        class="sm:w-48"
-        label="Cari siswa"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         v-model="search"
         label="Cari siswa"
-        class="w-full"
       />
     </template>
     <template #mobile-filter>
-      <Button
-        variant="outline"
-        class="relative shrink-0"
+      <FilterButton
+        :count="activeFiltersCount"
         @click="emit('openFilter')"
-      >
-        <Filter class="size-4" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
+      />
     </template>
     <template #empty>
       <DataTableEmpty :message="emptyMessage" />

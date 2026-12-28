@@ -2,11 +2,12 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -134,32 +135,15 @@ const columns = computed(() =>
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          placeholder="Cari judul, pengarang, ISBN..."
-          class="w-40"
+          label="Cari judul, pengarang, ISBN"
         />
       </template>
 
       <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          placeholder="Cari judul, pengarang, ISBN..."
-          class="w-full"
-        />
+        <FilterButton @click="filterOpen = true" />
       </template>
 
       <template #empty>

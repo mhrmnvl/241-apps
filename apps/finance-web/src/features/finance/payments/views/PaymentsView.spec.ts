@@ -466,9 +466,7 @@ describe('PaymentsView', () => {
 
     expect(wrapper.text()).toContain('KWT-202612-0001')
     expect(wrapper.text()).toContain('Ahmad Zaki')
-    expect(
-      wrapper.find('[data-testid="payments-mobile-filter"]').exists(),
-    ).toBe(true)
+    expect(wrapper.find('[data-slot="filter-button"]').exists()).toBe(true)
     expect(
       wrapper.find('[data-testid="export-payments-button"]').exists(),
     ).toBe(true)
@@ -559,6 +557,7 @@ describe('PaymentsView', () => {
     ).toBe(true)
     expect(readOnly.wrapper.findComponent(actionCellStub).exists()).toBe(false)
 
+    await readOnly.wrapper.get('[data-slot="filter-button"]').trigger('click')
     await readOnly.wrapper
       .get('[data-testid="filter-status-select"]')
       .setValue('VOIDED')

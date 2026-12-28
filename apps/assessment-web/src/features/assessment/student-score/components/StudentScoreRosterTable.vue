@@ -135,28 +135,21 @@ const emptyMessage = computed(() =>
     hide-per-page
     hide-pagination
   >
-    <template #header-right>
-      <div class="flex items-center gap-2">
-        <StudentScoreBulkFillPopover
-          v-if="!readonly && rows.length > 0"
-          :max-score="maxScore"
-          :disabled="loading"
-          @apply="handleBulkFill"
-        />
-        <SearchInput
-          v-model="searchQuery"
-          class="sm:w-48"
-          label="Cari nama, NIS, NISN"
-          :disabled="rows.length === 0"
-        />
-      </div>
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         v-model="searchQuery"
-        class="w-full"
         label="Cari nama, NIS, NISN"
         :disabled="rows.length === 0"
+      />
+    </template>
+    <template
+      v-if="!readonly && rows.length > 0"
+      #actions
+    >
+      <StudentScoreBulkFillPopover
+        :max-score="maxScore"
+        :disabled="loading"
+        @apply="handleBulkFill"
       />
     </template>
     <template #empty>

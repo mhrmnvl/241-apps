@@ -2,6 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
+  activeFilter,
   DataTable,
   PageCard,
   SearchInput,
@@ -21,9 +22,11 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
-import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { useFilePreview } from '../../shared/composables/useFilePreview'
-import { buildLateDocumentColumns } from '../components/LateDocumentColumns'
+import {
+  buildLateDocumentColumns,
+  STATUS_FILTER_LABELS,
+} from '../components/LateDocumentColumns'
 import LateDocumentDialogs from '../components/LateDocumentDialogs.vue'
 import LateDocumentFilterControls from '../components/LateDocumentFilterControls.vue'
 import LateDocumentSummaryTiles from '../components/LateDocumentSummaryTiles.vue'
@@ -47,13 +50,6 @@ const waveFilter = useQueryState('waveId', queryString('ALL'))
 const search = useQueryState('search', queryString(''))
 const page = useQueryState('page', queryInt(1, 1))
 const limit = useQueryState('limit', queryPageSize())
-const filterOpen = ref(false)
-const activeFilterCount = computed(
-  () =>
-    (statusFilter.value !== 'OPEN' ? 1 : 0) +
-    (typeFilter.value !== 'ALL' ? 1 : 0) +
-    (waveFilter.value !== 'ALL' ? 1 : 0),
-)
 
 watch([statusFilter, typeFilter, waveFilter, search], () => {
   page.value = 1
@@ -126,6 +122,12 @@ const loadError = computed(() =>
       )
     : null,
 )
+
+const activeFilters = computed(() => [
+  ...activeFilter('Status', statusFilter, STATUS_FILTER_LABELS, 'OPEN'),
+  ...activeFilter('Jenis berkas', typeFilter, lateTypes.value),
+  ...activeFilter('Gelombang', waveFilter, waves.value),
+])
 </script>
 
 <template>
@@ -159,6 +161,7 @@ const loadError = computed(() =>
           :is-loading="listQuery.isLoading.value"
           mobile="cards"
           item-label="berkas susulan"
+          :active-filters="activeFilters"
           @update:page="page = $event"
           @update:page-size="(size) => ((limit = size), (page = 1))"
         >
@@ -171,26 +174,11 @@ const loadError = computed(() =>
               :waves="waves"
             />
           </template>
-          <template #header-right>
+          <template #search>
             <SearchInput
               :model-value="search"
-              class="sm:w-48"
               label="Cari pendaftar"
               @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              :model-value="search"
-              class="w-full"
-              label="Cari pendaftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-filter>
-            <AdmissionMobileFilterButton
-              :active-count="activeFilterCount"
-              @click="filterOpen = true"
             />
           </template>
         </DataTable>
@@ -199,21 +187,11 @@ const loadError = computed(() =>
 
     <template #dialogs>
       <LateDocumentDialogs
-        v-model:filter-open="filterOpen"
-        v-model:status-filter="statusFilter"
-        v-model:type-filter="typeFilter"
-        v-model:wave-filter="waveFilter"
         v-model:preview-open="preview.open.value"
-        :active-filter-count="activeFilterCount"
-        :late-types="lateTypes"
-        :waves="waves"
         :upload-row="uploadRow"
         :decide-row="decideRow"
         :acting="acting"
         :preview-file="preview.file.value"
-        @reset-filters="
-          ((statusFilter = 'OPEN'), (typeFilter = 'ALL'), (waveFilter = 'ALL'))
-        "
         @close-upload="uploadRow = null"
         @upload="handleUpload"
         @close-decide="decideRow = null"

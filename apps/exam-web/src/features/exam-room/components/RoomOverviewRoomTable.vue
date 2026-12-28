@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterButton,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -97,15 +101,7 @@ function changePageSize(size: number) {
         </Select>
       </FloatingLabelField>
     </template>
-    <template #header-right>
-      <SearchInput
-        :model-value="search"
-        class="sm:w-48"
-        label="Cari ruangan"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         :model-value="search"
         label="Cari ruangan"
@@ -113,20 +109,10 @@ function changePageSize(size: number) {
       />
     </template>
     <template #mobile-filter>
-      <Button
-        variant="outline"
-        class="relative shrink-0"
+      <FilterButton
+        :count="statusFilter !== 'ALL' ? 1 : 0"
         @click="filterOpen = true"
-      >
-        <Filter class="size-4" />
-        Filter
-        <span
-          v-if="statusFilter !== 'ALL'"
-          class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          1
-        </span>
-      </Button>
+      />
     </template>
     <template #mobile-chips>
       <div

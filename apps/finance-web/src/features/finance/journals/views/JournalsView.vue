@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { FilterDialog, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { Plus } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import JournalDetailDialog from '../components/JournalDetailDialog.vue'
-import JournalFilterFields from '../components/JournalFilterFields.vue'
 import JournalsTable from '../components/JournalsTable.vue'
 import ManualJournalDialog from '../components/ManualJournalDialog.vue'
 import ReverseJournalDialog from '../components/ReverseJournalDialog.vue'
@@ -22,7 +21,6 @@ const {
   fundFilter,
   accountFilter,
   dateRange,
-  activeFiltersCount,
   resetFilters,
   journals,
   totalItems,
@@ -96,29 +94,11 @@ const columns = computed(() =>
       :total-items="totalItems"
       :funds="funds"
       :accounts="accounts"
-      :active-filters-count="activeFiltersCount"
       @row-click="dialogs.openDetail"
-      @open-filter="dialogs.filterOpen.value = true"
       @reset-filters="resetFilters"
     />
 
     <template #dialogs>
-      <FilterDialog
-        v-model:open="dialogs.filterOpen.value"
-        title="Filter Jurnal"
-        description="Saring daftar jurnal berdasarkan sumber, status, pos dana, akun COA, dan tanggal."
-        @reset="resetFilters"
-      >
-        <JournalFilterFields
-          v-model:source-type="sourceTypeFilter"
-          v-model:status="statusFilter"
-          v-model:fund-id="fundFilter"
-          v-model:account-id="accountFilter"
-          v-model:date-range="dateRange"
-          :funds="funds"
-          :accounts="accounts"
-        />
-      </FilterDialog>
       <ManualJournalDialog
         v-model:open="dialogs.manualOpen.value"
         :accounts="accounts"

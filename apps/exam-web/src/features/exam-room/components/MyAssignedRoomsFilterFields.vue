@@ -13,7 +13,6 @@ import type { RoomSlotPhase } from './roomOverviewColumns'
 defineProps<{
   dayOptions: { key: string; label: string }[]
   roomOptions: { id: string; name: string }[]
-  fullWidth?: boolean
 }>()
 
 const dayFilter = defineModel<string>('dayFilter', { required: true })
@@ -29,7 +28,6 @@ const fieldId = useId()
     v-if="dayOptions.length > 0"
     label="Hari"
     :for="`${fieldId}-day`"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-36'"
     floating
   >
     <Select v-model="dayFilter">
@@ -55,7 +53,6 @@ const fieldId = useId()
     v-if="roomOptions.length > 1"
     label="Ruangan"
     :for="`${fieldId}-room`"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <Select v-model="roomFilter">
@@ -80,7 +77,6 @@ const fieldId = useId()
   <FloatingLabelField
     label="Status"
     :for="`${fieldId}-status`"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
     floating
   >
     <Select v-model="statusFilter">

@@ -15,18 +15,12 @@ import {
 } from '../schemas/incomingSchemas'
 import type { DispositionStatusFilter, IncomingLetterUrgency } from '../types'
 
-withDefaults(
-  defineProps<{
-    yearFilter: number | 'ALL'
-    yearOptions: number[]
-    urgencyFilter: 'ALL' | IncomingLetterUrgency
-    dispositionStatusFilter: 'ALL' | DispositionStatusFilter
-    inline?: boolean
-  }>(),
-  {
-    inline: false,
-  },
-)
+defineProps<{
+  yearFilter: number | 'ALL'
+  yearOptions: number[]
+  urgencyFilter: 'ALL' | IncomingLetterUrgency
+  dispositionStatusFilter: 'ALL' | DispositionStatusFilter
+}>()
 
 const emit = defineEmits<{
   'update:yearFilter': [value: number | 'ALL']
@@ -86,12 +80,11 @@ function handleDispositionChange(value: AcceptableValue): void {
   <FloatingLabelField
     label="Tahun"
     :for="yearFilterId"
-    :class="inline ? 'w-fit min-w-28' : undefined"
     floating
   >
     <Select
       :model-value="String(yearFilter)"
-      :data-testid="inline ? 'year-filter-select' : undefined"
+      data-testid="year-filter-select"
       @update:model-value="handleYearChange"
     >
       <SelectTrigger
@@ -116,12 +109,11 @@ function handleDispositionChange(value: AcceptableValue): void {
   <FloatingLabelField
     label="Sifat"
     :for="urgencyFilterId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
       :model-value="urgencyFilter"
-      :data-testid="inline ? 'urgency-filter-select' : undefined"
+      data-testid="urgency-filter-select"
       @update:model-value="handleUrgencyChange"
     >
       <SelectTrigger
@@ -146,12 +138,11 @@ function handleDispositionChange(value: AcceptableValue): void {
   <FloatingLabelField
     label="Disposisi"
     :for="dispositionFilterId"
-    :class="inline ? 'w-fit min-w-40' : undefined"
     floating
   >
     <Select
       :model-value="dispositionStatusFilter"
-      :data-testid="inline ? 'disposition-filter-select' : undefined"
+      data-testid="disposition-filter-select"
       @update:model-value="handleDispositionChange"
     >
       <SelectTrigger

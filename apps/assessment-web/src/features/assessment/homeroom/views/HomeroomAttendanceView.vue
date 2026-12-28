@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { Filter, Loader2, Save } from '@lucide/vue'
+import { Loader2, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   SearchInput,
   ServiceUnavailable,
@@ -149,17 +150,9 @@ useBreadcrumbs(() => [
       >
         <HomeroomScopeFilters />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-48"
-          label="Cari nama, NIS, NISN"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
           label="Cari nama, NIS, NISN"
         />
       </template>
@@ -167,14 +160,7 @@ useBreadcrumbs(() => [
         v-if="hr.showFilters.value"
         #mobile-filter
       >
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter />
-          Filter
-        </Button>
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty

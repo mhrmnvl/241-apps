@@ -115,7 +115,7 @@ const columns = computed<TableColumn<TItem>[]>(() => {
       :is-loading="crud.isPending.value"
       :item-label="noun"
     >
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="crud.search.value"
           :label="`Cari kode atau nama ${noun}`"

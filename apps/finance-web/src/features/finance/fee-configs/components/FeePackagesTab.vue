@@ -107,10 +107,9 @@ const columns = computed(() =>
         </FloatingLabelField>
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-44"
           label="Cari kode atau nama paket"
         />
       </template>
@@ -137,14 +136,6 @@ const columns = computed(() =>
             </SelectContent>
           </Select>
         </FloatingLabelField>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
-          label="Cari kode atau nama paket"
-        />
       </template>
 
       <template #mobile-chips>

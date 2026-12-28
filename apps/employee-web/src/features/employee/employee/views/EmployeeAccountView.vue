@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
   PageCard,
@@ -19,6 +20,12 @@ import { createAccountColumns } from '../components/accountColumns'
 import { useEmployeeAccounts } from '../composables/useEmployeeAccounts'
 import { useEmployeeMutations } from '../composables/useEmployeeMutations'
 import type { Employee } from '../types'
+
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'Semua Status' },
+  { value: 'active', label: 'Aktif' },
+  { value: 'inactive', label: 'Nonaktif' },
+] as const
 
 const { can } = useRoleGuard()
 const {
@@ -76,6 +83,12 @@ const columns = computed(() =>
     },
   }),
 )
+
+const activeFilters = computed(() => [
+  ...activeFilter('Kategori', categoryFilter, positionCategories.value, 'all'),
+  ...activeFilter('Jabatan', positionFilter, positions.value, 'all'),
+  ...activeFilter('Status', statusFilter, STATUS_OPTIONS, 'all'),
+])
 </script>
 
 <template>
@@ -97,6 +110,7 @@ const columns = computed(() =>
       :page="page"
       :page-size="pageSize"
       item-label="akun pegawai"
+      :active-filters="activeFilters"
       @update:page="page = $event"
       @update:page-size="
         (next) => {
@@ -108,7 +122,7 @@ const columns = computed(() =>
       <template #filters>
         <SelectFilter
           v-if="can('positions.read')"
-          :model-value="categoryFilter"
+          v-model="categoryFilter"
           label="Kategori"
           :options="[
             { value: 'all', label: 'Semua Kategori' },
@@ -117,16 +131,10 @@ const columns = computed(() =>
               label: category.name,
             })),
           ]"
-          @update:model-value="
-            (next) => {
-              categoryFilter = next
-              page = 1
-            }
-          "
         />
         <SelectFilter
           v-if="can('positions.read')"
-          :model-value="positionFilter"
+          v-model="positionFilter"
           label="Jabatan"
           :options="[
             { value: 'all', label: 'Semua Jabatan' },
@@ -135,30 +143,14 @@ const columns = computed(() =>
               label: position.name,
             })),
           ]"
-          @update:model-value="
-            (next) => {
-              positionFilter = next
-              page = 1
-            }
-          "
         />
         <SelectFilter
-          :model-value="statusFilter"
+          v-model="statusFilter"
           label="Status"
-          :options="[
-            { value: 'all', label: 'Semua Status' },
-            { value: 'active', label: 'Aktif' },
-            { value: 'inactive', label: 'Nonaktif' },
-          ]"
-          @update:model-value="
-            (next) => {
-              statusFilter = next
-              page = 1
-            }
-          "
+          :options="STATUS_OPTIONS"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="keyword"
           label="Cari pegawai"

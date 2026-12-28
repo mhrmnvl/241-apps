@@ -138,7 +138,7 @@ const columns = computed(() =>
           }
         "
       >
-        <template #header-right>
+        <template #search>
           <SearchInput
             :model-value="search"
             label="Cari jabatan"

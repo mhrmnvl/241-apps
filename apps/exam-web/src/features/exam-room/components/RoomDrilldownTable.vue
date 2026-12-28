@@ -83,15 +83,7 @@ function changePageSize(size: number) {
     @update:page="emit('update:page', $event)"
     @update:page-size="changePageSize"
   >
-    <template #header-right>
-      <SearchInput
-        :model-value="search"
-        class="sm:w-48"
-        label="Cari tanggal"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         :model-value="search"
         label="Cari tanggal"
@@ -116,15 +108,7 @@ function changePageSize(size: number) {
     @update:page="emit('update:page', $event)"
     @update:page-size="changePageSize"
   >
-    <template #header-right>
-      <SearchInput
-        :model-value="search"
-        class="sm:w-48"
-        label="Cari mata pelajaran"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-    <template #mobile-toolbar>
+    <template #search>
       <SearchInput
         :model-value="search"
         label="Cari mata pelajaran"

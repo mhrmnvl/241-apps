@@ -64,7 +64,7 @@ const columns = createPermissionColumns()
       :is-loading="permissionsQuery.isPending.value"
       item-label="permission"
     >
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari kode permission"

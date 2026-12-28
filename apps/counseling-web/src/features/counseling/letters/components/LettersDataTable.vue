@@ -1,14 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { TableColumn } from '@mts241alikhlash/ui'
-import { ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
-  FilterDialog,
   SearchInput,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
+import { LETTER_STATUS_LABELS, LETTER_TYPE_LABELS } from '@/shared/labels'
 import type { LetterStatus, LetterSummary, LetterType } from '../types'
 import LettersFilterControls from './LettersFilterControls.vue'
 
@@ -16,29 +15,30 @@ defineProps<{
   columns: TableColumn<LetterSummary>[]
   letters: LetterSummary[]
   totalItems: number
-  page: number
-  pageSize: number
-  sort: { id: string; desc: boolean } | null
-  search: string
-  letterType: LetterType | 'ALL'
-  status: LetterStatus | 'ALL'
-  letterYear: string
   isLoading: boolean
 }>()
 
 const emit = defineEmits<{
-  'update:page': [value: number]
-  'update:pageSize': [value: number]
-  'update:sort': [value: { id: string; desc: boolean } | null]
-  'update:search': [value: string]
-  'update:letterType': [value: LetterType | 'ALL']
-  'update:status': [value: LetterStatus | 'ALL']
-  'update:letterYear': [value: string]
   rowClick: [row: LetterSummary]
-  resetFilters: []
 }>()
 
-const filterOpen = ref(false)
+const page = defineModel<number>('page', { required: true })
+const pageSize = defineModel<number>('pageSize', { required: true })
+const sort = defineModel<{ id: string; desc: boolean } | null>('sort', {
+  required: true,
+})
+const search = defineModel<string>('search', { required: true })
+const letterType = defineModel<LetterType | 'ALL'>('letterType', {
+  required: true,
+})
+const status = defineModel<LetterStatus | 'ALL'>('status', { required: true })
+const letterYear = defineModel<string>('letterYear', { required: true })
+
+const activeFilters = computed(() => [
+  ...activeFilter('Jenis surat', letterType, LETTER_TYPE_LABELS),
+  ...activeFilter('Status', status, LETTER_STATUS_LABELS),
+  ...activeFilter('Tahun', letterYear, (year) => year),
+])
 </script>
 
 <template>
@@ -52,49 +52,24 @@ const filterOpen = ref(false)
     :sort="sort"
     :is-loading="isLoading"
     item-label="surat"
-    @update:page="emit('update:page', $event)"
-    @update:page-size="emit('update:pageSize', $event)"
-    @update:sort="emit('update:sort', $event)"
+    :active-filters="activeFilters"
+    @update:page="page = $event"
+    @update:page-size="pageSize = $event"
+    @update:sort="sort = $event"
     @row-click="emit('rowClick', $event)"
   >
     <template #filters>
       <LettersFilterControls
-        :letter-type="letterType"
-        :status="status"
-        :letter-year="letterYear"
-        @update:letter-type="emit('update:letterType', $event)"
-        @update:status="emit('update:status', $event)"
-        @update:letter-year="emit('update:letterYear', $event)"
+        v-model:letter-type="letterType"
+        v-model:status="status"
+        v-model:letter-year="letterYear"
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
-        :model-value="search"
-        placeholder="Cari nomor, perihal, siswa..."
-        class="w-48"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="shrink-0"
-        @click="filterOpen = true"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        :model-value="search"
-        placeholder="Cari nomor, perihal, siswa..."
-        class="w-full"
-        @update:model-value="emit('update:search', $event ?? '')"
+        v-model="search"
+        label="Cari nomor, perihal, siswa"
       />
     </template>
 
@@ -102,21 +77,4 @@ const filterOpen = ref(false)
       <DataTableEmpty message="Belum ada surat internal tercatat." />
     </template>
   </DataTable>
-
-  <FilterDialog
-    v-model:open="filterOpen"
-    title="Filter Surat Internal"
-    description="Saring daftar surat berdasarkan jenis, status, dan tahun."
-    @reset="emit('resetFilters')"
-  >
-    <LettersFilterControls
-      :letter-type="letterType"
-      :status="status"
-      :letter-year="letterYear"
-      full-width
-      @update:letter-type="emit('update:letterType', $event)"
-      @update:status="emit('update:status', $event)"
-      @update:letter-year="emit('update:letterYear', $event)"
-    />
-  </FilterDialog>
 </template>

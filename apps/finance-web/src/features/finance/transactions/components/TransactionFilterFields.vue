@@ -22,7 +22,6 @@ import type {
 
 const props = defineProps<{
   funds: FundItem[]
-  inline?: boolean
 }>()
 
 const operationalFunds = computed(() => props.funds.filter(isOperationalFund))
@@ -47,7 +46,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Arah"
     :for="dirId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select v-model="direction">
@@ -73,7 +71,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select v-model="status">
@@ -99,7 +96,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Pos Dana"
     :for="fundSelectId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select v-model="fundId">
@@ -123,9 +119,8 @@ const dateId = useId()
   </FloatingLabelField>
 
   <FloatingLabelField
-    :label="inline ? 'Tanggal' : 'Rentang Tanggal'"
+    label="Tanggal"
     :for="dateId"
-    :class="inline ? 'w-fit min-w-44' : undefined"
     floating
   >
     <DateRangePicker

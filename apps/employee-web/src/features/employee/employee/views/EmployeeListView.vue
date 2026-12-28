@@ -77,7 +77,7 @@ const view = useEmployeeListView()
           @update:model-value="view.setStatusFilter"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="view.keyword.value"
           label="Cari pegawai"

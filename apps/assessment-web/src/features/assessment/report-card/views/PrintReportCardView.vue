@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Filter, Printer } from '@lucide/vue'
+import { Printer } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
@@ -93,14 +94,7 @@ const studentColumns = buildPrintReportCardColumns((enrollmentId, part) => {
         />
       </template>
       <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter />
-          Filter
-        </Button>
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty :message="state.emptyMessage.value" />

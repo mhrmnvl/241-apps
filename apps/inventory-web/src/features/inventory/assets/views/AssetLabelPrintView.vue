@@ -151,7 +151,7 @@ async function printSelectedLabels() {
           :options="categoryOptions"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari aset"

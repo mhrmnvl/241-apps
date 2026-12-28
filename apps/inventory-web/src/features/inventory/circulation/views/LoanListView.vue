@@ -122,7 +122,7 @@ const columns = computed(() =>
       @update:page="page = $event"
       @update:page-size="pageSize = $event"
     >
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari nomor pinjam atau tujuan"

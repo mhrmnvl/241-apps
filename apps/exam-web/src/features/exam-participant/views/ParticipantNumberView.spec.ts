@@ -76,7 +76,7 @@ const button = defineComponent({
 const dataTable = defineComponent({
   props: { data: Array },
   template:
-    '<div><slot name="filters" /><slot name="header-right" /><div v-for="row in data" :key="row.studentId" data-test="row">{{ row.name }} {{ row.number }}</div><slot name="empty" /></div>',
+    '<div><slot name="filters" /><slot name="search" /><div v-for="row in data" :key="row.studentId" data-test="row">{{ row.name }} {{ row.number }}</div><slot name="empty" /></div>',
 })
 const floatingField = defineComponent({
   props: { label: String, for: String },

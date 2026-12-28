@@ -64,13 +64,6 @@ function openDetail(row: CaseItem) {
   void router.push(`/cases/${row.id}`)
 }
 
-function resetFilters() {
-  category.value = 'ALL'
-  status.value = 'ALL'
-  semesterId.value = 'ALL'
-  studentId.value = ''
-}
-
 async function handleCreate(payload: CreateCaseInput) {
   formError.value = null
   try {
@@ -152,7 +145,6 @@ const columns = computed(() =>
       :semesters="semesters"
       :is-loading="isPending"
       @row-click="openDetail"
-      @reset-filters="resetFilters"
     />
     <template #dialogs>
       <CaseFormDialog

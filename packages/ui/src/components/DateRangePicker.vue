@@ -10,11 +10,7 @@ import {
   PopoverTrigger,
 } from '@mts241alikhlash/ui/popover'
 import { RangeCalendar } from '@mts241alikhlash/ui/range-calendar'
-
-export interface DateRangeValue {
-  start: string
-  end: string
-}
+import type { DateRangeValue } from './dateRangeValue'
 
 defineOptions({ inheritAttrs: false })
 

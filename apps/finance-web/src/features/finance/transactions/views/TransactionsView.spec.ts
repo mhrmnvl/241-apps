@@ -255,9 +255,7 @@ describe('TransactionsView', () => {
     const { wrapper } = mountView()
     await flushPromises()
 
-    expect(
-      wrapper.find('[data-testid="transactions-mobile-filter"]').exists(),
-    ).toBe(true)
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     expect(wrapper.text()).not.toContain('Tabungan Siswa')
 
     await wrapper.get('[data-testid="add-transaction-button"]').trigger('click')

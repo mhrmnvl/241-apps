@@ -19,7 +19,6 @@ interface JournalsDialogDeps {
 }
 
 export function useJournalsDialogs(deps: JournalsDialogDeps) {
-  const filterOpen = ref(false)
   const manualOpen = ref(false)
   const manualError = ref<string | null>(null)
   const detailId = ref<string | null>(null)
@@ -88,7 +87,6 @@ export function useJournalsDialogs(deps: JournalsDialogDeps) {
   }
 
   return {
-    filterOpen,
     manualOpen,
     manualError,
     detailOpen,

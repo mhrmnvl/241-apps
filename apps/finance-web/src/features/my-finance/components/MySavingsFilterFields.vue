@@ -18,10 +18,6 @@ import type {
   StudentSavingsTransactionItem,
 } from '@/features/finance/shared/types'
 
-defineProps<{
-  inline?: boolean
-}>()
-
 const type = defineModel<'ALL' | StudentSavingsTransactionItem['type']>(
   'type',
   { required: true },
@@ -41,7 +37,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Jenis"
     :for="typeId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
@@ -70,7 +65,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -97,9 +91,8 @@ const dateId = useId()
   </FloatingLabelField>
 
   <FloatingLabelField
-    :label="inline ? 'Tanggal' : 'Rentang Tanggal'"
+    label="Tanggal"
     :for="dateId"
-    :class="inline ? 'w-fit min-w-44' : undefined"
     floating
   >
     <DateRangePicker

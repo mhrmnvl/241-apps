@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { computed } from 'vue'
+import {
+  activeDateRange,
+  activeFilter,
+  DataTable,
+  DataTableEmpty,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   AccountItem,
@@ -11,15 +16,18 @@ import type {
 } from '../../shared/types'
 import type { JournalSortState } from '../composables/useJournals'
 import JournalFilterFields from './JournalFilterFields.vue'
+import {
+  JOURNAL_SOURCE_TYPE_LABELS,
+  JOURNAL_STATUS_LABELS,
+} from '../../shared/config'
 
-defineProps<{
+const props = defineProps<{
   columns: TableColumn<JournalEntryItem>[]
   data: JournalEntryItem[]
   isLoading: boolean
   totalItems: number
   funds: FundItem[]
   accounts: AccountItem[]
-  activeFiltersCount: number
 }>()
 
 const page = defineModel<number>('page', { required: true })
@@ -38,9 +46,16 @@ const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
 
 const emit = defineEmits<{
   rowClick: [entry: JournalEntryItem]
-  openFilter: []
   resetFilters: []
 }>()
+
+const activeFilters = computed(() => [
+  ...activeFilter('Sumber', sourceType, JOURNAL_SOURCE_TYPE_LABELS),
+  ...activeFilter('Status', status, JOURNAL_STATUS_LABELS),
+  ...activeFilter('Pos Dana', fundId, props.funds),
+  ...activeFilter('Akun COA', accountId, props.accounts),
+  ...activeDateRange('Tanggal', dateRange),
+])
 </script>
 
 <template>
@@ -54,6 +69,7 @@ const emit = defineEmits<{
     :page-size="pageSize"
     :sort="sort"
     item-label="jurnal"
+    :active-filters="activeFilters"
     @update:page="page = $event"
     @update:page-size="pageSize = $event"
     @update:sort="sort = $event"
@@ -68,54 +84,19 @@ const emit = defineEmits<{
         v-model:date-range="dateRange"
         :funds="funds"
         :accounts="accounts"
-        inline
       />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
-        data-testid="journals-mobile-filter"
-        @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
-    </template>
-
-    <template #mobile-chips>
-      <div
-        v-if="activeFiltersCount"
-        class="flex flex-wrap gap-2"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('resetFilters')"
-        >
-          Atur Ulang Filter ({{ activeFiltersCount }})
-        </Button>
-      </div>
     </template>
 
     <template #empty>
       <DataTableEmpty
         :message="
-          activeFiltersCount
+          activeFilters.length
             ? 'Tidak ada jurnal yang cocok dengan filter.'
             : 'Belum ada jurnal akuntansi tercatat.'
         "
       >
         <Button
-          v-if="activeFiltersCount"
+          v-if="activeFilters.length"
           type="button"
           variant="outline"
           @click="emit('resetFilters')"

@@ -173,7 +173,7 @@ const searchModel = computed({
     >
       <template
         v-if="searchValue !== undefined"
-        #header-right
+        #search
       >
         <SearchInput
           v-model="searchModel"

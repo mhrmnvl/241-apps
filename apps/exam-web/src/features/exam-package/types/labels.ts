@@ -6,7 +6,7 @@ import type {
 
 export type PackageTone = 'neutral' | 'info' | 'success' | 'warning'
 
-const STATUS_LABELS: Record<ExamPackageStatus, string> = {
+export const PACKAGE_STATUS_LABELS: Record<ExamPackageStatus, string> = {
   DRAFT: 'Draf',
   SUBMITTED: 'Menunggu tinjauan',
   RETURNED: 'Dikembalikan',
@@ -53,7 +53,7 @@ export const markerVariant = (marker: QuestionMarker): BadgeVariant =>
   marker === 'COPIED' ? 'outline' : 'default'
 
 export const packageStatusLabel = (status: ExamPackageStatus): string =>
-  STATUS_LABELS[status]
+  PACKAGE_STATUS_LABELS[status]
 
 export const packageStatusTone = (status: ExamPackageStatus): PackageTone =>
   STATUS_TONES[status]

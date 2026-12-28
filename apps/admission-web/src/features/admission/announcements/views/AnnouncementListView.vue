@@ -6,6 +6,7 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   ConfirmDialog,
   DataTable,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -20,7 +21,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
-import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { buildAnnouncementColumns } from '../components/AnnouncementColumns'
 import AnnouncementFilterControls from '../components/AnnouncementFilterControls.vue'
 import AnnouncementFormDialog from '../components/AnnouncementFormDialog.vue'
@@ -134,25 +134,16 @@ async function confirmPublish(): Promise<void> {
           :waves="waves"
         />
       </template>
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="search"
-          class="sm:w-48"
-          label="Cari pengumuman"
-          @update:model-value="search = $event ?? ''"
-        />
-      </template>
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="search"
-          class="w-full"
           label="Cari pengumuman"
           @update:model-value="search = $event ?? ''"
         />
       </template>
       <template #mobile-filter>
-        <AdmissionMobileFilterButton
-          :active-count="activeFilterCount"
+        <FilterButton
+          :count="activeFilterCount"
           @click="filterOpen = true"
         />
       </template>

@@ -81,18 +81,10 @@ useBreadcrumbs(() => [
       :row-clickable="() => true"
       @row-click="openSubject"
     >
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-48"
-          label="Cari mapel atau guru"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari mapel atau guru"
-          class="w-full"
         />
       </template>
       <template #empty>

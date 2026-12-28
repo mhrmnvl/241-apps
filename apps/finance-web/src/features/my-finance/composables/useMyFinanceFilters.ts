@@ -190,14 +190,6 @@ export function useMyFinanceFilters() {
     return count
   })
 
-  const activeSavingsFiltersCount = computed(() => {
-    let count = 0
-    if (savingsTypeFilter.value !== 'ALL') count += 1
-    if (savingsStatusFilter.value !== 'ALL') count += 1
-    if (savingsDateRange.value.start || savingsDateRange.value.end) count += 1
-    return count
-  })
-
   return {
     billsPage,
     billsPageSize,
@@ -222,7 +214,6 @@ export function useMyFinanceFilters() {
     savingsStatusFilter,
     savingsDateRange,
     savingsQueryParams,
-    activeSavingsFiltersCount,
     resetSavingsFilters,
     transferPage,
     transferPageSize,

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   SearchInput,
   ServiceUnavailable,
@@ -122,7 +123,7 @@ const columns = computed(() =>
 
       <template
         v-if="canManage"
-        #header-left
+        #actions
       >
         <Button
           type="button"
@@ -134,37 +135,17 @@ const columns = computed(() =>
         </Button>
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
-          class="sm:w-44"
           label="Cari nama atau perihal template"
         />
       </template>
 
       <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
+        <FilterButton
+          :count="activeFiltersCount"
           @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
-          label="Cari nama atau perihal template"
         />
       </template>
 

@@ -63,7 +63,7 @@ const DataTableStub = defineComponent({
     data: { type: Array, required: true },
   },
   template:
-    '<div><slot name="header-right" /><div v-if="data.length === 0"><slot name="empty" /></div><div v-else data-testid="rows">{{ data.length }}</div></div>',
+    '<div><slot name="search" /><div v-if="data.length === 0"><slot name="empty" /></div><div v-else data-testid="rows">{{ data.length }}</div></div>',
 })
 
 const stubs = {

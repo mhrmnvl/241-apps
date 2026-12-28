@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   PageCard,
   ServiceUnavailable,
@@ -112,22 +112,11 @@ const fundLabel = computed(() => {
         </template>
 
         <template #mobile-filter>
-          <Button
-            type="button"
-            variant="outline"
-            class="relative shrink-0"
+          <FilterButton
+            :count="activeFiltersCount"
             data-testid="fund-cashbook-mobile-filter"
             @click="filterOpen = true"
-          >
-            <Filter aria-hidden="true" />
-            Filter
-            <span
-              v-if="activeFiltersCount"
-              class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-            >
-              {{ activeFiltersCount }}
-            </span>
-          </Button>
+          />
         </template>
 
         <template #mobile-chips>

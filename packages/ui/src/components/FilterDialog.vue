@@ -32,7 +32,7 @@ const emit = defineEmits<{
         <DialogTitle>{{ title }}</DialogTitle>
         <DialogDescription>{{ description }}</DialogDescription>
       </DialogHeader>
-      <DialogBody class="space-y-3">
+      <DialogBody class="space-y-3 [&>*]:w-full [&>*]:max-w-none">
         <slot />
       </DialogBody>
       <DialogFooter

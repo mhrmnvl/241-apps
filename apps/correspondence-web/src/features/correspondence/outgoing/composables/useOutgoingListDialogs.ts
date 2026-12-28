@@ -25,8 +25,6 @@ export interface OutgoingListDialogDeps {
 }
 
 export function useOutgoingListDialogs(deps: OutgoingListDialogDeps) {
-  const filterOpen = ref(false)
-
   const reserveDialogOpen = ref(false)
   const reserveError = ref<string | null>(null)
   const reservedLetter = ref<OutgoingLetter | null>(null)
@@ -145,7 +143,6 @@ export function useOutgoingListDialogs(deps: OutgoingListDialogDeps) {
   }
 
   return {
-    filterOpen,
     reserveDialogOpen,
     reserveError,
     reservedLetter,
@@ -157,9 +154,6 @@ export function useOutgoingListDialogs(deps: OutgoingListDialogDeps) {
     voidDialogOpen,
     voidTargetLetter,
     voidError,
-    setFilterOpen: (val: boolean) => {
-      filterOpen.value = val
-    },
     setReserveDialogOpen: (val: boolean) => {
       reserveDialogOpen.value = val
     },

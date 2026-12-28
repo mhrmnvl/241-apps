@@ -12,7 +12,6 @@ import type { useIncomingLetters } from './useIncomingLetters'
 type IncomingListStore = ReturnType<typeof useIncomingLetters>
 
 export function useIncomingListDialogs(list: IncomingListStore) {
-  const filterOpen = ref(false)
   const formDialogOpen = ref(false)
   const editingLetter = ref<IncomingLetter | null>(null)
   const formError = ref<string | null>(null)
@@ -99,7 +98,6 @@ export function useIncomingListDialogs(list: IncomingListStore) {
   }
 
   return {
-    filterOpen,
     formDialogOpen,
     editingLetter,
     formError,

@@ -307,6 +307,7 @@ describe('StudentSavingsDetailView', () => {
         }),
     )
 
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     await wrapper
       .get('[data-testid="filter-savings-type-select"]')
       .setValue('DEPOSIT')

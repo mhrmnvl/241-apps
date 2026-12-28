@@ -144,7 +144,7 @@ async function confirmSend() {
         item-label="siswa"
         hide-pagination
       >
-        <template #filters>
+        <template #actions>
           <Button @click="viewMode = 'summative'">
             <ClipboardList />Sumatif
           </Button>
@@ -154,12 +154,7 @@ async function confirmSend() {
           >
             <FileCheck2 />ASAS
           </Button>
-        </template>
-        <template #header-right>
-          <div
-            v-if="state.canSubmit.value"
-            class="flex flex-wrap items-center gap-2"
-          >
+          <template v-if="state.canSubmit.value">
             <Button
               v-if="
                 state.canRdm.value &&
@@ -203,7 +198,7 @@ async function confirmSend() {
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-          </div>
+          </template>
         </template>
         <template #empty>
           <DataTableEmpty message="Belum ada siswa terdaftar." />

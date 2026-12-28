@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
 import {
@@ -26,6 +26,14 @@ export function useEmployeeAccounts() {
   const positionFilter = useQueryState('positionId', queryString('all'))
   const statusFilter = useQueryState('status', queryEnum(STATUS_VALUES, 'all'))
   const debouncedKeyword = refDebounced(keyword, 350)
+
+  watch(
+    [categoryFilter, positionFilter, statusFilter],
+    () => {
+      page.value = 1
+    },
+    { flush: 'sync' },
+  )
 
   const queryParams = computed(() => ({
     page: page.value,

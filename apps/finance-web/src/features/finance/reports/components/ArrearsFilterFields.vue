@@ -22,7 +22,6 @@ const props = defineProps<{
   funds: FundItem[]
   academicYears: AcademicYearRefItem[]
   gradeOptions?: string[]
-  inline?: boolean
 }>()
 
 const operationalFunds = computed(() => props.funds.filter(isOperationalFund))
@@ -52,7 +51,6 @@ const yearSelectId = useId()
   <FloatingLabelField
     label="Kategori"
     :for="payerKindId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
@@ -81,7 +79,6 @@ const yearSelectId = useId()
   <FloatingLabelField
     label="Pos Dana"
     :for="fundSelectId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
@@ -110,7 +107,6 @@ const yearSelectId = useId()
   <FloatingLabelField
     label="Tahun Ajaran"
     :for="yearSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -142,6 +138,5 @@ const yearSelectId = useId()
     v-model:student-status="studentStatus"
     v-model:as-of-date="asOfDate"
     :grade-options="gradeOptions"
-    :inline="inline"
   />
 </template>

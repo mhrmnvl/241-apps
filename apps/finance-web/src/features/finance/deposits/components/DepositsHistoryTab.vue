@@ -101,7 +101,7 @@ const columns = computed(() =>
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari no. setoran atau catatan"

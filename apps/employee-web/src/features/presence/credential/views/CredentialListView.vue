@@ -134,7 +134,7 @@ const tableColumns = computed(() =>
       @update:page="page = $event"
       @update:page-size="setPageSize"
     >
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="search"
           label="Cari nama pemegang kartu"

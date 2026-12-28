@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Select,
   SelectContent,
@@ -98,15 +97,7 @@ function onStatusChange(val: AcceptableValue) {
       </Select>
     </template>
     <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="shrink-0"
-        @click="filterOpen = true"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-      </Button>
+      <FilterButton @click="filterOpen = true" />
     </template>
     <template #empty>
       <DataTableEmpty message="Anda belum memiliki catatan peminjaman." />

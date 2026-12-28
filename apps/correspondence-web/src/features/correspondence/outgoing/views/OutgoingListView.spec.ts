@@ -304,6 +304,7 @@ describe('OutgoingListView', () => {
       }),
     )
 
+    await wrapper.get('[data-slot="filter-button"]').trigger('click')
     const statusSelect = wrapper
       .findAllComponents(selectStub)
       .find((comp) => comp.attributes('data-testid') === 'status-filter-select')

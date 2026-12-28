@@ -14,7 +14,6 @@ import type { ArrearsStudentStatus } from '../../shared/types'
 
 defineProps<{
   gradeOptions?: string[]
-  inline?: boolean
 }>()
 
 const overdueOnly = defineModel<'ALL' | 'OVERDUE'>('overdueOnly', {
@@ -37,7 +36,6 @@ const asOfId = useId()
   <FloatingLabelField
     label="Jatuh Tempo"
     :for="overdueSelectId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
@@ -61,7 +59,6 @@ const asOfId = useId()
     v-if="gradeOptions && gradeOptions.length > 0"
     label="Tingkat / Kelas"
     :for="gradeSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -90,7 +87,6 @@ const asOfId = useId()
   <FloatingLabelField
     label="Status Siswa"
     :for="studentStatusSelectId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
@@ -119,7 +115,6 @@ const asOfId = useId()
   <FloatingLabelField
     label="Per Tanggal"
     :for="asOfId"
-    :class="inline ? 'w-fit min-w-40' : undefined"
     floating
   >
     <DatePicker

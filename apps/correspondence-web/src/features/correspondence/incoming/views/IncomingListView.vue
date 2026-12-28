@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
-  FilterDialog,
   PageCard,
   SearchInput,
   ServiceUnavailable,
@@ -17,26 +17,14 @@ import IncomingFormDialog from '../components/IncomingFormDialog.vue'
 import { useIncomingLetters } from '../composables/useIncomingLetters'
 import { useIncomingListDialogs } from '../composables/useIncomingListDialogs'
 import type { IncomingLetter } from '../types'
+import {
+  DISPOSITION_FILTER_LABELS,
+  INCOMING_URGENCY_LABELS,
+} from '../schemas/incomingSchemas'
 
 const router = useRouter()
 const list = useIncomingLetters()
 const dialogs = useIncomingListDialogs(list)
-
-const activeFiltersCount = computed(
-  () =>
-    [
-      list.yearFilter.value !== 'ALL',
-      list.urgencyFilter.value !== 'ALL',
-      list.dispositionStatusFilter.value !== 'ALL',
-    ].filter(Boolean).length,
-)
-
-const filterBindings = computed(() => ({
-  yearFilter: list.yearFilter.value,
-  yearOptions: list.yearOptions.value,
-  urgencyFilter: list.urgencyFilter.value,
-  dispositionStatusFilter: list.dispositionStatusFilter.value,
-}))
 
 function openLetter(letter: IncomingLetter): void {
   void router.push(`/incoming/${letter.id}`)
@@ -52,6 +40,16 @@ const columns = computed(() =>
     onDelete: (letter) => list.deleteMutation.mutateAsync(letter.id),
   }),
 )
+
+const activeFilters = computed(() => [
+  ...activeFilter('Tahun', list.yearFilter, (year) => year),
+  ...activeFilter('Sifat', list.urgencyFilter, INCOMING_URGENCY_LABELS),
+  ...activeFilter(
+    'Disposisi',
+    list.dispositionStatusFilter,
+    DISPOSITION_FILTER_LABELS,
+  ),
+])
 </script>
 
 <template>
@@ -89,6 +87,7 @@ const columns = computed(() =>
       :is-loading="list.isLoading.value"
       :row-clickable="() => true"
       item-label="surat masuk"
+      :active-filters="activeFilters"
       @update:page="list.setPage"
       @update:page-size="list.setPageSize"
       @update:sort="list.setSort"
@@ -96,45 +95,16 @@ const columns = computed(() =>
     >
       <template #filters>
         <IncomingFilterControls
-          v-bind="filterBindings"
-          inline
-          @update:year-filter="list.setYearFilter"
-          @update:urgency-filter="list.setUrgencyFilter"
-          @update:disposition-status-filter="list.setDispositionStatusFilter"
+          v-model:year-filter="list.yearFilter.value"
+          v-model:urgency-filter="list.urgencyFilter.value"
+          v-model:disposition-status-filter="list.dispositionStatusFilter.value"
+          :year-options="list.yearOptions.value"
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="list.search.value"
-          class="sm:w-44"
-          label="Cari nomor, perihal, atau pengirim"
-          @update:model-value="(val) => list.setSearch(val ?? '')"
-        />
-      </template>
-
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          @click="dialogs.filterOpen.value = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="list.search.value"
-          class="w-full"
           label="Cari nomor, perihal, atau pengirim"
           @update:model-value="(val) => list.setSearch(val ?? '')"
         />
@@ -143,13 +113,13 @@ const columns = computed(() =>
       <template #empty>
         <DataTableEmpty
           :message="
-            activeFiltersCount || list.search.value
+            activeFilters.length || list.search.value
               ? 'Tidak ada surat masuk yang sesuai dengan filter.'
               : 'Belum ada surat masuk yang tercatat.'
           "
         >
           <Button
-            v-if="activeFiltersCount || list.search.value"
+            v-if="activeFilters.length || list.search.value"
             type="button"
             variant="outline"
             @click="list.resetFilters"
@@ -161,20 +131,6 @@ const columns = computed(() =>
     </DataTable>
 
     <template #dialogs>
-      <FilterDialog
-        v-model:open="dialogs.filterOpen.value"
-        title="Filter Surat Masuk"
-        description="Saring daftar surat masuk berdasarkan tahun, sifat, dan status disposisi."
-        @reset="list.resetFilters"
-      >
-        <IncomingFilterControls
-          v-bind="filterBindings"
-          @update:year-filter="list.setYearFilter"
-          @update:urgency-filter="list.setUrgencyFilter"
-          @update:disposition-status-filter="list.setDispositionStatusFilter"
-        />
-      </FilterDialog>
-
       <IncomingFormDialog
         v-model:open="dialogs.formDialogOpen.value"
         :editing="dialogs.editingLetter.value"

@@ -3,7 +3,6 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
@@ -11,16 +10,6 @@ import {
   SearchInput,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import PackageFilterFields from '../components/PackageFilterFields.vue'
 import PackageHistoryDialog from '../components/PackageHistoryDialog.vue'
@@ -40,7 +29,6 @@ const gradeId = ref('ALL')
 const status = ref('SUBMITTED')
 const page = ref(1)
 const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
-const filterOpen = ref(false)
 const historyTarget = ref<ExamPackageSummary | null>(null)
 
 useBreadcrumbs(() => [
@@ -53,17 +41,12 @@ const { packages, totalItems, loading, listError, filtersPending, refresh } =
 
 watch([search, subjectId, gradeId], () => (page.value = 1), { flush: 'sync' })
 
-const activeFiltersCount = computed(
-  () => (subjectId.value !== 'ALL' ? 1 : 0) + (gradeId.value !== 'ALL' ? 1 : 0),
-)
 const hasActiveFilter = computed(
-  () => search.value.trim() !== '' || activeFiltersCount.value > 0,
+  () =>
+    search.value.trim() !== '' ||
+    subjectId.value !== 'ALL' ||
+    gradeId.value !== 'ALL',
 )
-
-const resetFilters = () => {
-  subjectId.value = 'ALL'
-  gradeId.value = 'ALL'
-}
 const changePageSize = (size: number) => {
   pageSize.value = size
   page.value = 1
@@ -114,35 +97,11 @@ onMounted(() => examPackageService.loadReferences())
           :grades="gradeOptions"
         />
       </template>
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-48"
-          label="Cari paket"
-        />
-      </template>
-      <template #mobile-toolbar>
+      <template #search>
         <SearchInput
           v-model="search"
           label="Cari paket"
-          class="w-full"
         />
-      </template>
-      <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="relative shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter class="size-4" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
       </template>
       <template #empty>
         <DataTableEmpty
@@ -156,41 +115,6 @@ onMounted(() => examPackageService.loadReferences())
     </DataTable>
 
     <template #dialogs>
-      <Dialog
-        v-if="filterOpen"
-        :open="true"
-        @update:open="(value: boolean) => !value && (filterOpen = false)"
-      >
-        <DialogContent size="md">
-          <DialogHeader standard>
-            <DialogTitle>Filter Paket</DialogTitle>
-            <DialogDescription>
-              Pilih mata pelajaran dan tingkat paket.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogBody class="space-y-4">
-            <PackageFilterFields
-              v-model:subject-id="subjectId"
-              v-model:grade-id="gradeId"
-              v-model:status="status"
-              hide-status
-              full-width
-              :subjects="subjectOptions"
-              :grades="gradeOptions"
-            />
-          </DialogBody>
-          <DialogFooter standard>
-            <Button
-              type="button"
-              variant="outline"
-              :disabled="activeFiltersCount === 0"
-              @click="resetFilters"
-            >
-              Atur Ulang
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
       <PackageHistoryDialog
         v-if="historyTarget"
         :open="true"

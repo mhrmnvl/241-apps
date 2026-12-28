@@ -13,6 +13,7 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { dataTableFeatures } from '../dataTableFeatures'
 import { columnKey, withSorting } from './columnSorting'
 import type { DataTableEmits, DataTableProps } from './types'
+import { useColumnChoice } from './useColumnChoice'
 
 function resolve<T>(updater: Updater<T>, current: T): T {
   return typeof updater === 'function'
@@ -23,6 +24,7 @@ function resolve<T>(updater: Updater<T>, current: T): T {
 export function useDataTable<TData extends RowData>(
   props: DataTableProps<TData>,
   emit: EmitFn<DataTableEmits<TData>>,
+  hasFooter: () => boolean,
 ) {
   const sorting = ref<SortingState>([])
   const columnFilters = ref<ColumnFiltersState>([])
@@ -40,6 +42,7 @@ export function useDataTable<TData extends RowData>(
       : { start: [], end: ['actions'] },
   )
   const columns = computed(() => props.columns.map(withSorting))
+  const columnChoice = useColumnChoice(props, hasFooter)
 
   const table = useTable({
     features: dataTableFeatures,
@@ -70,6 +73,10 @@ export function useDataTable<TData extends RowData>(
     onPaginationChange: (updater) => {
       pagination.value = resolve(updater, pagination.value)
     },
+    onColumnVisibilityChange: (updater) => {
+      const { visibility } = columnChoice
+      visibility.value = resolve(updater, visibility.value)
+    },
     onRowSelectionChange: (updater) => {
       rowSelection.value = resolve(updater, rowSelection.value)
       setTimeout(() => {
@@ -95,6 +102,9 @@ export function useDataTable<TData extends RowData>(
       },
       get columnPinning() {
         return columnPinning.value
+      },
+      get columnVisibility() {
+        return columnChoice.visibility.value
       },
     },
   })
@@ -164,6 +174,7 @@ export function useDataTable<TData extends RowData>(
 
   return {
     table,
+    columnChoice,
     sorting,
     columnFilters,
     pagination,

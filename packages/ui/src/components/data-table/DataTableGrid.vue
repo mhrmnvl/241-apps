@@ -19,7 +19,6 @@ import type { useDataTable } from './useDataTable'
 defineProps<{
   state: ReturnType<typeof useDataTable<TData>>
   sort: ReturnType<typeof useColumnSort<TData>>
-  columnCount: number
   hasFixedPins: boolean
   isLoading?: boolean
   isRowClickable: (row: TData) => boolean
@@ -64,7 +63,7 @@ function keepInCell(columnId: string, event: MouseEvent) {
           :class="i % 2 === 1 ? 'bg-card' : 'bg-table-stripe'"
         >
           <TableCell
-            v-for="j in columnCount"
+            v-for="j in state.table.getVisibleLeafColumns().length"
             :key="j"
             class="px-4 py-1"
           >
@@ -142,7 +141,7 @@ function keepInCell(columnId: string, event: MouseEvent) {
       </template>
       <TableRow v-else>
         <TableCell
-          :colspan="columnCount"
+          :colspan="state.table.getVisibleLeafColumns().length"
           class="h-24 text-center text-control text-muted-foreground"
         >
           <slot name="empty">Tidak ada data.</slot>

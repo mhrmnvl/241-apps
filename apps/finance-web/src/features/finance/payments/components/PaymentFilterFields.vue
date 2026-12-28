@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
-import { AppCombobox, DateRangePicker } from '@mts241alikhlash/ui'
+import { useId } from 'vue'
+import {
+  AppCombobox,
+  type ComboboxOption,
+  DateRangePicker,
+} from '@mts241alikhlash/ui'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -11,20 +15,16 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { PAYMENT_STATUS_LABELS } from '../../shared/config'
 import type {
-  ApplicantRefItem,
   CashAccountItem,
   DateRangeValue,
   GradeRefItem,
   StudentPaymentItem,
-  StudentRefItem,
 } from '../../shared/types'
 
-const props = defineProps<{
+defineProps<{
   cashAccounts: CashAccountItem[]
-  students: StudentRefItem[]
-  applicants: ApplicantRefItem[]
+  payerOptions: ComboboxOption[]
   grades?: GradeRefItem[]
-  inline?: boolean
 }>()
 
 const payerUserId = defineModel<string>('payerUserId', { required: true })
@@ -34,30 +34,6 @@ const status = defineModel<'ALL' | StudentPaymentItem['status']>('status', {
   required: true,
 })
 const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
-
-const payerOptions = computed(() => {
-  const seen = new Set<string>()
-  const options: { value: string; label: string }[] = [
-    { value: 'ALL', label: 'Semua Pembayar' },
-  ]
-  for (const student of props.students) {
-    if (seen.has(student.userId)) continue
-    seen.add(student.userId)
-    options.push({
-      value: student.userId,
-      label: `${student.fullName?.trim() || student.nis} (${student.nis})`,
-    })
-  }
-  for (const applicant of props.applicants) {
-    if (seen.has(applicant.userId)) continue
-    seen.add(applicant.userId)
-    options.push({
-      value: applicant.userId,
-      label: `${applicant.fullName} (${applicant.registrationNumber})`,
-    })
-  }
-  return options
-})
 
 function handlePayerFilterChange(next: string | null | undefined) {
   payerUserId.value = next || 'ALL'
@@ -74,7 +50,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Pembayar"
     :for="payerSelectId"
-    :class="inline ? 'w-fit min-w-44' : undefined"
     floating
   >
     <AppCombobox
@@ -91,7 +66,6 @@ const dateId = useId()
     v-if="grades && grades.length > 0"
     label="Tingkat / Kelas"
     :for="gradeSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -120,7 +94,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Akun Kas"
     :for="cashAccountSelectId"
-    :class="inline ? 'w-fit min-w-36' : undefined"
     floating
   >
     <Select
@@ -149,7 +122,6 @@ const dateId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusSelectId"
-    :class="inline ? 'w-fit min-w-32' : undefined"
     floating
   >
     <Select
@@ -176,9 +148,8 @@ const dateId = useId()
   </FloatingLabelField>
 
   <FloatingLabelField
-    :label="inline ? 'Tanggal' : 'Rentang Tanggal'"
+    label="Tanggal"
     :for="dateId"
-    :class="inline ? 'w-fit min-w-44' : undefined"
     floating
   >
     <DateRangePicker

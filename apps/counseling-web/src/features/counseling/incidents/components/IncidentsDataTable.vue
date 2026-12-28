@@ -1,18 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { TableColumn } from '@mts241alikhlash/ui'
-import { ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
+  activeFilter,
   DataTable,
   DataTableEmpty,
-  FilterDialog,
   SearchInput,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import type {
   ClassroomRef,
   SemesterRef,
 } from '@/features/counseling/references/types'
+import { ETHICS_SEVERITY_LABELS, INCIDENT_STATUS_LABELS } from '@/shared/labels'
 import type {
   EthicsSeverity,
   Incident,
@@ -21,38 +20,39 @@ import type {
 } from '../types'
 import IncidentsFilterControls from './IncidentsFilterControls.vue'
 
-defineProps<{
+const props = defineProps<{
   kind: IncidentKind
   columns: TableColumn<Incident>[]
   incidents: Incident[]
   totalItems: number
-  page: number
-  pageSize: number
-  sort: { id: string; desc: boolean } | null
-  search: string
-  classroomId: string
-  semesterId: string
-  severity: EthicsSeverity | 'ALL'
-  status: IncidentStatus | 'ALL'
   classrooms: readonly ClassroomRef[]
   semesters: readonly SemesterRef[]
   isLoading: boolean
 }>()
 
 const emit = defineEmits<{
-  'update:page': [value: number]
-  'update:pageSize': [value: number]
-  'update:sort': [value: { id: string; desc: boolean } | null]
-  'update:search': [value: string]
-  'update:classroomId': [value: string]
-  'update:semesterId': [value: string]
-  'update:severity': [value: EthicsSeverity | 'ALL']
-  'update:status': [value: IncidentStatus | 'ALL']
   rowClick: [row: Incident]
-  resetFilters: []
 }>()
 
-const filterOpen = ref(false)
+const page = defineModel<number>('page', { required: true })
+const pageSize = defineModel<number>('pageSize', { required: true })
+const sort = defineModel<{ id: string; desc: boolean } | null>('sort', {
+  required: true,
+})
+const search = defineModel<string>('search', { required: true })
+const classroomId = defineModel<string>('classroomId', { required: true })
+const semesterId = defineModel<string>('semesterId', { required: true })
+const severity = defineModel<EthicsSeverity | 'ALL'>('severity', {
+  required: true,
+})
+const status = defineModel<IncidentStatus | 'ALL'>('status', { required: true })
+
+const activeFilters = computed(() => [
+  ...activeFilter('Kelas', classroomId, props.classrooms),
+  ...activeFilter('Semester', semesterId, props.semesters),
+  ...activeFilter('Tingkat', severity, ETHICS_SEVERITY_LABELS),
+  ...activeFilter('Status', status, INCIDENT_STATUS_LABELS),
+])
 </script>
 
 <template>
@@ -66,54 +66,28 @@ const filterOpen = ref(false)
     :sort="sort"
     :is-loading="isLoading"
     :item-label="kind === 'TARDINESS' ? 'kesiangan' : 'pelanggaran'"
-    @update:page="emit('update:page', $event)"
-    @update:page-size="emit('update:pageSize', $event)"
-    @update:sort="emit('update:sort', $event)"
+    :active-filters="activeFilters"
+    @update:page="page = $event"
+    @update:page-size="pageSize = $event"
+    @update:sort="sort = $event"
     @row-click="emit('rowClick', $event)"
   >
     <template #filters>
       <IncidentsFilterControls
+        v-model:classroom-id="classroomId"
+        v-model:semester-id="semesterId"
+        v-model:severity="severity"
+        v-model:status="status"
         :kind="kind"
-        :classroom-id="classroomId"
-        :semester-id="semesterId"
-        :severity="severity"
-        :status="status"
         :classrooms="classrooms"
         :semesters="semesters"
-        @update:classroom-id="emit('update:classroomId', $event)"
-        @update:semester-id="emit('update:semesterId', $event)"
-        @update:severity="emit('update:severity', $event)"
-        @update:status="emit('update:status', $event)"
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
-        :model-value="search"
-        placeholder="Cari siswa, NIS, ringkasan..."
-        class="w-48"
-        @update:model-value="emit('update:search', $event ?? '')"
-      />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="shrink-0"
-        @click="filterOpen = true"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        :model-value="search"
-        placeholder="Cari siswa, NIS, ringkasan..."
-        class="w-full"
-        @update:model-value="emit('update:search', $event ?? '')"
+        v-model="search"
+        label="Cari siswa, NIS, ringkasan"
       />
     </template>
 
@@ -127,26 +101,4 @@ const filterOpen = ref(false)
       />
     </template>
   </DataTable>
-
-  <FilterDialog
-    v-model:open="filterOpen"
-    title="Filter Insiden"
-    description="Saring catatan berdasarkan kelas, semester, tingkat, dan status."
-    @reset="emit('resetFilters')"
-  >
-    <IncidentsFilterControls
-      :kind="kind"
-      :classroom-id="classroomId"
-      :semester-id="semesterId"
-      :severity="severity"
-      :status="status"
-      :classrooms="classrooms"
-      :semesters="semesters"
-      full-width
-      @update:classroom-id="emit('update:classroomId', $event)"
-      @update:semester-id="emit('update:semesterId', $event)"
-      @update:severity="emit('update:severity', $event)"
-      @update:status="emit('update:status', $event)"
-    />
-  </FilterDialog>
 </template>

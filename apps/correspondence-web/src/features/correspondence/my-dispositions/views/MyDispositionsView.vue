@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
-import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   FilterDialog,
   PageCard,
   SearchInput,
@@ -131,39 +131,18 @@ const columns = computed(() =>
         />
       </template>
 
-      <template #header-right>
+      <template #search>
         <SearchInput
           :model-value="list.search.value"
-          class="sm:w-48"
           label="Cari perihal, pengirim, atau instruksi"
           @update:model-value="(val) => list.setSearch(val ?? '')"
         />
       </template>
 
       <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
+        <FilterButton
+          :count="activeFiltersCount"
           @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          :model-value="list.search.value"
-          class="w-full"
-          label="Cari perihal, pengirim, atau instruksi"
-          @update:model-value="(val) => list.setSearch(val ?? '')"
         />
       </template>
 

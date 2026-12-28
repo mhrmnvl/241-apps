@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import { computed } from 'vue'
+import {
+  activeDateRange,
+  activeFilter,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   ApplicantRefItem,
@@ -13,8 +19,9 @@ import type {
 } from '../../shared/types'
 import type { PaymentSortState } from '../composables/usePayments'
 import PaymentFilterFields from './PaymentFilterFields.vue'
+import { PAYMENT_STATUS_LABELS } from '../../shared/config'
 
-defineProps<{
+const props = defineProps<{
   columns: TableColumn<StudentPaymentItem>[]
   payments: StudentPaymentItem[]
   isPending: boolean
@@ -23,11 +30,9 @@ defineProps<{
   grades: GradeRefItem[]
   students: StudentRefItem[]
   applicants: ApplicantRefItem[]
-  activeFiltersCount: number
 }>()
 
 const emit = defineEmits<{
-  openFilter: []
   resetFilters: []
   rowClick: [row: StudentPaymentItem]
 }>()
@@ -46,6 +51,29 @@ const statusFilter = defineModel<'ALL' | StudentPaymentItem['status']>(
 )
 const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
 const search = defineModel<string>('search', { required: true })
+
+const payerOptions = computed(() => {
+  const names = new Map<string, string>()
+  for (const { userId, fullName, nis } of props.students) {
+    names.set(userId, `${fullName?.trim() || nis} (${nis})`)
+  }
+  for (const { userId, fullName, registrationNumber } of props.applicants) {
+    if (!names.has(userId))
+      names.set(userId, `${fullName} (${registrationNumber})`)
+  }
+  return [
+    { value: 'ALL', label: 'Semua Pembayar' },
+    ...[...names].map(([value, label]) => ({ value, label })),
+  ]
+})
+
+const activeFilters = computed(() => [
+  ...activeFilter('Pembayar', payerFilter, payerOptions.value),
+  ...activeFilter('Tingkat / Kelas', gradeFilter, props.grades ?? []),
+  ...activeFilter('Akun Kas', cashAccountFilter, props.cashAccounts),
+  ...activeFilter('Status', statusFilter, PAYMENT_STATUS_LABELS),
+  ...activeDateRange('Tanggal', dateRange),
+])
 </script>
 
 <template>
@@ -59,6 +87,7 @@ const search = defineModel<string>('search', { required: true })
     :page-size="pageSize"
     :sort="sort"
     item-label="pembayaran"
+    :active-filters="activeFilters"
     @update:page="page = $event"
     @update:page-size="pageSize = $event"
     @update:sort="sort = $event"
@@ -73,72 +102,27 @@ const search = defineModel<string>('search', { required: true })
         v-model:date-range="dateRange"
         :cash-accounts="cashAccounts"
         :grades="grades"
-        :students="students"
-        :applicants="applicants"
-        inline
+        :payer-options="payerOptions"
       />
     </template>
 
-    <template #header-right>
+    <template #search>
       <SearchInput
         v-model="search"
-        class="sm:w-44"
         label="Cari kuitansi, nama, atau NIS"
       />
-    </template>
-
-    <template #mobile-filter>
-      <Button
-        type="button"
-        variant="outline"
-        class="relative shrink-0"
-        data-testid="payments-mobile-filter"
-        @click="emit('openFilter')"
-      >
-        <Filter aria-hidden="true" />
-        Filter
-        <span
-          v-if="activeFiltersCount"
-          class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-        >
-          {{ activeFiltersCount }}
-        </span>
-      </Button>
-    </template>
-
-    <template #mobile-toolbar>
-      <SearchInput
-        v-model="search"
-        class="w-full"
-        label="Cari kuitansi, nama, atau NIS"
-      />
-    </template>
-
-    <template #mobile-chips>
-      <div
-        v-if="activeFiltersCount"
-        class="flex flex-wrap gap-2"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('resetFilters')"
-        >
-          Atur Ulang Filter ({{ activeFiltersCount }})
-        </Button>
-      </div>
     </template>
 
     <template #empty>
       <DataTableEmpty
         :message="
-          activeFiltersCount
+          activeFilters.length
             ? 'Tidak ada pembayaran yang cocok dengan filter saat ini.'
             : 'Belum ada pembayaran loket yang dicatat.'
         "
       >
         <Button
-          v-if="activeFiltersCount"
+          v-if="activeFilters.length"
           type="button"
           variant="outline"
           @click="emit('resetFilters')"

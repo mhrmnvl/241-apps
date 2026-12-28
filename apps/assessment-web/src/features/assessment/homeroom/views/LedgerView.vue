@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Filter, Printer } from '@lucide/vue'
+import { Printer } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
+  FilterButton,
   PageCard,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
@@ -66,14 +67,7 @@ const columns = computed(() => buildLedgerColumns(ledger.subjects.value))
         />
       </template>
       <template #mobile-filter>
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="filterOpen = true"
-        >
-          <Filter />
-          Filter
-        </Button>
+        <FilterButton @click="filterOpen = true" />
       </template>
       <template #empty>
         <DataTableEmpty :message="ledger.emptyMessage.value" />
