@@ -10,7 +10,7 @@ use super::session_patch::{
     PatchNullable, SessionPatch, lock_session_tx, update_session_with_patch,
 };
 
-fn same_device_patch(cur: &ExamSession, client: ExamClient, now: Timestamp) -> SessionPatch {
+fn token_given_patch(cur: &ExamSession, client: ExamClient, now: Timestamp) -> SessionPatch {
     SessionPatch {
         client: Some(client),
         requires_token_reentry: cur.requires_token_reentry.then_some(false),
@@ -47,7 +47,7 @@ pub(crate) async fn resume_or_bind_device_tx(
             tx.commit().await?;
             return Ok(cur);
         }
-        let patch = same_device_patch(&cur, client, now);
+        let patch = token_given_patch(&cur, client, now);
         let updated = update_session_with_patch(&mut tx, &cur, &patch).await?;
         tx.commit().await?;
         return Ok(updated);
@@ -57,8 +57,7 @@ pub(crate) async fn resume_or_bind_device_tx(
     }
     let patch = SessionPatch {
         device_id: PatchNullable::Set(device_id.to_owned()),
-        client: Some(client),
-        ..SessionPatch::default()
+        ..token_given_patch(&cur, client, now)
     };
     let bound = update_session_with_patch(&mut tx, &cur, &patch).await?;
     tx.commit().await?;
@@ -132,15 +131,15 @@ mod tests {
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-    #[sqlx::test(migrations = "./migrations")]
-    async fn resume_session_tx_rejects_closed_session_before_absence_lock(
-        pool: PgPool,
-    ) -> TestResult {
-        let now = Timestamp::now();
-        let pkg_id = Uuid::new_v4();
-        let sched_id = Uuid::new_v4();
-        let sid = Uuid::new_v4();
-        let actor_id = Uuid::new_v4();
+    async fn seed_session(
+        pool: &PgPool,
+        now: Timestamp,
+        status: &str,
+        device_id: Option<&str>,
+    ) -> Result<Uuid, sqlx::Error> {
+        let minutes_from_now =
+            |minutes| jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(minutes));
+        let (pkg_id, sched_id, sid) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
         sqlx::query(
             "INSERT INTO exam_packages (id, title, subject_id, grade_id, status, created_by_id)
              VALUES ($1, 'Tx Pkg', $2, $3, 'LOCKED', $4)",
@@ -148,8 +147,8 @@ mod tests {
         .bind(pkg_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(actor_id)
-        .execute(&pool)
+        .bind(Uuid::new_v4())
+        .execute(pool)
         .await?;
         sqlx::query(
             "INSERT INTO exam_schedules
@@ -160,35 +159,51 @@ mod tests {
         .bind(pkg_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(30)))
-        .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(60)))
-        .bind(actor_id)
-        .execute(&pool)
+        .bind(minutes_from_now(-30))
+        .bind(minutes_from_now(60))
+        .bind(Uuid::new_v4())
+        .execute(pool)
         .await?;
         sqlx::query(
             "INSERT INTO exam_sessions
              (id, schedule_id, student_id, user_id, device_id, shuffle_seed, started_at, deadline,
-              finalize_at, status, absent_since, locked_by_violation)
-             VALUES ($1, $2, $3, $4, 'dev-tx', 'seed', $5, $6, $7, 'EXPIRED', $8, FALSE)",
+              finalize_at, status, absent_since, requires_token_reentry)
+             VALUES ($1, $2, $3, $4, $5, 'seed', $6, $7, $7, $8, $9, TRUE)",
         )
         .bind(sid)
         .bind(sched_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(jiff_sqlx::Timestamp::from(
-            now - SignedDuration::from_mins(30),
-        ))
-        .bind(jiff_sqlx::Timestamp::from(
-            now - SignedDuration::from_mins(5),
-        ))
-        .bind(jiff_sqlx::Timestamp::from(
-            now - SignedDuration::from_mins(1),
-        ))
-        .bind(jiff_sqlx::Timestamp::from(
-            now - SignedDuration::from_mins(10),
-        ))
-        .execute(&pool)
+        .bind(device_id)
+        .bind(minutes_from_now(-30))
+        .bind(minutes_from_now(-1))
+        .bind(status)
+        .bind(minutes_from_now(-10))
+        .execute(pool)
         .await?;
+        Ok(sid)
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn a_released_session_opens_on_a_new_device_without_a_second_token(
+        pool: PgPool,
+    ) -> TestResult {
+        let now = Timestamp::now();
+        let sid = seed_session(&pool, now, "IN_PROGRESS", None).await?;
+
+        let bound = resume_or_bind_device_tx(&pool, sid, ExamClient::Istiqra, "dev-2", now).await?;
+        assert_eq!(bound.device_id.as_deref(), Some("dev-2"));
+        assert!(!bound.requires_token_reentry);
+        assert_eq!(bound.absent_since, None);
+        Ok(())
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn resume_session_tx_rejects_closed_session_before_absence_lock(
+        pool: PgPool,
+    ) -> TestResult {
+        let now = Timestamp::now();
+        let sid = seed_session(&pool, now, "EXPIRED", Some("dev-tx")).await?;
 
         let err = resume_session_tx(&pool, sid, "dev-tx", ExamClient::Istiqra, true, now)
             .await

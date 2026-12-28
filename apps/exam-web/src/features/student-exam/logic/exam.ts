@@ -1,3 +1,4 @@
+import { examTypeLabel } from '@/features/exam-shared/examType'
 import type { AnswerPayload, MyExam, PaperQuestion } from '../types'
 
 export function formatRemaining(ms: number): string {
@@ -33,7 +34,7 @@ export function groupExams(exams: MyExam[]): Record<ExamGroup, MyExam[]> {
 
 export function displayTitle(exam: MyExam): string {
   const subject = exam.subjectName?.trim()
-  return subject ? `${exam.type} - ${subject}` : exam.title
+  return subject ? `${examTypeLabel(exam.type)} - ${subject}` : exam.title
 }
 
 export function isAnswered(

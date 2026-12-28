@@ -93,7 +93,7 @@ pub struct ActivityDetailSchedule {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ActivityDetail {
-    pub activity: ExamActivity,
+    pub activity: NamedActivity,
     pub schedules: Vec<ActivityDetailSchedule>,
 }
 

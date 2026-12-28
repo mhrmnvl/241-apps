@@ -80,7 +80,7 @@ describe('groupExams', () => {
 describe('displayTitle', () => {
   it('prefixes the exam type when the subject is known', () => {
     expect(displayTitle(exam({ subjectName: 'Matematika' }))).toBe(
-      'DAILY - Matematika',
+      'Ulangan Harian - Matematika',
     )
   })
 
