@@ -1,6 +1,8 @@
-import type { Page } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
+import { sessionOf } from './accounts'
 import { address } from './site'
 import type { App } from './site'
+import { watch } from './watch'
 import type { Watch } from './watch'
 
 const STAFF_LOGIN: Partial<Record<App, string>> = { admission: '/login/staff' }
@@ -50,4 +52,16 @@ export async function openPage(
   await enter(page, app)
   await page.goto(address(app, path))
   await seen.settled()
+}
+
+export async function openAs(
+  browser: Browser,
+  role: string,
+  app: App,
+  path: string,
+): Promise<Page> {
+  const context = await browser.newContext({ storageState: sessionOf(role) })
+  const page = await context.newPage()
+  await openPage(page, app, path, watch(page))
+  return page
 }
