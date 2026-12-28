@@ -22,9 +22,9 @@ import DeliveryBadge from './DeliveryBadge.vue'
 export type { ActivityColumnOptions }
 
 const STATUS_VARIANT = {
-  DRAFT: 'outline',
+  DRAFT: 'secondary',
   SCHEDULED: 'info',
-  ACTIVE: 'success',
+  ACTIVE: 'warning',
   CLOSED: 'secondary',
 } as const satisfies Record<ActivityStatus, string>
 

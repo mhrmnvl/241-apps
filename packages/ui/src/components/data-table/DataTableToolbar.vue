@@ -70,10 +70,12 @@ function resetFilters() {
       :class="[
         'flex flex-col gap-2 sm:min-w-fit sm:flex-1 sm:flex-row sm:flex-wrap sm:items-end sm:gap-0',
         'sm:[&>*:not(:first-child)]:-ml-px sm:[&>*:not(:first-child)_:is(button,input)]:rounded-l-none sm:[&>*:not(:last-child)_:is(button,input)]:rounded-r-none sm:[&>*:focus-within]:z-10',
-        (filterColumn || $slots.search) &&
-          'sm:[&>*:first-child]:min-w-48 sm:[&>*:first-child]:flex-1',
+        'sm:[&_[data-slot=button]]:border-input sm:[&>[data-slot=search-input]]:min-w-48 sm:[&>[data-slot=search-input]]:flex-1',
       ]"
     >
+      <div v-if="state.columnChoice.isAvailable.value">
+        <ColumnMenu :state="state" />
+      </div>
       <slot name="search">
         <SearchInput
           v-if="filterColumn"
@@ -91,9 +93,6 @@ function resetFilters() {
         v-else
         name="filters"
       />
-      <div v-if="state.columnChoice.isAvailable.value">
-        <ColumnMenu :state="state" />
-      </div>
     </div>
     <div
       v-if="$slots.actions"

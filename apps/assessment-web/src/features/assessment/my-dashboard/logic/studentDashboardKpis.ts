@@ -60,7 +60,7 @@ export function buildStudentKpis(input: {
       value: input.subjectCount > 0 ? String(input.subjectCount) : '-',
       loading: input.scoresLoading,
       icon: BookOpen,
-      iconClass: 'bg-info/10 text-info',
+      iconClass: 'bg-info-soft text-info',
       routeName: input.canReadScores ? 'my-scores' : undefined,
     },
     {
@@ -71,7 +71,7 @@ export function buildStudentKpis(input: {
         : '-',
       loading: input.reportCardsLoading,
       icon: Award,
-      iconClass: 'bg-success/10 text-success',
+      iconClass: 'bg-success-soft text-success',
       routeName: input.canReadReportCards ? 'my-report-card' : undefined,
     },
     {
@@ -82,7 +82,7 @@ export function buildStudentKpis(input: {
         : '-',
       loading: input.reportCardsLoading,
       icon: Trophy,
-      iconClass: 'bg-warning/10 text-warning',
+      iconClass: 'bg-warning-soft text-warning',
       routeName: input.canReadReportCards ? 'my-report-card' : undefined,
     },
     {
@@ -91,7 +91,7 @@ export function buildStudentKpis(input: {
       value: totalAbsence === null ? '-' : `${totalAbsence} hari`,
       loading: input.learningLoading,
       icon: CalendarCheck,
-      iconClass: 'bg-warning/10 text-warning',
+      iconClass: 'bg-warning-soft text-warning',
       routeName: input.canReadScores ? 'my-absence' : undefined,
     },
     {
@@ -100,7 +100,7 @@ export function buildStudentKpis(input: {
       value: extraCount > 0 ? `${extraCount} kegiatan` : '-',
       loading: input.learningLoading,
       icon: Sparkles,
-      iconClass: 'bg-info/10 text-info',
+      iconClass: 'bg-info-soft text-info',
       routeName: input.canReadScores ? 'my-extracurricular' : undefined,
     },
     {
@@ -118,7 +118,7 @@ export function buildStudentKpis(input: {
       value: achCount > 0 ? `${achCount} prestasi` : '-',
       loading: input.learningLoading,
       icon: Medal,
-      iconClass: 'bg-success/10 text-success',
+      iconClass: 'bg-success-soft text-success',
       routeName: input.canReadScores ? 'my-achievements' : undefined,
     },
   ]

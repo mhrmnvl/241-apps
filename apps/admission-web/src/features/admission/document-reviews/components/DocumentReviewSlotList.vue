@@ -178,7 +178,7 @@ const emit = defineEmits<{
 
           <div
             v-if="item.document?.note"
-            class="ml-12 rounded-md border border-destructive/20 bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive"
+            class="ml-12 rounded-md border border-destructive/20 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive"
           >
             Catatan: {{ item.document.note }}
           </div>

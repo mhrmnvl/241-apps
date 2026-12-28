@@ -50,7 +50,7 @@ const fallbackTargetLabel = computed(() =>
 <template>
   <TableRow
     class="transition-colors hover:bg-muted/30"
-    :class="{ 'bg-destructive/5': isDeclined }"
+    :class="{ 'bg-destructive-soft': isDeclined }"
   >
     <TableCell class="px-3">
       <Checkbox
@@ -87,7 +87,7 @@ const fallbackTargetLabel = computed(() =>
     <TableCell class="py-2 text-center">
       <Badge
         :variant="
-          row.recommendedAction === 'PROMOTE' ? 'default' : 'destructive'
+          row.recommendedAction === 'PROMOTE' ? 'success' : 'destructive'
         "
       >
         {{

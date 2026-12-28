@@ -20,10 +20,10 @@ function toneOf(position: number): string {
     return 'border-primary bg-primary text-primary-foreground font-semibold'
   }
   if (props.doubtful.has(question.id)) {
-    return 'border-warning bg-warning/10 text-warning font-medium'
+    return 'border-warning bg-warning-soft text-warning font-medium'
   }
   if (isAnswered(question, props.answers.get(question.id))) {
-    return 'border-success bg-success/10 text-success font-medium'
+    return 'border-success bg-success-soft text-success font-medium'
   }
   return 'border-input bg-card text-muted-foreground font-medium'
 }

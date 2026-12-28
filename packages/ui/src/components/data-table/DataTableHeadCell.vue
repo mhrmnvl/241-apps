@@ -31,7 +31,7 @@ const isSortable = computed(
     <button
       v-if="isSortable"
       type="button"
-      class="group -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-2 px-1.5 py-0.5 font-inherit rounded-sm outline-none hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground"
+      class="group -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-2 px-1.5 py-0.5 font-inherit rounded-sm outline-none hover:bg-table-header-foreground/10 focus-visible:bg-table-header-foreground/20"
       @click="sort.toggleSort(column, $event)"
     >
       <span
@@ -53,7 +53,7 @@ const isSortable = computed(
       />
       <ChevronsUpDown
         v-else
-        class="size-3 shrink-0 opacity-40"
+        class="size-3 shrink-0 opacity-60"
       />
     </button>
     <FlexRender

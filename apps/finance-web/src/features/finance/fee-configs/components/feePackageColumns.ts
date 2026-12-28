@@ -1,8 +1,7 @@
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import type { FeePackageItem, TableColumn } from '../../shared/types'
 
 export function sumFeePackageAmount(pkg: FeePackageItem): number {
@@ -76,12 +75,7 @@ export function createFeePackageColumns(options: {
         mobileValue: (row: FeePackageItem) =>
           row.isActive ? 'Aktif' : 'Nonaktif',
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'actions',

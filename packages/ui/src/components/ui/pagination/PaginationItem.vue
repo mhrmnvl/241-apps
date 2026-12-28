@@ -30,10 +30,9 @@ const delegatedProps = reactiveOmit(props, 'class', 'size', 'isActive')
     :class="
       cn(
         buttonVariants({
-          variant: isActive ? 'outline' : 'ghost',
+          variant: isActive ? 'default' : 'ghost',
           size,
         }),
-        isActive && 'border-primary font-medium text-primary',
         props.class,
       )
     "

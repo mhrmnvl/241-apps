@@ -144,7 +144,7 @@ const MODE_OPTIONS: readonly { value: DirectoryLookupMode; label: string }[] = [
     <Alert
       v-if="degraded"
       data-testid="directory-degraded-alert"
-      class="border-warning/30 bg-warning/10 text-warning"
+      variant="warning"
     >
       <AlertTriangle class="size-4" />
       <AlertTitle>Koneksi SIAKAD terbatas</AlertTitle>

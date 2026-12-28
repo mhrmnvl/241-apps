@@ -95,7 +95,7 @@ function barWidth(amount: number): string {
         <div class="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow class="bg-table-header hover:bg-table-header">
+              <TableRow>
                 <TableHead class="px-4">Bulan</TableHead>
                 <TableHead class="px-4 text-right">Pemasukan</TableHead>
                 <TableHead class="px-4 text-right">Pengeluaran</TableHead>

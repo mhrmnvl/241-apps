@@ -4,14 +4,8 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
+import { statusBadge } from '@/features/finance/shared/statusBadge'
 import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -23,19 +17,10 @@ import type {
 } from '@/features/finance/shared/types'
 
 function renderPaymentStatusBadge(row: StudentPaymentItem) {
-  const badge = h(
-    Badge,
-    { variant: PAYMENT_STATUS_VARIANTS[row.status] },
-    () => PAYMENT_STATUS_LABELS[row.status],
-  )
-  if (!row.voidReason) return badge
-  return h(TooltipProvider, null, () =>
-    h(Tooltip, null, {
-      default: () => [
-        h(TooltipTrigger, { asChild: true }, () => badge),
-        h(TooltipContent, null, () => row.voidReason),
-      ],
-    }),
+  return statusBadge(
+    PAYMENT_STATUS_LABELS[row.status],
+    PAYMENT_STATUS_VARIANTS[row.status],
+    row.voidReason,
   )
 }
 
@@ -117,7 +102,7 @@ export function createMyPaymentColumns(options: {
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'sm',
             'data-testid': `my-payment-receipt-button-${row.original.id}`,
             onClick: () => options.onPrintReceipt(row.original),

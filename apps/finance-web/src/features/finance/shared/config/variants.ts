@@ -1,3 +1,4 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type {
   AdmissionPaymentStatus,
   BudgetPlanStatus,
@@ -13,38 +14,38 @@ import type {
 
 export const CASH_TRANSACTION_STATUS_VARIANTS: Record<
   CashTransactionItem['status'],
-  'secondary' | 'warning' | 'success' | 'destructive' | 'outline'
+  BadgeVariant
 > = {
   DRAFT: 'secondary',
   PENDING_APPROVAL: 'warning',
   APPROVED: 'success',
   REJECTED: 'destructive',
-  VOIDED: 'outline',
+  VOIDED: 'secondary',
 }
 
 export const BILL_STATUS_VARIANTS: Record<
   StudentBillItem['status'],
-  'info' | 'warning' | 'success' | 'secondary' | 'destructive' | 'outline'
+  BadgeVariant
 > = {
-  OPEN: 'info',
-  PARTIAL: 'warning',
+  OPEN: 'warning',
+  PARTIAL: 'info',
   PAID: 'success',
   WAIVED: 'secondary',
   WRITTEN_OFF: 'destructive',
-  VOIDED: 'outline',
+  VOIDED: 'secondary',
 }
 
 export const PAYMENT_STATUS_VARIANTS: Record<
   StudentPaymentItem['status'],
-  'success' | 'outline'
+  BadgeVariant
 > = {
   POSTED: 'success',
-  VOIDED: 'outline',
+  VOIDED: 'secondary',
 }
 
 export const TRANSFER_CONFIRMATION_STATUS_VARIANTS: Record<
   TransferConfirmationStatus,
-  'warning' | 'success' | 'destructive'
+  BadgeVariant
 > = {
   PENDING: 'warning',
   APPROVED: 'success',
@@ -53,7 +54,7 @@ export const TRANSFER_CONFIRMATION_STATUS_VARIANTS: Record<
 
 export const CASHIER_DEPOSIT_STATUS_VARIANTS: Record<
   CashierDepositStatus,
-  'secondary' | 'warning' | 'success' | 'destructive'
+  BadgeVariant
 > = {
   DRAFT: 'secondary',
   SUBMITTED: 'warning',
@@ -63,7 +64,7 @@ export const CASHIER_DEPOSIT_STATUS_VARIANTS: Record<
 
 export const CASHIER_DEPOSIT_SOURCE_VARIANTS: Record<
   CashierDepositSourceType,
-  'info' | 'success' | 'secondary'
+  BadgeVariant
 > = {
   BILL_PAYMENT: 'info',
   SAVINGS_DEPOSIT: 'success',
@@ -72,7 +73,7 @@ export const CASHIER_DEPOSIT_SOURCE_VARIANTS: Record<
 
 export const SAVINGS_TX_TYPE_VARIANTS: Record<
   StudentSavingsTransactionItem['type'],
-  'success' | 'destructive' | 'info'
+  BadgeVariant
 > = {
   DEPOSIT: 'success',
   WITHDRAWAL: 'destructive',
@@ -81,27 +82,27 @@ export const SAVINGS_TX_TYPE_VARIANTS: Record<
 
 export const SAVINGS_TX_STATUS_VARIANTS: Record<
   StudentSavingsTransactionItem['status'],
-  'success' | 'outline'
+  BadgeVariant
 > = {
   POSTED: 'success',
-  VOIDED: 'outline',
+  VOIDED: 'secondary',
 }
 
 export const BUDGET_PLAN_STATUS_VARIANTS: Record<
   BudgetPlanStatus,
-  'secondary' | 'success' | 'outline'
+  BadgeVariant
 > = {
   DRAFT: 'secondary',
   APPROVED: 'success',
-  SUPERSEDED: 'outline',
+  SUPERSEDED: 'secondary',
 }
 
 export const ADMISSION_PAYMENT_STATUS_VARIANTS: Record<
   AdmissionPaymentStatus,
-  'outline' | 'secondary' | 'success' | 'destructive'
+  BadgeVariant
 > = {
-  UNPAID: 'outline',
-  PENDING: 'secondary',
+  UNPAID: 'secondary',
+  PENDING: 'warning',
   VERIFIED: 'success',
   REJECTED: 'destructive',
 }

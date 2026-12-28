@@ -103,7 +103,7 @@ function asString(value: AcceptableValue): string {
         variant="ghost"
         size="icon"
         aria-label="Hapus baris"
-        class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+        class="text-destructive hover:bg-destructive-soft hover:text-destructive"
         :disabled="saving"
         @click="emit('remove')"
       >

@@ -1,6 +1,10 @@
 import { h } from 'vue'
 import { Pencil, Trash2 } from '@lucide/vue'
-import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import {
+  ActiveBadge,
+  ActionCell,
+  type DataTableColumnDef,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { COMPONENT_TYPE_LABEL, DRIVER_LABEL } from '../../shared/labels'
 import type { SalaryComponent } from '../types'
@@ -60,12 +64,7 @@ export function createSalaryComponentColumns(
       id: 'isActive',
       header: 'Status',
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

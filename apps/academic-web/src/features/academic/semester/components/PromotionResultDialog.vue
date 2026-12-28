@@ -59,7 +59,7 @@ function handleDone() {
       <DialogHeader standard>
         <div class="flex items-center gap-3">
           <div
-            class="flex size-10 items-center justify-center rounded-full bg-success/10"
+            class="flex size-10 items-center justify-center rounded-full bg-success-soft"
           >
             <CheckCircle2 class="size-5 text-success" />
           </div>

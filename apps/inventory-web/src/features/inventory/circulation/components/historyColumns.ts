@@ -43,7 +43,7 @@ export function createHistoryColumns(
       header: 'Jenis Transaksi',
       cell: ({ row }) => {
         const tx = row.original.transactionType
-        const variant = tx.direction === 'OUT' ? 'destructive' : 'default'
+        const variant = tx.direction === 'OUT' ? 'warning' : 'success'
         return h(Badge, { variant }, () => tx.name)
       },
     },

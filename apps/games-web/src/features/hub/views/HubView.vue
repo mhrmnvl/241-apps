@@ -91,7 +91,7 @@ const readyGameCount = computed(
                 class="size-5"
               />
             </span>
-            <Badge :variant="game.status === 'READY' ? 'default' : 'outline'">
+            <Badge :variant="game.status === 'READY' ? 'success' : 'secondary'">
               {{ game.badgeLabel }}
             </Badge>
           </div>

@@ -4,18 +4,18 @@ import { cva } from 'class-variance-authority'
 export { default as Badge } from './Badge.vue'
 
 export const badgeVariants = cva(
-  'gap-1.5 text-control font-normal leading-none whitespace-nowrap inline-flex w-fit shrink-0 items-center justify-center [&>svg]:pointer-events-none [&>svg]:size-[var(--icon-control,0.875rem)] [&>svg]:shrink-0',
+  'gap-1 rounded-full px-2 py-1 text-control font-medium leading-none whitespace-nowrap inline-flex w-fit shrink-0 items-center justify-center [&>svg]:pointer-events-none [&>svg]:size-3 [&>svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'text-primary',
-        secondary: 'text-muted-foreground',
-        outline: 'text-foreground',
+        default: 'bg-primary/12 text-primary',
+        secondary: 'bg-foreground/8 text-muted-foreground',
+        outline: 'bg-secondary text-foreground',
         ghost: 'text-muted-foreground',
-        success: 'text-success',
-        warning: 'text-warning',
-        info: 'text-info',
-        destructive: 'text-destructive',
+        success: 'bg-success-soft text-success',
+        warning: 'bg-warning-soft text-warning',
+        info: 'bg-info-soft text-info',
+        destructive: 'bg-destructive-soft text-destructive',
         link: 'text-primary underline-offset-4 hover:underline',
       },
     },
@@ -25,3 +25,4 @@ export const badgeVariants = cva(
   },
 )
 export type BadgeVariants = VariantProps<typeof badgeVariants>
+export type BadgeVariant = NonNullable<BadgeVariants['variant']>

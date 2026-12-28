@@ -41,7 +41,7 @@ onMounted(() => {
     <div
       v-if="mode === 'draft'"
       data-test="draft-banner"
-      class="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-2 border-t border-warning/30 bg-warning/10 px-4 py-2 text-sm font-semibold text-warning shadow-lg"
+      class="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-2 border-t border-warning/30 bg-warning-soft px-4 py-2 text-sm font-semibold text-warning shadow-lg"
       role="status"
     >
       <span>Pratinjau draf — belum terbit</span>
@@ -88,7 +88,7 @@ onMounted(() => {
           v-if="admission.hasError.value"
           id="gelombang"
           role="alert"
-          class="scroll-mt-14 border-b border-warning/30 bg-warning/10 p-4 text-center text-sm text-warning"
+          class="scroll-mt-14 border-b border-warning/30 bg-warning-soft p-4 text-center text-sm text-warning"
         >
           Informasi pendaftaran belum dapat dimuat. Silakan coba kembali.
           <button
@@ -121,7 +121,7 @@ onMounted(() => {
           v-if="admission.hasDownloadsError.value"
           data-test="downloads-error"
           role="alert"
-          class="border-y border-warning/30 bg-warning/10 p-4 text-center text-sm text-warning"
+          class="border-y border-warning/30 bg-warning-soft p-4 text-center text-sm text-warning"
         >
           Berkas unduhan belum dapat dimuat.
           <button

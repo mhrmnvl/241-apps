@@ -1,7 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Star } from '@lucide/vue'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
 import { SIGNER_ROLE_SLOT_LABELS } from '@/shared/labels'
@@ -71,11 +71,7 @@ export function createSignerColumns(
             row.original.isDefault
               ? h(Badge, { variant: 'info' }, () => 'Default Slot')
               : null,
-            h(
-              Badge,
-              { variant: row.original.isActive ? 'success' : 'secondary' },
-              () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-            ),
+            h(ActiveBadge, { isActive: row.original.isActive }),
           ],
         ),
     },

@@ -6,8 +6,9 @@ type Part = 'header' | 'cell'
 
 const EDGES = {
   header: {
-    start: 'border-r border-border shadow-[4px_0_8px_-2px_rgba(0,0,0,0.10)]',
-    end: 'border-l border-border shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.10)]',
+    start:
+      'border-r border-table-header-foreground/25 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.10)]',
+    end: 'border-l border-table-header-foreground/25 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.10)]',
   },
   cell: {
     start: 'border-r border-border shadow-[6px_0_10px_-2px_rgba(0,0,0,0.15)]',

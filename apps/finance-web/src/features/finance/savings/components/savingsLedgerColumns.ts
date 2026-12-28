@@ -171,7 +171,7 @@ export function createSavingsLedgerColumns(options: {
             Button,
             {
               type: 'button',
-              variant: 'ghost',
+              variant: 'outline',
               size: 'sm',
               'data-testid': `savings-slip-button-${tx.id}`,
               onClick: items[0].onClick,

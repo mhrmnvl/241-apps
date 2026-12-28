@@ -76,6 +76,7 @@ describe('choosing columns', () => {
 
     expect(heads(table)).not.toContain('Alamat')
     expect(table.text()).not.toContain('isi Alamat')
+    expect(inPage('[role="menu"]', '10 dari 11 tampil')).toBeDefined()
     expect(buttonsNamed(table, 'Kolom')[0].text()).toContain('10/11')
     expect(heads(mountTable())).not.toContain('Alamat')
 
@@ -124,9 +125,9 @@ describe('the bar', () => {
     actions: '<button>Tambah</button>',
   }
 
-  it('puts search, filters and columns in one bar, actions beside it', () => {
+  it('puts columns, search and filters in one bar, actions beside it', () => {
     const bar = wideBar(mountTable({ slots })).get('[data-slot="table-bar"]')
-    expect(bar.html()).toMatch(/type="search"[\s\S]*id="kelas"[\s\S]*Kolom/)
+    expect(bar.html()).toMatch(/Kolom[\s\S]*type="search"[\s\S]*id="kelas"/)
     expect(bar.text()).not.toContain('Tambah')
   })
 

@@ -22,11 +22,11 @@ defineProps<{
         class="rounded-md border px-2 py-1.5 text-center"
         :class="
           cell.status === 'PAID'
-            ? 'border-success/40 bg-success/10'
+            ? 'border-success/40 bg-success-soft'
             : cell.status === 'PARTIAL'
-              ? 'border-warning/40 bg-warning/10'
+              ? 'border-warning/40 bg-warning-soft'
               : cell.status === 'OPEN'
-                ? 'border-destructive/40 bg-destructive/10'
+                ? 'border-destructive/40 bg-destructive-soft'
                 : 'bg-muted/20'
         "
       >

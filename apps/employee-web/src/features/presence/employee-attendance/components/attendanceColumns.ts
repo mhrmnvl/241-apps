@@ -4,25 +4,13 @@ import { Pencil } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { DAY_STATUS_LABEL } from '../labels'
+import { DAY_STATUS_LABEL, DAY_STATUS_VARIANTS } from '../labels'
 import {
   hasAttendanceAnomaly,
   hasLeaveConflict,
 } from '../schemas/attendanceSchemas'
-import type { DailyPresenceItem, PresenceDayStatus } from '../types'
+import type { DailyPresenceItem } from '../types'
 import CorrectionTrailPopover from './CorrectionTrailPopover.vue'
-
-const STATUS_VARIANT: Record<
-  PresenceDayStatus,
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  PRESENT: 'default',
-  LATE: 'secondary',
-  ABSENT: 'destructive',
-  ON_LEAVE: 'outline',
-  OFFICIAL_DUTY: 'outline',
-  NOT_EXPECTED: 'outline',
-}
 
 export function createAttendanceColumns(
   canUpdate: boolean,
@@ -68,7 +56,7 @@ export function createAttendanceColumns(
         const badges = [
           h(
             Badge,
-            { variant: STATUS_VARIANT[day.status] ?? 'outline' },
+            { variant: DAY_STATUS_VARIANTS[day.status] },
             () => DAY_STATUS_LABEL[day.status] ?? day.status,
           ),
         ]
@@ -78,16 +66,7 @@ export function createAttendanceColumns(
           )
         }
         if (hasLeaveConflict(day)) {
-          badges.push(
-            h(
-              Badge,
-              {
-                variant: 'outline',
-                class: 'border-border text-muted-foreground',
-              },
-              () => 'Cuti Bersamaan',
-            ),
-          )
+          badges.push(h(Badge, { variant: 'outline' }, () => 'Cuti Bersamaan'))
         }
         return h(
           'div',

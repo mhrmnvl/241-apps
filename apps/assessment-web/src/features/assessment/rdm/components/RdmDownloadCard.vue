@@ -24,7 +24,7 @@ async function download() {
     <DialogBody>
       <div class="space-y-2 rounded-md border bg-muted/30 p-4 text-center">
         <div
-          class="mx-auto flex size-10 items-center justify-center rounded-full bg-success/10 text-success"
+          class="mx-auto flex size-10 items-center justify-center rounded-full bg-success-soft text-success"
         >
           <Inbox class="size-5" />
         </div>

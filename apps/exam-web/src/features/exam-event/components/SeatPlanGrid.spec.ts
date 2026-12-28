@@ -72,7 +72,7 @@ describe('SeatPlanGrid', () => {
 
     const cell = wrapper.find('[data-desk="1"]')
     expect(cell.text()).toContain('Ahmad')
-    expect(cell.classes()).toContain('bg-info/10')
+    expect(cell.classes()).toContain('bg-info-soft')
     expect(wrapper.find('[data-desk="2"]').classes()).toContain('border-dashed')
   })
 
@@ -82,7 +82,7 @@ describe('SeatPlanGrid', () => {
       props: { rooms: [room], seats: [boy], names: new Map() },
     })
     expect(wrapper.find('[data-desk="17"]').classes()).toContain(
-      'bg-success/10',
+      'bg-success-soft',
     )
   })
 })

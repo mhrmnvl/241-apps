@@ -73,7 +73,7 @@ export function createAssetColumns(
         const { available, units } = row.original._count
         return h(
           Badge,
-          { variant: available > 0 ? 'default' : 'secondary' },
+          { variant: available > 0 ? 'success' : 'secondary' },
           () => `${available}/${units}`,
         )
       },

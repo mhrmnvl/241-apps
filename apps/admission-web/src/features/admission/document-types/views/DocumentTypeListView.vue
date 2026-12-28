@@ -4,6 +4,7 @@ import type { TableColumn } from '@mts241alikhlash/ui'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
+  ActiveBadge,
   ActionCell,
   confirmedDelete,
   DataTable,
@@ -66,12 +67,7 @@ const columns = computed<TableColumn<DocumentTypeDto>[]>(() => [
       align: 'center',
       mobileValue: (row) => (row.isActive ? 'Aktif' : 'Nonaktif'),
     },
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: row.original.isActive ? 'default' : 'secondary' },
-        () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-      ),
+    cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
   },
   ...(canUpdate.value || canDelete.value
     ? [

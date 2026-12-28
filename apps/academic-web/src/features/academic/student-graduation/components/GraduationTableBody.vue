@@ -75,7 +75,7 @@ const { libraryNotes, hasLibraryError } = useLibraryClearance(
       v-else
       :key="candidate.studentId"
       :class="{
-        'bg-destructive/5':
+        'bg-destructive-soft':
           decisions.get(candidate.studentId)?.approved === false,
       }"
     >

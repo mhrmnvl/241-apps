@@ -63,7 +63,7 @@ describe('Card family', () => {
         'border-b',
         'px-4',
         'py-0.5',
-        'bg-muted/30',
+        'bg-muted',
       ]),
     )
     expect(c).not.toContain('grid')
@@ -79,7 +79,7 @@ describe('Card family', () => {
         'justify-end',
         'gap-2',
         'border-t',
-        'bg-muted/30',
+        'bg-muted',
         'px-4',
         'py-0.5',
       ]),

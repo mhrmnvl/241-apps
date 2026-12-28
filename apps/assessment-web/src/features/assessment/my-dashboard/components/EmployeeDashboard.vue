@@ -39,7 +39,7 @@ const kpis = computed<EmployeeKpiItem[]>(() => {
           ? `${props.data.load.classroomCount} kelas`
           : '-',
       icon: School,
-      iconClass: 'bg-info/10 text-info',
+      iconClass: 'bg-info-soft text-info',
       routeName: teachingRoute,
     },
     {
@@ -63,8 +63,8 @@ const kpis = computed<EmployeeKpiItem[]>(() => {
       icon: PencilLine,
       iconClass:
         props.data.ungradedTotal > 0
-          ? 'bg-warning/10 text-warning'
-          : 'bg-success/10 text-success',
+          ? 'bg-warning-soft text-warning'
+          : 'bg-success-soft text-success',
       routeName: teachingRoute,
     },
     {
@@ -77,8 +77,8 @@ const kpis = computed<EmployeeKpiItem[]>(() => {
       icon: Send,
       iconClass:
         props.data.unsubmittedCount > 0
-          ? 'bg-warning/10 text-warning'
-          : 'bg-success/10 text-success',
+          ? 'bg-warning-soft text-warning'
+          : 'bg-success-soft text-success',
       routeName: teachingRoute,
     },
   ]

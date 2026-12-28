@@ -1,15 +1,7 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type { components } from '@mts241alikhlash/counseling-api'
 
 type Schemas = components['schemas']
-
-export type BadgeVariant =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'success'
-  | 'warning'
-  | 'info'
 
 export const ETHICS_SEVERITY_LABELS: Record<Schemas['EthicsSeverity'], string> =
   {
@@ -87,7 +79,7 @@ export const CASE_STATUS_VARIANTS: Record<Schemas['CaseStatus'], BadgeVariant> =
     IN_PROGRESS: 'info',
     MONITORING: 'secondary',
     RESOLVED: 'success',
-    CLOSED: 'outline',
+    CLOSED: 'secondary',
   }
 
 export const SESSION_METHOD_LABELS: Record<Schemas['SessionMethod'], string> = {
@@ -120,7 +112,7 @@ export const LETTER_STATUS_VARIANTS: Record<
   DRAFT: 'secondary',
   ISSUED: 'info',
   SIGNED_ARCHIVED: 'success',
-  VOIDED: 'destructive',
+  VOIDED: 'secondary',
 }
 
 export const SIGNER_ROLE_SLOT_LABELS: Record<
@@ -197,10 +189,10 @@ export const ACTIVITY_STATUS_VARIANTS: Record<
   Schemas['ActivityStatus'],
   BadgeVariant
 > = {
-  PLANNED: 'secondary',
-  ONGOING: 'info',
+  PLANNED: 'info',
+  ONGOING: 'warning',
   COMPLETED: 'success',
-  ARCHIVED: 'outline',
+  ARCHIVED: 'secondary',
 }
 
 export const ACTIVITY_DOC_TYPE_LABELS: Record<

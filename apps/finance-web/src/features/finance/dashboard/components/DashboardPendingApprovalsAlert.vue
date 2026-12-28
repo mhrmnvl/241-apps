@@ -21,7 +21,7 @@ defineProps<{
     data-testid="pending-approvals-alert"
     :class="
       pendingApprovalCount > 0
-        ? 'border-warning/30 bg-warning/10'
+        ? 'border-warning/30 bg-warning-soft'
         : 'border-border'
     "
   >

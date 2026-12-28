@@ -10,8 +10,8 @@ const LABELS: Record<GradingProgress, string> = {
 }
 
 const VARIANTS = {
-  DONE: 'outline',
-  PARTIAL: 'secondary',
+  DONE: 'success',
+  PARTIAL: 'warning',
   NONE: 'destructive',
 } as const
 

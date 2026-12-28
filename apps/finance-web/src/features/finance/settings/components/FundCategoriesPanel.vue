@@ -2,6 +2,7 @@
 import { computed, h } from 'vue'
 import { Power } from '@lucide/vue'
 import {
+  ActiveBadge,
   ActionCell,
   DataTable,
   DataTableEmpty,
@@ -109,12 +110,7 @@ const columns = computed<TableColumn<TransactionCategoryItem>[]>(() => [
       mobileValue: (row: TransactionCategoryItem) =>
         row.isActive ? 'Aktif' : 'Nonaktif',
     },
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: row.original.isActive ? 'success' : 'secondary' },
-        () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-      ),
+    cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
   },
   {
     id: 'actions',

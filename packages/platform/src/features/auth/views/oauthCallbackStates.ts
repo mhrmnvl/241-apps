@@ -9,8 +9,8 @@ import type { LucideIcon } from '@lucide/vue'
 
 const TONES = {
   pending: 'bg-primary/10 text-primary ring-primary/15',
-  failed: 'bg-destructive/10 text-destructive ring-destructive/15',
-  refused: 'bg-warning/15 text-warning ring-warning/25',
+  failed: 'bg-destructive-soft text-destructive ring-destructive/15',
+  refused: 'bg-warning-soft text-warning ring-warning/25',
 }
 
 interface StateText {

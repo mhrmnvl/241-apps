@@ -87,7 +87,7 @@ export const statusNode = (row: RoomMonitorParticipant) => {
   }
   const session = row.session
   if (session == null) {
-    return h(Badge, { variant: 'outline' }, () =>
+    return h(Badge, { variant: 'secondary' }, () =>
       row.offline ? 'Offline' : 'Belum Mulai',
     )
   }
@@ -95,12 +95,12 @@ export const statusNode = (row: RoomMonitorParticipant) => {
     return h(Badge, { variant: 'destructive' }, () => 'Terkunci Pelanggaran')
   }
   if (session.requiresTokenReentry) {
-    return h(Badge, { variant: 'secondary' }, () => 'Menunggu Token Ulang')
+    return h(Badge, { variant: 'warning' }, () => 'Menunggu Token Ulang')
   }
   if (session.status === 'IN_PROGRESS') {
-    return h(Badge, { variant: 'default' }, () => 'Mengerjakan')
+    return h(Badge, { variant: 'info' }, () => 'Mengerjakan')
   }
-  return h(Badge, { variant: 'outline' }, () => 'Terkumpul')
+  return h(Badge, { variant: 'success' }, () => 'Terkumpul')
 }
 
 export const statusText = (row: RoomMonitorParticipant): string => {

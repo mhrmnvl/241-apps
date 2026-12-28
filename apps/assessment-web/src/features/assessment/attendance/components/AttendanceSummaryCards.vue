@@ -75,7 +75,7 @@ const deltaVariant = computed<'secondary' | 'success' | 'destructive'>(() => {
       <CardContent variant="standard">
         <div class="flex items-start gap-3">
           <div
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-destructive/10"
+            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-destructive-soft"
           >
             <Users class="size-4 text-destructive" />
           </div>

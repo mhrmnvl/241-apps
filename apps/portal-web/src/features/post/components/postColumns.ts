@@ -45,7 +45,7 @@ export function createPostColumns(
         }
         return h(
           Badge,
-          { variant: post.status === 'PUBLISHED' ? 'default' : 'secondary' },
+          { variant: post.status === 'PUBLISHED' ? 'success' : 'secondary' },
           () => PUBLISH_STATUS_LABELS[post.status],
         )
       },

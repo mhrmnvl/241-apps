@@ -102,7 +102,7 @@ function handleDecision(studentId: string, action: string) {
 
     <div class="overflow-x-auto rounded-md border bg-card">
       <Table class="min-w-[850px]">
-        <TableHeader class="bg-table-header">
+        <TableHeader>
           <TableRow>
             <TableHead class="w-[36px] px-3">
               <Checkbox

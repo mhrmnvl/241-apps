@@ -1,3 +1,4 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import { examTypeLabel } from '@/features/exam-shared/examType'
 import type {
   ExamScheduleStatus,
@@ -9,8 +10,6 @@ import type {
 } from './schedule'
 
 export { examTypeLabel }
-
-export type PhaseTone = 'neutral' | 'info' | 'success' | 'warning'
 
 const STATUS_LABELS: Record<ExamScheduleStatus, string> = {
   SCHEDULED: 'Terjadwal',
@@ -24,11 +23,11 @@ const PHASE_LABELS: Record<SchedulePhase, string> = {
   FINISHED: 'Selesai',
 }
 
-const PHASE_TONES: Record<SchedulePhase, PhaseTone> = {
-  CANCELLED: 'warning',
+const PHASE_VARIANTS: Record<SchedulePhase, BadgeVariant> = {
+  CANCELLED: 'secondary',
   UPCOMING: 'info',
-  OPEN: 'success',
-  FINISHED: 'neutral',
+  OPEN: 'warning',
+  FINISHED: 'success',
 }
 
 export const scheduleStatusLabel = (status: ExamScheduleStatus): string =>
@@ -36,7 +35,8 @@ export const scheduleStatusLabel = (status: ExamScheduleStatus): string =>
 
 export const phaseLabel = (phase: SchedulePhase): string => PHASE_LABELS[phase]
 
-export const phaseTone = (phase: SchedulePhase): PhaseTone => PHASE_TONES[phase]
+export const phaseVariant = (phase: SchedulePhase): BadgeVariant =>
+  PHASE_VARIANTS[phase]
 
 const SESSION_LABELS: Record<ExamSessionStatus, string> = {
   IN_PROGRESS: 'Mengerjakan',
@@ -44,6 +44,16 @@ const SESSION_LABELS: Record<ExamSessionStatus, string> = {
   EXPIRED: 'Waktu habis',
   GRADED: 'Selesai dinilai',
 }
+
+const SESSION_VARIANTS: Record<ExamSessionStatus, BadgeVariant> = {
+  IN_PROGRESS: 'info',
+  SUBMITTED: 'warning',
+  EXPIRED: 'secondary',
+  GRADED: 'success',
+}
+
+export const sessionStatusVariant = (status: ExamSessionStatus): BadgeVariant =>
+  SESSION_VARIANTS[status]
 
 export const sessionStatusLabel = (status: ExamSessionStatus): string =>
   SESSION_LABELS[status]
@@ -67,6 +77,17 @@ const PARTICIPANT_LABELS: Record<ParticipantStatus, string> = {
   IN_PROGRESS: 'Mengerjakan',
   DONE: 'Selesai',
 }
+
+const PARTICIPANT_VARIANTS: Record<ParticipantStatus, BadgeVariant> = {
+  WAITING: 'warning',
+  SAT_REGULAR: 'secondary',
+  IN_PROGRESS: 'info',
+  DONE: 'success',
+}
+
+export const participantStatusVariant = (
+  status: ParticipantStatus,
+): BadgeVariant => PARTICIPANT_VARIANTS[status]
 
 export const reasonLabel = (reason: MakeupReason): string =>
   REASON_LABELS[reason]

@@ -69,7 +69,7 @@ export function createRdmPushAllColumns(
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'icon-sm',
             'aria-label': 'Lihat Detail',
             onClick: (event: MouseEvent) => {

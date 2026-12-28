@@ -107,7 +107,7 @@ const emit = defineEmits<{
               <TableRow
                 v-for="row in previewRows"
                 :key="row.studentId"
-                :class="{ 'bg-destructive/5': !row.approved }"
+                :class="{ 'bg-destructive-soft': !row.approved }"
                 class="transition-colors"
               >
                 <TableCell class="py-2 text-center text-xs text-foreground">

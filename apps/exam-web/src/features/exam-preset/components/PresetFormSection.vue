@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
 import { Switch } from '@mts241alikhlash/ui/switch'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@mts241alikhlash/ui/table'
 import { POLICY_SWITCH_FIELDS } from '@/features/exam-shared/examPolicyFields'
 import {
   examCategoryLabel,
@@ -120,43 +128,40 @@ function onNumberInput(
 
 <template>
   <div class="overflow-x-auto rounded-md border">
-    <table class="w-full text-left text-xs">
-      <thead class="border-b bg-table-header">
-        <tr>
-          <th class="p-3 font-semibold">Jenis</th>
-          <th class="p-3 font-semibold">Kategori</th>
-          <th
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Jenis</TableHead>
+          <TableHead>Kategori</TableHead>
+          <TableHead
             v-for="column in NUMBER_COLUMNS"
             :key="column.key"
-            class="p-3 font-semibold"
           >
             {{ column.header }}
-          </th>
-          <th
+          </TableHead>
+          <TableHead
             v-for="field in POLICY_SWITCH_FIELDS"
             :key="field.key"
-            class="p-3 font-semibold"
           >
             {{ field.label }}
-          </th>
-          <th class="p-3 font-semibold">Aksi</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y">
-        <tr
+          </TableHead>
+          <TableHead>Aksi</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow
           v-for="item in presets"
           :key="item.type"
         >
-          <td class="p-3 font-medium">
+          <TableCell class="font-medium">
             {{ examTypeLabel(item.type) }}
-          </td>
-          <td class="p-3 text-muted-foreground">
+          </TableCell>
+          <TableCell class="text-muted-foreground">
             {{ examCategoryLabel(item.category) }}
-          </td>
-          <td
+          </TableCell>
+          <TableCell
             v-for="column in NUMBER_COLUMNS"
             :key="column.key"
-            class="p-3"
           >
             <input
               :value="item.policy[column.key]"
@@ -167,11 +172,10 @@ function onNumberInput(
               :class="[column.width, 'rounded border px-2 py-1']"
               @input="onNumberInput(item.type, column.key, $event)"
             />
-          </td>
-          <td
+          </TableCell>
+          <TableCell
             v-for="field in POLICY_SWITCH_FIELDS"
             :key="field.key"
-            class="p-3"
           >
             <Switch
               :model-value="item.policy[field.key]"
@@ -180,8 +184,8 @@ function onNumberInput(
                 emit('updateSwitch', item.type, field.key, $event)
               "
             />
-          </td>
-          <td class="p-3">
+          </TableCell>
+          <TableCell>
             <Button
               :data-test="`save-preset-${item.type}`"
               :disabled="savingType === item.type"
@@ -189,9 +193,9 @@ function onNumberInput(
             >
               {{ savingType === item.type ? 'Menyimpan…' : 'Simpan' }}
             </Button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
   </div>
 </template>

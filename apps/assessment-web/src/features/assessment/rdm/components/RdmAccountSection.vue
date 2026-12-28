@@ -3,7 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { CheckCircle2, Pencil, Settings2 } from '@lucide/vue'
+import { Pencil, Settings2 } from '@lucide/vue'
 import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -95,7 +95,6 @@ const loadError = computed(() =>
               v-else-if="isVerified"
               variant="success"
             >
-              <CheckCircle2 class="size-3" />
               Terverifikasi
             </Badge>
             <Badge

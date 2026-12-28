@@ -1,12 +1,10 @@
-import type { BadgeVariants } from '@mts241alikhlash/ui/badge'
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import type {
   AdmissionDocumentStatus,
   AdmissionPaymentStatus,
   AdmissionStatus,
   AdmissionType,
 } from './types'
-
-type BadgeVariant = NonNullable<BadgeVariants['variant']>
 
 export const STATUS_LABELS: Record<AdmissionStatus, string> = {
   DRAFT: 'Draf',
@@ -27,7 +25,7 @@ export const STATUS_BADGE_VARIANTS: Record<AdmissionStatus, BadgeVariant> = {
   ACCEPTED: 'success',
   ENROLLING: 'info',
   REJECTED: 'destructive',
-  ENROLLED: 'default',
+  ENROLLED: 'success',
 }
 
 export const DOCUMENT_STATUS_LABELS: Record<AdmissionDocumentStatus, string> = {

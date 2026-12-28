@@ -32,7 +32,17 @@ describe('enrollmentOutcome', () => {
   })
 
   it('marks the year in progress apart from the ones that ended', () => {
-    expect(enrollmentOutcome('ACTIVE').variant).toBe('outline')
+    const ended = [
+      'PROMOTED',
+      'REPEATED',
+      'TRANSFERRED',
+      'DROPPED',
+      'GRADUATED',
+    ]
+    expect(enrollmentOutcome('ACTIVE').variant).toBe('success')
+    expect(
+      ended.map((status) => enrollmentOutcome(status).variant),
+    ).not.toContain('success')
   })
 
   it('shows an unrecognized status rather than hiding it', () => {

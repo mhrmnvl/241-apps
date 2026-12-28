@@ -41,7 +41,7 @@ export function createPageColumns(
           Badge,
           {
             variant:
-              row.original.status === 'PUBLISHED' ? 'default' : 'secondary',
+              row.original.status === 'PUBLISHED' ? 'success' : 'secondary',
           },
           () => PUBLISH_STATUS_LABELS[row.original.status],
         ),

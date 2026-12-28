@@ -65,13 +65,13 @@ function onSelect(val: string) {
     <PopoverTrigger as-child>
       <Button
         v-bind="$attrs"
-        variant="outline"
+        variant="field"
         role="combobox"
         :aria-expanded="open"
         :disabled="disabled"
         :class="
           cn(
-            'h-[var(--control-h-md,2rem)] w-full justify-between border-input bg-transparent hover:bg-transparent aria-expanded:bg-transparent aria-expanded:border-ring font-normal',
+            'h-[var(--control-h-md,2rem)] w-full justify-between',
             !modelValue && 'text-muted-foreground',
             props.class,
           )

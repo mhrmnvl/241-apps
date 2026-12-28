@@ -24,7 +24,7 @@ const detailColumns: TableColumn<InventoryCondition>[] = [
     cell: ({ row }) =>
       h(
         Badge,
-        { variant: row.original.isUsable ? 'default' : 'destructive' },
+        { variant: row.original.isUsable ? 'success' : 'destructive' },
         () => (row.original.isUsable ? 'Layak' : 'Tidak Layak'),
       ),
   },

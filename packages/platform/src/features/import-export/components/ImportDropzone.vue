@@ -89,7 +89,7 @@ function clearFile() {
     class="flex items-center justify-between rounded-xl border bg-muted/30 p-4"
   >
     <div class="flex items-center gap-3 overflow-hidden">
-      <div class="shrink-0 rounded-lg bg-success/10 p-2 text-success">
+      <div class="shrink-0 rounded-lg bg-success-soft p-2 text-success">
         <FileType class="size-5" />
       </div>
       <div class="min-w-0 pr-4">

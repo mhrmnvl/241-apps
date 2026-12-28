@@ -5,20 +5,8 @@ import {
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { DAY_STATUS_LABEL } from '../labels'
-import type { DailyPresence, PresenceDayStatus } from '../types'
-
-const STATUS_VARIANT: Record<
-  PresenceDayStatus,
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  PRESENT: 'default',
-  LATE: 'secondary',
-  ABSENT: 'destructive',
-  ON_LEAVE: 'outline',
-  OFFICIAL_DUTY: 'outline',
-  NOT_EXPECTED: 'outline',
-}
+import { DAY_STATUS_LABEL, DAY_STATUS_VARIANTS } from '../labels'
+import type { DailyPresence } from '../types'
 
 export const myAttendanceColumns: DataTableColumnDef<DailyPresence>[] = [
   {
@@ -48,7 +36,7 @@ export const myAttendanceColumns: DataTableColumnDef<DailyPresence>[] = [
       const status = row.original.status
       return h(
         Badge,
-        { variant: STATUS_VARIANT[status] ?? 'outline' },
+        { variant: DAY_STATUS_VARIANTS[status] },
         () => DAY_STATUS_LABEL[status] ?? status,
       )
     },

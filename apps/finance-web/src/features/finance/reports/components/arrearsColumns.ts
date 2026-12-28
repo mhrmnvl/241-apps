@@ -148,7 +148,7 @@ export function createArrearsColumns(options: {
             Button,
             {
               type: 'button',
-              variant: 'ghost',
+              variant: 'outline',
               size: 'sm',
               'data-testid': `arrears-detail-button-${row.original.payerUserId}`,
               onClick: (event: Event) => {
@@ -182,7 +182,7 @@ export function createArrearsColumns(options: {
                   href: waUrl,
                   target: '_blank',
                   rel: 'noopener noreferrer',
-                  variant: 'ghost',
+                  variant: 'outline',
                   size: 'sm',
                   'aria-label': `Kirim info tunggakan WhatsApp untuk ${row.original.payerName}`,
                   'data-testid': `arrears-wa-button-${row.original.payerUserId}`,

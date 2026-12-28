@@ -3,8 +3,7 @@ import {
   formatDate,
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
-import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge, ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import type { WaveSummaryDto } from '../types'
 
@@ -72,12 +71,7 @@ export function buildWaveColumns(
         align: 'center',
         mobileValue: (row) => (row.isActive ? 'Aktif' : 'Nonaktif'),
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     ...(callbacks.canUpdate || callbacks.canDelete
       ? [

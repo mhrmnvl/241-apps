@@ -60,7 +60,7 @@ export function createLendableUnitColumns(
         const cond = row.original.condition
         if (!cond) return '-'
         const detail = conditionById.get(row.original.conditionId)
-        const variant = detail?.isUsable === false ? 'destructive' : 'outline'
+        const variant = detail?.isUsable === false ? 'destructive' : 'success'
         return h(Badge, { variant }, () => cond.name)
       },
     },

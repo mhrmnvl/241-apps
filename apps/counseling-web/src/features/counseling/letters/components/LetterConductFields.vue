@@ -169,7 +169,7 @@ function removeCommitment(index: number) {
             type="button"
             variant="ghost"
             size="icon"
-            class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="text-destructive hover:bg-destructive-soft hover:text-destructive"
             :disabled="disabled || commitments.length <= 1"
             :aria-label="`Hapus butir ${idx + 1}`"
             @click="removeCommitment(idx)"

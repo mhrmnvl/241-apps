@@ -60,11 +60,11 @@ function toggleClassroom(
           <FormControl>
             <Button
               type="button"
-              variant="outline"
+              variant="field"
               role="combobox"
               :disabled="visibleClassrooms.length === 0"
               :class="[
-                'h-[var(--control-h-md,2rem)] w-full justify-between border-input bg-transparent font-normal hover:bg-transparent',
+                'h-[var(--control-h-md,2rem)] w-full justify-between',
                 toIds(rawValue).length === 0 && 'text-muted-foreground',
               ]"
             >

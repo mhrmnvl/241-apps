@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DatePicker } from '@mts241alikhlash/ui'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -195,11 +196,11 @@ function asStr(val: AcceptableValue): string {
     :for="`${idPrefix}-date`"
     floating
   >
-    <Input
+    <DatePicker
       :id="`${idPrefix}-date`"
       :model-value="achievedOn"
-      type="date"
-      @update:model-value="(val) => emit('update:achievedOn', String(val))"
+      allow-future-dates
+      @update:model-value="(val) => emit('update:achievedOn', val)"
     />
   </FloatingLabelField>
 </template>

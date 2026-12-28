@@ -38,7 +38,7 @@ export function createBillActionColumn(options: {
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'sm',
             'data-testid': `bill-detail-button-${row.original.id}`,
             onClick: (event: Event) => {

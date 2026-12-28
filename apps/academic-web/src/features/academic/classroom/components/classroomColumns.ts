@@ -3,7 +3,7 @@ import type {
   DeleteActionCallbacks,
 } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
@@ -55,12 +55,7 @@ export function createClassroomColumns(
       id: 'isActive',
       header: 'Status',
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'default' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
   ]
 

@@ -21,7 +21,7 @@ function named({ label, text }: ActiveFilter): string {
       type="button"
       variant="secondary"
       size="sm"
-      class="max-w-full"
+      class="max-w-full rounded-full"
       :aria-label="`Hapus filter ${named(filter)}`"
       @click="filter.clear"
     >

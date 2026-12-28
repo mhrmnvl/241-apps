@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Pencil } from '@lucide/vue'
+import { ActiveBadge } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -76,11 +77,7 @@ const emit = defineEmits<{
         <div>
           <dt class="text-muted-foreground">Status</dt>
           <dd>
-            <Badge
-              :variant="currentClassroom?.isActive ? 'default' : 'secondary'"
-            >
-              {{ currentClassroom?.isActive ? 'Aktif' : 'Nonaktif' }}
-            </Badge>
+            <ActiveBadge :is-active="currentClassroom?.isActive" />
           </dd>
         </div>
       </dl>

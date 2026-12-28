@@ -28,7 +28,7 @@ defineProps<{
   <div class="overflow-x-auto rounded-md border bg-card">
     <Table>
       <TableHeader>
-        <TableRow class="bg-table-header hover:bg-table-header">
+        <TableRow>
           <TableHead>Akun COA</TableHead>
           <TableHead>Pos Dana</TableHead>
           <TableHead>Catatan</TableHead>
@@ -66,7 +66,7 @@ defineProps<{
         </TableRow>
       </TableBody>
       <TableFooter>
-        <TableRow class="bg-table-header font-semibold tabular-nums">
+        <TableRow class="font-semibold tabular-nums">
           <TableCell colspan="3">Total</TableCell>
           <TableCell class="text-right">
             {{ formatRupiah(totalDebit) }}

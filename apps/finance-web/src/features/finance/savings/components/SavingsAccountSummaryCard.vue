@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge } from '@mts241alikhlash/ui'
 import type { StudentSavingsTransactionsMeta } from '../../shared/types'
 
 defineProps<{
@@ -28,9 +28,7 @@ defineProps<{
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Status Rekening</dt>
       <dd>
-        <Badge :variant="accountMeta.isActive ? 'success' : 'secondary'">
-          {{ accountMeta.isActive ? 'Aktif' : 'Nonaktif' }}
-        </Badge>
+        <ActiveBadge :is-active="accountMeta.isActive" />
       </dd>
     </div>
     <div class="flex flex-col gap-0.5">

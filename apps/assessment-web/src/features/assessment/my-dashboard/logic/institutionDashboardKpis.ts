@@ -84,7 +84,7 @@ export function buildInstitutionKpis(input: {
       value: overallPercent === null ? '-' : `${overallPercent}%`,
       loading: input.loading,
       icon: ClipboardCheck,
-      iconClass: 'bg-info/10 text-info',
+      iconClass: 'bg-info-soft text-info',
       routeName: input.canOpenTeaching ? 'teaching-directory' : undefined,
     },
     {
@@ -96,7 +96,7 @@ export function buildInstitutionKpis(input: {
           : '-',
       loading: input.loading,
       icon: FileText,
-      iconClass: 'bg-success/10 text-success',
+      iconClass: 'bg-success-soft text-success',
       routeName: input.canOpenReportCard ? 'homeroom-report-card' : undefined,
     },
     input.canPushRdm
@@ -108,7 +108,7 @@ export function buildInstitutionKpis(input: {
             : '-',
           loading: input.rdmLoading,
           icon: CloudUpload,
-          iconClass: 'bg-warning/10 text-warning',
+          iconClass: 'bg-warning-soft text-warning',
           routeName: 'rdm-push-all',
         }
       : {
@@ -117,7 +117,7 @@ export function buildInstitutionKpis(input: {
           value: `${completeness.length} kelas`,
           loading: input.loading,
           icon: School,
-          iconClass: 'bg-warning/10 text-warning',
+          iconClass: 'bg-warning-soft text-warning',
           routeName: input.canOpenTeaching ? 'teaching-directory' : undefined,
         },
   ]

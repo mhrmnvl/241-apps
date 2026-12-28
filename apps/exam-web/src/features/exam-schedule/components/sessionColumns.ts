@@ -12,7 +12,7 @@ import {
   gradeOfClassroom,
 } from '@/features/exam-shared/classroomName'
 import type { ScheduleSession } from '../types'
-import { sessionStatusLabel } from '../types'
+import { sessionStatusLabel, sessionStatusVariant } from '../types'
 
 export interface SessionColumnOptions {
   classroomName?: string | null
@@ -148,10 +148,8 @@ export function buildSessionColumns(
         mobileValue: (row: ScheduleSession) => sessionStatusLabel(row.status),
       },
       cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.status === 'GRADED' ? 'default' : 'outline' },
-          () => sessionStatusLabel(row.original.status),
+        h(Badge, { variant: sessionStatusVariant(row.original.status) }, () =>
+          sessionStatusLabel(row.original.status),
         ),
     },
     {

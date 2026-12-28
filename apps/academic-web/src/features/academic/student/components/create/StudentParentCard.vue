@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { Trash2 } from '@lucide/vue'
-import { AppCombobox, type ComboboxOption } from '@mts241alikhlash/ui'
+import {
+  DatePicker,
+  AppCombobox,
+  type ComboboxOption,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -140,13 +144,11 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
         :for="`parent-bdate-${index}`"
         floating
       >
-        <Input
+        <DatePicker
           :id="`parent-bdate-${index}`"
-          type="date"
           :model-value="parent.birthDate"
-          @update:model-value="
-            (val) => emit('update', { birthDate: String(val) })
-          "
+          min-date="1940-01-01"
+          @update:model-value="(val) => emit('update', { birthDate: val })"
         />
       </FloatingLabelField>
 

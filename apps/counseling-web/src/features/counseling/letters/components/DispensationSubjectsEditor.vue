@@ -213,7 +213,7 @@ function removeRow(index: number) {
             type="button"
             variant="ghost"
             size="icon"
-            class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="text-destructive hover:bg-destructive-soft hover:text-destructive"
             :aria-label="`Hapus subjek ${idx + 1}`"
             :disabled="disabled"
             @click="removeRow(idx)"

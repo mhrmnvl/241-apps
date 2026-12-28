@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, shallowRef, type Component } from 'vue'
 import { Edit2, Eye, Trash2, Settings2, UserCheck } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
+import { Button, buttonVariants } from '@mts241alikhlash/ui/button'
 import { cn } from '@mts241alikhlash/ui/utils'
 import {
   DropdownMenu,
@@ -109,7 +109,7 @@ function confirmDelete() {
       <TooltipTrigger as-child>
         <DropdownMenu>
           <DropdownMenuTrigger
-            class="size-[1.125rem] p-0 flex items-center justify-center data-[state=open]:bg-muted border-none text-muted-foreground hover:bg-muted focus:ring-0 shadow-none rounded-md outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors [&_svg]:size-[var(--icon-control,0.875rem)]"
+            :class="buttonVariants({ variant: 'outline', size: 'icon-sm' })"
             @click.stop
           >
             <span class="sr-only">Opsi</span>
@@ -144,7 +144,7 @@ function confirmDelete() {
                 cn(
                   'cursor-pointer',
                   item.destructive &&
-                    'text-destructive focus:bg-destructive/10 focus:text-destructive',
+                    'text-destructive focus:bg-destructive-soft focus:text-destructive',
                 )
               "
               @click="fireItem(item)"
@@ -170,7 +170,7 @@ function confirmDelete() {
             </DropdownMenuItem>
             <DropdownMenuItem
               v-if="!hideDelete"
-              class="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+              class="cursor-pointer text-destructive focus:bg-destructive-soft focus:text-destructive"
               @click="fireDelete"
             >
               <div class="flex items-center gap-2">

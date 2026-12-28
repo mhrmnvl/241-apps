@@ -1,12 +1,7 @@
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
+import { Badge, type BadgeVariant } from '@mts241alikhlash/ui/badge'
+import { statusBadge } from '@/features/finance/shared/statusBadge'
 import {
   BILL_STATUS_LABELS,
   BILL_STATUS_VARIANTS,
@@ -21,13 +16,10 @@ export const SCHEDULE_LABELS: Record<BillScheduleStatus, string> = {
   SETTLED: 'Selesai',
 }
 
-export const SCHEDULE_VARIANTS: Record<
-  BillScheduleStatus,
-  'destructive' | 'info' | 'secondary'
-> = {
+export const SCHEDULE_VARIANTS: Record<BillScheduleStatus, BadgeVariant> = {
   OVERDUE: 'destructive',
   RUNNING: 'info',
-  SETTLED: 'secondary',
+  SETTLED: 'success',
 }
 
 export function renderScheduleBadge(row: StudentBillItem) {
@@ -39,19 +31,10 @@ export function renderScheduleBadge(row: StudentBillItem) {
 }
 
 export function renderBillStatusBadge(row: StudentBillItem) {
-  const badge = h(
-    Badge,
-    { variant: BILL_STATUS_VARIANTS[row.status] },
-    () => BILL_STATUS_LABELS[row.status],
-  )
-  if (!row.voidReason) return badge
-  return h(TooltipProvider, null, () =>
-    h(Tooltip, null, {
-      default: () => [
-        h(TooltipTrigger, { asChild: true }, () => badge),
-        h(TooltipContent, null, () => row.voidReason),
-      ],
-    }),
+  return statusBadge(
+    BILL_STATUS_LABELS[row.status],
+    BILL_STATUS_VARIANTS[row.status],
+    row.voidReason,
   )
 }
 

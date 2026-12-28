@@ -52,6 +52,15 @@ describe('surfaces', () => {
     expect(mount(AlertDescription).classes()).toContain(text)
   })
 
+  it.each(['success', 'warning', 'info', 'destructive'] as const)(
+    'a %s notice has its own thin background',
+    (variant) => {
+      const classes = mount(Alert, { props: { variant } }).classes()
+      expect(classes).toContain(`bg-${variant}-soft`)
+      expect(classes).toContain(`text-${variant}`)
+    },
+  )
+
   it('progress track is the thin muted bar', () => {
     const c = mount(Progress, { props: { modelValue: 40 } }).classes()
     expect(c).toContain('bg-muted')

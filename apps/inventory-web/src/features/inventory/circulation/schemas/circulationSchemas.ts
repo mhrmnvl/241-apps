@@ -1,3 +1,4 @@
+import type { BadgeVariant } from '@mts241alikhlash/ui/badge'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import * as z from 'zod'
 import { blankToUndefined } from '@/shared/format'
@@ -58,7 +59,7 @@ export function buildReturnLoanInput(
 
 export interface LoanStatusPresentation {
   label: string
-  variant: 'default' | 'secondary' | 'destructive' | 'outline'
+  variant: BadgeVariant
   isReturnable: boolean
 }
 
@@ -74,13 +75,16 @@ export function resolveLoanStatusBadge(
 
   const key = status.systemKey ?? status.code
   if (key === 'LOAN_APPROVED') {
-    return { label: status.name, variant: 'default', isReturnable: true }
+    return { label: status.name, variant: 'success', isReturnable: true }
   }
   if (key === 'LOAN_PENDING') {
-    return { label: status.name, variant: 'secondary', isReturnable: false }
+    return { label: status.name, variant: 'warning', isReturnable: false }
   }
-  if (key === 'LOAN_REJECTED' || key === 'LOAN_CANCELLED') {
+  if (key === 'LOAN_REJECTED') {
     return { label: status.name, variant: 'destructive', isReturnable: false }
+  }
+  if (key === 'LOAN_CANCELLED') {
+    return { label: status.name, variant: 'secondary', isReturnable: false }
   }
   return { label: status.name, variant: 'outline', isReturnable: false }
 }

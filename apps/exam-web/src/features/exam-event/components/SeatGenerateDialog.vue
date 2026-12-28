@@ -122,7 +122,7 @@ function close() {
       <DialogBody class="space-y-4">
         <div
           v-if="error"
-          class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
+          class="rounded-md border border-destructive/40 bg-destructive-soft p-3 text-control"
           role="alert"
         >
           {{ error }}

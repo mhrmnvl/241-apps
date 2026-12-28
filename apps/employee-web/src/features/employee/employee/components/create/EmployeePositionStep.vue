@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Plus, Trash2 } from '@lucide/vue'
+import { DatePicker } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
-import { Input } from '@mts241alikhlash/ui/input'
 import {
   Select,
   SelectContent,
@@ -60,7 +60,7 @@ const emit = defineEmits<{
               type="button"
               size="icon"
               variant="ghost"
-              class="rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+              class="rounded-lg text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive"
               aria-label="Hapus jabatan"
               @click="emit('removePosition', index)"
             >
@@ -87,9 +87,9 @@ const emit = defineEmits<{
             </div>
             <div class="space-y-2">
               <label class="text-sm font-medium">Tanggal Mulai</label>
-              <Input
+              <DatePicker
                 v-model="pos.hireDate"
-                type="date"
+                allow-future-dates
               />
             </div>
           </div>

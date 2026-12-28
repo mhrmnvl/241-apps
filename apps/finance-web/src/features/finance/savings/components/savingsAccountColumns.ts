@@ -3,7 +3,7 @@ import {
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { ActiveBadge } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { StudentSavingsAccountItem, TableColumn } from '../../shared/types'
 
@@ -62,12 +62,7 @@ export function createSavingsAccountColumns(options: {
         mobileValue: (row: StudentSavingsAccountItem) =>
           row.isActive ? 'Aktif' : 'Nonaktif',
       },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isActive ? 'success' : 'secondary' },
-          () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-        ),
+      cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
     },
     {
       id: 'updatedAt',
@@ -96,7 +91,7 @@ export function createSavingsAccountColumns(options: {
           Button,
           {
             type: 'button',
-            variant: 'ghost',
+            variant: 'outline',
             size: 'sm',
             'data-testid': `savings-detail-button-${row.original.userId}`,
             onClick: () => options.onView(row.original),

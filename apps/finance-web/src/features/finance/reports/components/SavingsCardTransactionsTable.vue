@@ -29,7 +29,7 @@ defineProps<{
   <div class="overflow-x-auto rounded-md border">
     <Table>
       <TableHeader>
-        <TableRow class="bg-table-header hover:bg-table-header">
+        <TableRow>
           <TableHead class="px-3">No. Slip</TableHead>
           <TableHead class="px-3">Tanggal</TableHead>
           <TableHead class="px-3 text-center">Jenis</TableHead>

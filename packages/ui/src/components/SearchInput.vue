@@ -18,7 +18,10 @@ const model = defineModel<string>()
 </script>
 
 <template>
-  <div :class="cn('relative w-full sm:w-48', props.class)">
+  <div
+    data-slot="search-input"
+    :class="cn('relative w-full sm:w-48', props.class)"
+  >
     <Search
       class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
       aria-hidden="true"

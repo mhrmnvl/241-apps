@@ -32,7 +32,7 @@ const refusals = computed(() => {
 <template>
   <Alert
     v-if="preview.classSubjectWarning"
-    class="border-warning/30 bg-warning/10 text-warning"
+    variant="warning"
   >
     <AlertTriangle />
     <AlertDescription class="text-warning">
@@ -108,7 +108,7 @@ const refusals = computed(() => {
 
   <Alert
     v-if="preview.unmatchedRows.length > 0"
-    class="border-warning/30 bg-warning/10 text-warning"
+    class="border-warning/30 bg-warning-soft text-warning"
   >
     <AlertTriangle />
     <AlertTitle>Baris siswa tidak ditemukan</AlertTitle>

@@ -55,7 +55,7 @@ const emit = defineEmits<{
       <div class="overflow-x-auto">
         <Table data-testid="feetype-progress-table">
           <TableHeader>
-            <TableRow class="bg-table-header hover:bg-table-header">
+            <TableRow>
               <TableHead class="px-3">Jenis Biaya</TableHead>
               <TableHead class="px-3 text-right">Item</TableHead>
               <TableHead class="px-3 text-right">Tanggungan</TableHead>

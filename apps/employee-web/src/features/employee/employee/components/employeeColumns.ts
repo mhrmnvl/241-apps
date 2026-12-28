@@ -4,7 +4,7 @@ import type {
   DeleteActionCallbacks,
 } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { Employee } from '../types'
 import { getPrimaryPosition } from '../utils'
@@ -30,9 +30,7 @@ const nikColumn: DataTableColumnDef<Employee> = {
 }
 
 function statusBadge(isActive: boolean) {
-  return h(Badge, { variant: isActive ? 'default' : 'secondary' }, () =>
-    isActive ? 'Aktif' : 'Nonaktif',
-  )
+  return h(ActiveBadge, { isActive })
 }
 
 export function createEmployeeColumns(

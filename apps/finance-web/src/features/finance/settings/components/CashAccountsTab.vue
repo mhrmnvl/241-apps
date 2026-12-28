@@ -2,12 +2,12 @@
 import { computed, h } from 'vue'
 import { Power } from '@lucide/vue'
 import {
+  ActiveBadge,
   ActionCell,
   DataTable,
   DataTableEmpty,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
 import { CASH_ACCOUNT_TYPE_LABELS } from '../../shared/config'
 import type {
   AccountItem,
@@ -116,12 +116,7 @@ const columns = computed<TableColumn<CashAccountItem>[]>(() => [
       mobileValue: (row: CashAccountItem) =>
         row.isActive ? 'Aktif' : 'Nonaktif',
     },
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: row.original.isActive ? 'success' : 'secondary' },
-        () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
-      ),
+    cell: ({ row }) => h(ActiveBadge, { isActive: row.original.isActive }),
   },
   {
     id: 'actions',
