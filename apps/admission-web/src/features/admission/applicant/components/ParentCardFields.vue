@@ -114,8 +114,8 @@ function toStr(val: string | number | null | undefined): string {
     :required="parent.isPrimary"
     always-float
   >
-    <FormControl>
-      <div class="birth-date-picker">
+    <div class="birth-date-picker">
+      <FormControl>
         <DatePicker
           :model-value="toStr(value)"
           min-date="1940-01-01"
@@ -124,8 +124,8 @@ function toStr(val: string | number | null | undefined): string {
           :disabled="!editable"
           @update:model-value="setValue"
         />
-      </div>
-    </FormControl>
+      </FormControl>
+    </div>
   </AdmissionField>
 
   <AdmissionField
