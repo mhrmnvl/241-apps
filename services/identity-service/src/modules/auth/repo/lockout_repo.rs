@@ -26,7 +26,7 @@ pub async fn fail(
            failed_count = (l.failed_count + 1) % 5,
            lock_level = CASE WHEN l.failed_count = 4 THEN LEAST(l.lock_level, 2147483646) + 1 ELSE l.lock_level END,
            locked_until = CASE WHEN l.failed_count = 4 THEN
-             $2 + LEAST(interval '15 minutes' * (1 << LEAST(l.lock_level, 7)), interval '24 hours') END,
+             $2 + LEAST(interval '1 minute' * (1 << LEAST(l.lock_level, 11)), interval '24 hours') END,
            last_failed_at = $2, updated_at = $2
          WHERE l.locked_until IS NULL OR l.locked_until <= $2
          RETURNING locked_until",

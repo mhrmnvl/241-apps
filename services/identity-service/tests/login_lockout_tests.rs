@@ -53,7 +53,7 @@ async fn fail_five(app: &Router, minutes: i32) -> TestResult {
 #[sqlx::test(migrations = "./migrations")]
 async fn lock_escalates_and_applies_to_all_password_entries(pool: PgPool) -> TestResult {
     let (app, _, _) = setup(&pool).await?;
-    fail_five(&app, 15).await?;
+    fail_five(&app, 1).await?;
     for route in ["/auth/login", "/auth/native/login", "/sso/login"] {
         let (status, body) = attempt(&app, route, "valid passphrase").await?;
         assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
@@ -62,7 +62,7 @@ async fn lock_escalates_and_applies_to_all_password_entries(pool: PgPool) -> Tes
     sqlx::query("UPDATE login_lockouts SET locked_until = now() - interval '1 second'")
         .execute(&pool)
         .await?;
-    fail_five(&app, 30).await?;
+    fail_five(&app, 2).await?;
     sqlx::query("UPDATE login_lockouts SET locked_until = now() - interval '1 second', lock_level = 100, failed_count = 4").execute(&pool).await?;
     let (_, body) = attempt(&app, "/auth/login", "wrong").await?;
     assert_eq!(body["data"]["minutes"], 1440);
@@ -130,7 +130,7 @@ async fn unknown_account_has_no_counter_and_concurrent_failures_lock_once(
 #[sqlx::test(migrations = "./migrations")]
 async fn unlock_requires_permission_and_records_actor(pool: PgPool) -> TestResult {
     let (app, state, uid) = setup(&pool).await?;
-    fail_five(&app, 15).await?;
+    fail_five(&app, 1).await?;
     let actor = seed_user(&pool, "manager", None, "APPLICANT").await?;
     let sid: Uuid = sqlx::query_scalar("INSERT INTO auth_sessions (user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, 'fixture', now()+interval '1 hour', now()+interval '1 day') RETURNING id").bind(actor).fetch_one(&pool).await?;
     let token = state
