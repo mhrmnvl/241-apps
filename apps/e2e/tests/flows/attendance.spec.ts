@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { daysFromNow, fill, pickDate, press, send } from '../../src/form'
+import {
+  confirm,
+  daysFromNow,
+  fill,
+  pickDate,
+  press,
+  send,
+} from '../../src/form'
 import { chooseAction, chooseOption, rowOf, STAMP } from '../../src/records'
 import { CLASSROOM, PUPILS } from '../../src/school'
 import { openAs, openPage } from '../../src/session'
@@ -15,10 +22,12 @@ const SHORT_DATE = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta',
 })
 
-test('the attendance of a day reaches the recap', async ({ browser }) => {
+test('the homeroom teacher records a day, which reaches the recap', async ({
+  browser,
+}) => {
   const page = await openAs(
     browser,
-    'OPERATOR',
+    'HOMEROOM_TEACHER',
     'assessment',
     '/attendance/input',
   )
@@ -86,6 +95,7 @@ test('a leave request is approved or refused', async ({ browser }) => {
   await rowOf(approver, good)
     .getByRole('button', { name: 'Setujui Pengajuan' })
     .click()
+  await confirm(approver, 'Setujui')
   await expect(rowOf(approver, good)).toBeHidden()
   await rowOf(approver, bad)
     .getByRole('button', { name: 'Tolak Pengajuan' })

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { sessionOf } from '../../src/accounts'
-import { fill, press, write } from '../../src/form'
+import { confirm, fill, press, write } from '../../src/form'
 import {
   chooseAction,
   chooseOption,
@@ -99,6 +99,7 @@ test('a lost book gives a fine that is paid', async ({ page }) => {
   await expect(fine).toContainText('Rp 25.000')
   await fine.getByRole('button', { name: 'Opsi' }).click()
   await page.getByRole('menuitem', { name: 'Tandai Lunas' }).click()
+  await confirm(page, 'Tandai Lunas')
   await seen.settled()
   expect(await seen.problems()).toEqual([])
 })

@@ -7,6 +7,10 @@ import { signIn } from '../../src/session'
 import { address } from '../../src/site'
 import type { App } from '../../src/site'
 
+const COMES_WITH: Partial<Record<string, string>> = {
+  HOMEROOM_TEACHER: 'TEACHER',
+}
+
 interface Named {
   id: string
   username?: string
@@ -75,8 +79,9 @@ setup('one account for each role', async ({ page }) => {
       )
       userId = made.userId
     }
-    const role = roles.find((candidate) => candidate.code === code)
-    await call('admin', 'POST', `/roles/${role!.id}/assign`, { userId })
+    const given = [code, COMES_WITH[code]]
+    for (const role of roles.filter((one) => given.includes(one.code)))
+      await call('admin', 'POST', `/roles/${role.id}/assign`, { userId })
   }
   writeFileSync(ACCOUNTS_FILE, `E2E_PASSWORD=${password}\n`, { mode: 0o600 })
 })

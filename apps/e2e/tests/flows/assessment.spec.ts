@@ -38,6 +38,7 @@ async function takeBackReportCard(page: Page) {
   if ((await rowOf(page, FIRST.name).getByText('Diterbitkan').count()) === 0)
     return
   await chooseAction(page, FIRST.name, 'Batalkan Terbit')
+  await confirm(page, 'Batalkan Terbit')
   await expect(rowOf(page, FIRST.name)).toContainText('Draf')
 }
 
@@ -116,6 +117,7 @@ test('a published report card reaches the student', async ({ browser }) => {
   await openReportCards(page)
   await expect(rowOf(page, FIRST.name)).toContainText('83.00')
   await chooseAction(page, FIRST.name, 'Terbitkan')
+  await confirm(page, 'Terbitkan')
   await expect(rowOf(page, FIRST.name)).toContainText('Diterbitkan')
 
   const path = '/my/report-card'

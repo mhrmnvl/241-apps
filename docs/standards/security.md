@@ -3,6 +3,7 @@
 - `identity-service` owns accounts, login, sessions, roles, and permissions. Rust services only introspect Bearer tokens via `POST /auth/introspect` with `x-provisioning-token`.
 - Introspection uses bounded SHA-256 caching (default TTL 30s) with single-flight coalescing and fails closed with `503 Service Unavailable` when `identity-service` is unreachable, times out, returns non-2xx, or sends invalid JSON.
 - Authorization checks permission codes (`<module>.<action>`) only. `SUPER_ADMIN` bypass exists in `crates/service-kit/src/access_control.rs` alone; enforced by `scripts/check-guardrails.py`.
+- Roles add up: a person holds one role per task, and a role holds only what its task needs. A homeroom teacher has `TEACHER` and `HOMEROOM_TEACHER`, because `HOMEROOM_TEACHER` holds only the work for the own class and its pages also read years and semesters through `TEACHER`. Never copy the permissions of one role into another to save an assignment.
 - Self-service routes (`/me/...`) use dedicated routes and `.read-own` permissions, scoped strictly to `AuthenticatedUser.user_id`.
 - Inter-service endpoints validate `x-provisioning-token` with constant-time comparison (`subtle::ConstantTimeEq`). The gateway empties this header on every request from outside, so these endpoints answer only calls inside the Docker network.
 - Single-school deployment: no `organizationId`. Never expose secrets or internal stack traces in responses.
