@@ -108,7 +108,7 @@ test('the homeroom teacher completes the report data', async ({ browser }) => {
   await chooseAction(page, FIRST.name, 'Ubah')
   for (const trait of ['Ibadah', 'Akhlak', 'Kerajinan'])
     await chooseOption(page, trait, 'Sangat baik')
-  const sickDays = page.getByRole('spinbutton', { name: 'Sakit' })
+  const sickDays = page.getByLabel('Sakit').first()
   for (const _again of [1, 2]) {
     await sickDays.click()
     await page.keyboard.type('1')
