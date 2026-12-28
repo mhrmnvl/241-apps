@@ -59,6 +59,12 @@ vi.mock('../services/ssoService', () => ({
   },
 }))
 
+const { takeTargetMock } = vi.hoisted(() => ({ takeTargetMock: vi.fn() }))
+
+vi.mock('../services/googleSignIn', () => ({
+  googleSignIn: { takeTarget: takeTargetMock },
+}))
+
 import { configureAuth } from '../config'
 import OAuthCallbackView from './OAuthCallbackView.vue'
 
@@ -75,6 +81,7 @@ describe('OAuthCallbackView outcomes', () => {
     vi.clearAllMocks()
     queryRef.value = {}
     store.user = { roles: ['TEACHER'] }
+    takeTargetMock.mockReturnValue('/')
     configureAuth({ ensureApplicantApplication: ensureMock })
   })
 
@@ -129,6 +136,24 @@ describe('OAuthCallbackView outcomes', () => {
     expect(ensureMock).not.toHaveBeenCalled()
     expect(replaceMock).toHaveBeenCalledWith('/')
   })
+
+  it.each(['false', 'true'])(
+    'opens the page the applicant asked for (profileIncomplete=%s)',
+    async (profileIncomplete) => {
+      vi.useFakeTimers()
+      queryRef.value = { profileIncomplete }
+      store.user = { roles: ['APPLICANT'] }
+      restoreSessionMock.mockResolvedValue(true)
+      takeTargetMock.mockReturnValue('/registration/form')
+
+      mountView()
+      await flushPromises()
+      vi.runAllTimers()
+
+      expect(replaceMock).toHaveBeenCalledExactlyOnceWith('/registration/form')
+      vi.useRealTimers()
+    },
+  )
 
   it('completes a staff sign-in when the callback carries a code', async () => {
     completeSignInMock.mockResolvedValue('/admissions')
