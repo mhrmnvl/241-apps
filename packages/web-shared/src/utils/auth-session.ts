@@ -99,6 +99,12 @@ async function refreshAccessToken(): Promise<string> {
   return (await refreshSession()).token
 }
 
+function loginAddress({ pathname, search, hash }: Location): string {
+  if (pathname === '/oauth/callback') return '/login'
+  const here = new URLSearchParams({ redirect: pathname + search + hash })
+  return `/login?${here.toString()}`
+}
+
 function handleRefreshFailure(error: unknown) {
   if (typeof error === 'object' && error !== null) {
     if (handled.has(error)) return
@@ -113,7 +119,7 @@ function handleRefreshFailure(error: unknown) {
   })
   setTimeout(() => {
     if (window.location.pathname !== '/login') {
-      window.location.href = '/login'
+      window.location.href = loginAddress(window.location)
     }
   }, 1500)
 }
