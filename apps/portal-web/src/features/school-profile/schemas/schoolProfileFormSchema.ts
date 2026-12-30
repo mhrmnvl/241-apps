@@ -135,7 +135,7 @@ export const schoolProfileFormSchema = z.object({
       .min(1, 'URL tombol utama wajib diisi.')
       .max(300, 'URL tombol utama maksimal 300 karakter.')
       .refine(isSafeCtaUrl, 'Gunakan path / atau URL http/https yang valid.'),
-    slides: z.array(slideFormSchema).max(10, 'Maksimal 10 slide foto hero.'),
+    slides: z.array(slideFormSchema).max(10, 'Maksimal 10 foto keseharian.'),
   }),
   about: z.object({
     principalGreetingTitle: z

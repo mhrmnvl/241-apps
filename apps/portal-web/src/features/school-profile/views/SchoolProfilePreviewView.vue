@@ -184,9 +184,3 @@ function publishDraft() {
     </template>
   </div>
 </template>
-
-<style scoped>
-.preview-canvas :deep(.landing-header) {
-  position: static;
-}
-</style>

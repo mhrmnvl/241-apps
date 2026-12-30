@@ -6,7 +6,10 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { makeTestUser } from '@/test/fixtures'
+import { agendaApi } from '@/features/agenda/api/agendaApi'
 import { homepageApi } from '@/features/homepage/api/homepageApi'
+import { prayerCalendarApi } from '@/shared/api/prayerCalendarApi'
+import { SAMPLE_CALENDAR } from '@/test/prayerCalendar'
 import { landingApi } from '@/features/landing/api/landingApi'
 import { pageApi } from '@/features/page/api/pageApi'
 import { schoolProfileAdminApi } from '../api/schoolProfileAdminApi'
@@ -22,11 +25,10 @@ describe('SchoolProfilePreviewView', () => {
     useAuthStore().setUser(
       makeTestUser(['portal-settings.read', 'portal-settings.update']),
     )
-    vi.stubGlobal('URL', {
-      ...URL,
-      createObjectURL,
-      revokeObjectURL,
-    })
+    vi.stubGlobal(
+      'URL',
+      Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }),
+    )
   })
 
   afterEach(() => {
@@ -37,6 +39,10 @@ describe('SchoolProfilePreviewView', () => {
     const publicProfileSpy = vi.spyOn(landingApi, 'getSchoolProfile')
     vi.spyOn(homepageApi, 'getPublic').mockResolvedValue({ sections: [] })
     vi.spyOn(pageApi, 'listPublicNavigation').mockResolvedValue([])
+    vi.spyOn(agendaApi, 'listPublic').mockResolvedValue({
+      data: [],
+      meta: { page: 1, limit: 20, total: 0 },
+    })
     const fetchBlobSpy = vi
       .spyOn(schoolProfileAdminApi, 'fetchMediaBlob')
       .mockResolvedValue(new Blob(['webp'], { type: 'image/webp' }))
@@ -89,6 +95,7 @@ describe('SchoolProfilePreviewView', () => {
       },
     })
 
+    vi.spyOn(prayerCalendarApi, 'get').mockResolvedValue(SAMPLE_CALENDAR)
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [

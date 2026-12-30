@@ -1,12 +1,20 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
+import { buttonNamed } from '@/test/buttonNamed'
+import {
+  DOMWrapper,
+  flushPromises,
+  mount,
+  RouterLinkStub,
+} from '@vue/test-utils'
 import { ssoService } from '@mts241alikhlash/platform/auth'
 import type { PublicSchoolProfile } from '../types'
 import { landingApi } from '../api/landingApi'
 import LandingHeader from './LandingHeader.vue'
 import LandingMenuModal from './LandingMenuModal.vue'
 import LandingSearchModal from './LandingSearchModal.vue'
+
+const page = new DOMWrapper(document.body)
 
 function makeProfile(): PublicSchoolProfile {
   return {
@@ -83,12 +91,15 @@ describe('Landing modals and header shortcuts', () => {
       global: { stubs: { RouterLink: RouterLinkStub } },
     })
 
-    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(page.find('[role="dialog"]').exists()).toBe(false)
     window.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }),
     )
     await flushPromises()
-    expect(wrapper.find('#landing-search-title').exists()).toBe(true)
+    expect(page.get('[role="dialog"] h2').text()).toContain('Cari di MTs')
+    await page.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(page.find('[role="dialog"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -123,30 +134,30 @@ describe('Landing modals and header shortcuts', () => {
       global: { stubs: { RouterLink: RouterLinkStub } },
     })
 
-    const input = wrapper.get('#landing-search-input')
+    await flushPromises()
+    const input = page.get('input[type="search"]')
     await input.setValue('M')
     vi.advanceTimersByTime(300)
     await flushPromises()
     expect(searchSpy).not.toHaveBeenCalled()
 
     await input.setValue('Matematika')
-    expect(wrapper.text()).toContain('MTK Matematika')
+    expect(page.text()).toContain('MTK Matematika')
     expect(searchSpy).not.toHaveBeenCalled()
 
     vi.advanceTimersByTime(250)
     await flushPromises()
     expect(searchSpy).toHaveBeenCalledTimes(1)
-    expect(wrapper.text()).toContain(
-      'Gagal mencari di arsip berita dan halaman.',
-    )
+    expect(page.text()).toContain('Arsip berita dan halaman belum bisa dimuat')
 
-    await wrapper.get('.search-retry-btn').trigger('click')
+    await buttonNamed(page, 'Coba lagi').trigger('click')
     await flushPromises()
     expect(searchSpy).toHaveBeenCalledTimes(2)
-    expect(wrapper.text()).toContain('Olimpiade Matematika')
+    expect(page.text()).toContain('Olimpiade Matematika')
+    wrapper.unmount()
   })
 
-  it('renders LandingMenuModal PPDB CTA, accounts SSO URL, and normalized CMS nav links', () => {
+  it('renders LandingMenuModal PPDB CTA, accounts SSO URL, and normalized CMS nav links', async () => {
     vi.spyOn(ssoService, 'accountsUrl').mockReturnValue(
       'https://accounts.mts241alikhlash.sch.id/',
     )
@@ -168,15 +179,17 @@ describe('Landing modals and header shortcuts', () => {
       global: { stubs: { RouterLink: RouterLinkStub } },
     })
 
-    expect(wrapper.get('.menu-primary-cta').attributes('href')).toBe(
+    await flushPromises()
+    expect(buttonNamed(page, 'Daftar PPDB').attributes('href')).toBe(
       'https://admission.mts241alikhlash.sch.id',
     )
-    expect(wrapper.get('.menu-secondary-cta').attributes('href')).toBe(
-      'https://accounts.mts241alikhlash.sch.id/',
-    )
+    expect(
+      buttonNamed(page, 'Masuk Portal Staf (Akun)').attributes('href'),
+    ).toBe('https://accounts.mts241alikhlash.sch.id/')
     const links = wrapper
       .findAllComponents(RouterLinkStub)
       .map((link) => link.props('to'))
     expect(links).toContain('/news')
+    wrapper.unmount()
   })
 })

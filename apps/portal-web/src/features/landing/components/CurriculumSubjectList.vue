@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToolCard from '@/shared/components/ToolCard.vue'
 import type {
   SchoolAcademicExtracurricular,
   SchoolAcademicGrade,
@@ -15,10 +16,7 @@ defineProps<{
 </script>
 
 <template>
-  <div
-    role="tabpanel"
-    class="explorer-panel"
-  >
+  <div>
     <template v-if="isExtracurricularTab">
       <div
         v-if="filteredExtracurriculars.length === 0"
@@ -74,12 +72,11 @@ defineProps<{
         v-else
         class="subject-groups"
       >
-        <div
+        <ToolCard
           v-for="group in filteredSubjectGroups"
           :key="group.label"
-          class="subject-group-card"
+          :title="group.label"
         >
-          <h3 class="subject-group-title">{{ group.label }}</h3>
           <ul class="subject-list">
             <li
               v-for="subject in group.subjects"
@@ -95,7 +92,7 @@ defineProps<{
               <span class="subject-name">{{ subject.name }}</span>
             </li>
           </ul>
-        </div>
+        </ToolCard>
       </div>
     </template>
   </div>

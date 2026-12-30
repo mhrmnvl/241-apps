@@ -72,5 +72,9 @@ describe('PublicPostDetailView', () => {
     expect(publicPostApi.getRelated).toHaveBeenCalledWith('berita', 'new-slug')
     expect(wrapper.find('script').exists()).toBe(false)
     expect(wrapper.find('td').attributes('colspan')).toBe('2')
+    const shared = wrapper.get('a[href^="https://wa.me/"]').attributes('href')
+    expect(decodeURIComponent(shared ?? '')).toBe(
+      `https://wa.me/?text=Berita Baru\n${window.location.origin}${window.location.pathname}`,
+    )
   })
 })

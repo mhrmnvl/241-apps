@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
 import { ADMISSION_URL, safeActionUrl } from '../utils/publicLinks'
+import HiddenLantern from './HiddenLantern.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -23,36 +25,42 @@ const isExternal = computed(() => /^https?:\/\//i.test(resolvedUrl.value))
     aria-labelledby="closing-cta-heading"
   >
     <div class="cta-inner">
-      <div class="cta-copy">
-        <p class="cta-kicker">Penerimaan Siswa Baru</p>
-        <h2
-          id="closing-cta-heading"
-          class="cta-heading"
-        >
-          Bergabung bersama keluarga besar MTs Persis 241 Al-Ikhlash
-        </h2>
-        <p class="cta-desc">
-          Pendaftaran calon siswa baru dilakukan langsung melalui portal resmi
-          PPDB 241 Apps dengan alur berkas dan seleksi yang transparan.
-        </p>
-      </div>
-
+      <h2
+        id="closing-cta-heading"
+        class="landing-heading"
+      >
+        Bergabung bersama <span class="cta-highlight">keluarga besar</span> MTs
+        Persis 241 Al-Ikhlash
+      </h2>
+      <p class="cta-desc">
+        Isi formulir, unggah berkas, dan pantau hasil seleksi calon siswa baru
+        langsung di portal PPDB.
+      </p>
       <div class="cta-actions">
-        <a
+        <Button
+          as="a"
           :href="resolvedUrl"
           :target="isExternal ? '_blank' : undefined"
           :rel="isExternal ? 'noopener noreferrer' : undefined"
-          class="cta-primary-btn"
         >
           {{ ctaLabel }}
-        </a>
-        <a
+        </Button>
+        <Button
+          as="a"
+          variant="outline"
           href="#kontak"
-          class="cta-secondary-btn"
         >
-          Hubungi Madrasah
-        </a>
+          Hubungi madrasah
+        </Button>
       </div>
+      <p
+        class="marker-note cta-note"
+        aria-hidden="true"
+      >
+        calon siswa baru
+      </p>
     </div>
+
+    <HiddenLantern id="closing" />
   </section>
 </template>

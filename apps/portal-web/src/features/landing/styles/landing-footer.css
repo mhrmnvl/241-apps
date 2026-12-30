@@ -1,0 +1,138 @@
+.landing-footer {
+  --landing-focus: var(--landing-saffron);
+
+  background-color: #142b57;
+  color: #ffffff;
+}
+
+.footer-inner {
+  padding: 0.75rem var(--landing-gutter) 0.5rem;
+}
+
+.footer-grid {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.footer-brand-head {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.footer-plate {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  --fill-face: #ffffff;
+}
+
+.footer-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+.footer-brand-name,
+.footer-col-heading {
+  margin: 0;
+  font: 400 1.125rem/1.3 var(--landing-display);
+}
+
+.footer-brand-ids,
+.footer-address,
+.footer-copyright {
+  margin: 0;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--landing-sky);
+}
+
+.footer-brand-ids {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  margin: 0;
+}
+
+.footer-link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-pages .footer-link-list {
+  columns: 2;
+  column-gap: 1rem;
+}
+
+.footer-services .footer-link-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+
+.footer-link-list li {
+  break-inside: avoid;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: #ffffff;
+  font-size: var(--type-control);
+  text-decoration: none;
+}
+
+.landing-footer .footer-link:not(:hover, :focus-visible)::after {
+  content: none;
+}
+
+.footer-link:hover {
+  color: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .footer-inner {
+    padding-block: 1.75rem 1rem;
+  }
+
+  .footer-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1rem 3rem;
+  }
+
+  .footer-pages .footer-link-list {
+    columns: 3;
+  }
+
+  .footer-services .footer-link-list {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 1.5rem;
+  }
+
+  .footer-copyright {
+    margin-top: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr) auto;
+  }
+
+  .footer-services .footer-link-list {
+    display: block;
+  }
+}

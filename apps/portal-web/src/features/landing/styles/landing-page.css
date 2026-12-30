@@ -1,0 +1,100 @@
+.public-page {
+  --page-top: clamp(1.75rem, 4vw, 3rem);
+
+  padding: var(--page-top) var(--landing-gutter)
+    calc(var(--section-space) + 1rem);
+}
+
+.page-head {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin: calc(var(--page-top) * -1) calc(var(--landing-gutter) * -1) 2rem;
+  padding: 0.625rem var(--landing-gutter) var(--edge);
+  background: var(--landing-paper);
+  color: var(--landing-night);
+}
+
+.page-head .landing-heading,
+.landing-page-shell main h1.text-7xl {
+  font-size: var(--type-page);
+}
+
+.page-head--reading .landing-heading {
+  font-size: var(--type-part);
+}
+
+.page-head--reading {
+  grid-template-columns: minmax(0, 48rem);
+  justify-content: center;
+}
+
+.page-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  font-size: var(--type-small);
+
+  & a {
+    color: var(--landing-blue);
+    font-weight: 700;
+  }
+}
+
+.date-leaf {
+  display: grid;
+  flex: none;
+  align-self: start;
+  width: 3.75rem;
+  padding: 1.125rem 0 0.625rem;
+  background-color: var(--landing-saffron);
+  clip-path: var(--shape-arch);
+  color: var(--landing-night);
+  font-size: var(--type-small);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+
+  & strong {
+    font-family: var(--landing-display);
+    font-size: var(--type-inside-small);
+    font-weight: 400;
+    line-height: 1;
+  }
+}
+
+.landing-inner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 9.375rem;
+  padding: 1rem var(--landing-gutter) 1.25rem;
+  background: var(--landing-paper);
+}
+
+.landing-inner-head:has(+ .passport) {
+  padding-block: 0.5rem var(--edge);
+}
+
+.landing-inner-head h1 {
+  margin: 0;
+  font: 400 var(--type-page)/1.08 var(--landing-display);
+}
+
+.landing-inner-head img {
+  width: auto;
+  height: clamp(4rem, 8vw, 6.5rem);
+}
+
+.landing-home-canvas > section[id] {
+  scroll-margin-top: var(--part-offset);
+}
+
+@media (max-width: 767px) {
+  .landing-inner-head {
+    min-height: 6rem;
+  }
+}

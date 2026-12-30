@@ -1,0 +1,243 @@
+.profile-section {
+  clip-path: inset(-3rem 0 0);
+  background: var(--landing-wash);
+}
+
+.profile-section .profile-inner {
+  display: grid;
+  align-items: center;
+  gap: 2rem clamp(2rem, 8vw, 7.5rem);
+}
+
+.profile-introduction,
+.profile-identity {
+  min-width: 0;
+}
+
+.profile-identity .identity-card {
+  min-width: 0;
+}
+
+.profile-introduction > h2 {
+  margin-bottom: 1.25rem;
+}
+
+.profile-right-col {
+  display: grid;
+  gap: 1rem;
+}
+
+.profile-pending {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+
+.profile-pending + .profile-pending,
+.profile-right-col + .profile-pending {
+  background: url('../assets/coretan-section-rule.svg') left top / 100% 8px
+    no-repeat;
+}
+
+.profile-pending p {
+  margin: 0;
+  flex: none;
+}
+
+.profile-identity {
+  margin-top: 3rem;
+  padding: 2.75rem clamp(1rem, 2.4vw, 2.125rem) 1.5rem;
+}
+
+.profile-identity .identity-card::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 2.125rem);
+  left: 50%;
+  width: 12.5rem;
+  height: 5.25rem;
+  transform: translateX(-50%);
+  background: url('../assets/coretan-profile-cord.svg') center bottom / 12.5rem
+    26.25rem no-repeat;
+  pointer-events: none;
+}
+
+.profile-identity .card-heading {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-identity .card-heading::before {
+  content: '';
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  background: url('/logo.webp') center / contain no-repeat;
+}
+
+.identity-list {
+  display: grid;
+  gap: 0.625rem;
+  margin: 1rem 0 0;
+}
+
+.identity-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 9.375rem) minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+.profile-identity .identity-row dt,
+.profile-identity .identity-row dd {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-identity .identity-row dt {
+  font-weight: 600;
+}
+
+.profile-introduction .editorial-heading,
+.profile-identity .card-heading {
+  font-size: var(--type-inside-small);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@media (max-width: 767px) {
+  .profile-identity .card-heading {
+    max-width: 15rem;
+  }
+}
+
+@media (min-width: 1000px) {
+  .profile-identity .identity-card::after {
+    height: 26.25rem;
+  }
+
+  .profile-section .profile-inner {
+    grid-template-columns: minmax(0, 520fr) minmax(0, 640fr);
+  }
+
+  .profile-identity .identity-card {
+    padding-left: min(14vw, 11.5rem);
+  }
+
+  .profile-identity .card-heading {
+    margin-left: max(-14vw, -11.5rem);
+  }
+
+  .profile-identity .card-heading::before {
+    position: absolute;
+    left: 2.125rem;
+    width: min(11vw, 9.375rem);
+    top: 50%;
+    transform: translateY(-35%);
+  }
+}
+
+.greeting-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .greeting-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.greeting-photo {
+  width: 10rem;
+  height: auto;
+  aspect-ratio: 5 / 6;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.greeting-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.editorial-paragraph {
+  margin: 1rem 0 0;
+  max-width: 42rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--landing-ink);
+}
+
+.accreditation-block {
+  padding: 2rem;
+  --fill-face: var(--landing-night);
+  color: #ffffff;
+}
+
+.accreditation-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: end;
+  gap: 1.5rem;
+}
+
+.accreditation-label {
+  margin: 0;
+  font-size: var(--type-small);
+  color: var(--landing-sky);
+}
+
+.accreditation-grade {
+  margin: 0;
+  font-family: var(--landing-display);
+  font-size: 2.75rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--landing-saffron);
+}
+
+.accreditation-meta {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.highlights-list {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.75rem 2.5rem;
+}
+
+.highlight-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.highlight-desc {
+  margin: 0.375rem 0 0;
+  line-height: 1.6;
+  color: var(--landing-ink);
+}
+
+.profile-identity .card-heading {
+  font-size: var(--type-inside);
+}
+
+@media (max-width: 767px) {
+  .profile-identity .card-heading {
+    line-height: 1.2;
+  }
+}

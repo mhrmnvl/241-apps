@@ -1,14 +1,15 @@
 <script setup lang="ts">
+import { ssoService } from '@mts241alikhlash/platform/auth'
 import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ssoService } from '@mts241alikhlash/platform/auth'
 import type { PublicNavItem, SchoolIdentitySnapshot } from '../types'
 import {
   ADMISSION_URL,
   formatIdentityAddress,
   normalizePublicHref,
 } from '../utils/publicLinks'
+import { unbroken } from '../utils/unbroken'
 
 const props = withDefaults(
   defineProps<{
@@ -26,11 +27,15 @@ const addressText = computed(() => formatIdentityAddress(props.identity))
 
 const defaultNav = [
   { label: 'Beranda', to: '/' },
+  { label: 'Profil', to: '/about' },
+  { label: 'Siswa', to: '/students' },
+  { label: 'Layanan', to: '/services' },
   { label: 'Berita', to: '/news' },
   { label: 'Artikel', to: '/articles' },
   { label: 'Pengumuman', to: '/announcements' },
   { label: 'Agenda', to: '/agenda' },
   { label: 'Galeri', to: '/gallery' },
+  { label: 'Ruang jelajah', to: '/explore' },
 ]
 
 const defaultHrefSet = new Set(defaultNav.map((item) => item.to))
@@ -51,47 +56,57 @@ const extraNav = computed(() =>
       <div class="footer-grid">
         <div class="footer-brand-col">
           <div class="footer-brand-head">
-            <img
-              src="/logo.webp"
-              alt="Logo MTs Persis 241 Al-Ikhlash"
-              width="40"
-              height="40"
-              loading="lazy"
-              class="footer-logo"
-            />
+            <span class="footer-plate">
+              <img
+                src="/logo.webp"
+                alt="Logo MTs Persis 241 Al-Ikhlash"
+                width="40"
+                height="40"
+                loading="lazy"
+                class="footer-logo"
+              />
+            </span>
             <div>
               <p class="footer-brand-name">
-                {{ identity?.name ?? 'MTs Persis 241 Al-Ikhlash' }}
+                {{ unbroken(identity?.name ?? 'MTs Persis 241 Al-Ikhlash') }}
               </p>
               <p
                 v-if="identity?.nsm || identity?.npsn"
                 class="footer-brand-ids"
               >
                 <span v-if="identity?.nsm">NSM {{ identity.nsm }}</span>
-                <span v-if="identity?.nsm && identity?.npsn"> · </span>
                 <span v-if="identity?.npsn">NPSN {{ identity.npsn }}</span>
+              </p>
+              <p
+                v-if="addressText"
+                class="footer-address"
+              >
+                {{ addressText }}
               </p>
             </div>
           </div>
           <p
-            v-if="addressText"
-            class="footer-address"
-          >
-            {{ addressText }}
-          </p>
-          <p
             v-if="identity?.phone || identity?.email"
-            class="footer-contact-meta"
+            class="footer-contact"
           >
-            <span v-if="identity?.phone">{{ identity.phone }}</span>
-            <span v-if="identity?.phone && identity?.email"> · </span>
-            <span v-if="identity?.email">{{ identity.email }}</span>
+            <a
+              v-if="identity?.phone"
+              class="footer-link"
+              :href="`tel:${identity.phone}`"
+              >{{ identity.phone }}</a
+            >
+            <a
+              v-if="identity?.email"
+              class="footer-link"
+              :href="`mailto:${identity.email}`"
+              >{{ identity.email }}</a
+            >
           </p>
         </div>
 
         <nav
           aria-labelledby="footer-nav-heading"
-          class="footer-col"
+          class="footer-col footer-pages"
         >
           <h2
             id="footer-nav-heading"
@@ -137,7 +152,7 @@ const extraNav = computed(() =>
 
         <nav
           aria-labelledby="footer-services-heading"
-          class="footer-col"
+          class="footer-col footer-services"
         >
           <h2
             id="footer-services-heading"
@@ -153,7 +168,7 @@ const extraNav = computed(() =>
                 rel="noopener noreferrer"
                 class="footer-link"
               >
-                Penerimaan Siswa Baru (PPDB)
+                Daftar PPDB
               </a>
             </li>
             <li>

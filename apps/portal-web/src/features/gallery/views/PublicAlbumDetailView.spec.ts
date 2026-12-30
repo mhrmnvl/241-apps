@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -126,23 +126,24 @@ describe('PublicAlbumDetailView', () => {
         .find((b) => b.text().includes('Muat lebih banyak')),
     ).toBeUndefined()
 
+    const page = new DOMWrapper(document.body)
+    const press = async (key: string) => {
+      await page.get('[role="dialog"]').trigger('keydown', { key })
+      await flushPromises()
+    }
     await wrapper
-      .find('button[aria-label="Buka foto: Foto Pertama"]')
+      .get('button[aria-label="Buka foto: Foto Pertama"]')
       .trigger('click')
-    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('1 / 3')
-
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
     await flushPromises()
-    expect(wrapper.text()).toContain('2 / 3')
-
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
-    await flushPromises()
-    expect(wrapper.text()).toContain('1 / 3')
-
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await flushPromises()
-    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(page.get('[role="dialog"] h2').text()).toBe('Foto 1 dari 3')
+    await press('ArrowLeft')
+    expect(page.get('[role="dialog"] h2').text()).toBe('Foto 1 dari 3')
+    await press('ArrowRight')
+    expect(page.get('[role="dialog"] h2').text()).toBe('Foto 2 dari 3')
+    await press('ArrowLeft')
+    expect(page.get('[role="dialog"] h2').text()).toBe('Foto 1 dari 3')
+    await press('Escape')
+    expect(page.find('[role="dialog"]').exists()).toBe(false)
 
     wrapper.unmount()
   })

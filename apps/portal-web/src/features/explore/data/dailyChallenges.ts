@@ -1,0 +1,16 @@
+export const DAILY_CHALLENGES = [
+  'Ucapkan terima kasih kepada tiga orang.',
+  'Baca buku selama lima belas menit.',
+  'Bantu pekerjaan rumah tanpa diminta.',
+  'Hafalkan lima kosakata bahasa Arab.',
+  'Bawa minum sendiri, tanpa botol sekali pakai.',
+  'Sapa teman yang jarang kamu ajak bicara.',
+  'Rapikan meja belajar sebelum tidur.',
+  'Murajaah satu surah pendek.',
+  'Tulis satu hal yang kamu syukuri hari ini.',
+  'Ajari seseorang satu hal yang kamu bisa.',
+  'Habiskan makanan di piringmu.',
+  'Jalan kaki sepuluh menit.',
+  'Simpan ponsel selama satu jam sore ini.',
+  'Tanyakan kabar kakek, nenek, atau saudara jauh.',
+]

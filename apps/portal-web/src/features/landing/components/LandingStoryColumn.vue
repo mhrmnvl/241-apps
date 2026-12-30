@@ -23,7 +23,6 @@ function splitParagraphs(value: string | null | undefined): string[] {
 }
 
 const about = computed(() => props.editorial.about)
-const missions = computed(() => about.value.missions ?? [])
 const highlights = computed(() => props.editorial.highlights ?? [])
 
 const principalPhotoUrl = computed(() =>
@@ -38,10 +37,6 @@ const greetingParagraphs = computed(() =>
   splitParagraphs(about.value.principalGreetingBody),
 )
 const historyParagraphs = computed(() => splitParagraphs(about.value.history))
-
-const hasVisionOrMissions = computed(
-  () => Boolean(about.value.vision?.trim()) || missions.value.length > 0,
-)
 </script>
 
 <template>
@@ -72,34 +67,6 @@ const hasVisionOrMissions = computed(
             {{ paragraph }}
           </p>
         </div>
-      </div>
-    </article>
-
-    <article
-      v-if="hasVisionOrMissions"
-      class="editorial-block"
-    >
-      <h3 class="editorial-heading">Visi &amp; Misi</h3>
-      <div
-        v-if="about.vision"
-        class="vision-box"
-      >
-        <p class="vision-label">Visi</p>
-        <p class="vision-text">{{ about.vision }}</p>
-      </div>
-      <div
-        v-if="missions.length > 0"
-        class="missions-box"
-      >
-        <p class="vision-label">Misi</p>
-        <ol class="missions-list">
-          <li
-            v-for="(mission, index) in missions"
-            :key="index"
-          >
-            {{ mission }}
-          </li>
-        </ol>
       </div>
     </article>
 
@@ -145,22 +112,15 @@ const hasVisionOrMissions = computed(
       class="editorial-block"
     >
       <h3 class="editorial-heading">Program Unggulan</h3>
-      <ol class="highlights-list">
+      <ul class="highlights-list">
         <li
           v-for="(item, index) in highlights"
           :key="`${index}-${item.title}`"
-          class="highlight-item"
-          :class="{ 'highlight-item--featured': index === 0 }"
         >
-          <span class="highlight-index">
-            {{ String(index + 1).padStart(2, '0') }}
-          </span>
-          <div>
-            <h4 class="highlight-title">{{ item.title }}</h4>
-            <p class="highlight-desc">{{ item.description }}</p>
-          </div>
+          <h4 class="highlight-title">{{ item.title }}</h4>
+          <p class="highlight-desc">{{ item.description }}</p>
         </li>
-      </ol>
+      </ul>
     </article>
   </div>
 </template>

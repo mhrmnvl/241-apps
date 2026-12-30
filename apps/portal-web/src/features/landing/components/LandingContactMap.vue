@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
 
 const props = withDefaults(
@@ -53,14 +54,13 @@ const osmEmbedUrl = computed(() => {
           Buka Google Maps di samping.
         </template>
       </p>
-      <button
+      <Button
         v-if="hasCoordinates"
         type="button"
-        class="map-load-btn"
         @click="mapLoaded = true"
       >
         Muat peta interaktif
-      </button>
+      </Button>
     </div>
 
     <iframe

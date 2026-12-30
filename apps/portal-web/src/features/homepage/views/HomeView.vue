@@ -1,21 +1,35 @@
 <script setup lang="ts">
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { computed } from 'vue'
 import {
-  buildGravityPills,
   DEFAULT_MEDIA_BASE,
+  LandingSchoolTypeSection,
+  LandingVideoSection,
+  LandingClubsSection,
+  LandingFacilitiesSection,
+  LandingAchievementsSection,
+  LandingSafetySection,
+  LandingAdmissionSection,
+  LandingVisitSection,
+  LandingFaqSection,
+  LandingCalendarSection,
   LandingContactSection,
   LandingCtaSection,
-  LandingCurriculumSection,
-  LandingGravityStage,
+  LandingDaySection,
   LandingHeroSection,
   LandingMetricsBand,
+  LandingPhotosSection,
+  LandingPillarsSection,
   LandingPortalFeedSection,
-  LandingProfileSection,
+  LandingStoriesSection,
+  LandingTodayStrip,
+  LandingVisitorGuide,
   usePublicSchoolProfileQuery,
   type PublicSchoolProfile,
 } from '@/features/landing'
-import '@/features/landing/styles/landing.css'
 import { usePublicHomepageQuery } from '../composables/useHomepage'
+import '@/features/landing/styles/landing.css'
 
 const props = withDefaults(
   defineProps<{
@@ -42,10 +56,6 @@ const activeProfile = computed<PublicSchoolProfile | null>(
   () =>
     props.draftOverride ??
     (props.mode === 'draft' ? null : (profileQuery.data.value ?? null)),
-)
-
-const gravityPills = computed(() =>
-  activeProfile.value ? buildGravityPills(activeProfile.value) : [],
 )
 
 const isProfileLoading = computed(
@@ -86,44 +96,38 @@ function retryHomepage() {
         <p class="landing-state-title">
           Memuat profil MTs Persis 241 Al-Ikhlash...
         </p>
-        <div class="landing-skeleton-line" />
-        <div class="landing-skeleton-line" />
+        <Skeleton class="h-4 w-full max-w-xl bg-card" />
+        <Skeleton class="h-4 w-full max-w-xl bg-card" />
       </div>
     </div>
 
     <div
       v-else-if="isProfileError"
-      role="alert"
       class="landing-state-shell"
     >
-      <div class="landing-state-card">
-        <p class="landing-state-title">
-          Profil madrasah sedang tidak dapat dimuat.
-        </p>
-        <p class="landing-state-text">
-          Periksa koneksi Anda lalu muat ulang halaman untuk melihat profil
-          terbaru.
-        </p>
-        <button
-          type="button"
-          class="landing-state-retry"
-          @click="retryProfile"
-        >
-          Muat ulang
-        </button>
-      </div>
+      <ServiceUnavailable
+        subject="Profil madrasah"
+        message="Periksa koneksi internet, lalu coba lagi."
+        :retry="retryProfile"
+      />
     </div>
 
     <template v-else-if="activeProfile">
-      <LandingHeroSection
-        :editorial="activeProfile.editorial"
-        :identity="activeProfile.identity ?? null"
-        :academic="activeProfile.academic ?? null"
+      <LandingHeroSection :hero="activeProfile.editorial.hero" />
+
+      <LandingTodayStrip />
+
+      <LandingVisitorGuide />
+
+      <LandingPillarsSection />
+
+      <LandingPhotosSection
+        :slides="activeProfile.editorial.hero.slides"
         :media-url-base="mediaUrlBase"
         :media-urls="mediaUrls"
       />
 
-      <LandingGravityStage :pills="gravityPills" />
+      <LandingDaySection />
 
       <LandingMetricsBand
         :student="activeProfile.student ?? null"
@@ -131,27 +135,35 @@ function retryHomepage() {
         :academic="activeProfile.academic ?? null"
       />
 
-      <LandingProfileSection
-        :editorial="activeProfile.editorial"
-        :identity="activeProfile.identity ?? null"
-        :academic="activeProfile.academic ?? null"
-        :employee="activeProfile.employee ?? null"
-        :media-url-base="mediaUrlBase"
-        :media-urls="mediaUrls"
+      <LandingSchoolTypeSection />
+      <LandingVideoSection />
+      <LandingClubsSection
+        :extracurriculars="activeProfile.academic?.extracurriculars ?? []"
       />
-
-      <LandingCurriculumSection
-        :academic="activeProfile.academic ?? null"
-        :loading="false"
-        :error="false"
-        @retry="retryProfile"
-      />
+      <LandingFacilitiesSection />
+      <LandingAchievementsSection />
 
       <LandingPortalFeedSection
         :sections="homepageSections"
         :loading="homepageQuery.isPending.value"
         :unavailable="homepageQuery.isError.value"
         @retry="retryHomepage"
+      />
+
+      <LandingCalendarSection />
+
+      <LandingStoriesSection />
+
+      <LandingSafetySection />
+      <LandingAdmissionSection />
+      <LandingVisitSection
+        :phone="activeProfile.identity?.phone ?? null"
+        :email="activeProfile.identity?.email ?? null"
+      />
+      <LandingFaqSection
+        :identity="activeProfile.identity ?? null"
+        :service-hours="activeProfile.editorial.about.serviceHours ?? null"
+        :curriculum-name="activeProfile.academic?.primaryCurriculumName ?? null"
       />
 
       <LandingContactSection
@@ -164,5 +176,12 @@ function retryHomepage() {
         :cta-url="activeProfile.editorial.hero.primaryCtaUrl"
       />
     </template>
+
+    <p
+      v-else
+      class="landing-state-shell"
+    >
+      Profil madrasah belum tersedia.
+    </p>
   </div>
 </template>

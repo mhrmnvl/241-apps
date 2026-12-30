@@ -1,3 +1,4 @@
+import { sectionHref } from '@/features/landing/data/landingSections'
 import '@mts241alikhlash/web-shared/types/router'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
@@ -9,6 +10,7 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { portalAgendaRoutes, portalPublicAgendaRoutes } from '@/features/agenda'
+import { portalPublicExploreRoutes } from '@/features/explore'
 import {
   portalGalleryRoutes,
   portalPublicGalleryRoutes,
@@ -60,6 +62,7 @@ export const routes: RouteRecordRaw[] = [
       ...portalPublicPostRoutes,
       ...portalPublicAgendaRoutes,
       ...portalPublicGalleryRoutes,
+      ...portalPublicExploreRoutes,
       ...portalPublicPageRoutes,
     ],
   },
@@ -93,6 +96,13 @@ export const portalRouteGuard = createRouteGuard({
   home: () => ({ name: 'portal-home' }),
 })
 
+router.beforeEach((to) => {
+  if (to.name !== 'portal-home' || !to.hash) return
+  const destination = sectionHref(to.hash.slice(1))
+  if (!destination.startsWith('/#')) {
+    return { path: destination.split('#')[0], hash: to.hash, query: to.query }
+  }
+})
 router.beforeEach(portalRouteGuard)
 
 installRouteTitle(router)

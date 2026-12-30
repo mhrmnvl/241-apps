@@ -1,0 +1,77 @@
+.landing-page-shell
+  :is(
+    .profile-section,
+    .vision-section,
+    .journey-section,
+    .people-section,
+    .structure-section,
+    .timetable-section,
+    .morning-section,
+    .uniform-section,
+    .curriculum-section,
+    .works-section,
+    .library-section,
+    .graduates-section,
+    .letters-section,
+    .support-section,
+    .downloads-section,
+    .play-section,
+    .gravity-section
+  ) {
+  padding-block: 3.75rem;
+
+  & .landing-heading {
+    text-wrap: wrap;
+  }
+
+  & .section-lead {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  & .marker-tabs {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 767px) {
+    padding-block: 3rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :is(.journey-section, .people-section, .library-section) .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 2rem;
+  }
+
+  :is(.journey-section, .people-section, .library-section)
+    .section-head
+    .sample-note {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .people-section .section-head .sample-note {
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+}
+
+:is(.journey-section, .works-section) .lantern {
+  background: url('../assets/coretan-lantern.svg') center / 2.75rem auto
+    no-repeat;
+}
+
+:is(.journey-section, .works-section) .lantern svg {
+  display: none;
+}
+
+:is(.journey-section, .works-section) .lantern:is(:hover, .lantern--found) {
+  background-image:
+    url('../assets/coretan-lantern.svg'),
+    radial-gradient(closest-side, #ffffff 60%, transparent);
+}

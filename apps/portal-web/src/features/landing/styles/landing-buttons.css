@@ -1,0 +1,243 @@
+:where(:root:has(.landing-page-shell))
+  :is(
+    [data-slot='button']:where(
+      :not([data-variant='link'], [data-variant='field'])
+    ),
+    [data-slot='tabs-trigger'],
+    .marker-chip,
+    .marker-icon,
+    .marker-tab,
+    .atom-key,
+    .calendar-day,
+    .campus-pin,
+    .desktop-nav-link,
+    .flash,
+    .gravity-pill,
+    .gravity-static-item,
+    .letter,
+    .link-card,
+    .memory-card,
+    .menu-nav-link,
+    .metric-tile,
+    .paint,
+    .reaction,
+    .row-place,
+    .search-item-link,
+    .stamp,
+    .structure-role,
+    .visit-day,
+    .word-card
+  ) {
+  --fill-shape: var(--fill-button);
+  position: relative;
+  isolation: isolate;
+  border: none;
+  min-height: var(--control-h-md);
+  border-radius: 0.75rem;
+  background: none;
+  box-shadow: none;
+  color: var(--button-text);
+  text-decoration: none;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -3px;
+    background: var(--button-face);
+    transform: translate(var(--marker-offset), var(--marker-offset));
+    mask: var(--fill-shape) center / 100% 100% no-repeat;
+    transition: transform 0.18s ease-out;
+  }
+  &:is(:hover, :focus-visible):where(
+      :not(:disabled, [aria-disabled='true'])
+    )::before {
+    transform: translate(0);
+  }
+
+  &:is([aria-pressed='true'], [data-state='active']) {
+    --button-face: var(--landing-saffron);
+    --button-text: var(--landing-night);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--landing-focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+:where(:root:has(.landing-page-shell)) {
+  :is(
+    [data-slot='button']:where(
+      :not(.marker-icon, [data-variant='link'], [data-variant='field'])
+    ),
+    [data-slot='tabs-trigger'][data-state='active'],
+    [data-slot='button'][data-variant='ghost'][aria-pressed='true'],
+    .marker-chip,
+    .visit-day[aria-pressed='true'],
+    .desktop-nav-link--active
+  )::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 24px solid transparent;
+    border-image: var(--marker-frame) 24 / 24px / 6px stretch;
+    pointer-events: none;
+  }
+
+  :is(
+    .atom-key,
+    .calendar-day,
+    .campus-pin,
+    .letter,
+    .memory-card,
+    .row-place,
+    .stamp,
+    .visit-day,
+    .word-card
+  ) {
+    --fill-shape: var(--fill-tile);
+  }
+
+  :is(.flash, .link-card, .reaction) {
+    --fill-shape: var(--fill-panel);
+  }
+
+  .paint {
+    --fill-shape: var(--fill-round);
+    --marker-offset: 0px;
+  }
+
+  :is(
+    [data-slot='button']:where(
+      [data-variant='outline'],
+      [data-variant='secondary']
+    ),
+    [data-slot='tabs-trigger'],
+    .atom-key,
+    .calendar-day,
+    .letter,
+    .link-card,
+    .memory-card--found,
+    .reaction,
+    .row-place,
+    .search-item-link,
+    .stamp,
+    .structure-role,
+    .visit-day,
+    :where(.word--open) .word-card
+  ) {
+    --button-face: var(--button-quiet-face);
+    --button-text: var(--button-quiet-text);
+  }
+
+  :is(
+    [data-slot='button']:where([data-variant='ghost']),
+    .desktop-nav-link,
+    .menu-nav-link
+  ) {
+    --button-face: transparent;
+    --button-text: var(--button-quiet-text);
+  }
+
+  [data-slot='button']:where([data-variant='destructive']) {
+    --button-face: var(--destructive);
+    --button-text: #ffffff;
+  }
+
+  .landing-right {
+    --button-face: var(--landing-mat);
+    --button-text: #ffffff;
+  }
+
+  .campus-pin,
+  .flash,
+  .memory-card:where(:not(.memory-card--found)),
+  .reaction--wait,
+  .row-place--computer,
+  .word-card:where(:not(.word--open *)) {
+    --button-face: var(--landing-blue);
+    --button-text: #ffffff;
+  }
+
+  .flash--back,
+  .memory-card--open:where(:not(.memory-card--found)),
+  .reaction--go,
+  .row-place--player,
+  .stamp--earned {
+    --button-face: var(--landing-saffron);
+    --button-text: var(--landing-night);
+  }
+
+  .desktop-nav-link--active {
+    --button-face: var(--landing-saffron);
+  }
+
+  .calendar-day:where(:not(.calendar-day--event)) {
+    --button-face: transparent;
+  }
+
+  .calendar-day:where([aria-current]) {
+    --button-face: var(--landing-saffron-light);
+  }
+
+  .link-card {
+    --button-face: var(--card);
+    --marker-offset: 0px;
+  }
+
+  :is(
+    [data-slot='button']:where(
+      :not([data-variant='link'], [data-variant='field'])
+    ),
+    [data-slot='tabs-trigger']
+  ) {
+    font-family: var(--landing-body);
+    font-size: var(--type-control);
+    font-weight: 600;
+  }
+
+  :is(
+    [data-slot='button']:where(
+      :not([data-size^='icon'], [data-variant='link'], [data-variant='field'])
+    ),
+    [data-slot='tabs-trigger']
+  ) {
+    height: auto;
+    min-height: var(--control-h-md);
+    padding: 0.5rem 1.125rem;
+    line-height: 1.5;
+  }
+
+  [data-slot='button'][data-variant='link'] {
+    height: auto;
+    min-height: var(--control-h-md);
+    padding-inline: 0;
+    color: var(--button-quiet-text);
+    font-family: var(--landing-body);
+    font-size: var(--type-control);
+    font-weight: 600;
+    white-space: normal;
+    text-align: left;
+  }
+}
+:where(.landing-page-shell) {
+  :is(button, [role='button'])[aria-disabled='true'],
+  :is(button, [role='button']):disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}

@@ -1,18 +1,29 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { buttonNamed } from '@/test/buttonNamed'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { PublicSchoolProfile } from '../types'
 import { landingApi } from '../api/landingApi'
+import { prayerCalendarApi } from '@/shared/api/prayerCalendarApi'
+import { SAMPLE_CALENDAR } from '@/test/prayerCalendar'
+import { agendaApi } from '@/features/agenda/api/agendaApi'
 import { homepageApi } from '@/features/homepage/api/homepageApi'
 import { pageApi } from '@/features/page/api/pageApi'
+import SchoolInformationView from '@/features/homepage/views/SchoolInformationView.vue'
 import HomeView from '@/features/homepage/views/HomeView.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
+import {
+  ABOUT_SECTIONS,
+  HOME_SECTIONS,
+  SERVICES_SECTIONS,
+  STUDENTS_SECTIONS,
+} from '../data/landingSections'
+import { searchLocalProfile } from '../utils/localProfileSearch'
 import LandingContactSection from './LandingContactSection.vue'
 import LandingCurriculumSection from './LandingCurriculumSection.vue'
 import LandingGravityStage from './LandingGravityStage.vue'
-import LandingHeroSection from './LandingHeroSection.vue'
 import LandingPortalFeedSection from './LandingPortalFeedSection.vue'
 
 function makeProfile(
@@ -126,29 +137,167 @@ function makeQueryClient() {
 describe('Landing sections', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    vi.spyOn(prayerCalendarApi, 'get').mockResolvedValue(SAMPLE_CALENDAR)
+    vi.spyOn(agendaApi, 'listPublic').mockResolvedValue({
+      data: [],
+      meta: { page: 1, limit: 20, total: 0 },
+    })
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  it('cycles hero slides and resolves uploaded media URL', async () => {
-    const profile = makeProfile()
-    const wrapper = mount(LandingHeroSection, {
-      props: {
-        editorial: profile.editorial,
-        identity: profile.identity,
-        academic: profile.academic,
+  function mountHome(profile: PublicSchoolProfile) {
+    vi.spyOn(homepageApi, 'getPublic').mockResolvedValue({ sections: [] })
+    return mount(HomeView, {
+      props: { mode: 'draft', draftOverride: profile },
+      global: {
+        plugins: [[VueQueryPlugin, { queryClient: makeQueryClient() }]],
+        stubs: { RouterLink: RouterLinkStub },
       },
     })
+  }
 
-    expect(wrapper.get('img').attributes('src')).toBe('/hero/baiat.webp')
-    await wrapper.get('button[aria-label="Foto berikutnya"]').trigger('click')
-    expect(wrapper.get('img').attributes('src')).toBe(
+  it('shows every photo with its caption and resolves uploaded media URLs', () => {
+    const photos = mountHome(makeProfile()).findAll('.photo-collage figure')
+
+    expect(photos.map((photo) => photo.get('img').attributes('src'))).toEqual([
+      '/hero/baiat.webp',
       '/portal/public/media/11111111-1111-4111-8111-111111111111',
+    ])
+    expect(photos[1]?.get('img').attributes('alt')).toBe(
+      'Siswa menghafal Al-Quran',
     )
-    await wrapper.get('button[aria-label="Foto sebelumnya"]').trigger('click')
-    expect(wrapper.get('img').attributes('src')).toBe('/hero/baiat.webp')
+    expect(photos[1]?.text()).toContain('Hafalan rutin setiap pagi.')
+  })
+
+  it('shows the built-in photo when no photo is configured', () => {
+    const profile = makeProfile()
+    profile.editorial.hero.slides = []
+
+    const photos = mountHome(profile).findAll('.photo-collage figure')
+
+    expect(photos).toHaveLength(1)
+    expect(photos[0]?.get('img').attributes('src')).toBe('/hero/baiat.webp')
+  })
+
+  it('selects a photo and its caption from the thumbnail controls', async () => {
+    const wrapper = mountHome(makeProfile())
+    const choices = wrapper.findAll('.photo-choices button')
+    expect(choices[0]?.attributes('aria-pressed')).toBe('true')
+    await choices[1]?.trigger('click')
+    expect(choices[0]?.attributes('aria-pressed')).toBe('false')
+    expect(choices[1]?.attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('.photo-item--selected').text()).toContain(
+      'Hafalan rutin setiap pagi.',
+    )
+  })
+
+  it('explains the three pillars below the headline', () => {
+    const wrapper = mountHome(makeProfile())
+
+    expect(wrapper.get('h1').text()).toBe(
+      'Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah.',
+    )
+    expect(
+      wrapper.findAll('.pillar h3').map((heading) => heading.text()),
+    ).toEqual(['Ilmu syariah', 'Akhlak', 'Sains'])
+  })
+
+  it('renders home sections in order and links to the moved curriculum', () => {
+    const wrapper = mountHome(makeProfile())
+    const ids = HOME_SECTIONS.map(({ id }) => id)
+    expect(
+      wrapper
+        .findAll('.landing-home-canvas > section[id]')
+        .map(({ element }) => element.id),
+    ).toEqual(ids)
+    expect(
+      wrapper
+        .findAllComponents(RouterLinkStub)
+        .some((link) => link.props('to') === '/students#kurikulum'),
+    ).toBe(true)
+  })
+
+  it.each([
+    ['about', ABOUT_SECTIONS],
+    ['students', STUDENTS_SECTIONS],
+    ['services', SERVICES_SECTIONS],
+  ] as const)(
+    'shows the sections for %s in menu order',
+    async (page, sections) => {
+      const profile = makeProfile()
+      if (profile.employee) {
+        profile.employee.leadership = [
+          { userId: 'u1', name: 'Budi Santoso', positionName: 'Kepala' },
+        ]
+      }
+      vi.spyOn(landingApi, 'getSchoolProfile').mockResolvedValue(profile)
+      const wrapper = mount(SchoolInformationView, {
+        props: { page },
+        global: {
+          plugins: [[VueQueryPlugin, { queryClient: makeQueryClient() }]],
+          stubs: { RouterLink: RouterLinkStub },
+        },
+      })
+      await flushPromises()
+      expect(wrapper.get('.landing-page-heading h1').text()).toBe(
+        { about: 'Profil', students: 'Siswa', services: 'Layanan' }[page],
+      )
+      expect(wrapper.get('.landing-page-heading img').attributes('alt')).toBe(
+        '',
+      )
+      expect(
+        wrapper
+          .findAll('.landing-home-canvas > section[id]')
+          .map(({ element }) => element.id),
+      ).toEqual(sections.map(({ id }) => id))
+      if (page === 'about') {
+        expect(wrapper.get('#profil').text()).toContain('Sejarah Madrasah')
+        expect(wrapper.text().split('Budi Santoso')).toHaveLength(2)
+        expect(wrapper.get('#guru').text()).toContain('Budi Santoso')
+        expect(searchLocalProfile(profile, 'budi')[0]?.to).toBe('/about#guru')
+      }
+      expect(searchLocalProfile(profile, 'pramuka')[0]?.to).toBe('/#ekskul')
+    },
+  )
+
+  it('leaves out numbers that are still zero', () => {
+    const profile = makeProfile()
+    if (profile.employee) profile.employee.teacherCount = 0
+
+    const labels = mountHome(profile)
+      .findAll('.metric-label')
+      .map((label) => label.text())
+
+    expect(labels).toEqual([
+      'Siswa aktif',
+      'Rombel aktif',
+      'Mata pelajaran',
+      'Ekstrakurikuler',
+    ])
+  })
+
+  it('spreads capsules over the whole stage when the facts arrive late', async () => {
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(1280)
+    const wrapper = mount(LandingGravityStage, { props: { pills: [] } })
+    await wrapper.setProps({
+      pills: Array.from(
+        { length: 5 },
+        (_, index) => `Fakta madrasah nomor ${index}`,
+      ),
+    })
+    await flushPromises()
+    const lastPill = wrapper.findAll('.gravity-pill').at(-1)
+    const left = Number(
+      lastPill?.attributes('style')?.match(/translate3d\(([\d.]+)px/)?.[1],
+    )
+    expect(left).toBeGreaterThan(760)
+    width.mockRestore()
+    wrapper.unmount()
   })
 
   it('renders static gravity pill list under prefers-reduced-motion', () => {
@@ -180,15 +329,15 @@ describe('Landing sections', () => {
     })
 
     expect(wrapper.text()).toContain('Matematika')
-    await wrapper.get('#curriculum-filter').setValue('MTK')
+    await wrapper.get('input[type="search"]').setValue('MTK')
     expect(wrapper.text()).toContain('Matematika')
     expect(wrapper.text()).not.toContain('Ilmu Pengetahuan Alam')
 
-    await wrapper.get('#curriculum-filter').setValue('')
+    await wrapper.get('input[type="search"]').setValue('')
     const extraTab = wrapper
       .findAll('button[role="tab"]')
       .find((btn) => btn.text() === 'Ekstrakurikuler')
-    await extraTab?.trigger('click')
+    await extraTab?.trigger('mousedown', { button: 0 })
     expect(wrapper.text()).toContain('Pramuka')
   })
 
@@ -284,12 +433,12 @@ describe('Landing sections', () => {
     })
 
     expect(wrapper.find('iframe').exists()).toBe(false)
-    await wrapper.get('.map-load-btn').trigger('click')
+    await buttonNamed(wrapper, 'Muat peta interaktif').trigger('click')
     expect(wrapper.find('iframe').attributes('src')).toContain(
       'openstreetmap.org/export/embed.html',
     )
 
-    await wrapper.get('.contact-btn-secondary').trigger('click')
+    await buttonNamed(wrapper, 'Salin alamat').trigger('click')
     await flushPromises()
     expect(writeText).toHaveBeenCalledWith(profile.identity?.address)
     expect(wrapper.text()).toContain('Alamat madrasah berhasil disalin.')
@@ -312,7 +461,7 @@ describe('Landing sections', () => {
     await flushPromises()
     expect(profileSpy).not.toHaveBeenCalled()
     expect(draftWrapper.text()).not.toContain(
-      'Profil madrasah sedang tidak dapat dimuat.',
+      'Profil madrasah belum bisa dimuat',
     )
 
     const router = createRouter({
@@ -350,12 +499,12 @@ describe('Landing sections', () => {
       'Langsung ke isi halaman',
     )
     expect(layoutWrapper.get('main#main-content').classes()).toContain(
-      'max-w-5xl',
+      'public-page',
     )
     await router.push('/')
     await flushPromises()
     expect(layoutWrapper.get('main#main-content').classes()).not.toContain(
-      'max-w-5xl',
+      'public-page',
     )
   })
 })

@@ -1,0 +1,127 @@
+.timetable-section {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem 4rem;
+  background: var(--landing-sky);
+}
+
+.lessons {
+  list-style: none;
+  margin: 0;
+  padding: clamp(0.625rem, 1.67vw, 1.5rem);
+}
+
+.lesson {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.625rem;
+}
+
+.lesson-time {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  color: var(--landing-night);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.lesson-dash {
+  display: none;
+}
+
+.lesson-name {
+  font: 400 var(--type-inside-small)/1.25 var(--landing-display);
+}
+
+.lesson--running {
+  --fill-face: var(--landing-saffron);
+}
+
+.lesson-now {
+  grid-column: 2;
+  font-size: 1rem;
+}
+
+.timetable-sheet {
+  position: relative;
+}
+
+.timetable-note {
+  display: none;
+}
+
+@media (min-width: 950px) {
+  .timetable-section {
+    grid-template-columns: minmax(0, 560fr) minmax(0, 640fr);
+  }
+
+  .lesson {
+    grid-template-columns: 8.75rem minmax(0, 1fr) auto;
+    min-height: 3.1875rem;
+    padding-inline: 1.125rem;
+  }
+
+  .lesson-time {
+    grid-row: auto;
+    flex-direction: row;
+    gap: 0.2rem;
+  }
+
+  .lesson-dash {
+    display: inline;
+  }
+
+  .lesson-now {
+    grid-column: auto;
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 1240px) {
+  .timetable-note {
+    display: block;
+    position: absolute;
+    top: 0.25rem;
+    right: calc(100% + 1.25rem);
+    width: 14.5rem;
+    margin: 0;
+    font-size: 1.75rem;
+  }
+
+  .timetable-note::before,
+  .timetable-note::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    background: url('../assets/coretan-timetable-arrow.svg') center / 100% 100%
+      no-repeat;
+  }
+
+  .timetable-note::before {
+    top: 1rem;
+    width: 7.875rem;
+    height: calc(1.875rem + 3.1875rem * var(--running));
+  }
+
+  .timetable-note::after {
+    top: calc(1.5rem + 3.1875rem * var(--running));
+    right: -0.625rem;
+    width: 2.25rem;
+    height: 1.875rem;
+    background-image: url('../assets/coretan-timetable-arrow-head.svg');
+  }
+}
+
+.lesson:not(.lesson--running) + .lesson:not(.lesson--running) {
+  background-image: url('../assets/coretan-section-rule.svg');
+  background-position: left top;
+  background-size: 100% 8px;
+  background-repeat: no-repeat;
+}

@@ -1,0 +1,100 @@
+.admission-section {
+  --landing-ink: #ffffff;
+  --button-quiet-text: #ffffff;
+  --button-quiet-face: var(--landing-night);
+  --landing-focus: var(--landing-saffron);
+  background: var(--landing-night);
+  color: #ffffff;
+}
+.admission-layout {
+  grid-template-columns: minmax(0, 700fr) minmax(0, 480fr);
+  margin-top: 2rem;
+  gap: clamp(1rem, 6vw, 6.25rem);
+}
+.admission-steps {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admission-step {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  column-gap: 1.25rem;
+}
+.admission-step p {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.admission-number {
+  grid-row: span 2;
+  color: var(--landing-saffron-light);
+  font: 400 2.25rem/1 var(--landing-display);
+}
+.admission-title {
+  margin: 0;
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+}
+.admission-layout .admission-documents {
+  --card: var(--landing-paper);
+  --landing-ink: var(--landing-night);
+  --foreground: var(--landing-night);
+  --landing-focus: var(--landing-blue);
+  isolation: isolate;
+  background: none;
+  color: var(--landing-night);
+}
+.landing-page-shell .admission-documents::after {
+  z-index: -1;
+  border-image: url('../assets/marker-fill-paper.svg') 22 fill / 22px / 6px
+    stretch;
+}
+.admission-documents .section-lead {
+  font-size: 1rem;
+}
+.checklist-count {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.admission-action {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 0.75rem;
+}
+.admission-documents .checklist-item {
+  min-height: var(--control-h-md);
+}
+.admission-note {
+  margin: 0 0 1.75rem 0.75rem;
+  font-size: 1.75rem;
+  white-space: nowrap;
+}
+.admission-note::before {
+  content: '';
+  display: inline-block;
+  width: 5rem;
+  height: 2.6875rem;
+  margin: 0 0.25rem -2.25rem 0;
+  background: url('../assets/marker-arrow.svg') center / contain no-repeat;
+  transform: scaleY(-1);
+}
+@media (max-width: 767px) {
+  .admission-layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 1.25rem;
+    gap: 2rem;
+  }
+  .admission-steps {
+    gap: 1.125rem;
+  }
+  .admission-step {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+  .admission-note {
+    display: none;
+  }
+}

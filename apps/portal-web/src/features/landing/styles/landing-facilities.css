@@ -1,0 +1,119 @@
+.facilities-section {
+  --landing-ink: var(--landing-night);
+  --button-quiet-text: var(--landing-night);
+  --button-quiet-face: #ffffff;
+  display: grid;
+  grid-template-columns: minmax(0, 410fr) minmax(0, 800fr);
+  gap: 1.5rem clamp(1rem, 4.85vw, 4.375rem);
+  align-items: start;
+  background: var(--landing-wash);
+  color: var(--landing-night);
+}
+.facilities-section .section-head {
+  grid-area: 1 / 1;
+}
+.facilities-section :is(.section-lead, .sample-note) {
+  color: var(--landing-night);
+}
+.campus {
+  display: contents;
+}
+.campus-map {
+  grid-area: 1 / 2 / span 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3.75rem 0.5rem;
+  padding: 1.125rem;
+}
+.campus-road {
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - 1.625rem) 2px auto;
+  height: 3.25rem;
+  background: url('../assets/coretan-campus-road.svg') center / 100% 100%
+    no-repeat;
+}
+.campus-map .campus-pin {
+  --button-face: transparent;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.375rem;
+  color: var(--landing-night);
+  font-size: var(--type-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+.campus-pin img {
+  width: min(100%, 10rem);
+  height: auto;
+}
+.campus-pin span {
+  position: relative;
+  isolation: isolate;
+  padding: 0.25rem 0.75rem;
+}
+.campus-pin[aria-pressed='true'] span::before,
+.campus-pin[aria-pressed='true'] span::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.campus-pin[aria-pressed='true'] span::before {
+  background: var(--landing-saffron);
+  mask: var(--fill-button) center / 100% 100% no-repeat;
+  transform: translate(3px, 3px);
+}
+.campus-pin[aria-pressed='true'] span::after {
+  border: 14px solid transparent;
+  border-image: var(--marker-frame) 24 / 14px / 3.5px stretch;
+}
+.campus-side {
+  grid-area: 2 / 1;
+}
+.campus-detail p {
+  margin: 0.35rem 0 0;
+}
+.campus-name {
+  margin: 0;
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+}
+.campus-directory {
+  margin-top: 1rem;
+}
+.campus-directory summary {
+  min-height: var(--control-h-md);
+  padding-block: 0.625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.campus-list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+@media (max-width: 899px) {
+  .facilities-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facilities-section .section-head,
+  .campus-map,
+  .campus-side {
+    grid-area: auto;
+  }
+  .campus-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+  .campus-road {
+    display: none;
+  }
+  .campus-pin img {
+    width: 5.6rem;
+  }
+}

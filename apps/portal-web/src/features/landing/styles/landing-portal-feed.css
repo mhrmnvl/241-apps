@@ -1,0 +1,90 @@
+.feed-section {
+  background: #ffffff;
+}
+.feed-inner {
+  gap: 1.75rem;
+}
+.feed-state p {
+  margin: 0;
+}
+.feed-empty-links,
+.feed-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+.feed-groups {
+  display: grid;
+  gap: 2.5rem;
+}
+.feed-group-head {
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.feed-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+.feed-featured-card,
+.feed-compact-link {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.feed-featured-img {
+  width: 100%;
+  height: auto;
+}
+.feed-featured-body {
+  padding-top: 1rem;
+}
+.feed-item-date {
+  display: block;
+  margin: 0.25rem 0;
+  font-size: var(--type-small);
+  color: var(--landing-gold-ink);
+}
+.feed-featured-title {
+  margin: 0;
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+}
+.feed-featured-summary {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+.feed-compact-list {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feed-compact-title {
+  display: block;
+  margin-top: 0.5rem;
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+}
+.feed-featured-card:hover .feed-featured-title,
+.feed-compact-link:hover .feed-compact-title {
+  text-decoration: underline;
+}
+@media (min-width: 768px) {
+  .feed-layout--with-list {
+    grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.75rem);
+  }
+}
+@media (max-width: 767px) {
+  .feed-compact-link {
+    display: grid;
+    grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+  }
+  .feed-compact-link:not(:has(img)) {
+    display: block;
+  }
+}

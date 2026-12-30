@@ -19,19 +19,20 @@ const publishedLabel = computed(() =>
 <template>
   <RouterLink
     :to="to"
-    class="group flex flex-col overflow-hidden rounded-lg border transition-colors hover:border-primary/50"
+    class="group link-card flex flex-col"
   >
-    <div class="aspect-[16/9] overflow-hidden bg-muted">
+    <span
+      v-if="post.coverImageUrl"
+      class="marker-photo"
+    >
       <img
-        v-if="post.coverImageUrl"
         :src="post.coverImageUrl"
         :alt="post.coverAltText ?? ''"
         loading="lazy"
-        class="h-full w-full object-cover transition-transform group-hover:scale-105"
       />
-    </div>
+    </span>
 
-    <div class="flex flex-1 flex-col gap-2 p-4">
+    <div class="flex flex-1 flex-col gap-2 p-5">
       <div class="flex items-center gap-2">
         <Badge
           v-if="post.category"
@@ -39,10 +40,10 @@ const publishedLabel = computed(() =>
         >
           {{ post.category.name }}
         </Badge>
-        <span class="text-xs text-muted-foreground">{{ publishedLabel }}</span>
+        <span class="text-sm text-muted-foreground">{{ publishedLabel }}</span>
       </div>
 
-      <h3 class="font-semibold leading-snug group-hover:text-primary">
+      <h3 class="card-heading group-hover:text-primary">
         {{ post.title }}
       </h3>
 

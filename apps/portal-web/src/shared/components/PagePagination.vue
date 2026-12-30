@@ -29,7 +29,6 @@ function goTo(next: number) {
   >
     <Button
       variant="outline"
-      size="sm"
       :disabled="page <= 1"
       @click="goTo(page - 1)"
     >
@@ -40,7 +39,6 @@ function goTo(next: number) {
     </span>
     <Button
       variant="outline"
-      size="sm"
       :disabled="page >= totalPages"
       @click="goTo(page + 1)"
     >

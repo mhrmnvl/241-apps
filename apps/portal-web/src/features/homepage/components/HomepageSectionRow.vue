@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   FloatingField,
@@ -10,6 +9,7 @@ import {
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import { Switch } from '@mts241alikhlash/ui/switch'
+import { watch } from 'vue'
 import {
   homepageSectionSchema,
   type HomepageSectionFormValues,

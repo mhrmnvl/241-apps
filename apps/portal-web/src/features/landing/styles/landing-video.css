@@ -1,0 +1,57 @@
+.video-section {
+  --landing-ink: #ffffff;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: clamp(1rem, 8vw, 9rem);
+  background: var(--landing-night);
+  color: #ffffff;
+}
+.video-slot {
+  position: relative;
+  max-width: 45rem;
+}
+.video-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.video-slot .video-pending {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 1rem 1.25rem;
+  color: var(--landing-night);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.video-pending svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+@media (max-width: 767px) {
+  .video-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .video-slot .video-pending {
+    position: relative;
+    transform: none;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: none;
+    margin-top: 0.5rem;
+  }
+  .video-slot .video-pending::after {
+    content: none;
+  }
+}

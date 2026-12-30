@@ -1,0 +1,112 @@
+.stories-section {
+  position: relative;
+  --landing-ink: var(--landing-night);
+  --button-quiet-text: var(--landing-night);
+  --button-quiet-face: #ffffff;
+  background: var(--landing-paper);
+  color: var(--landing-night);
+}
+.stories-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 674fr) minmax(0, 500fr);
+  gap: clamp(1rem, 6vw, 6.5rem);
+  margin-top: 1.5rem;
+}
+.stories-voices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.625rem, 2.5vw, 2.75rem);
+}
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control-h-md);
+  padding: 0.25rem;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.voice[aria-pressed='true'] .voice-label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+.voice-initials {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.875rem;
+  height: 5.5rem;
+  font: 400 1.5rem/1 var(--landing-display);
+  background: url('../assets/coretan-story-student.svg') center / contain
+    no-repeat;
+}
+.voice:nth-child(2) .voice-initials {
+  background-image: url('../assets/coretan-story-parent.svg');
+}
+.voice:nth-child(3) .voice-initials {
+  background-image: url('../assets/coretan-story-graduate.svg');
+}
+.story {
+  margin: 0;
+  min-height: 12.75rem;
+  padding: 3rem 2rem 1.25rem;
+  background: url('../assets/coretan-story-bubble.svg') center / 100% 100%
+    no-repeat;
+}
+.stories-section .sample-note {
+  color: var(--landing-night);
+}
+.story-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.story figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 1rem;
+}
+.story-name,
+.stories-subheading {
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+}
+.stories-subheading {
+  margin: 0;
+  padding-bottom: 0.875rem;
+  background: url('../assets/marker-rule.svg') bottom / 100% 16px no-repeat;
+}
+.stories-layout [data-slot='accordion'] {
+  --accordion-fill: url('../assets/marker-fill-white.svg');
+  --card: transparent;
+}
+@media (max-width: 850px) {
+  .stories-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stories-voices {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .voice {
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .voice-initials {
+    width: 3.5rem;
+    height: 4rem;
+  }
+  .story {
+    min-height: 12rem;
+    padding: 2.75rem 1.25rem 1rem;
+  }
+  .stories-section .lantern--stories {
+    top: auto;
+    bottom: 0;
+  }
+}

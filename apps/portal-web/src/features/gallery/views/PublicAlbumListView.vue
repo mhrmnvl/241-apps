@@ -8,7 +8,10 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import PagePagination from '@/shared/components/PagePagination.vue'
+import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import { usePublicAlbumsQuery } from '../composables/useGallery'
+import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const page = useQueryState('page', queryInt(1))
 
@@ -23,12 +26,9 @@ const limit = computed(() => albumsQuery.data.value?.meta.limit ?? 12)
 
 <template>
   <div class="space-y-6">
-    <header class="space-y-1">
-      <h1 class="text-2xl font-semibold tracking-tight">Galeri</h1>
-      <p class="text-sm text-muted-foreground">
-        Dokumentasi kegiatan MTs Persis 241 Al-Ikhlash.
-      </p>
-    </header>
+    <PublicPageHead title="Galeri">
+      <p>Dokumentasi kegiatan MTs Persis 241 Al-Ikhlash.</p>
+    </PublicPageHead>
 
     <p
       v-if="albumsQuery.isPending.value"
@@ -37,20 +37,18 @@ const limit = computed(() => albumsQuery.data.value?.meta.limit ?? 12)
       Memuat…
     </p>
 
-    <div
+    <ServiceUnavailable
       v-else-if="albumsQuery.isError.value"
-      role="alert"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
-    >
-      Galeri sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
-    </div>
+      subject="Galeri"
+      message="Periksa koneksi internet, lalu coba lagi."
+      :retry="albumsQuery.refetch"
+    />
 
-    <div
-      v-else-if="items.length === 0"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
+    <Empty v-else-if="items.length === 0"
+      ><EmptyHeader
+        ><EmptyTitle> Belum ada album galeri. </EmptyTitle></EmptyHeader
+      ></Empty
     >
-      Belum ada album galeri.
-    </div>
 
     <template v-else>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,29 +56,30 @@ const limit = computed(() => albumsQuery.data.value?.meta.limit ?? 12)
           v-for="album in items"
           :key="album.id"
           :to="`/gallery/${album.slug}`"
-          class="group flex flex-col overflow-hidden rounded-lg border transition-colors hover:border-primary/50"
+          class="group link-card flex flex-col"
         >
-          <div class="aspect-[16/9] overflow-hidden bg-muted">
+          <span
+            v-if="album.coverImageUrl"
+            class="marker-photo"
+          >
             <img
-              v-if="album.coverImageUrl"
               :src="album.coverImageUrl"
               :alt="album.title"
               loading="lazy"
-              class="h-full w-full object-cover transition-transform group-hover:scale-105"
             />
-            <div
-              v-else
-              class="flex h-full items-center justify-center text-muted-foreground"
-            >
-              <Images class="size-8" />
-            </div>
-          </div>
+          </span>
+          <span
+            v-else
+            class="flex justify-center pt-8 text-muted-foreground"
+          >
+            <Images class="size-8" />
+          </span>
 
-          <div class="flex flex-1 flex-col gap-1 p-4">
-            <h2 class="font-semibold leading-snug group-hover:text-primary">
+          <div class="flex flex-1 flex-col gap-1 p-5">
+            <h2 class="card-heading group-hover:text-primary">
               {{ album.title }}
             </h2>
-            <p class="text-xs text-muted-foreground">
+            <p class="text-sm text-muted-foreground">
               {{ formatDate(album.eventDate, 'long') }} ·
               {{ album.photoCount }} foto
             </p>

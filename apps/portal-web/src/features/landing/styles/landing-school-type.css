@@ -1,0 +1,152 @@
+.comparison :is(th, td) {
+  padding: 0.75rem 1rem;
+  line-height: 1.55;
+  white-space: normal;
+  vertical-align: top;
+}
+
+.entry {
+  display: grid;
+  gap: 1.5rem;
+  align-items: end;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .entry {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+
+.entry-title {
+  margin: 0 0 1rem;
+  font-family: var(--landing-display);
+  font-size: var(--type-inside-small);
+  font-weight: 400;
+}
+
+.grade-choices {
+  margin-left: 0.25rem;
+}
+
+.landing-page-shell .grade-choices .marker-tab {
+  padding-inline: 0.75rem;
+}
+
+.entry-result {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.entry-result strong {
+  display: block;
+  font-family: var(--landing-display);
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.madrasah-section {
+  background: #ffffff;
+}
+
+.comparison-frame {
+  position: relative;
+  isolation: isolate;
+  margin-top: 1.75rem;
+  background: none;
+}
+
+.comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.comparison :is(thead, tbody, tr, th, td) {
+  border: 0;
+  background: transparent;
+  color: var(--landing-night);
+  font-size: 1rem;
+}
+
+.comparison th {
+  height: auto;
+  font-weight: 700;
+}
+
+.comparison tbody tr {
+  background: url('../assets/marker-rule.svg') top / 100% 10px no-repeat;
+}
+
+.comparison tbody tr:first-child {
+  background-size: 100% 18px;
+}
+
+@media (min-width: 640px) {
+  .comparison :is(th, td):first-child {
+    width: 19%;
+  }
+
+  .comparison :is(th, td):nth-child(2) {
+    width: 38%;
+  }
+
+  .comparison-frame::after {
+    content: '';
+    position: absolute;
+    inset: -0.375rem auto -0.375rem 19%;
+    width: 38%;
+    border: 26px solid transparent;
+    border-image: url('../assets/marker-panel-blue.svg') 26 / 26px / 6px stretch;
+    pointer-events: none;
+  }
+
+  .comparison :is(th, td):not(:first-child) {
+    padding-inline: 1.75rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .comparison td:first-child {
+    font: 400 var(--type-inside-small)/1.2 var(--landing-display);
+  }
+  .comparison,
+  .comparison tbody,
+  .comparison tr,
+  .comparison td {
+    display: block;
+  }
+
+  .comparison thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .comparison tbody tr {
+    padding-block: 0.75rem;
+  }
+
+  .comparison tbody tr:first-child {
+    padding-top: 0;
+    background: none;
+  }
+
+  .comparison tbody tr td {
+    width: auto;
+    padding: 0.25rem 0;
+  }
+
+  .comparison td[data-school] {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .comparison td[data-school]::before {
+    content: attr(data-school);
+    font-weight: 700;
+  }
+}

@@ -1,0 +1,165 @@
+.landing-page-shell .landing-header {
+  --marker-offset: 3px;
+
+  & :is(.marker-icon, .pill-part, .header-actions a) {
+    font-size: var(--type-small);
+
+    &::before,
+    &::after {
+      inset: 5px;
+    }
+
+    &::after {
+      border-width: 12px;
+      border-image-width: 18px;
+      border-image-outset: 4px;
+    }
+
+    & > svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  & .desktop-nav-link::before,
+  & .desktop-nav-link::after {
+    inset-block: 5px;
+  }
+
+  & .desktop-nav-link::after {
+    border-width: 12px;
+    border-image-width: 18px;
+    border-image-outset: 4px;
+  }
+}
+
+.landing-pill {
+  position: fixed;
+  z-index: 40;
+  top: 0.5rem;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: calc(100% - 1rem);
+  height: 2.8125rem;
+  margin-inline: auto;
+  padding-inline: 0.25rem;
+  border: 1px solid transparent;
+  border-image: url('../assets/sheet-pill.svg') 25 fill / 25px / 2.5px stretch;
+  color: var(--landing-night);
+  visibility: hidden;
+  transform: translateY(-4rem);
+  transition:
+    transform 0.2s ease-out,
+    visibility 0s 0.2s;
+}
+
+.landing-pill--shown {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.2s ease-out;
+}
+
+.pill-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+
+  & img {
+    width: 1.625rem;
+    height: 1.75rem;
+    object-fit: contain;
+  }
+}
+
+.pill-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill-page {
+  max-width: 20rem;
+  padding-inline: 0.25rem 0.5rem;
+  font-size: var(--type-small);
+  font-weight: 600;
+}
+
+.landing-page-shell .landing-pill .pill-part {
+  --button-face: var(--landing-saffron);
+  --button-text: var(--landing-night);
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 0.375rem;
+  height: 2.75rem;
+  padding: 0 1.125rem;
+}
+
+.landing-page-shell .landing-pill .marker-icon {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.pill-list {
+  max-width: calc(100vw - 1rem);
+  padding: 0.5rem;
+  color: var(--landing-night);
+  font-family: var(--landing-body);
+
+  & > * {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    cursor: pointer;
+    color: var(--landing-night);
+    font-size: var(--type-control);
+    font-weight: 600;
+  }
+
+  & > :focus-visible {
+    outline: 3px solid var(--landing-focus);
+    outline-offset: -3px;
+  }
+
+  & > [aria-current] {
+    --fill-face: var(--landing-saffron);
+  }
+
+  & > :last-child {
+    margin-top: 0.25rem;
+    background-image: url('../assets/marker-rule.svg');
+    background-position: top;
+    background-size: 100% 5px;
+    background-repeat: no-repeat;
+  }
+}
+
+@media (max-width: 359px) {
+  .landing-page-shell .landing-header-inner {
+    gap: 0;
+  }
+
+  .landing-page-shell .brand-link {
+    gap: 0.375rem;
+  }
+
+  .landing-page-shell .brand-name-short {
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-pill {
+    transition: none;
+  }
+}
+
+@media print {
+  .landing-pill {
+    display: none;
+  }
+}

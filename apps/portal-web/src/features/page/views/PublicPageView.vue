@@ -4,7 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { NotFoundView } from '@mts241alikhlash/platform/auth'
 import { ServiceRequestError } from '@/shared/api/clients'
 import SafePortalHtml from '@/shared/components/SafePortalHtml.vue'
+import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import { usePublicPageQuery } from '../composables/usePages'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -42,19 +44,21 @@ const isNotFound = computed(() => {
 
   <NotFoundView v-else-if="isNotFound" />
 
-  <div
+  <ServiceUnavailable
     v-else-if="pageQuery.isError.value || !page"
-    role="alert"
-    class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
-  >
-    Halaman sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
-  </div>
+    subject="Halaman"
+    message="Periksa koneksi internet, lalu coba lagi."
+    :retry="pageQuery.refetch"
+  />
 
-  <article
-    v-else
-    class="mx-auto max-w-3xl space-y-6"
-  >
-    <h1 class="text-3xl font-bold tracking-tight">{{ page.title }}</h1>
-    <SafePortalHtml :html="page.body" />
+  <article v-else>
+    <PublicPageHead
+      :title="page.title"
+      class="page-head--reading"
+    />
+    <SafePortalHtml
+      :html="page.body"
+      class="mx-auto max-w-3xl"
+    />
   </article>
 </template>

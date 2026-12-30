@@ -7,6 +7,25 @@ export const portalHomeRoutes: RouteRecordRaw[] = [
     component: () => import('./views/HomeView.vue'),
     meta: { title: 'MTs Persis 241 Al-Ikhlash', fullBleed: true },
   },
+  ...(
+    [
+      ['about', 'Profil'],
+      ['students', 'Siswa'],
+      ['services', 'Layanan'],
+    ] as const
+  ).map(([page, title]) => ({
+    path: page,
+    name: `portal-${page}`,
+    component: () => import('./views/SchoolInformationView.vue'),
+    props: { page },
+    meta: { title, fullBleed: true },
+  })),
+  {
+    path: 'brochure',
+    name: 'public-brochure',
+    component: () => import('./views/BrochureView.vue'),
+    meta: { title: 'Brosur' },
+  },
 ]
 
 export const portalHomepageAdminRoutes: RouteRecordRaw[] = [

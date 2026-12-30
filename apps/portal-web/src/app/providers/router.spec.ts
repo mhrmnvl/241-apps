@@ -53,6 +53,9 @@ describe('portal router, adminLandingPath, and guards', () => {
 
     const publicCases: readonly [string, string][] = [
       ['/', 'portal-home'],
+      ['/about', 'portal-about'],
+      ['/students', 'portal-students'],
+      ['/services', 'portal-services'],
       ['/news', 'public-news'],
       ['/news/kegiatan-siswa', 'public-news-detail'],
       ['/articles', 'public-articles'],
@@ -62,6 +65,8 @@ describe('portal router, adminLandingPath, and guards', () => {
       ['/agenda', 'public-agenda'],
       ['/agenda/rapat-orang-tua', 'public-agenda-detail'],
       ['/gallery', 'public-gallery'],
+      ['/explore', 'public-explore'],
+      ['/brochure', 'public-brochure'],
       ['/gallery/wisuda-2026', 'public-gallery-detail'],
       ['/tentang-kami', 'public-page'],
     ]
@@ -219,6 +224,7 @@ describe('portalScrollBehavior', () => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
     vi.useRealTimers()
+    document.getElementById('kurikulum')?.remove()
   })
 
   it('returns savedPosition when available', async () => {
@@ -233,15 +239,16 @@ describe('portalScrollBehavior', () => {
     vi.stubGlobal('window', {
       matchMedia: vi.fn().mockReturnValue({ matches: false }),
     })
-    vi.stubGlobal('document', {
-      querySelector: vi.fn().mockReturnValue({}),
-    })
+    const section = document.createElement('section')
+    section.id = 'kurikulum'
+    section.style.scrollMarginTop = '160px'
+    document.body.append(section)
 
     const fakeRoute = { hash: '#kurikulum' } as RouteLocationNormalized
     expect(await portalScrollBehavior(fakeRoute, fakeRoute, null)).toEqual({
       el: '#kurikulum',
       behavior: 'smooth',
-      top: 80,
+      top: 160,
     })
 
     vi.stubGlobal('window', {
@@ -250,7 +257,7 @@ describe('portalScrollBehavior', () => {
     expect(await portalScrollBehavior(fakeRoute, fakeRoute, null)).toEqual({
       el: '#kurikulum',
       behavior: 'auto',
-      top: 80,
+      top: 160,
     })
 
     const plainRoute = { hash: '' } as RouteLocationNormalized
@@ -265,9 +272,10 @@ describe('portalScrollBehavior', () => {
       matchMedia: vi.fn().mockReturnValue({ matches: false }),
     })
     let ready = false
-    vi.stubGlobal('document', {
-      querySelector: vi.fn(() => (ready ? {} : null)),
-    })
+    const section = document.createElement('section')
+    vi.spyOn(document, 'querySelector').mockImplementation(() =>
+      ready ? section : null,
+    )
 
     const fakeRoute = { hash: '#kontak' } as RouteLocationNormalized
     const pending = portalScrollBehavior(fakeRoute, fakeRoute, null)

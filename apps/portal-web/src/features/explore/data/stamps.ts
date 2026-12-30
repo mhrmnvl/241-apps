@@ -1,0 +1,56 @@
+export interface Stamp {
+  id: string
+  label: string
+  task: string
+}
+
+export const STAMPS: Stamp[] = [
+  {
+    id: 'challenge',
+    label: 'Tekun',
+    task: 'Jalani tantangan tiga hari beruntun',
+  },
+  { id: 'memorization', label: 'Hafalan', task: 'Susun rencana hafalanmu' },
+  { id: 'study', label: 'Jadwal', task: 'Isi tiga hari jadwal belajar' },
+  { id: 'tasks', label: 'Tugas', task: 'Selesaikan semua tugas malam ini' },
+  { id: 'focus', label: 'Fokus', task: 'Selesaikan satu waktu fokus' },
+  { id: 'grade', label: 'Nilai', task: 'Hitung rata-rata nilaimu' },
+  { id: 'savings', label: 'Nabung', task: 'Hitung lama menabung' },
+  { id: 'dhikr', label: 'Zikir', task: 'Selesaikan tiga bacaan zikir' },
+  { id: 'breath', label: 'Tenang', task: 'Bernapas pelan tiga putaran' },
+  { id: 'shape', label: 'Bangun', task: 'Ganti bangun yang diukur' },
+  { id: 'unit', label: 'Satuan', task: 'Ubah satu ukuran' },
+  { id: 'digits', label: 'Angka', task: 'Baca lima angka Arab' },
+  { id: 'atom', label: 'Atom', task: 'Buka lima atom' },
+  { id: 'math', label: 'Hitung', task: 'Selesaikan satu ronde hitung cepat' },
+  { id: 'letters', label: 'Kata', task: 'Susun tiga kata' },
+  { id: 'puzzle', label: 'Geser', task: 'Rapikan gambar yang teracak' },
+  { id: 'row', label: 'Sejajar', task: 'Main tiga sejajar sampai selesai' },
+  { id: 'drums', label: 'Hadrah', task: 'Tabuh rebana delapan kali' },
+  { id: 'capital', label: 'Kota', task: 'Tebak lima ibu kota berturut-turut' },
+  { id: 'lights', label: 'Lampu', task: 'Ingat lima lampu berurutan' },
+  { id: 'maze', label: 'Labirin', task: 'Sampai ke masjid lewat labirin' },
+  { id: 'typing', label: 'Ketik', task: 'Ketik satu kalimat sampai habis' },
+  { id: 'words', label: 'Bahasa', task: 'Buka enam kartu kata' },
+  { id: 'verses', label: 'Ayat', task: 'Baca keempat ayat' },
+  { id: 'pantun', label: 'Pantun', task: 'Baca tiga pantun' },
+  { id: 'glossary', label: 'Istilah', task: 'Cari satu istilah madrasah' },
+  { id: 'groups', label: 'Regu', task: 'Bagi nama menjadi kelompok' },
+  { id: 'score', label: 'Skor', task: 'Catat sepuluh poin' },
+  { id: 'story', label: 'Cerita', task: 'Temukan dua akhir cerita' },
+  { id: 'flash', label: 'Kilat', task: 'Hafalkan tiga kartu buatanmu' },
+  { id: 'dice', label: 'Dadu', task: 'Lempar dadu seratus kali' },
+  { id: 'morse', label: 'Morse', task: 'Kirim satu pesan Morse' },
+  { id: 'reaction', label: 'Sigap', task: 'Uji tanganmu tiga kali' },
+  { id: 'plant', label: 'Kebun', task: 'Siram tanaman tiga hari' },
+  { id: 'pattern', label: 'Pola', task: 'Simpan satu pola buatanmu' },
+  { id: 'coloring', label: 'Warna', task: 'Warnai delapan bagian gerbang' },
+  { id: 'drawing', label: 'Gambar', task: 'Simpan satu gambar buatanmu' },
+  { id: 'letter', label: 'Surat', task: 'Segel surat untuk dirimu nanti' },
+  { id: 'card', label: 'Kartu', task: 'Simpan kartu namamu' },
+  {
+    id: 'lantern',
+    label: 'Lentera',
+    task: 'Temukan lima lentera di situs ini',
+  },
+]

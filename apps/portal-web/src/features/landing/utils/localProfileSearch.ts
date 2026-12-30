@@ -1,3 +1,5 @@
+import { STAMPS } from '@/features/explore/data/stamps'
+import { LANDING_SECTIONS, sectionHref } from '../data/landingSections'
 import type { LocalSearchHit, PublicSchoolProfile } from '../types'
 import { subjectGroupLabel } from './subjectGroupLabel'
 
@@ -6,7 +8,7 @@ export function searchLocalProfile(
   rawQuery: string,
 ): LocalSearchHit[] {
   const needle = rawQuery.trim().toLowerCase()
-  if (!needle || !profile) return []
+  if (!needle) return []
 
   const hits: LocalSearchHit[] = []
   const seen = new Set<string>()
@@ -15,6 +17,30 @@ export function searchLocalProfile(
     seen.add(hit.id)
     hits.push(hit)
   }
+
+  for (const { id, label, path } of LANDING_SECTIONS) {
+    if (label.toLowerCase().includes(needle)) {
+      pushHit({
+        id: `section-${id}`,
+        title: label,
+        category: path === '/' ? 'Bagian beranda' : 'Bagian situs',
+        to: sectionHref(id),
+      })
+    }
+  }
+
+  for (const { id, label, task } of STAMPS) {
+    if (`${label} ${task}`.toLowerCase().includes(needle)) {
+      pushHit({
+        id: `explore-${id}`,
+        title: task,
+        category: 'Ruang jelajah',
+        to: id === 'lantern' ? '/explore#bermain' : `/explore#${id}`,
+      })
+    }
+  }
+
+  if (!profile) return hits.slice(0, 8)
 
   for (const grade of profile.academic?.grades ?? []) {
     for (const group of grade.subjectGroups) {
@@ -29,7 +55,7 @@ export function searchLocalProfile(
               ? `${subject.code} ${subject.name}`
               : subject.name,
             category: `${grade.name} · ${groupLabel}`,
-            to: '/#kurikulum',
+            to: '/students#kurikulum',
           })
         }
       }
@@ -43,7 +69,7 @@ export function searchLocalProfile(
         id: `extra-${extra.id}`,
         title: extra.name,
         category: 'Ekstrakurikuler',
-        to: '/#kurikulum',
+        to: '/#ekskul',
       })
     }
   }
@@ -56,7 +82,7 @@ export function searchLocalProfile(
         id: `lead-${leader.userId}-${leader.positionName}`,
         title: label,
         category: leader.positionName,
-        to: '/#profil',
+        to: '/about#guru',
       })
     }
   }
@@ -68,7 +94,7 @@ export function searchLocalProfile(
         id: `hl-${highlight.title}`,
         title: highlight.title,
         category: 'Program Unggulan',
-        to: '/#profil',
+        to: '/about#profil',
       })
     }
   }

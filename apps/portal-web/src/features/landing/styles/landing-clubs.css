@@ -1,0 +1,63 @@
+.clubs-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 7vw, 7rem);
+  align-items: start;
+  background: var(--landing-paper);
+}
+.clubs-choices {
+  margin-top: 1.5rem;
+}
+.clubs-count {
+  margin: 1rem 0 0;
+  font-weight: 700;
+}
+.clubs-list {
+  display: grid;
+  gap: 1.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 28rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 0.5rem 0.5rem 3rem;
+  mask: linear-gradient(#000000 calc(100% - 3rem), transparent);
+}
+.club {
+  display: grid;
+  grid-template-columns: 4.625rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem;
+}
+.club img {
+  height: auto;
+}
+.club-name {
+  margin: 0;
+  font: 400 var(--type-inside)/1.15 var(--landing-display);
+}
+.club-text {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+}
+.club-interests {
+  margin: 0.25rem 0 0;
+  font-size: var(--type-small);
+  color: var(--landing-gold-ink);
+}
+@media (max-width: 767px) {
+  .clubs-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .clubs-choices .marker-chip {
+    padding: 0.45rem 0.7rem;
+    min-height: var(--control-h-md);
+  }
+  .club {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    padding: 0.875rem;
+    gap: 0.875rem;
+  }
+}

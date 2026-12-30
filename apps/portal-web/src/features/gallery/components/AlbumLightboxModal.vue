@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue'
-import { ChevronLeft, ChevronRight, X } from '@lucide/vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { ChevronLeft, ChevronRight, Pause, Play } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@mts241alikhlash/ui/dialog'
 import type { PublicGalleryPhoto } from '../types'
 
 const props = defineProps<{
@@ -17,88 +23,109 @@ const activePhoto = computed(() =>
   props.activeIndex === null ? null : (props.photos[props.activeIndex] ?? null),
 )
 
+const SLIDE_MS = 4000
+const isPlaying = ref(false)
+let timer: number | undefined
+
+const isLast = computed(
+  () => (props.activeIndex ?? 0) >= props.photos.length - 1,
+)
+
+function pause() {
+  isPlaying.value = false
+}
+
+function play() {
+  if (isLast.value) emit('update:activeIndex', 0)
+  isPlaying.value = true
+}
+
+watch([isPlaying, () => props.activeIndex], ([playing, index]) => {
+  window.clearTimeout(timer)
+  if (!playing) return
+  if (index === null || isLast.value) return pause()
+  timer = window.setTimeout(
+    () => emit('update:activeIndex', index + 1),
+    SLIDE_MS,
+  )
+})
+
 function close() {
   emit('update:activeIndex', null)
 }
 
 function step(delta: number) {
   if (props.activeIndex === null) return
+  pause()
   const next = props.activeIndex + delta
   if (next < 0 || next >= props.photos.length) return
   emit('update:activeIndex', next)
 }
 
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') close()
-  if (event.key === 'ArrowRight') step(1)
-  if (event.key === 'ArrowLeft') step(-1)
-}
-
-watch(
-  () => props.activeIndex !== null,
-  (isOpen) => {
-    if (isOpen) window.addEventListener('keydown', onKeydown)
-    else window.removeEventListener('keydown', onKeydown)
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.clearTimeout(timer))
 </script>
 
 <template>
-  <div
-    v-if="activePhoto"
-    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4"
-    role="dialog"
-    aria-modal="true"
-    @click.self="close"
+  <Dialog
+    :open="activePhoto !== null"
+    @update:open="close"
   >
-    <img
-      :src="activePhoto.imageUrl"
-      :alt="activePhoto.altText"
-      class="max-h-[80vh] max-w-full object-contain"
-    />
-
-    <p
-      v-if="activePhoto.caption"
-      class="mt-4 max-w-2xl text-center text-sm text-white/80"
+    <DialogContent
+      size="xl"
+      class="sm:max-w-5xl"
+      :aria-describedby="undefined"
+      @keydown.left="step(-1)"
+      @keydown.right="step(1)"
     >
-      {{ activePhoto.caption }}
-    </p>
-
-    <div class="mt-4 flex items-center gap-4">
-      <Button
-        variant="secondary"
-        size="icon"
-        aria-label="Foto sebelumnya"
-        :disabled="activeIndex === 0"
-        @click="step(-1)"
+      <DialogHeader standard>
+        <DialogTitle>
+          Foto {{ (activeIndex ?? 0) + 1 }} dari {{ photos.length }}
+        </DialogTitle>
+      </DialogHeader>
+      <div
+        v-if="activePhoto"
+        class="flex min-h-0 flex-col items-center gap-4 p-4"
       >
-        <ChevronLeft class="size-4" />
-      </Button>
-      <span class="text-sm text-white/70">
-        {{ (activeIndex ?? 0) + 1 }} / {{ photos.length }}
-      </span>
-      <Button
-        variant="secondary"
-        size="icon"
-        aria-label="Foto berikutnya"
-        :disabled="(activeIndex ?? 0) >= photos.length - 1"
-        @click="step(1)"
-      >
-        <ChevronRight class="size-4" />
-      </Button>
-    </div>
-
-    <Button
-      variant="secondary"
-      size="icon"
-      class="absolute right-4 top-4"
-      aria-label="Tutup"
-      @click="close"
-    >
-      <X class="size-4" />
-    </Button>
-  </div>
+        <img
+          :src="activePhoto.imageUrl"
+          :alt="activePhoto.altText"
+          class="min-h-0 max-h-[75dvh] max-w-full object-contain"
+        />
+        <p
+          v-if="activePhoto.caption"
+          class="text-center"
+        >
+          {{ activePhoto.caption }}
+        </p>
+        <div class="flex shrink-0 items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Foto sebelumnya"
+            :disabled="activeIndex === 0"
+            @click="step(-1)"
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            v-if="photos.length > 1"
+            variant="outline"
+            @click="isPlaying ? pause() : play()"
+          >
+            <component :is="isPlaying ? Pause : Play" />
+            {{ isPlaying ? 'Jeda' : 'Putar otomatis' }}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Foto berikutnya"
+            :disabled="isLast"
+            @click="step(1)"
+          >
+            <ChevronRight />
+          </Button>
+        </div>
+      </div>
+    </DialogContent>
+  </Dialog>
 </template>

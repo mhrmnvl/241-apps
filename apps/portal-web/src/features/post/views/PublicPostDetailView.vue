@@ -7,7 +7,10 @@ import { NotFoundView } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { ServiceRequestError } from '@/shared/api/clients'
 import SafePortalHtml from '@/shared/components/SafePortalHtml.vue'
+import ShareLinks from '@/shared/components/ShareLinks.vue'
+import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import PostCard from '../components/PostCard.vue'
+import SaveReadingButton from '../components/SaveReadingButton.vue'
 import {
   usePublicPostDetailQuery,
   useRelatedPostsQuery,
@@ -18,6 +21,8 @@ import {
   POST_TYPE_ROUTE_PATHS,
   normalizePostType,
 } from '../types'
+import { readingMinutes } from '../utils/readingMinutes'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -61,97 +66,102 @@ const related = computed(() => relatedQuery.data.value ?? [])
 
   <NotFoundView v-else-if="isNotFound" />
 
-  <div
+  <ServiceUnavailable
     v-else-if="detailQuery.isError.value || !post"
-    role="alert"
-    class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
-  >
-    Konten sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
-  </div>
+    subject="Konten"
+    message="Periksa koneksi internet, lalu coba lagi."
+    :retry="detailQuery.refetch"
+  />
 
-  <article
-    v-else
-    class="mx-auto max-w-3xl space-y-6"
-  >
-    <header class="space-y-3">
+  <article v-else>
+    <PublicPageHead
+      :title="post.title"
+      class="page-head--reading"
+    >
+      <template #lead>
+        <p class="page-facts">
+          <RouterLink :to="listPath">
+            {{ POST_TYPE_LABELS[post.type] }}
+          </RouterLink>
+          <span>{{ formatDate(post.publishedAt, 'long') }}</span>
+          <span>{{ post.authorName }}</span>
+          <span>{{ readingMinutes(post.body) }} menit baca</span>
+        </p>
+      </template>
+      <div class="flex flex-wrap items-center gap-3">
+        <SaveReadingButton
+          :key="post.slug"
+          :path="`${listPath}/${post.slug}`"
+          :title="post.title"
+        />
+        <Badge
+          v-if="post.category"
+          variant="secondary"
+        >
+          {{ post.category.name }}
+        </Badge>
+      </div>
+    </PublicPageHead>
+
+    <div class="mx-auto max-w-3xl space-y-6">
+      <figure
+        v-if="post.coverImageUrl"
+        class="marker-photo photo-whole"
+      >
+        <img
+          :src="post.coverImageUrl"
+          :alt="post.coverAltText ?? post.title"
+        />
+      </figure>
+
+      <SafePortalHtml :html="post.body" />
+
       <div
-        class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+        v-if="post.attachmentUrl"
+        class="marker-panel marker-panel--white p-4"
+      >
+        <a
+          :href="post.attachmentUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+        >
+          <Paperclip class="size-4" />
+          Unduh lampiran
+        </a>
+      </div>
+
+      <div
+        v-if="post.tags.length > 0"
+        class="flex flex-wrap items-center gap-2 rule-above pt-4"
       >
         <RouterLink
-          :to="listPath"
-          class="font-medium text-primary hover:underline"
+          v-for="tag in post.tags"
+          :key="tag.id"
+          :to="{ path: listPath, query: { tagSlug: tag.slug } }"
         >
-          {{ POST_TYPE_LABELS[post.type] }}
+          <Badge variant="outline">#{{ tag.name }}</Badge>
         </RouterLink>
-        <span aria-hidden="true">·</span>
-        <span>{{ formatDate(post.publishedAt, 'long') }}</span>
-        <span aria-hidden="true">·</span>
-        <span>{{ post.authorName }}</span>
       </div>
 
-      <h1 class="text-3xl font-bold tracking-tight">{{ post.title }}</h1>
-
-      <div
-        v-if="post.category"
-        class="flex flex-wrap gap-2"
-      >
-        <Badge variant="secondary">{{ post.category.name }}</Badge>
-      </div>
-    </header>
-
-    <figure
-      v-if="post.coverImageUrl"
-      class="overflow-hidden rounded-lg border"
-    >
-      <img
-        :src="post.coverImageUrl"
-        :alt="post.coverAltText ?? post.title"
-        class="w-full object-cover"
+      <ShareLinks
+        :key="post.slug"
+        :title="post.title"
       />
-    </figure>
 
-    <SafePortalHtml :html="post.body" />
-
-    <div
-      v-if="post.attachmentUrl"
-      class="rounded-md border p-4"
-    >
-      <a
-        :href="post.attachmentUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+      <section
+        v-if="related.length > 0"
+        class="rule-above grid gap-4 pt-6"
       >
-        <Paperclip class="size-4" />
-        Unduh lampiran
-      </a>
+        <h2 class="card-heading">Bacaan terkait</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <PostCard
+            v-for="item in related"
+            :key="item.id"
+            :post="item"
+          />
+        </div>
+      </section>
     </div>
-
-    <div
-      v-if="post.tags.length > 0"
-      class="flex flex-wrap items-center gap-2 border-t pt-4"
-    >
-      <RouterLink
-        v-for="tag in post.tags"
-        :key="tag.id"
-        :to="{ path: listPath, query: { tagSlug: tag.slug } }"
-      >
-        <Badge variant="outline">#{{ tag.name }}</Badge>
-      </RouterLink>
-    </div>
-
-    <section
-      v-if="related.length > 0"
-      class="space-y-4 border-t pt-6"
-    >
-      <h2 class="text-lg font-semibold">Bacaan terkait</h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <PostCard
-          v-for="item in related"
-          :key="item.id"
-          :post="item"
-        />
-      </div>
-    </section>
   </article>
 </template>

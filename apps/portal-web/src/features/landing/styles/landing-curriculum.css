@@ -1,0 +1,170 @@
+.curriculum-section {
+  background: white;
+}
+
+.curriculum-section .curriculum-inner,
+.curriculum-explorer {
+  gap: 1.375rem;
+}
+
+.curriculum-section .curriculum-state,
+.curriculum-notebook {
+  padding: 1.25rem 1.125rem 1.25rem clamp(2rem, 5.8vw, 5.25rem);
+  color: var(--landing-night);
+  margin-left: 1rem;
+}
+
+.curriculum-notebook > :first-child::before {
+  content: '';
+  position: absolute;
+  width: 2.625rem;
+  left: -1.25rem;
+  inset-block: 0.75rem;
+  pointer-events: none;
+  background: url('../assets/coretan-notebook-ring.svg') left top / 100% 2.5rem
+    no-repeat round;
+}
+
+.landing-page-shell .curriculum-section .marker-tabs {
+  margin-top: 0;
+}
+
+@media (min-width: 850px) {
+  .curriculum-section .subject-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+  }
+
+  .curriculum-section .subject-groups > :nth-child(even) {
+    padding-left: 2.5rem;
+  }
+}
+
+.curriculum-meta {
+  margin: 0.75rem 0 0;
+  line-height: 1.6;
+  color: var(--landing-ink);
+}
+.curriculum-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+}
+
+.explorer-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .explorer-toolbar {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+.curriculum-section .subject-groups > [data-slot='card'] {
+  background: transparent;
+  gap: 0.625rem;
+  padding-block: 0;
+}
+
+@media (min-width: 850px) {
+  .landing-page-shell
+    .curriculum-section
+    .subject-groups
+    > [data-slot='card']:nth-child(even) {
+    border-radius: 0;
+    background: url('../assets/rule-vertical.svg') left / 10px 100% no-repeat;
+  }
+}
+
+.landing-page-shell
+  .curriculum-section
+  .subject-groups
+  > [data-slot='card']::before,
+.landing-page-shell
+  .curriculum-section
+  .subject-groups
+  > [data-slot='card']::after {
+  content: none;
+}
+
+.curriculum-section
+  .subject-groups
+  :is([data-slot='card-header'], [data-slot='card-content']) {
+  padding-inline: 0;
+}
+
+.grade-curriculum-note {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: var(--landing-ink);
+}
+
+.panel-empty {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--landing-ink);
+}
+
+.panel-empty p {
+  margin: 0;
+}
+
+.subject-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.subject-list {
+  list-style: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  gap: 0.625rem 1rem;
+}
+
+.subject-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.subject-code {
+  min-width: 2.25rem;
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--landing-ink);
+}
+
+.subject-name {
+  font-size: 1rem;
+}
+
+.extra-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1.75rem 2.5rem;
+}
+
+.extra-name {
+  margin: 0;
+  font-family: var(--landing-display);
+  font-size: var(--type-inside-small);
+  font-weight: 400;
+}
+
+.extra-desc {
+  font-size: 1rem;
+  margin: 0.375rem 0 0;
+  line-height: 1.6;
+  color: var(--landing-ink);
+}

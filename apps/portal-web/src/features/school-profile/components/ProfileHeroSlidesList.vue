@@ -30,7 +30,7 @@ const emit = defineEmits<{
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <p class="text-control font-medium">
-          Foto Hero ({{ slides.length }} dari maks. 10)
+          Foto Keseharian ({{ slides.length }} dari maks. 10)
         </p>
         <p class="text-xs text-muted-foreground">
           Gunakan foto bawaan madrasah atau unggah foto kegiatan baru.
@@ -46,7 +46,7 @@ const emit = defineEmits<{
           class="size-4"
           aria-hidden="true"
         />
-        Tambah foto hero
+        Tambah foto
       </Button>
     </div>
 
@@ -54,8 +54,8 @@ const emit = defineEmits<{
       v-if="slides.length === 0"
       class="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground"
     >
-      Belum ada slide foto hero. Halaman publik menampilkan foto bawaan madrasah
-      sampai Anda menambahkan slide.
+      Belum ada foto keseharian. Halaman publik menampilkan foto bawaan madrasah
+      sampai Anda menambahkan foto.
     </p>
 
     <Card

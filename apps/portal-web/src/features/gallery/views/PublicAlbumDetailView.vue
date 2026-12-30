@@ -5,8 +5,10 @@ import { useRoute } from 'vue-router'
 import { NotFoundView } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import { ServiceRequestError } from '@/shared/api/clients'
+import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import AlbumLightboxModal from '../components/AlbumLightboxModal.vue'
 import { usePublicAlbumInfiniteQuery } from '../composables/useGallery'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
@@ -34,39 +36,36 @@ const lightboxIndex = ref<number | null>(null)
 
   <NotFoundView v-else-if="isNotFound" />
 
-  <div
+  <ServiceUnavailable
     v-else-if="albumQuery.isError.value || !album"
-    role="alert"
-    class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
-  >
-    Album sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
-  </div>
+    subject="Album"
+    message="Periksa koneksi internet, lalu coba lagi."
+    :retry="albumQuery.refetch"
+  />
 
   <div
     v-else
     class="space-y-6"
   >
-    <header class="space-y-2">
-      <h1 class="text-3xl font-semibold leading-tight tracking-tight">
-        {{ album.title }}
-      </h1>
-      <p class="text-sm text-muted-foreground">
-        {{ formatDate(album.eventDate, 'long') }} · {{ album.photoCount }} foto
-      </p>
-      <p
-        v-if="album.description"
-        class="text-muted-foreground"
-      >
-        {{ album.description }}
-      </p>
-    </header>
+    <PublicPageHead :title="album.title">
+      <template #lead>
+        <p class="page-facts">
+          <RouterLink to="/gallery">Galeri</RouterLink>
+          <span>{{ formatDate(album.eventDate, 'long') }}</span>
+          <span>{{ album.photoCount }} foto</span>
+        </p>
+      </template>
+      <p v-if="album.description">{{ album.description }}</p>
+    </PublicPageHead>
 
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+    <div
+      class="grid grid-cols-2 items-start gap-4 sm:grid-cols-3 lg:grid-cols-4"
+    >
       <button
         v-for="(photo, index) in photos"
         :key="photo.id"
         type="button"
-        class="overflow-hidden rounded-md"
+        class="photo-thumb marker-photo cursor-pointer"
         :aria-label="`Buka foto: ${photo.altText}`"
         @click="lightboxIndex = index"
       >
@@ -75,9 +74,6 @@ const lightboxIndex = ref<number | null>(null)
           :alt="photo.altText"
           loading="lazy"
           decoding="async"
-          width="400"
-          height="400"
-          class="aspect-square w-full bg-muted object-cover transition-transform hover:scale-105"
         />
       </button>
     </div>

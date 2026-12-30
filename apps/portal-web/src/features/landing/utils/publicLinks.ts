@@ -1,15 +1,17 @@
+import { sectionHref } from '../data/landingSections'
 import type {
   PublicSchoolProfile,
   SchoolIdentitySnapshot,
   SchoolProfileHeroSlide,
 } from '../types'
 
-export function admissionUrl(hostname: string): string {
+export function schoolAppUrl(app: string, hostname: string): string {
   const prefix = hostname.startsWith('dev-') ? 'dev-' : ''
-  return `https://${prefix}admission.mts241alikhlash.sch.id`
+  return `https://${prefix}${app}.mts241alikhlash.sch.id`
 }
 
-export const ADMISSION_URL = admissionUrl(window.location.hostname)
+export const ADMISSION_URL = schoolAppUrl('admission', window.location.hostname)
+export const GAMES_URL = schoolAppUrl('games', window.location.hostname)
 export const DEFAULT_MEDIA_BASE = '/portal/public/media'
 
 export const BUILT_IN_HERO_PATHS = [
@@ -31,6 +33,7 @@ const ROUTE_KEY_ALIASES: Record<string, string> = {
 
 export function normalizePublicHref(href: string, isExternal: boolean): string {
   if (isExternal) return safeActionUrl(href, '/')
+  if (href.startsWith('/#')) return sectionHref(href.slice(2))
   return ROUTE_KEY_ALIASES[href] ?? href
 }
 

@@ -1,22 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type {
-  SchoolAcademicSnapshot,
-  SchoolEmployeeSnapshot,
-  SchoolIdentitySnapshot,
-} from '../types'
+import type { SchoolAcademicSnapshot, SchoolIdentitySnapshot } from '../types'
 
 const props = withDefaults(
   defineProps<{
     identity?: SchoolIdentitySnapshot | null
     academic?: SchoolAcademicSnapshot | null
-    employee?: SchoolEmployeeSnapshot | null
     serviceHours?: string | null
   }>(),
   {
     identity: null,
     academic: null,
-    employee: null,
     serviceHours: null,
   },
 )
@@ -63,8 +57,6 @@ const identityRows = computed(() => {
   }
   return rows
 })
-
-const leadershipList = computed(() => props.employee?.leadership ?? [])
 </script>
 
 <template>
@@ -81,25 +73,6 @@ const leadershipList = computed(() => props.employee?.leadership ?? [])
           <dd>{{ row.value }}</dd>
         </div>
       </dl>
-    </div>
-
-    <div
-      v-if="leadershipList.length > 0"
-      class="leadership-card"
-    >
-      <h3 class="card-heading">Pimpinan Madrasah</h3>
-      <ul class="leadership-list">
-        <li
-          v-for="member in leadershipList"
-          :key="`${member.userId}-${member.positionName}`"
-          class="leadership-item"
-        >
-          <span class="leadership-name">
-            {{ member.name ?? 'Pimpinan Madrasah' }}
-          </span>
-          <span class="leadership-role">{{ member.positionName }}</span>
-        </li>
-      </ul>
     </div>
   </div>
 </template>

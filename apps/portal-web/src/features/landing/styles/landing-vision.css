@@ -1,0 +1,93 @@
+.vision-section {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 6vw, 5rem);
+  background: var(--landing-night);
+  color: white;
+  --landing-focus: var(--landing-saffron);
+  --button-quiet-face: white;
+  --button-quiet-text: white;
+}
+
+.vision-section :is(.section-lead, .sample-note) {
+  color: inherit;
+}
+
+.vision-gate {
+  width: min(100%, 35rem);
+  height: auto;
+  justify-self: center;
+}
+
+.vision-band {
+  cursor: pointer;
+  --vision-fill: var(--landing-saffron-light);
+}
+
+.vision-band path {
+  fill: var(--vision-fill);
+  stroke: var(--landing-night);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.vision-band--3 path {
+  stroke: white;
+}
+
+.vision-band--2 {
+  --vision-fill: #c9d9f6;
+}
+
+.vision-band--1 {
+  --vision-fill: white;
+}
+
+.vision-band--active,
+.vision-band:hover {
+  --vision-fill: var(--landing-saffron);
+}
+
+.vision-band text {
+  fill: var(--landing-night);
+  font: 400 26px var(--landing-display);
+  pointer-events: none;
+}
+
+.vision-lines {
+  margin-top: 1.5rem;
+}
+
+.vision-statement {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--landing-saffron-light);
+  font: 400 var(--type-inside)/1.25 var(--landing-display);
+}
+
+.vision-list {
+  margin: 0;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 900px) {
+  .vision-section {
+    grid-template-columns: minmax(0, 600fr) minmax(0, 560fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .vision-section {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .landing-page-shell .vision-section {
+    padding-bottom: 0;
+  }
+}

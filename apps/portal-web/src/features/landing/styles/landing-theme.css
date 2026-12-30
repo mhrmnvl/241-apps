@@ -1,0 +1,236 @@
+:root:has(.landing-page-shell) {
+  --landing-night: #1e3d76;
+  --landing-blue: #2f62c2;
+  --landing-ink: #1e3d76;
+  --landing-sky: #dbe6f8;
+  --landing-wash: #fcf8ea;
+  --landing-paper: #f4e7bc;
+  --landing-saffron: #ffd05a;
+  --landing-saffron-light: #f0da8c;
+  --landing-dawn: #fcf8ea;
+  --landing-mat: #0f5c4f;
+  --landing-leaf: #5e9c82;
+  --landing-gold: #a99d69;
+  --landing-wood: #5b3a29;
+  --landing-gold-ink: #6b6136;
+  --landing-line: rgba(18, 38, 79, 0.14);
+  --landing-field: #64748b;
+  --landing-focus: var(--landing-blue);
+  --landing-display: 'Lilita One', 'Arial Black', sans-serif;
+  --landing-body: Poppins, 'Century Gothic', Arial, sans-serif;
+  --landing-note: 'Caveat Brush', 'Segoe Print', cursive;
+  --marker-frame: url('../assets/marker-navy.svg');
+  --marker-focus: url('../assets/marker-blue.svg');
+  --marker-error: url('../assets/marker-error.svg');
+  --field-frame: url('../assets/input-navy-small.svg');
+  --field-focus: url('../assets/input-focus.svg');
+  --marker-photo: url('../assets/marker-photo.svg');
+  --marker-panel: url('../assets/marker-panel.svg');
+  --marker-offset: 3px;
+  --type-hero: 2.375rem;
+  --type-page: 2.25rem;
+  --type-part: 1.75rem;
+  --type-inside: 1.25rem;
+  --type-inside-small: 1.125rem;
+  --type-control: 0.9375rem;
+  --type-small: 0.875rem;
+  --landing-header-height: 48px;
+  --part-offset: 2rem;
+  --landing-opening-space: 2rem;
+  --section-space: 3rem;
+  --landing-gutter: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 80rem) / 2));
+  --radius: 0.75rem;
+  --control-h-xs: 2.75rem;
+  --control-h-sm: 2.75rem;
+  --control-h-md: 2.75rem;
+  --control-h-lg: 2.75rem;
+  --text-control: 0.875rem;
+  --text-label: 0.875rem;
+  --text-subheading: 1rem;
+  --icon-control: 1rem;
+  --primary: var(--landing-blue);
+  --primary-foreground: #ffffff;
+  --background: var(--landing-wash);
+  --secondary: var(--landing-sky);
+  --secondary-foreground: var(--landing-night);
+  --muted: var(--landing-paper);
+  --border: var(--landing-line);
+  --foreground: var(--landing-night);
+  --muted-foreground: var(--landing-ink);
+  --input: var(--landing-field);
+  --card: #ffffff;
+  --card-foreground: var(--landing-night);
+  --frame-line: color-mix(in oklab, var(--landing-sky) 86%, #1d3b73);
+  --button-face: var(--landing-blue);
+  --button-text: #ffffff;
+  --button-quiet-face: #ffffff;
+  --button-quiet-text: var(--landing-night);
+  font-synthesis-weight: none;
+  scroll-padding-top: 4rem;
+}
+:root[data-comfort~='contrast']:has(.landing-page-shell) {
+  --landing-ink: #1e3d76;
+  --landing-gold-ink: #3a3416;
+  --landing-line: #1e3d76;
+  --landing-field: #1e3d76;
+  --border: #1e3d76;
+}
+.landing-right {
+  --primary: var(--landing-mat);
+}
+.passport,
+.zone--read,
+.metrics-band,
+.gravity-section,
+.journey-section,
+.cta-section,
+.facilities-section,
+.stories-section,
+.library-section {
+  --landing-focus: var(--landing-saffron);
+  --marker-focus: url('../assets/marker-gold.svg');
+  --field-focus: url('../assets/input-gold.svg');
+  --foreground: #ffffff;
+  --muted-foreground: var(--landing-sky);
+  --primary: var(--landing-saffron-light);
+  --primary-foreground: var(--landing-night);
+  --secondary: rgba(255, 255, 255, 0.14);
+  --secondary-foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.14);
+  --border: rgba(255, 255, 255, 0.3);
+  --input: rgba(255, 255, 255, 0.7);
+  --card: color-mix(in oklab, var(--ground) 90%, #ffffff);
+  --card-foreground: #ffffff;
+  --frame-line: color-mix(in oklab, var(--ground) 76%, #ffffff);
+  --button-face: var(--landing-saffron);
+  --button-text: var(--landing-night);
+  --button-quiet-face: color-mix(in oklab, var(--ground) 84%, #ffffff);
+  --button-quiet-text: #ffffff;
+}
+
+.passport,
+.journey-section,
+.cta-section {
+  --ground: var(--landing-night);
+}
+
+.zone--read,
+.metrics-band,
+.gravity-section,
+.stories-section {
+  --ground: var(--landing-blue);
+}
+
+.facilities-section,
+.library-section {
+  --ground: var(--landing-mat);
+}
+
+.uniform-section,
+.achievements-section,
+.safety-section,
+.visit-section {
+  --secondary: #ffffff;
+}
+
+.landing-home-canvas {
+  --card: #f3f7fe;
+}
+
+.landing-home-canvas
+  :is(
+    .achievements-section,
+    .calendar-section,
+    .contact-section,
+    .curriculum-section,
+    .faq-section,
+    .play-section,
+    .safety-section,
+    .uniform-section,
+    .visit-section,
+    .zone--class,
+    .zone--learn,
+    .zone--make,
+    .zone--play
+  ) {
+  --card: #ffffff;
+}
+
+.achievements-section,
+.play-section,
+.safety-section,
+.uniform-section,
+.visit-section,
+.zone--learn,
+.zone--play {
+  --button-quiet-face: #ffffff;
+}
+
+.achievements-section,
+.play-section,
+.visit-section,
+.zone--play {
+  --frame-line: #ecd592;
+}
+
+.calendar-section,
+.contact-section,
+.curriculum-section,
+.morning-section,
+.structure-section,
+.vision-section {
+  --button-quiet-face: #cfdefa;
+}
+
+.zone--class {
+  --frame-line: color-mix(in oklab, var(--landing-mat) 72%, #000000);
+}
+
+:root:has(.landing-page-shell)
+  :is([data-slot='card-title'], [data-slot='dialog-title']) {
+  font-family: var(--landing-display);
+  font-weight: 400;
+}
+
+.landing-page-shell [data-slot='card-title'] {
+  font-size: var(--type-inside-small);
+  line-height: 1.2;
+}
+
+.landing-option {
+  justify-content: flex-start;
+  height: auto;
+  min-height: var(--control-h-md);
+  padding-block: 0.375rem;
+  white-space: normal;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  :root:has(.landing-page-shell) {
+    --landing-opening-space: 3rem;
+    --section-space: 3.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(.landing-page-shell) {
+    --marker-offset: 5px;
+    --field-frame: url('../assets/input-navy.svg');
+    --type-hero: 3.75rem;
+    --type-page: 3.5rem;
+    --type-part: 2.375rem;
+    --type-inside: 1.5rem;
+    --type-inside-small: 1.25rem;
+    --landing-header-height: 52px;
+    --control-h-xs: 2.625rem;
+    --control-h-sm: 2.625rem;
+    --control-h-md: 2.625rem;
+    --control-h-lg: 2.625rem;
+  }
+}
+
+.landing-page-shell .marker-chip[aria-pressed='true'] {
+  --button-face: var(--landing-blue);
+  --button-text: #ffffff;
+}

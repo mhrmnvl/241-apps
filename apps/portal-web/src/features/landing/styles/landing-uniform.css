@@ -1,0 +1,84 @@
+.uniform-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  clip-path: inset(-3rem 0 0);
+  background: var(--landing-wash);
+}
+
+.uniform-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 1.5rem;
+}
+
+.uniform-copy .section-head {
+  margin: 0;
+}
+
+.uniform-drawing {
+  margin-inline: calc(-1 * var(--landing-gutter));
+  overflow: hidden;
+}
+
+.uniform-figure {
+  --uniform-scarf-shade: color-mix(in srgb, var(--uniform-scarf) 88%, black);
+  display: block;
+  width: 170%;
+  height: auto;
+  margin-left: -27.5%;
+  overflow: visible;
+}
+
+.uniform-notes {
+  display: none;
+  fill: var(--landing-night);
+  font: 400 1.75rem var(--landing-note);
+  text-anchor: end;
+}
+
+.uniform-answer {
+  margin-top: 1rem;
+}
+
+.uniform-name {
+  margin: 0;
+  font: 400 var(--type-inside)/1.15 var(--landing-display);
+}
+
+.uniform-text {
+  margin: 0.5rem 0 0;
+  max-width: 30rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 1080px) {
+  .uniform-display {
+    position: relative;
+  }
+
+  .uniform-drawing {
+    margin-inline: 0;
+    overflow: visible;
+  }
+
+  .uniform-figure {
+    width: 112.5%;
+    margin-left: -6.25%;
+  }
+
+  .uniform-notes {
+    display: block;
+  }
+
+  .uniform-answer {
+    position: absolute;
+    top: 39%;
+    left: 80.5%;
+    width: 19.5%;
+    margin: 0;
+  }
+}

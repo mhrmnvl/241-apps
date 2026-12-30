@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { LABEL_ABOVE_KEY } from '@mts241alikhlash/ui/form'
+import { computed, provide } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import {
+  LandingComfortPanel,
   LandingFooter,
   LandingHeader,
+  LanternNotice,
   usePublicSchoolProfileQuery,
 } from '@/features/landing'
 import '@/features/landing/styles/landing.css'
 import { usePublicNavigationQuery } from '@/features/page'
+
+provide(LABEL_ABOVE_KEY, true)
 
 const route = useRoute()
 const navQuery = usePublicNavigationQuery()
@@ -30,13 +35,16 @@ const profile = computed(() => profileQuery.data.value ?? null)
     <LandingHeader
       :nav-items="publicNav"
       :profile="profile"
-    />
+      :has-pill="route.name !== 'public-brochure'"
+    >
+      <template #tools>
+        <LandingComfortPanel />
+      </template>
+    </LandingHeader>
 
     <main
       id="main-content"
-      :class="
-        isFullBleed ? 'flex-1' : 'mx-auto w-full max-w-5xl flex-1 px-4 py-6'
-      "
+      :class="['flex-1', { 'public-page': !isFullBleed }]"
     >
       <RouterView />
     </main>
@@ -45,5 +53,7 @@ const profile = computed(() => profileQuery.data.value ?? null)
       :nav-items="publicNav"
       :identity="profile?.identity ?? null"
     />
+
+    <LanternNotice />
   </div>
 </template>

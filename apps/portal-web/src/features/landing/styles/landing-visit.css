@@ -1,0 +1,172 @@
+.visit-section {
+  background-color: var(--landing-wash);
+}
+
+.visit-layout {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .visit-layout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+
+.visit-choices {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.visit-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.visit-group legend {
+  margin-bottom: 0.625rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.visit-days {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 36rem;
+}
+
+.visit-day {
+  display: grid;
+  gap: 0.125rem;
+  justify-items: center;
+  padding: 0.75rem 0;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.visit-day strong {
+  font-family: var(--landing-display);
+  font-size: var(--type-inside);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.visit-ticket {
+  align-self: start;
+}
+
+.visit-ticket p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.landing-page-shell .visit-ticket::after {
+  z-index: -1;
+  border-image: url('../assets/coretan-visit-ticket.svg') 24 fill / 24px stretch;
+}
+.visit-ticket .visit-plan {
+  margin-bottom: 1.5rem;
+  font-family: var(--landing-display);
+  font-size: var(--type-inside);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.visit-section {
+  display: grid;
+  grid-template-columns: minmax(0, 746fr) minmax(0, 480fr);
+  gap: 1.5rem clamp(1rem, 5vw, 4rem);
+}
+.visit-section .section-head {
+  grid-area: 1 / 1;
+}
+.visit-section .visit-layout {
+  display: contents;
+}
+.visit-choices {
+  grid-area: 2 / 1;
+}
+.visit-section .visit-ticket {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  background: transparent;
+  color: var(--landing-night);
+  box-shadow: none;
+  isolation: isolate;
+}
+.landing-page-shell .visit-ticket::after {
+  z-index: -1;
+  border-image: url('../assets/coretan-visit-ticket.svg') 24 fill / 24px stretch;
+}
+.visit-ticket .visit-plan {
+  font-size: var(--type-inside);
+}
+.visit-plan + * {
+  background: url('../assets/rule-dashed.svg') top left / 72px 7px repeat-x;
+  padding-top: 1rem;
+}
+.visit-days {
+  max-width: none;
+  gap: 1rem;
+  margin-inline: -0.5rem;
+  padding: 0.375rem 5rem 0.75rem 0.5rem;
+  overflow-x: auto;
+  scroll-padding-inline: 0.5rem 5rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  mask: linear-gradient(to right, #000000 calc(100% - 5rem), transparent);
+}
+.landing-page-shell .visit-day {
+  --button-face: var(--landing-paper);
+  --button-text: var(--landing-night);
+  --marker-offset: 0px;
+  flex: 0 0 6.25rem;
+  scroll-snap-align: start;
+}
+.landing-page-shell .visit-day[aria-pressed='true'] {
+  --button-face: var(--landing-saffron);
+  --marker-offset: 3px;
+  font-weight: 600;
+}
+.visit-section [data-slot='slider-track'] {
+  background: #9db6e4;
+}
+@media (max-width: 767px) {
+  .visit-days {
+    padding-right: 2.5rem;
+    scroll-padding-inline: 0.5rem 2.5rem;
+    mask-image: linear-gradient(
+      to right,
+      #000000 calc(100% - 2.5rem),
+      transparent
+    );
+  }
+  .visit-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visit-section .section-head,
+  .visit-choices,
+  .visit-section .visit-ticket {
+    grid-area: auto;
+  }
+}
+
+@media (min-width: 1000px) {
+  .visit-choices {
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+  .visit-group:first-child {
+    grid-column: 1 / -1;
+  }
+  .visit-choices .explorer-tabs {
+    gap: 1.25rem;
+  }
+  .visit-group [data-slot='button'] {
+    padding: 0.5rem 0.625rem;
+  }
+}

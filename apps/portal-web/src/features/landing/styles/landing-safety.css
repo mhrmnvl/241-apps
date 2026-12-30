@@ -1,0 +1,65 @@
+.safety-section {
+  display: grid;
+  grid-template-columns: minmax(0, 720fr) minmax(0, 470fr);
+  gap: 1.25rem clamp(1rem, 6vw, 5.625rem);
+  align-items: start;
+  background: var(--landing-sky);
+}
+.safety-section .section-head {
+  grid-area: 1 / 1;
+}
+.safety-section > .marker-tabs {
+  grid-area: 2 / 1;
+}
+.safety-section .safety-layout {
+  display: contents;
+}
+.safety-section > .marker-tabs {
+  margin: 0.25rem 0 0.75rem;
+}
+.safety-steps {
+  grid-area: 3 / 1;
+  margin: 0;
+  list-style: decimal;
+  padding-left: 1.875rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.safety-steps li {
+  padding-left: 0.35rem;
+  margin-block: 0.5rem;
+}
+.safety-steps li::marker {
+  font: 400 var(--type-inside) var(--landing-display);
+}
+.safety-help {
+  grid-area: 1 / 2 / span 3;
+  --button-quiet-text: #ffffff;
+  --button-face: var(--landing-saffron-light);
+  --button-text: var(--landing-night);
+  --landing-focus: var(--landing-saffron);
+  --marker-frame: url('../assets/marker-white.svg');
+  align-self: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  color: #ffffff;
+}
+.safety-help p {
+  margin: 0.75rem 0;
+  font-size: 1rem;
+}
+.safety-help .safety-number {
+  margin: 0;
+  font: 400 clamp(4rem, 9vw, 7.5rem)/0.95 var(--landing-display);
+  color: var(--landing-saffron-light);
+}
+@media (max-width: 900px) {
+  .safety-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .safety-section .section-head,
+  .safety-section > .marker-tabs,
+  .safety-steps,
+  .safety-help {
+    grid-area: auto;
+  }
+}

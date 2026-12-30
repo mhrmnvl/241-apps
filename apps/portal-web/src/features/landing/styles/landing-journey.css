@@ -1,0 +1,130 @@
+.journey-section {
+  position: relative;
+  clip-path: inset(-3rem 0 0);
+  background: var(--landing-paper);
+  --button-face: var(--landing-blue);
+  --button-text: white;
+  --landing-focus: var(--landing-blue);
+}
+
+.journey-section .journey-road {
+  margin-top: 1.5rem;
+}
+
+.journey-road {
+  position: relative;
+  display: grid;
+  gap: 0;
+  min-height: 19.875rem;
+  padding-block: 0 0.75rem;
+  background: url('../assets/coretan-journey-road-mobile.svg') left top / 62px
+    100% no-repeat;
+}
+
+.journey-stop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3.5rem;
+  min-height: var(--control-h-md);
+  padding: 0 0 0 0.75rem;
+  color: inherit;
+  font: 400 var(--type-inside-small)/1.25 var(--landing-display);
+  text-align: left;
+  cursor: pointer;
+}
+
+.journey-stop:nth-child(even) {
+  padding-left: 2.25rem;
+  gap: 2rem;
+}
+
+.journey-dot {
+  flex: none;
+  width: 1.25rem;
+  aspect-ratio: 1;
+  background: url('../assets/marker-round.svg') center / 100% 100% no-repeat
+    var(--landing-saffron-light);
+  mask: var(--fill-round) center / 100% 100% no-repeat;
+}
+
+.journey-stop[aria-current] .journey-dot,
+.journey-stop:hover .journey-dot {
+  background-color: var(--landing-saffron);
+  scale: 1.5;
+}
+
+.journey-summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 3.25rem;
+  margin-top: 1.5rem;
+}
+
+.journey-story {
+  max-width: 45rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.journey-section .lantern--journey {
+  top: -4.75rem;
+  right: 1.25rem;
+  bottom: auto;
+}
+
+.journey-story p {
+  margin: 0;
+}
+
+.journey-title {
+  margin: 0 0 0.25rem;
+  font: 400 var(--type-inside)/1.25 var(--landing-display);
+}
+
+@media (min-width: 900px) {
+  .journey-road {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: 11.5rem;
+    padding: 0;
+    background: none;
+  }
+
+  .journey-road::before {
+    content: '';
+    position: absolute;
+    inset: 0 -100%;
+    background: url('../assets/coretan-journey-road.svg') center / 100% 100%
+      no-repeat;
+    pointer-events: none;
+  }
+
+  .journey-section .lantern--journey {
+    position: relative;
+    inset: auto;
+    margin-left: auto;
+  }
+
+  .journey-stop,
+  .journey-stop:nth-child(even) {
+    align-self: start;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.125rem;
+    padding: 0 0.25rem;
+    margin-top: 6.8125rem;
+    text-align: center;
+  }
+
+  .journey-stop:nth-child(even) {
+    flex-direction: column-reverse;
+    margin-top: 0.3125rem;
+  }
+
+  .journey-dot {
+    width: 1.625rem;
+  }
+}

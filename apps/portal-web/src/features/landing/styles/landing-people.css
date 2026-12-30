@@ -1,0 +1,124 @@
+.people-section {
+  background: var(--landing-wash);
+}
+
+.people-grid {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0.875rem;
+}
+
+.person-expanded {
+  grid-column: 1 / -1;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: var(--control-h-md);
+  text-align: center;
+  cursor: pointer;
+}
+
+.person-arch {
+  display: grid;
+  place-items: center;
+  width: clamp(4.25rem, 10vw, 8.5rem);
+  aspect-ratio: 161 / 181;
+  background: var(--portrait-frame) center / contain no-repeat;
+  --portrait-frame: url('../assets/coretan-portrait-arch.svg');
+}
+
+.people-grid li:nth-child(3n) .person-arch {
+  --portrait-frame: url('../assets/coretan-portrait-oval.svg');
+}
+
+.people-grid li:nth-child(3n + 1) .person-arch {
+  --portrait-frame: url('../assets/coretan-portrait-rectangle.svg');
+}
+
+.person:hover .person-name {
+  text-decoration: underline;
+}
+
+.person-initials {
+  font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1 var(--landing-display);
+}
+
+.person-message {
+  padding: 1.5rem 1.375rem;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.person-name {
+  font: 400 var(--type-inside-small)/1.25 var(--landing-display);
+}
+
+.person-role {
+  font-size: 1rem;
+}
+
+@media (min-width: 1000px) {
+  .people-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .person-expanded {
+    grid-column: auto;
+  }
+
+  .people-grid .person-expanded .person-arch {
+    width: 100%;
+    min-height: 9.5rem;
+    aspect-ratio: auto;
+    align-items: start;
+    background: url('../assets/coretan-portrait-message.svg') center / 100% 100%
+      no-repeat;
+  }
+}
+
+@media (max-width: 999px) {
+  .person-expanded .person {
+    align-items: flex-start;
+    text-align: left;
+    position: relative;
+    isolation: isolate;
+    padding: 1rem;
+  }
+
+  .person-expanded .person::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 22px solid transparent;
+    border-image: url('../assets/marker-fill-yellow.svg') 22 fill / 22px / 6px
+      stretch;
+  }
+
+  .person-expanded .person::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 26px solid transparent;
+    border-image: var(--marker-panel) 26 / 26px / 6px stretch;
+  }
+
+  .people-grid .person-expanded .person-arch {
+    width: auto;
+    aspect-ratio: auto;
+    background: none;
+  }
+
+  .person-message {
+    padding: 0 0 0.5rem;
+  }
+}

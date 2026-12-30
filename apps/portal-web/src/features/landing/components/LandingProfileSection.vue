@@ -2,11 +2,11 @@
 import { computed } from 'vue'
 import type {
   SchoolAcademicSnapshot,
-  SchoolEmployeeSnapshot,
   SchoolIdentitySnapshot,
   SchoolProfileEditorial,
 } from '../types'
 import { DEFAULT_MEDIA_BASE } from '../utils/publicLinks'
+import { unbroken } from '../utils/unbroken'
 import LandingIdentityColumn from './LandingIdentityColumn.vue'
 import LandingStoryColumn from './LandingStoryColumn.vue'
 
@@ -15,31 +15,34 @@ const props = withDefaults(
     editorial: SchoolProfileEditorial
     identity?: SchoolIdentitySnapshot | null
     academic?: SchoolAcademicSnapshot | null
-    employee?: SchoolEmployeeSnapshot | null
     mediaUrlBase?: string
     mediaUrls?: Record<string, string>
   }>(),
   {
     identity: null,
     academic: null,
-    employee: null,
     mediaUrlBase: DEFAULT_MEDIA_BASE,
   },
 )
 
-const hasAnyEditorial = computed(() => {
-  const about = props.editorial.about
-  const missions = about.missions ?? []
-  const highlights = props.editorial.highlights ?? []
-  return (
-    Boolean(about.principalGreetingBody?.trim()) ||
-    Boolean(about.vision?.trim()) ||
-    missions.length > 0 ||
-    Boolean(about.history?.trim()) ||
-    Boolean(about.accreditation) ||
-    highlights.length > 0
-  )
+const editorialSections = computed(() => {
+  const { about, highlights } = props.editorial
+  return [
+    {
+      title: 'Sambutan Kepala Madrasah',
+      exists: about.principalGreetingBody?.trim(),
+    },
+    { title: 'Sejarah Madrasah', exists: about.history?.trim() },
+    { title: 'Akreditasi', exists: about.accreditation },
+    { title: 'Program Unggulan', exists: highlights?.length },
+  ]
 })
+const pendingEditorial = computed(() =>
+  editorialSections.value.filter(({ exists }) => !exists),
+)
+const hasAnyEditorial = computed(() =>
+  editorialSections.value.some(({ exists }) => exists),
+)
 </script>
 
 <template>
@@ -49,32 +52,36 @@ const hasAnyEditorial = computed(() => {
     aria-labelledby="profile-section-heading"
   >
     <div class="profile-inner">
-      <div class="profile-header">
-        <p class="profile-kicker">Identitas &amp; Profil Resmi</p>
+      <div class="profile-introduction">
         <h2
           id="profile-section-heading"
-          class="profile-heading"
+          class="landing-heading"
         >
-          Mengenal {{ identity?.name ?? 'MTs Persis 241 Al-Ikhlash' }}
+          Mengenal {{ unbroken(identity?.name ?? 'MTs Persis 241 Al-Ikhlash') }}
         </h2>
-      </div>
-
-      <div
-        class="profile-grid"
-        :class="{ 'profile-grid--split': hasAnyEditorial }"
-      >
-        <LandingIdentityColumn
-          :identity="identity"
-          :academic="academic"
-          :employee="employee"
-          :service-hours="editorial.about.serviceHours ?? null"
-        />
 
         <LandingStoryColumn
           v-if="hasAnyEditorial"
           :editorial="editorial"
           :media-url-base="mediaUrlBase"
           :media-urls="mediaUrls"
+        />
+        <div
+          v-for="{ title } in pendingEditorial"
+          :key="title"
+          class="profile-pending"
+        >
+          <h3 class="editorial-heading">{{ title }}</h3>
+          <p>Belum diisi</p>
+        </div>
+      </div>
+      <div
+        class="profile-identity marker-panel marker-panel--white marker-frame"
+      >
+        <LandingIdentityColumn
+          :identity="identity"
+          :academic="academic"
+          :service-hours="editorial.about.serviceHours ?? null"
         />
       </div>
     </div>

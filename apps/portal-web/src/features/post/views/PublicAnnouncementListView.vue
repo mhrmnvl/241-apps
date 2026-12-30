@@ -10,7 +10,10 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import PagePagination from '@/shared/components/PagePagination.vue'
+import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import { usePublicPostsListQuery } from '../composables/usePublicPosts'
+import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const scope = useQueryState(
   'scope',
@@ -39,24 +42,21 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 12)
 
 <template>
   <div class="space-y-6">
-    <header class="space-y-1">
-      <h1 class="text-2xl font-semibold tracking-tight">Pengumuman</h1>
-      <p class="text-sm text-muted-foreground">
-        Pengumuman resmi dari MTs Persis 241 Al-Ikhlash.
-      </p>
-    </header>
+    <PublicPageHead title="Pengumuman">
+      <p>Pengumuman resmi dari MTs Persis 241 Al-Ikhlash.</p>
+    </PublicPageHead>
 
-    <div class="flex items-center gap-2">
+    <div class="explorer-tabs items-center">
       <Button
         :variant="scope === 'active' ? 'default' : 'outline'"
-        size="sm"
+        :aria-pressed="scope === 'active'"
         @click="selectScope('active')"
       >
         Berlaku
       </Button>
       <Button
         :variant="scope === 'archive' ? 'default' : 'outline'"
-        size="sm"
+        :aria-pressed="scope === 'archive'"
         @click="selectScope('archive')"
       >
         Arsip
@@ -70,21 +70,21 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 12)
       Memuat…
     </p>
 
-    <div
+    <ServiceUnavailable
       v-else-if="postsQuery.isError.value"
-      role="alert"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
-    >
-      Pengumuman sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
-    </div>
+      subject="Pengumuman"
+      message="Periksa koneksi internet, lalu coba lagi."
+      :retry="postsQuery.refetch"
+    />
 
-    <div
-      v-else-if="items.length === 0"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
+    <Empty v-else-if="items.length === 0"
+      ><EmptyHeader
+        ><EmptyTitle>
+          Belum ada pengumuman
+          {{ scope === 'active' ? 'yang berlaku.' : 'di arsip.' }}
+        </EmptyTitle></EmptyHeader
+      ></Empty
     >
-      Belum ada pengumuman
-      {{ scope === 'active' ? 'yang berlaku.' : 'di arsip.' }}
-    </div>
 
     <template v-else>
       <div class="space-y-3">
@@ -92,7 +92,7 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 12)
           v-for="item in items"
           :key="item.id"
           :to="`/announcements/${item.slug}`"
-          class="block rounded-lg border p-4 transition-colors hover:border-primary/50"
+          class="link-card flex flex-col gap-2 px-6 py-4"
         >
           <div class="flex flex-wrap items-center gap-2">
             <Badge
@@ -107,12 +107,12 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 12)
             >
               {{ item.category.name }}
             </Badge>
-            <span class="text-xs text-muted-foreground">
+            <span class="text-sm text-muted-foreground">
               {{ formatDate(item.publishedAt, 'long') }}
             </span>
           </div>
-          <h2 class="mt-2 font-semibold leading-snug">{{ item.title }}</h2>
-          <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
+          <h2 class="card-heading">{{ item.title }}</h2>
+          <p class="line-clamp-2 text-sm text-muted-foreground">
             {{ item.summary }}
           </p>
         </RouterLink>
