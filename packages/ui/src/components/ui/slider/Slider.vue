@@ -12,11 +12,15 @@ import {
 } from 'reka-ui'
 
 const props = defineProps<
-  SliderRootProps & { class?: HTMLAttributes['class'] }
+  SliderRootProps & {
+    class?: HTMLAttributes['class']
+    label?: string
+    valueText?: string
+  }
 >()
 const emits = defineEmits<SliderRootEmits>()
 
-const delegatedProps = reactiveOmit(props, 'class')
+const delegatedProps = reactiveOmit(props, 'class', 'label', 'valueText')
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
@@ -52,6 +56,8 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-for="(_, key) in values"
       :key="key"
       data-slot="slider-thumb"
+      :aria-label="props.label"
+      :aria-valuetext="props.valueText"
       :data-vertical="props.orientation === 'vertical' ? '' : undefined"
       class="border-ring ring-ring/30 relative size-3 rounded-md border bg-white transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-2 focus-visible:ring-2 focus-visible:outline-hidden active:ring-2 block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
     />

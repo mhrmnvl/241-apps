@@ -6,7 +6,7 @@ export { default as FormLabel } from './FormLabel.vue'
 export { default as FormMessage } from './FormMessage.vue'
 export { default as FloatingField } from './FloatingField.vue'
 export { default as FloatingLabelField } from './FloatingLabelField.vue'
-export { FORM_ITEM_INJECTION_KEY } from './injectionKeys'
+export { FORM_ITEM_INJECTION_KEY, LABEL_ABOVE_KEY } from './injectionKeys'
 export type { FormValue } from './injectionKeys'
 export { useForm } from './useForm'
 export type {
