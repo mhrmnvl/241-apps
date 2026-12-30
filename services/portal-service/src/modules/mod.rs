@@ -5,6 +5,7 @@ pub(crate) mod homepage;
 pub mod media;
 pub mod pages;
 pub mod posts;
+pub(crate) mod prayer_calendar;
 pub mod school_profile;
 pub(crate) mod taxonomy;
 
@@ -19,5 +20,6 @@ pub fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(agenda::AgendaApi::openapi());
     doc.merge(pages::PagesApi::openapi());
     doc.merge(school_profile::SchoolProfileApi::openapi());
+    doc.merge(prayer_calendar::PrayerCalendarApi::openapi());
     doc.merge(homepage::HomepageApi::openapi());
 }

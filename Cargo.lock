@@ -1838,6 +1838,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
+name = "persis-times"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fbb057184094bd4c00ce6dc941a6d8ed24f4575d579311ccdcf4b65887b3e047"
+
+[[package]]
 name = "phc"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1922,6 +1928,7 @@ dependencies = [
  "axum",
  "jiff",
  "jiff-sqlx",
+ "persis-times",
  "reqwest",
  "serde",
  "serde_json",

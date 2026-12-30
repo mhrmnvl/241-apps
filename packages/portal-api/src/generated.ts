@@ -820,6 +820,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portal/public/prayer-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_prayer_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/public/school-profile": {
         parameters: {
             query?: never;
@@ -1466,6 +1482,15 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_PrayerCalendarDto: {
+            data: {
+                hijriMonths: components["schemas"]["HijriMonthDto"][];
+                prayer?: components["schemas"]["PrayerPlaceDto"] | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_PublicGalleryAlbumDetailDto: {
             data: {
                 coverImageUrl?: string | null;
@@ -1903,6 +1928,14 @@ export interface components {
         HealthStatusDetail: {
             status: string;
         };
+        HijriMonthDto: {
+            /** Format: int32 */
+            month: number;
+            /** Format: date */
+            startDate: string;
+            /** Format: int32 */
+            year: number;
+        };
         HomepageItemDto: components["schemas"]["PostSummaryDto"] | components["schemas"]["AgendaSummaryDto"] | components["schemas"]["AlbumSummaryDto"];
         HomepageResponseDto: {
             sections: components["schemas"]["HomepageSectionDto"][];
@@ -2321,6 +2354,31 @@ export interface components {
         };
         /** @enum {string} */
         PostType: "BERITA" | "ARTIKEL" | "PENGUMUMAN";
+        PrayerCalendarDto: {
+            hijriMonths: components["schemas"]["HijriMonthDto"][];
+            prayer?: components["schemas"]["PrayerPlaceDto"] | null;
+        };
+        PrayerDayDto: {
+            /** @example 15:19 */
+            asr: string;
+            /** Format: date */
+            date: string;
+            /** @example 11:52 */
+            dhuhr: string;
+            /** @example 04:10 */
+            fajr: string;
+            /** @example 19:25 */
+            isha: string;
+            /** @example 18:08 */
+            maghrib: string;
+            /** @example 05:32 */
+            sunrise: string;
+        };
+        PrayerPlaceDto: {
+            days: components["schemas"]["PrayerDayDto"][];
+            /** Format: double */
+            qiblaBearing: number;
+        };
         PublicGalleryAlbumDetailDto: {
             coverImageUrl?: string | null;
             description?: string | null;
@@ -4599,6 +4657,26 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    handle_get_prayer_calendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PrayerCalendarDto"];
+                };
+            };
+            503: components["responses"]["Unavailable"];
         };
     };
     handle_get_public_profile: {

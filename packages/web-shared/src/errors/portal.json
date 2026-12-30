@@ -31,6 +31,7 @@
   "POST_NOT_DELETED": "Konten tidak dalam status terhapus.",
   "POST_NOT_FOUND": "Konten tidak ditemukan.",
   "POST_RESTORE_EXPIRED": "Konten yang dihapus lebih dari 30 hari tidak dapat dipulihkan.",
+  "PRAYER_CALENDAR_UNAVAILABLE": "Waktu salat dan kalender Hijriah belum dapat ditampilkan.",
   "PROFILE_MEDIA_NOT_FOUND": "Media profil tidak ditemukan.",
   "PUBLISH_TIME_IN_PAST": "Waktu jadwal publikasi harus setelah waktu sekarang.",
   "SLIDE_IMAGE_REQUIRED": "Setiap slide wajib memiliki gambar.",

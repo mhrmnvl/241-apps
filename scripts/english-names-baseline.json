@@ -47,7 +47,8 @@
       "siswa_id",
       "siswa_nis",
       "siswa_nisn"
-    ]
+    ],
+    "services/portal-service": ["waktu_salat_harian_ihtiyath"]
   },
   "frozen": {}
 }

@@ -58,6 +58,7 @@ hmac = "0.13"
 http = "1"
 jiff = { version = "1", features = ["serde", "tzdb-bundle-always"] }
 jiff-sqlx = { version = "1", features = ["postgres"] }
+persis-times = "0.2.0"
 rand = { version = "0.10", default-features = false, features = ["std", "std_rng", "sys_rng", "thread_rng"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "query", "form", "rustls"] }
 rust_xlsxwriter = { version = "0.107", default-features = false }

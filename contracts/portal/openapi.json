@@ -1690,6 +1690,48 @@
         ],
         "type": "object"
       },
+      "ApiResponse_PrayerCalendarDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "hijriMonths": {
+                "items": {
+                  "$ref": "#/components/schemas/HijriMonthDto"
+                },
+                "type": "array"
+              },
+              "prayer": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PrayerPlaceDto"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "hijriMonths"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_PublicGalleryAlbumDetailDto": {
         "properties": {
           "data": {
@@ -3310,6 +3352,30 @@
         ],
         "type": "object"
       },
+      "HijriMonthDto": {
+        "properties": {
+          "month": {
+            "format": "int32",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "year": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "startDate",
+          "month",
+          "year"
+        ],
+        "type": "object"
+      },
       "HomepageItemDto": {
         "oneOf": [
           {
@@ -4848,6 +4914,91 @@
           "PENGUMUMAN"
         ],
         "type": "string"
+      },
+      "PrayerCalendarDto": {
+        "properties": {
+          "hijriMonths": {
+            "items": {
+              "$ref": "#/components/schemas/HijriMonthDto"
+            },
+            "type": "array"
+          },
+          "prayer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrayerPlaceDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "hijriMonths"
+        ],
+        "type": "object"
+      },
+      "PrayerDayDto": {
+        "properties": {
+          "asr": {
+            "example": "15:19",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "dhuhr": {
+            "example": "11:52",
+            "type": "string"
+          },
+          "fajr": {
+            "example": "04:10",
+            "type": "string"
+          },
+          "isha": {
+            "example": "19:25",
+            "type": "string"
+          },
+          "maghrib": {
+            "example": "18:08",
+            "type": "string"
+          },
+          "sunrise": {
+            "example": "05:32",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "fajr",
+          "sunrise",
+          "dhuhr",
+          "asr",
+          "maghrib",
+          "isha"
+        ],
+        "type": "object"
+      },
+      "PrayerPlaceDto": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PrayerDayDto"
+            },
+            "type": "array"
+          },
+          "qiblaBearing": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "qiblaBearing",
+          "days"
+        ],
+        "type": "object"
       },
       "PublicGalleryAlbumDetailDto": {
         "properties": {
@@ -9514,6 +9665,31 @@
         ],
         "tags": [
           "Portal Public Posts"
+        ]
+      }
+    },
+    "/portal/public/prayer-calendar": {
+      "get": {
+        "operationId": "handle_get_prayer_calendar",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PrayerCalendarDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "tags": [
+          "Portal Public Prayer Calendar"
         ]
       }
     },

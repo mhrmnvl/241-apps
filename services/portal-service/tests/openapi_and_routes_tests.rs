@@ -30,7 +30,7 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 const HTTP_METHODS: [&str; 7] = ["get", "post", "put", "patch", "delete", "head", "options"];
 
-const EXPECTED_OPERATIONS: [(&str, &str); 82] = [
+const EXPECTED_OPERATIONS: [(&str, &str); 83] = [
     ("get", "/health"),
     ("post", "/files/upload"),
     ("get", "/files"),
@@ -74,6 +74,7 @@ const EXPECTED_OPERATIONS: [(&str, &str); 82] = [
     ("post", "/portal/albums/{id}/publish"),
     ("post", "/portal/albums/{id}/unpublish"),
     ("get", "/portal/public/albums"),
+    ("get", "/portal/public/prayer-calendar"),
     ("get", "/portal/public/albums/{slug}"),
     ("get", "/portal/agenda"),
     ("post", "/portal/agenda"),
