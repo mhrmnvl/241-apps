@@ -227,7 +227,14 @@ describe('academic menuConfig', () => {
     ])
     expect(
       filteredSections.value[0]?.items[0]?.items?.map((i) => i.url),
-    ).toEqual(['/learning/teaching-assignment', '/learning/lesson'])
+    ).toEqual([
+      '/learning/teaching-assignment',
+      '/learning/lesson',
+      '/schedule',
+    ])
+    expect(filteredSections.value[0]?.items[0]?.items?.at(-1)?.title).toBe(
+      'Lihat Jadwal',
+    )
     expect(
       filteredSections.value[1]?.items[0]?.items?.map((i) => i.url),
     ).toEqual(['/academic/my/schedule'])

@@ -1,5 +1,5 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -39,7 +39,7 @@ export function useStudentCreateForm() {
   const canReadOccupations = computed(() => can('occupations.read'))
   const canReadProfiles = computed(() => can('users.read'))
 
-  const { values, validateField, setFieldValue } = useForm({
+  const { values, meta, validateField, setFieldValue } = useForm({
     validationSchema: toTypedSchema(studentCreateSchema),
     initialValues: {
       name: '',
@@ -74,6 +74,16 @@ export function useStudentCreateForm() {
     income: '',
     isPrimary: index === 0,
   }))
+
+  const saved = ref(false)
+  const hasChanges = computed(
+    () =>
+      !saved.value &&
+      (meta.value.dirty ||
+        hasAddress.value ||
+        parents.value.length > 0 ||
+        address.value.country !== 'Indonesia'),
+  )
 
   const wizard = useMultiStepForm<FieldName>({
     steps: STEPS,
@@ -174,6 +184,7 @@ export function useStudentCreateForm() {
           isPrimary: parent.isPrimary,
         })),
       })
+      saved.value = true
       void queryClient.invalidateQueries({ queryKey: queryKeys.students })
       toast.success('Siswa baru berhasil disimpan.')
       void router.push(
@@ -195,6 +206,7 @@ export function useStudentCreateForm() {
     steps: STEPS,
     ...wizard,
     values,
+    hasChanges,
     updateField,
     address,
     hasAddress,

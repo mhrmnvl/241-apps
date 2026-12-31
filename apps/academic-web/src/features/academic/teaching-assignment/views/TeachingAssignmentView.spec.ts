@@ -209,6 +209,28 @@ describe('TeachingAssignmentView', () => {
     expect(wrapper.text()).toContain('Tidak ada penugasan untuk guru')
   })
 
+  it('shows all assignments when an officer also has their own assignments', async () => {
+    const item = (name: string) => ({
+      id: name,
+      subject: { id: name, name },
+      classroom: { id: 'class', code: 'VII A', grade: { name: 'VII' } },
+      semester: { id: 'term', academicYear: { name: '2026/2027' } },
+    })
+    api.listMinePage.mockResolvedValue({
+      ...emptyPage,
+      data: [item('Matematika')],
+    })
+    api.listPage.mockResolvedValue({
+      ...emptyPage,
+      data: [item('Matematika'), item('Bahasa Indonesia')],
+    })
+    const { wrapper } = await mountView([
+      'teaching-assignments.read',
+      'teaching-assignments.read-own',
+    ])
+    expect(wrapper.get('table').text()).toContain('Bahasa Indonesia')
+  })
+
   it('has no teacher search for a teacher who sees only the own list', async () => {
     const { wrapper } = await mountView(
       ['teaching-assignments.read-own'],

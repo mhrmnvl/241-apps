@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { Loader2, Plus, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import { PageCard } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import TimeSlotManageTable from '../components/TimeSlotManageTable.vue'
@@ -32,6 +33,10 @@ const tableRef = ref<InstanceType<typeof TimeSlotManageTable> | null>(null)
       :can-edit="can('time-slots.update')"
       :can-delete="can('time-slots.delete')"
     />
+
+    <template #dialogs>
+      <UnsavedChangesDialog :has-changes="Boolean(tableRef?.hasChanges)" />
+    </template>
 
     <template
       v-if="can('time-slots.update')"

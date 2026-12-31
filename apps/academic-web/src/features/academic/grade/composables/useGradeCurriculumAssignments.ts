@@ -1,6 +1,6 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
@@ -37,10 +37,15 @@ export function useGradeCurriculumAssignments(
     enabled: isEnabled,
   })
 
-  const curriculaQuery = useQuery({
-    queryKey: [...CURRICULA_QUERY_KEY, 'all'],
-    queryFn: () => curriculumApi.list(),
-    enabled: isEnabled,
+  const academicYears = computed(() => yearsQuery.data.value ?? [])
+  const curriculaQueries = useQueries({
+    queries: computed(() =>
+      academicYears.value.map((year) => ({
+        queryKey: [...CURRICULA_QUERY_KEY, year.id],
+        queryFn: () => curriculumApi.list(year.id),
+        enabled: isEnabled.value,
+      })),
+    ),
   })
 
   const assignmentsQuery = useQuery({
@@ -59,12 +64,13 @@ export function useGradeCurriculumAssignments(
   })
 
   const pendingCurriculum = ref<Record<string, string>>({})
-  const savingCurriculum = ref<Record<string, boolean>>({})
+  const saveError = ref<string | null>(null)
 
   watch(
     () => [open(), gradeId()] as const,
     () => {
       pendingCurriculum.value = {}
+      saveError.value = null
     },
   )
 
@@ -96,14 +102,7 @@ export function useGradeCurriculumAssignments(
     pendingCurriculum.value = next
   }
 
-  async function saveCurriculum(academicYearId: string) {
-    const target = pendingCurriculum.value[academicYearId]
-    if (target === undefined) return
-
-    savingCurriculum.value = {
-      ...savingCurriculum.value,
-      [academicYearId]: true,
-    }
+  async function saveCurriculum(academicYearId: string, target: string) {
     try {
       if (target === NO_CURRICULUM) {
         const existing = assignmentByAY.value[academicYearId]
@@ -123,40 +122,51 @@ export function useGradeCurriculumAssignments(
       await queryClient.invalidateQueries({
         queryKey: GRADE_ACADEMIC_YEARS_QUERY_KEY,
       })
+      return true
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(
-          error,
-          target === NO_CURRICULUM
-            ? 'Gagal menghapus penetapan kurikulum.'
-            : 'Gagal menetapkan kurikulum.',
-        ),
+      saveError.value = readServiceError(
+        error,
+        target === NO_CURRICULUM
+          ? 'Gagal menghapus penetapan kurikulum.'
+          : 'Gagal menetapkan kurikulum.',
       )
-    } finally {
-      savingCurriculum.value = {
-        ...savingCurriculum.value,
-        [academicYearId]: false,
-      }
+      return false
     }
+  }
+
+  async function saveAssignments() {
+    saveError.value = null
+    if (!canUpdateAssignments.value) return true
+    for (const [yearId, target] of Object.entries(pendingCurriculum.value)) {
+      if (hasPending(yearId) && !(await saveCurriculum(yearId, target)))
+        return false
+    }
+    return true
   }
 
   return {
     canReadAssignments,
     canUpdateAssignments,
-    academicYears: computed(() => yearsQuery.data.value ?? []),
-    curricula: computed(() => curriculaQuery.data.value ?? []),
+    academicYears,
+    curricula: curriculaQueries,
+    loadFailed: computed(
+      () =>
+        yearsQuery.isError.value ||
+        assignmentsQuery.isError.value ||
+        curriculaQueries.value.some((query) => query.isError),
+    ),
     isLoading: computed(
       () =>
         isEnabled.value &&
         (yearsQuery.isPending.value ||
-          curriculaQuery.isPending.value ||
+          curriculaQueries.value.some((query) => query.isPending) ||
           assignmentsQuery.isPending.value),
     ),
-    savingCurriculum,
+    saveError,
     currentValue,
     hasPending,
     setPending,
     clearPending,
-    saveCurriculum,
+    saveAssignments,
   }
 }

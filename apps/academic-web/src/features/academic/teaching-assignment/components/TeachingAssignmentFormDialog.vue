@@ -13,10 +13,8 @@ import {
   teachingAssignmentFormSchema,
 } from '../schemas/teachingAssignmentSchema'
 import type { TeachingAssignmentFormValues } from '../schemas/teachingAssignmentSchema'
-import type {
-  TeachingAssignment,
-  TeachingAssignmentSubjectOption,
-} from '../types'
+import type { TeachingAssignment } from '../types'
+import { useAssignableSubjects } from '../composables/useAssignableSubjects'
 import TeachingAssignmentFormFields from './TeachingAssignmentFormFields.vue'
 
 const props = withDefaults(
@@ -24,7 +22,6 @@ const props = withDefaults(
     open: boolean
     employees: EmployeeRosterItem[]
     canReadEmployees: boolean
-    subjects: TeachingAssignmentSubjectOption[]
     classrooms: Classroom[]
     semesters: Semester[]
     editData?: TeachingAssignment | null
@@ -50,13 +47,6 @@ const employeeOptions = computed<ComboboxOption[]>(() =>
   props.employees.map((emp) => ({
     value: emp.id,
     label: emp.name ?? emp.nip ?? emp.id,
-  })),
-)
-
-const subjectOptions = computed<ComboboxOption[]>(() =>
-  (locked.value ? [locked.value.subject] : props.subjects).map((sub) => ({
-    value: sub.id,
-    label: sub.code ? `${sub.name} (${sub.code})` : sub.name,
   })),
 )
 
@@ -89,9 +79,47 @@ const fallbackEmployeeLabel = computed(
   () => props.editData?.employee?.user?.profile.name ?? '',
 )
 
-const { handleSubmit, resetForm } = useForm({
+const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   validationSchema: teachingAssignmentFormSchema,
   initialValues: initialTeachingAssignmentFormValues(),
+})
+
+const { subjects, ready, failed, blocked } = useAssignableSubjects(
+  () => props.open && !locked.value,
+  () =>
+    props.semesters.find((semester) => semester.id === values.semesterId)
+      ?.academicYearId ??
+    (values.semesterId === props.editData?.semesterId
+      ? props.editData?.semester.academicYear.id
+      : undefined),
+  () =>
+    values.classroomIds.flatMap((id) => {
+      const classroom =
+        props.classrooms.find((item) => item.id === id) ??
+        (props.editData?.classroomId === id
+          ? props.editData.classroom
+          : undefined)
+      return classroom ? [classroom.gradeId] : []
+    }),
+)
+
+const subjectOptions = computed<ComboboxOption[]>(() =>
+  (locked.value ? [locked.value.subject] : subjects.value).map((sub) => ({
+    value: sub.id,
+    label: sub.code ? `${sub.name} (${sub.code})` : sub.name,
+  })),
+)
+
+watch([subjects, ready], () => {
+  if (
+    props.open &&
+    !locked.value &&
+    ready.value &&
+    values.subjectId &&
+    !subjects.value.some((subject) => subject.id === values.subjectId)
+  ) {
+    setFieldValue('subjectId', '')
+  }
 })
 
 watch(
@@ -134,7 +162,7 @@ function confirmSave() {
     submit-label="Simpan"
     submitting-label="Menyimpan..."
     :submitting="submitting"
-    :submit-disabled="!isEditing && !canReadEmployees"
+    :submit-disabled="(!isEditing && !canReadEmployees) || (!locked && blocked)"
     @update:open="emit('update:open', $event)"
     @submit="onSubmit"
   >
@@ -150,12 +178,14 @@ function confirmSave() {
       :submitting="submitting"
     />
     <Alert
-      v-if="errorMessage"
+      v-if="errorMessage || (!locked && failed)"
       variant="destructive"
       role="alert"
     >
       <AlertCircle class="size-4" />
-      <AlertDescription>{{ errorMessage }}</AlertDescription>
+      <AlertDescription>{{
+        errorMessage ?? 'Daftar mata pelajaran gagal dimuat.'
+      }}</AlertDescription>
     </Alert>
   </FormDialog>
   <ConfirmDialog

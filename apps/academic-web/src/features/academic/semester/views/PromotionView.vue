@@ -17,6 +17,7 @@ const {
   selectedTargetYear,
   isChoosingYears,
   selectedClass,
+  tableRevision,
   defaultPassingScore,
   recommendations,
   recommendationsError,
@@ -72,6 +73,7 @@ const {
 
     <PromotionStudentTable
       v-else
+      :key="tableRevision"
       :recommendations="recommendations"
       :is-loading="isLoadingRecommendations"
       :target-classrooms="targetClassrooms"

@@ -1,5 +1,6 @@
 pub(crate) mod batch_repo;
 mod batch_ta_repo;
+pub(super) mod conflicts;
 pub(crate) mod internal_queries;
 pub(crate) mod place_repo;
 pub(crate) mod schedule_queries;

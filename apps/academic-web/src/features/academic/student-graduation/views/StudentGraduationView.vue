@@ -53,7 +53,7 @@ const studentById = computed(
 )
 
 const academicYearOptions = computed(() =>
-  academicYearFilterOptions(academicYears.value),
+  academicYearFilterOptions(academicYears.value, 'all'),
 )
 
 const columns = computed(() =>

@@ -134,9 +134,16 @@ watch(isFormOpen, (open) => {
     >
       <template #filters>
         <SelectFilter
-          v-model="selectedAcademicYearId"
+          :model-value="
+            academicYears.some(
+              (year) => year.isActive && year.id === selectedAcademicYearId,
+            )
+              ? ''
+              : selectedAcademicYearId
+          "
           label="Tahun Ajaran"
           :options="academicYearOptions"
+          @update:model-value="selectedAcademicYearId = $event"
         />
       </template>
       <template #empty>

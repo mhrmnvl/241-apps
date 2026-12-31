@@ -198,7 +198,6 @@ watch(isFormOpen, (open) => {
         v-model:open="isFormOpen"
         :employees="state.employees.value"
         :can-read-employees="state.canReadEmployees.value"
-        :subjects="state.subjects.value"
         :classrooms="state.classrooms.value"
         :semesters="state.semesters.value"
         :edit-data="editingItem"

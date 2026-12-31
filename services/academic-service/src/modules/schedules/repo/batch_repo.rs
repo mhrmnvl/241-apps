@@ -5,8 +5,8 @@ use uuid::Uuid;
 use super::batch_ta_repo::{
     resolve_active_semester_tx, resolve_ta_tx, validate_classroom_and_slots_tx,
 };
+use super::conflicts::{find_slot_conflict_tx, lock_schedule_teacher_changes_tx};
 use super::place_repo::place_schedule_tx;
-use super::{CONFLICT_SELECT, LIVE_SCHEDULE_PREDICATE, ScheduleConflictRow};
 use crate::modules::schedules::domain::schedule_dto::ScheduleConflictInfo;
 use crate::modules::schedules::domain::schedule_inputs::{
     BatchScheduleLessonInput, ValidatedBatchUpsertSchedule,
@@ -17,31 +17,6 @@ pub(crate) enum BatchOutcome {
     Committed(i64),
     ClassroomConflict(ScheduleConflictInfo),
     TeacherConflict(ScheduleConflictInfo),
-}
-
-async fn find_conflict_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    column: &'static str,
-    entity_id: Uuid,
-    semester_id: Uuid,
-    time_slot_id: Uuid,
-    day: Day,
-) -> Result<Option<ScheduleConflictInfo>, AppError> {
-    let sql = format!(
-        "{CONFLICT_SELECT}
-         WHERE {LIVE_SCHEDULE_PREDICATE}
-           AND ta.{column} = $1 AND ta.semester_id = $2
-           AND sch.time_slot_id = $3 AND sch.day = $4
-         LIMIT 1"
-    );
-    let row: Option<ScheduleConflictRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(entity_id)
-        .bind(semester_id)
-        .bind(time_slot_id)
-        .bind(day.as_str())
-        .fetch_optional(&mut **tx)
-        .await?;
-    row.map(ScheduleConflictRow::into_info).transpose()
 }
 
 async fn soft_delete_classroom_day_tx(
@@ -81,7 +56,7 @@ async fn apply_lesson_tx(
         lesson.teaching_assignment_id,
     )
     .await?;
-    if let Some(clash) = find_conflict_tx(
+    if let Some(clash) = find_slot_conflict_tx(
         tx,
         "classroom_id",
         classroom_id,
@@ -93,7 +68,7 @@ async fn apply_lesson_tx(
     {
         return Ok(Some(BatchOutcome::ClassroomConflict(clash)));
     }
-    if let Some(clash) = find_conflict_tx(
+    if let Some(clash) = find_slot_conflict_tx(
         tx,
         "employee_id",
         ta.employee_id,
@@ -115,6 +90,7 @@ pub(crate) async fn upsert_day_tx(
     input: &ValidatedBatchUpsertSchedule,
 ) -> Result<BatchOutcome, AppError> {
     let mut tx = pool.begin().await?;
+    lock_schedule_teacher_changes_tx(&mut tx, false).await?;
     let sem = resolve_active_semester_tx(&mut tx).await?;
     let lock_key = format!("schedule-batch:{}:{}", sem.id, input.day.as_str());
     sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")

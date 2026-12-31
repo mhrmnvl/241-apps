@@ -33,6 +33,7 @@ export function usePromotionWorkflow() {
   const targetAcademicYearId = ref('')
   const isChoosingYears = ref(false)
   const selectedClass = ref('')
+  const tableRevision = ref(0)
   const studentDecisions = ref<PromotionStudentDecision[]>([])
 
   const derived = computed(() => derivePromotionYears(academicYears.value))
@@ -194,6 +195,13 @@ export function usePromotionWorkflow() {
     canExecute,
     previewRows,
     ...mutations,
+    tableRevision,
+    handleDone: () => {
+      selectedClass.value = ''
+      studentDecisions.value = []
+      tableRevision.value++
+      mutations.handleDone()
+    },
     onDecisionsUpdate: (decisions: PromotionStudentDecision[]) => {
       studentDecisions.value = decisions
     },

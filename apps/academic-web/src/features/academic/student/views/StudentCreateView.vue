@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import {
   AddressFields,
   PersonFields,
@@ -22,6 +23,7 @@ const {
   next,
   back,
   values,
+  hasChanges,
   updateField,
   address,
   hasAddress,
@@ -92,4 +94,5 @@ function handleUpdateParent(
       :parents="parents"
     />
   </StepFormCard>
+  <UnsavedChangesDialog :has-changes="hasChanges" />
 </template>

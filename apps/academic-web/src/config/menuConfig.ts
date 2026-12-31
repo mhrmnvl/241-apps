@@ -99,6 +99,7 @@ export const academicMenuSections: MenuSection[] = [
           },
           sub('Jam Pelajaran', '/learning/time-slot', 'time-slots.update'),
           sub('Jadwal Pelajaran', '/learning/lesson', 'schedules.read'),
+          sub('Lihat Jadwal', '/schedule', 'schedules.read'),
         ],
       },
     ],

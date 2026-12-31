@@ -3,6 +3,9 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::{TeachingAssignmentRow, queries, scope};
+use crate::modules::schedules::{
+    ScheduleConflictInfo, find_replacement_conflict_tx, lock_schedule_teacher_changes_tx,
+};
 use crate::modules::teaching_assignments::domain::{
     SKIP_ALREADY_ASSIGNED, SkippedClassroomDto, ValidatedCreateTeachingAssignment,
     ValidatedUpdateTeachingAssignment,
@@ -101,9 +104,18 @@ pub(crate) async fn update(
     id: Uuid,
     input: &ValidatedUpdateTeachingAssignment,
     today: jiff::civil::Date,
-) -> Result<TeachingAssignmentRow, AppError> {
+) -> Result<Result<TeachingAssignmentRow, ScheduleConflictInfo>, AppError> {
     let mut tx = pool.begin().await?;
+    if input.employee_id.is_some() {
+        lock_schedule_teacher_changes_tx(&mut tx, true).await?;
+    }
     scope::check_change(&mut tx, id, today, Some(input)).await?;
+    if let Some(employee_id) = input.employee_id
+        && let Some(conflict) = find_replacement_conflict_tx(&mut tx, id, employee_id).await?
+    {
+        tx.rollback().await?;
+        return Ok(Err(conflict));
+    }
     sqlx::query(
         "UPDATE teaching_assignments
          SET employee_id = COALESCE($2, employee_id),
@@ -133,7 +145,7 @@ pub(crate) async fn update(
         .await?
         .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     tx.commit().await?;
-    Ok(row)
+    Ok(Ok(row))
 }
 
 pub(crate) async fn soft_delete(
