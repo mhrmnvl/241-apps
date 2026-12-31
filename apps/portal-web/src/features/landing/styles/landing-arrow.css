@@ -1,0 +1,91 @@
+.landing-page-shell :has(> .choice-arrow) {
+  position: relative;
+  isolation: isolate;
+}
+
+.choice-arrow {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--arrow-ink, var(--landing-blue));
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.landing-page-shell .arrow-room {
+  padding-right: 3rem;
+}
+
+@media (max-width: 767px) {
+  .choice-arrow {
+    stroke-width: 5;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .choice-arrow--new .choice-arrow-line {
+    animation: draw-arrow 0.3s ease-out;
+  }
+
+  .choice-arrow--new :is(.choice-arrow-head, .choice-arrow-bracket) {
+    animation: show-arrow-head 0.3s ease-out;
+  }
+
+  .choice-arrow--again .choice-arrow-line {
+    animation-name: draw-arrow-again;
+  }
+
+  .choice-arrow--again :is(.choice-arrow-head, .choice-arrow-bracket) {
+    animation-name: show-arrow-head-again;
+  }
+}
+
+@keyframes draw-arrow {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes show-arrow-head {
+  0%,
+  70% {
+    opacity: 0;
+  }
+}
+
+@keyframes draw-arrow-again {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes show-arrow-head-again {
+  0%,
+  70% {
+    opacity: 0;
+  }
+}
+
+@media print {
+  .choice-arrow {
+    display: none;
+  }
+}

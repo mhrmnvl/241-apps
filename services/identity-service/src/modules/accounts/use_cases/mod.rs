@@ -5,4 +5,5 @@ pub mod lookup;
 pub mod provision;
 pub mod reset_passwords;
 pub mod set_active;
+pub mod take_back;
 pub mod update_profile;

@@ -50,6 +50,8 @@ pub(crate) struct SubjectDto {
     pub id: Uuid,
     pub code: Option<String>,
     pub name: String,
+    pub group_id: Option<Uuid>,
+    pub sort_order: i32,
     #[serde(rename = "_count")]
     pub count: SubjectCountDto,
     pub teaching_assignments: Vec<SubjectTeachingAssignmentDto>,
@@ -61,6 +63,8 @@ impl SubjectDto {
             id: record.id,
             code: record.code,
             name: record.name,
+            group_id: record.group_id,
+            sort_order: record.sort_order,
             count: SubjectCountDto {
                 teaching_assignments: 0,
             },
@@ -75,6 +79,8 @@ pub(crate) struct SubjectRecordDto {
     pub id: Uuid,
     pub code: Option<String>,
     pub name: String,
+    pub group_id: Option<Uuid>,
+    pub sort_order: i32,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
@@ -96,12 +102,14 @@ pub(crate) struct PagedSubjects {
 pub(crate) struct CreateSubjectInput {
     pub name: String,
     pub code: Option<String>,
+    pub group_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedCreateSubject {
     pub name: String,
     pub code: Option<String>,
+    pub group_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
@@ -111,12 +119,16 @@ pub(crate) struct UpdateSubjectInput {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub code: PatchField<String>,
+    #[serde(default)]
+    #[schema(value_type = Option<Uuid>)]
+    pub group_id: PatchField<Uuid>,
 }
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedUpdateSubject {
     pub name: Option<String>,
     pub code: PatchField<String>,
+    pub group_id: PatchField<Uuid>,
 }
 
 fn validate_name(raw: &str) -> Result<String, AppError> {
@@ -165,6 +177,7 @@ impl CreateSubjectInput {
         Ok(ValidatedCreateSubject {
             name: validate_name(&self.name)?,
             code: validate_optional_code(self.code)?,
+            group_id: self.group_id,
         })
     }
 }
@@ -174,6 +187,7 @@ impl UpdateSubjectInput {
         Ok(ValidatedUpdateSubject {
             name: self.name.as_deref().map(validate_name).transpose()?,
             code: validate_patch_code(self.code)?,
+            group_id: self.group_id,
         })
     }
 }
@@ -189,6 +203,7 @@ mod tests {
         let created = CreateSubjectInput {
             name: "  Matematika  ".to_owned(),
             code: Some("   ".to_owned()),
+            group_id: None,
         }
         .validate()?;
         assert_eq!(created.name, "Matematika");

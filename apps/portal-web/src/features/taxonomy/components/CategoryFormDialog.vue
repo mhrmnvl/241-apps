@@ -109,7 +109,7 @@ const onSubmit = handleSubmit((form) => {
     <FloatingField
       v-slot="{ componentField }"
       name="slug"
-      label="Slug (opsional)"
+      label="Slug"
     >
       <FormControl>
         <Input
@@ -123,7 +123,7 @@ const onSubmit = handleSubmit((form) => {
     <FloatingField
       v-slot="{ componentField }"
       name="description"
-      label="Deskripsi (opsional)"
+      label="Deskripsi"
     >
       <FormControl>
         <Textarea

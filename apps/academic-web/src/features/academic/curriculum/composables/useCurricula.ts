@@ -71,13 +71,18 @@ export function useCurricula(academicYearId: Ref<string>) {
     )
   }
 
-  async function deleteCurriculum(id: string): Promise<boolean> {
+  async function deleteCurriculum(
+    id: string,
+    showError = (message: string) => {
+      toast.error(message)
+    },
+  ): Promise<boolean> {
     try {
       await deleteMutation.mutateAsync(id)
       toast.success('Kurikulum berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal menghapus kurikulum.'))
+      showError(readServiceError(error, 'Gagal menghapus kurikulum.'))
       return false
     }
   }

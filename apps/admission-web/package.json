@@ -28,6 +28,7 @@
     "@mts241alikhlash/admission-api": "workspace:*",
     "@mts241alikhlash/identity-api": "workspace:*",
     "@mts241alikhlash/platform": "workspace:*",
+    "@mts241alikhlash/portal-api": "workspace:*",
     "@mts241alikhlash/ui": "workspace:*",
     "@mts241alikhlash/web-shared": "workspace:*",
     "@tanstack/vue-query": "catalog:",

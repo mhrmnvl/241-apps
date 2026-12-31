@@ -113,6 +113,16 @@ pub(crate) async fn update(
     Ok(enriched)
 }
 
-pub(crate) async fn delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    commands::soft_delete(pool, id).await
+pub(crate) async fn delete(state: &AcademicState, id: Uuid) -> Result<(), AppError> {
+    if state
+        .student_lookup
+        .count_enrollments_by_classroom(id)
+        .await?
+        > 0
+    {
+        return Err(
+            AppError::conflict("CLASSROOM_NOT_DELETABLE").with("dependent", "ENROLLED_STUDENTS")
+        );
+    }
+    commands::soft_delete(&state.pool, id).await
 }

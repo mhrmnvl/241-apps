@@ -116,6 +116,25 @@ function press(role: 'menuitem' | 'button', label: string) {
   return flushPromises()
 }
 
+it('keeps a refusal visible in the delete dialog until dismissed', async () => {
+  const wrapper = mountCell({
+    onDelete: ({ setError }: { setError?: (message: string) => void }) =>
+      setError?.('Kelas masih memiliki siswa.'),
+  })
+  await openMenu(wrapper)
+  await press('menuitem', 'Hapus')
+  await press('button', 'Hapus')
+  expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(
+    'Kelas masih memiliki siswa.',
+  )
+  await press('button', 'Batal')
+  await openMenu(wrapper)
+  await press('menuitem', 'Hapus')
+  expect(
+    document.querySelector('[role="alertdialog"]')?.textContent,
+  ).not.toContain('Kelas masih memiliki siswa.')
+})
+
 it('asks the question of an item before it runs', async () => {
   const approve = vi.fn()
   const wrapper = mountCell({

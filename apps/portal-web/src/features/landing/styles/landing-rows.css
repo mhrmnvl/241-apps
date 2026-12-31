@@ -1,0 +1,58 @@
+.sliding-row {
+  --row-gap: 1.25rem;
+  --row-side: 0.5rem;
+  display: flex;
+  gap: var(--row-gap);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  scroll-padding-inline: 3rem;
+
+  & > * {
+    flex: none;
+  }
+}
+
+.row-hint {
+  position: sticky;
+  z-index: 1;
+  right: calc(-1 * var(--row-side));
+  align-self: stretch;
+  width: 0;
+  margin-left: calc(-1 * var(--row-gap));
+  cursor: pointer;
+}
+
+.row-hint--before {
+  right: calc(100% + var(--row-side) - 3rem);
+}
+
+.row-hint::before,
+.row-hint::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 3rem;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--row-face, white) 55%
+  );
+}
+
+.row-hint::after {
+  background: var(--row-ink, var(--landing-night));
+  mask: url('../assets/marker-next.svg') right 0.5rem center / 1rem 1.5rem
+    no-repeat;
+}
+
+.row-hint--before::before,
+.row-hint--before::after {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sliding-row {
+    scroll-behavior: smooth;
+  }
+}

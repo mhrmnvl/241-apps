@@ -3,8 +3,7 @@ mod common;
 mod helpers;
 
 use assessment_service::clients::academic_lookup::{
-    AcademicSettingSummary, StudentAchievement, SubjectPlacementRef, SubjectSummary,
-    TeachingAssignmentDetail,
+    AcademicSettingSummary, StudentAchievement, SubjectPlacementRef, TeachingAssignmentDetail,
 };
 use assessment_service::openapi::build_openapi_document;
 use axum::http::StatusCode;
@@ -63,7 +62,6 @@ struct FixtureIds {
     room_empty: Uuid,
     sub_mtk: Uuid,
     sub_qh: Uuid,
-    sub_sunda: Uuid,
     sub_custom: Uuid,
     ta_mtk: Uuid,
     ta_qh: Uuid,
@@ -92,7 +90,6 @@ impl FixtureIds {
             room_empty: Uuid::new_v4(),
             sub_mtk: Uuid::new_v4(),
             sub_qh: Uuid::new_v4(),
-            sub_sunda: Uuid::new_v4(),
             sub_custom: Uuid::new_v4(),
             ta_mtk: Uuid::new_v4(),
             ta_qh: Uuid::new_v4(),
@@ -210,22 +207,20 @@ fn populate_enrollments_and_profiles(world: &mut HomeroomWorld, ids: &FixtureIds
 }
 
 fn populate_layouts_and_achievements(world: &mut HomeroomWorld, ids: &FixtureIds) {
-    world.subject_layouts.insert(
-        ids.grade_id,
-        vec![SubjectPlacementRef {
-            subject_id: ids.sub_sunda,
-            parent_label: Some("Muatan Lokal".to_owned()),
-            sort_order: 10,
-        }],
-    );
-    world.subjects.insert(
-        ids.sub_sunda,
-        SubjectSummary {
-            id: ids.sub_sunda,
-            code: Some("SND".to_owned()),
-            name: "Bahasa Sunda".to_owned(),
-        },
-    );
+    for (sort_order, (subject_id, label)) in (1..).zip([
+        (ids.sub_qh, Some("Pendidikan Agama Islam")),
+        (ids.sub_mtk, None),
+        (ids.sub_custom, Some("Mapel Kepesantrenan")),
+    ]) {
+        world.subject_places.insert(
+            subject_id,
+            SubjectPlacementRef {
+                subject_id,
+                parent_label: label.map(str::to_owned),
+                sort_order,
+            },
+        );
+    }
     world.achievements.insert(
         ids.sem_odd,
         vec![StudentAchievement {
@@ -811,11 +806,11 @@ async fn ledger_reads_only_latest_submissions_orders_subjects_ranks_and_print_he
         .collect();
     assert_eq!(
         subject_names,
-        vec!["Al-Qur'an Hadits", "Matematika", "Bahasa Sunda"]
+        vec!["Al-Qur'an Hadits", "Matematika", "Nahwu Shorof"]
     );
     assert_eq!(data["subjects"][0]["group"], "Pendidikan Agama Islam");
     assert!(data["subjects"][1]["group"].is_null());
-    assert_eq!(data["subjects"][2]["group"], "Muatan Lokal");
+    assert_eq!(data["subjects"][2]["group"], "Mapel Kepesantrenan");
     assert_ledger_students(data, fx.sub_custom)
 }
 
@@ -929,6 +924,9 @@ async fn assert_homeroom_and_subject_print(fx: &Fixture, class_url: &str) -> Tes
     assert_eq!(st_hr, StatusCode::OK);
     let hr_subs = hr_body["data"]["subjects"].as_array().ok_or("subjects")?;
     assert_eq!(hr_subs.len(), 3);
+    let places = &hr_body["data"]["subjectPlacements"];
+    assert_eq!(places[0]["subjectId"], fx.sub_qh.to_string());
+    assert_eq!(places[2]["parentLabel"], "Mapel Kepesantrenan");
     let qh = hr_subs
         .iter()
         .find(|s| s["subjectId"] == fx.sub_qh.to_string())

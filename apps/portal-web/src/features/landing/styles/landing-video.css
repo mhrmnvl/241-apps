@@ -1,0 +1,42 @@
+.video-section {
+  --landing-ink: #ffffff;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: clamp(1rem, 8vw, 9rem);
+  background: var(--landing-night);
+  color: #ffffff;
+}
+.video-slot {
+  position: relative;
+  max-width: 45rem;
+}
+.video-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.video-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.video-section .section-head {
+  overflow-wrap: anywhere;
+}
+.video-section .video-play {
+  --button-face: var(--landing-saffron-light);
+  --button-text: var(--landing-night);
+  --landing-focus: var(--landing-saffron);
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+}
+@media (max-width: 767px) {
+  .video-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}

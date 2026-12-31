@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::shared::conduct_words::default_conduct_words;
-use crate::shared::report_card_layout::{ArrangeableSubject, ArrangedEntry};
+use crate::shared::report_card_layout::{ArrangeableSubject, ArrangedEntry, SubjectPlacementDto};
 use crate::shared::types::{
     CocurricularLevel, PredicateLetter, PredicateWord, PrintSchoolHeader, SignersDto,
 };
@@ -187,5 +187,6 @@ pub struct ReportCardPrintDataDto {
     pub is_even_semester: bool,
     pub settings: ReportCardFormatSettingsDto,
     pub signers: SignersDto,
+    pub subject_placements: Vec<SubjectPlacementDto>,
     pub students: Vec<PrintedStudentDto>,
 }

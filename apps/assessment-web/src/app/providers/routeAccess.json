@@ -5,6 +5,12 @@
     "student-scores.read": "student-score-grading /assessment/items/1/grade",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
+  "/assessment/empty-teaching-assignments": {
+    "no session": "login /login?redirect=/assessment/empty-teaching-assignments",
+    "no permission": "dashboard /dashboard",
+    "teaching-assignments.delete": "empty-teaching-assignments /assessment/empty-teaching-assignments",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
   "/assessment/tasks": {
     "no session": "login /login?redirect=/assessment/tasks",
     "no permission": "dashboard /dashboard",

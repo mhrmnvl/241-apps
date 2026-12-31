@@ -3,7 +3,7 @@ import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestPlugins } from '@/test/testUtils'
-import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
+import { LANDING_DEFAULTS } from '@/test/landingDefaults'
 import * as landingAdminApi from '../api/landingAdminApi'
 import LandingSettingsView from './LandingSettingsView.vue'
 
@@ -42,15 +42,8 @@ describe('LandingSettingsView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     vi.spyOn(landingAdminApi, 'getLandingDraft').mockResolvedValue({
-      sections: {
-        hero: LANDING_DEFAULTS.hero,
-        life: null,
-        info: null,
-        steps: null,
-        faq: null,
-        stories: null,
-        closing: null,
-      },
+      sections: LANDING_DEFAULTS,
+      defaults: LANDING_DEFAULTS,
       hasUnpublishedChanges: true,
       publishedAt: null,
     })

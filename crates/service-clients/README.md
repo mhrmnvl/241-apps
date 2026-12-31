@@ -5,10 +5,11 @@ One typed client per service that other services call. A service never builds th
 | Client             | Used by                                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
 | `AcademicClient`   | admission, assessment, correspondence, counseling, exam, finance, employee, library, portal, student |
-| `AdmissionClient`  | finance                                                                                              |
+| `AdmissionClient`  | finance, portal                                                                                      |
 | `AssessmentClient` | exam, student                                                                                        |
 | `EmployeeClient`   | academic, assessment, correspondence, counseling, exam, finance, library, portal                     |
 | `IdentityClient`   | admission, assessment, correspondence, counseling, exam, finance, employee, portal, student          |
+| `LibraryClient`    | portal                                                                                               |
 | `PresenceClient`   | assessment, employee                                                                                 |
 | `StudentClient`    | academic, admission, assessment, correspondence, counseling, exam, finance, library, portal          |
 

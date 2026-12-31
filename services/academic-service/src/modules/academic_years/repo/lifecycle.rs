@@ -5,67 +5,28 @@ use uuid::Uuid;
 use super::{AcademicYearRow, acquire_active_period_lock};
 use crate::modules::academic_years::domain::AcademicYearDto;
 
-async fn activate_first_semester(
+async fn check_period(
     tx: &mut Transaction<'_, Postgres>,
-    academic_year_id: Uuid,
+    id: Uuid,
+    semester_id: Uuid,
+    previous_year_id: Option<Uuid>,
 ) -> Result<(), AppError> {
-    sqlx::query(
-        "UPDATE semesters
-         SET is_active = false
-         WHERE academic_year_id = $1 AND is_active = true AND deleted_at IS NULL",
+    let active: Option<Uuid> =
+        sqlx::query_scalar("SELECT id FROM academic_years WHERE is_active AND deleted_at IS NULL")
+            .fetch_optional(&mut **tx)
+            .await?;
+    if active != previous_year_id {
+        return Err(AppError::conflict("ACADEMIC_YEAR_CHANGED"));
+    }
+    let choice: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM semesters WHERE academic_year_id = $1 AND id = $2 AND deleted_at IS NULL FOR UPDATE",
     )
-    .bind(academic_year_id)
-    .execute(&mut **tx)
-    .await?;
-
-    let first_semester_id: Option<Uuid> = sqlx::query_scalar(
-        "SELECT s.id
-         FROM semesters s
-         JOIN semester_types st ON st.id = s.type_id
-         WHERE s.academic_year_id = $1 AND s.deleted_at IS NULL
-         ORDER BY st.sequence ASC, s.id ASC
-         LIMIT 1",
-    )
-    .bind(academic_year_id)
+    .bind(id)
+    .bind(semester_id)
     .fetch_optional(&mut **tx)
     .await?;
-
-    if let Some(semester_id) = first_semester_id {
-        sqlx::query("UPDATE semesters SET is_active = true WHERE id = $1 AND deleted_at IS NULL")
-            .bind(semester_id)
-            .execute(&mut **tx)
-            .await?;
-    }
-    Ok(())
-}
-
-async fn sync_semesters_for_activated_year(
-    tx: &mut Transaction<'_, Postgres>,
-    academic_year_id: Uuid,
-    was_active: bool,
-) -> Result<(), AppError> {
-    sqlx::query(
-        "UPDATE semesters
-         SET is_active = false
-         WHERE is_active = true AND academic_year_id <> $1 AND deleted_at IS NULL",
-    )
-    .bind(academic_year_id)
-    .execute(&mut **tx)
-    .await?;
-
-    let has_active_semester: bool = sqlx::query_scalar(
-        "SELECT EXISTS (
-             SELECT 1
-             FROM semesters
-             WHERE academic_year_id = $1 AND is_active = true AND deleted_at IS NULL
-         )",
-    )
-    .bind(academic_year_id)
-    .fetch_one(&mut **tx)
-    .await?;
-
-    if !was_active || !has_active_semester {
-        activate_first_semester(tx, academic_year_id).await?;
+    if choice.is_none() {
+        return Err(AppError::bad_request("SEMESTER_NOT_IN_ACADEMIC_YEAR"));
     }
     Ok(())
 }
@@ -85,10 +46,16 @@ async fn find_year_in_tx(
     row.ok_or_else(|| AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"))
 }
 
-pub(crate) async fn activate_tx(pool: &PgPool, id: Uuid) -> Result<AcademicYearDto, AppError> {
+pub(crate) async fn activate_tx(
+    pool: &PgPool,
+    id: Uuid,
+    semester_id: Uuid,
+    previous_year_id: Option<Uuid>,
+) -> Result<AcademicYearDto, AppError> {
     let mut tx = pool.begin().await?;
     acquire_active_period_lock(&mut tx).await?;
-    let was_active = find_year_in_tx(&mut tx, id).await?.is_active;
+    find_year_in_tx(&mut tx, id).await?;
+    check_period(&mut tx, id, semester_id, previous_year_id).await?;
 
     sqlx::query(
         "UPDATE academic_years
@@ -109,7 +76,16 @@ pub(crate) async fn activate_tx(pool: &PgPool, id: Uuid) -> Result<AcademicYearD
     .fetch_one(&mut *tx)
     .await?;
 
-    sync_semesters_for_activated_year(&mut tx, id, was_active).await?;
+    sqlx::query(
+        "UPDATE semesters SET is_active=false WHERE is_active AND id<>$1 AND deleted_at IS NULL",
+    )
+    .bind(semester_id)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query("UPDATE semesters SET is_active=true WHERE id=$1")
+        .bind(semester_id)
+        .execute(&mut *tx)
+        .await?;
     tx.commit().await?;
     Ok(AcademicYearDto::from(activated))
 }

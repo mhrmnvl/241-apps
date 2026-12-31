@@ -9,9 +9,10 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     label?: string
+    placeholder?: string
     class?: HTMLAttributes['class']
   }>(),
-  { label: 'Cari' },
+  { label: 'Cari', placeholder: undefined },
 )
 
 const model = defineModel<string>()
@@ -31,7 +32,7 @@ const model = defineModel<string>()
       :model-value="model"
       type="search"
       :aria-label="label"
-      :placeholder="label"
+      :placeholder="placeholder ?? label"
       class="pl-8 [&::-webkit-search-cancel-button]:appearance-none"
       @update:model-value="model = String($event)"
     />

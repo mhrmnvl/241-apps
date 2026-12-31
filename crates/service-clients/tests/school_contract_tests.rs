@@ -66,7 +66,7 @@ async fn academic_answers_what_its_client_reads_about_reference_data() -> TestRe
         occupation(ID),
         public_summary(),
         settings(),
-        subject_layout(ID),
+        subject_places(&[ID]),
     );
     Ok(())
 }
@@ -99,6 +99,8 @@ async fn academic_answers_what_its_client_reads_about_classrooms() -> TestResult
         find_teaching_assignment(ID, ID, ID),
         teaching_assignments_of_employee(ID, ID),
         teaching_assignments_of_classroom(ID, ID),
+        unscheduled_assignments(ID),
+        remove_empty_assignment(ID, ID, ID, "1", false),
         teaching_load(ID, ID),
         teaching_employee_ids(ID),
         schedules_by_ids(&[ID]),

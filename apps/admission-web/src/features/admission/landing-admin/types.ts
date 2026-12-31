@@ -1,5 +1,5 @@
 import type { components } from '@mts241alikhlash/admission-api'
-import type { LandingPublished } from '../landing/types'
+import type { LandingContent } from '../landing/types'
 
 export type LandingImageDto = components['schemas']['LandingImageDto']
 
@@ -15,7 +15,8 @@ export type LandingJson =
 export type LandingRecord = Record<string, LandingJson>
 
 export interface LandingDraftOverview {
-  sections: LandingPublished
+  sections: LandingContent
+  defaults: LandingContent
   hasUnpublishedChanges: boolean
   publishedAt: string | null
 }

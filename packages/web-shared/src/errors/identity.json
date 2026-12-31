@@ -2,6 +2,7 @@
   "ACCOUNT_DISABLED": "Akun Anda dinonaktifkan. Hubungi administrator.",
   "ACCOUNT_LOCKED": "Terlalu banyak percobaan login. Coba lagi dalam {minutes} menit.",
   "ACCOUNT_NOT_ALLOWED_IN_EXAM_APP": "Akun ini tidak dapat masuk lewat aplikasi ujian.",
+  "ACCOUNT_TAKE_BACK_REFUSED": "Akun sudah dipakai sehingga tidak dapat diambil kembali.",
   "ADDRESS_NOT_FOUND": "Alamat tidak ditemukan.",
   "APPLICANTS_USE_ADMISSION_LOGIN": "Akun pendaftar masuk lewat aplikasi PPDB.",
   "BLOOD_TYPE_EXISTS": "Golongan darah sudah terdaftar.",

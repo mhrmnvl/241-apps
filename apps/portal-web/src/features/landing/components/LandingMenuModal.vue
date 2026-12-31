@@ -1,219 +1,163 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ChevronRight, Search, X } from '@lucide/vue'
 import { ssoService } from '@mts241alikhlash/platform/auth'
-import type { PublicNavItem, SchoolIdentitySnapshot } from '../types'
-import { trapFocus } from '../utils/focusTrap'
+import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@mts241alikhlash/ui/dialog'
+import { computed, nextTick, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import type { PublicNavItem } from '../types'
 import { ADMISSION_URL, normalizePublicHref } from '../utils/publicLinks'
+import { SCHOOL_NAME } from '../utils/unbroken'
 
 const props = defineProps<{
   open: boolean
   navItems: PublicNavItem[]
-  identity: SchoolIdentitySnapshot | null
 }>()
 
 const emit = defineEmits<{
   close: []
+  search: []
 }>()
 
-const dialogRef = ref<HTMLElement | null>(null)
-const closeButtonRef = ref<HTMLButtonElement | null>(null)
-let lastFocusedElement: HTMLElement | null = null
-
-const normalizedCmsNav = computed(() =>
+const menuLinks = computed(() =>
   props.navItems.map((item) => ({
     ...item,
     href: normalizePublicHref(item.href, item.isExternal),
   })),
 )
 
-const sectionLinks = [
-  { label: 'Beranda', to: '/' },
-  { label: 'Profil & Identitas Madrasah', to: '/#profil' },
-  { label: 'Eksplorasi Kurikulum', to: '/#kurikulum' },
-  { label: 'Kabar & Agenda Terbaru', to: '/#kabar' },
-  { label: 'Lokasi & Kontak', to: '/#kontak' },
-]
-
-const portalListings = [
-  { label: 'Berita Madrasah', to: '/news' },
-  { label: 'Artikel Pendidikan', to: '/articles' },
-  { label: 'Pengumuman Resmi', to: '/announcements' },
-  { label: 'Agenda Kegiatan', to: '/agenda' },
-  { label: 'Galeri Dokumentasi', to: '/gallery' },
-]
+const isSearchNext = ref(false)
 
 function closeMenu() {
   emit('close')
 }
 
-function handleWindowKeydown(event: KeyboardEvent) {
-  if (!props.open) return
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    closeMenu()
-    return
-  }
-  if (event.key === 'Tab') {
-    trapFocus(dialogRef.value, event)
-  }
+function chooseSearch() {
+  isSearchNext.value = true
+  closeMenu()
 }
 
-watch(
-  () => props.open,
-  async (isOpen) => {
-    if (isOpen) {
-      lastFocusedElement =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null
-      if (typeof window !== 'undefined') {
-        window.addEventListener('keydown', handleWindowKeydown)
-      }
-      await nextTick()
-      closeButtonRef.value?.focus()
-    } else {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('keydown', handleWindowKeydown)
-      }
-      await nextTick()
-      lastFocusedElement?.focus()
-      lastFocusedElement = null
-    }
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => {
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('keydown', handleWindowKeydown)
-  }
-})
+async function openNext() {
+  if (!isSearchNext.value) return
+  isSearchNext.value = false
+  await nextTick()
+  emit('search')
+}
 </script>
 
 <template>
-  <div
-    v-if="open"
-    ref="dialogRef"
-    class="menu-backdrop"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="landing-menu-title"
-    @click.self="closeMenu"
-    @keydown.escape.prevent="closeMenu"
+  <Dialog
+    :open="open"
+    @update:open="closeMenu"
   >
-    <div class="menu-sheet">
-      <div class="menu-sheet-head">
-        <div>
-          <p class="menu-sheet-kicker">Navigasi Situs</p>
-          <h2
-            id="landing-menu-title"
-            class="menu-sheet-title"
-          >
-            {{ identity?.name ?? 'MTs Persis 241 Al-Ikhlash' }}
-          </h2>
+    <DialogContent
+      size="xl"
+      class="marker-menu"
+      :aria-describedby="undefined"
+      :show-close-button="false"
+      @close-auto-focus="openNext"
+    >
+      <DialogHeader standard>
+        <div class="menu-brand">
+          <img
+            src="/logo.webp"
+            alt=""
+            width="40"
+            height="40"
+          />
+          <span>{{ SCHOOL_NAME }}</span>
         </div>
-        <button
-          ref="closeButtonRef"
-          type="button"
-          class="menu-close-btn"
-          aria-label="Tutup menu navigasi"
-          @click="closeMenu"
-        >
-          Tutup
-        </button>
-      </div>
+        <DialogTitle>Menu</DialogTitle>
+        <DialogClose as-child>
+          <Button
+            class="menu-close marker-icon"
+            variant="outline"
+            size="icon"
+            type="button"
+            aria-label="Tutup menu"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </DialogClose>
+      </DialogHeader>
 
       <div class="menu-sheet-body">
+        <nav aria-label="Navigasi utama">
+          <ul
+            class="menu-link-list marker-panel marker-panel--white marker-frame"
+          >
+            <li
+              v-for="item in menuLinks"
+              :key="item.id"
+            >
+              <a
+                v-if="item.isExternal"
+                :href="item.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="menu-nav-link"
+                @click="closeMenu"
+              >
+                {{ item.label }}
+                <ChevronRight aria-hidden="true" />
+              </a>
+              <RouterLink
+                v-else
+                :to="item.href"
+                class="menu-nav-link"
+                @click="closeMenu"
+              >
+                {{ item.label }}
+                <ChevronRight aria-hidden="true" />
+              </RouterLink>
+            </li>
+          </ul>
+        </nav>
         <div class="menu-action-banner">
-          <a
+          <Button
+            as="a"
             :href="ADMISSION_URL"
             target="_blank"
             rel="noopener noreferrer"
-            class="menu-primary-cta"
             @click="closeMenu"
           >
-            Daftar Siswa Baru (PPDB)
-          </a>
-          <a
+            Daftar PPDB
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            @click="chooseSearch"
+          >
+            <Search aria-hidden="true" />
+            Cari
+          </Button>
+          <Button
+            v-if="!menuLinks.some(({ href }) => href === '/explore')"
+            as-child
+            variant="link"
+          >
+            <RouterLink
+              to="/explore"
+              @click="closeMenu"
+              >Ruang jelajah</RouterLink
+            >
+          </Button>
+          <Button
+            as="a"
+            variant="link"
             :href="ssoService.accountsUrl('/')"
-            class="menu-secondary-cta"
             @click="closeMenu"
           >
-            Masuk Portal Staf (Akun)
-          </a>
-        </div>
-
-        <div class="menu-columns">
-          <nav aria-label="Bagian beranda">
-            <p class="menu-col-heading">Jelajahi Profil</p>
-            <ul class="menu-link-list">
-              <li
-                v-for="item in sectionLinks"
-                :key="item.to"
-              >
-                <RouterLink
-                  :to="item.to"
-                  class="menu-nav-link"
-                  @click="closeMenu"
-                >
-                  {{ item.label }}
-                </RouterLink>
-              </li>
-            </ul>
-          </nav>
-
-          <nav aria-label="Kanal informasi">
-            <p class="menu-col-heading">Publikasi &amp; Agenda</p>
-            <ul class="menu-link-list">
-              <li
-                v-for="item in portalListings"
-                :key="item.to"
-              >
-                <RouterLink
-                  :to="item.to"
-                  class="menu-nav-link"
-                  @click="closeMenu"
-                >
-                  {{ item.label }}
-                </RouterLink>
-              </li>
-            </ul>
-          </nav>
-
-          <nav
-            v-if="normalizedCmsNav.length > 0"
-            aria-label="Tautan pilihan madrasah"
-          >
-            <p class="menu-col-heading">Halaman Madrasah</p>
-            <ul class="menu-link-list">
-              <li
-                v-for="item in normalizedCmsNav"
-                :key="item.id"
-              >
-                <a
-                  v-if="item.isExternal"
-                  :href="item.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="menu-nav-link"
-                  @click="closeMenu"
-                >
-                  {{ item.label }}
-                </a>
-                <RouterLink
-                  v-else
-                  :to="item.href"
-                  class="menu-nav-link"
-                  @click="closeMenu"
-                >
-                  {{ item.label }}
-                </RouterLink>
-              </li>
-            </ul>
-          </nav>
+            Masuk portal staf
+          </Button>
         </div>
       </div>
-    </div>
-  </div>
+    </DialogContent>
+  </Dialog>
 </template>

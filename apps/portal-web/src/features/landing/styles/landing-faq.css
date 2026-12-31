@@ -1,0 +1,35 @@
+@media (min-width: 900px) {
+  .faq-layout {
+    grid-template-columns: minmax(0, 480fr) minmax(0, 700fr);
+    grid-template-rows: auto 1fr;
+    gap: 2.5rem clamp(2rem, 6vw, 6.25rem);
+  }
+  .faq-answers {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+.faq-section {
+  background: #ffffff;
+}
+.faq-answers {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.faq-main .section-head {
+  margin-bottom: 1.5rem;
+}
+.ask-lead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--landing-ink);
+}
+.faq-empty {
+  margin: 0;
+  line-height: 1.6;
+}
+@media (max-width: 767px) {
+  .faq-layout {
+    gap: 1.75rem;
+  }
+}

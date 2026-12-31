@@ -33,7 +33,6 @@ const {
   classroomId,
   sort,
   setSort,
-  deleteStudent,
   toggleActive,
 } = useStudents()
 
@@ -52,7 +51,6 @@ const columns = computed(() =>
   createStudentAccountColumns(
     {
       canUpdate: can('students.update'),
-      canDelete: can('students.delete'),
       onToggleActive: async (student, isActive) => {
         try {
           await toggleActive({ id: student.id, isActive })
@@ -63,18 +61,6 @@ const columns = computed(() =>
           toast.error(
             readServiceError(err, 'Gagal mengubah status akun siswa.'),
           )
-        }
-      },
-      onDelete: async (student, { closeAlert, setLoading }) => {
-        setLoading(true)
-        try {
-          await deleteStudent(student.id)
-          toast.success('Akun siswa berhasil dihapus.')
-          closeAlert()
-        } catch (err) {
-          toast.error(readServiceError(err, 'Gagal menghapus akun siswa.'))
-        } finally {
-          setLoading(false)
         }
       },
     },

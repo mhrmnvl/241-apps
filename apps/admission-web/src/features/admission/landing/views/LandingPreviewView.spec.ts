@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestPlugins } from '@/test/testUtils'
 import * as landingPublicApi from '../api/landingPublicApi'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
+import { LANDING_DEFAULTS } from '@/test/landingDefaults'
 import LandingPreviewView from './LandingPreviewView.vue'
 
 describe('LandingPreviewView', () => {
@@ -13,18 +13,14 @@ describe('LandingPreviewView', () => {
       waves: [],
       documentTypes: [],
     })
+    vi.spyOn(landingPublicApi, 'getCommunityStories').mockResolvedValue([])
     vi.spyOn(landingPublicApi, 'getActiveDownloads').mockResolvedValue([])
   })
 
   it('renders draft preview banner and draft section overrides', async () => {
     vi.spyOn(landingPublicApi, 'getLandingDraftSections').mockResolvedValue({
+      ...LANDING_DEFAULTS,
       hero: { ...LANDING_DEFAULTS.hero, eyebrow: 'Draf Khusus 2026' },
-      life: null,
-      info: null,
-      steps: null,
-      faq: null,
-      stories: null,
-      closing: null,
     })
 
     const { plugins, router } = createTestPlugins({

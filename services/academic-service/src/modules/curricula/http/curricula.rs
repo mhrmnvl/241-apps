@@ -122,7 +122,8 @@ pub(crate) async fn handle_update_curriculum(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Curriculum deleted"),
-        (status = 404)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_curriculum(

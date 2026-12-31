@@ -1,0 +1,116 @@
+.photos-section {
+  background: #ffffff;
+}
+
+.photos-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+}
+
+.photo-collage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 2.25rem clamp(1.5rem, 3vw, 3rem);
+  margin-top: 1.75rem;
+}
+
+.photo-item {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .photo-collage {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .photo-item {
+    grid-column: span 3;
+  }
+
+  .photo-item:nth-child(7n + 1) {
+    grid-column: span 5;
+  }
+
+  .photo-item:nth-child(7n + 2) {
+    grid-column: span 4;
+  }
+}
+
+.photo-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photo-item figcaption {
+  padding-top: 1rem;
+}
+
+.photo-title {
+  font-size: var(--type-inside);
+}
+
+.photo-choices {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .photo-collage {
+    display: block;
+    margin-top: 1.125rem;
+  }
+
+  .photo-item:not(.photo-item--selected) {
+    display: none;
+  }
+
+  .photo-choices {
+    --row-gap: 1rem;
+    --row-side: 0.25rem;
+    display: flex;
+    margin-top: 1.125rem;
+    padding: 0.25rem 0.25rem 0.5rem;
+  }
+
+  .photo-choices .photo-choice {
+    display: flex;
+    align-items: start;
+    gap: 0.65rem;
+    flex: 0 0 9.625rem;
+    flex-direction: column;
+    height: auto;
+    padding: 0;
+    line-height: 1.4;
+    white-space: normal;
+    text-align: left;
+    text-wrap: balance;
+    font-weight: 700;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .photo-choice .marker-photo {
+    --marker-photo: url('../assets/marker-photo-small.svg');
+    isolation: isolate;
+  }
+
+  .photo-choice[aria-pressed='true'] .marker-photo::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--landing-saffron);
+    mask: var(--fill-panel) center / 100% 100% no-repeat;
+    transform: translate(5px, 5px);
+  }
+
+  .photo-choice img {
+    width: 100%;
+    height: auto;
+  }
+}

@@ -3,6 +3,7 @@ use std::time::Duration;
 use jiff::Timestamp;
 
 use super::S3StorageConfig;
+use super::pdf_name::inline_pdf;
 use super::sigv4::{
     derive_signing_key, encode_s3_key, hex_lower, hmac_sha256, host_header, sha256_hex,
     uri_encode_bytes,
@@ -16,6 +17,27 @@ pub fn presign_get(
     key: &str,
     expires: Duration,
     now: Timestamp,
+) -> Result<String, AppError> {
+    presign(config, key, expires, now, None)
+}
+
+pub fn presign_get_pdf(
+    config: &S3StorageConfig,
+    key: &str,
+    original_name: &str,
+    expires: Duration,
+    now: Timestamp,
+) -> Result<String, AppError> {
+    let disposition = inline_pdf(original_name);
+    presign(config, key, expires, now, Some(&disposition))
+}
+
+fn presign(
+    config: &S3StorageConfig,
+    key: &str,
+    expires: Duration,
+    now: Timestamp,
+    disposition: Option<&str>,
 ) -> Result<String, AppError> {
     let base = object_url(config, key)?;
     let host = host_header(&base)?;
@@ -31,7 +53,8 @@ pub fn presign_get(
         ("X-Amz-Expires", expires.as_str()),
         ("X-Amz-SignedHeaders", "host"),
     ]
-    .iter()
+    .into_iter()
+    .chain(disposition.map(|value| ("response-content-disposition", value)))
     .map(|(name, value)| {
         format!(
             "{}={}",

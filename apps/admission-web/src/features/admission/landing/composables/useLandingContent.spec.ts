@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestPlugins } from '@/test/testUtils'
 import { admissionKeys } from '../../shared/queryKeys'
 import * as landingPublicApi from '../api/landingPublicApi'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
+import { LANDING_DEFAULTS } from '@/test/landingDefaults'
 import { imageUrl, useLandingContent } from './useLandingContent'
 
 describe('useLandingContent', () => {
@@ -21,15 +21,10 @@ describe('useLandingContent', () => {
     )
   })
 
-  it('merges published sections with defaults and falls back on network failure', async () => {
+  it('hands the texts of the server on, and has none of its own when it fails', async () => {
     vi.spyOn(landingPublicApi, 'getPublishedLanding').mockResolvedValue({
+      ...LANDING_DEFAULTS,
       hero: { ...LANDING_DEFAULTS.hero, eyebrow: 'PPDB 2026/2027' },
-      life: null,
-      info: null,
-      steps: null,
-      faq: null,
-      stories: null,
-      closing: null,
     })
 
     const { plugins } = createTestPlugins()
@@ -47,10 +42,17 @@ describe('useLandingContent', () => {
 
     await flushPromises()
     expect(holder.hook?.ready.value).toBe(true)
-    expect(holder.hook?.content.value.hero.eyebrow).toBe('PPDB 2026/2027')
-    expect(holder.hook?.content.value.closing.title).toBe(
+    expect(holder.hook?.content.value?.hero.eyebrow).toBe('PPDB 2026/2027')
+    expect(holder.hook?.content.value?.closing.title).toBe(
       LANDING_DEFAULTS.closing.title,
     )
+
+    vi.spyOn(landingPublicApi, 'getPublishedLanding').mockRejectedValue(
+      new Error('offline'),
+    )
+    await holder.hook?.refetch()
+    await flushPromises()
+    expect(holder.hook?.error.value).toBe(true)
     wrapper.unmount()
   })
 
@@ -80,13 +82,8 @@ describe('useLandingContent', () => {
 
   it('uses an isolated draft preview key so admin draft overview cache is never overwritten', async () => {
     vi.spyOn(landingPublicApi, 'getLandingDraftSections').mockResolvedValue({
+      ...LANDING_DEFAULTS,
       hero: { ...LANDING_DEFAULTS.hero, eyebrow: 'Pratinjau Draf' },
-      life: null,
-      info: null,
-      steps: null,
-      faq: null,
-      stories: null,
-      closing: null,
     })
 
     const queryClient = new QueryClient({
@@ -94,7 +91,8 @@ describe('useLandingContent', () => {
     })
     const { plugins } = createTestPlugins({ queryClient })
     const adminOverview = {
-      sections: { hero: LANDING_DEFAULTS.hero },
+      sections: LANDING_DEFAULTS,
+      defaults: LANDING_DEFAULTS,
       hasUnpublishedChanges: true,
       publishedAt: null,
     }
@@ -113,7 +111,7 @@ describe('useLandingContent', () => {
     )
 
     await flushPromises()
-    expect(holder.hook?.content.value.hero.eyebrow).toBe('Pratinjau Draf')
+    expect(holder.hook?.content.value?.hero.eyebrow).toBe('Pratinjau Draf')
     expect(
       queryClient.getQueryData(admissionKeys.landingAdmin.draft()),
     ).toEqual(adminOverview)

@@ -1,0 +1,139 @@
+.downloads-section {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  background: var(--landing-wash);
+}
+
+.brochure-summary {
+  margin: 1.25rem 0 0;
+}
+
+.brochure-drawing {
+  position: relative;
+  width: min(100%, 25.875rem);
+  aspect-ratio: 414 / 280;
+  background: url('../assets/coretan-folded-brochure.svg') center / contain
+    no-repeat;
+}
+
+.brochure-drawing img {
+  position: absolute;
+  width: 18.36%;
+  height: auto;
+  top: 29.3%;
+  left: 11.1%;
+}
+
+.downloads-section .downloads {
+  display: grid;
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.download {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.125rem 0.875rem;
+  align-items: center;
+  align-content: start;
+  padding-block: 0.75rem;
+}
+
+.download::before {
+  content: '';
+  width: 100%;
+  aspect-ratio: 52 / 62;
+  grid-row: 1 / span 3;
+  background: url('../assets/coretan-document.svg') center / contain no-repeat;
+}
+
+.download > * {
+  grid-column: 2;
+}
+
+.download a {
+  justify-self: start;
+}
+
+.download-name {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+}
+
+.brochure-summary .download-name {
+  font-size: var(--type-inside);
+}
+
+.download-text {
+  margin: 0.125rem 0 0;
+  font-size: 1rem;
+}
+
+@media (min-width: 1020px) {
+  .downloads-section {
+    grid-template-columns: minmax(0, 390fr) minmax(0, 414fr) minmax(0, 406fr);
+  }
+
+  .downloads-section .downloads {
+    grid-column: auto;
+  }
+
+  .downloads-section--brochure {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .downloads-section--brochure .brochure-drawing {
+    justify-self: center;
+  }
+
+  .downloads-section--many {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .downloads-section--many .downloads {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+
+@media (max-width: 1019px) {
+  .downloads-section {
+    grid-template-columns: minmax(5rem, 0.75fr) minmax(0, 1.25fr);
+  }
+
+  .brochure-introduction {
+    display: contents;
+  }
+
+  .brochure-introduction .section-head {
+    grid-column: 1 / -1;
+  }
+
+  .brochure-summary {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  .brochure-drawing {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+.download + .download,
+.downloads-section--many .download {
+  background: url('../assets/coretan-section-rule.svg') left top / 100% 8px
+    no-repeat;
+}
+
+@media (max-width: 767px) {
+  .downloads-section {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}

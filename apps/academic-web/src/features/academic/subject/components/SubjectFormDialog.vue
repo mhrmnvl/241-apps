@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ConfirmDialog, FormDialog } from '@mts241alikhlash/ui'
+import { AppCombobox, ConfirmDialog, FormDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { AlertCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -10,12 +10,13 @@ import {
   subjectFormSchema,
 } from '../schemas/subjectSchema'
 import type { SubjectFormValues } from '../schemas/subjectSchema'
-import type { Subject } from '../types'
+import type { Subject, SubjectGroup } from '../types'
 
 const props = withDefaults(
   defineProps<{
     open: boolean
     editData?: Subject | null
+    groups: SubjectGroup[]
     submitting?: boolean
     errorMessage?: string | null
   }>(),
@@ -29,6 +30,9 @@ const emit = defineEmits<{
 
 const showConfirmAlert = ref(false)
 const pendingValues = ref<SubjectFormValues | null>(null)
+const groupOptions = computed(() =>
+  props.groups.map(({ id, name }) => ({ value: id, label: name })),
+)
 const isEditing = computed(() => Boolean(props.editData))
 
 const { handleSubmit, resetForm } = useForm({
@@ -66,7 +70,7 @@ function confirmSave() {
   <FormDialog
     :open="open"
     :title="isEditing ? 'Ubah Mata Pelajaran' : 'Tambah Mata Pelajaran Baru'"
-    description="Lengkapi kode dan nama mata pelajaran di bawah ini."
+    description="Lengkapi kode, nama, dan kelompok mata pelajaran di bawah ini."
     submit-label="Simpan"
     submitting-label="Menyimpan..."
     :submitting="submitting"
@@ -97,6 +101,25 @@ function confirmSave() {
         <Input
           v-bind="componentField"
           :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="groupId"
+      label="Kelompok"
+      always-float
+    >
+      <FormControl>
+        <AppCombobox
+          :model-value="typeof value === 'string' ? value : ''"
+          :options="groupOptions"
+          placeholder="Tanpa kelompok"
+          search-placeholder="Cari kelompok..."
+          empty-text="Kelompok tidak ditemukan."
+          :disabled="submitting"
+          @update:model-value="(id) => handleChange(id ?? '')"
         />
       </FormControl>
     </FloatingField>

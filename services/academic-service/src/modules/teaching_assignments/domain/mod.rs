@@ -1,7 +1,7 @@
 pub(crate) mod inputs;
 
 use jiff::civil::Date;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -87,6 +87,7 @@ pub(crate) struct TeachingAssignmentSemesterRefDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TeachingAssignmentDto {
     pub id: Uuid,
+    pub can_change_scope: bool,
     pub employee_id: Uuid,
     pub subject_id: Uuid,
     pub classroom_id: Uuid,
@@ -148,6 +149,35 @@ pub(crate) struct TeachingLoadDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TeachingAssignmentExistsDto {
     pub exists: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct UnscheduledAssignmentDto {
+    pub id: Uuid,
+    pub classroom_id: Uuid,
+    pub subject_id: Uuid,
+    pub semester_id: Uuid,
+    pub teacher_name: String,
+    pub classroom_code: String,
+    pub subject_name: String,
+    pub version: String,
+    pub has_other_assignment: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RemoveEmptyAssignmentRequest {
+    pub classroom_id: Uuid,
+    pub semester_id: Uuid,
+    pub version: String,
+    pub has_other_assignment: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AssignmentRemovalDto {
+    pub removed: bool,
 }
 
 #[derive(Debug, Clone)]

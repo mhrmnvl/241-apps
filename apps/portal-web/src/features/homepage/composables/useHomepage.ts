@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toValue, type MaybeRefOrGetter } from 'vue'
 import { toast } from 'vue-sonner'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { homepageApi } from '../api/homepageApi'
@@ -10,10 +11,13 @@ export const homepageKeys = {
   sections: () => [...homepageKeys.all, 'sections'] as const,
 }
 
-export function usePublicHomepageQuery() {
+export function usePublicHomepageQuery(
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   return useQuery({
     queryKey: homepageKeys.public(),
     queryFn: () => homepageApi.getPublic(),
+    enabled: () => toValue(enabled),
   })
 }
 

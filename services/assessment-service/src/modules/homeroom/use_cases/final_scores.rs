@@ -21,6 +21,7 @@ use crate::modules::homeroom::dtos_final::{
 use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::grading_query::{find_latest_submissions, resolve_passing_scores_for_rows};
 use crate::shared::signers::resolve_homeroom_semester;
+use crate::shared::subject_places::{load_subject_places, sorted_places};
 use crate::state::AssessmentState;
 
 fn unique_assignment_ids(acc: &ScoreAccumulators) -> Vec<Uuid> {
@@ -148,6 +149,8 @@ pub(crate) async fn get_class_final_scores(
         seeded,
     )
     .await?;
+    let subject_ids = final_subjects.iter().map(|s| s.subject_id).collect();
+    let places = load_subject_places(state.academic.as_ref(), subject_ids).await?;
     Ok(ClassFinalScoresDto {
         classroom_id,
         semester_id: semester.id,
@@ -157,6 +160,7 @@ pub(crate) async fn get_class_final_scores(
         is_locked,
         school: header.school,
         subjects: final_subjects,
+        subject_placements: sorted_places(places.into_values()),
     })
 }
 

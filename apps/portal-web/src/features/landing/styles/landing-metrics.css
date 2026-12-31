@@ -1,0 +1,53 @@
+.metrics-band {
+  padding: 2.5rem var(--landing-gutter) 3rem;
+  background: var(--landing-paper);
+  color: var(--landing-night);
+}
+.metrics-inner {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 1.5rem 0;
+}
+.landing-page-shell .metric-tile {
+  --button-face: transparent;
+  --button-text: var(--landing-night);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.25rem 1.5rem;
+  border-radius: 0;
+}
+.metric-tile + .metric-tile {
+  background: url('../assets/rule-vertical.svg') left / 7px 100% no-repeat;
+}
+.metric-value {
+  font: 400 2.25rem/1 var(--landing-display);
+  color: var(--landing-blue);
+}
+.metric-label {
+  font: 400 var(--type-inside-small)/1.2 var(--landing-display);
+}
+.metric-detail {
+  font-size: 1rem;
+}
+@media (max-width: 767px) {
+  .metrics-inner {
+    grid-auto-flow: row;
+    padding: 0.75rem 1rem;
+  }
+  .landing-page-shell .metric-tile {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding: 0.875rem 0;
+  }
+  .metric-value {
+    grid-row: span 2;
+    align-self: center;
+  }
+  .metric-tile + .metric-tile {
+    background: url('../assets/marker-rule.svg') top / 100% 10px no-repeat;
+  }
+}

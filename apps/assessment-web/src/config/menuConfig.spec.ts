@@ -25,6 +25,10 @@ describe('menuConfig', () => {
     expect(leaves).toEqual([
       { title: 'Dasbor', url: '/dashboard' },
       { title: 'Daftar Kelas Mengajar', url: '/teaching' },
+      {
+        title: 'Penugasan Kosong',
+        url: '/assessment/empty-teaching-assignments',
+      },
       { title: 'Kirim ke RDM', url: '/assessment/rdm-push' },
       {
         title: 'Rapor Digital PERSIS',
@@ -51,6 +55,9 @@ describe('menuConfig', () => {
       items.find((entry) => entry.url === url)?.requiredPermission
 
     expect(permissionOf('/teaching')).toBe('teaching-assignments.read')
+    expect(permissionOf('/assessment/empty-teaching-assignments')).toBe(
+      'teaching-assignments.delete',
+    )
     expect(permissionOf('/assessment/rdm-push')).toBe(
       'assessment-items.rdm-push-all',
     )

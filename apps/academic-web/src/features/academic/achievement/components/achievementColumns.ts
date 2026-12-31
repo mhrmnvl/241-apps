@@ -1,9 +1,11 @@
 import type {
   DataTableColumnDef,
   DeleteActionCallbacks,
+  ExternalSelectColumnOptions,
 } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, createExternalSelectColumn } from '@mts241alikhlash/ui'
+import { publicMarkColumn } from '@/features/academic/shared/publicMark'
 import type { Achievement, AchievementColumnActions } from '../types'
 
 function textColumn(
@@ -22,6 +24,7 @@ function textColumn(
 
 export function createAchievementColumns(
   actions: AchievementColumnActions,
+  selection: ExternalSelectColumnOptions<Achievement>,
 ): DataTableColumnDef<Achievement>[] {
   const columns: DataTableColumnDef<Achievement>[] = [
     {
@@ -36,7 +39,10 @@ export function createAchievementColumns(
     textColumn('level', 'Tingkat Lomba', (row) => row.levelName ?? '-'),
     textColumn('rank', 'Peringkat', (row) => row.rank ?? '-'),
     textColumn('date', 'Tanggal', (row) => row.achievedOn ?? '-'),
+    publicMarkColumn<Achievement>(),
   ]
+
+  if (actions.canUpdate) columns.unshift(createExternalSelectColumn(selection))
 
   if (actions.canUpdate || actions.canDelete) {
     columns.push({

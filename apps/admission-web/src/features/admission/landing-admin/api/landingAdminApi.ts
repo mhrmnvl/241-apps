@@ -1,13 +1,22 @@
 import { admissionClient, unwrap } from '@/shared/api/clients'
-import { parseLandingPublished } from '../../landing/schemas/landingSchemas'
+import {
+  mergeLandingContent,
+  parseLandingContent,
+  parseLandingPublished,
+} from '../../landing/schemas/landingSchemas'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
 import type { LandingImagePurpose } from '../../shared/types'
 import type { LandingDraftOverview, LandingImageDto } from '../types'
 
 export async function getLandingDraft(): Promise<LandingDraftOverview> {
   const raw = await unwrap(admissionClient.GET('/admissions/landing/draft'))
+  const defaults = parseLandingContent(raw.defaults)
   return {
-    sections: parseLandingPublished(raw.sections),
+    sections: mergeLandingContent(
+      parseLandingPublished(raw.sections),
+      defaults,
+    ),
+    defaults,
     hasUnpublishedChanges: raw.hasUnpublishedChanges,
     publishedAt: raw.publishedAt ?? null,
   }

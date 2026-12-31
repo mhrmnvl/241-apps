@@ -20,6 +20,7 @@ function makeCalendar(
     academicYear: { id: 'ay-1', name: '2026/2027', isActive: true },
     academicYearId: 'ay-1',
     classrooms: [],
+    isPublic: false,
     description: null,
     startDate: '2026-08-18',
     endDate: '2026-08-18',

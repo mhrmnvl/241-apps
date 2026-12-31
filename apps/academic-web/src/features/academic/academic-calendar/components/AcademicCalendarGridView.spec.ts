@@ -19,6 +19,7 @@ const EVENT: CalendarEventData = {
   semester: null,
   type: { id: 'type-1', name: 'Evaluasi' },
   classrooms: [],
+  isPublic: false,
 }
 
 function mountGrid() {

@@ -13,6 +13,9 @@ import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { toast } from 'vue-sonner'
 import { semesterFilterOptions } from '@/features/academic/shared/filterOptions'
+import PublicMarkActions from '@/features/academic/shared/PublicMarkActions.vue'
+import { usePublicMarkFilter } from '@/features/academic/shared/publicMark'
+import { useSelectedRows } from '@/features/academic/shared/useSelectedRows'
 import AchievementFormDialog from '../components/AchievementFormDialog.vue'
 import { createAchievementColumns } from '../components/achievementColumns'
 import { useAchievements } from '../composables/useAchievements'
@@ -39,6 +42,8 @@ const {
   canUpdate,
   canDelete,
   deleteAchievement,
+  setAchievementsPublic,
+  isMarking,
   invalidate,
 } = useAchievements()
 
@@ -64,27 +69,56 @@ function openForm(item: Achievement | null) {
 }
 
 const semesterOptions = computed(() => semesterFilterOptions(semesters.value))
+const { markOptions, markFilter, shownMark } =
+  usePublicMarkFilter('Semua prestasi')
+const visibleItems = computed(() => {
+  const mark = shownMark.value
+  return mark === undefined
+    ? items.value
+    : items.value.filter((row) => row.isPublic === mark)
+})
+const { selectedIds, selectedCount, selection, clearSelection } =
+  useSelectedRows(() => visibleItems.value, 'prestasi')
+
+async function markSelected(isPublic: boolean) {
+  try {
+    await setAchievementsPublic({ ids: [...selectedIds.value], isPublic })
+    clearSelection()
+    toast.success(
+      isPublic
+        ? 'Prestasi ditampilkan di situs.'
+        : 'Prestasi disembunyikan dari situs.',
+    )
+  } catch (err) {
+    toast.error(
+      readServiceError(err, 'Gagal mengubah tampilan prestasi di situs.'),
+    )
+  }
+}
 
 const columns = computed(() =>
-  createAchievementColumns({
-    studentName,
-    classroomCode,
-    canUpdate: canUpdate.value,
-    canDelete: canDelete.value,
-    onEdit: openForm,
-    onDelete: async (item, { closeAlert, setLoading }) => {
-      setLoading(true)
-      try {
-        await deleteAchievement(item.id)
-        toast.success('Prestasi dihapus.')
-        closeAlert()
-      } catch (err) {
-        toast.error(readServiceError(err, 'Gagal menghapus prestasi.'))
-      } finally {
-        setLoading(false)
-      }
+  createAchievementColumns(
+    {
+      studentName,
+      classroomCode,
+      canUpdate: canUpdate.value,
+      canDelete: canDelete.value,
+      onEdit: openForm,
+      onDelete: async (item, { closeAlert, setLoading }) => {
+        setLoading(true)
+        try {
+          await deleteAchievement(item.id)
+          toast.success('Prestasi dihapus.')
+          closeAlert()
+        } catch (err) {
+          toast.error(readServiceError(err, 'Gagal menghapus prestasi.'))
+        } finally {
+          setLoading(false)
+        }
+      },
     },
-  }),
+    selection,
+  ),
 )
 </script>
 
@@ -132,7 +166,7 @@ const columns = computed(() =>
       v-else
       mobile="cards"
       :columns="columns"
-      :data="items"
+      :data="visibleItems"
       :is-loading="isLoading"
       item-label="prestasi"
       hide-pagination
@@ -147,6 +181,27 @@ const columns = computed(() =>
           placeholder="Pilih semester"
           :options="semesterOptions"
         />
+        <SelectFilter
+          v-model="markFilter"
+          label="Situs madrasah"
+          :options="markOptions"
+        />
+      </template>
+      <template
+        v-if="canUpdate && selectedCount > 0"
+        #actions
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm text-muted-foreground"
+            >{{ selectedCount }} baris dipilih</span
+          >
+          <PublicMarkActions
+            :is-marking="isMarking"
+            title="Tampilkan prestasi terpilih di situs?"
+            description="Semua orang dapat membaca nama prestasi dan keterangannya. Pastikan tidak ada nama siswa."
+            @set-public="markSelected"
+          />
+        </div>
       </template>
       <template #empty>
         <DataTableEmpty message="Belum ada prestasi." />
@@ -161,6 +216,7 @@ const columns = computed(() =>
         :fields="fields"
         :levels="levels"
         :can-read-enrollments="canReadEnrollments"
+        :can-publish="canUpdate"
         @saved="invalidate"
       />
     </template>

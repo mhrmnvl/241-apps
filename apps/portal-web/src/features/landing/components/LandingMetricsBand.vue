@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import type {
   SchoolAcademicSnapshot,
   SchoolEmployeeSnapshot,
   SchoolStudentSnapshot,
 } from '../types'
+import { schoolMetrics } from '../utils/schoolMetrics'
 
 const props = withDefaults(
   defineProps<{
@@ -19,69 +21,7 @@ const props = withDefaults(
   },
 )
 
-interface MetricTile {
-  id: string
-  value: number
-  label: string
-  detail: string
-  target: string
-}
-
-const metrics = computed<MetricTile[]>(() => {
-  const list: MetricTile[] = []
-
-  if (props.student) {
-    list.push({
-      id: 'students',
-      value: props.student.activeStudentCount,
-      label: 'Siswa aktif',
-      detail:
-        props.student.graduatedStudentCount > 0
-          ? `${props.student.graduatedStudentCount} alumni tercatat`
-          : 'Terdaftar aktif di SIAKAD',
-      target: '#profil',
-    })
-  }
-
-  if (props.employee) {
-    list.push({
-      id: 'teachers',
-      value: props.employee.teacherCount,
-      label: 'Guru pendidik',
-      detail: `${props.employee.totalEmployees} total pegawai aktif`,
-      target: '#profil',
-    })
-  }
-
-  if (props.academic) {
-    list.push({
-      id: 'classrooms',
-      value: props.academic.classroomCount,
-      label: 'Rombel aktif',
-      detail: props.academic.academicYear?.name
-        ? `Tahun Ajaran ${props.academic.academicYear.name}`
-        : 'Rombongan belajar berjalan',
-      target: '#kurikulum',
-    })
-    list.push({
-      id: 'subjects',
-      value: props.academic.subjectCount,
-      label: 'Mata pelajaran',
-      detail:
-        props.academic.primaryCurriculumName ?? 'Struktur kurikulum aktif',
-      target: '#kurikulum',
-    })
-    list.push({
-      id: 'extracurriculars',
-      value: props.academic.extracurriculars.length,
-      label: 'Ekstrakurikuler',
-      detail: 'Pembinaan minat dan bakat',
-      target: '#kurikulum',
-    })
-  }
-
-  return list
-})
+const metrics = computed(() => schoolMetrics(props))
 
 const bandRef = ref<HTMLElement | null>(null)
 const displayValues = ref<Record<string, number>>({})
@@ -141,17 +81,6 @@ function animateCountUp() {
   rafId = window.requestAnimationFrame(step)
 }
 
-function scrollToSection(target: string) {
-  if (typeof document === 'undefined') return
-  const el = document.querySelector(target)
-  if (el && typeof el.scrollIntoView === 'function') {
-    el.scrollIntoView({
-      behavior: isReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    })
-  }
-}
-
 watch(metrics, () => {
   if (animatedOnce || isReducedMotion()) {
     setFinalValues()
@@ -194,22 +123,21 @@ onBeforeUnmount(() => {
     v-if="metrics.length > 0"
     ref="bandRef"
     class="metrics-band"
-    aria-label="Statistik langsung madrasah"
+    aria-label="Madrasah dalam angka"
   >
-    <div class="metrics-inner">
-      <button
+    <div class="metrics-inner marker-panel marker-panel--white marker-frame">
+      <RouterLink
         v-for="item in metrics"
         :key="item.id"
-        type="button"
         class="metric-tile"
-        @click="scrollToSection(item.target)"
+        :to="item.target"
       >
         <span class="metric-value">
           {{ displayValues[item.id] ?? item.value }}
         </span>
         <span class="metric-label">{{ item.label }}</span>
         <span class="metric-detail">{{ item.detail }}</span>
-      </button>
+      </RouterLink>
     </div>
   </section>
 </template>

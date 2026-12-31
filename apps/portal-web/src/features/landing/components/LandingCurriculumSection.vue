@@ -1,7 +1,18 @@
 <script setup lang="ts">
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@mts241alikhlash/ui/tabs'
 import { toRef } from 'vue'
 import { useCurriculumFilter } from '../composables/useCurriculumFilter'
 import type { SchoolAcademicSnapshot } from '../types'
+import SearchField from '@/shared/components/SearchField.vue'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import CurriculumSubjectList from './CurriculumSubjectList.vue'
 
 const props = withDefaults(
@@ -33,137 +44,88 @@ const {
 
 <template>
   <section
+    v-if="hasData || loading || error"
     id="kurikulum"
     class="curriculum-section"
     aria-labelledby="curriculum-heading"
   >
     <div class="curriculum-inner">
-      <div class="curriculum-head">
-        <div>
-          <p class="curriculum-kicker">
-            {{
-              academic?.primaryCurriculumName
-                ? `Struktur ${academic.primaryCurriculumName}`
-                : 'Struktur Pembelajaran'
-            }}
-          </p>
-          <h2
-            id="curriculum-heading"
-            class="curriculum-heading"
-          >
-            Eksplorasi Kurikulum &amp; Ekstrakurikuler
-          </h2>
-          <p
-            v-if="academic?.classrooms.length"
-            class="curriculum-meta"
-          >
-            Rombongan belajar aktif: {{ academic.classrooms.join(', ') }}
-          </p>
-        </div>
-      </div>
+      <h2
+        id="curriculum-heading"
+        class="landing-heading"
+      >
+        Mata pelajaran tiap kelas
+      </h2>
 
       <div
         v-if="loading"
         role="status"
-        class="curriculum-state"
+        class="curriculum-state marker-panel marker-panel--paper marker-frame"
       >
         <p class="state-title">Memuat struktur kurikulum madrasah...</p>
         <div class="skeleton-grid">
-          <div class="skeleton-bar" />
-          <div class="skeleton-bar" />
-          <div class="skeleton-bar" />
+          <Skeleton
+            v-for="bar in 3"
+            :key="bar"
+            class="h-18"
+          />
         </div>
       </div>
 
-      <div
+      <PartUnavailable
         v-else-if="error"
-        role="alert"
-        class="curriculum-state curriculum-state--error"
-      >
-        <p class="state-title">
-          Data kurikulum sedang tidak dapat dimuat dari layanan akademik.
-        </p>
-        <button
-          type="button"
-          class="state-retry-btn"
-          @click="emit('retry')"
-        >
-          Muat ulang
-        </button>
-      </div>
+        :retry="() => emit('retry')"
+      />
 
-      <div
-        v-else-if="!hasData"
-        class="curriculum-state"
-      >
-        <p class="state-title">
-          Data kurikulum belum tersedia untuk tahun ajaran berjalan.
-        </p>
-        <p class="state-subtitle">
-          Informasi mata pelajaran dan ekstrakurikuler akan muncul otomatis
-          setelah disinkronkan oleh layanan akademik.
-        </p>
-      </div>
-
-      <div
+      <Tabs
         v-else
         class="curriculum-explorer"
+        :model-value="activeTabId"
+        @update:model-value="selectTab(String($event))"
       >
         <div class="explorer-toolbar">
-          <div
-            role="tablist"
+          <TabsList
+            class="marker-tabs sliding-row marker-tabs--gold"
             aria-label="Tingkat kelas dan ekstrakurikuler"
-            class="explorer-tabs"
           >
-            <button
+            <TabsTrigger
               v-for="tab in tabs"
               :key="tab.id"
-              type="button"
-              role="tab"
-              :aria-selected="activeTabId === tab.id"
-              class="explorer-tab"
-              :class="{ 'explorer-tab--active': activeTabId === tab.id }"
-              @click="selectTab(tab.id)"
+              class="marker-tab"
+              :value="tab.id"
             >
               {{ tab.label }}
-            </button>
-          </div>
+            </TabsTrigger>
+            <RowHints />
+          </TabsList>
 
-          <div class="explorer-filter">
-            <label
-              for="curriculum-filter"
-              class="filter-label"
-            >
-              Saring mata pelajaran atau ekstrakurikuler
-            </label>
-            <div class="filter-input-row">
-              <input
-                id="curriculum-filter"
-                v-model="keyword"
-                type="search"
-                class="filter-input"
-                placeholder="Cari mapel, kode, atau ekskul..."
-              />
-              <button
-                v-if="keyword.length > 0"
-                type="button"
-                class="filter-clear-btn"
-                @click="keyword = ''"
-              >
-                Atur Ulang
-              </button>
-            </div>
+          <div class="w-full sm:w-80">
+            <SearchField
+              v-model="keyword"
+              label="Cari mapel atau ekskul"
+              placeholder="Misalnya fikih"
+            />
           </div>
         </div>
 
-        <CurriculumSubjectList
-          :is-extracurricular-tab="activeTabId === 'ekstrakurikuler'"
-          :active-grade="activeGrade"
-          :filtered-subject-groups="filteredSubjectGroups"
-          :filtered-extracurriculars="filteredExtracurriculars"
-          :keyword="keyword"
-        />
-      </div>
+        <TabsContent
+          :value="activeTabId"
+          class="curriculum-notebook marker-panel marker-panel--paper marker-frame"
+        >
+          <CurriculumSubjectList
+            :is-extracurricular-tab="activeTabId === 'ekstrakurikuler'"
+            :active-grade="activeGrade"
+            :filtered-subject-groups="filteredSubjectGroups"
+            :filtered-extracurriculars="filteredExtracurriculars"
+            :keyword="keyword"
+          />
+        </TabsContent>
+      </Tabs>
     </div>
+    <ChoiceArrow
+      :choice="activeTabId"
+      from=".marker-tab[data-state='active']"
+      to=".curriculum-notebook"
+    />
   </section>
 </template>

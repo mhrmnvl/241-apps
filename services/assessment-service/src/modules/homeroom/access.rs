@@ -3,7 +3,6 @@ use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use crate::clients::academic_lookup::ClassroomDetail;
 use crate::shared::signers::{
     resolve_default_passing_score, resolve_homeroom_semester, resolve_print_school_header,
 };
@@ -33,7 +32,6 @@ pub(crate) struct PrintHeaderData {
     pub semester_name: String,
     pub academic_year_name: String,
     pub school: PrintSchoolHeader,
-    pub classroom: Option<ClassroomDetail>,
     pub default_passing_score: i32,
 }
 
@@ -130,11 +128,10 @@ pub(crate) async fn resolve_print_header(
         resolve_print_school_header(state.profiles.as_ref()),
         resolve_default_passing_score(academic),
     )?;
-    let classroom = classrooms.into_iter().next();
-    let class_name = classroom.as_ref().map_or_else(
-        || "-".to_owned(),
-        |c| c.name.as_ref().unwrap_or(&c.code).clone(),
-    );
+    let class_name = classrooms
+        .into_iter()
+        .next()
+        .map_or_else(|| "-".to_owned(), |c| c.name.unwrap_or(c.code));
     let semester_name = semester
         .as_ref()
         .and_then(|s| s.type_name.clone())
@@ -147,7 +144,6 @@ pub(crate) async fn resolve_print_header(
         semester_name,
         academic_year_name,
         school,
-        classroom,
         default_passing_score,
     })
 }

@@ -1,3 +1,5 @@
+pub(crate) mod bulk;
+
 use jiff_sqlx::ToSqlx;
 use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
@@ -9,7 +11,7 @@ const SELECT_ACHIEVEMENTS: &str = "\
 SELECT a.id, a.enrollment_id, a.semester_id, a.name,
        a.field_id, f.name AS field_name,
        a.level_id, l.name AS level_name,
-       a.rank, a.achieved_on
+       a.rank, a.achieved_on, a.is_public
 FROM student_achievements a
 LEFT JOIN competition_fields f ON f.id = a.field_id
 LEFT JOIN competition_levels l ON l.id = a.level_id";
@@ -28,6 +30,7 @@ struct AchievementRow {
     level_name: Option<String>,
     rank: Option<String>,
     achieved_on: Option<jiff_sqlx::Date>,
+    is_public: bool,
 }
 
 impl From<AchievementRow> for AchievementDto {
@@ -43,6 +46,7 @@ impl From<AchievementRow> for AchievementDto {
             level_name: row.level_name,
             rank: row.rank,
             achieved_on: row.achieved_on.map(jiff_sqlx::Date::to_jiff),
+            is_public: row.is_public,
         }
     }
 }
@@ -124,8 +128,8 @@ pub(crate) async fn create_tx(pool: &PgPool, input: &ValidatedAchievement) -> Re
     assert_references_active_in_tx(&mut tx, input.field_id, input.level_id).await?;
     sqlx::query(
         "INSERT INTO student_achievements
-             (enrollment_id, semester_id, name, field_id, level_id, rank, achieved_on)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+             (enrollment_id, semester_id, name, field_id, level_id, rank, achieved_on, is_public)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
     )
     .bind(input.enrollment_id)
     .bind(input.semester_id)
@@ -134,6 +138,7 @@ pub(crate) async fn create_tx(pool: &PgPool, input: &ValidatedAchievement) -> Re
     .bind(input.level_id)
     .bind(&input.rank)
     .bind(input.achieved_on.map(ToSqlx::to_sqlx))
+    .bind(input.is_public.unwrap_or_default())
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -166,6 +171,7 @@ pub(crate) async fn update_tx(
              level_id = $6,
              rank = $7,
              achieved_on = $8,
+             is_public = COALESCE($9, is_public),
              updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL",
     )
@@ -177,6 +183,7 @@ pub(crate) async fn update_tx(
     .bind(input.level_id)
     .bind(&input.rank)
     .bind(input.achieved_on.map(ToSqlx::to_sqlx))
+    .bind(input.is_public)
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;

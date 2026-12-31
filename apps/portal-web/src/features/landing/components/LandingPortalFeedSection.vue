@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@mts241alikhlash/ui/button'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -9,11 +10,11 @@ import {
   type HomepageItem,
   type HomepageSection,
 } from '@/features/homepage'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { postPublicPath } from '../utils/publicLinks'
 
 const props = defineProps<{
   sections: HomepageSection[]
-  loading: boolean
   unavailable: boolean
 }>()
 
@@ -86,63 +87,17 @@ function itemSummaryText(item: HomepageItem): string {
     aria-labelledby="portal-feed-heading"
   >
     <div class="feed-inner">
-      <div class="feed-head">
-        <div>
-          <p class="feed-kicker">Publikasi &amp; Agenda Madrasah</p>
-          <h2
-            id="portal-feed-heading"
-            class="feed-heading"
-          >
-            Kabar, Pengumuman &amp; Dokumentasi Terbaru
-          </h2>
-        </div>
-      </div>
-
-      <div
-        v-if="loading"
-        role="status"
-        class="feed-state"
+      <h2
+        id="portal-feed-heading"
+        class="landing-heading"
       >
-        Memuat kabar dan agenda terbaru...
-      </div>
+        Kabar dari madrasah
+      </h2>
 
-      <div
-        v-else-if="unavailable"
-        role="alert"
-        class="feed-state"
-      >
-        <p>Kabar dan agenda portal sedang tidak dapat dimuat.</p>
-        <button
-          type="button"
-          class="feed-retry-btn"
-          @click="emit('retry')"
-        >
-          Muat ulang
-        </button>
-      </div>
-
-      <div
-        v-else-if="populatedSections.length === 0"
-        class="feed-state"
-      >
-        <p>
-          Belum ada berita, pengumuman, agenda, atau galeri yang diterbitkan.
-        </p>
-        <div class="feed-empty-links">
-          <RouterLink
-            to="/news"
-            class="feed-all-link"
-          >
-            Buka Arsip Berita
-          </RouterLink>
-          <RouterLink
-            to="/agenda"
-            class="feed-all-link"
-          >
-            Buka Arsip Agenda
-          </RouterLink>
-        </div>
-      </div>
+      <PartUnavailable
+        v-if="unavailable"
+        :retry="() => emit('retry')"
+      />
 
       <div
         v-else
@@ -155,12 +110,13 @@ function itemSummaryText(item: HomepageItem): string {
         >
           <div class="feed-group-head">
             <h3 class="feed-group-title">{{ section.title }}</h3>
-            <RouterLink
-              :to="section.viewAllHref"
-              class="feed-all-link"
+            <Button
+              variant="link"
+              as-child
+              ><RouterLink :to="section.viewAllHref">
+                Lihat semua
+              </RouterLink></Button
             >
-              Lihat semua
-            </RouterLink>
           </div>
 
           <div
@@ -171,15 +127,19 @@ function itemSummaryText(item: HomepageItem): string {
               :to="itemHref(section.featured)"
               class="feed-featured-card"
             >
-              <img
+              <div
                 v-if="itemCover(section.featured)"
-                :src="itemCover(section.featured)!"
-                :alt="section.featured.title"
-                width="640"
-                height="360"
-                loading="lazy"
-                class="feed-featured-img"
-              />
+                class="marker-photo"
+              >
+                <img
+                  :src="itemCover(section.featured)!"
+                  :alt="section.featured.title"
+                  width="640"
+                  height="360"
+                  loading="lazy"
+                  class="feed-featured-img"
+                />
+              </div>
               <div class="feed-featured-body">
                 <p class="feed-item-date">
                   {{ itemMetaText(section.featured) }}
@@ -208,10 +168,22 @@ function itemSummaryText(item: HomepageItem): string {
                   :to="itemHref(item)"
                   class="feed-compact-link"
                 >
-                  <span class="feed-item-date">
-                    {{ itemMetaText(item) }}
-                  </span>
-                  <span class="feed-compact-title">{{ item.title }}</span>
+                  <div
+                    v-if="itemCover(item)"
+                    class="marker-photo"
+                  >
+                    <img
+                      :src="itemCover(item)!"
+                      alt=""
+                      width="640"
+                      height="426"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div>
+                    <span class="feed-compact-title">{{ item.title }}</span>
+                    <span class="feed-item-date">{{ itemMetaText(item) }}</span>
+                  </div>
                 </RouterLink>
               </li>
             </ul>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
+import PublicMarkActions from '@/features/academic/shared/PublicMarkActions.vue'
+import { useSelectedRows } from '@/features/academic/shared/useSelectedRows'
 import type { CalendarEventData } from '../types'
 import { createCalendarColumns } from './calendarColumns'
 
@@ -12,12 +14,14 @@ const props = withDefaults(
     tableEvents: CalendarEventData[]
     isLoading?: boolean
     isDeletingBulk?: boolean
+    isMarking?: boolean
     canUpdate?: boolean
     canDelete?: boolean
   }>(),
   {
     isLoading: false,
     isDeletingBulk: false,
+    isMarking: false,
     canUpdate: false,
     canDelete: false,
   },
@@ -25,47 +29,25 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'delete-bulk': [ids: string[]]
+  'set-public': [ids: string[], isPublic: boolean]
   'delete-one': [eventObj: CalendarEventData, callbacks: DeleteActionCallbacks]
   edit: [eventObj: CalendarEventData]
 }>()
 
-const selectedIds = ref<Set<string>>(new Set())
 const isBulkAlertOpen = ref(false)
-
-watch(
-  () => props.tableEvents,
-  (rows) => {
-    const validIds = new Set(rows.map((row) => row.id))
-    const pruned = new Set(
-      [...selectedIds.value].filter((id) => validIds.has(id)),
-    )
-    if (pruned.size !== selectedIds.value.size) {
-      selectedIds.value = pruned
-    }
-  },
-)
+const {
+  selectedIds,
+  selectedCount,
+  selection,
+  clearSelection: clearRows,
+} = useSelectedRows(() => props.tableEvents, 'agenda kalender')
 
 function clearSelection() {
-  selectedIds.value = new Set()
+  clearRows()
   isBulkAlertOpen.value = false
 }
 
 defineExpose({ clearSelection })
-
-const selectedCount = computed(() => selectedIds.value.size)
-
-function toggleOne(row: CalendarEventData, checked: boolean) {
-  const next = new Set(selectedIds.value)
-  if (checked) next.add(row.id)
-  else next.delete(row.id)
-  selectedIds.value = next
-}
-
-function toggleAllVisible(checked: boolean) {
-  selectedIds.value = checked
-    ? new Set(props.tableEvents.map((row) => row.id))
-    : new Set()
-}
 
 const columns = computed(() =>
   createCalendarColumns({
@@ -76,16 +58,13 @@ const columns = computed(() =>
       onEdit: (item) => emit('edit', item),
       onDelete: (item, callbacks) => emit('delete-one', item, callbacks),
     },
-    selection: {
-      rows: () => props.tableEvents,
-      isSelected: (id) => selectedIds.value.has(id),
-      toggleOne,
-      toggleAllVisible,
-      ariaLabelAll: 'Pilih semua agenda kalender',
-      ariaLabelRow: 'Pilih agenda kalender',
-    },
+    selection,
   }),
 )
+
+function markSelected(isPublic: boolean) {
+  emit('set-public', [...selectedIds.value], isPublic)
+}
 
 function confirmBulkDelete() {
   const ids = [...selectedIds.value]
@@ -106,14 +85,28 @@ function confirmBulkDelete() {
       filter-placeholder="Cari nama agenda..."
     >
       <template
-        v-if="canDelete && selectedCount > 0"
+        v-if="$slots.filters"
+        #filters
+      >
+        <slot name="filters" />
+      </template>
+      <template
+        v-if="selectedCount > 0"
         #actions
       >
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm text-muted-foreground">
             {{ selectedCount }} baris dipilih
           </span>
+          <PublicMarkActions
+            v-if="canUpdate"
+            :is-marking="isMarking"
+            title="Tampilkan agenda terpilih di situs?"
+            :description="`Nama, kategori, tanggal, dan jam ${selectedCount} agenda ini akan dapat dibaca semua orang di internet.`"
+            @set-public="markSelected"
+          />
           <Button
+            v-if="canDelete"
             type="button"
             variant="destructive"
             size="sm"

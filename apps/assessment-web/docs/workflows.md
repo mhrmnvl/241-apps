@@ -55,6 +55,12 @@ For an unavailable published report, reuse the existing error handling in `usePr
 | Report cards, formats, final score and legger printing | Use service results and preserve published snapshots. Keep client printing in the existing shared print path.         | Single and bulk publication, tied scores, long names, empty subjects, page breaks, blocked tab and signed-out access    |
 | RDM accounts, exchange and delivery                    | Keep credentials out of query keys, URLs, logs and stored drafts. Acknowledgement of a batch does not prove delivery. | Cold and warm account query, invalid template, partial failure, delayed response, wrong semester and missing permission |
 
+### Empty teaching assignments
+
+With `teaching-assignments.delete`, open “Penugasan Kosong” and select a semester. The assessment service supplies both the options and the eligible rows. It checks assessment history and published report cards, and the academic service checks timetables. The regular academic delete stays restricted.
+
+Confirm the teacher, class and subject before removal. A refusal refreshes the list. An uncertain removal stays at the top and blocks report publication for the class. Press “Hapus” again to finish. A completed removal disappears from the list.
+
 ## Deferred dialog proposal
 
 **Goal.** A teacher reopening “Kirim ke RDM” for the same assignment has a usable dialog even when the account response is identical. Opening the dialog must never trigger a grade write. This is audit finding 17.

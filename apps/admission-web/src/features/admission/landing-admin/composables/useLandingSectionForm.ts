@@ -1,5 +1,4 @@
 import { computed, ref } from 'vue'
-import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
 import type { LandingSectionConfig } from '../data/landingFormConfig'
 import {
@@ -19,6 +18,7 @@ function toRecord<K extends LandingSectionKey>(
 export function useLandingSectionForm<K extends LandingSectionKey>(
   config: LandingSectionConfig,
   initial: LandingContent[K],
+  defaults: LandingContent[K],
 ) {
   const baseline = ref<string>(JSON.stringify(initial))
   const state = ref<LandingRecord>(toRecord(initial))
@@ -42,13 +42,17 @@ export function useLandingSectionForm<K extends LandingSectionKey>(
   }
 
   function validateAll(): boolean {
-    const found = validateLandingFields(config.fields, state.value)
+    const found = validateLandingFields(
+      config.fields,
+      state.value,
+      toRecord(defaults),
+    )
     errors.value = found
     return Object.keys(found).length === 0
   }
 
   function fillDefaults(): void {
-    state.value = toRecord(LANDING_DEFAULTS[config.key])
+    state.value = toRecord(defaults)
     errors.value = {}
   }
 

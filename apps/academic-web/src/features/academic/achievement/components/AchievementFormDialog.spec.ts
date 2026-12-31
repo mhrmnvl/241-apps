@@ -31,6 +31,7 @@ const MOCK_ITEM: Achievement = {
   levelName: null,
   rank: 'Juara 1',
   achievedOn: '2026-11-20',
+  isPublic: false,
 }
 
 async function openDialog(target: Achievement | null) {
@@ -43,6 +44,7 @@ async function openDialog(target: Achievement | null) {
       fields: [{ id: 'f1', name: 'Keagamaan', sortOrder: 1, isActive: true }],
       levels: [],
       canReadEnrollments: true,
+      canPublish: true,
     },
     attachTo: document.body,
   })
@@ -71,6 +73,22 @@ describe('AchievementFormDialog', () => {
     expect(document.body.textContent).toContain('Siswa wajib dipilih')
     expect(document.body.textContent).toContain('Nama prestasi wajib diisi')
     expect(api.create).not.toHaveBeenCalled()
+  })
+
+  it('offers a private default and saves an explicit choice to publish', async () => {
+    await openDialog(MOCK_ITEM)
+    const toggle = document.querySelector<HTMLButtonElement>('[role="switch"]')
+    expect(toggle?.getAttribute('aria-checked')).toBe('false')
+    const hint = toggle?.getAttribute('aria-describedby')
+    expect(document.getElementById(hint ?? '')?.textContent).toContain(
+      'nama siswa',
+    )
+    toggle?.click()
+    await submitForm()
+    expect(api.update).toHaveBeenCalledWith(
+      'a1',
+      expect.objectContaining({ isPublic: true }),
+    )
   })
 
   it('updates the achievement of the same student and term', async () => {

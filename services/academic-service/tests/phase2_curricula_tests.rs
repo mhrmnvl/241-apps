@@ -336,13 +336,9 @@ async fn curricula_crud_per_year_case_insensitive_unique_and_grade_count(
 
     let cur_active = create_curriculum_ok(&app, y_active, "  Kurikulum Merdeka  ", None).await?;
     let cur_old = create_curriculum_ok(&app, y_old, "Kurikulum Merdeka", Some(false)).await?;
+    let duplicate = json!({ "academicYearId": y_active, "name": "KURIKULUM MERDEKA" });
     let (dup_ci, _) = app
-        .bearer(
-            Method::POST,
-            "/curricula",
-            "cur-all",
-            Some(json!({ "academicYearId": y_active, "name": "KURIKULUM MERDEKA" })),
-        )
+        .bearer(Method::POST, "/curricula", "cur-all", Some(duplicate))
         .await?;
     assert_eq!(dup_ci, StatusCode::CONFLICT);
 
@@ -355,7 +351,7 @@ async fn curricula_crud_per_year_case_insensitive_unique_and_grade_count(
     assert_curricula_list_without_active_year(&app, &pool, y_old, y_active).await?;
     assert_curriculum_detail_subjects(&app, &pool, cur_active).await?;
     assert_curriculum_patch(&app, y_active, cur_active, cur_old).await?;
-    assert_curriculum_delete_and_recreate(&app, y_active, cur_active).await
+    assert_curriculum_delete_and_recreate(&app, y_old, cur_old).await
 }
 
 fn assert_cs_shape(data: &Value) {

@@ -41,8 +41,11 @@ function recapTotal(student: PrintedStudentDto): number {
   }, 0)
 }
 
-function recapRows(student: PrintedStudentDto): string {
-  return scoreUnits(student)
+function recapRows(
+  student: PrintedStudentDto,
+  data: ReportCardPrintDataDto,
+): string {
+  return scoreUnits(student, data)
     .map((unit) => {
       if (unit.label === null) {
         const [item] = unit.children
@@ -89,7 +92,7 @@ export function recapPage(
           <tr><th rowspan="2" colspan="2">Mata Pelajaran</th>${levelHeads}<th rowspan="2">Rata-rata</th></tr>
           <tr>${termHeads}</tr>
         </thead>
-        <tbody>${recapRows(student)}</tbody>
+        <tbody>${recapRows(student, data)}</tbody>
         <tfoot><tr><td colspan="8" class="right"><b>Jumlah</b></td><td class="center"><b>${recapTotal(student)}</b></td></tr></tfoot>
       </table>
       <table class="sign two">

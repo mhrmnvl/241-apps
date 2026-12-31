@@ -15,6 +15,7 @@ export const subjectRoutes: RouteRecordRaw[] = [
       ],
     },
   },
+  { path: '/learning/subject-order', redirect: '/learning/subject' },
   {
     path: '/learning/my-subject',
     name: 'my-subject',

@@ -201,6 +201,7 @@ describe('ScoreListView', () => {
         id: '11111111-1111-1111-1111-111111111111',
         code: 'MTK',
         name: 'Matematika',
+        sortOrder: 1,
         _count: { teachingAssignments: 1 },
         teachingAssignments: [],
       },

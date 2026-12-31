@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
+import { useQuery } from '@tanstack/vue-query'
+import { semesterApi, SEMESTERS_QUERY_KEY } from '@/features/academic/semester'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
-  ConfirmDialog,
+  FormDialog,
   DataTable,
   DataTableEmpty,
   PageCard,
@@ -29,24 +32,34 @@ const {
   refetch,
   saveAcademicYear,
   deleteAcademicYear,
-  toggleAcademicYearStatus,
+  activateAcademicYear,
 } = useAcademicYears()
-
 const isFormOpen = ref(false)
 const editingItem = ref<AcademicYear | null>(null)
 const formError = ref<string | null>(null)
-const confirmAction = ref<{
-  type: 'activate' | 'deactivate'
-  item: AcademicYear
-} | null>(null)
+const target = ref<AcademicYear | null>(null)
+const previous = ref<AcademicYear | null>(null)
+const semesterId = ref('')
+const activationError = ref('')
+const periods = useQuery({
+  queryKey: SEMESTERS_QUERY_KEY,
+  queryFn: () => semesterApi.list(),
+  enabled: computed(() => Boolean(target.value) && can('semesters.read')),
+})
+const choices = computed(
+  () =>
+    periods.data.value?.filter((s) => s.academicYearId === target.value?.id) ??
+    [],
+)
+const canActivate = computed(
+  () =>
+    can('semesters.read') &&
+    !periods.isFetching.value &&
+    !periods.isError.value &&
+    choices.value.some((s) => s.id === semesterId.value),
+)
 
-function openCreate() {
-  editingItem.value = null
-  formError.value = null
-  isFormOpen.value = true
-}
-
-function openEdit(academicYear: AcademicYear) {
+function openEdit(academicYear: AcademicYear | null) {
   editingItem.value = academicYear
   formError.value = null
   isFormOpen.value = true
@@ -57,8 +70,7 @@ async function handleDelete(
   { closeAlert, setLoading }: DeleteActionCallbacks,
 ) {
   setLoading(true)
-  const deleted = await deleteAcademicYear(academicYear.id)
-  if (deleted) closeAlert()
+  if (await deleteAcademicYear(academicYear.id)) closeAlert()
   setLoading(false)
 }
 
@@ -70,10 +82,10 @@ const tableColumns = computed(() =>
     onEdit: openEdit,
     onDelete: handleDelete,
     onActivate: (item) => {
-      confirmAction.value = { type: 'activate', item }
-    },
-    onDeactivate: (item) => {
-      confirmAction.value = { type: 'deactivate', item }
+      previous.value = findActive(academicYears.value)
+      target.value = item
+      semesterId.value = ''
+      activationError.value = ''
     },
   }),
 )
@@ -89,18 +101,21 @@ async function handleSubmit(values: AcademicYearFormValues) {
 }
 
 async function handleConfirmAction() {
-  if (!confirmAction.value) return
-  const { type, item } = confirmAction.value
-  await toggleAcademicYearStatus(type, item.id)
-  confirmAction.value = null
-}
-
-watch(isFormOpen, (open) => {
-  if (!open) {
-    editingItem.value = null
-    formError.value = null
+  if (!target.value || !canActivate.value || isToggling.value) return
+  try {
+    await activateAcademicYear(
+      target.value.id,
+      semesterId.value,
+      previous.value?.id ?? null,
+    )
+    target.value = null
+  } catch (error) {
+    activationError.value = readServiceError(
+      error,
+      'Gagal mengaktifkan tahun ajaran.',
+    )
   }
-})
+}
 </script>
 
 <template>
@@ -111,14 +126,12 @@ watch(isFormOpen, (open) => {
     >
       <Button
         type="button"
-        class="shrink-0"
-        @click="openCreate"
+        @click="openEdit(null)"
       >
         <Plus class="size-4" />
         Tambah
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Data tahun ajaran"
@@ -126,7 +139,6 @@ watch(isFormOpen, (open) => {
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -152,23 +164,56 @@ watch(isFormOpen, (open) => {
         @submit="handleSubmit"
       />
 
-      <ConfirmDialog
-        :open="Boolean(confirmAction)"
-        :title="
-          confirmAction?.type === 'activate'
-            ? 'Aktifkan Tahun Ajaran?'
-            : 'Nonaktifkan Tahun Ajaran?'
-        "
+      <FormDialog
+        v-if="target"
+        open
+        :title="'Aktifkan tahun ajaran ' + target.name + '?'"
         :description="
-          confirmAction?.type === 'activate'
-            ? 'Mengaktifkan tahun ajaran ini akan menonaktifkan semua tahun ajaran lainnya. Lanjutkan?'
-            : 'Apakah Anda yakin ingin menonaktifkan tahun ajaran ini?'
+          previous
+            ? `Tahun ajaran ${previous.name} dan semester aktifnya akan dinonaktifkan.`
+            : 'Pilih semester yang akan diaktifkan.'
         "
-        :confirm-label="isToggling ? 'Memproses...' : 'Ya, Lanjutkan'"
-        :busy="isToggling"
-        @update:open="confirmAction = null"
-        @confirm="handleConfirmAction"
-      />
+        submit-label="Aktifkan"
+        :submitting="isToggling"
+        :submit-disabled="!canActivate"
+        :error-message="activationError"
+        @update:open="target = null"
+        @submit="handleConfirmAction"
+      >
+        <p v-if="!can('semesters.read')">
+          Anda tidak dapat melihat daftar semester.
+        </p>
+        <ServiceUnavailable
+          v-else-if="periods.isError.value"
+          subject="Semester"
+          message="Gagal memuat semester."
+          :retry="() => void periods.refetch()"
+        />
+        <p v-else-if="periods.isFetching.value">Memuat semester…</p>
+        <p v-else-if="!choices.length">
+          Buat semester dulu di halaman Semester.
+        </p>
+        <fieldset
+          v-else
+          class="space-y-2"
+          :disabled="isToggling"
+        >
+          <legend>Pilih semester</legend>
+          <label
+            v-for="period in choices"
+            :key="period.id"
+            class="flex items-center gap-2"
+          >
+            <input
+              v-model="semesterId"
+              type="radio"
+              name="semester"
+              :value="period.id"
+            />
+            {{ period.type.name }}
+          </label>
+        </fieldset>
+      </FormDialog>
     </template>
   </PageCard>
 </template>

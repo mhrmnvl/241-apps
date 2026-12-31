@@ -37,11 +37,10 @@ describe('academicYearSchema', () => {
     expect(parsed.success).toBe(false)
   })
 
-  it('builds create payload with isActive', () => {
+  it('cannot activate a new year through the create form', () => {
     expect(toAcademicYearCreatePayload(validValues)).toEqual({
       name: '2026/2027',
       startYear: 2026,
-      isActive: true,
     })
   })
 

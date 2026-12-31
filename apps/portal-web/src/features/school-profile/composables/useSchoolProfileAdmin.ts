@@ -4,7 +4,11 @@ import { landingKeys } from '@/features/landing'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { isConflictError } from '@/shared/api/errorParser'
 import { schoolProfileAdminApi } from '../api/schoolProfileAdminApi'
-import type { AdminSchoolProfile, SchoolProfileEditorial } from '../types'
+import type {
+  AdminSchoolProfile,
+  SchoolProfileEditorial,
+  SchoolProfileRevision,
+} from '../types'
 
 export const schoolProfileKeys = {
   all: ['portal', 'school-profile'] as const,
@@ -32,8 +36,13 @@ export function useSchoolProfileMutations() {
   }
 
   const saveDraftMutation = useMutation({
-    mutationFn: (payload: SchoolProfileEditorial) =>
-      schoolProfileAdminApi.saveDraft(payload),
+    mutationFn: ({
+      editorial,
+      seen,
+    }: {
+      editorial: SchoolProfileEditorial
+      seen: SchoolProfileRevision
+    }) => schoolProfileAdminApi.saveDraft(editorial, seen),
     onSuccess: (data) => {
       updateAdminCache(data)
       toast.success('Draf profil madrasah disimpan')
@@ -46,7 +55,8 @@ export function useSchoolProfileMutations() {
   })
 
   const publishMutation = useMutation({
-    mutationFn: () => schoolProfileAdminApi.publish(),
+    mutationFn: (seen: SchoolProfileRevision) =>
+      schoolProfileAdminApi.publish(seen),
     onSuccess: async (data) => {
       updateAdminCache(data)
       toast.success('Profil madrasah berhasil diterbitkan')
@@ -65,7 +75,8 @@ export function useSchoolProfileMutations() {
   })
 
   const discardMutation = useMutation({
-    mutationFn: () => schoolProfileAdminApi.discard(),
+    mutationFn: (seen: SchoolProfileRevision) =>
+      schoolProfileAdminApi.discard(seen),
     onSuccess: (data) => {
       updateAdminCache(data)
       toast.success('Perubahan draf dibuang')

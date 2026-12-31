@@ -478,6 +478,12 @@
               "semesterName": {
                 "type": "string"
               },
+              "subjectPlacements": {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectPlacementDto"
+                },
+                "type": "array"
+              },
               "subjects": {
                 "items": {
                   "$ref": "#/components/schemas/FinalScoreSubjectDto"
@@ -493,7 +499,8 @@
               "academicYearName",
               "isLocked",
               "school",
-              "subjects"
+              "subjects",
+              "subjectPlacements"
             ],
             "type": "object"
           },
@@ -629,6 +636,52 @@
               "isLocked",
               "activities",
               "students"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_EmptyTeachingAssignmentListDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "assignments": {
+                "items": {
+                  "$ref": "#/components/schemas/EmptyTeachingAssignmentDto"
+                },
+                "type": "array"
+              },
+              "semesterId": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "semesters": {
+                "items": {
+                  "$ref": "#/components/schemas/AssignmentSemesterDto"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "semesters",
+              "assignments"
             ],
             "type": "object"
           },
@@ -1961,6 +2014,12 @@
                   "$ref": "#/components/schemas/PrintedStudentDto"
                 },
                 "type": "array"
+              },
+              "subjectPlacements": {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectPlacementDto"
+                },
+                "type": "array"
               }
             },
             "required": [
@@ -1970,6 +2029,7 @@
               "isEvenSemester",
               "settings",
               "signers",
+              "subjectPlacements",
               "students"
             ],
             "type": "object"
@@ -3412,6 +3472,26 @@
         ],
         "type": "object"
       },
+      "AssignmentSemesterDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isActive"
+        ],
+        "type": "object"
+      },
       "AttendanceBulkResultDto": {
         "properties": {
           "saved": {
@@ -4126,6 +4206,12 @@
           "semesterName": {
             "type": "string"
           },
+          "subjectPlacements": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectPlacementDto"
+            },
+            "type": "array"
+          },
           "subjects": {
             "items": {
               "$ref": "#/components/schemas/FinalScoreSubjectDto"
@@ -4141,7 +4227,8 @@
           "academicYearName",
           "isLocked",
           "school",
-          "subjects"
+          "subjects",
+          "subjectPlacements"
         ],
         "type": "object"
       },
@@ -4735,6 +4822,66 @@
           "classroomCode",
           "gradedCount",
           "studentCount"
+        ],
+        "type": "object"
+      },
+      "EmptyTeachingAssignmentDto": {
+        "properties": {
+          "classroomCode": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "teacherName",
+          "classroomCode",
+          "subjectName",
+          "version",
+          "pending"
+        ],
+        "type": "object"
+      },
+      "EmptyTeachingAssignmentListDto": {
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/EmptyTeachingAssignmentDto"
+            },
+            "type": "array"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "semesters": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentSemesterDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "semesters",
+          "assignments"
         ],
         "type": "object"
       },
@@ -8898,6 +9045,12 @@
               "$ref": "#/components/schemas/PrintedStudentDto"
             },
             "type": "array"
+          },
+          "subjectPlacements": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectPlacementDto"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -8907,6 +9060,7 @@
           "isEvenSemester",
           "settings",
           "signers",
+          "subjectPlacements",
           "students"
         ],
         "type": "object"
@@ -9736,6 +9890,29 @@
           "isLocked",
           "school",
           "subject"
+        ],
+        "type": "object"
+      },
+      "SubjectPlacementDto": {
+        "properties": {
+          "parentLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subjectId",
+          "sortOrder"
         ],
         "type": "object"
       },
@@ -11929,6 +12106,96 @@
         ]
       }
     },
+    "/empty-teaching-assignments": {
+      "get": {
+        "operationId": "handle_list_empty_assignments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_EmptyTeachingAssignmentListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "tags": [
+          "Empty Teaching Assignments"
+        ]
+      }
+    },
+    "/empty-teaching-assignments/{id}": {
+      "delete": {
+        "operationId": "handle_delete_empty_assignment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "tags": [
+          "Empty Teaching Assignments"
+        ]
+      }
+    },
     "/exam-item-imports/apply": {
       "post": {
         "operationId": "handle_apply_import",
@@ -14042,6 +14309,9 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "413": {
             "$ref": "#/components/responses/TooLarge"
           },
@@ -14310,6 +14580,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         },
         "tags": [

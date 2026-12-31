@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { Button } from '@mts241alikhlash/ui/button'
 import { buildSocialUrl } from '@mts241alikhlash/web-shared/utils/social-url'
+import { computed, ref } from 'vue'
+import { copyText } from '@/shared/utils/copyText'
 import type { SchoolIdentitySnapshot } from '../types'
 import { formatIdentityAddress, safeWebsiteUrl } from '../utils/publicLinks'
 import LandingContactMap from './LandingContactMap.vue'
@@ -39,25 +41,18 @@ const socialLinks = computed(() =>
     .filter((item): item is typeof item & { url: string } => item.url !== null),
 )
 
+const websiteText = computed(() =>
+  (props.identity?.website ?? '').replace(/^https?:\/\/|\/$/g, ''),
+)
+const emailParts = computed(() => (props.identity?.email ?? '').split('@'))
+
 const websiteUrl = computed(() => safeWebsiteUrl(props.identity?.website))
 
 async function copyAddress() {
   if (!formattedAddress.value) return
-  try {
-    if (
-      typeof navigator !== 'undefined' &&
-      navigator.clipboard &&
-      typeof navigator.clipboard.writeText === 'function'
-    ) {
-      await navigator.clipboard.writeText(formattedAddress.value)
-      copyStatus.value = 'Alamat madrasah berhasil disalin.'
-      return
-    }
-    copyStatus.value =
-      'Penyalinan otomatis tidak didukung peramban ini. Silakan salin alamat secara manual.'
-  } catch {
-    copyStatus.value = 'Gagal menyalin alamat. Silakan salin secara manual.'
-  }
+  copyStatus.value = (await copyText(formattedAddress.value))
+    ? 'Alamat madrasah berhasil disalin.'
+    : 'Alamat belum bisa disalin dari peramban ini. Silakan salin secara manual.'
 }
 </script>
 
@@ -69,47 +64,21 @@ async function copyAddress() {
   >
     <div class="contact-inner">
       <div class="contact-info">
-        <p class="contact-kicker">Lokasi &amp; Kontak Resmi</p>
         <h2
           id="contact-heading"
-          class="contact-heading"
+          class="landing-heading"
         >
-          Kunjungi atau Hubungi Madrasah
+          Kunjungi atau hubungi madrasah
         </h2>
 
         <div class="contact-card">
-          <div class="contact-block">
-            <p class="contact-label">Alamat</p>
-            <p class="contact-value">
-              {{ formattedAddress || 'Alamat madrasah belum tersedia.' }}
-            </p>
-            <div class="contact-actions">
-              <button
-                v-if="formattedAddress"
-                type="button"
-                class="contact-btn-secondary"
-                @click="copyAddress"
-              >
-                Salin alamat
-              </button>
-              <a
-                :href="googleMapsUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="contact-btn-primary"
-              >
-                Buka Google Maps
-              </a>
-            </div>
-            <p
-              aria-live="polite"
-              class="copy-feedback"
-            >
-              {{ copyStatus }}
-            </p>
-          </div>
-
           <dl class="contact-details">
+            <div class="contact-detail-row">
+              <dt>Alamat</dt>
+              <dd>
+                {{ formattedAddress || 'Alamat madrasah belum tersedia.' }}
+              </dd>
+            </div>
             <div
               v-if="identity?.phone"
               class="contact-detail-row"
@@ -134,7 +103,11 @@ async function copyAddress() {
                   :href="`mailto:${identity.email}`"
                   class="contact-inline-link"
                 >
-                  {{ identity.email }}
+                  <span
+                    >{{ emailParts[0] }}<wbr />@{{
+                      emailParts.slice(1).join('@')
+                    }}</span
+                  >
                 </a>
               </dd>
             </div>
@@ -151,9 +124,9 @@ async function copyAddress() {
                   rel="noopener noreferrer"
                   class="contact-inline-link"
                 >
-                  {{ identity.website }}
+                  {{ websiteText }}
                 </a>
-                <span v-else>{{ identity.website }}</span>
+                <span v-else>{{ websiteText }}</span>
               </dd>
             </div>
             <div
@@ -165,22 +138,48 @@ async function copyAddress() {
             </div>
           </dl>
 
+          <div class="contact-actions">
+            <Button
+              v-if="formattedAddress"
+              variant="outline"
+              type="button"
+              @click="copyAddress"
+            >
+              Salin alamat
+            </Button>
+            <Button
+              as="a"
+              :href="googleMapsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Buka Google Maps
+            </Button>
+          </div>
+          <p
+            aria-live="polite"
+            class="copy-feedback"
+          >
+            {{ copyStatus }}
+          </p>
+
           <div
             v-if="socialLinks.length > 0"
             class="social-row"
           >
             <p class="contact-label">Kanal Resmi</p>
             <div class="social-links">
-              <a
+              <Button
                 v-for="social in socialLinks"
                 :key="`${social.name}-${social.username}`"
+                as="a"
+                variant="outline"
                 :href="social.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="social-link"
               >
                 {{ social.name }}: @{{ social.username }}
-              </a>
+              </Button>
             </div>
           </div>
         </div>

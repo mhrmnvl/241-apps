@@ -23,7 +23,7 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 import ConfirmDialog from './ConfirmDialog.vue'
-import type { ActionQuestion } from './tableColumn'
+import type { ActionQuestion, DeleteActionCallbacks } from './tableColumn'
 
 interface ActionItem {
   label: string
@@ -53,26 +53,13 @@ const emit = defineEmits<{
   edit: []
   view: []
   manage: []
-  delete: [
-    payload: { closeAlert: () => void; setLoading: (state: boolean) => void },
-  ]
+  delete: [payload: DeleteActionCallbacks]
 }>()
 
 const isAlertOpen = ref(false)
 const isDeleting = ref(false)
+const deleteError = ref('')
 const asked = shallowRef<ActionItem | null>(null)
-
-function fireEdit() {
-  emit('edit')
-}
-
-function fireView() {
-  emit('view')
-}
-
-function fireManage() {
-  emit('manage')
-}
 
 function fireItem(item: ActionItem) {
   if (item.question) asked.value = item
@@ -86,6 +73,7 @@ function confirmItem() {
 }
 
 function fireDelete() {
+  deleteError.value = ''
   isAlertOpen.value = true
 }
 
@@ -96,7 +84,13 @@ function confirmDelete() {
   const setLoading = (state: boolean) => {
     isDeleting.value = state
   }
-  emit('delete', { closeAlert, setLoading })
+  emit('delete', {
+    closeAlert,
+    setLoading,
+    setError: (message) => {
+      deleteError.value = message
+    },
+  })
 }
 </script>
 
@@ -119,7 +113,7 @@ function confirmDelete() {
             <DropdownMenuItem
               v-if="viewLabel"
               class="cursor-pointer"
-              @click="fireView"
+              @click="emit('view')"
             >
               <div class="flex items-center gap-2">
                 <Eye />
@@ -129,7 +123,7 @@ function confirmDelete() {
             <DropdownMenuItem
               v-if="manageLabel"
               class="cursor-pointer"
-              @click="fireManage"
+              @click="emit('manage')"
             >
               <div class="flex items-center gap-2">
                 <UserCheck />
@@ -161,7 +155,7 @@ function confirmDelete() {
             <DropdownMenuItem
               v-if="!hideEdit"
               class="cursor-pointer"
-              @click="fireEdit"
+              @click="emit('edit')"
             >
               <div class="flex items-center gap-2">
                 <component :is="EditIcon" />
@@ -207,6 +201,13 @@ function confirmDelete() {
             {{ deleteDescription || 'Tindakan ini tidak dapat dibatalkan.' }}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <p
+          v-if="deleteError"
+          role="alert"
+          class="text-sm text-destructive"
+        >
+          {{ deleteError }}
+        </p>
         <AlertDialogFooter>
           <Button
             variant="outline"

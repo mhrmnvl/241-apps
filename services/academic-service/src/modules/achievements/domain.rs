@@ -22,6 +22,7 @@ pub(crate) struct SaveAchievementInput {
     pub level_id: Option<Uuid>,
     pub rank: Option<String>,
     pub achieved_on: Option<String>,
+    pub is_public: Option<bool>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -44,6 +45,7 @@ pub(crate) struct AchievementDto {
     pub level_name: Option<String>,
     pub rank: Option<String>,
     pub achieved_on: Option<Date>,
+    pub is_public: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,6 +57,7 @@ pub(crate) struct ValidatedAchievement {
     pub level_id: Option<Uuid>,
     pub rank: Option<String>,
     pub achieved_on: Option<Date>,
+    pub is_public: Option<bool>,
 }
 
 pub(crate) fn validate_name(raw: &str) -> Result<String, AppError> {
@@ -121,6 +124,7 @@ impl SaveAchievementInput {
             level_id: self.level_id,
             rank: validate_rank(self.rank)?,
             achieved_on: parse_optional_date(self.achieved_on)?,
+            is_public: self.is_public,
         })
     }
 }
@@ -143,6 +147,7 @@ mod tests {
             level_id: None,
             rank: Some("  Juara 1  ".to_owned()),
             achieved_on: Some("2026-11-20T00:00:00Z".to_owned()),
+            is_public: None,
         }
         .validate()?;
         assert_eq!(valid.name, "Juara MTQ");

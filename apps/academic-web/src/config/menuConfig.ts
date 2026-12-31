@@ -89,7 +89,6 @@ export const academicMenuSections: MenuSection[] = [
         items: [
           sub('Kurikulum', '/academic/curriculum', 'curricula.read'),
           sub('Mata Pelajaran', '/learning/subject', 'subjects.read'),
-          sub('Urutan Mapel', '/learning/subject-order', 'subjects.read'),
           {
             title: 'Penugasan Mengajar',
             url: '/learning/teaching-assignment',

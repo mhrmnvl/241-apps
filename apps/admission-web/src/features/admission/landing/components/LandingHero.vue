@@ -4,19 +4,15 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { imageUrl } from '../composables/useLandingContent'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type { ActiveWaveDto, LandingHeroContent } from '../types'
 import LandingLines from './LandingLines.vue'
 
-const props = withDefaults(
-  defineProps<{
-    wave: ActiveWaveDto | null
-    loading: boolean
-    error: boolean
-    content?: LandingHeroContent
-  }>(),
-  { content: () => LANDING_DEFAULTS.hero },
-)
+const props = defineProps<{
+  wave: ActiveWaveDto | null
+  loading: boolean
+  error: boolean
+  content: LandingHeroContent
+}>()
 
 const waveLabel = computed(() => {
   if (!props.wave) return null

@@ -16,3 +16,4 @@ Owns the school library domain for MTs Persis 241 Al-Ikhlash: book categories, b
 - `book_loans_one_active_per_copy_key` partial unique index plus `SELECT ... FOR UPDATE` on `book_copies` prevents concurrent double-borrowing.
 - `loan_fines` uses `UNIQUE (loan_id, reason)` so simultaneous overdue and damaged returns record independent fines; marking a loan `LOST` creates `LOST_BOOK` only.
 - All `library-*` permissions are `EXPLICIT_ONLY` in `identity-service`.
+- `GET /library/public-titles` (`x-provisioning-token`) feeds the shelf on the public site: the 100 newest titles with title, author, category and whether a copy is free. Titles without a copy, or with only retired ones, stay away. Never add borrowers, copy codes or prices.

@@ -27,9 +27,10 @@ use crate::shared::signers::{
     HomeroomSemester, resolve_default_passing_score, resolve_homeroom_semester,
     resolve_print_school_header, resolve_signers,
 };
+use crate::shared::subject_places::{load_class_subjects, sorted_places};
 use crate::state::AssessmentState;
 use inputs::{BuildInputs, build_student_inputs, collect_prefill_ids, collect_recap_students};
-use lookups::{build_context, group_achievements, load_grade_layout, load_identity};
+use lookups::{build_context, group_achievements, load_identity, load_places};
 
 const ENROLLMENT_LIMIT: i64 = 200;
 
@@ -122,19 +123,6 @@ async fn load_classroom_roster(
     ))
 }
 
-fn filter_students(
-    assembled: Vec<crate::shared::report_card_types::PrintedStudentDto>,
-    enrollment_id: Option<Uuid>,
-) -> Vec<crate::shared::report_card_types::PrintedStudentDto> {
-    match enrollment_id {
-        Some(target) => assembled
-            .into_iter()
-            .filter(|s| s.enrollment_id == target)
-            .collect(),
-        None => assembled,
-    }
-}
-
 pub(super) async fn build_live_report_card_scoped(
     state: &AssessmentState,
     classroom_id: Uuid,
@@ -146,7 +134,7 @@ pub(super) async fn build_live_report_card_scoped(
     let (default_passing, semester, classroom, sem_summary, enrollments) =
         load_classroom_roster(state, classroom_id, semester_id, enrollment_id).await?;
     let academic = state.academic.as_ref();
-    let (mut inputs, (layouts, grade_subjects), settings, school) = tokio::try_join!(
+    let (mut inputs, class_subjects, settings, school) = tokio::try_join!(
         load_build_inputs(
             state,
             classroom_id,
@@ -156,10 +144,12 @@ pub(super) async fn build_live_report_card_scoped(
             part,
             default_passing,
         ),
-        load_grade_layout(state, Some(classroom.grade_id)),
+        load_class_subjects(academic, classroom_id, semester.id),
         load_report_card_format_settings(&state.pool),
         resolve_print_school_header(state.profiles.as_ref()),
     )?;
+    let places = load_places(state, &inputs.submitted, &class_subjects).await?;
+    let subject_placements = sorted_places(places.values().cloned());
     let signers = resolve_signers(
         academic,
         state.profiles.as_ref(),
@@ -172,12 +162,13 @@ pub(super) async fn build_live_report_card_scoped(
         classroom,
         sem_summary,
         semester.is_even,
-        layouts,
-        grade_subjects,
+        places,
+        class_subjects,
         settings.clone(),
     );
-    let assembled =
+    let mut assembled =
         assemble_report_card(build_student_inputs(&enrollments, &mut inputs), &context)?;
+    assembled.retain(|student| enrollment_id.is_none_or(|id| student.enrollment_id == id));
     Ok(ReportCardPrintDataDto {
         school,
         classroom_id,
@@ -185,7 +176,8 @@ pub(super) async fn build_live_report_card_scoped(
         is_even_semester: semester.is_even,
         settings,
         signers,
-        students: filter_students(assembled, enrollment_id),
+        subject_placements,
+        students: assembled,
     })
 }
 

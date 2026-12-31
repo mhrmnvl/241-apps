@@ -16,6 +16,7 @@ const BASE_VALID = {
   startTime: '08:00',
   endTime: '10:30',
   academicYearId: 'ay-1',
+  isPublic: true,
 }
 
 describe('calendarFormSchema', () => {
@@ -129,6 +130,7 @@ describe('calendarFormSchema', () => {
       semester: null,
       type: { id: 'type-2', name: 'Rapat' },
       classrooms: [],
+      isPublic: true,
     }
 
     const values = initialCalendarFormValues(event)
@@ -141,6 +143,7 @@ describe('calendarFormSchema', () => {
       startTime: '08:00',
       endTime: '10:30',
       academicYearId: 'ay-existing',
+      isPublic: true,
     })
   })
 
@@ -158,15 +161,19 @@ describe('calendarFormSchema', () => {
       startTime: null,
       endTime: null,
       description: null,
+      isPublic: true,
     })
 
-    const updated = toUpdateCalendarPayload({
-      ...BASE_VALID,
-      startTime: '',
-      endTime: '',
-      description: '',
-      academicYearId: '',
-    })
+    const updated = toUpdateCalendarPayload(
+      {
+        ...BASE_VALID,
+        startTime: '',
+        endTime: '',
+        description: '',
+        academicYearId: '',
+      },
+      false,
+    )
     expect(updated).toEqual({
       title: 'Ujian Tengah Semester',
       typeId: 'type-1',

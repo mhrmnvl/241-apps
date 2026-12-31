@@ -10,10 +10,12 @@ use service_kit::response::ApiResponse;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
-use super::super::domain::{AdminSchoolProfileDto, SchoolProfileEditorialDto};
+use super::super::domain::{
+    AdminSchoolProfileDto, SchoolProfileEditorialDto, SchoolProfileRevision,
+};
 use super::super::use_cases::{media, mutations, reads};
 use crate::modules::files::PortalFileResponseDto;
-use crate::shared::upload::{extract_single_file, inline_image_response};
+use crate::shared::upload::{extract_single_file, inline_media_response};
 use crate::shared::visibility::MediaVariant;
 use crate::state::PortalState;
 
@@ -44,20 +46,23 @@ pub(crate) async fn handle_get_admin_profile(
     put,
     path = "/portal/school-profile/draft",
     tag = "Portal School Profile",
+    params(SchoolProfileRevision),
     request_body = SchoolProfileEditorialDto,
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_draft(
     user: AuthenticatedUser,
     State(state): State<PortalState>,
+    Query(seen): Query<SchoolProfileRevision>,
     Json(input): Json<SchoolProfileEditorialDto>,
 ) -> Result<ApiResponse<AdminSchoolProfileDto>, AppError> {
     assert_permissions(&user, &["portal-settings.update"])?;
     let actor_id = user.user_uuid()?;
     Ok(ApiResponse::ok(
-        mutations::save_draft(&state, actor_id, input).await?,
+        mutations::save_draft(&state, actor_id, seen, input).await?,
     ))
 }
 
@@ -65,20 +70,21 @@ pub(crate) async fn handle_save_draft(
     post,
     path = "/portal/school-profile/publish",
     tag = "Portal School Profile",
+    params(SchoolProfileRevision),
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
-        (status = 400),
         (status = 409)
     )
 )]
 pub(crate) async fn handle_publish_profile(
     user: AuthenticatedUser,
     State(state): State<PortalState>,
+    Query(seen): Query<SchoolProfileRevision>,
 ) -> Result<ApiResponse<AdminSchoolProfileDto>, AppError> {
     assert_permissions(&user, &["portal-settings.update"])?;
     let actor_id = user.user_uuid()?;
     Ok(ApiResponse::ok(
-        mutations::publish_profile(&state, actor_id).await?,
+        mutations::publish_profile(&state, actor_id, seen).await?,
     ))
 }
 
@@ -86,16 +92,21 @@ pub(crate) async fn handle_publish_profile(
     post,
     path = "/portal/school-profile/discard",
     tag = "Portal School Profile",
+    params(SchoolProfileRevision),
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_discard_draft(
     user: AuthenticatedUser,
     State(state): State<PortalState>,
+    Query(seen): Query<SchoolProfileRevision>,
 ) -> Result<ApiResponse<AdminSchoolProfileDto>, AppError> {
     assert_permissions(&user, &["portal-settings.update"])?;
-    Ok(ApiResponse::ok(mutations::discard_draft(&state).await?))
+    Ok(ApiResponse::ok(
+        mutations::discard_draft(&state, seen).await?,
+    ))
 }
 
 #[utoipa::path(
@@ -142,5 +153,5 @@ pub(crate) async fn handle_stream_profile_media(
     assert_permissions(&user, &["portal-settings.read"])?;
     let _ = query.variant;
     let (bytes, mime_type) = media::read_profile_media(&state, file_id).await?;
-    Ok(inline_image_response(bytes, &mime_type))
+    Ok(inline_media_response(bytes, &mime_type))
 }

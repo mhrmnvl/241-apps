@@ -1,0 +1,54 @@
+:where(:root:has(.landing-page-shell))
+  :is(
+    [data-slot='button'][data-variant='link'],
+    .visitor-link,
+    .footer-link,
+    .page-facts a,
+    .contact-inline-link
+  ) {
+  position: relative;
+  text-decoration: none;
+}
+
+:where(:root:has(.landing-page-shell))
+  :is(
+    [data-slot='button'][data-variant='link'],
+    .visitor-link,
+    .footer-link,
+    .page-facts a,
+    .contact-inline-link
+  )::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% + 0.5em) 0 auto;
+  height: 9px;
+  background: currentcolor;
+  mask: url('../assets/marker-link.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+:where(:root:has(.landing-page-shell))
+  :is(
+    [data-slot='button'][data-variant='link'],
+    .visitor-link,
+    .footer-link,
+    .page-facts a,
+    .contact-inline-link
+  ):is(:hover, :focus-visible)::after {
+  transform: scaleY(1.35);
+}
+
+:where(.landing-page-shell) .page-facts a::after {
+  inset: auto 0 -0.45em;
+}
+
+:where(:root:has(.landing-page-shell))
+  [data-slot='button'][data-variant='link']:not(:has(svg)) {
+  justify-self: start;
+}
+
+.marker-menu .menu-action-banner [data-variant='link'] {
+  align-self: center;
+  width: fit-content;
+  margin-inline: auto;
+}

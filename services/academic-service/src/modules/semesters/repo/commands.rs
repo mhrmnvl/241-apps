@@ -157,14 +157,10 @@ pub(crate) async fn deactivate_tx(pool: &PgPool, id: Uuid) -> Result<SemesterDto
     acquire_active_period_lock(&mut tx).await?;
     let current = fetch_detail_in_tx(&mut tx, id).await?;
     if current.is_active {
-        sqlx::query("UPDATE semesters SET is_active = false WHERE id = $1 AND deleted_at IS NULL")
-            .bind(id)
-            .execute(&mut *tx)
-            .await?;
+        return Err(AppError::bad_request("LAST_ACTIVE_SEMESTER"));
     }
-    let dto = fetch_detail_in_tx(&mut tx, id).await?;
     tx.commit().await?;
-    Ok(dto)
+    Ok(current)
 }
 
 pub(crate) async fn soft_delete_tx(pool: &PgPool, id: Uuid) -> Result<(), AppError> {

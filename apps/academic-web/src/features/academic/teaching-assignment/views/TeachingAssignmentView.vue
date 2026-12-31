@@ -79,10 +79,10 @@ function handleClassroomChange(value: string) {
 
 async function handleDelete(
   item: TeachingAssignment,
-  { closeAlert, setLoading }: DeleteActionCallbacks,
+  { closeAlert, setLoading, setError }: DeleteActionCallbacks,
 ) {
   setLoading(true)
-  if (await state.deleteTeachingAssignment(item.id)) closeAlert()
+  if (await state.deleteTeachingAssignment(item.id, setError)) closeAlert()
   setLoading(false)
 }
 

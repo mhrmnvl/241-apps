@@ -36,7 +36,12 @@ impl LessonsScope {
 
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::struct_field_names,
+    reason = "The lesson request identifies the slot, subject, and teaching assignment by ID"
+)]
 pub(crate) struct BatchScheduleLessonInput {
+    pub teaching_assignment_id: Option<Uuid>,
     pub time_slot_id: Uuid,
     pub subject_id: Uuid,
 }
@@ -101,10 +106,12 @@ mod tests {
             day: Day::Monday,
             lessons: vec![
                 BatchScheduleLessonInput {
+                    teaching_assignment_id: None,
                     time_slot_id: id,
                     subject_id: Uuid::new_v4(),
                 },
                 BatchScheduleLessonInput {
+                    teaching_assignment_id: None,
                     time_slot_id: id,
                     subject_id: Uuid::new_v4(),
                 },

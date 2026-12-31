@@ -8,6 +8,8 @@ import { Input } from './input'
 import { Label } from './label'
 import { NativeSelect } from './native-select'
 import { Select, SelectTrigger } from './select'
+import { FloatingLabelField, LABEL_ABOVE_KEY } from './form'
+import { Slider } from './slider'
 import { Switch } from './switch'
 import { Textarea } from './textarea'
 
@@ -195,5 +197,43 @@ describe('form controls', () => {
     expect(toggle.classes().join(' ')).toContain(
       'data-[state=checked]:bg-primary',
     )
+  })
+})
+
+describe('slider', () => {
+  it('names the handle that assistive technology reads', () => {
+    const handle = mount(Slider, {
+      props: {
+        modelValue: [20],
+        label: 'Travel time',
+        valueText: '20 minutes',
+      },
+    }).get('[role="slider"]')
+    expect(handle.attributes('aria-label')).toBe('Travel time')
+    expect(handle.attributes('aria-valuetext')).toBe('20 minutes')
+  })
+})
+
+describe('field label', () => {
+  const field = (provide: Record<symbol, boolean>) =>
+    mount(FloatingLabelField, {
+      props: { label: 'Name', for: 'name', error: 'Write a name' },
+      slots: { default: '<input id="name">' },
+      global: { provide },
+    })
+
+  it('floats unless the page asks for labels above', () => {
+    expect(field({}).classes()).toContain('ff')
+  })
+
+  it('stands above its field with the error below', () => {
+    const wrapper = field({ [LABEL_ABOVE_KEY]: true })
+    expect(wrapper.classes()).not.toContain('ff')
+    expect([...wrapper.element.children].map(({ tagName }) => tagName)).toEqual(
+      ['LABEL', 'INPUT', 'P'],
+    )
+    expect(wrapper.get('label').attributes('for')).toBe('name')
+    expect(wrapper.get('label').text()).toBe('Name')
+    expect(wrapper.get('[role="alert"]').attributes('id')).toBe('name-error')
   })
 })

@@ -1,0 +1,140 @@
+.landing-page-shell .comfort-opener {
+  position: fixed;
+  z-index: 40;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--landing-night);
+}
+
+@media (max-width: 1023px) {
+  .comfort-opener ~ .landing-footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+.comfort-panel {
+  max-width: calc(100vw - 1rem);
+  max-height: var(--reka-popover-content-available-height);
+  overflow-y: auto;
+  color: var(--landing-night);
+}
+
+:root[data-comfort~='large'] {
+  font-size: 118%;
+}
+
+:root[data-comfort~='spacing'] .landing-page-shell {
+  letter-spacing: 0.035em;
+  word-spacing: 0.12em;
+}
+
+:root[data-comfort~='spacing'] .landing-page-shell :is(h1, h2, h3, p, button) {
+  letter-spacing: inherit;
+}
+
+:root[data-comfort~='still'] .landing-page-shell *,
+:root[data-comfort~='still'] .landing-page-shell *::before,
+:root[data-comfort~='still'] .landing-page-shell *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.lantern {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lantern svg {
+  width: 2.25rem;
+  height: auto;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lantern-glass {
+  fill: var(--landing-saffron);
+}
+
+.lantern-flame {
+  fill: #ffffff;
+  stroke-width: 1.8;
+}
+
+.lantern:hover .lantern-glass,
+.lantern--found .lantern-glass {
+  fill: #ffffff;
+}
+
+.lantern:hover .lantern-flame,
+.lantern--found .lantern-flame {
+  fill: var(--landing-saffron);
+}
+
+.lantern--day {
+  right: 34%;
+  bottom: 12%;
+}
+
+@media (max-width: 950px) {
+  .lantern--day {
+    right: 1.75rem;
+    bottom: 5.5rem;
+  }
+
+  .day-stops li:nth-last-child(-n + 3) {
+    max-width: calc(100% - 4.5rem);
+  }
+}
+
+.lantern--journey {
+  right: var(--landing-gutter);
+  bottom: 3rem;
+}
+
+.lantern--works {
+  right: 1.25rem;
+  bottom: -2.75rem;
+}
+
+.lantern--stories {
+  top: 3rem;
+  right: var(--landing-gutter);
+}
+
+.lantern--closing {
+  top: 1rem;
+  right: var(--landing-gutter);
+}
+
+.lantern-notice {
+  position: fixed;
+  z-index: 40;
+  bottom: 1.25rem;
+  left: 1rem;
+  max-width: calc(100vw - 6rem);
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  --fill-face: var(--landing-saffron);
+  color: var(--landing-night);
+  font-weight: 700;
+  visibility: hidden;
+}
+
+.lantern-notice--shown {
+  visibility: visible;
+}

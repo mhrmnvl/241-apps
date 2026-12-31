@@ -1,7 +1,4 @@
-import type {
-  DataTableColumnDef,
-  DeleteActionCallbacks,
-} from '@mts241alikhlash/ui'
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActiveBadge, ActionCell } from '@mts241alikhlash/ui'
 import type { Grade } from '@/features/academic/grade'
@@ -9,7 +6,7 @@ import type { Student, StudentColumnActions } from '../types'
 import { resolveStudentGradeName, sortableOnServer } from './studentColumns'
 
 export function createStudentAccountColumns(
-  actions: StudentColumnActions,
+  actions: Pick<StudentColumnActions, 'canUpdate' | 'onToggleActive'>,
   grades: Grade[] = [],
 ): DataTableColumnDef<Student>[] {
   const columns: DataTableColumnDef<Student>[] = [
@@ -48,7 +45,7 @@ export function createStudentAccountColumns(
     },
   ]
 
-  if (actions.canUpdate || actions.canDelete) {
+  if (actions.canUpdate) {
     columns.push({
       id: 'actions',
       header: 'Aksi',
@@ -58,19 +55,11 @@ export function createStudentAccountColumns(
         const isActive = student.user.isActive
         return h(ActionCell, {
           hideEdit: true,
-          hideDelete: !actions.canDelete,
-          manageLabel: actions.canUpdate
-            ? isActive
-              ? 'Nonaktifkan'
-              : 'Aktifkan'
-            : undefined,
-          deleteTitle: 'Hapus Akun Siswa?',
-          deleteDescription: `Yakin ingin menghapus akun "${student.user.username}" milik ${student.user.profile?.name || ''}? Tindakan ini tidak dapat dibatalkan.`,
+          hideDelete: true,
+          manageLabel: isActive ? 'Nonaktifkan' : 'Aktifkan',
           onManage: () => {
             void actions.onToggleActive?.(student, !isActive)
           },
-          onDelete: (callbacks: DeleteActionCallbacks) =>
-            actions.onDelete?.(student, callbacks),
         })
       },
     })

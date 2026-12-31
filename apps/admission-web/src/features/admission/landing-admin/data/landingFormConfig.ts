@@ -41,6 +41,7 @@ export type LandingField =
       blank: () => LandingRecord
       itemCheck?: (
         item: LandingRecord,
+        defaults: LandingRecord,
       ) => { path: string; message: string } | null
     }
 

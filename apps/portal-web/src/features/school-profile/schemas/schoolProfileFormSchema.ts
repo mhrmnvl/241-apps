@@ -1,5 +1,21 @@
 import { z } from 'zod'
-import type { SchoolProfileTab } from '../types'
+import { downloadsFormSchema, structureFormSchema } from './profileListSchemas'
+import {
+  dayActivitiesFormSchema,
+  lettersFormSchema,
+  milestonesFormSchema,
+  graduatesFormSchema,
+  organizationsFormSchema,
+} from './schoolLifeFormSchemas'
+import {
+  facilitiesFormSchema,
+  pillarsFormSchema,
+  safetyGuidesFormSchema,
+  supportWaysFormSchema,
+  uniformsFormSchema,
+  videoFormSchema,
+  visitFormSchema,
+} from './sitePartFormSchemas'
 
 const HERO_SLIDE_BUILTIN_PATTERN =
   /^\/hero\/[a-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i
@@ -21,21 +37,6 @@ export function isSafeCtaUrl(value: string): boolean {
   } catch {
     return false
   }
-}
-
-export function tabForErrorPath(path: string): SchoolProfileTab {
-  if (path.startsWith('hero.')) return 'hero'
-  if (path.startsWith('about.vision') || path.startsWith('about.missions')) {
-    return 'vision'
-  }
-  if (
-    path.startsWith('about.accreditation') ||
-    path.startsWith('highlights') ||
-    path.startsWith('gravityPills')
-  ) {
-    return 'accreditation'
-  }
-  return 'about'
 }
 
 const slideFormSchema = z
@@ -135,7 +136,7 @@ export const schoolProfileFormSchema = z.object({
       .min(1, 'URL tombol utama wajib diisi.')
       .max(300, 'URL tombol utama maksimal 300 karakter.')
       .refine(isSafeCtaUrl, 'Gunakan path / atau URL http/https yang valid.'),
-    slides: z.array(slideFormSchema).max(10, 'Maksimal 10 slide foto hero.'),
+    slides: z.array(slideFormSchema).max(10, 'Maksimal 10 foto keseharian.'),
   }),
   about: z.object({
     principalGreetingTitle: z
@@ -179,4 +180,18 @@ export const schoolProfileFormSchema = z.object({
         .max(50, 'Teks kapsul maksimal 50 karakter.'),
     )
     .max(16, 'Maksimal 16 kapsul sorotan.'),
+  structure: structureFormSchema,
+  downloads: downloadsFormSchema,
+  organizations: organizationsFormSchema,
+  milestones: milestonesFormSchema,
+  graduates: graduatesFormSchema,
+  dayActivities: dayActivitiesFormSchema,
+  letters: lettersFormSchema,
+  facilities: facilitiesFormSchema,
+  uniforms: uniformsFormSchema,
+  video: videoFormSchema,
+  visit: visitFormSchema,
+  pillars: pillarsFormSchema,
+  supportWays: supportWaysFormSchema,
+  safetyGuides: safetyGuidesFormSchema,
 })

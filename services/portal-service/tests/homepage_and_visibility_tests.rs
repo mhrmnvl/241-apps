@@ -29,6 +29,9 @@ use portal_service::modules::merge_openapi;
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 
+#[path = "homepage_and_visibility_tests/static_pages.rs"]
+mod static_pages;
+
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 const ALL_ADMIN_PERMS: &[&str] = &[
@@ -179,6 +182,9 @@ fn build_harness(pool: PgPool) -> Result<(Router, PortalState), Box<dyn std::err
         storage: Arc::new(NoopStorage),
         s3_presign_cfg: S3PresignConfig::from_portal_config(&cfg),
         profile_lookup: Arc::new(FakeProfileLookup::new(user_id, "Ustadz Ahmad")),
+        employee_directory: common::no_employees(),
+        admission_info: common::no_admission(),
+        library_shelf: common::no_library(),
         school_snapshot: Arc::new(NoopSchoolSnapshot),
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
@@ -924,31 +930,6 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
         search_res["data"]["albums"].as_array().map(Vec::len),
         Some(1)
     );
-
-    for static_path in [
-        "/",
-        "/berita",
-        "/artikel",
-        "/pengumuman",
-        "/agenda",
-        "/galeri",
-    ] {
-        let uri = if static_path == "/" {
-            "/portal/public/meta".to_owned()
-        } else {
-            format!("/portal/public/meta?path={static_path}")
-        };
-        let (st_m, _, m) = send_json(&app, Method::GET, &uri, None, None).await?;
-        assert_eq!(st_m, StatusCode::OK);
-        assert_eq!(m["data"]["title"], "MTs Persis 241 Al-Ikhlash");
-        assert_eq!(m["data"]["type"], "website");
-        assert!(m["data"]["imageUrl"].is_null());
-        assert!(m["data"]["publishedAt"].is_null());
-        assert_eq!(
-            m["data"]["canonicalUrl"],
-            format!("https://mts241alikhlash.sch.id{static_path}")
-        );
-    }
 
     let expected_img =
         format!("https://mts241alikhlash.sch.id/portal/public/media/{cover_id}?variant=preview");

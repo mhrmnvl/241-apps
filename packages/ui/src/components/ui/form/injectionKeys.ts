@@ -28,6 +28,7 @@ export interface ProvidedFormContext {
   isFieldTouched: (name: string) => boolean
 }
 
+export const LABEL_ABOVE_KEY = Symbol() as InjectionKey<boolean>
 export const FORM_ITEM_INJECTION_KEY = Symbol() as InjectionKey<string>
 export const FORM_CONTEXT_KEY = Symbol() as InjectionKey<ProvidedFormContext>
 export const FORM_FIELD_CONTEXT_KEY =

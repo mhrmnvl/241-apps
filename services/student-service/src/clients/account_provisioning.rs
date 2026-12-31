@@ -67,6 +67,7 @@ pub trait AccountProvisioningPort: Send + Sync {
         input: &ProvisionAccountInput,
     ) -> Result<ProvisionedAccount, AppError>;
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError>;
+    async fn take_back(&self, user_id: Uuid) -> Result<(), AppError>;
     async fn set_active(&self, user_id: Uuid, is_active: bool) -> Result<AccountRecord, AppError>;
     async fn update_profile(
         &self,
@@ -97,6 +98,10 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
 
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError> {
         self.remove_account(user_id).await
+    }
+
+    async fn take_back(&self, user_id: Uuid) -> Result<(), AppError> {
+        self.take_back_account(user_id).await
     }
 
     async fn set_active(&self, user_id: Uuid, is_active: bool) -> Result<AccountRecord, AppError> {

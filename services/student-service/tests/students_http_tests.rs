@@ -335,7 +335,7 @@ async fn verify_create_student_deprovision_on_db_failure(
         .mount(server)
         .await;
     Mock::given(method("DELETE"))
-        .and(path(format!("/accounts/{colliding_user_id}")))
+        .and(path(format!("/accounts/{colliding_user_id}/take-back")))
         .respond_with(ResponseTemplate::new(204))
         .expect(1)
         .mount(server)
@@ -442,7 +442,7 @@ async fn verify_with_relations_rollback_on_dup_nik(
         .mount(server)
         .await;
     Mock::given(method("DELETE"))
-        .and(path(format!("/accounts/{user_fail}")))
+        .and(path(format!("/accounts/{user_fail}/take-back")))
         .respond_with(ResponseTemplate::new(204))
         .expect(1)
         .mount(server)

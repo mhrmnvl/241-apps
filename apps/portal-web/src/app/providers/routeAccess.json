@@ -29,6 +29,24 @@
     "portal-albums.create": "admin-album-new /admin/gallery/new",
     "unrelated portal-agendas.create": "portal-home /"
   },
+  "/admin/employee-messages/new": {
+    "no session": "login /login?redirect=/admin/employee-messages/new",
+    "no permission": "portal-home /",
+    "portal-employee-messages.create": "admin-employee-message-new /admin/employee-messages/new",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/stories/new": {
+    "no session": "login /login?redirect=/admin/stories/new",
+    "no permission": "portal-home /",
+    "portal-stories.create": "admin-story-new /admin/stories/new",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/works/new": {
+    "no session": "login /login?redirect=/admin/works/new",
+    "no permission": "portal-home /",
+    "portal-works.create": "admin-work-new /admin/works/new",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
   "/admin/content/1": {
     "no session": "login /login?redirect=/admin/content/1",
     "no permission": "portal-home /",
@@ -51,6 +69,24 @@
     "no session": "login /login?redirect=/admin/gallery/1",
     "no permission": "portal-home /",
     "portal-albums.update": "admin-album-edit /admin/gallery/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/employee-messages/1": {
+    "no session": "login /login?redirect=/admin/employee-messages/1",
+    "no permission": "portal-home /",
+    "portal-employee-messages.update": "admin-employee-message-edit /admin/employee-messages/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/stories/1": {
+    "no session": "login /login?redirect=/admin/stories/1",
+    "no permission": "portal-home /",
+    "portal-stories.update": "admin-story-edit /admin/stories/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/works/1": {
+    "no session": "login /login?redirect=/admin/works/1",
+    "no permission": "portal-home /",
+    "portal-works.update": "admin-work-edit /admin/works/1",
     "unrelated portal-agendas.create": "portal-home /"
   },
   "/admin/news": {
@@ -117,6 +153,24 @@
     "no session": "login /login?redirect=/admin/gallery",
     "no permission": "portal-home /",
     "portal-albums.read": "admin-gallery /admin/gallery",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/employee-messages": {
+    "no session": "login /login?redirect=/admin/employee-messages",
+    "no permission": "portal-home /",
+    "portal-employee-messages.read": "admin-employee-messages /admin/employee-messages",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/stories": {
+    "no session": "login /login?redirect=/admin/stories",
+    "no permission": "portal-home /",
+    "portal-stories.read": "admin-stories /admin/stories",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/works": {
+    "no session": "login /login?redirect=/admin/works",
+    "no permission": "portal-home /",
+    "portal-works.read": "admin-works /admin/works",
     "unrelated portal-agendas.create": "portal-home /"
   },
   "/profile/edit": {

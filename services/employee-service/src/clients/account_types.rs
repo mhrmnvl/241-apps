@@ -98,6 +98,7 @@ impl TryFrom<identity::AccountProfile> for AccountProfile {
 pub trait AccountProvisioningPort: Send + Sync {
     async fn provision(&self, input: ProvisionAccountInput) -> Result<Uuid, AppError>;
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError>;
+    async fn take_back(&self, user_id: Uuid) -> Result<(), AppError>;
     async fn set_active(&self, user_id: Uuid, is_active: bool) -> Result<AccountRecord, AppError>;
     async fn update_profile(
         &self,

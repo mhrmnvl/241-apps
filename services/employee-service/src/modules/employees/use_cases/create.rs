@@ -80,6 +80,23 @@ fn build_provision_input(
     }
 }
 
+async fn compensate_account(state: &EmployeeState, user_id: Uuid) {
+    if let Err(err) = state.account_provisioning.take_back(user_id).await {
+        tracing::error!(
+            user_id = %user_id,
+            error = %err,
+            "failed to take back provisioned account"
+        );
+        if let Err(err) = state.account_provisioning.deprovision(user_id).await {
+            tracing::error!(
+                user_id = %user_id,
+                error = %err,
+                "failed to compensate provisioned account"
+            );
+        }
+    }
+}
+
 async fn insert_or_compensate(
     state: &EmployeeState,
     user_id: Uuid,
@@ -96,13 +113,7 @@ async fn insert_or_compensate(
     match repo::commands::insert_with_optional_position(&state.pool, params).await {
         Ok(rec) => Ok(rec),
         Err(err) => {
-            if let Err(cleanup_err) = state.account_provisioning.deprovision(user_id).await {
-                tracing::error!(
-                    user_id = %user_id,
-                    error = %cleanup_err,
-                    "failed to compensate provisioned account"
-                );
-            }
+            compensate_account(state, user_id).await;
             Err(err)
         }
     }

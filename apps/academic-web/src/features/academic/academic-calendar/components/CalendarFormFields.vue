@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
+import PublicMarkField from '@/features/academic/shared/PublicMarkField.vue'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { CalendarRange, CalendarTypeRef } from '../types'
 
@@ -27,10 +28,12 @@ defineProps<{
   dateRangeValue: CalendarRange
   dateRangeError?: string
   submitError?: string | null
+  isPublic: boolean
 }>()
 
 const emit = defineEmits<{
   'update:date-range': [value: CalendarRange]
+  'update:is-public': [value: boolean]
 }>()
 </script>
 
@@ -165,6 +168,16 @@ const emit = defineEmits<{
           />
         </FormControl>
       </FloatingField>
+
+      <PublicMarkField
+        id="calendar-is-public"
+        :model-value="isPublic"
+        :disabled="disabled"
+        class="md:col-span-2"
+        label="Tampilkan di situs madrasah"
+        hint="Kalau menyala, semua orang di internet dapat membaca nama, kategori, tanggal, dan jam agenda ini. Keterangan dan kelasnya tidak ikut tampil."
+        @update:model-value="emit('update:is-public', $event)"
+      />
     </div>
 
     <Alert

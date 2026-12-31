@@ -1,3 +1,5 @@
+use super::dto::ActivateAcademicYearRequest;
+use axum::Json;
 use axum::extract::{Path, State};
 use service_kit::access_control::assert_permissions;
 use service_kit::audit_log::audit;
@@ -15,18 +17,22 @@ use crate::state::AcademicState;
     path = "/academic-years/{id}/activate",
     tag = "Academic Years",
     params(("id" = Uuid, Path)),
+    request_body = ActivateAcademicYearRequest,
     responses(
         (status = 200, body = ApiResponse<AcademicYearDto>),
-        (status = 404)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_activate_academic_year(
     user: AuthenticatedUser,
     State(state): State<AcademicState>,
     Path(id): Path<Uuid>,
+    Json(input): Json<ActivateAcademicYearRequest>,
 ) -> Result<ApiResponse<AcademicYearDto>, AppError> {
     assert_permissions(&user, &["academic-years.update"])?;
-    let changed = lifecycle::activate(&state, id).await?;
+    let changed =
+        lifecycle::activate(&state, id, input.semester_id, input.previous_year_id).await?;
     audit(
         state.audit_log.as_ref(),
         Some(user.user_id),

@@ -3,19 +3,19 @@ use std::collections::HashMap;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use crate::clients::academic_lookup::{
-    ClassroomDetail, SemesterContext, StudentAchievement, SubjectPlacementRef,
-};
+use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext, StudentAchievement};
 use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::clients::profile_lookup::ProfileSummary;
 use crate::clients::student_identity::StudentPersonalDataSummary;
+use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::report_card_assemble::AssembleContext;
 use crate::shared::report_card_layout::{
-    SubjectPlacement, class_name_with_words, phase_of_grade_level,
+    SubjectPlacementDto, class_name_with_words, phase_of_grade_level,
 };
 use crate::shared::report_card_types::{
     PrintedAchievementDto, ReportCardFormatSettingsDto, UnscoredSubjectDto,
 };
+use crate::shared::subject_places::load_subject_places;
 use crate::state::AssessmentState;
 
 pub(super) struct IdentityLookups {
@@ -71,47 +71,25 @@ pub(super) async fn load_identity(
     })
 }
 
-pub(super) async fn load_grade_layout(
+pub(super) async fn load_places(
     state: &AssessmentState,
-    grade_id: Option<Uuid>,
-) -> Result<(HashMap<Uuid, SubjectPlacement>, Vec<UnscoredSubjectDto>), AppError> {
-    let Some(gid) = grade_id else {
-        return Ok((HashMap::new(), Vec::new()));
-    };
-    let rows: Vec<SubjectPlacementRef> = state.academic.list_subject_layout(gid).await?;
-    if rows.is_empty() {
-        return Ok((HashMap::new(), Vec::new()));
-    }
-    let ids: Vec<Uuid> = rows.iter().map(|r| r.subject_id).collect();
-    let subjects = state.academic.list_subjects(&ids).await?;
-    let grade_subjects = subjects
-        .into_iter()
-        .map(|s| UnscoredSubjectDto {
-            subject_id: s.id,
-            name: s.name,
-        })
-        .collect();
-    let layouts = rows
-        .into_iter()
-        .map(|r| {
-            (
-                r.subject_id,
-                SubjectPlacement {
-                    parent_label: r.parent_label,
-                    sort_order: r.sort_order,
-                },
-            )
-        })
-        .collect();
-    Ok((layouts, grade_subjects))
+    submitted: &HashMap<Uuid, Vec<ReportCardScoreRow>>,
+    class_subjects: &[UnscoredSubjectDto],
+) -> Result<HashMap<Uuid, SubjectPlacementDto>, AppError> {
+    let scored = submitted
+        .values()
+        .flatten()
+        .map(|row| row.assessment_item.teaching_assignment.subject.id);
+    let listed = class_subjects.iter().map(|subject| subject.subject_id);
+    load_subject_places(state.academic.as_ref(), scored.chain(listed).collect()).await
 }
 
 pub(super) fn build_context(
     classroom: ClassroomDetail,
     sem_summary: Option<SemesterContext>,
     is_even_semester: bool,
-    layouts: HashMap<Uuid, SubjectPlacement>,
-    grade_subjects: Vec<UnscoredSubjectDto>,
+    places: HashMap<Uuid, SubjectPlacementDto>,
+    class_subjects: Vec<UnscoredSubjectDto>,
     settings: ReportCardFormatSettingsDto,
 ) -> AssembleContext {
     let is_even = sem_summary.as_ref().is_some_and(SemesterContext::is_even);
@@ -136,8 +114,8 @@ pub(super) fn build_context(
             .and_then(|s| s.academic_year_name)
             .unwrap_or_else(|| "-".to_owned()),
         is_even_semester,
-        layouts,
-        grade_subjects,
+        places,
+        class_subjects,
         settings,
     }
 }

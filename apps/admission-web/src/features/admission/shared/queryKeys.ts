@@ -6,6 +6,7 @@ export const admissionKeys = {
     grades: () => ['admission', 'public', 'grades'] as const,
     activeDownloads: () => ['admission', 'public', 'active-downloads'] as const,
     publishedLanding: () => ['admission', 'public', 'landing'] as const,
+    communityStories: () => ['admission', 'public', 'stories'] as const,
     publishedAnnouncements: () =>
       ['admission', 'public', 'announcements'] as const,
   },

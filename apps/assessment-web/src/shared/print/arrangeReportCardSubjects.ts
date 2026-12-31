@@ -1,7 +1,6 @@
-export interface SubjectPlacement {
-  parentLabel: string | null
-  sortOrder: number
-}
+import type { components } from '@mts241alikhlash/assessment-api'
+
+export type SubjectPlacement = components['schemas']['SubjectPlacementDto']
 
 export interface ArrangeableSubject {
   subjectId: string
@@ -15,46 +14,22 @@ export interface ArrangedEntry<T> {
   subject: T
 }
 
-const PAI = 'Pendidikan Agama Islam'
-const LOCAL_SUBJECTS = 'Muatan Lokal'
-const BOARDING_SUBJECTS = 'Mapel Kepesantrenan'
-const UNPLACED_SORT_ORDER = Number.MAX_SAFE_INTEGER
-
-const SUBJECT_STRUCTURE: readonly [string, string | null][] = [
-  ["al-qur'an hadits", PAI],
-  ['akidah akhlak', PAI],
-  ['fikih', PAI],
-  ['sejarah kebudayaan islam', PAI],
-  ['bahasa arab', null],
-  ['pendidikan pancasila dan kewarganegaraan', null],
-  ['bahasa indonesia', null],
-  ['matematika', null],
-  ['ilmu pengetahuan alam', null],
-  ['ilmu pengetahuan sosial', null],
-  ['bahasa inggris', null],
-  ['pendidikan jasmani, olahraga, dan kesehatan', null],
-  ['informatika', null],
-  ['seni dan budaya', null],
-  ['prakarya', null],
-  ['bahasa sunda', LOCAL_SUBJECTS],
-  ['tahfidz', LOCAL_SUBJECTS],
-]
-
-function normalizeSubjectName(name: string): string {
-  return name.trim().toLowerCase().replace('fiqih', 'fikih')
+export class SubjectOrderMissingError extends Error {
+  readonly code = 'SUBJECT_ORDER_UNAVAILABLE'
 }
 
 export function arrangeSubjects<T extends ArrangeableSubject>(
   subjects: T[],
-  placements: Map<string, SubjectPlacement>,
+  placements: SubjectPlacement[] | undefined,
 ): ArrangedEntry<T>[] {
+  const places = new Map(placements?.map((place) => [place.subjectId, place]))
   const sorted = subjects
-    .map((subject) => ({
-      parentLabel: placements.get(subject.subjectId)?.parentLabel ?? null,
-      sortOrder:
-        placements.get(subject.subjectId)?.sortOrder ?? UNPLACED_SORT_ORDER,
-      subject,
-    }))
+    .map((subject) => {
+      const place = places.get(subject.subjectId)
+      if (!place) throw new SubjectOrderMissingError()
+      const { parentLabel = null, sortOrder } = place
+      return { parentLabel, sortOrder, subject }
+    })
     .sort(
       (a, b) =>
         a.sortOrder - b.sortOrder ||
@@ -76,25 +51,4 @@ export function arrangeSubjects<T extends ArrangeableSubject>(
       subject: item.subject,
     })),
   )
-}
-
-export function arrangeScoreSubjects<T extends ArrangeableSubject>(
-  subjects: T[],
-): ArrangedEntry<T>[] {
-  const placements = new Map<string, SubjectPlacement>()
-  for (const subject of subjects) {
-    const position = SUBJECT_STRUCTURE.findIndex(
-      ([name]) => name === normalizeSubjectName(subject.name),
-    )
-    placements.set(
-      subject.subjectId,
-      position >= 0
-        ? { parentLabel: SUBJECT_STRUCTURE[position][1], sortOrder: position }
-        : {
-            parentLabel: BOARDING_SUBJECTS,
-            sortOrder: SUBJECT_STRUCTURE.length,
-          },
-    )
-  }
-  return arrangeSubjects(subjects, placements)
 }

@@ -2,6 +2,7 @@ import {
   BookOpenCheck,
   CalendarCheck,
   ClipboardList,
+  ClipboardX,
   CloudUpload,
   Compass,
   FileArchive,
@@ -43,6 +44,13 @@ export const menuSections: MenuSection[] = [
         url: '/teaching',
         icon: BookOpenCheck,
         requiredPermission: 'teaching-assignments.read',
+      },
+      {
+        key: 'empty-teaching-assignments',
+        title: 'Penugasan Kosong',
+        url: '/assessment/empty-teaching-assignments',
+        icon: ClipboardX,
+        requiredPermission: 'teaching-assignments.delete',
       },
       {
         key: 'rdm-push',

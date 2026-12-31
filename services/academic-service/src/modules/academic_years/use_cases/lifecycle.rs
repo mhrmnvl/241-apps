@@ -22,8 +22,13 @@ async fn ensure_no_year_usage(state: &AcademicState, year_id: Uuid) -> Result<()
     Ok(())
 }
 
-pub(crate) async fn activate(state: &AcademicState, id: Uuid) -> Result<AcademicYearDto, AppError> {
-    lifecycle::activate_tx(&state.pool, id).await
+pub(crate) async fn activate(
+    state: &AcademicState,
+    id: Uuid,
+    semester_id: Uuid,
+    previous_year_id: Option<Uuid>,
+) -> Result<AcademicYearDto, AppError> {
+    lifecycle::activate_tx(&state.pool, id, semester_id, previous_year_id).await
 }
 
 pub(crate) async fn deactivate(

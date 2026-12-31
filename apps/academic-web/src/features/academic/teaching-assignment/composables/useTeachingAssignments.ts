@@ -177,15 +177,18 @@ export function useTeachingAssignments(options: {
     )
   }
 
-  async function deleteTeachingAssignment(id: string): Promise<boolean> {
+  async function deleteTeachingAssignment(
+    id: string,
+    showError = (message: string) => {
+      toast.error(message)
+    },
+  ): Promise<boolean> {
     try {
       await deleteMutation.mutateAsync(id)
       toast.success('Penugasan mengajar berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(error, 'Gagal menghapus penugasan mengajar.'),
-      )
+      showError(readServiceError(error, 'Gagal menghapus penugasan mengajar.'))
       return false
     }
   }

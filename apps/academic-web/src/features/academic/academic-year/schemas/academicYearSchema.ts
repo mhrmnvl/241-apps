@@ -15,12 +15,10 @@ export function initialAcademicYearFormValues(
     ? {
         name: data.name,
         startYear: data.startYear,
-        isActive: data.isActive,
       }
     : {
         name: '',
         startYear: CURRENT_YEAR,
-        isActive: true,
       }
 }
 
@@ -55,7 +53,6 @@ export const academicYearFormSchema = z.object({
       .min(1900, 'Tahun dimulai tidak boleh kurang dari 1900.')
       .max(2999, 'Tahun dimulai tidak boleh lebih dari 2999.'),
   ),
-  isActive: z.boolean().default(true),
 })
 
 export type AcademicYearFormValues = z.output<typeof academicYearFormSchema>
@@ -66,7 +63,6 @@ export function toAcademicYearCreatePayload(
   return {
     name: values.name.trim(),
     startYear: values.startYear,
-    isActive: values.isActive,
   }
 }
 

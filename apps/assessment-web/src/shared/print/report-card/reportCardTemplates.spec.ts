@@ -21,6 +21,7 @@ const sampleData: ReportCardPrintDataDto = {
     principal: { name: 'Ust. Kepala', number: '12345', numberLabel: 'NIY' },
     homeroom: { name: 'Ust. Wali', number: '67890', numberLabel: 'NIY' },
   },
+  subjectPlacements: [{ subjectId: 'sub1', parentLabel: null, sortOrder: 1 }],
   students: [
     {
       enrollmentId: 'e1',

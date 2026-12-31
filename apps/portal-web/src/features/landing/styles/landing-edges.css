@@ -1,0 +1,214 @@
+:root:has(.landing-page-shell) {
+  --edge: 48px;
+  --edge-tile: 1440px 48px;
+  --bar-edge: 22px;
+  --bar-edge-tile: 1440px 22px;
+}
+
+@media (max-width: 1023px) {
+  :root:has(.landing-page-shell) {
+    --bar-edge: 15px;
+    --bar-edge-tile: 960px 15px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root:has(.landing-page-shell) {
+    --edge: 32px;
+    --edge-tile: 960px 32px;
+  }
+}
+
+.landing-home-canvas > :not(:first-child),
+.landing-footer,
+.page-head {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(1px - var(--edge)) 0 auto;
+    height: var(--edge);
+    background-color: inherit;
+    mask: url('../assets/edge-fill.svg') repeat-x var(--edge-at, -160px) 0 /
+      var(--edge-tile);
+    pointer-events: none;
+  }
+
+  &::after {
+    background-color: var(--edge-line, #1e3d76);
+    mask-image: url('../assets/edge-line.svg');
+  }
+}
+
+.landing-page-shell:not(:has(.hero-section, .landing-inner-head, .page-head))
+  > .landing-header,
+.brochure :is(.brochure-cover, .brochure-figures, .brochure-body),
+[data-slot='dialog-content']:not(.marker-menu)
+  > [data-slot='dialog-header']:not(:last-child) {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(100% - 1px) 0 auto;
+    height: var(--bar-edge);
+    background-color: inherit;
+    mask: url('../assets/edge-bar-fill.svg') repeat-x var(--bar-edge-at, 0px)
+      0 / var(--bar-edge-tile);
+    pointer-events: none;
+  }
+
+  &::after {
+    background-color: var(--bar-edge-line, #1e3d76);
+    mask-image: url('../assets/edge-bar-line.svg');
+  }
+}
+
+.brochure :is(.brochure-cover, .brochure-figures, .brochure-body),
+[data-slot='dialog-content']:not(.marker-menu) > [data-slot='dialog-header'] {
+  position: relative;
+  z-index: 1;
+}
+
+.brochure-figures {
+  --bar-edge-at: -600px;
+}
+
+.brochure .brochure-cover {
+  z-index: 3;
+}
+
+.brochure .brochure-figures {
+  z-index: 2;
+}
+
+.landing-page-shell .page-head::before,
+.landing-page-shell .page-head::after {
+  inset: auto 0 -1px;
+}
+
+.landing-page-shell .page-head::before {
+  background-color: var(--landing-wash);
+}
+
+.landing-home-canvas > :nth-child(3n) {
+  --edge-at: -500px;
+}
+
+.landing-home-canvas > :nth-child(3n + 1) {
+  --edge-at: -900px;
+}
+
+:is(
+    .day-section,
+    .video-section,
+    .achievements-section,
+    .admission-section,
+    .vision-section,
+    .pillars-section,
+    .morning-section,
+    .passport,
+    .play-section,
+    .zone--read,
+    .zone--class,
+    .prayer-now
+  )
+  + * {
+  --edge-line: #ffffff;
+}
+
+main:has(.landing-home-canvas > .video-section:last-child) + .landing-footer {
+  --edge-line: #ffffff;
+}
+
+:is(
+  .photos-section,
+  .madrasah-section,
+  .feed-section,
+  .faq-section,
+  .curriculum-section,
+  .graduates-section,
+  .zone--daily
+) {
+  & + & {
+    --edge: 0px;
+  }
+}
+
+:is(
+  .visitor-guide,
+  .facilities-section,
+  .calendar-section,
+  .visit-section,
+  .downloads-section,
+  .profile-section,
+  .people-section,
+  .logo-section,
+  .uniform-section,
+  .explore-categories,
+  .zone--play,
+  .zone--make
+) {
+  & + & {
+    --edge: 0px;
+  }
+}
+
+:is(
+  .metrics-band,
+  .clubs-section,
+  .stories-section,
+  .contact-section,
+  .support-section,
+  .journey-section,
+  .structure-section,
+  .category-turn
+) {
+  & + & {
+    --edge: 0px;
+  }
+}
+
+:is(
+  .safety-section,
+  .letters-section,
+  .timetable-section,
+  .library-section,
+  .works-section,
+  .way-on-section,
+  .zone--learn,
+  .gravity-section
+) {
+  & + & {
+    --edge: 0px;
+  }
+}
+
+:is(
+  .day-section,
+  .video-section,
+  .achievements-section,
+  .admission-section,
+  .vision-section,
+  .pillars-section,
+  .morning-section,
+  .passport,
+  .play-section
+) {
+  & + & {
+    --edge: 0px;
+  }
+}
+
+:root[data-comfort~='contrast']:has(.landing-page-shell) {
+  --edge: 0px;
+  --bar-edge: 0px;
+}
+
+@media print {
+  :root:has(.landing-page-shell) {
+    --edge: 0px;
+    --bar-edge: 0px;
+  }
+}

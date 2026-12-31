@@ -369,7 +369,7 @@ async fn assert_internal_by_ids(app: &TestApp, fiqh_id: Uuid, mtk_id: Uuid) -> T
     Ok(())
 }
 
-async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid) -> TestResult {
+async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid, mtk_id: Uuid) -> TestResult {
     let path = format!("/subjects/{fiqh_id}");
     let (st_fetch, body_fetch) = app.bearer(Method::GET, &path, "read", None).await?;
     assert_eq!(st_fetch, StatusCode::OK);
@@ -382,14 +382,22 @@ async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid) -> TestResult {
 
     let employee_before = app.employee_lookup.call_count();
     let prof_before = app.profile_lookup.call_count();
-    let (st_del, _) = app.bearer(Method::DELETE, &path, "delete", None).await?;
-    assert_eq!(st_del, StatusCode::NO_CONTENT);
+    let (refused, body) = app.bearer(Method::DELETE, &path, "delete", None).await?;
+    assert_eq!(refused, StatusCode::CONFLICT);
+    assert_eq!(body["data"]["dependent"], "TEACHING_ASSIGNMENTS");
+    delete_and_recreate_unused_subject(app, mtk_id).await?;
     assert_eq!(app.employee_lookup.call_count(), employee_before);
     assert_eq!(app.profile_lookup.call_count(), prof_before);
+    Ok(())
+}
 
+async fn delete_and_recreate_unused_subject(app: &TestApp, mtk_id: Uuid) -> TestResult {
+    let path = format!("/subjects/{mtk_id}");
+    let (st_del, _) = app.bearer(Method::DELETE, &path, "delete", None).await?;
+    assert_eq!(st_del, StatusCode::NO_CONTENT);
     let (st_missing, _) = app.bearer(Method::GET, &path, "read", None).await?;
     assert_eq!(st_missing, StatusCode::NOT_FOUND);
-    let _recreated = create_subject_ok(app, "Fiqih", Some("FQH")).await?;
+    let _recreated = create_subject_ok(app, "Matematika Wajib", None).await?;
     Ok(())
 }
 
@@ -423,7 +431,7 @@ async fn subjects_crud_active_semester_enrichment_and_zero_write_overfetch(
 
     assert_enriched_list_and_search(&app, fiqh_id, mtk_id, ta_a, ta_b).await?;
     assert_internal_by_ids(&app, fiqh_id, mtk_id).await?;
-    assert_get_one_and_delete(&app, fiqh_id).await
+    assert_get_one_and_delete(&app, fiqh_id, mtk_id).await
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -466,184 +474,6 @@ async fn subjects_no_active_semester_skips_upstream_and_fails_closed_when_active
     Ok(())
 }
 
-async fn assert_layout_validation_errors(
-    app: &TestApp,
-    grade_id: Uuid,
-    s1: Uuid,
-    s_deleted: Uuid,
-) -> TestResult {
-    let missing_uri = format!("/subject-layouts/{}", Uuid::new_v4());
-    let (st_404, _) = app
-        .bearer(
-            Method::PUT,
-            &missing_uri,
-            "update",
-            Some(json!({ "entries": [{ "subjectId": s1, "sortOrder": 0 }] })),
-        )
-        .await?;
-    assert_eq!(st_404, StatusCode::NOT_FOUND);
-
-    let uri = format!("/subject-layouts/{grade_id}");
-    let invalid_bodies = [
-        json!({ "entries": [{ "subjectId": s1, "sortOrder": 0 }, { "subjectId": s1, "sortOrder": 1 }] }),
-        json!({ "entries": [{ "subjectId": s_deleted, "sortOrder": 0 }] }),
-        json!({ "entries": [{ "subjectId": s1, "sortOrder": -1 }] }),
-        json!({ "entries": [{ "subjectId": s1, "parentLabel": "A".repeat(121), "sortOrder": 0 }] }),
-    ];
-    for payload in invalid_bodies {
-        let (status, _) = app
-            .bearer(Method::PUT, &uri, "update", Some(payload))
-            .await?;
-        assert_eq!(status, StatusCode::BAD_REQUEST);
-    }
-    Ok(())
-}
-
-async fn assert_layout_replace_and_read(
-    app: &TestApp,
-    grade_7: Uuid,
-    s1: Uuid,
-    s2: Uuid,
-) -> Result<Value, Box<dyn std::error::Error>> {
-    let (st_save, body_save) = app
-        .bearer(
-            Method::PUT,
-            &format!("/subject-layouts/{grade_7}"),
-            "update",
-            Some(json!({
-                "entries": [
-                    { "subjectId": s2, "parentLabel": "   ", "sortOrder": 2 },
-                    { "subjectId": s1, "parentLabel": "  PAI  ", "sortOrder": 1 }
-                ]
-            })),
-        )
-        .await?;
-    assert_eq!(st_save, StatusCode::OK);
-    let expected = json!([
-        { "subjectId": s1, "parentLabel": "PAI", "sortOrder": 1 },
-        { "subjectId": s2, "parentLabel": null, "sortOrder": 2 }
-    ]);
-    assert_eq!(body_save["data"], expected);
-
-    let (st_get, body_get) = app
-        .bearer(
-            Method::GET,
-            &format!("/subject-layouts/{grade_7}"),
-            "read",
-            None,
-        )
-        .await?;
-    assert_eq!(st_get, StatusCode::OK);
-    assert_eq!(body_get["data"], expected);
-
-    let (st_int, body_int) = app
-        .internal(
-            Method::GET,
-            &format!("/subject-layouts/by-grade/{grade_7}"),
-            None,
-        )
-        .await?;
-    assert_eq!(st_int, StatusCode::OK);
-    assert_eq!(body_int["data"], expected);
-    Ok(expected)
-}
-
-async fn assert_layout_rollback_and_clear(
-    app: &TestApp,
-    grade_7: Uuid,
-    grade_8: Uuid,
-    s1: Uuid,
-    expected: &Value,
-) -> TestResult {
-    let g7_put = format!("/subject-layouts/{grade_7}");
-    let g7_int = format!("/subject-layouts/by-grade/{grade_7}");
-    let (st_other, _) = app
-        .bearer(
-            Method::PUT,
-            &format!("/subject-layouts/{grade_8}"),
-            "update",
-            Some(json!({ "entries": [{ "subjectId": s1, "sortOrder": 0 }] })),
-        )
-        .await?;
-    assert_eq!(st_other, StatusCode::OK);
-
-    let bad_replace = json!({
-        "entries": [
-            { "subjectId": s1, "sortOrder": 0 },
-            { "subjectId": Uuid::new_v4(), "sortOrder": 1 }
-        ]
-    });
-    let (st_fail, _) = app
-        .bearer(Method::PUT, &g7_put, "update", Some(bad_replace))
-        .await?;
-    assert_eq!(st_fail, StatusCode::BAD_REQUEST);
-    let (_, body_after_fail) = app.internal(Method::GET, &g7_int, None).await?;
-    assert_eq!(&body_after_fail["data"], expected);
-
-    let (st_clear, body_clear) = app
-        .bearer(
-            Method::PUT,
-            &g7_put,
-            "update",
-            Some(json!({ "entries": [] })),
-        )
-        .await?;
-    assert_eq!(st_clear, StatusCode::OK);
-    assert_eq!(body_clear["data"], json!([]));
-    let (_, body_g8) = app
-        .internal(
-            Method::GET,
-            &format!("/subject-layouts/by-grade/{grade_8}"),
-            None,
-        )
-        .await?;
-    assert_eq!(body_g8["data"].as_array().map(Vec::len), Some(1));
-    Ok(())
-}
-
-#[sqlx::test(migrations = "./migrations")]
-async fn subject_layouts_replace_validation_and_internal_lookup(pool: PgPool) -> TestResult {
-    let app = TestApp::new(pool.clone());
-    grant_subject_perms(&app).await;
-    let grade_7 = insert_grade(&pool, 7, "VII").await?;
-    let grade_8 = insert_grade(&pool, 8, "VIII").await?;
-    let s1 = create_subject_ok(&app, "Al-Quran Hadits", Some("QHD")).await?;
-    let s2 = create_subject_ok(&app, "Bahasa Arab", Some("BAR")).await?;
-    let s_deleted = create_subject_ok(&app, "Mapel Hapus", None).await?;
-    app.bearer(
-        Method::DELETE,
-        &format!("/subjects/{s_deleted}"),
-        "delete",
-        None,
-    )
-    .await?;
-
-    let (unauth_int, _) = send_json(
-        &app.router,
-        Method::GET,
-        &format!("/subject-layouts/by-grade/{grade_7}"),
-        None,
-        None,
-        None,
-    )
-    .await?;
-    assert_eq!(unauth_int, StatusCode::UNAUTHORIZED);
-
-    let (st_unknown, body_unknown) = app
-        .internal(
-            Method::GET,
-            &format!("/subject-layouts/by-grade/{}", Uuid::new_v4()),
-            None,
-        )
-        .await?;
-    assert_eq!(st_unknown, StatusCode::OK);
-    assert_eq!(body_unknown["data"], json!([]));
-
-    assert_layout_validation_errors(&app, grade_7, s1, s_deleted).await?;
-    let expected = assert_layout_replace_and_read(&app, grade_7, s1, s2).await?;
-    assert_layout_rollback_and_clear(&app, grade_7, grade_8, s1, &expected).await
-}
-
 #[test]
 fn openapi_registers_subjects_and_subject_layouts_operations() {
     let mut doc = utoipa::openapi::OpenApiBuilder::new().build();
@@ -662,11 +492,11 @@ fn openapi_registers_subjects_and_subject_layouts_operations() {
             .sum()
     };
     assert_eq!(count_for("/subjects"), 6);
-    assert_eq!(count_for("/subject-layouts"), 3);
+    assert_eq!(count_for("/subject-layouts"), 2);
+    assert_eq!(count_for("/subject-groups"), 5);
     assert!(doc.paths.paths.contains_key("/subjects"));
     assert!(doc.paths.paths.contains_key("/subjects/{id}"));
     assert!(doc.paths.paths.contains_key("/subjects/by-ids"));
-    assert!(doc.paths.paths.contains_key("/subject-layouts/{gradeId}"));
     assert!(
         doc.paths
             .paths

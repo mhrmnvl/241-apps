@@ -2,6 +2,7 @@ pub mod assessment;
 pub(crate) mod attendance;
 pub(crate) mod cocurricular;
 pub(crate) mod dashboards;
+pub(crate) mod empty_teaching_assignments;
 pub(crate) mod exam_scores;
 pub(crate) mod extracurricular;
 pub(crate) mod homeroom;
@@ -37,6 +38,7 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
         .merge(extracurricular::bulk_router())
         .merge(cocurricular::bulk_router())
         .merge(dashboards::bulk_router())
+        .merge(empty_teaching_assignments::router())
         .merge(homeroom::bulk_router())
         .merge(persis_report::bulk_router())
         .merge(report_card_formats::bulk_router())
@@ -59,6 +61,7 @@ pub(crate) fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(extracurricular::ExtracurricularApi::openapi());
     doc.merge(cocurricular::CocurricularApi::openapi());
     doc.merge(dashboards::DashboardsApi::openapi());
+    doc.merge(empty_teaching_assignments::EmptyTeachingAssignmentsApi::openapi());
     doc.merge(homeroom::HomeroomApi::openapi());
     doc.merge(persis_report::PersisReportApi::openapi());
     doc.merge(report_card_formats::ReportCardFormatApi::openapi());

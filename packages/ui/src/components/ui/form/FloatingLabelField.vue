@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
-import { useId, provide } from 'vue'
+import { inject, provide, useId } from 'vue'
 import { cn } from '@mts241alikhlash/ui/utils'
-import { FORM_ITEM_INJECTION_KEY } from './injectionKeys'
+import { FORM_ITEM_INJECTION_KEY, LABEL_ABOVE_KEY } from './injectionKeys'
 
 const props = withDefaults(
   defineProps<{
@@ -22,11 +22,41 @@ const props = withDefaults(
 )
 
 const id = useId()
+const isLabelAbove = inject(LABEL_ABOVE_KEY, false)
 provide(FORM_ITEM_INJECTION_KEY, id)
 </script>
 
 <template>
   <div
+    v-if="isLabelAbove"
+    data-slot="form-item"
+    :class="cn('grid min-w-0 gap-1.5', props.class)"
+  >
+    <label
+      v-if="!props.hideLabel"
+      data-slot="field-label"
+      class="text-control font-semibold"
+      :for="props.for ?? `${id}-form-item`"
+    >
+      {{ props.label }}
+      <span
+        v-if="props.required"
+        class="text-destructive"
+        >*</span
+      >
+    </label>
+    <slot />
+    <p
+      v-if="props.error"
+      :id="`${props.for ?? id}-error`"
+      class="text-control text-destructive"
+      role="alert"
+    >
+      {{ props.error }}
+    </p>
+  </div>
+  <div
+    v-else
     data-slot="form-item"
     :class="
       cn(

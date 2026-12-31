@@ -1,0 +1,155 @@
+.works-section {
+  position: relative;
+  background: var(--landing-sky);
+}
+
+.works-section .works-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6rem;
+  margin-top: clamp(1.5rem, 4vw, 3.25rem);
+}
+
+.works-board {
+  position: relative;
+  min-width: 0;
+  padding: 0.5rem;
+  --fill-face: #e6d392;
+}
+
+.works-notes {
+  --row-gap: clamp(0.625rem, 1.4vw, 1rem);
+  --row-face: #e6d392;
+  --row-side: 0.75rem;
+  padding: 0.75rem;
+}
+
+.works-notes .work-note {
+  flex: 1 0 6.75rem;
+}
+
+.work-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: clamp(6.25rem, 9vw, 8.125rem);
+  padding: 1.35rem 0.25rem 0.25rem;
+  isolation: isolate;
+  border: 0;
+  --note-face: white;
+  background: none;
+  font: 400 clamp(1rem, 1.38vw, 1.25rem)/1.1 var(--landing-display);
+  cursor: pointer;
+  transform: rotate(-2deg);
+}
+
+.work-note:nth-child(even) {
+  --note-face: var(--landing-wash);
+  transform: rotate(2deg);
+}
+
+.work-note::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('../assets/coretan-works-pin.svg') center 0.25rem / 1.1875rem
+    no-repeat var(--note-face);
+  mask: var(--fill-tile) center / 100% 100% no-repeat;
+}
+
+.work-note::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 18px solid transparent;
+  border-image: var(--marker-frame) 24 / 18px / 3px stretch;
+  pointer-events: none;
+}
+
+.work-note img {
+  width: min(75%, 6.25rem);
+  height: auto;
+}
+
+.work-note:hover {
+  transform: rotate(0) scale(1.035);
+}
+
+.work-note[aria-pressed='true'] {
+  transform: none;
+  --note-face: var(--landing-saffron);
+}
+
+.works-open {
+  grid-area: 2 / 1;
+  justify-self: center;
+  width: min(100%, 34rem);
+}
+
+.papers-failed {
+  margin-top: 1.5rem;
+}
+
+.work-paper {
+  --paper-side: clamp(1.25rem, 2.36vw, 2.125rem);
+  padding: var(--paper-side);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.works-section .lantern--works {
+  position: relative;
+  inset: auto;
+  grid-area: 2 / 1;
+  place-self: start end;
+  margin: 0.5rem 1rem 0 0;
+}
+
+.work-paper p {
+  margin: 0;
+}
+
+.work-paper .work-kind {
+  font-weight: 600;
+}
+
+.work-title {
+  margin: 0.25rem 0 0.5rem;
+  font: 400 var(--type-inside)/1.15 var(--landing-display);
+}
+
+.work-picture {
+  width: 100%;
+  height: clamp(12rem, 50vw, 20rem);
+  margin-bottom: 0.75rem;
+  object-fit: contain;
+}
+
+.work-paper .paper-sheet > :nth-last-child(2) {
+  margin-bottom: 1.25rem;
+}
+
+.work-paper .work-author {
+  margin-top: auto;
+  padding-top: 0.875rem;
+  background: url('../assets/coretan-section-rule.svg') left top / 100% 8px
+    no-repeat;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .works-section .landing-heading {
+    padding-right: 3.5rem;
+  }
+
+  .works-section .lantern--works {
+    position: absolute;
+    inset: 2.5rem var(--landing-gutter) auto auto;
+    margin: 0;
+  }
+}

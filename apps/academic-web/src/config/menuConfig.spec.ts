@@ -175,7 +175,7 @@ describe('academic menuConfig', () => {
     ])
   })
 
-  it('shows subject, subject-order, time-slot, time-slot-type, and my-subject items per permission', () => {
+  it('shows subject, time-slot, time-slot-type, and my-subject items per permission', () => {
     const { filteredSections } = useMenuVisibility(
       menuSections,
       ref([
@@ -192,11 +192,7 @@ describe('academic menuConfig', () => {
     ])
     expect(
       filteredSections.value[0]?.items[0]?.items?.map((i) => i.url),
-    ).toEqual([
-      '/learning/subject',
-      '/learning/subject-order',
-      '/learning/time-slot',
-    ])
+    ).toEqual(['/learning/subject', '/learning/time-slot'])
     expect(
       filteredSections.value[1]?.items[0]?.items?.map((i) => i.url),
     ).toEqual(['/setting/time-slot-type'])

@@ -1,15 +1,21 @@
 <script setup lang="ts">
+import { Menu, Search } from '@lucide/vue'
+import { Button } from '@mts241alikhlash/ui/button'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { SITE_PAGES } from '../data/landingSections'
 import type { PublicNavItem, PublicSchoolProfile } from '../types'
 import { ADMISSION_URL, normalizePublicHref } from '../utils/publicLinks'
+import { SCHOOL_NAME, SHORT_SCHOOL_NAME } from '../utils/unbroken'
 import LandingMenuModal from './LandingMenuModal.vue'
+import LandingPill from './LandingPill.vue'
 import LandingSearchModal from './LandingSearchModal.vue'
 
 const props = withDefaults(
   defineProps<{
     navItems?: PublicNavItem[]
     profile?: PublicSchoolProfile | null
+    hasPill?: boolean
   }>(),
   {
     navItems: () => [],
@@ -20,8 +26,7 @@ const props = withDefaults(
 const isSearchOpen = ref(false)
 const isMenuOpen = ref(false)
 
-const DEFAULT_TOP_NAV: PublicNavItem[] = [
-  { id: 'home', label: 'Beranda', href: '/', isExternal: false },
+const DEFAULT_NEWS_PAGES: PublicNavItem[] = [
   { id: 'news', label: 'Berita', href: '/news', isExternal: false },
   {
     id: 'announcements',
@@ -32,17 +37,22 @@ const DEFAULT_TOP_NAV: PublicNavItem[] = [
   { id: 'agenda', label: 'Agenda', href: '/agenda', isExternal: false },
   { id: 'gallery', label: 'Galeri', href: '/gallery', isExternal: false },
 ]
+const MENU_ONLY = ['/prayer-times', '/articles', '/announcements', '/gallery']
 
-const topNav = computed(() => {
-  const source = props.navItems.length > 0 ? props.navItems : DEFAULT_TOP_NAV
-  return source.slice(0, 5).map((item) => ({
+const navigation = computed<PublicNavItem[]>(() => {
+  const source = props.navItems.length > 0 ? props.navItems : DEFAULT_NEWS_PAGES
+  const items = source.map((item) => ({
     ...item,
     href: normalizePublicHref(item.href, item.isExternal),
   }))
+  const missing = SITE_PAGES.filter(
+    (page) => !items.some(({ href }) => href === page.href),
+  )
+  return [...missing.map((page) => ({ ...page, isExternal: false })), ...items]
 })
 
-const schoolName = computed(
-  () => props.profile?.identity?.name ?? 'MTs Persis 241 Al-Ikhlash',
+const topNav = computed(() =>
+  navigation.value.filter(({ href }) => !MENU_ONLY.includes(href)).slice(0, 7),
 )
 
 function openSearch() {
@@ -85,13 +95,13 @@ onBeforeUnmount(() => {
         <img
           src="/logo.webp"
           alt="Logo MTs Persis 241 Al-Ikhlash"
-          width="40"
-          height="40"
+          width="32"
+          height="32"
           class="brand-logo"
         />
         <span class="brand-text">
-          <span class="brand-name">{{ schoolName }}</span>
-          <span class="brand-sub">Situs Resmi Madrasah</span>
+          <span class="brand-name">{{ SCHOOL_NAME }}</span>
+          <span class="brand-name-short">{{ SHORT_SCHOOL_NAME }}</span>
         </span>
       </RouterLink>
 
@@ -116,7 +126,8 @@ onBeforeUnmount(() => {
             v-else
             :to="item.href"
             class="desktop-nav-link"
-            active-class="desktop-nav-link--active"
+            :active-class="item.href === '/' ? '' : 'desktop-nav-link--active'"
+            exact-active-class="desktop-nav-link--active"
           >
             {{ item.label }}
           </RouterLink>
@@ -124,66 +135,46 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="header-actions">
-        <button
+        <Button
           type="button"
-          class="header-action-btn"
+          variant="outline"
+          size="icon"
+          class="marker-icon"
           aria-label="Cari cepat"
           @click="openSearch"
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle
-              cx="11"
-              cy="11"
-              r="8"
-            />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <span class="search-label-short">Cari</span>
-          <span class="search-label-full">Cari cepat</span>
-        </button>
+          <Search aria-hidden="true" />
+        </Button>
 
-        <button
+        <Button
           type="button"
-          class="header-action-btn"
+          variant="outline"
+          size="icon"
+          class="marker-icon"
+          aria-label="Menu"
           aria-haspopup="dialog"
           :aria-expanded="isMenuOpen"
           @click="openMenu"
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-          <span>Menu</span>
-        </button>
+          <Menu aria-hidden="true" />
+        </Button>
 
-        <a
+        <Button
+          as="a"
+          class="hidden sm:inline-flex"
           :href="ADMISSION_URL"
           target="_blank"
           rel="noopener noreferrer"
-          class="header-ppdb-btn"
         >
           Daftar PPDB
-        </a>
+        </Button>
       </div>
     </div>
+
+    <LandingPill
+      v-if="hasPill"
+      @menu="openMenu"
+    />
 
     <LandingSearchModal
       :open="isSearchOpen"
@@ -193,9 +184,9 @@ onBeforeUnmount(() => {
 
     <LandingMenuModal
       :open="isMenuOpen"
-      :nav-items="navItems"
-      :identity="profile?.identity ?? null"
+      :nav-items="navigation"
       @close="isMenuOpen = false"
+      @search="openSearch"
     />
   </header>
 </template>

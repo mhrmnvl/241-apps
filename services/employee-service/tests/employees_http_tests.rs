@@ -262,6 +262,10 @@ impl AccountProvisioningPort for SoftDeleteAfterProvision {
         self.inner.deprovision(user_id).await
     }
 
+    async fn take_back(&self, user_id: Uuid) -> Result<(), AppError> {
+        self.inner.take_back(user_id).await
+    }
+
     async fn set_active(&self, user_id: Uuid, is_active: bool) -> Result<AccountRecord, AppError> {
         self.inner.set_active(user_id, is_active).await
     }
@@ -790,7 +794,7 @@ async fn create_employee_compensates_account_on_constraint_and_race_failure(
         .mount(&mock)
         .await;
     Mock::given(method("DELETE"))
-        .and(path(format!("/accounts/{colliding_uid}")))
+        .and(path(format!("/accounts/{colliding_uid}/take-back")))
         .respond_with(ResponseTemplate::new(204))
         .expect(1)
         .mount(&mock)
@@ -828,7 +832,7 @@ async fn create_employee_compensates_account_on_constraint_and_race_failure(
         .mount(&mock)
         .await;
     Mock::given(method("DELETE"))
-        .and(path(format!("/accounts/{race_uid}")))
+        .and(path(format!("/accounts/{race_uid}/take-back")))
         .respond_with(ResponseTemplate::new(204))
         .expect(1)
         .mount(&mock)
@@ -1730,11 +1734,11 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
         let row = dir_items.iter().find(of_user).ok_or("no row")?;
         assert_eq!(row["id"], employee.to_string());
     }
-    let e1_entry = dir_items
-        .iter()
-        .find(|item| item["id"] == e1.to_string())
-        .ok_or("e1 in dir")?;
+    let is_e1 = |item: &&Value| item["id"] == e1.to_string();
+    let e1_entry = dir_items.iter().find(is_e1).ok_or("e1 in dir")?;
     assert_eq!(e1_entry["positions"], json!(["Guru", "Wakamad Kurikulum"]));
+    let codes = json!(["EDUCATOR", "LEADERSHIP"]);
+    assert_eq!(e1_entry["categoryCodes"], codes);
 
     let (_, by_ids) = send_req(
         &app,

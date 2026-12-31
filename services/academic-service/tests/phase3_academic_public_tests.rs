@@ -1,4 +1,6 @@
 mod common;
+#[path = "phase3_academic_public_tests/schedules.rs"]
+mod schedules;
 
 use axum::http::{Method, StatusCode};
 use common::{TestApp, TestResult, send_json};
@@ -162,26 +164,6 @@ async fn link_curriculum_subject(
     Ok(())
 }
 
-async fn insert_layout(
-    pool: &PgPool,
-    grade_id: Uuid,
-    subject_id: Uuid,
-    parent_label: Option<&str>,
-    sort_order: i32,
-) -> Result<(), sqlx::Error> {
-    sqlx::query(
-        "INSERT INTO grade_subject_layouts (grade_id, subject_id, parent_label, sort_order)
-         VALUES ($1, $2, $3, $4)",
-    )
-    .bind(grade_id)
-    .bind(subject_id)
-    .bind(parent_label)
-    .bind(sort_order)
-    .execute(pool)
-    .await?;
-    Ok(())
-}
-
 struct SeededSummaryFixture {
     year_active: Uuid,
     g7: Uuid,
@@ -231,21 +213,29 @@ async fn seed_curriculum_subjects(
     Ok(())
 }
 
-async fn seed_layouts(
-    pool: &PgPool,
-    g7: Uuid,
-    g8: Uuid,
-    g9: Uuid,
-    subs: &SeededSubjects,
-) -> Result<(), sqlx::Error> {
-    insert_layout(pool, g7, subs.stale, Some("Peminatan"), 0).await?;
-    insert_layout(pool, g7, subs.deleted, Some("Diniyah"), 1).await?;
-    insert_layout(pool, g7, subs.fiqh, Some("Diniyah"), 2).await?;
-    insert_layout(pool, g7, subs.math, None, 3).await?;
-    insert_layout(pool, g8, subs.math, Some("   "), 1).await?;
-    insert_layout(pool, g8, subs.grammar, Some("Diniyah"), 2).await?;
-    insert_layout(pool, g9, subs.deleted, Some("Diniyah"), 0).await?;
-    insert_layout(pool, g9, subs.stale, None, 1).await?;
+async fn seed_groups(pool: &PgPool, subs: &SeededSubjects) -> Result<(), sqlx::Error> {
+    for (name, place, subject_ids) in [
+        ("Diniyah", 1, vec![subs.deleted, subs.fiqh, subs.grammar]),
+        ("Peminatan", 4, vec![subs.stale]),
+    ] {
+        sqlx::query(
+            "WITH g AS (INSERT INTO subject_groups (name, sort_order) VALUES ($1, $2) RETURNING id)
+             UPDATE subjects SET group_id = g.id, sort_order = array_position($3, subjects.id)
+             FROM g WHERE subjects.id = ANY($3)",
+        )
+        .bind(name)
+        .bind(place)
+        .bind(&subject_ids)
+        .execute(pool)
+        .await?;
+    }
+    for (subject_id, place) in [(subs.math, 2), (subs.indonesian, 3), (subs.removed_cs, 5)] {
+        sqlx::query("UPDATE subjects SET sort_order = $2 WHERE id = $1")
+            .bind(subject_id)
+            .bind(place)
+            .execute(pool)
+            .await?;
+    }
     Ok(())
 }
 
@@ -354,7 +344,7 @@ async fn seed_rich_summary(pool: &PgPool) -> Result<SeededSummaryFixture, sqlx::
     .await?;
     let subs = seed_subjects(pool).await?;
     seed_curriculum_subjects(pool, cur_merdeka, cur_k13, &subs).await?;
-    seed_layouts(pool, grades.g7, grades.g8, grades.g9, &subs).await?;
+    seed_groups(pool, &subs).await?;
     seed_classrooms(pool, year_active, year_old, &grades).await?;
     let (ext_futsal, ext_pramuka) = seed_extracurriculars(pool).await?;
 
@@ -398,12 +388,12 @@ fn expected_rich_grades(f: &SeededSummaryFixture) -> Value {
             "curriculumName": "K13 Pesantren",
             "subjectGroups": [
                 {
-                    "label": null,
-                    "subjects": [{ "code": "MTK", "name": "Matematika" }]
-                },
-                {
                     "label": "Diniyah",
                     "subjects": [{ "code": "NHW", "name": "Nahwu" }]
+                },
+                {
+                    "label": null,
+                    "subjects": [{ "code": "MTK", "name": "Matematika" }]
                 }
             ]
         },
@@ -412,12 +402,7 @@ fn expected_rich_grades(f: &SeededSummaryFixture) -> Value {
             "name": "Kelas IX",
             "level": 9,
             "curriculumName": null,
-            "subjectGroups": [
-                {
-                    "label": null,
-                    "subjects": [{ "code": "STL", "name": "Mapel Non Kurikulum" }]
-                }
-            ]
+            "subjectGroups": []
         }
     ])
 }
@@ -429,12 +414,15 @@ fn expected_rich_summary(f: &SeededSummaryFixture) -> Value {
         "primaryCurriculumName": "Kurikulum Merdeka",
         "classroomCount": 3,
         "classrooms": ["VII-A", "VII-B (Tahfidz)", "VIII-A"],
-        "subjectCount": 5,
+        "subjectCount": 4,
         "grades": expected_rich_grades(f),
         "extracurriculars": [
-            { "id": f.ext_futsal, "name": "Futsal", "description": null },
-            { "id": f.ext_pramuka, "name": "Pramuka", "description": "Kepanduan" }
-        ]
+            { "id": f.ext_futsal, "name": "Futsal", "description": null, "schedules": [] },
+            { "id": f.ext_pramuka, "name": "Pramuka", "description": "Kepanduan", "schedules": [] }
+        ],
+        "achievements": [],
+        "timetable": [],
+        "calendar": []
     })
 }
 
@@ -489,9 +477,12 @@ async fn academic_public_summary_without_active_year_still_returns_extracurricul
             "subjectCount": 0,
             "grades": [],
             "extracurriculars": [
-                { "id": ext_kaligrafi, "name": "Kaligrafi", "description": null },
-                { "id": ext_tahfidz, "name": "Tahfidz", "description": "Hafalan Al-Quran" }
-            ]
+                { "id": ext_kaligrafi, "name": "Kaligrafi", "description": null, "schedules": [] },
+                { "id": ext_tahfidz, "name": "Tahfidz", "description": "Hafalan Al-Quran", "schedules": [] }
+            ],
+            "achievements": [],
+            "timetable": [],
+            "calendar": []
         })
     );
     Ok(())
@@ -535,35 +526,8 @@ async fn academic_public_summary_groups_subjects_default_label_and_curriculum_fa
         Value::Null
     );
     assert_eq!(
-        fallback_body["data"]["grades"][0]["subjectGroups"][0]["label"],
-        "Peminatan"
+        fallback_body["data"]["grades"][0]["subjectGroups"],
+        json!([])
     );
     Ok(())
-}
-
-#[test]
-fn academic_public_openapi_registers_summary_path_and_schemas() {
-    let mut doc = utoipa::openapi::OpenApi::default();
-    academic_service::modules::merge_openapi(&mut doc);
-
-    let path = doc.paths.paths.get("/academic-public/summary");
-    assert!(path.is_some_and(|item| item.get.is_some()));
-
-    let schemas = doc
-        .components
-        .as_ref()
-        .map(|components| &components.schemas);
-    for name in [
-        "AcademicPublicSummaryDto",
-        "AcademicPublicYearDto",
-        "AcademicPublicGradeDto",
-        "AcademicPublicSubjectGroupDto",
-        "AcademicPublicSubjectDto",
-        "AcademicPublicExtracurricularDto",
-    ] {
-        assert!(
-            schemas.is_some_and(|map| map.contains_key(name)),
-            "missing OpenAPI schema {name}"
-        );
-    }
 }

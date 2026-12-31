@@ -298,6 +298,17 @@ async fn account_deprovision_is_idempotent_on_204_and_404_and_fails_on_500() -> 
         .err()
         .ok_or("expected 503")?;
     assert_status(&err, StatusCode::SERVICE_UNAVAILABLE);
+
+    let server = MockServer::start().await;
+    Mock::given(method("DELETE"))
+        .and(path(format!("/accounts/{user_id}/take-back")))
+        .and(header("x-provisioning-token", TOKEN))
+        .respond_with(ResponseTemplate::new(204))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let adapter = make_provisioning(server.uri(), Duration::from_secs(3))?;
+    adapter.take_back(user_id).await?;
     Ok(())
 }
 

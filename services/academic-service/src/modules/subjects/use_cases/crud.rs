@@ -42,7 +42,7 @@ pub(crate) async fn create(
     {
         return Err(AppError::conflict("DUPLICATE_SUBJECT_CODE"));
     }
-    repo::insert(pool, &validated).await
+    repo::commands::insert(pool, &validated).await
 }
 
 pub(crate) async fn update(
@@ -64,9 +64,9 @@ pub(crate) async fn update(
     {
         return Err(AppError::conflict("DUPLICATE_SUBJECT_CODE"));
     }
-    repo::update(pool, id, &validated).await
+    repo::commands::update(pool, id, &validated).await
 }
 
 pub(crate) async fn delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    repo::soft_delete(pool, id).await
+    repo::commands::soft_delete(pool, id).await
 }

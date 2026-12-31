@@ -107,7 +107,7 @@ function handleBlur(photo: GalleryPhotoAdmin) {
         <Input
           :model-value="drafts[photo.id] ?? ''"
           :data-testid="`photo-caption-${photo.id}`"
-          placeholder="Keterangan foto (opsional)"
+          placeholder="Keterangan foto"
           :disabled="busy"
           @update:model-value="
             drafts = { ...drafts, [photo.id]: String($event ?? '') }

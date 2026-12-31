@@ -1,4 +1,5 @@
-import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
+import { isLandingRecord } from '../domain/landingFormTree'
+import type { LandingRecord } from '../types'
 import {
   CORE_LANDING_SECTIONS,
   imageField,
@@ -6,11 +7,15 @@ import {
 } from './landingFormConfig'
 import type { LandingSectionConfig } from './landingFormConfig'
 
-const SAMPLE_STORY_TEXTS = new Set(
-  LANDING_DEFAULTS.stories.items
-    .filter((story) => story.placeholder)
-    .flatMap((story) => [story.name, story.quote]),
-)
+function isSampleStory(item: LandingRecord, defaults: LandingRecord): boolean {
+  const samples = Array.isArray(defaults.items) ? defaults.items : []
+  return samples.some(
+    (sample) =>
+      isLandingRecord(sample) &&
+      sample.placeholder === true &&
+      (sample.name === item.name || sample.quote === item.quote),
+  )
+}
 
 const EXTRA_LANDING_SECTIONS: LandingSectionConfig[] = [
   {
@@ -88,10 +93,8 @@ const EXTRA_LANDING_SECTIONS: LandingSectionConfig[] = [
           { kind: 'tags', name: 'tags', label: 'Label', maxItems: 3, max: 60 },
           imageField('photo', 'Foto (opsional)', 'photo', { optional: true }),
         ],
-        itemCheck: (item) =>
-          (typeof item.name === 'string' &&
-            SAMPLE_STORY_TEXTS.has(item.name)) ||
-          (typeof item.quote === 'string' && SAMPLE_STORY_TEXTS.has(item.quote))
+        itemCheck: (item, defaults) =>
+          isSampleStory(item, defaults)
             ? {
                 path: 'name',
                 message:

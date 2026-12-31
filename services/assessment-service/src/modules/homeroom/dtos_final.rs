@@ -5,6 +5,7 @@ use service_kit::patch::PatchField;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::shared::report_card_layout::SubjectPlacementDto;
 use crate::shared::types::{AssessmentType, PredicateLetter, PrintSchoolHeader};
 use crate::shared::unsent_scores::SubmissionStatus;
 
@@ -85,6 +86,7 @@ pub(crate) struct ClassFinalScoresDto {
     pub is_locked: bool,
     pub school: PrintSchoolHeader,
     pub subjects: Vec<FinalScoreSubjectDto>,
+    pub subject_placements: Vec<SubjectPlacementDto>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]

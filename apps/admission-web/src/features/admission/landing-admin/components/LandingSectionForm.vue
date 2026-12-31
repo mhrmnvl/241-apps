@@ -19,6 +19,7 @@ import LandingFieldTree from './LandingFieldTree.vue'
 const props = defineProps<{
   config: LandingSectionConfig
   initial: LandingContent[LandingSectionKey]
+  defaults: LandingContent[LandingSectionKey]
   saving?: boolean
   disabled?: boolean
 }>()
@@ -28,7 +29,7 @@ const emit = defineEmits<{
   dirty: [isDirty: boolean]
 }>()
 
-const form = useLandingSectionForm(props.config, props.initial)
+const form = useLandingSectionForm(props.config, props.initial, props.defaults)
 
 watch(
   () => form.isDirty.value,

@@ -1,4 +1,5 @@
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
+import { normalizeWhatsAppPhone } from '@mts241alikhlash/web-shared/utils/whatsapp'
 
 export interface ArrearsWhatsAppLine {
   label: string
@@ -13,14 +14,6 @@ export interface ArrearsWhatsAppInput {
   overdueAmount: number
   totalRemaining: number
   items?: readonly ArrearsWhatsAppLine[]
-}
-
-function normalizeWhatsAppPhone(phone: string | null | undefined): string {
-  if (!phone) return ''
-  const digits = phone.replace(/\D/g, '')
-  if (!digits) return ''
-  if (digits.startsWith('0')) return `62${digits.slice(1)}`
-  return digits
 }
 
 export function buildArrearsWhatsAppMessage(

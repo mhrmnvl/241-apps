@@ -10,6 +10,7 @@ use service_clients::student::StudentClient;
 use service_kit::service_client::ServiceClient;
 use tokio::sync::{Mutex, watch};
 
+use crate::clients::kept_answer::DEFAULT_STALE_IF_ERROR_TTL;
 use crate::clients::normalize_optional_url;
 use crate::clients::school_snapshot::SchoolSnapshotPort;
 use crate::clients::school_snapshot::fetch::{
@@ -18,8 +19,6 @@ use crate::clients::school_snapshot::fetch::{
 use crate::clients::school_snapshot::models::SchoolSnapshot;
 use crate::clients::school_snapshot::store::SnapshotStore;
 use service_kit::profiles::{NameProfile, ProfileLookup};
-
-const DEFAULT_STALE_IF_ERROR_TTL: Duration = Duration::from_secs(3_600);
 
 struct SnapshotInner {
     identity: Option<IdentityClient>,

@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -184,6 +186,9 @@ fn build_state(pool: PgPool, user_id: Uuid) -> Result<PortalState, Box<dyn std::
         storage: Arc::new(InMemoryStorage::default()),
         s3_presign_cfg: S3PresignConfig::from_portal_config(&cfg),
         profile_lookup,
+        employee_directory: common::no_employees(),
+        admission_info: common::no_admission(),
+        library_shelf: common::no_library(),
         school_snapshot,
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,

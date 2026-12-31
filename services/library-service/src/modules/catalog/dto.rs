@@ -1,7 +1,8 @@
 use jiff::civil::Date;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use service_kit::pagination::SortOrder;
 use service_kit::patch::PatchField;
+use sqlx::FromRow;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -76,4 +77,13 @@ pub struct ListTitlesFilter {
     pub available_only: bool,
     pub sort_by: TitleSortBy,
     pub sort_order: SortOrder,
+}
+
+#[derive(Debug, Clone, Serialize, FromRow, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicTitleDto {
+    pub title: String,
+    pub author: String,
+    pub category: String,
+    pub available: bool,
 }

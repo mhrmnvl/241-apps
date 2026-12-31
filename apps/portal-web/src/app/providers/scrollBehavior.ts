@@ -52,7 +52,7 @@ function waitForHashElement(
 
 export const portalScrollBehavior: RouterScrollBehavior = async (
   to,
-  _from,
+  from,
   savedPosition,
 ) => {
   if (savedPosition) {
@@ -63,9 +63,15 @@ export const portalScrollBehavior: RouterScrollBehavior = async (
     const behavior = isReducedMotion() ? 'auto' : 'smooth'
     const found = await waitForHashElement(to.hash)
     if (found) {
-      return { el: to.hash, behavior, top: 80 }
+      const element = queryHashElement(to.hash)
+      const margin =
+        element && element !== 'invalid'
+          ? Number.parseFloat(getComputedStyle(element).scrollMarginTop)
+          : 0
+      return { el: to.hash, behavior, top: margin || 80 }
     }
   }
 
+  if (to.meta.keepsPosition && to.path === from.path) return false
   return { top: 0 }
 }

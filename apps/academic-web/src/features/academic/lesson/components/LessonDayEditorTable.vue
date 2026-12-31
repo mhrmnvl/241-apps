@@ -50,6 +50,7 @@ const emit = defineEmits<{
             <TableHead class="w-[50px] px-4 text-center">No</TableHead>
             <TableHead class="min-w-[220px]">Jam Pelajaran</TableHead>
             <TableHead class="min-w-[220px]">Mata Pelajaran</TableHead>
+            <TableHead>Guru</TableHead>
             <TableHead
               v-if="canUpdate"
               class="w-[64px] pr-4 text-right"
@@ -84,6 +85,7 @@ const emit = defineEmits<{
                   {{ slotTypeLabel(item.slot.typeCode) }}
                 </Badge>
               </TableCell>
+              <TableCell />
               <TableCell v-if="canUpdate" />
             </TableRow>
 
@@ -102,7 +104,7 @@ const emit = defineEmits<{
 
           <TableRow v-if="editableRows.length === 0">
             <TableCell
-              :colspan="canUpdate ? 4 : 3"
+              :colspan="canUpdate ? 5 : 4"
               class="h-20 text-center text-xs text-muted-foreground"
             >
               Belum ada jadwal pelajaran untuk hari {{ dayLabel }}.

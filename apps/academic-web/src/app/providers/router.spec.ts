@@ -100,7 +100,7 @@ describe('academic router landingPath and guards', () => {
     )
   })
 
-  it('registers subject, subject-order, my-subject, and time-slot routes with exact permissions', () => {
+  it('registers subject, my-subject, and time-slot routes with exact permissions', () => {
     const subject = router.resolve('/learning/subject')
     expect(subject.name).toBe('subject')
     expect(subject.meta.requiredPermission).toBe('subjects.read')
@@ -108,10 +108,6 @@ describe('academic router landingPath and guards', () => {
     const mySubject = router.resolve('/learning/my-subject')
     expect(mySubject.name).toBe('my-subject')
     expect(mySubject.meta.requiredPermission).toBe('classrooms.read-own')
-
-    const subjectOrder = router.resolve('/learning/subject-order')
-    expect(subjectOrder.name).toBe('subject-order')
-    expect(subjectOrder.meta.requiredPermission).toBe('subjects.read')
 
     const timeSlot = router.resolve('/learning/time-slot')
     expect(timeSlot.name).toBe('time-slot')
@@ -221,7 +217,6 @@ describe('academic router landingPath and guards', () => {
       '/academic/curriculum/cur-1/subject',
       '/learning/subject',
       '/learning/my-subject',
-      '/learning/subject-order',
       '/learning/time-slot',
       '/setting/time-slot-type',
       '/academic/classroom',
@@ -243,10 +238,17 @@ describe('academic router landingPath and guards', () => {
       '/student/achievement',
     ]
 
-    expect(allPaths).toHaveLength(54)
+    expect(allPaths).toHaveLength(53)
     for (const path of allPaths) {
       expect(router.resolve(path).name, `route ${path}`).not.toBe('not-found')
     }
+  })
+
+  it('leads the old address of the subject order to the subjects', () => {
+    const route = router
+      .getRoutes()
+      .find(({ path }) => path === '/learning/subject-order')
+    expect(route?.redirect).toBe('/learning/subject')
   })
 
   it('registers all 19 reference routes with exact permissions', () => {

@@ -20,7 +20,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import { LANDING_SECTION_KEYS } from '../../landing/types'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
 import LandingConfirmDialog from '../components/LandingConfirmDialog.vue'
@@ -75,8 +74,6 @@ const publishedLabel = computed(() =>
     : 'Belum pernah diterbitkan',
 )
 
-const sectionContent = (key: LandingSectionKey) =>
-  overview.value?.sections[key] ?? LANDING_DEFAULTS[key]
 const onDirty = (key: LandingSectionKey, dirty: boolean) =>
   dirty ? dirtyKeys.add(key) : dirtyKeys.delete(key)
 async function onSave(
@@ -198,7 +195,8 @@ async function runConfirm(): Promise<void> {
         v-show="activeSection === section.key"
         :key="`${section.key}-${formsVersion}`"
         :config="section"
-        :initial="sectionContent(section.key)"
+        :initial="overview.sections[section.key]"
+        :defaults="overview.defaults[section.key]"
         :saving="isSaving"
         :disabled="!canUpdate"
         @save="onSave(section.key, $event)"

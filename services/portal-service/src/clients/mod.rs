@@ -1,3 +1,7 @@
+pub mod admission_info;
+pub mod employee_directory;
+mod kept_answer;
+pub mod library_shelf;
 pub mod school_snapshot;
 
 pub(crate) fn normalize_required_url(raw: String) -> String {

@@ -20,7 +20,7 @@ function detectReducedMotion(): boolean {
 
 function estimateWidth(label: string, maxWidth = 260): number {
   const clampedMax = Math.max(120, maxWidth)
-  return Math.min(clampedMax, Math.max(120, label.length * 8.5 + 36))
+  return Math.min(clampedMax, Math.max(120, label.length * 9 + 36))
 }
 
 export function useGravityStage(
@@ -31,6 +31,8 @@ export function useGravityStage(
   const bodies = ref<GravityBody[]>([])
   const stageBounds = ref<StageBounds>({ width: 760, height: 280 })
   const hasDropped = ref(false)
+
+  const isMoving = ref(false)
 
   let rafId: number | null = null
   let lastTimestamp = 0
@@ -77,6 +79,7 @@ export function useGravityStage(
     }
     rafId = null
     lastTimestamp = 0
+    isMoving.value = false
   }
 
   function tick(timestamp: number) {
@@ -105,6 +108,7 @@ export function useGravityStage(
       return
     }
     lastTimestamp = 0
+    isMoving.value = true
     rafId = window.requestAnimationFrame(tick)
   }
 
@@ -161,13 +165,17 @@ export function useGravityStage(
 
   resetBodies()
 
-  watch(pills, () => {
-    resetBodies()
-    if (!reducedMotion.value && hasDropped.value) {
-      stopLoop()
-      startLoop()
-    }
-  })
+  watch(
+    pills,
+    () => {
+      resetBodies()
+      if (!reducedMotion.value && hasDropped.value) {
+        stopLoop()
+        startLoop()
+      }
+    },
+    { flush: 'post' },
+  )
 
   onMounted(() => {
     reducedMotion.value = detectReducedMotion()
@@ -204,6 +212,7 @@ export function useGravityStage(
 
   return {
     reducedMotion,
+    isMoving,
     bodies,
     stageBounds,
     normalizedPills,

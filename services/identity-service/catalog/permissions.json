@@ -2070,6 +2070,36 @@
     "description": "Update portal content categories"
   },
   {
+    "module": "portal-employee-messages",
+    "action": "create",
+    "code": "portal-employee-messages.create",
+    "description": "Create portal employee messages"
+  },
+  {
+    "module": "portal-employee-messages",
+    "action": "delete",
+    "code": "portal-employee-messages.delete",
+    "description": "Delete portal employee messages"
+  },
+  {
+    "module": "portal-employee-messages",
+    "action": "publish",
+    "code": "portal-employee-messages.publish",
+    "description": "Publish or unpublish portal employee messages"
+  },
+  {
+    "module": "portal-employee-messages",
+    "action": "read",
+    "code": "portal-employee-messages.read",
+    "description": "Read portal employee messages"
+  },
+  {
+    "module": "portal-employee-messages",
+    "action": "update",
+    "code": "portal-employee-messages.update",
+    "description": "Update portal employee messages"
+  },
+  {
     "module": "portal-pages",
     "action": "create",
     "code": "portal-pages.create",
@@ -2142,6 +2172,36 @@
     "description": "Update portal homepage section configuration"
   },
   {
+    "module": "portal-stories",
+    "action": "create",
+    "code": "portal-stories.create",
+    "description": "Create portal stories"
+  },
+  {
+    "module": "portal-stories",
+    "action": "delete",
+    "code": "portal-stories.delete",
+    "description": "Delete portal stories"
+  },
+  {
+    "module": "portal-stories",
+    "action": "publish",
+    "code": "portal-stories.publish",
+    "description": "Publish or unpublish portal stories"
+  },
+  {
+    "module": "portal-stories",
+    "action": "read",
+    "code": "portal-stories.read",
+    "description": "Read portal stories"
+  },
+  {
+    "module": "portal-stories",
+    "action": "update",
+    "code": "portal-stories.update",
+    "description": "Update portal stories"
+  },
+  {
     "module": "portal-tags",
     "action": "create",
     "code": "portal-tags.create",
@@ -2164,6 +2224,36 @@
     "action": "update",
     "code": "portal-tags.update",
     "description": "Update portal content tags"
+  },
+  {
+    "module": "portal-works",
+    "action": "create",
+    "code": "portal-works.create",
+    "description": "Create portal student works"
+  },
+  {
+    "module": "portal-works",
+    "action": "delete",
+    "code": "portal-works.delete",
+    "description": "Delete portal student works"
+  },
+  {
+    "module": "portal-works",
+    "action": "publish",
+    "code": "portal-works.publish",
+    "description": "Publish or unpublish portal student works"
+  },
+  {
+    "module": "portal-works",
+    "action": "read",
+    "code": "portal-works.read",
+    "description": "Read portal student works"
+  },
+  {
+    "module": "portal-works",
+    "action": "update",
+    "code": "portal-works.update",
+    "description": "Update portal student works"
   },
   {
     "module": "positions",

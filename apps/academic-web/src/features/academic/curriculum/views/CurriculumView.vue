@@ -52,10 +52,10 @@ function openForm(item: Curriculum | null) {
 
 async function handleDelete(
   curriculum: Curriculum,
-  { closeAlert, setLoading }: DeleteActionCallbacks,
+  { closeAlert, setLoading, setError }: DeleteActionCallbacks,
 ) {
   setLoading(true)
-  if (await deleteCurriculum(curriculum.id)) closeAlert()
+  if (await deleteCurriculum(curriculum.id, setError)) closeAlert()
   setLoading(false)
 }
 

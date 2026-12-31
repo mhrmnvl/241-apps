@@ -1,0 +1,251 @@
+:root:has(.landing-page-shell) {
+  --fill-box: url('../assets/fill-box-1.svg');
+  --fill-button: url('../assets/fill-button-1.svg');
+  --fill-tile: url('../assets/fill-tile-1.svg');
+  --fill-panel: url('../assets/fill-panel-1.svg');
+  --fill-round: url('../assets/fill-round.svg');
+  --fill-bulb: url('../assets/fill-bulb.svg');
+  --fill-track: url('../assets/fill-bar.svg');
+  --card-fill: url('../assets/marker-fill-white.svg');
+}
+
+.landing-page-shell :nth-child(3n + 2) {
+  --fill-box: url('../assets/fill-box-2.svg');
+  --fill-button: url('../assets/fill-button-2.svg');
+  --fill-tile: url('../assets/fill-tile-2.svg');
+  --fill-panel: url('../assets/fill-panel-2.svg');
+}
+
+.landing-page-shell :nth-child(3n) {
+  --fill-box: url('../assets/fill-box-3.svg');
+  --fill-button: url('../assets/fill-button-3.svg');
+  --fill-tile: url('../assets/fill-tile-3.svg');
+}
+
+:where(:root:has(.landing-page-shell)) {
+  :is(
+    [data-slot='badge'],
+    [data-slot='select-item'][data-highlighted],
+    [data-slot='dropdown-menu-item']:is([data-highlighted], [aria-current]),
+    .accreditation-block,
+    .capsule-paper,
+    .challenge,
+    .digit-table li,
+    .footer-plate,
+    .groups li,
+    .lamp,
+    .landing-skip-link,
+    .lantern-notice,
+    .lesson--running,
+    .letter--wrong,
+    .map-placeholder,
+    .puzzle-tile--empty,
+    .puzzle-tile span,
+    .score,
+    .search-status,
+    .works-board,
+    .bg-destructive-soft[role='alert']
+  ) {
+    --fill-shape: var(--fill-tile);
+    isolation: isolate;
+    background: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -3px;
+      background: var(--fill-face);
+      mask: var(--fill-shape) center / 100% 100% no-repeat;
+      pointer-events: none;
+    }
+  }
+
+  :where(
+    [data-slot='badge'],
+    .accreditation-block,
+    .capsule-paper,
+    .challenge,
+    .digit-table li,
+    .footer-plate,
+    .groups li,
+    .lamp,
+    .lesson--running,
+    .letter--wrong,
+    .map-placeholder,
+    .puzzle-tile--empty,
+    .puzzle-tile span,
+    .score,
+    .search-status,
+    .bg-destructive-soft[role='alert']
+  ) {
+    position: relative;
+  }
+
+  :is(
+    .accreditation-block,
+    .capsule-paper,
+    .challenge,
+    .map-placeholder,
+    .works-board,
+    .bg-destructive-soft[role='alert']
+  ) {
+    --fill-shape: var(--fill-panel);
+  }
+
+  :is(
+    [data-slot='badge'],
+    [data-slot='select-item'],
+    [data-slot='dropdown-menu-item'],
+    .landing-skip-link,
+    .lantern-notice,
+    .lesson--running,
+    .search-status
+  ) {
+    --fill-shape: var(--fill-button);
+  }
+
+  .letter--wrong {
+    --fill-shape: var(--fill-box);
+  }
+
+  .puzzle-tile span {
+    --fill-shape: var(--fill-round);
+  }
+
+  :is([data-slot='select-item'], [data-slot='dropdown-menu-item']) {
+    --fill-face: var(--landing-sky);
+  }
+
+  .bg-destructive-soft[role='alert'] {
+    --fill-face: var(--destructive-soft);
+  }
+
+  [data-slot='badge'] {
+    --fill-face: color-mix(in oklab, var(--primary) 12%, #ffffff);
+
+    &:is([data-variant='secondary'], [data-variant='outline']) {
+      --fill-face: var(--secondary);
+    }
+
+    &[data-variant='destructive'] {
+      --fill-face: var(--destructive-soft);
+    }
+
+    &:is([data-variant='ghost'], [data-variant='link']) {
+      --fill-face: transparent;
+    }
+  }
+
+  :is(
+    [data-slot='card']:not(.visit-ticket),
+    [data-slot='accordion'],
+    [data-slot='empty'],
+    .contact-map-card
+  ) {
+    position: relative;
+    isolation: isolate;
+    background: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border: 22px solid transparent;
+      border-image: var(--card-fill) 22 fill / 22px / 6px stretch;
+      pointer-events: none;
+    }
+  }
+
+  :is(
+    [data-slot='dialog-content'],
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='dropdown-menu-content']
+  ) {
+    border: 1px solid transparent;
+    border-image: var(--sheet, url('../assets/dialog-white.svg')) 26 fill /
+      26px / 6px stretch;
+    background: none;
+  }
+
+  :is(
+    [data-slot='progress'],
+    [data-slot='slider-track'],
+    [data-slot='progress-indicator']
+  ) {
+    mask: var(--fill-track) center / 100% 100% no-repeat;
+  }
+
+  :is([data-slot='skeleton'], .name-card, .pattern-drawing, .coloring-drawing) {
+    mask: var(--fill-panel) center / 100% 100% no-repeat;
+  }
+
+  [data-slot='slider-thumb'] {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: var(--thumb-reach, -2px);
+      background: var(--thumb, url('../assets/thumb.svg')) center / 100% 100%
+        no-repeat;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--landing-focus);
+      outline-offset: 4px;
+      border-radius: 999px;
+    }
+  }
+}
+
+.landing-page-shell div.portal-prose {
+  & img {
+    border: 0 solid transparent;
+    border-image: var(--marker-photo) 22 / 22px / 6px stretch;
+  }
+
+  & :is(h2, h3, h4) {
+    font-family: var(--landing-display);
+    font-weight: 400;
+  }
+
+  & h2 {
+    font-size: var(--type-inside);
+  }
+
+  & :is(h3, h4) {
+    font-size: var(--type-inside-small);
+  }
+
+  & blockquote {
+    border: 0;
+    background: url('../assets/rule-vertical.svg') left top / 7px 200px repeat-y;
+  }
+
+  & hr {
+    height: 7px;
+    border: 0;
+    background: url('../assets/marker-rule.svg') center / 100% 7px no-repeat;
+  }
+
+  & :is(th, td) {
+    border: 0;
+    background: none;
+  }
+
+  & tr {
+    background: url('../assets/marker-rule.svg') bottom / 100% 7px no-repeat;
+  }
+}
+
+.rule-above,
+.rule-list > * + * {
+  background: url('../assets/marker-rule.svg') top / 100% 7px no-repeat;
+}

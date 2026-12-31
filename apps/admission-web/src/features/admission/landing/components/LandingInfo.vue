@@ -9,12 +9,9 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { computed, ref } from 'vue'
 import { imageUrl } from '../composables/useLandingContent'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type { LandingInfoContent, LandingPoster } from '../types'
 
-withDefaults(defineProps<{ content?: LandingInfoContent }>(), {
-  content: () => LANDING_DEFAULTS.info,
-})
+defineProps<{ content: LandingInfoContent }>()
 
 const selectedPoster = ref<LandingPoster | null>(null)
 const dialogOpen = computed({

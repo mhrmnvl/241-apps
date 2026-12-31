@@ -6514,6 +6514,43 @@
         ]
       }
     },
+    "/accounts/{userId}/take-back": {
+      "delete": {
+        "operationId": "take_back_account",
+        "parameters": [
+          {
+            "description": "User UUID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
     "/addresses": {
       "post": {
         "operationId": "record_address",

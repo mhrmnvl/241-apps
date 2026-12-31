@@ -9,12 +9,19 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from dev_site_content import seed_public_content
 
 ROOT = Path(__file__).resolve().parents[2]
-GATEWAY = os.environ.get("DEV_GATEWAY", "http://127.0.0.1:8083")
-IDENTITY = os.environ.get("DEV_IDENTITY", "241-apps-dev-identity-service-1")
+LOCAL_GATEWAY = "http://127.0.0.1:8083"
+LOCAL_IDENTITY = "241-apps-dev-identity-service-1"
+PROJECT = "241-apps-dev"
+GATEWAY = os.environ.get("DEV_GATEWAY", LOCAL_GATEWAY)
+IDENTITY = os.environ.get("DEV_IDENTITY", LOCAL_IDENTITY)
+DOCKER = ["docker", "--host", "unix:///var/run/docker.sock"]
 HOSTS = {name: app["dev"] for name, app in json.loads((ROOT / "infra/hosts.json").read_text())["apps"].items()}
 ROLES = json.loads((ROOT / "services/identity-service/catalog/default_roles.json").read_text())["roles"]
 SUBJECTS = ["Matematika", "Bahasa Indonesia", "Fikih"]
@@ -29,7 +36,7 @@ class Site:
     def __init__(self):
         self.token = None
         self.people = 0
-        self.opener = urllib.request.build_opener(NoRedirect)
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
 
     def send(self, app, method, path, body=None, **headers):
         headers.update({"Host": HOSTS[app], "Origin": "https://" + HOSTS[app], "Content-Type": "application/json"})
@@ -69,19 +76,37 @@ class Site:
         return {"name": name, "nik": "99%014d" % self.people, "gender": gender, "birthPlace": "Bandung", "birthDate": born}
 
 
+
+def require_local_stack():
+    if GATEWAY != LOCAL_GATEWAY or IDENTITY != LOCAL_IDENTITY or os.environ.get("DOCKER_CONTEXT"):
+        sys.exit("this script requires the local 241-apps-dev gateway and Docker daemon")
+    containers = json.loads(subprocess.check_output(
+        [*DOCKER, "inspect", IDENTITY, PROJECT + "-gateway-1"], text=True))
+    identity, gateway = containers
+    for container, service in ((identity, "identity-service"), (gateway, "gateway")):
+        labels = container["Config"]["Labels"]
+        if labels.get("com.docker.compose.project") != PROJECT or labels.get("com.docker.compose.service") != service:
+            sys.exit("this script requires the local 241-apps-dev containers")
+    bindings = gateway["NetworkSettings"]["Ports"].get("8080/tcp") or []
+    if {"HostIp": "127.0.0.1", "HostPort": "8083"} not in bindings:
+        sys.exit("the local development gateway is not bound to 127.0.0.1:8083")
+
+
 def main():
+    require_local_stack()
     site = Site()
     admin_password, password = secrets.token_urlsafe(15), secrets.token_urlsafe(12)
     subprocess.run(
-        ["docker", "exec", "-e", "SEED_ADMIN_PASSWORD", "-e", "SEED_ADMIN_RESET=true", IDENTITY, "/usr/local/bin/service", "--seed-admin"],
+        [*DOCKER, "exec", "-e", "SEED_ADMIN_PASSWORD", "-e", "SEED_ADMIN_RESET=true", IDENTITY, "/usr/local/bin/service", "--seed-admin"],
         env=dict(os.environ, SEED_ADMIN_PASSWORD=admin_password), check=True, stdout=subprocess.DEVNULL)
     print("admin password: " + admin_password)
     site.sign_in("admin", admin_password)
     if site.get("academic", "/academic-years"):
         sys.exit("the dev site has data already")
 
-    start = date.today().year - (date.today().month < 7)
-    year = site.add("academic", "/academic-years", name="%d/%d" % (start, start + 1), startYear=start, isActive=True)
+    today = datetime.now(ZoneInfo("Asia/Jakarta")).date()
+    start = today.year - (today.month < 7)
+    year = site.add("academic", "/academic-years", name="%d/%d" % (start, start + 1), startYear=start)
     terms = [
         site.add("academic", "/semester-types", code=code, name=name, sequence=number + 1)
         for number, (code, name) in enumerate([("ODD", "Ganjil"), ("EVEN", "Genap")])
@@ -91,8 +116,8 @@ def main():
         site.add("academic", "/semesters", academicYearId=year["id"], typeId=term["id"], startDate=first, endDate=last)
         for term, (first, last) in zip(terms, periods)
     ]
-    semester = semesters[date.today().month < 7]
-    site.call("academic", "PATCH", "/semesters/%s/activate" % semester["id"])
+    semester = semesters[today.month < 7]
+    site.call("academic", "PATCH", "/academic-years/%s/activate" % year["id"], {"semesterId": semester["id"], "previousYearId": None})
     curriculum = site.add("academic", "/curricula", academicYearId=year["id"], name="Kurikulum Contoh", isActive=True)
     subjects = [site.add("academic", "/subjects", name=name) for name in SUBJECTS]
     for subject in subjects:
@@ -112,6 +137,7 @@ def main():
         staff[role["code"]] = employee
 
     parent = site.get("academic", "/occupations")[0]["id"]
+    student_ids = []
     for level, name in ((7, "VII"), (8, "VIII"), (9, "IX")):
         grade = site.add("academic", "/grades", level=level, name=name)
         site.add("academic", "/grade-academic-years", gradeId=grade["id"], academicYearId=year["id"], curriculumId=curriculum["id"])
@@ -126,10 +152,13 @@ def main():
             code = "%d%02d" % (level, number)
             father = site.person("Ayah Contoh " + code)
             del father["gender"]
-            site.add("academic", "/students/with-relations", username="siswa." + code, password=password, nis="99" + code,
+            student = site.add("academic", "/students/with-relations", username="siswa." + code, password=password, nis="99" + code,
                      classroomId=classroom["id"], gradeId=grade["id"],
                      parents=[dict(father, occupationId=parent, relation="FATHER", isPrimary=True, phone="0800000%s" % code)],
                      **site.person("Siswa Contoh " + code, ("MALE", "FEMALE")[number % 2], "%d-03-10" % (start - level - 5)))
+            student_ids.append(student["id"])
+
+    seed_public_content(site, year, semester, staff, student_ids, today)
 
     print("password of every other account: " + password)
     print("accounts: %s, siswa.701 to siswa.905" % ", ".join(code.lower().replace("_", ".") for code in staff))

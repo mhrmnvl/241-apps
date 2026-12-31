@@ -48,11 +48,12 @@ export const extracurricularApi = {
     id: string,
     semesterId: string,
     enrollmentIds: string[],
+    expectedEnrollmentIds: string[],
   ): Promise<string[]> {
     return unwrap<string[]>(
       academicClient.PUT('/extracurriculars/{id}/members', {
         params: { path: { id }, query: { semesterId } },
-        body: { enrollmentIds },
+        body: { enrollmentIds, expectedEnrollmentIds },
       }),
     )
   },

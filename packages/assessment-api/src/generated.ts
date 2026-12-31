@@ -516,6 +516,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/empty-teaching-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_empty_assignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/empty-teaching-assignments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["handle_delete_empty_assignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/exam-item-imports/apply": {
         parameters: {
             query?: never;
@@ -1341,6 +1373,7 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 semesterName: string;
+                subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
                 subjects: components["schemas"]["FinalScoreSubjectDto"][];
             };
             message: string;
@@ -1378,6 +1411,17 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 students: components["schemas"]["CocurricularStudentDto"][];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_EmptyTeachingAssignmentListDto: {
+            data: {
+                assignments: components["schemas"]["EmptyTeachingAssignmentDto"][];
+                /** Format: uuid */
+                semesterId?: string | null;
+                semesters: components["schemas"]["AssignmentSemesterDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -1702,6 +1746,7 @@ export interface components {
                 settings: components["schemas"]["ReportCardFormatSettingsDto"];
                 signers: components["schemas"]["SignersDto"];
                 students: components["schemas"]["PrintedStudentDto"][];
+                subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -2085,6 +2130,12 @@ export interface components {
             /** Format: double */
             weight: number;
         };
+        AssignmentSemesterDto: {
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name: string;
+        };
         AttendanceBulkResultDto: {
             /** Format: int64 */
             saved: number;
@@ -2287,6 +2338,7 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
             semesterName: string;
+            subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
             subjects: components["schemas"]["FinalScoreSubjectDto"][];
         };
         ClassroomLockResultDto: {
@@ -2453,6 +2505,21 @@ export interface components {
             /** Format: int64 */
             studentCount: number;
             subjectName: string;
+        };
+        EmptyTeachingAssignmentDto: {
+            classroomCode: string;
+            /** Format: uuid */
+            id: string;
+            pending: boolean;
+            subjectName: string;
+            teacherName: string;
+            version: string;
+        };
+        EmptyTeachingAssignmentListDto: {
+            assignments: components["schemas"]["EmptyTeachingAssignmentDto"][];
+            /** Format: uuid */
+            semesterId?: string | null;
+            semesters: components["schemas"]["AssignmentSemesterDto"][];
         };
         EnrollmentIdsRequest: {
             enrollmentIds: string[];
@@ -3462,6 +3529,7 @@ export interface components {
             settings: components["schemas"]["ReportCardFormatSettingsDto"];
             signers: components["schemas"]["SignersDto"];
             students: components["schemas"]["PrintedStudentDto"][];
+            subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
         };
         /** @enum {string} */
         ReportCardPrintPart: "cover" | "identity" | "scores" | "report" | "recap";
@@ -3676,6 +3744,13 @@ export interface components {
             semesterId: string;
             semesterName: string;
             subject: components["schemas"]["FinalScoreSubjectDto"];
+        };
+        SubjectPlacementDto: {
+            parentLabel?: string | null;
+            /** Format: int32 */
+            sortOrder: number;
+            /** Format: uuid */
+            subjectId: string;
         };
         /** @enum {string} */
         SubmissionStatus: "NOT_SUBMITTED" | "SUBMITTED" | "OUTDATED";
@@ -4904,6 +4979,56 @@ export interface operations {
             503: components["responses"]["Unavailable"];
         };
     };
+    handle_list_empty_assignments: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmptyTeachingAssignmentListDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_delete_empty_assignment: {
+        parameters: {
+            query: {
+                semesterId: string;
+                version: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     handle_apply_import: {
         parameters: {
             query?: never;
@@ -6003,6 +6128,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_generate: {
@@ -6163,6 +6289,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
         };

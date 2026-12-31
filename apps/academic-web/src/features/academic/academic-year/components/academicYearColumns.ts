@@ -50,19 +50,12 @@ export function createAcademicYearColumns(
           deleteTitle: 'Hapus Tahun Ajaran?',
           deleteDescription:
             'Data tahun ajaran ini akan dihapus secara permanen dan tidak dapat dikembalikan.',
-          manageLabel: actions.canUpdate
-            ? academicYear.isActive
-              ? 'Nonaktifkan'
-              : 'Aktifkan'
-            : undefined,
+          manageLabel:
+            actions.canUpdate && !academicYear.isActive
+              ? 'Aktifkan'
+              : undefined,
           onEdit: () => actions.onEdit(academicYear),
-          onManage: () => {
-            if (academicYear.isActive) {
-              actions.onDeactivate(academicYear)
-            } else {
-              actions.onActivate(academicYear)
-            }
-          },
+          onManage: () => actions.onActivate(academicYear),
           onDelete: (callbacks: DeleteActionCallbacks) => {
             void actions.onDelete(academicYear, callbacks)
           },

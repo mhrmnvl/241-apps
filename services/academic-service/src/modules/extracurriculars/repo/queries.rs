@@ -182,8 +182,8 @@ pub(crate) async fn find_supervisor_employee_id(
     Ok(row.map(|(sup,)| sup))
 }
 
-pub(crate) async fn list_members(
-    pool: &PgPool,
+pub(crate) async fn list_members<'a>(
+    pool: impl sqlx::Executor<'a, Database = sqlx::Postgres>,
     extracurricular_id: Uuid,
     semester_id: Uuid,
 ) -> Result<Vec<Uuid>, AppError> {

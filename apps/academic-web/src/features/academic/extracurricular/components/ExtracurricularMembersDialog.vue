@@ -2,17 +2,9 @@
 import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, useId, watch } from 'vue'
-import { Loader2, Trash2 } from '@lucide/vue'
+import { Trash2 } from '@lucide/vue'
+import { FormDialog, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { toast } from 'vue-sonner'
 import {
   studentEnrollmentApi,
@@ -38,7 +30,9 @@ const enrollments = ref<ClassroomEnrollment[]>([])
 const memberIds = ref<Set<string>>(new Set())
 const classroomId = ref('')
 const picked = ref<Set<string>>(new Set())
-const loading = ref(false)
+const initialIds = ref<string[]>()
+const loadError = ref('')
+const attempt = ref(0)
 const saving = ref(false)
 
 const byId = computed(() => new Map(enrollments.value.map((e) => [e.id, e])))
@@ -69,25 +63,37 @@ const candidates = computed(() =>
 )
 
 watch(
-  open,
-  async (isOpen) => {
-    if (!isOpen || !props.item) return
+  [
+    open,
+    () => props.item?.id,
+    () => props.semesterId,
+    () => props.canReadEnrollments,
+    attempt,
+  ],
+  async ([isOpen, clubId, semesterId, allowed], _, onCleanup) => {
+    initialIds.value = undefined
+    loadError.value = ''
     classroomId.value = ''
-    picked.value = new Set()
-    loading.value = true
+    picked.value.clear()
+    enrollments.value = []
+    memberIds.value.clear()
+    if (!isOpen || !clubId || !semesterId || !allowed) return
+    let current = true
+    onCleanup(() => {
+      current = false
+    })
     try {
       const [roster, enrolled] = await Promise.all([
-        extracurricularApi.members(props.item.id, props.semesterId),
-        props.canReadEnrollments
-          ? studentEnrollmentApi.list({ semesterId: props.semesterId })
-          : Promise.resolve([]),
+        extracurricularApi.members(clubId, semesterId),
+        studentEnrollmentApi.list({ semesterId }),
       ])
+      if (!current) return
+      initialIds.value = roster
       memberIds.value = new Set(roster)
       enrollments.value = enrolled
     } catch (err) {
-      toast.error(readServiceError(err, 'Gagal memuat anggota.'))
-    } finally {
-      loading.value = false
+      if (current)
+        loadError.value = readServiceError(err, 'Gagal memuat anggota.')
     }
   },
   { immediate: true },
@@ -98,30 +104,25 @@ watch(classroomId, () => {
 })
 
 function toggle(eid: string, checked: boolean) {
-  const next = new Set(picked.value)
-  if (checked) next.add(eid)
-  else next.delete(eid)
-  picked.value = next
+  if (checked) picked.value.add(eid)
+  else picked.value.delete(eid)
 }
 
 function addPicked() {
-  memberIds.value = new Set([...memberIds.value, ...picked.value])
-  picked.value = new Set()
-}
-
-function removeMember(eid: string) {
-  const next = new Set(memberIds.value)
-  next.delete(eid)
-  memberIds.value = next
+  for (const eid of picked.value) memberIds.value.add(eid)
+  picked.value.clear()
 }
 
 async function save() {
-  if (!props.item) return
+  if (!props.item || !initialIds.value || saving.value) return
   saving.value = true
   try {
-    await extracurricularApi.saveMembers(props.item.id, props.semesterId, [
-      ...memberIds.value,
-    ])
+    await extracurricularApi.saveMembers(
+      props.item.id,
+      props.semesterId,
+      [...memberIds.value],
+      initialIds.value,
+    )
     toast.success('Anggota disimpan.')
     emit('saved')
     open.value = false
@@ -134,93 +135,77 @@ async function save() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     v-model:open="open"
-    :busy="saving"
+    size="xl"
+    :title="'Anggota · ' + item?.name"
+    description="Anggota ekstrakurikuler semester ini."
+    submit-label="Simpan"
+    :submitting="saving"
+    :submit-disabled="!initialIds"
+    @submit="save"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>Anggota · {{ item?.name }}</DialogTitle>
-        <DialogDescription>
-          Anggota ekstrakurikuler semester ini.
-        </DialogDescription>
-      </DialogHeader>
+    <ServiceUnavailable
+      v-if="loadError"
+      subject="Daftar anggota"
+      :message="loadError"
+      :retry="() => attempt++"
+    />
+    <p v-else-if="!canReadEnrollments">
+      Anda tidak dapat melihat daftar siswa.
+    </p>
+    <p
+      v-else-if="!initialIds"
+      class="text-sm text-muted-foreground"
+    >
+      Memuat…
+    </p>
+    <template v-else>
+      <ExtracurricularMemberPicker
+        v-model:classroom-id="classroomId"
+        :id-prefix="id"
+        :classrooms="classrooms"
+        :candidates="candidates"
+        :picked="picked"
+        @toggle="toggle"
+        @add-picked="addPicked"
+      />
 
-      <DialogBody class="space-y-4">
+      <section class="space-y-2">
+        <h3 class="text-sm font-medium">Anggota ({{ members.length }})</h3>
         <p
-          v-if="loading"
+          v-if="members.length === 0"
           class="text-sm text-muted-foreground"
         >
-          Memuat…
+          Belum ada anggota.
         </p>
-        <template v-else>
-          <ExtracurricularMemberPicker
-            v-model:classroom-id="classroomId"
-            :id-prefix="id"
-            :classrooms="classrooms"
-            :candidates="candidates"
-            :picked="picked"
-            @toggle="toggle"
-            @add-picked="addPicked"
-          />
-
-          <section class="space-y-2">
-            <h3 class="text-sm font-medium">Anggota ({{ members.length }})</h3>
-            <p
-              v-if="members.length === 0"
-              class="text-sm text-muted-foreground"
-            >
-              Belum ada anggota.
-            </p>
-            <ul
-              v-else
-              class="max-h-72 divide-y overflow-y-auto rounded-md border"
-            >
-              <li
-                v-for="e in members"
-                :key="e.id"
-                class="flex items-center justify-between gap-2 px-4 py-1.5 text-sm"
-              >
-                <span>
-                  {{ nameOf(e) }}
-                  <span class="text-muted-foreground">
-                    · {{ classroomCode(e.classroomId) }}
-                  </span>
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="`Keluarkan ${nameOf(e)}`"
-                  @click="removeMember(e.id)"
-                >
-                  <Trash2 class="size-4" />
-                </Button>
-              </li>
-            </ul>
-          </section>
-        </template>
-      </DialogBody>
-
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="saving"
-          @click="open = false"
+        <ul
+          v-else
+          class="max-h-72 divide-y overflow-y-auto rounded-md border"
         >
-          Batal
-        </Button>
-        <Button
-          :disabled="saving || loading"
-          @click="save"
-        >
-          <Loader2
-            v-if="saving"
-            class="size-4 animate-spin"
-          />
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          <li
+            v-for="e in members"
+            :key="e.id"
+            class="flex items-center justify-between gap-2 px-4 py-1.5 text-sm"
+          >
+            <span>
+              {{ nameOf(e) }}
+              <span class="text-muted-foreground">
+                · {{ classroomCode(e.classroomId) }}
+              </span>
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              :aria-label="`Keluarkan ${nameOf(e)}`"
+              @click="memberIds.delete(e.id)"
+            >
+              <Trash2 class="size-4" />
+            </Button>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </FormDialog>
 </template>

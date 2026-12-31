@@ -73,15 +73,33 @@ pub(crate) async fn update(
 }
 
 pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    let deleted: Option<Uuid> = sqlx::query_scalar(
-        "UPDATE classrooms SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL RETURNING id",
+    let mut tx = pool.begin().await?;
+    sqlx::query_scalar::<_, Uuid>(
+        "SELECT id FROM classrooms WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",
     )
     .bind(id)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or_else(|| AppError::not_found("CLASSROOM_NOT_FOUND"))?;
+    let dependent: Option<String> = sqlx::query_scalar(
+        "SELECT CASE
+            WHEN EXISTS (SELECT 1 FROM teaching_assignments WHERE classroom_id=$1 AND deleted_at IS NULL) THEN 'TEACHING_ASSIGNMENTS'
+            WHEN EXISTS (SELECT 1 FROM classroom_supervisors WHERE classroom_id=$1 AND deleted_at IS NULL) THEN 'HOMEROOM_TEACHERS'
+            WHEN EXISTS (SELECT 1 FROM classroom_structures WHERE classroom_id=$1 AND deleted_at IS NULL) THEN 'CLASSROOM_STRUCTURES'
+            WHEN EXISTS (SELECT 1 FROM academic_calendar_classrooms link JOIN academic_calendars cal ON cal.id=link.academic_calendar_id WHERE link.classroom_id=$1 AND cal.deleted_at IS NULL) THEN 'CALENDAR_ENTRIES'
+         END",
+    )
+    .bind(id)
+    .fetch_one(&mut *tx)
     .await?;
-    if deleted.is_none() {
-        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
+    if let Some(reason) = dependent {
+        return Err(AppError::conflict("CLASSROOM_NOT_DELETABLE").with("dependent", &reason));
     }
+    sqlx::query("UPDATE classrooms SET deleted_at=now() WHERE id=$1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
     Ok(())
 }
 

@@ -541,7 +541,7 @@ async fn register_deprovisions_account_when_wave_fills_mid_flight(pool: PgPool) 
         .await;
 
     Mock::given(method("DELETE"))
-        .and(path(format!("/accounts/{provisioned_id}")))
+        .and(path(format!("/accounts/{provisioned_id}/take-back")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "message": "Success",

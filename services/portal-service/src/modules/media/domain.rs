@@ -37,6 +37,7 @@ pub enum MediaUsageOwnerType {
     Album,
     Page,
     Profile,
+    Work,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]

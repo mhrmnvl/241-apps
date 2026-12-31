@@ -3,14 +3,19 @@ import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
-import { HomeView } from '@/features/homepage'
+import { HomeView, SchoolPage } from '@/features/homepage'
 import {
   LandingFooter,
   LandingHeader,
   type PublicSchoolProfile,
 } from '@/features/landing'
+import { SCHOOL_PAGES } from '@/features/landing/data/landingSections'
 import '@/features/landing/styles/landing.css'
 import { usePublicNavigationQuery } from '@/features/page'
+import {
+  queryEnum,
+  useQueryState,
+} from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useProfileMediaUrls } from '../composables/useProfileMediaUrls'
 import {
@@ -19,7 +24,16 @@ import {
   useSchoolProfileMutations,
 } from '../composables/useSchoolProfileAdmin'
 
+const PAGES = [{ id: 'home', label: 'Beranda' }, ...SCHOOL_PAGES] as const
+
 const router = useRouter()
+const page = useQueryState(
+  'page',
+  queryEnum(
+    PAGES.map(({ id }) => id),
+    'home',
+  ),
+)
 const { can } = useRoleGuard()
 const canUpdate = computed(() => can('portal-settings.update'))
 
@@ -45,12 +59,15 @@ const previewProfile = computed<PublicSchoolProfile | null>(() => {
 })
 
 watch(
-  previewProfile,
-  (profile) => {
+  [previewProfile, page],
+  ([profile, openPage]) => {
     if (!profile) return
     const fileIds = [
       ...profile.editorial.hero.slides.map((slide) => slide.fileId),
       profile.editorial.about.principalPhotoFileId,
+      ...(openPage === 'services'
+        ? (profile.editorial.downloads ?? []).map(({ fileId }) => fileId)
+        : []),
     ]
     void ensureMany(fileIds)
   },
@@ -97,8 +114,9 @@ const bannerState = computed(() => {
 })
 
 function publishDraft() {
-  if (!canUpdate.value || !profileState.value?.hasUnpublishedChanges) return
-  publishMutation.mutate()
+  const seen = profileState.value
+  if (!canUpdate.value || !seen?.hasUnpublishedChanges) return
+  publishMutation.mutate(seen)
 }
 </script>
 
@@ -131,6 +149,23 @@ function publishDraft() {
           @click="publishDraft"
         >
           {{ publishMutation.isPending.value ? 'Menerbitkan…' : 'Terbitkan' }}
+        </Button>
+      </div>
+      <div
+        role="group"
+        aria-label="Halaman pratinjau"
+        class="flex w-full gap-2 overflow-x-auto p-1"
+      >
+        <Button
+          v-for="{ id, label } in PAGES"
+          :key="id"
+          type="button"
+          variant="outline"
+          class="shrink-0"
+          :aria-pressed="id === page"
+          @click="page = id"
+        >
+          {{ label }}
         </Button>
       </div>
     </div>
@@ -169,7 +204,15 @@ function publishDraft() {
           id="main-content"
           class="flex-1"
         >
+          <SchoolPage
+            v-if="page !== 'home'"
+            :page="page"
+            :profile="previewProfile"
+            :media-urls="mediaUrls"
+            @retry="profileQuery.refetch()"
+          />
           <HomeView
+            v-else
             mode="draft"
             :draft-override="previewProfile"
             :media-urls="mediaUrls"
@@ -184,9 +227,3 @@ function publishDraft() {
     </template>
   </div>
 </template>
-
-<style scoped>
-.preview-canvas :deep(.landing-header) {
-  position: static;
-}
-</style>

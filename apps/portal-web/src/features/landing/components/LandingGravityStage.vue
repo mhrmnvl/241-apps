@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, toRef } from 'vue'
+import { Button } from '@mts241alikhlash/ui/button'
+import { computed, ref, toRef } from 'vue'
 import { useGravityStage } from '../composables/useGravityStage'
 
 const props = defineProps<{
@@ -10,6 +11,7 @@ const stageRef = ref<HTMLElement | null>(null)
 
 const {
   reducedMotion,
+  isMoving,
   bodies,
   stageBounds,
   normalizedPills,
@@ -20,6 +22,20 @@ const {
   onPointerUp,
 } = useGravityStage(toRef(props, 'pills'), stageRef)
 
+const NOTE_WIDTH = 190
+const noteId = computed(() => {
+  if (isMoving.value) return null
+  const top = Math.min(...bodies.value.map(({ y }) => y))
+  const topRow = bodies.value.filter(({ y }) => y < top + 20)
+  const last = topRow.reduce<(typeof topRow)[number] | null>(
+    (right, body) => (right && right.x > body.x ? right : body),
+    null,
+  )
+  if (!last) return null
+  const end = last.x + last.width + NOTE_WIDTH
+  return end < stageBounds.value.width ? last.id : null
+})
+
 function labelFor(id: string): string {
   return normalizedPills.value.find((item) => item.id === id)?.label ?? ''
 }
@@ -28,38 +44,37 @@ function labelFor(id: string): string {
 <template>
   <section
     v-if="normalizedPills.length > 0"
+    id="facts"
     class="gravity-section"
     aria-labelledby="gravity-stage-title"
   >
     <div class="gravity-inner">
       <div class="gravity-header">
         <div>
-          <p class="gravity-kicker">Pilar &amp; Fakta Madrasah</p>
           <h2
             id="gravity-stage-title"
-            class="gravity-title"
+            class="gravity-title landing-heading"
           >
-            Keseharian belajar yang terukur dan hidup.
+            Fakta singkat madrasah
           </h2>
           <p class="gravity-subtitle">
             <template v-if="reducedMotion">
-              Ringkasan pilar pembelajaran dan fakta aktif madrasah.
+              Program dan data madrasah.
             </template>
             <template v-else>
-              Seret atau ketuk tiap kapsul untuk melihat susunan pilar dan data
-              aktif madrasah.
+              Seret atau ketuk kapsulnya untuk bermain.
             </template>
           </p>
         </div>
 
-        <button
+        <Button
           v-if="!reducedMotion"
+          variant="outline"
           type="button"
-          class="gravity-reset-btn"
           @click="dropPills"
         >
           Jatuhkan ulang
-        </button>
+        </Button>
       </div>
 
       <div
@@ -93,7 +108,7 @@ function labelFor(id: string): string {
           :key="body.id"
           type="button"
           class="gravity-pill"
-          :class="{ 'gravity-pill--accent': index % 3 === 0 }"
+          :class="`gravity-pill--${index % 4}`"
           :style="{
             width: `${body.width}px`,
             height: `${body.height}px`,
@@ -104,6 +119,12 @@ function labelFor(id: string): string {
           @keydown.space.prevent="hopBody(body.id)"
         >
           {{ labelFor(body.id) }}
+          <span
+            v-if="body.id === noteId"
+            class="gravity-note marker-note"
+            aria-hidden="true"
+            >ketuk</span
+          >
         </button>
       </div>
     </div>

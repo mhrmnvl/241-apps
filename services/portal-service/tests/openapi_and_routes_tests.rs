@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::PathBuf;
@@ -30,7 +32,7 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 const HTTP_METHODS: [&str; 7] = ["get", "post", "put", "patch", "delete", "head", "options"];
 
-const EXPECTED_OPERATIONS: [(&str, &str); 82] = [
+const EXPECTED_OPERATIONS: [(&str, &str); 117] = [
     ("get", "/health"),
     ("post", "/files/upload"),
     ("get", "/files"),
@@ -74,6 +76,8 @@ const EXPECTED_OPERATIONS: [(&str, &str); 82] = [
     ("post", "/portal/albums/{id}/publish"),
     ("post", "/portal/albums/{id}/unpublish"),
     ("get", "/portal/public/albums"),
+    ("get", "/portal/public/prayer-calendar"),
+    ("get", "/portal/public/prayer-calendar/{year}/{month}"),
     ("get", "/portal/public/albums/{slug}"),
     ("get", "/portal/agenda"),
     ("post", "/portal/agenda"),
@@ -113,6 +117,39 @@ const EXPECTED_OPERATIONS: [(&str, &str); 82] = [
     ("get", "/portal/public/search"),
     ("get", "/portal/public/meta"),
     ("get", "/portal/public/sitemap"),
+    ("get", "/portal/stories"),
+    ("post", "/portal/stories"),
+    ("get", "/portal/stories/{id}"),
+    ("patch", "/portal/stories/{id}"),
+    ("delete", "/portal/stories/{id}"),
+    ("post", "/portal/stories/{id}/publish"),
+    ("post", "/portal/stories/{id}/unpublish"),
+    ("post", "/portal/stories/{id}/archive"),
+    ("post", "/portal/stories/{id}/restore"),
+    ("get", "/portal/public/stories"),
+    ("get", "/portal/employee-messages"),
+    ("post", "/portal/employee-messages"),
+    ("get", "/portal/employee-messages/employees"),
+    ("get", "/portal/employee-messages/{id}"),
+    ("patch", "/portal/employee-messages/{id}"),
+    ("delete", "/portal/employee-messages/{id}"),
+    ("post", "/portal/employee-messages/{id}/publish"),
+    ("post", "/portal/employee-messages/{id}/unpublish"),
+    ("post", "/portal/employee-messages/{id}/archive"),
+    ("post", "/portal/employee-messages/{id}/restore"),
+    ("get", "/portal/public/employee-messages"),
+    ("get", "/portal/works"),
+    ("post", "/portal/works"),
+    ("get", "/portal/works/{id}"),
+    ("patch", "/portal/works/{id}"),
+    ("delete", "/portal/works/{id}"),
+    ("post", "/portal/works/{id}/publish"),
+    ("post", "/portal/works/{id}/unpublish"),
+    ("post", "/portal/works/{id}/archive"),
+    ("post", "/portal/works/{id}/restore"),
+    ("get", "/portal/public/works"),
+    ("get", "/portal/public/admission"),
+    ("get", "/portal/public/library-titles"),
 ];
 
 fn canonicalize(value: Value) -> Value {
@@ -316,6 +353,9 @@ fn build_test_router(pool: PgPool) -> Result<Router, Box<dyn std::error::Error>>
         storage: Arc::new(NoopStorage),
         s3_presign_cfg: S3PresignConfig::from_portal_config(&cfg),
         profile_lookup: Arc::new(NoopProfiles),
+        employee_directory: common::no_employees(),
+        admission_info: common::no_admission(),
+        library_shelf: common::no_library(),
         school_snapshot: Arc::new(NoopSnapshot),
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,

@@ -6,6 +6,7 @@ import type {
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, createExternalSelectColumn } from '@mts241alikhlash/ui'
+import { publicMarkColumn } from '@/features/academic/shared/publicMark'
 import { useCalendarFormat } from '../composables/useCalendarFormat'
 import type { CalendarColumnActions, CalendarEventData } from '../types'
 
@@ -22,7 +23,7 @@ export function createCalendarColumns(
   const { actions, selection } = options
   const columns: DataTableColumnDef<CalendarEventData>[] = []
 
-  if (actions.canDelete && selection) {
+  if ((actions.canDelete || actions.canUpdate) && selection) {
     columns.push(createExternalSelectColumn(selection))
   }
 
@@ -74,6 +75,7 @@ export function createCalendarColumns(
         )
       },
     },
+    publicMarkColumn<CalendarEventData>(),
   )
 
   if (actions.showActions) {

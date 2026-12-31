@@ -7,7 +7,7 @@ use super::domain::{
     MediaLibraryItemDto, MediaUsageDto, SyncMediaUsageCommand, build_file_usage_references,
     collect_explicit_usages, merge_unique_usages,
 };
-use super::repo::{commands, queries};
+use super::repo::{commands, queries, usages};
 use crate::shared::error::FileUsageReference;
 use crate::shared::visibility::{PUBLIC_MEDIA_PATH, extract_editorial_file_ids, extract_media_ids};
 use crate::state::PortalState;
@@ -19,7 +19,12 @@ pub(crate) async fn list_portal_media(
     let now = Timestamp::now();
     let mut items = Vec::with_capacity(rows.len());
     for row in rows {
-        let preview_url = state.s3_presign_cfg.presign_get(&row.storage_key, now)?;
+        let preview_url = state.s3_presign_cfg.presign_file(
+            &row.storage_key,
+            &row.mime_type,
+            &row.original_name,
+            now,
+        )?;
         items.push(MediaLibraryItemDto {
             id: row.id,
             filename: row.filename,
@@ -42,7 +47,7 @@ pub(crate) async fn get_media_usage(
     if !queries::active_file_exists(pool, file_id).await? {
         return Err(AppError::not_found("MEDIA_NOT_FOUND"));
     }
-    let used_by = queries::find_usage_owners(pool, file_id, now).await?;
+    let used_by = usages::find_usage_owners(pool, file_id, now).await?;
     let is_publicly_reachable = used_by.iter().any(|item| item.is_public);
     Ok(MediaUsageDto {
         file_id,
@@ -56,10 +61,12 @@ pub(crate) async fn resolve_public_media_url(
     file_id: Uuid,
     now: Timestamp,
 ) -> Result<String, AppError> {
-    let storage_key = queries::find_public_media_storage_key(&state.pool, file_id, now)
+    let file = queries::find_public_media_file(&state.pool, file_id, now)
         .await?
         .ok_or_else(|| AppError::not_found("MEDIA_NOT_FOUND"))?;
-    state.s3_presign_cfg.presign_get(&storage_key, now)
+    state
+        .s3_presign_cfg
+        .presign_file(&file.storage_key, &file.mime_type, &file.original_name, now)
 }
 
 pub async fn find_file_references_tx(
@@ -67,8 +74,8 @@ pub async fn find_file_references_tx(
     file_id: Uuid,
     now: Timestamp,
 ) -> Result<Vec<FileUsageReference>, AppError> {
-    let usages = queries::find_usage_owners(&mut **tx, file_id, now).await?;
-    let drafts = queries::find_profile_drafts(&mut **tx).await?;
+    let usages = usages::find_usage_owners(&mut **tx, file_id, now).await?;
+    let drafts = usages::find_profile_drafts(&mut **tx).await?;
     let has_profile_draft = drafts
         .iter()
         .any(|draft| extract_editorial_file_ids(draft).contains(&file_id));

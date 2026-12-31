@@ -12,6 +12,24 @@ pub(crate) struct ClassKey {
     pub semester_id: Uuid,
 }
 
+pub(crate) async fn ensure_publishable(
+    db: impl sqlx::PgExecutor<'_>,
+    class: ClassKey,
+) -> Result<(), AppError> {
+    let pending: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM teaching_assignment_closures
+         WHERE classroom_id = $1 AND semester_id = $2 AND status = 'PENDING')",
+    )
+    .bind(class.classroom_id)
+    .bind(class.semester_id)
+    .fetch_one(db)
+    .await?;
+    if pending {
+        return Err(AppError::conflict("CLASS_REMOVAL_PENDING"));
+    }
+    Ok(())
+}
+
 pub(crate) async fn set_published_with_snapshot(
     pool: &PgPool,
     class: ClassKey,
@@ -20,6 +38,7 @@ pub(crate) async fn set_published_with_snapshot(
 ) -> Result<Option<ReportCardRow>, AppError> {
     let mut tx = pool.begin().await?;
     guard_class_tx(&mut tx, class.classroom_id, class.semester_id).await?;
+    ensure_publishable(&mut *tx, class).await?;
     let updated = sqlx::query(
         "UPDATE report_cards \
          SET is_published = TRUE, print_snapshot = $1, updated_at = now() \
@@ -72,6 +91,7 @@ pub(crate) async fn set_bulk_published_tx(
     }
     let mut tx = pool.begin().await?;
     guard_class_tx(&mut tx, class.classroom_id, class.semester_id).await?;
+    ensure_publishable(&mut *tx, class).await?;
     let mut published = 0_usize;
     for (card_id, snapshot) in items {
         let rows = sqlx::query(

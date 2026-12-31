@@ -1,0 +1,95 @@
+.marker-tabs {
+  --tabs-face: #ffffff;
+  --landing-focus: var(--landing-blue);
+  --marker-frame: url('../assets/marker-navy.svg');
+  --marker-focus: url('../assets/marker-blue.svg');
+  --row-gap: 0.25rem;
+  --row-side: 0.375rem;
+  --row-face: var(--tabs-face);
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.375rem;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  border-image: var(--tabs-frame, url('../assets/tab-bar-white.svg')) 30 fill /
+    30px / 12px stretch;
+}
+
+.marker-tabs--gold {
+  --tabs-face: var(--landing-paper);
+  --tabs-frame: url('../assets/tab-bar-paper.svg');
+}
+
+.marker-tabs--on-dark {
+  --tabs-frame: url('../assets/tab-bar-dark.svg');
+}
+
+.landing-page-shell .marker-tabs .marker-tab {
+  --button-face: transparent;
+  --button-text: var(--landing-night);
+  --marker-offset: 3px;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  min-width: 2.75rem;
+  min-height: var(--control-h-md);
+  padding: 0.5rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--button-text);
+  font: 600 var(--type-control)/1.5 var(--landing-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.landing-page-shell
+  .marker-tabs
+  .marker-tab:is(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    [data-state='active']
+  ) {
+  --button-face: var(--landing-saffron);
+}
+
+.landing-page-shell .marker-tabs .marker-tab::after {
+  content: none;
+}
+
+.landing-page-shell
+  .marker-tabs
+  .marker-tab:is(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    [data-state='active']
+  )::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 18px solid transparent;
+  border-image: var(--marker-frame) 24 / 18px / 4.5px stretch;
+  pointer-events: none;
+}
+
+.landing-page-shell
+  .marker-tabs
+  .marker-tab:hover:not(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    [data-state='active']
+  ) {
+  --button-face: var(--landing-sky);
+}
+
+.landing-page-shell .marker-tabs .marker-tab:focus-visible {
+  outline: 3px solid var(--landing-focus);
+  outline-offset: -4px;
+}
+
+@media (max-width: 767px) {
+  .landing-page-shell .marker-tabs .marker-tab {
+    --marker-offset: 3px;
+    padding-inline: 1.1875rem;
+  }
+}

@@ -34,6 +34,7 @@ pub(crate) struct SaveExtracurricularInput {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SaveExtracurricularMembersInput {
+    pub expected_enrollment_ids: Vec<Uuid>,
     pub enrollment_ids: Vec<Uuid>,
 }
 

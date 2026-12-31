@@ -1,0 +1,265 @@
+.day-section {
+  --button-face: var(--landing-saffron-light);
+  --button-text: var(--landing-night);
+  --button-quiet-face: var(--landing-night);
+  --button-quiet-text: #ffffff;
+  --landing-focus: var(--landing-saffron);
+  --landing-ink: #ffffff;
+  --marker-frame: url('../assets/marker-white.svg');
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  background: var(--landing-night);
+  color: #ffffff;
+}
+.day-section .section-head {
+  grid-area: 1 / 1;
+}
+.day-clock {
+  grid-area: 1 / 2;
+  margin: 0;
+  color: var(--landing-saffron-light);
+  font: 400 clamp(4rem, 9vw, 7.5rem)/1 var(--landing-display);
+}
+.day-timeline {
+  grid-area: 2 / 1 / auto / span 2;
+  position: relative;
+  padding-top: 3.25rem;
+}
+.day-track {
+  position: relative;
+  height: 2.75rem;
+  cursor: pointer;
+  touch-action: none;
+}
+.day-track::before,
+.day-track::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 7px) 0 auto;
+  height: 14px;
+  background: #5f7bb0;
+  mask: url('../assets/marker-track.svg') center / 100% 100% no-repeat;
+}
+.day-track::after {
+  background: var(--landing-saffron-light);
+  clip-path: inset(0 calc(100% - var(--day-position)) 0 0);
+}
+.day-dot {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: var(--dot-position);
+  width: 0.875rem;
+  aspect-ratio: 1;
+  mask: var(--fill-round) center / 100% 100% no-repeat;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+}
+.day-track .day-range {
+  z-index: 2;
+  height: 100%;
+}
+.day-range [data-slot='slider-track'] {
+  background: none;
+  mask: none;
+}
+.day-range [data-slot='slider-range'] {
+  display: none;
+}
+.day-range [data-slot='slider-thumb'] {
+  left: var(--day-position) !important;
+  width: 1.875rem;
+  height: 1.875rem;
+  --thumb: url('../assets/thumb-day.svg');
+  --thumb-reach: -10px;
+}
+.day-range [data-slot='slider-thumb']:focus-visible {
+  outline: 3px solid var(--landing-saffron);
+  outline-offset: 13px;
+}
+.day-stops {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.day-stops [data-slot='button'] {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.375rem 0.25rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  color: #ffffff;
+}
+.day-stops [data-slot='button']::before,
+.day-stops [data-slot='button']::after {
+  display: none;
+}
+.day-stops [data-slot='button'][aria-pressed='true'] {
+  font-weight: 600;
+}
+.day-stops
+  [data-slot='button']:is(:hover, [aria-pressed='true'])
+  .day-stop-time {
+  color: var(--landing-saffron-light);
+}
+.day-stop-time {
+  font: 400 var(--type-inside-small)/1.15 var(--landing-display);
+}
+.day-play svg {
+  fill: currentcolor;
+}
+.day-note {
+  position: absolute;
+  top: 0.375rem;
+  left: calc(var(--day-position) + 5rem);
+  margin: 0;
+  color: var(--landing-saffron-light);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.day-note span {
+  display: block;
+  transform: rotate(-5deg);
+}
+.day-note::before {
+  content: '';
+  position: absolute;
+  top: 0.875rem;
+  left: -5.25rem;
+  width: 5rem;
+  height: 2.6875rem;
+  background: currentcolor;
+  mask: url('../assets/marker-arrow.svg') center / contain no-repeat;
+  transform: scaleY(-1);
+}
+.day-note--before {
+  right: calc(100% - var(--day-position) + 5rem);
+  left: auto;
+}
+.day-note--before span {
+  transform: rotate(5deg);
+}
+.day-note--before::before {
+  right: -5.25rem;
+  left: auto;
+  transform: scale(-1, -1);
+}
+.day-card {
+  grid-area: 3 / 1;
+  max-width: 70%;
+}
+.day-card {
+  overflow-wrap: anywhere;
+}
+.day-title {
+  margin: 0;
+  font: 400 var(--type-inside)/1.15 var(--landing-display);
+}
+.day-text {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+.day-play {
+  grid-area: 3 / 2;
+  justify-self: end;
+}
+@media (max-width: 950px) {
+  .day-section {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.75rem;
+  }
+  .day-section .section-head {
+    grid-area: 1 / 1 / auto / span 2;
+  }
+  .day-clock {
+    grid-area: 2 / 1;
+    align-self: center;
+    font-size: 2.75rem;
+  }
+  .day-play {
+    grid-area: 2 / 2;
+  }
+  .day-card {
+    grid-area: 3 / 1 / auto / span 2;
+    max-width: none;
+  }
+  .day-text {
+    min-height: 3em;
+    line-height: 1.5;
+  }
+  .day-timeline {
+    grid-area: 4 / 1 / auto / span 2;
+    padding: 0;
+  }
+  .day-track {
+    position: absolute;
+    inset: 0 auto 0 -0.75rem;
+    width: 2.5rem;
+    height: auto;
+  }
+  .day-track::before,
+  .day-track::after {
+    inset: 0 auto 0 calc(50% - 2.5px);
+    width: 5px;
+    height: auto;
+    border-radius: 5px;
+    mask: none;
+  }
+  .day-track::after {
+    clip-path: inset(0 0 calc(100% - var(--day-position)) 0);
+  }
+  .day-dot {
+    top: var(--dot-position);
+    left: 50%;
+    width: 0.75rem;
+  }
+  .day-track .day-range {
+    width: 100%;
+  }
+  .day-range [data-slot='slider-thumb'] {
+    top: var(--day-position) !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 1.375rem;
+    height: 1.375rem;
+    --thumb-reach: -5px;
+  }
+  .day-range [data-slot='slider-thumb']:focus-visible {
+    outline-offset: 5px;
+  }
+  .day-stops {
+    grid-auto-flow: row;
+    grid-auto-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    margin: 0 0 0 2.25rem;
+  }
+  .day-stops [data-slot='button'] {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.625rem;
+    width: auto;
+    min-height: 3rem;
+    padding: 0.25rem;
+    text-align: left;
+  }
+  .day-stop-time {
+    min-width: 4rem;
+  }
+  .day-note {
+    display: none;
+  }
+}

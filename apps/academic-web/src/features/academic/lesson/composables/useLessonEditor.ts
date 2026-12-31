@@ -3,11 +3,12 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/academic/classroom'
-import { subjectApi } from '@/features/academic/subject'
+import { teachingAssignmentApi } from '@/features/academic/teaching-assignment'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { timeSlotApi, WEEK_DAYS } from '@/features/academic/time-slot'
 import type { Day } from '@/features/academic/time-slot'
 import { lessonApi } from '../api/lessonApi'
-import { isLessonSlot, toEditorTimeSlot } from '../types'
+import { isLessonSlot, toEditorTimeSlot, lessonSubjects } from '../types'
 import type {
   BatchScheduleLesson,
   LessonClassItem,
@@ -55,12 +56,16 @@ export function useLessonEditor(classroomId: string) {
     loading.value = true
     loadFailed.value = false
     try {
-      const [classroom, rawSlots, subjectList, schedules] = await Promise.all([
+      const [classroom, rawSlots, assignments, schedules] = await Promise.all([
         can('classrooms.read')
           ? classroomApi.getById(classroomId)
           : Promise.resolve(null),
         can('time-slots.read') ? timeSlotApi.list() : Promise.resolve([]),
-        can('subjects.read') ? subjectApi.list() : Promise.resolve([]),
+        can('teaching-assignments.read')
+          ? fetchAllPages((page, limit) =>
+              teachingAssignmentApi.listPage({ classroomId, page, limit }),
+            )
+          : Promise.resolve([]),
         can('schedules.read')
           ? lessonApi.listByClassroom(classroomId)
           : Promise.resolve([]),
@@ -70,16 +75,14 @@ export function useLessonEditor(classroomId: string) {
       allOrderedSlots.value = rawSlots
         .map(toEditorTimeSlot)
         .sort((a, b) => a.order - b.order)
-      subjects.value = subjectList
-
+      subjects.value = lessonSubjects(classroomId, assignments, schedules)
       const fresh = emptyScheduleRecord()
       for (const item of schedules) {
-        const subjectId =
-          item.teachingAssignment.subject.id ||
-          item.teachingAssignment.subjectId
+        const { subjectId, id } = item.teachingAssignment
         if (item.timeSlotId && subjectId) {
           fresh[item.day].push({
             timeSlotId: item.timeSlotId,
+            teachingAssignmentId: id,
             subjectId,
           })
         }
@@ -182,6 +185,15 @@ export function useLessonEditor(classroomId: string) {
     const rows = schedule.value[day]
     if (rows.some((r) => !r.timeSlotId || !r.subjectId)) {
       toast.error('Pastikan semua kolom Jam dan Mata Pelajaran telah terisi.')
+      return false
+    }
+    const missing = subjects.value.find(
+      (s) =>
+        !s.assigned &&
+        rows.some((r) => r.teachingAssignmentId === s.assignmentId),
+    )
+    if (missing) {
+      toast.error(`Periksa guru ${missing.name} di Penugasan Mengajar.`)
       return false
     }
     isSaving.value[day] = true

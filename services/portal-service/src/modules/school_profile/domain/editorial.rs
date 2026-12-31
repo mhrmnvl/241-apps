@@ -1,10 +1,23 @@
+use std::collections::HashSet;
+use std::hash::Hash;
+
 use service_kit::error::AppError;
 
+use super::day_activities::validate_day_activities;
+use super::downloads::validate_downloads;
+use super::facilities::validate_facilities;
+use super::guides::{validate_pillars, validate_safety_guides, validate_support_ways};
 use super::hero_rules::validate_hero;
 use super::models::{
     SchoolProfileAboutDto, SchoolProfileAccreditationDto, SchoolProfileEditorialDto,
     SchoolProfileHighlightDto,
 };
+use super::school_life::{
+    validate_graduates, validate_letters, validate_milestones, validate_organizations,
+};
+use super::structure::validate_structure;
+use super::uniforms::validate_uniforms;
+use super::visits::{validate_video, validate_visit};
 
 pub(crate) fn trim_bounds(
     raw: &str,
@@ -21,6 +34,36 @@ pub(crate) fn trim_bounds(
             .with("max", max_len));
     }
     Ok(trimmed.to_owned())
+}
+
+pub(super) fn check_count(count: usize, max: usize, label: &str) -> Result<(), AppError> {
+    if count > max {
+        return Err(AppError::bad_request("TOO_MANY_ENTRIES")
+            .with("field", label)
+            .with("max", max));
+    }
+    Ok(())
+}
+
+pub(super) fn check_range(value: i32, min: i32, max: i32, label: &str) -> Result<i32, AppError> {
+    if (min..=max).contains(&value) {
+        return Ok(value);
+    }
+    Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+        .with("field", label)
+        .with("min", min)
+        .with("max", max))
+}
+
+pub(super) fn refuse_repeats<T: Eq + Hash>(
+    items: impl IntoIterator<Item = T>,
+    label: &str,
+) -> Result<(), AppError> {
+    let mut seen = HashSet::new();
+    if items.into_iter().all(|item| seen.insert(item)) {
+        return Ok(());
+    }
+    Err(AppError::bad_request("DUPLICATE_ENTRIES").with("field", label))
 }
 
 fn trim_nullable(
@@ -118,5 +161,19 @@ pub(crate) fn validate_editorial(
         about: validate_about(input.about)?,
         highlights,
         gravity_pills,
+        structure: validate_structure(input.structure)?,
+        downloads: validate_downloads(input.downloads)?,
+        organizations: validate_organizations(input.organizations)?,
+        milestones: validate_milestones(input.milestones)?,
+        graduates: validate_graduates(input.graduates)?,
+        day_activities: validate_day_activities(input.day_activities)?,
+        letters: validate_letters(input.letters)?,
+        facilities: validate_facilities(input.facilities)?,
+        uniforms: validate_uniforms(input.uniforms)?,
+        video: validate_video(input.video)?,
+        visit: validate_visit(input.visit)?,
+        pillars: validate_pillars(input.pillars)?,
+        support_ways: validate_support_ways(input.support_ways)?,
+        safety_guides: validate_safety_guides(input.safety_guides)?,
     })
 }

@@ -1,6 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toTimeInput } from '@mts241alikhlash/web-shared/utils/format'
-import { computed } from 'vue'
+import { computed, toValue } from 'vue'
+import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -60,6 +61,12 @@ export function useAcademicCalendarMutations() {
     onSuccess: invalidate,
   })
 
+  const setPublicMutation = useMutation({
+    mutationFn: ({ ids, isPublic }: { ids: string[]; isPublic: boolean }) =>
+      academicCalendarApi.setPublic(ids, isPublic),
+    onSuccess: invalidate,
+  })
+
   async function createCalendar(
     payload: CalendarCreatePayload,
   ): Promise<boolean> {
@@ -112,20 +119,42 @@ export function useAcademicCalendarMutations() {
     }
   }
 
+  async function setCalendarsPublic(
+    ids: string[],
+    isPublic: boolean,
+  ): Promise<boolean> {
+    try {
+      await setPublicMutation.mutateAsync({ ids, isPublic })
+      toast.success(
+        isPublic
+          ? `${ids.length} agenda tampil di situs madrasah.`
+          : `${ids.length} agenda tidak lagi tampil di situs madrasah.`,
+      )
+      return true
+    } catch (error: unknown) {
+      toast.error(readServiceError(error, 'Gagal menyimpan tanda situs.'))
+      return false
+    }
+  }
+
   return {
     isSaving: computed(
       () => createMutation.isPending.value || updateMutation.isPending.value,
     ),
     isDeleting: computed(() => deleteMutation.isPending.value),
     isDeletingBulk: computed(() => deleteBulkMutation.isPending.value),
+    isMarking: computed(() => setPublicMutation.isPending.value),
     createCalendar,
     updateCalendar,
     deleteCalendar,
     deleteBulkCalendars,
+    setCalendarsPublic,
   }
 }
 
-export function useAcademicCalendars() {
+export function useAcademicCalendars(
+  isPublic: MaybeRefOrGetter<boolean | undefined> = undefined,
+) {
   const { can } = useRoleGuard()
   const mutations = useAcademicCalendarMutations()
 
@@ -135,8 +164,18 @@ export function useAcademicCalendars() {
   const canDelete = computed(() => can('academic-calendars.delete'))
 
   const query = useQuery({
-    queryKey: ACADEMIC_CALENDARS_QUERY_KEY,
-    queryFn: () => academicCalendarApi.list(),
+    queryKey: computed(() => {
+      const mark = toValue(isPublic)
+      return mark === undefined
+        ? ACADEMIC_CALENDARS_QUERY_KEY
+        : [...ACADEMIC_CALENDARS_QUERY_KEY, 'list', { isPublic: mark }]
+    }),
+    queryFn: () => {
+      const mark = toValue(isPublic)
+      return academicCalendarApi.list(
+        mark === undefined ? undefined : { isPublic: mark },
+      )
+    },
     enabled: canRead,
   })
 

@@ -55,6 +55,11 @@ describe('portal menuConfig', () => {
     ])
     expect(visibleUrls(['portal-agendas.read'])).toEqual(['/admin/agenda'])
     expect(visibleUrls(['portal-albums.read'])).toEqual(['/admin/gallery'])
+    expect(visibleUrls(['portal-stories.read'])).toEqual(['/admin/stories'])
+    expect(visibleUrls(['portal-works.read'])).toEqual(['/admin/works'])
+    expect(visibleUrls(['portal-employee-messages.read'])).toEqual([
+      '/admin/employee-messages',
+    ])
     expect(visibleUrls(['portal-settings.read'])).toEqual([
       '/admin/profile',
       '/admin/home',
@@ -90,6 +95,9 @@ describe('portal menuConfig', () => {
       ['/admin/announcements', 'Pengumuman'],
       ['/admin/agenda', 'Agenda'],
       ['/admin/gallery', 'Galeri'],
+      ['/admin/stories', 'Cerita Warga'],
+      ['/admin/works', 'Mading Siswa'],
+      ['/admin/employee-messages', 'Pesan Guru'],
       ['/admin/profile', 'Profil Madrasah'],
       ['/admin/home', 'Beranda'],
       ['/admin/pages', 'Halaman'],

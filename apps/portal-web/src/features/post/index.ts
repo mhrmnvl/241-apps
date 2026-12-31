@@ -1,5 +1,6 @@
 export { postApi } from './api/postApi'
 export { publicPostApi } from './api/publicPostApi'
+export { default as CoverImagePicker } from './components/CoverImagePicker.vue'
 export { default as PostCard } from './components/PostCard.vue'
 export { default as RichTextEditor } from './components/RichTextEditor.vue'
 export {

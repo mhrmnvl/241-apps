@@ -39,6 +39,7 @@ export const calendarFormSchema = z
     startTime: optionalTimeField,
     endTime: optionalTimeField,
     academicYearId: z.string().trim().default(''),
+    isPublic: z.boolean().default(false),
   })
   .refine(
     (values) =>
@@ -84,6 +85,7 @@ export function initialCalendarFormValues(
       startTime: toTimeInput(event.startTime),
       endTime: toTimeInput(event.endTime),
       academicYearId: event.academicYearId,
+      isPublic: event.isPublic,
     }
   }
   const initialDate = options?.selectedDate?.slice(0, 10) ?? ''
@@ -96,6 +98,7 @@ export function initialCalendarFormValues(
     startTime: '',
     endTime: '',
     academicYearId: options?.defaultAcademicYearId ?? '',
+    isPublic: false,
   }
 }
 
@@ -114,11 +117,13 @@ export function toCreateCalendarPayload(
     startTime,
     endTime,
     description: values.description.trim() || null,
+    isPublic: values.isPublic,
   }
 }
 
 export function toUpdateCalendarPayload(
   values: CalendarFormValues,
+  isMarkChosen: boolean,
 ): CalendarUpdatePayload {
   const startTime = toTimeInput(values.startTime) || null
   const endTime = toTimeInput(values.endTime) || null
@@ -131,6 +136,7 @@ export function toUpdateCalendarPayload(
     startTime,
     endTime,
     description: values.description.trim() || null,
+    ...(isMarkChosen ? { isPublic: values.isPublic } : {}),
     ...(academicYearId ? { academicYearId } : {}),
   }
 }

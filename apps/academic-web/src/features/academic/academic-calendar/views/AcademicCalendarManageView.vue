@@ -3,8 +3,9 @@ import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
-import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { PageCard, SelectFilter, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
+import { usePublicMarkFilter } from '@/features/academic/shared/publicMark'
 import AcademicCalendarTableView from '../components/AcademicCalendarTableView.vue'
 import { useAcademicCalendars } from '../composables/useAcademicCalendars'
 import type { CalendarEventData } from '../types'
@@ -12,19 +13,24 @@ import type { CalendarEventData } from '../types'
 const router = useRouter()
 const tableViewRef = ref<{ clearSelection: () => void } | null>(null)
 
+const { markFilter, markOptions, shownMark } =
+  usePublicMarkFilter('Semua agenda')
+
 const {
   events,
   isLoading,
   isFetching,
   errorMessage,
   isDeletingBulk,
+  isMarking,
   canCreate,
   canUpdate,
   canDelete,
   refetch,
   deleteCalendar,
   deleteBulkCalendars,
-} = useAcademicCalendars()
+  setCalendarsPublic,
+} = useAcademicCalendars(shownMark)
 
 function navigateToCreate() {
   void router.push({ name: 'academic-calendar-create' })
@@ -50,6 +56,12 @@ async function handleDeleteOne(
 
 async function handleDeleteBulk(ids: string[]) {
   if (await deleteBulkCalendars(ids)) {
+    tableViewRef.value?.clearSelection()
+  }
+}
+
+async function handleSetPublic(ids: string[], isPublic: boolean) {
+  if (await setCalendarsPublic(ids, isPublic)) {
     tableViewRef.value?.clearSelection()
   }
 }
@@ -89,11 +101,21 @@ async function handleDeleteBulk(ids: string[]) {
       :table-events="events"
       :is-loading="isLoading"
       :is-deleting-bulk="isDeletingBulk"
+      :is-marking="isMarking"
       :can-update="canUpdate"
       :can-delete="canDelete"
       @delete-bulk="handleDeleteBulk"
       @delete-one="handleDeleteOne"
       @edit="navigateToEdit"
-    />
+      @set-public="handleSetPublic"
+    >
+      <template #filters>
+        <SelectFilter
+          v-model="markFilter"
+          label="Situs madrasah"
+          :options="markOptions"
+        />
+      </template>
+    </AcademicCalendarTableView>
   </PageCard>
 </template>

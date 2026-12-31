@@ -73,5 +73,4 @@ export interface SemesterColumnActions {
     callbacks: DeleteActionCallbacks,
   ) => Promise<void>
   onActivate: (semester: Semester) => void
-  onDeactivate: (semester: Semester) => void
 }

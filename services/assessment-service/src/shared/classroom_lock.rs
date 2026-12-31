@@ -124,6 +124,12 @@ pub(crate) async fn ensure_assignment_unlocked(
     state: &AssessmentState,
     teaching_assignment_id: Uuid,
 ) -> Result<(), AppError> {
+    let closed: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM teaching_assignment_closures WHERE teaching_assignment_id = $1)",
+    ).bind(teaching_assignment_id).fetch_one(&state.pool).await?;
+    if closed {
+        return Err(AppError::conflict("ASSIGNMENT_CLOSED"));
+    }
     let assignments = state
         .academic
         .list_teaching_assignments(&[teaching_assignment_id])

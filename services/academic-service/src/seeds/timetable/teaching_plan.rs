@@ -77,12 +77,11 @@ async fn upsert_assignment(
     subject_id: Uuid,
     employee_id: Uuid,
 ) -> Result<(), sqlx::Error> {
-    let buried: Option<Uuid> = sqlx::query_scalar(
-        "SELECT id FROM teaching_assignments
+    let buried: Option<(Uuid, bool)> = sqlx::query_as(
+        "SELECT id, removed_empty_at IS NULL FROM teaching_assignments
          WHERE classroom_id = $1 AND subject_id = $2 AND semester_id = $3
            AND deleted_at IS NOT NULL
-         ORDER BY id ASC
-         LIMIT 1",
+         ORDER BY deleted_at DESC, id ASC LIMIT 1 FOR UPDATE",
     )
     .bind(classroom_id)
     .bind(subject_id)
@@ -90,7 +89,7 @@ async fn upsert_assignment(
     .fetch_optional(&mut **tx)
     .await?;
 
-    if let Some(id) = buried {
+    if let Some((id, true)) = buried {
         sqlx::query(
             "UPDATE teaching_assignments SET employee_id = $2, deleted_at = NULL WHERE id = $1",
         )
@@ -123,7 +122,7 @@ pub(super) async fn sync_teaching_plan(
         "SELECT id, classroom_id, subject_id, employee_id
          FROM teaching_assignments
          WHERE deleted_at IS NULL AND semester_id = $1 AND classroom_id = ANY($2)
-         ORDER BY id ASC",
+         ORDER BY id ASC FOR UPDATE",
     )
     .bind(semester_id)
     .bind(classroom_ids)

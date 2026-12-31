@@ -9,7 +9,8 @@ use axum::Router;
 use crate::state::LibraryState;
 
 pub use dto::{
-    CreateCopyInput, CreateTitleInput, ListTitlesFilter, UpdateCopyInput, UpdateTitleInput,
+    CreateCopyInput, CreateTitleInput, ListTitlesFilter, PublicTitleDto, UpdateCopyInput,
+    UpdateTitleInput,
 };
 pub use use_cases::manage_categories::{
     CreateCategoryInput, UpdateCategoryInput, create_category, delete_category, list_categories,

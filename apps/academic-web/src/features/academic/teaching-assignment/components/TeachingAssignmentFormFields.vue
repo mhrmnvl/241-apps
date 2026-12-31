@@ -17,6 +17,7 @@ import { Label } from '@mts241alikhlash/ui/label'
 
 const props = defineProps<{
   isEditing: boolean
+  scopeLocked: boolean
   canReadEmployees: boolean
   fallbackEmployeeLabel: string
   employeeOptions: ComboboxOption[]
@@ -111,7 +112,7 @@ function toggleClassroom(
         placeholder="Pilih Mata Pelajaran"
         search-placeholder="Cari mata pelajaran..."
         :empty-text="subjectEmptyText"
-        :disabled="submitting"
+        :disabled="submitting || scopeLocked"
         @update:model-value="(val) => handleChange(val ?? '')"
       />
     </FormControl>
@@ -119,7 +120,7 @@ function toggleClassroom(
 
   <FloatingField
     v-if="isEditing"
-    v-slot="{ value, handleChange }"
+    v-slot="{ rawValue, handleChange }"
     name="classroomIds"
     label="Kelas"
     required
@@ -127,12 +128,12 @@ function toggleClassroom(
   >
     <FormControl>
       <AppCombobox
-        :model-value="toStringList(value)[0] ?? ''"
+        :model-value="toStringList(rawValue)[0] ?? ''"
         :options="classroomOptions"
         placeholder="Pilih Kelas"
         search-placeholder="Cari kelas..."
         empty-text="Kelas tidak ditemukan."
-        :disabled="submitting"
+        :disabled="submitting || scopeLocked"
         @update:model-value="(val) => handleChange(val ? [val] : [])"
       />
     </FormControl>
@@ -140,7 +141,7 @@ function toggleClassroom(
 
   <FormField
     v-else
-    v-slot="{ value, handleChange }"
+    v-slot="{ rawValue, handleChange }"
     name="classroomIds"
   >
     <FormItem>
@@ -155,13 +156,13 @@ function toggleClassroom(
             class="flex cursor-pointer items-center gap-2 rounded-sm px-1.5 py-1 text-sm hover:bg-muted/60"
           >
             <Checkbox
-              :model-value="toStringList(value).includes(opt.value)"
+              :model-value="toStringList(rawValue).includes(opt.value)"
               :disabled="submitting"
               @update:model-value="
                 (checked) =>
                   handleChange(
                     toggleClassroom(
-                      toStringList(value),
+                      toStringList(rawValue),
                       opt.value,
                       checked === true,
                     ),
@@ -200,7 +201,7 @@ function toggleClassroom(
         placeholder="Pilih Semester"
         search-placeholder="Cari semester..."
         empty-text="Semester tidak ditemukan."
-        :disabled="submitting"
+        :disabled="submitting || scopeLocked"
         @update:model-value="(val) => handleChange(val ?? '')"
       />
     </FormControl>

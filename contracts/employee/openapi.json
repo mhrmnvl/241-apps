@@ -1287,6 +1287,12 @@
           "data": {
             "items": {
               "properties": {
+                "categoryCodes": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
                 "id": {
                   "format": "uuid",
                   "type": "string"
@@ -1311,7 +1317,8 @@
               "required": [
                 "id",
                 "userId",
-                "positions"
+                "positions",
+                "categoryCodes"
               ],
               "type": "object"
             },
@@ -2215,6 +2222,12 @@
       },
       "EmployeeDirectoryDto": {
         "properties": {
+          "categoryCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -2239,7 +2252,8 @@
         "required": [
           "id",
           "userId",
-          "positions"
+          "positions",
+          "categoryCodes"
         ],
         "type": "object"
       },

@@ -20,6 +20,8 @@ pub struct PortalConfig {
     pub academic_service_url: Option<String>,
     pub employee_service_url: Option<String>,
     pub student_service_url: Option<String>,
+    pub admission_service_url: Option<String>,
+    pub library_service_url: Option<String>,
     pub profile_lookup_cache_ttl: Duration,
     pub profile_lookup_cache_max_entries: usize,
     pub school_snapshot_timeout: Duration,
@@ -47,6 +49,8 @@ impl PortalConfig {
             academic_service_url: env.optional("ACADEMIC_SERVICE_URL"),
             employee_service_url: env.optional("EMPLOYEE_SERVICE_URL"),
             student_service_url: env.optional("STUDENT_SERVICE_URL"),
+            admission_service_url: env.optional("ADMISSION_SERVICE_URL"),
+            library_service_url: env.optional("LIBRARY_SERVICE_URL"),
             profile_lookup_cache_ttl: env
                 .duration("PROFILE_LOOKUP_CACHE_TTL", DEFAULT_PROFILE_LOOKUP_CACHE_TTL)?,
             profile_lookup_cache_max_entries: env.parsed(

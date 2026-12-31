@@ -1,3 +1,4 @@
+mod public_info;
 mod types;
 
 use serde::Serialize;
@@ -5,6 +6,7 @@ use service_kit::error::AppError;
 use service_kit::service_client::{Page, ServiceClient};
 use uuid::Uuid;
 
+pub use public_info::*;
 pub use types::*;
 
 use crate::provider::{Provider, with_query};
@@ -81,5 +83,17 @@ impl AdmissionClient {
             ],
         );
         self.provider.get(&path).await
+    }
+
+    pub async fn public_landing(&self) -> Result<AdmissionLanding, AppError> {
+        self.provider.get("/admissions/landing").await
+    }
+
+    pub async fn active_waves(&self) -> Result<AdmissionActiveWaves, AppError> {
+        self.provider.get("/admissions/waves/active").await
+    }
+
+    pub async fn active_downloads(&self) -> Result<Vec<AdmissionDownload>, AppError> {
+        self.provider.get("/admissions/downloads/active").await
     }
 }

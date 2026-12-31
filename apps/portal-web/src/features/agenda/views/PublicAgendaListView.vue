@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { CalendarPlus } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   queryEnum,
@@ -7,8 +8,13 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import PagePagination from '@/shared/components/PagePagination.vue'
+import PublicPageHead from '@/shared/components/PublicPageHead.vue'
+import AcademicEntries from '../components/AcademicEntries.vue'
 import AgendaCard from '../components/AgendaCard.vue'
 import { usePublicAgendasQuery } from '../composables/useAgenda'
+import { calendarHref } from '../utils/calendarFile'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
+import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
 
 const scope = useQueryState(
   'scope',
@@ -36,27 +42,35 @@ function selectScope(next: 'upcoming' | 'past') {
 
 <template>
   <div class="space-y-6">
-    <header class="space-y-1">
-      <h1 class="text-2xl font-semibold tracking-tight">Agenda</h1>
-      <p class="text-sm text-muted-foreground">
-        Jadwal kegiatan dan acara MTs Persis 241 Al-Ikhlash.
-      </p>
-    </header>
+    <PublicPageHead title="Agenda">
+      <p>Jadwal kegiatan dan acara MTs Persis 241 Al-Ikhlash.</p>
+    </PublicPageHead>
 
-    <div class="flex items-center gap-2">
+    <div class="explorer-tabs items-center">
       <Button
         :variant="scope === 'upcoming' ? 'default' : 'outline'"
-        size="sm"
+        :aria-pressed="scope === 'upcoming'"
         @click="selectScope('upcoming')"
       >
         Akan datang
       </Button>
       <Button
         :variant="scope === 'past' ? 'default' : 'outline'"
-        size="sm"
+        :aria-pressed="scope === 'past'"
         @click="selectScope('past')"
       >
         Sudah berlangsung
+      </Button>
+      <Button
+        v-if="scope === 'upcoming' && items.length > 0"
+        as="a"
+        variant="outline"
+        class="sm:ml-auto"
+        :href="calendarHref(items)"
+        download="agenda-madrasah.ics"
+      >
+        <CalendarPlus />
+        Simpan {{ items.length }} agenda ke kalender
       </Button>
     </div>
 
@@ -67,23 +81,24 @@ function selectScope(next: 'upcoming' | 'past') {
       Memuat…
     </p>
 
-    <div
+    <PartUnavailable
       v-else-if="agendasQuery.isError.value"
-      role="alert"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
-    >
-      Agenda sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
-    </div>
+      subject="Halaman ini"
+      :retry="agendasQuery.refetch"
+    />
 
-    <div
-      v-else-if="items.length === 0"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
+    <Empty v-else-if="items.length === 0"
+      ><EmptyHeader
+        ><EmptyTitle>
+          Belum ada agenda
+          {{
+            scope === 'upcoming'
+              ? 'yang akan datang.'
+              : 'yang telah berlangsung.'
+          }}
+        </EmptyTitle></EmptyHeader
+      ></Empty
     >
-      Belum ada agenda
-      {{
-        scope === 'upcoming' ? 'yang akan datang.' : 'yang telah berlangsung.'
-      }}
-    </div>
 
     <template v-else>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -101,5 +116,10 @@ function selectScope(next: 'upcoming' | 'past') {
         @update:page="page = $event"
       />
     </template>
+
+    <AcademicEntries
+      :key="scope"
+      :scope="scope"
+    />
   </div>
 </template>

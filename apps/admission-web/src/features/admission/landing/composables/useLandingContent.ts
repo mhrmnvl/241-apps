@@ -6,7 +6,6 @@ import {
   getLandingDraftSections,
   getPublishedLanding,
 } from '../api/landingPublicApi'
-import { mergeLandingContent } from '../schemas/landingSchemas'
 import type { LandingImageRef } from '../types'
 
 export function imageUrl(ref: LandingImageRef): string {
@@ -20,23 +19,14 @@ export function useLandingContent(mode: 'published' | 'draft' = 'published') {
       mode === 'draft'
         ? admissionKeys.landingAdmin.draftPreview()
         : admissionKeys.public.publishedLanding(),
-    queryFn: async () => {
-      if (mode === 'draft') {
-        return getLandingDraftSections()
-      }
-      try {
-        return await getPublishedLanding()
-      } catch {
-        return null
-      }
-    },
+    queryFn: mode === 'draft' ? getLandingDraftSections : getPublishedLanding,
     staleTime: mode === 'draft' ? 0 : 5 * 60_000,
     retry: false,
   })
 
   const ready = computed(() => !query.isPending.value)
-  const error = computed(() => mode === 'draft' && query.isError.value)
-  const content = computed(() => mergeLandingContent(query.data.value))
+  const error = computed(() => query.isError.value)
+  const content = computed(() => query.data.value ?? null)
 
   return { content, ready, error, refetch: query.refetch }
 }

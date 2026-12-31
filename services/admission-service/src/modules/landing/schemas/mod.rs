@@ -8,29 +8,30 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use service_kit::error::AppError;
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::domain::LandingSectionKey;
-use hero_life::{HeroSection, LifeSection};
-use info_steps_faq::{FaqSection, InfoSection, StepsSection};
-use stories_closing::{ClosingSection, StoriesSection};
+pub(super) use hero_life::{HeroSection, LifeSection};
+pub(super) use info_steps_faq::{FaqSection, InfoSection, StepsSection};
+pub(super) use stories_closing::{ClosingSection, StoriesSection};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(untagged)]
-pub(super) enum ImageRef {
+pub(crate) enum ImageRef {
     Uploaded(ImageIdRef),
     BuiltIn(BuiltInSrcRef),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct ImageIdRef {
+pub(crate) struct ImageIdRef {
     pub image_id: Uuid,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct BuiltInSrcRef {
+pub(crate) struct BuiltInSrcRef {
     pub src: String,
 }
 
@@ -141,6 +142,18 @@ pub(crate) fn parse_landing_section(
         LandingSectionKey::Faq => parse_and_serialize(content, FaqSection::normalize),
         LandingSectionKey::Stories => parse_and_serialize(content, StoriesSection::normalize),
         LandingSectionKey::Closing => parse_and_serialize(content, ClosingSection::normalize),
+    }
+}
+
+pub(crate) fn is_readable_section(key: LandingSectionKey, content: &Value) -> bool {
+    match key {
+        LandingSectionKey::Hero => HeroSection::deserialize(content).is_ok(),
+        LandingSectionKey::Life => LifeSection::deserialize(content).is_ok(),
+        LandingSectionKey::Info => InfoSection::deserialize(content).is_ok(),
+        LandingSectionKey::Steps => StepsSection::deserialize(content).is_ok(),
+        LandingSectionKey::Faq => FaqSection::deserialize(content).is_ok(),
+        LandingSectionKey::Stories => StoriesSection::deserialize(content).is_ok(),
+        LandingSectionKey::Closing => ClosingSection::deserialize(content).is_ok(),
     }
 }
 

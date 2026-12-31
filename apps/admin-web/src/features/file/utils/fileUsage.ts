@@ -7,6 +7,7 @@ const OWNERS: Record<FileUsageReference['ownerType'], string> = {
   album: 'Album',
   page: 'Halaman',
   profile: 'Profil Madrasah',
+  work: 'Mading Siswa',
 }
 
 export function usageLabel(usage: FileUsageReference): string {

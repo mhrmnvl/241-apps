@@ -2,21 +2,21 @@
 import { computed } from 'vue'
 import type {
   SchoolAcademicSnapshot,
-  SchoolEmployeeSnapshot,
   SchoolIdentitySnapshot,
+  SchoolLeadershipMember,
 } from '../types'
 
 const props = withDefaults(
   defineProps<{
     identity?: SchoolIdentitySnapshot | null
     academic?: SchoolAcademicSnapshot | null
-    employee?: SchoolEmployeeSnapshot | null
+    leadership?: SchoolLeadershipMember[]
     serviceHours?: string | null
   }>(),
   {
     identity: null,
     academic: null,
-    employee: null,
+    leadership: () => [],
     serviceHours: null,
   },
 )
@@ -46,6 +46,15 @@ const identityRows = computed(() => {
   if (props.identity?.typeName) {
     rows.push({ label: 'Jenjang', value: props.identity.typeName })
   }
+  const head = props.leadership.find(
+    ({ positionName }) => positionName === 'Kepala Madrasah',
+  )
+  if (head?.name) {
+    rows.push({ label: 'Kepala Madrasah', value: head.name })
+  }
+  if (props.identity?.address) {
+    rows.push({ label: 'Alamat', value: props.identity.address })
+  }
   if (props.academic?.academicYear?.name) {
     rows.push({
       label: 'Tahun Ajaran',
@@ -63,8 +72,6 @@ const identityRows = computed(() => {
   }
   return rows
 })
-
-const leadershipList = computed(() => props.employee?.leadership ?? [])
 </script>
 
 <template>
@@ -81,25 +88,6 @@ const leadershipList = computed(() => props.employee?.leadership ?? [])
           <dd>{{ row.value }}</dd>
         </div>
       </dl>
-    </div>
-
-    <div
-      v-if="leadershipList.length > 0"
-      class="leadership-card"
-    >
-      <h3 class="card-heading">Pimpinan Madrasah</h3>
-      <ul class="leadership-list">
-        <li
-          v-for="member in leadershipList"
-          :key="`${member.userId}-${member.positionName}`"
-          class="leadership-item"
-        >
-          <span class="leadership-name">
-            {{ member.name ?? 'Pimpinan Madrasah' }}
-          </span>
-          <span class="leadership-role">{{ member.positionName }}</span>
-        </li>
-      </ul>
     </div>
   </div>
 </template>

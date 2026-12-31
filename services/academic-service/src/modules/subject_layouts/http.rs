@@ -1,30 +1,20 @@
 use axum::extract::{Path, State};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
-use service_kit::access_control::assert_permissions;
-use service_kit::auth::AuthenticatedUser;
 use service_kit::error::AppError;
 use service_kit::provisioning::ProvisioningToken;
 use service_kit::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
-use super::domain::{ReplaceSubjectLayoutInput, SubjectLayoutEntryDto, SubjectLayoutEntryInput};
+use super::domain::{ListSubjectPlacesRequest, SubjectLayoutEntryDto};
 use super::use_cases;
 use crate::state::AcademicState;
 
 #[derive(OpenApi)]
 #[openapi(
-    paths(
-        handle_list_subject_layouts_internal,
-        handle_list_subject_layouts,
-        handle_replace_subject_layouts,
-    ),
-    components(schemas(
-        SubjectLayoutEntryDto,
-        SubjectLayoutEntryInput,
-        ReplaceSubjectLayoutInput,
-    ))
+    paths(handle_list_subject_layouts_internal, handle_list_subject_places),
+    components(schemas(SubjectLayoutEntryDto, ListSubjectPlacesRequest))
 )]
 pub(crate) struct SubjectLayoutsApi;
 
@@ -35,8 +25,8 @@ pub(crate) fn router() -> Router<AcademicState> {
             get(handle_list_subject_layouts_internal),
         )
         .route(
-            "/subject-layouts/{gradeId}",
-            get(handle_list_subject_layouts).put(handle_replace_subject_layouts),
+            "/subject-layouts/by-subjects",
+            post(handle_list_subject_places),
         )
 }
 
@@ -61,44 +51,21 @@ pub(crate) async fn handle_list_subject_layouts_internal(
 }
 
 #[utoipa::path(
-    get,
-    path = "/subject-layouts/{gradeId}",
-    tag = "Subject Layouts",
-    params(("gradeId" = Uuid, Path)),
+    post,
+    path = "/subject-layouts/by-subjects",
+    tag = "Subject Layouts Internal",
+    request_body = ListSubjectPlacesRequest,
+    security(("provisioningToken" = [])),
     responses(
-        (status = 200, body = ApiResponse<Vec<SubjectLayoutEntryDto>>),
+        (status = 200, description = "Places of the subjects, deleted ones included", body = ApiResponse<Vec<SubjectLayoutEntryDto>>),
     )
 )]
-pub(crate) async fn handle_list_subject_layouts(
-    user: AuthenticatedUser,
+pub(crate) async fn handle_list_subject_places(
+    _token: ProvisioningToken,
     State(state): State<AcademicState>,
-    Path(grade_id): Path<Uuid>,
+    Json(request): Json<ListSubjectPlacesRequest>,
 ) -> Result<ApiResponse<Vec<SubjectLayoutEntryDto>>, AppError> {
-    assert_permissions(&user, &["subjects.read"])?;
     Ok(ApiResponse::ok(
-        use_cases::list_by_grade(&state.pool, grade_id).await?,
-    ))
-}
-
-#[utoipa::path(
-    put,
-    path = "/subject-layouts/{gradeId}",
-    tag = "Subject Layouts",
-    params(("gradeId" = Uuid, Path)),
-    request_body = ReplaceSubjectLayoutInput,
-    responses(
-        (status = 200, body = ApiResponse<Vec<SubjectLayoutEntryDto>>),
-        (status = 404)
-    )
-)]
-pub(crate) async fn handle_replace_subject_layouts(
-    user: AuthenticatedUser,
-    State(state): State<AcademicState>,
-    Path(grade_id): Path<Uuid>,
-    Json(input): Json<ReplaceSubjectLayoutInput>,
-) -> Result<ApiResponse<Vec<SubjectLayoutEntryDto>>, AppError> {
-    assert_permissions(&user, &["subjects.update"])?;
-    Ok(ApiResponse::ok(
-        use_cases::replace_for_grade(&state.pool, grade_id, input).await?,
+        use_cases::list_by_ids(&state.pool, &request.ids).await?,
     ))
 }

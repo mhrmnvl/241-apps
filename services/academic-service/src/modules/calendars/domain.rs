@@ -28,6 +28,7 @@ pub(crate) struct CreateAcademicCalendarInput {
     pub end_time: Option<String>,
     pub description: Option<String>,
     pub classroom_ids: Option<Vec<Uuid>>,
+    pub is_public: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
@@ -55,6 +56,7 @@ pub(crate) struct UpdateAcademicCalendarInput {
     #[serde(default)]
     #[schema(value_type = Option<Vec<Uuid>>)]
     pub classroom_ids: PatchField<Vec<Uuid>>,
+    pub is_public: Option<bool>,
 }
 
 pub(crate) fn validate_title(raw: &str) -> Result<String, AppError> {
@@ -149,6 +151,7 @@ impl CreateAcademicCalendarInput {
                 .classroom_ids
                 .as_deref()
                 .map_or_else(Vec::new, |ids| dedup_uuids(ids.iter().copied())),
+            is_public: self.is_public.unwrap_or(false),
         })
     }
 }
@@ -170,6 +173,7 @@ impl UpdateAcademicCalendarInput {
                 PatchField::Clear => Some(Vec::new()),
                 PatchField::Set(ids) => Some(dedup_uuids(ids.iter().copied())),
             },
+            is_public: self.is_public,
         })
     }
 }

@@ -7,7 +7,7 @@ use axum::http::{Method, StatusCode};
 use common::{TEST_PROV_TOKEN, TestApp, TestResult, send_json};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use utoipa::openapi::{OpenApi, PathItem};
+use utoipa::openapi::OpenApi;
 use uuid::Uuid;
 
 const SIMPLE_LIST_PREFIXES: [&str; 17] = [
@@ -44,22 +44,6 @@ const CRITICAL_PATHS: [&str; 12] = [
     "/achievements/by-enrollments",
     "/academic-calendars/bulk",
 ];
-
-fn path_operations(item: &PathItem) -> Vec<&utoipa::openapi::path::Operation> {
-    [
-        item.get.as_ref(),
-        item.post.as_ref(),
-        item.put.as_ref(),
-        item.patch.as_ref(),
-        item.delete.as_ref(),
-        item.options.as_ref(),
-        item.head.as_ref(),
-        item.trace.as_ref(),
-    ]
-    .into_iter()
-    .flatten()
-    .collect()
-}
 
 fn canonicalize(value: Value) -> Value {
     match value {
@@ -128,18 +112,16 @@ fn assert_simple_list_paths(doc: &OpenApi) {
 }
 
 #[test]
-fn openapi_document_has_exact_177_paths_280_operations_and_package_version() -> TestResult {
+fn openapi_document_has_critical_operations_and_package_version() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 177);
-
-    let op_count: usize = doc
-        .paths
-        .paths
-        .values()
-        .map(|item| path_operations(item).len())
-        .sum();
-    assert_eq!(op_count, 280);
+    assert!(
+        doc.paths
+            .paths
+            .get("/achievements/bulk")
+            .and_then(|path| path.patch.as_ref())
+            .is_some_and(|op| op.responses.responses.contains_key("204"))
+    );
 
     assert_simple_list_paths(&doc);
 

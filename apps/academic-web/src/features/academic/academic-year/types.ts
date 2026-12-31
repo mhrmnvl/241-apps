@@ -17,5 +17,4 @@ export interface AcademicYearColumnActions {
     callbacks: DeleteActionCallbacks,
   ) => Promise<void>
   onActivate: (academicYear: AcademicYear) => void
-  onDeactivate: (academicYear: AcademicYear) => void
 }

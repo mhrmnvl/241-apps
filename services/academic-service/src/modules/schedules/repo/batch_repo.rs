@@ -3,7 +3,7 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::batch_ta_repo::{
-    resolve_active_semester_tx, resolve_or_create_ta_tx, validate_classroom_and_slots_tx,
+    resolve_active_semester_tx, resolve_ta_tx, validate_classroom_and_slots_tx,
 };
 use super::place_repo::place_schedule_tx;
 use super::{CONFLICT_SELECT, LIVE_SCHEDULE_PREDICATE, ScheduleConflictRow};
@@ -73,7 +73,14 @@ async fn apply_lesson_tx(
     day: Day,
     lesson: BatchScheduleLessonInput,
 ) -> Result<Option<BatchOutcome>, AppError> {
-    let ta = resolve_or_create_ta_tx(tx, classroom_id, lesson.subject_id, semester_id).await?;
+    let ta = resolve_ta_tx(
+        tx,
+        classroom_id,
+        lesson.subject_id,
+        semester_id,
+        lesson.teaching_assignment_id,
+    )
+    .await?;
     if let Some(clash) = find_conflict_tx(
         tx,
         "classroom_id",

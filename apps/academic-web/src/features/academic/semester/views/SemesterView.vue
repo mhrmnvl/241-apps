@@ -28,10 +28,7 @@ const isFormOpen = ref(false)
 const isRolloverOpen = ref(false)
 const editingItem = ref<Semester | null>(null)
 const formError = ref<string | null>(null)
-const confirmAction = ref<{
-  type: 'activate' | 'deactivate'
-  item: Semester
-} | null>(null)
+const confirmAction = ref<Semester | null>(null)
 const rolloverSuggestion = ref<RolloverSuggestion | null>(null)
 
 function openForm(semester: Semester | null) {
@@ -62,10 +59,7 @@ const tableColumns = computed(() =>
     onEdit: (item) => openForm(item),
     onDelete: handleDelete,
     onActivate: (item) => {
-      confirmAction.value = { type: 'activate', item }
-    },
-    onDeactivate: (item) => {
-      confirmAction.value = { type: 'deactivate', item }
+      confirmAction.value = item
     },
   }),
 )
@@ -82,9 +76,9 @@ async function handleSubmit(values: SemesterFormValues) {
 
 async function handleConfirmAction() {
   if (!confirmAction.value) return
-  const { type, item } = confirmAction.value
-  const fresh = await semesterState.toggleSemesterStatus(type, item.id)
-  if (fresh && type === 'activate' && can('semesters.create')) {
+  const item = confirmAction.value
+  const fresh = await semesterState.activateSemester(item.id)
+  if (fresh && can('semesters.create')) {
     const activated = fresh.find((row) => row.id === item.id)
     rolloverSuggestion.value = suggestRollover(activated, fresh)
   }

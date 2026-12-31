@@ -84,6 +84,7 @@ function asStr(val: AcceptableValue): string {
         </label>
       </div>
       <Button
+        type="button"
         variant="outline"
         size="sm"
         :disabled="picked.size === 0"

@@ -1248,6 +1248,50 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_PublicTitleDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "author": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "author",
+                "category",
+                "available"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_SemesterRef": {
         "properties": {
           "data": {
@@ -2666,6 +2710,29 @@
           "total",
           "page",
           "limit"
+        ],
+        "type": "object"
+      },
+      "PublicTitleDto": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "category": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "author",
+          "category",
+          "available"
         ],
         "type": "object"
       },
@@ -4189,6 +4256,33 @@
         },
         "tags": [
           "Library Policies"
+        ]
+      }
+    },
+    "/library/public-titles": {
+      "get": {
+        "operationId": "handle_list_public_titles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_PublicTitleDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
+        "tags": [
+          "Library Catalog"
         ]
       }
     },

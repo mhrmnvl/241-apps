@@ -7,7 +7,12 @@ import {
   authSessionService,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
-import router, { adminLandingPath, portalRouteGuard, routes } from './router'
+import router, {
+  adminLandingPath,
+  portalRouteGuard,
+  redirectOldAddress,
+  routes,
+} from './router'
 import { portalScrollBehavior } from './scrollBehavior'
 
 const publicLayout = routes[0]?.component
@@ -46,13 +51,22 @@ describe('portal router, adminLandingPath, and guards', () => {
 
     const missing = instance.resolve('/tidak-ada-sama-sekali/apa-pun')
     expect(missing.name).toBe('not-found')
+    expect(instance.resolve('/explore/unknown').name).toBe('not-found')
   })
 
   it('resolves all public, admin, preview, and static page routes without :pageSlug shadowing', () => {
     const instance = createTestRouter()
 
     const publicCases: readonly [string, string][] = [
+      ['/prayer-times', 'public-prayer-times'],
       ['/', 'portal-home'],
+      ['/about', 'portal-about'],
+      ['/students', 'portal-students'],
+      ['/services', 'portal-services'],
+      ['/activities', 'portal-activities'],
+      ['/admission', 'portal-admission'],
+      ['/explore/daily', 'public-explore-daily'],
+      ['/explore/play', 'public-explore-play'],
       ['/news', 'public-news'],
       ['/news/kegiatan-siswa', 'public-news-detail'],
       ['/articles', 'public-articles'],
@@ -62,6 +76,8 @@ describe('portal router, adminLandingPath, and guards', () => {
       ['/agenda', 'public-agenda'],
       ['/agenda/rapat-orang-tua', 'public-agenda-detail'],
       ['/gallery', 'public-gallery'],
+      ['/explore', 'public-explore'],
+      ['/brochure', 'public-brochure'],
       ['/gallery/wisuda-2026', 'public-gallery-detail'],
       ['/tentang-kami', 'public-page'],
     ]
@@ -93,6 +109,27 @@ describe('portal router, adminLandingPath, and guards', () => {
       ['/admin/gallery', 'admin-gallery', 'portal-albums.read'],
       ['/admin/gallery/new', 'admin-album-new', 'portal-albums.create'],
       ['/admin/gallery/alb-1', 'admin-album-edit', 'portal-albums.update'],
+      ['/admin/stories', 'admin-stories', 'portal-stories.read'],
+      ['/admin/stories/new', 'admin-story-new', 'portal-stories.create'],
+      ['/admin/stories/x-1', 'admin-story-edit', 'portal-stories.update'],
+      ['/admin/works', 'admin-works', 'portal-works.read'],
+      ['/admin/works/new', 'admin-work-new', 'portal-works.create'],
+      ['/admin/works/x-1', 'admin-work-edit', 'portal-works.update'],
+      [
+        '/admin/employee-messages',
+        'admin-employee-messages',
+        'portal-employee-messages.read',
+      ],
+      [
+        '/admin/employee-messages/new',
+        'admin-employee-message-new',
+        'portal-employee-messages.create',
+      ],
+      [
+        '/admin/employee-messages/x-1',
+        'admin-employee-message-edit',
+        'portal-employee-messages.update',
+      ],
     ]
 
     for (const [path, expectedName, expectedPermission] of adminCases) {
@@ -111,6 +148,41 @@ describe('portal router, adminLandingPath, and guards', () => {
     for (const staticPath of ['/login', '/profile', '/dashboard']) {
       expect(instance.resolve(staticPath).name).not.toBe('public-page')
     }
+  })
+
+  it.each([
+    ['/#ekskul', '/activities#ekskul'],
+    ['/#aman', '/services#aman'],
+    ['/#struktur', '/about#struktur'],
+    ['/#tanya-jawab', '/admission#tanya-jawab'],
+    ['/#seragam', '/students#seragam'],
+    ['/students#karya', '/activities#karya'],
+    ['/explore#learn', '/explore/learn'],
+    ['/explore#memorization', '/explore/daily#memorization'],
+    ['/explore#prayer-title', '/prayer-times'],
+    ['/explore/daily#prayer-title', '/prayer-times'],
+    ['/explore#facts', '/explore/play#facts'],
+    ['/explore#passport', '/explore#passport'],
+    ['/students#unknown', '/students#unknown'],
+    ['/news#kabar', '/news#kabar'],
+  ])('leads the old address %s to %s', async (from, to) => {
+    const instance = createTestRouter()
+    instance.beforeEach(redirectOldAddress)
+    await instance.push(from)
+    expect(instance.currentRoute.value.fullPath).toBe(to)
+  })
+
+  it('stays in place when only the month of the prayer times changes', async () => {
+    const instance = createTestRouter()
+    const at = (address: string) =>
+      instance.resolve(address) as RouteLocationNormalized
+    const jump = (to: string, from: string) =>
+      portalScrollBehavior(at(to), at(from), null)
+    expect(await jump('/prayer-times?month=2027-02', '/prayer-times')).toBe(
+      false,
+    )
+    expect(await jump('/prayer-times', '/')).toEqual({ top: 0 })
+    expect(await jump('/news?page=2', '/news')).toEqual({ top: 0 })
   })
 
   it('computes adminLandingPath priority across portal permissions', () => {
@@ -219,6 +291,7 @@ describe('portalScrollBehavior', () => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
     vi.useRealTimers()
+    document.getElementById('kurikulum')?.remove()
   })
 
   it('returns savedPosition when available', async () => {
@@ -233,15 +306,16 @@ describe('portalScrollBehavior', () => {
     vi.stubGlobal('window', {
       matchMedia: vi.fn().mockReturnValue({ matches: false }),
     })
-    vi.stubGlobal('document', {
-      querySelector: vi.fn().mockReturnValue({}),
-    })
+    const section = document.createElement('section')
+    section.id = 'kurikulum'
+    section.style.scrollMarginTop = '160px'
+    document.body.append(section)
 
     const fakeRoute = { hash: '#kurikulum' } as RouteLocationNormalized
     expect(await portalScrollBehavior(fakeRoute, fakeRoute, null)).toEqual({
       el: '#kurikulum',
       behavior: 'smooth',
-      top: 80,
+      top: 160,
     })
 
     vi.stubGlobal('window', {
@@ -250,10 +324,10 @@ describe('portalScrollBehavior', () => {
     expect(await portalScrollBehavior(fakeRoute, fakeRoute, null)).toEqual({
       el: '#kurikulum',
       behavior: 'auto',
-      top: 80,
+      top: 160,
     })
 
-    const plainRoute = { hash: '' } as RouteLocationNormalized
+    const plainRoute = { hash: '', meta: {} } as RouteLocationNormalized
     expect(await portalScrollBehavior(plainRoute, plainRoute, null)).toEqual({
       top: 0,
     })
@@ -265,9 +339,10 @@ describe('portalScrollBehavior', () => {
       matchMedia: vi.fn().mockReturnValue({ matches: false }),
     })
     let ready = false
-    vi.stubGlobal('document', {
-      querySelector: vi.fn(() => (ready ? {} : null)),
-    })
+    const section = document.createElement('section')
+    vi.spyOn(document, 'querySelector').mockImplementation(() =>
+      ready ? section : null,
+    )
 
     const fakeRoute = { hash: '#kontak' } as RouteLocationNormalized
     const pending = portalScrollBehavior(fakeRoute, fakeRoute, null)
@@ -287,7 +362,7 @@ describe('portalScrollBehavior', () => {
     })
 
     for (const hash of ['#123', '#[bad']) {
-      const route = { hash } as RouteLocationNormalized
+      const route = { hash, meta: {} } as RouteLocationNormalized
       await expect(portalScrollBehavior(route, route, null)).resolves.toEqual({
         top: 0,
       })

@@ -4,24 +4,17 @@ import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@mts241alikhlash/ui/tabs'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import ProfileAboutTab from '../components/ProfileAboutTab.vue'
-import ProfileAccreditationTab from '../components/ProfileAccreditationTab.vue'
 import ProfileConfirmDialog from '../components/ProfileConfirmDialog.vue'
-import ProfileHeroTab from '../components/ProfileHeroTab.vue'
-import ProfileLiveSnapshotTab from '../components/ProfileLiveSnapshotTab.vue'
+import ProfileOutdatedAlert from '../components/ProfileOutdatedAlert.vue'
 import ProfileStatusBanner from '../components/ProfileStatusBanner.vue'
-import ProfileVisionTab from '../components/ProfileVisionTab.vue'
+import ProfileTabs from '../components/ProfileTabs.vue'
 import { useSchoolProfileForm } from '../composables/useSchoolProfileForm'
 
 const router = useRouter()
 const {
+  isOutdated,
+  loadNewest,
   canUpdate,
   profileQuery,
   busy,
@@ -40,7 +33,7 @@ const {
 
 const profileState = computed(() => profileQuery.data.value ?? null)
 const loadError = computed(() =>
-  profileQuery.isError.value
+  profileQuery.isLoadingError.value
     ? readServiceError(
         profileQuery.error.value,
         'Gagal memuat pengaturan profil madrasah.',
@@ -83,72 +76,20 @@ const loadError = computed(() =>
         @discard="askConfirm('discard')"
         @publish="askConfirm('publish')"
       />
-      <Tabs v-model="activeTab">
-        <TabsList class="flex-wrap">
-          <TabsTrigger value="hero">Hero &amp; Foto</TabsTrigger>
-          <TabsTrigger value="about">Sambutan &amp; Tentang</TabsTrigger>
-          <TabsTrigger value="vision">Visi &amp; Misi</TabsTrigger>
-          <TabsTrigger value="accreditation">
-            Akreditasi &amp; Program
-          </TabsTrigger>
-          <TabsTrigger value="live">Data Live</TabsTrigger>
-        </TabsList>
-        <TabsContent
-          v-show="activeTab === 'hero'"
-          force-mount
-          value="hero"
-        >
-          <ProfileHeroTab
-            :slides="form.values.hero.slides"
-            :disabled="!canUpdate || busy"
-            :uploaded-urls="uploadedUrls"
-            :helpers="arrayHelpers"
-            @uploaded="onUploaded"
-          />
-        </TabsContent>
-        <TabsContent
-          v-show="activeTab === 'about'"
-          force-mount
-          value="about"
-        >
-          <ProfileAboutTab
-            :principal-photo-file-id="form.values.about.principalPhotoFileId"
-            :disabled="!canUpdate || busy"
-            :uploaded-urls="uploadedUrls"
-            :helpers="arrayHelpers"
-            @uploaded="onUploaded"
-          />
-        </TabsContent>
-        <TabsContent
-          v-show="activeTab === 'vision'"
-          force-mount
-          value="vision"
-        >
-          <ProfileVisionTab
-            :missions="form.values.about.missions"
-            :disabled="!canUpdate || busy"
-            :helpers="arrayHelpers"
-          />
-        </TabsContent>
-        <TabsContent
-          v-show="activeTab === 'accreditation'"
-          force-mount
-          value="accreditation"
-        >
-          <ProfileAccreditationTab
-            :values="form.values"
-            :disabled="!canUpdate || busy"
-            :helpers="arrayHelpers"
-          />
-        </TabsContent>
-        <TabsContent
-          v-show="activeTab === 'live'"
-          force-mount
-          value="live"
-        >
-          <ProfileLiveSnapshotTab :snapshot="profileState.liveSnapshot" />
-        </TabsContent>
-      </Tabs>
+      <ProfileOutdatedAlert
+        v-if="isOutdated"
+        :disabled="busy || profileQuery.isFetching.value"
+        @load="loadNewest"
+      />
+      <ProfileTabs
+        v-model="activeTab"
+        :values="form.values"
+        :snapshot="profileState.liveSnapshot"
+        :disabled="!canUpdate || busy"
+        :uploaded-urls="uploadedUrls"
+        :helpers="arrayHelpers"
+        @uploaded="onUploaded"
+      />
     </template>
     <template
       v-if="profileState && !loadError"

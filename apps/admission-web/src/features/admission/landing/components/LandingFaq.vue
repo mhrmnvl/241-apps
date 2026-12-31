@@ -2,12 +2,9 @@
 import { ChevronDown } from '@lucide/vue'
 import { computed } from 'vue'
 import { useInView } from '../composables/useInView'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type { LandingFaqContent } from '../types'
 
-const props = withDefaults(defineProps<{ content?: LandingFaqContent }>(), {
-  content: () => LANDING_DEFAULTS.faq,
-})
+const props = defineProps<{ content: LandingFaqContent }>()
 
 const columns = computed(() => {
   const items = props.content.items

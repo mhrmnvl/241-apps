@@ -141,7 +141,9 @@ pub(crate) async fn handle_update_classroom(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Classroom deleted"),
-        (status = 404)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_delete_classroom(
@@ -150,6 +152,6 @@ pub(crate) async fn handle_delete_classroom(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["classrooms.delete"])?;
-    crud::delete(&state.pool, id).await?;
+    crud::delete(&state, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

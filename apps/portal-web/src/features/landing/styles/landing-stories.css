@@ -1,0 +1,132 @@
+.stories-section {
+  position: relative;
+  --landing-ink: var(--landing-night);
+  --landing-focus: var(--landing-blue);
+  --button-quiet-text: var(--landing-night);
+  --button-quiet-face: #ffffff;
+  background: var(--landing-paper);
+  color: var(--landing-night);
+}
+.stories-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 674fr) minmax(0, 500fr);
+  gap: clamp(1rem, 6vw, 6.5rem);
+  margin-top: 1.5rem;
+}
+.stories-layout--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stories-voices {
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 2.75rem);
+}
+.voice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control-h-md);
+  padding: 0.25rem;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.voice[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: var(--voice-middle, 2.6875rem);
+  width: 2rem;
+  height: 2rem;
+  margin-left: -1rem;
+  background: url('../assets/coretan-story-tail.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.voice[aria-pressed='true'] .voice-label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+.voice-initials {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.875rem;
+  height: 5.5rem;
+  font: 400 1.5rem/1 var(--landing-display);
+  background: url('../assets/coretan-story-student.svg') center / contain
+    no-repeat;
+}
+.voice--parent .voice-initials {
+  background-image: url('../assets/coretan-story-parent.svg');
+}
+.voice--alumni .voice-initials {
+  background-image: url('../assets/coretan-story-graduate.svg');
+}
+.story {
+  --paper-side: 0.25rem;
+  margin: 1.25rem 0 0;
+  min-height: 9rem;
+  padding: 0.5rem 0.75rem 0.25rem;
+  border: 20px solid transparent;
+  border-image: url('../assets/coretan-story-bubble.svg') 20 fill / 20px stretch;
+}
+.story-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.story figcaption {
+  gap: 0.25rem 0.75rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: 1rem;
+}
+.story-name,
+.stories-subheading {
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+}
+.stories-subheading {
+  margin: 0;
+  padding-bottom: 0.875rem;
+  background: url('../assets/marker-rule.svg') bottom / 100% 16px no-repeat;
+}
+.organization-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.stories-layout [data-slot='accordion'] {
+  --accordion-fill: url('../assets/marker-fill-white.svg');
+  --card: transparent;
+}
+@media (max-width: 1100px) {
+  .stories-voices {
+    gap: 0.5rem;
+  }
+  .voice {
+    --voice-middle: 50%;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 850px) {
+  .stories-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .voice-initials {
+    width: 3.5rem;
+    height: 4rem;
+  }
+  .story {
+    --paper-side: 0;
+    padding: 0.25rem 0 0;
+  }
+  .stories-section .landing-heading {
+    padding-right: 3.5rem;
+  }
+  .stories-section .lantern--stories {
+    top: 2.5rem;
+  }
+}

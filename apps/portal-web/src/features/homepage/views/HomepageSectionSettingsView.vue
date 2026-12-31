@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
-import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import HomepageSectionRow from '../components/HomepageSectionRow.vue'
 import {
   useHomepageSectionsQuery,

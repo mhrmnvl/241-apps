@@ -76,11 +76,13 @@ pub(crate) async fn list_paged(
          WHERE ac.deleted_at IS NULL
            AND ($1::uuid IS NULL OR ac.academic_year_id = $1)
            AND ($2::uuid IS NULL OR ac.semester_id = $2)
-           AND ($3::uuid IS NULL OR ac.type_id = $3)",
+           AND ($3::uuid IS NULL OR ac.type_id = $3)
+           AND ($4::boolean IS NULL OR ac.is_public = $4)",
     )
     .bind(filter.academic_year)
     .bind(filter.semester)
     .bind(filter.calendar_type)
+    .bind(filter.is_public)
     .fetch_one(pool)
     .await?;
 
@@ -90,13 +92,15 @@ pub(crate) async fn list_paged(
            AND ($1::uuid IS NULL OR ac.academic_year_id = $1)
            AND ($2::uuid IS NULL OR ac.semester_id = $2)
            AND ($3::uuid IS NULL OR ac.type_id = $3)
+           AND ($4::boolean IS NULL OR ac.is_public = $4)
          ORDER BY ac.start_date ASC, ac.id ASC
-         LIMIT $4 OFFSET $5"
+         LIMIT $5 OFFSET $6"
     );
     let rows: Vec<CalendarDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.academic_year)
         .bind(filter.semester)
         .bind(filter.calendar_type)
+        .bind(filter.is_public)
         .bind(page.limit)
         .bind(page.offset)
         .fetch_all(pool)

@@ -4,8 +4,11 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 pub use service_clients::academic::{
-    SchoolAcademicExtracurricularSnapshot, SchoolAcademicGradeSnapshot, SchoolAcademicSnapshot,
-    SchoolAcademicSubjectGroupSnapshot, SchoolAcademicSubjectSnapshot, SchoolAcademicYearSnapshot,
+    SchoolAcademicAchievementSnapshot, SchoolAcademicCalendarEntrySnapshot, SchoolAcademicDay,
+    SchoolAcademicDaySnapshot, SchoolAcademicExtracurricularSnapshot, SchoolAcademicGradeSnapshot,
+    SchoolAcademicScheduleSnapshot, SchoolAcademicSlotSnapshot, SchoolAcademicSnapshot,
+    SchoolAcademicSubjectGroupSnapshot, SchoolAcademicSubjectSnapshot,
+    SchoolAcademicTimetableSnapshot, SchoolAcademicYearSnapshot,
 };
 pub use service_clients::identity::{
     SchoolAddressPartsSnapshot, SchoolIdentitySnapshot, SchoolSocialMediaSnapshot,

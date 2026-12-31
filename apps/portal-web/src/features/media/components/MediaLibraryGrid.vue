@@ -96,7 +96,7 @@ const emit = defineEmits<{ select: [id: string] }>()
       v-if="withCaption"
       class="space-y-1.5"
     >
-      <Label for="media-caption">Keterangan (opsional)</Label>
+      <Label for="media-caption">Keterangan</Label>
       <Input
         id="media-caption"
         v-model="caption"

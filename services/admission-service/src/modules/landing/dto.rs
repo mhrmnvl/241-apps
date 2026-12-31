@@ -6,28 +6,59 @@ use uuid::Uuid;
 
 use super::domain::{
     LandingImagePurpose, LandingImageRow, LandingOverview, LandingPublishedSections,
+    LandingSectionKey,
+};
+use super::schemas::{
+    ClosingSection, FaqSection, HeroSection, InfoSection, LifeSection, StepsSection, StoriesSection,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub(crate) struct LandingSectionsDto {
+    #[schema(value_type = HeroSection)]
+    pub hero: Value,
+    #[schema(value_type = LifeSection)]
+    pub life: Value,
+    #[schema(value_type = InfoSection)]
+    pub info: Value,
+    #[schema(value_type = StepsSection)]
+    pub steps: Value,
+    #[schema(value_type = FaqSection)]
+    pub faq: Value,
+    #[schema(value_type = StoriesSection)]
+    pub stories: Value,
+    #[schema(value_type = ClosingSection)]
+    pub closing: Value,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct LandingPublishedDto {
-    #[schema(value_type = Option<Object>)]
+    #[serde(flatten)]
+    pub sections: LandingSectionsDto,
+    pub default_sections: Vec<LandingSectionKey>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LandingDraftSectionsDto {
+    #[schema(value_type = Option<HeroSection>)]
     pub hero: Option<Value>,
-    #[schema(value_type = Option<Object>)]
+    #[schema(value_type = Option<LifeSection>)]
     pub life: Option<Value>,
-    #[schema(value_type = Option<Object>)]
+    #[schema(value_type = Option<InfoSection>)]
     pub info: Option<Value>,
-    #[schema(value_type = Option<Object>)]
+    #[schema(value_type = Option<StepsSection>)]
     pub steps: Option<Value>,
-    #[schema(value_type = Option<Object>)]
+    #[schema(value_type = Option<FaqSection>)]
     pub faq: Option<Value>,
-    #[schema(value_type = Option<Object>)]
+    #[schema(value_type = Option<StoriesSection>)]
     pub stories: Option<Value>,
-    #[schema(value_type = Option<Object>)]
+    #[schema(value_type = Option<ClosingSection>)]
     pub closing: Option<Value>,
 }
 
-impl From<LandingPublishedSections> for LandingPublishedDto {
+impl From<LandingPublishedSections> for LandingDraftSectionsDto {
     fn from(s: LandingPublishedSections) -> Self {
         Self {
             hero: s.hero,
@@ -44,15 +75,17 @@ impl From<LandingPublishedSections> for LandingPublishedDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct LandingDraftOverviewDto {
-    pub sections: LandingPublishedDto,
+    pub sections: LandingDraftSectionsDto,
+    pub defaults: LandingSectionsDto,
     pub has_unpublished_changes: bool,
     pub published_at: Option<Timestamp>,
 }
 
-impl From<LandingOverview> for LandingDraftOverviewDto {
-    fn from(overview: LandingOverview) -> Self {
+impl LandingDraftOverviewDto {
+    pub(super) fn new(overview: LandingOverview, defaults: LandingSectionsDto) -> Self {
         Self {
-            sections: LandingPublishedDto::from(overview.sections),
+            sections: LandingDraftSectionsDto::from(overview.sections),
+            defaults,
             has_unpublished_changes: overview.has_unpublished_changes,
             published_at: overview.published_at,
         }

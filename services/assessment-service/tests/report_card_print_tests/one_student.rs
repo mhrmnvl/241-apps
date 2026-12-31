@@ -1,4 +1,3 @@
-use assessment_service::clients::academic_lookup::SubjectSummary;
 use uuid::Uuid;
 
 use crate::helpers::{
@@ -22,14 +21,6 @@ pub(crate) fn one_student() -> OneStudent {
     world.classrooms.insert(
         classroom,
         make_classroom(classroom, "7A", "Kelas 7A", grade, 7, "Kelas 7"),
-    );
-    world.subjects.insert(
-        subject,
-        SubjectSummary {
-            id: subject,
-            code: None,
-            name: "Matematika".to_owned(),
-        },
     );
     world.teaching_assignments.insert(
         assignment,

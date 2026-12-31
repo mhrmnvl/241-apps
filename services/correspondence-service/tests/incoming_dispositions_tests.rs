@@ -816,6 +816,7 @@ async fn disposition_assignee_resolution_degrades_to_manual_fallback_and_rejects
                 user_id: target_user,
                 nip: Some("19800101".to_owned()),
                 positions: vec![long_pos],
+                category_codes: Vec::new(),
             }],
             degraded: false,
         },
@@ -1191,6 +1192,7 @@ fn build_healthy_directories(
             user_id: e1_user,
             nip: Some("19850101".to_owned()),
             positions: vec!["Kepala Madrasah".to_owned()],
+            category_codes: Vec::new(),
         }],
         degraded: false,
     };

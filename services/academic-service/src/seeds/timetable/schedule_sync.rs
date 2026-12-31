@@ -145,7 +145,7 @@ pub(super) async fn sync_schedules(
         "SELECT id, employee_id, classroom_id
          FROM teaching_assignments
          WHERE deleted_at IS NULL AND semester_id = $1 AND classroom_id = ANY($2)
-         ORDER BY id ASC",
+         ORDER BY id ASC FOR SHARE",
     )
     .bind(semester_id)
     .bind(&classroom_ids)

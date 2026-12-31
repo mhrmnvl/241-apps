@@ -2,17 +2,9 @@ use jiff::Timestamp;
 use service_kit::error::AppError;
 
 use super::super::domain::SitemapEntryDto;
+use super::super::static_pages::STATIC_PAGES;
 use crate::modules::{agenda, gallery, pages, posts};
 use crate::state::PortalState;
-
-const STATIC_SITEMAP_PATHS: [&str; 6] = [
-    "/",
-    "/berita",
-    "/artikel",
-    "/pengumuman",
-    "/agenda",
-    "/galeri",
-];
 
 async fn collect_dynamic_entries(
     state: &PortalState,
@@ -65,8 +57,8 @@ pub(crate) async fn get_sitemap(state: &PortalState) -> Result<Vec<SitemapEntryD
                 .map(|entry| entry.last_modified)
                 .max()
                 .unwrap_or(now);
-            let mut all = Vec::with_capacity(STATIC_SITEMAP_PATHS.len() + dynamic.len());
-            for path in STATIC_SITEMAP_PATHS {
+            let mut all = Vec::with_capacity(STATIC_PAGES.len() + dynamic.len());
+            for (path, _) in STATIC_PAGES {
                 all.push(SitemapEntryDto {
                     path: path.to_owned(),
                     last_modified: newest,

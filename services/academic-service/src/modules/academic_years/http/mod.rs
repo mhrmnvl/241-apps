@@ -10,7 +10,9 @@ use utoipa::OpenApi;
 use crate::modules::academic_years::domain::{
     AcademicYearDto, AcademicYearSummaryDto, CreateAcademicYearInput, UpdateAcademicYearInput,
 };
-use crate::modules::academic_years::http::dto::AcademicYearIdsRequest;
+use crate::modules::academic_years::http::dto::{
+    AcademicYearIdsRequest, ActivateAcademicYearRequest,
+};
 use crate::state::AcademicState;
 
 #[derive(OpenApi)]
@@ -34,6 +36,7 @@ use crate::state::AcademicState;
         CreateAcademicYearInput,
         UpdateAcademicYearInput,
         AcademicYearIdsRequest,
+        ActivateAcademicYearRequest,
     ))
 )]
 pub(crate) struct AcademicYearsApi;

@@ -927,8 +927,8 @@ async fn mount_academic_achievements_and_subjects(server: &MockServer, ids: &Aca
     .await;
     mount_json(
         server,
-        "GET",
-        &format!("/subject-layouts/by-grade/{}", ids.grade),
+        "POST",
+        "/subject-layouts/by-subjects",
         json!([{ "subjectId": ids.subject, "parentLabel": null, "sortOrder": 1 }]),
     )
     .await;
@@ -968,7 +968,7 @@ async fn assert_academic_empty_batches(acad: &HttpAcademicLookup, sem_id: Uuid) 
     assert_eq!(acad.list_teaching_assignments(&[]).await?, Vec::new());
     assert_eq!(acad.list_schedules(&[]).await?, Vec::new());
     assert_eq!(acad.list_achievements(sem_id, &[]).await?, Vec::new());
-    assert_eq!(acad.list_subjects(&[]).await?, Vec::new());
+    assert_eq!(acad.list_subject_places(&[]).await?, Vec::new());
     assert_eq!(acad.list_classrooms(&[]).await?, Vec::new());
     assert_eq!(acad.list_semesters(&[]).await?, Vec::new());
     Ok(())
@@ -1076,8 +1076,7 @@ async fn assert_academic_refs(acad: &HttpAcademicLookup, ids: &AcademicIds) -> T
             .len(),
         1
     );
-    assert_eq!(acad.list_subject_layout(ids.grade).await?.len(), 1);
-    assert_eq!(acad.list_subjects(&[ids.subject]).await?.len(), 1);
+    assert_eq!(acad.list_subject_places(&[ids.subject]).await?.len(), 1);
     assert_eq!(acad.list_classrooms(&[ids.classroom]).await?.len(), 1);
     assert_eq!(
         acad.find_classroom(ids.classroom).await?.map(|c| c.code),

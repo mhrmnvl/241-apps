@@ -1,24 +1,16 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use admission_service::app::build_router;
-use admission_service::clients::account_provisioning::{
-    AccountLookupResult, AccountProvisioningPort, AccountSummary, ProvisionAccountInput,
-    ProvisionedAccount,
-};
-use admission_service::clients::option_lists::{OptionListKey, OptionRef};
-use admission_service::clients::reference_lookup::{
-    AcademicTimeline, GradeRef, HttpReferenceLookup, NamedRef, ReferenceLookupPort,
-};
-use admission_service::clients::region_lookup::{RegionLookupPort, RegionRef};
-use admission_service::clients::student_enrollment::{
-    EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort, StudentNis,
-};
+use admission_service::clients::account_provisioning::AccountProvisioningPort;
+use admission_service::clients::reference_lookup::{HttpReferenceLookup, ReferenceLookupPort};
+use admission_service::clients::region_lookup::RegionLookupPort;
 use admission_service::openapi::build_openapi_document;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::state::AdmissionState;
-use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
@@ -35,6 +27,8 @@ use tower::ServiceExt;
 use uuid::Uuid;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
+
+use common::StubPlatform;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -114,83 +108,6 @@ impl AuditLogClient for RecordingAudit {
             guard.push(entry);
             Ok(())
         })
-    }
-}
-
-struct StubPlatform;
-
-#[async_trait]
-impl AccountProvisioningPort for StubPlatform {
-    async fn provision(&self, _: &ProvisionAccountInput) -> Result<ProvisionedAccount, AppError> {
-        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
-    }
-    async fn deprovision(&self, _: Uuid) -> Result<(), AppError> {
-        Ok(())
-    }
-    async fn lookup(&self, _: &str) -> Result<AccountLookupResult, AppError> {
-        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
-    }
-    async fn find_summary(&self, _: Uuid) -> Result<Option<AccountSummary>, AppError> {
-        Ok(None)
-    }
-}
-
-#[async_trait]
-impl ReferenceLookupPort for StubPlatform {
-    async fn list_academic_years(&self, _: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn first_semester_of(&self, _: Uuid) -> Result<Option<AcademicTimeline>, AppError> {
-        Ok(None)
-    }
-    async fn list_occupations(&self, _: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn list_educations(&self, _: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn list_religions(&self, _: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn active_religions(&self) -> Result<Vec<OptionRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn active_grades(&self) -> Result<Vec<GradeRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn list_grades(&self, _: &[Uuid]) -> Result<Vec<GradeRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn active_options(&self, _: OptionListKey) -> Result<Vec<OptionRef>, AppError> {
-        Ok(Vec::new())
-    }
-    async fn options_by_ids(
-        &self,
-        _: OptionListKey,
-        _: &[Uuid],
-    ) -> Result<Vec<OptionRef>, AppError> {
-        Ok(Vec::new())
-    }
-}
-
-#[async_trait]
-impl RegionLookupPort for StubPlatform {
-    async fn by_codes(&self, _: &[String]) -> Result<Vec<RegionRef>, AppError> {
-        Ok(Vec::new())
-    }
-}
-
-#[async_trait]
-impl StudentEnrollmentPort for StubPlatform {
-    async fn enroll(
-        &self,
-        _: &EnrollStudentPayload,
-        _: &str,
-    ) -> Result<EnrollStudentResult, AppError> {
-        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
-    }
-    async fn save_nis(&self, _: &[StudentNis], _: &str) -> Result<Vec<Uuid>, AppError> {
-        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 }
 

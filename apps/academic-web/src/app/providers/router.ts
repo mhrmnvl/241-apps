@@ -28,7 +28,6 @@ import { studentRoutes } from '@/features/academic/student'
 import { studentGraduationRoutes } from '@/features/academic/student-graduation'
 import { studentParentRoutes } from '@/features/academic/student-parent'
 import { subjectRoutes } from '@/features/academic/subject'
-import { subjectLayoutRoutes } from '@/features/academic/subject-layout'
 import { teachingAssignmentRoutes } from '@/features/academic/teaching-assignment'
 import { timeSlotRoutes } from '@/features/academic/time-slot'
 import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
@@ -63,7 +62,6 @@ export const routes: RouteRecordRaw[] = [
     ...curriculumRoutes,
     ...curriculumSubjectRoutes,
     ...subjectRoutes,
-    ...subjectLayoutRoutes,
     ...teachingAssignmentRoutes,
     ...timeSlotRoutes,
     ...lessonRoutes,

@@ -69,6 +69,7 @@ fn resolve_update(
         end_time,
         description: validated.description,
         classroom_ids: validated.classroom_ids,
+        is_public: validated.is_public,
     })
 }
 

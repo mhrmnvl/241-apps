@@ -4,8 +4,10 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::catalog::domain::{BookTitle, normalize_optional, require_non_empty};
-use crate::modules::catalog::dto::{CreateTitleInput, ListTitlesFilter, UpdateTitleInput};
-use crate::modules::catalog::repo::{category_repo, title_commands, title_queries};
+use crate::modules::catalog::dto::{
+    CreateTitleInput, ListTitlesFilter, PublicTitleDto, UpdateTitleInput,
+};
+use crate::modules::catalog::repo::{category_repo, public_titles, title_commands, title_queries};
 
 #[derive(Debug, Clone)]
 pub struct PagedTitles {
@@ -20,6 +22,10 @@ pub async fn list_titles(
 ) -> Result<PagedTitles, AppError> {
     let (items, total) = title_queries::list_paged(pool, filter, page).await?;
     Ok(PagedTitles { items, total })
+}
+
+pub(crate) async fn list_public_titles(pool: &PgPool) -> Result<Vec<PublicTitleDto>, AppError> {
+    public_titles::list_newest(pool).await
 }
 
 pub async fn get_title(pool: &PgPool, id: Uuid) -> Result<BookTitle, AppError> {

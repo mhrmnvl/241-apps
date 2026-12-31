@@ -359,10 +359,12 @@ async fn create_set_score_and_delete(
     assert_eq!(st_ps, StatusCode::OK);
     let (st_del, _) = app.bearer(Method::DELETE, &uri, "admin", None).await?;
     assert_eq!(st_del, StatusCode::NO_CONTENT);
-    let (st_del_again, _) = app.bearer(Method::DELETE, &uri, "admin", None).await?;
-    assert_eq!(st_del_again, StatusCode::NOT_FOUND);
-    let (st_gone, _) = app.bearer(Method::GET, &uri, "read", None).await?;
-    assert_eq!(st_gone, StatusCode::NOT_FOUND);
+    for method in [Method::DELETE, Method::GET] {
+        assert_eq!(
+            app.bearer(method, &uri, "admin", None).await?.0,
+            StatusCode::NOT_FOUND
+        );
+    }
     Ok(ta_c2_id)
 }
 
@@ -411,8 +413,12 @@ async fn teaching_assignments_multi_create_restore_resets_passing_score_and_all_
     );
     assert_dto_relations(&body_first["data"]["created"][0]);
 
+    sqlx::query(
+        "UPDATE semesters SET is_active = false, start_date = DATE '2999-07-01', end_date = NULL",
+    )
+    .execute(&pool)
+    .await?;
     let ta_c2_id = create_set_score_and_delete(&app, emp1, c2, subj1, sem_active).await?;
-
     let (st_multi, body_multi) = app
         .bearer(
             Method::POST,
@@ -442,18 +448,9 @@ async fn teaching_assignments_multi_create_restore_resets_passing_score_and_all_
         )
     );
 
+    let again = json!({ "employeeId":emp1, "classroomIds":[c1,c2], "subjectId":subj1, "semesterId":sem_active });
     let (st_all_skip, _) = app
-        .bearer(
-            Method::POST,
-            "/teaching-assignments",
-            "admin",
-            Some(json!({
-                "employeeId": emp1,
-                "classroomIds": [c1, c2],
-                "subjectId": subj1,
-                "semesterId": sem_active
-            })),
-        )
+        .bearer(Method::POST, "/teaching-assignments", "admin", Some(again))
         .await?;
     assert_eq!(st_all_skip, StatusCode::CONFLICT);
 
@@ -471,6 +468,10 @@ async fn teaching_assignments_multi_create_restore_resets_passing_score_and_all_
         )
         .await?;
     assert_eq!(st_y2, StatusCode::CREATED);
+    sqlx::query("UPDATE semesters SET is_active=true WHERE id=$1")
+        .bind(sem_active)
+        .execute(&pool)
+        .await?;
     assert_list_ordering_and_filters(&app, c1, c2, c3, sem_y2, ta1).await?;
 
     sqlx::query("UPDATE semesters SET is_active = false")

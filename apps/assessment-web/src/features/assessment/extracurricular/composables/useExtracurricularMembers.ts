@@ -22,9 +22,11 @@ export function useExtracurricularMembers(options: {
   const memberIds = ref(new Set<string>())
   const classroomId = ref('')
   const picked = ref(new Set<string>())
-  const loading = ref(false)
+  const initialIds = ref<string[]>()
+  const attempt = ref(0)
   const saving = ref(false)
   const loadError = ref<string | null>(null)
+  const loading = computed(() => !initialIds.value && !loadError.value)
 
   const byId = computed(() => new Map(enrollments.value.map((e) => [e.id, e])))
   const classrooms = computed(() =>
@@ -65,35 +67,40 @@ export function useExtracurricularMembers(options: {
   )
 
   watch(
-    options.open,
-    async (isOpen) => {
-      const current = options.item.value
-      if (!isOpen || !current) return
-      classroomId.value = ''
-      picked.value = new Set()
+    [
+      options.open,
+      () => options.item.value?.id,
+      options.semesterId,
+      canReadEnrollments,
+      attempt,
+    ],
+    async ([isOpen, clubId, semesterId, allowed], _, onCleanup) => {
+      initialIds.value = undefined
       loadError.value = null
-      if (!canReadEnrollments.value) {
-        enrollments.value = []
-        memberIds.value = new Set()
-        return
-      }
-      loading.value = true
+      classroomId.value = ''
+      picked.value.clear()
+      memberIds.value.clear()
+      enrollments.value = []
+      if (!isOpen || !clubId || !semesterId || !allowed) return
+      let current = true
+      onCleanup(() => {
+        current = false
+      })
       try {
         const [roster, enrolled] = await Promise.all([
-          extracurricularApi.members(current.id, options.semesterId.value),
-          studentEnrollmentApi.listAll({
-            semesterId: options.semesterId.value,
-          }),
+          extracurricularApi.members(clubId, semesterId),
+          studentEnrollmentApi.listAll({ semesterId }),
         ])
+        if (!current) return
+        initialIds.value = roster
         memberIds.value = new Set(roster)
         enrollments.value = enrolled
       } catch (error: unknown) {
+        if (!current) return
         loadError.value = readServiceError(
           error,
           'Gagal memuat daftar anggota ekstrakurikuler.',
         )
-      } finally {
-        loading.value = false
       }
     },
     { immediate: true },
@@ -123,13 +130,20 @@ export function useExtracurricularMembers(options: {
 
   async function save() {
     const current = options.item.value
-    if (!current || !canReadEnrollments.value) return
+    if (
+      !current ||
+      !initialIds.value ||
+      saving.value ||
+      !canReadEnrollments.value
+    )
+      return
     saving.value = true
     try {
       await extracurricularApi.saveMembers(
         current.id,
         options.semesterId.value,
         [...memberIds.value],
+        initialIds.value,
       )
       toast.success('Anggota disimpan.')
       options.onSaved()
@@ -151,6 +165,9 @@ export function useExtracurricularMembers(options: {
     loading,
     saving,
     loadError,
+    retry: () => {
+      attempt.value++
+    },
     classroomCode,
     nameOf,
     toggle,

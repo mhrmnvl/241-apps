@@ -2,8 +2,7 @@ use jiff::Timestamp;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::gc;
-use crate::modules::landing::domain::build_overview;
+use super::{gc, get_landing};
 use crate::modules::landing::dto::LandingDraftOverviewDto;
 use crate::modules::landing::repo;
 use crate::state::AdmissionState;
@@ -26,6 +25,5 @@ pub(in crate::modules::landing) async fn execute(
     )
     .await;
 
-    let rows = repo::sections::find_all_sections(&state.pool).await?;
-    Ok(LandingDraftOverviewDto::from(build_overview(&rows)))
+    get_landing::draft(state).await
 }

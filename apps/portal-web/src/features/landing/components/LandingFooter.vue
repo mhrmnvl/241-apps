@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import { ssoService } from '@mts241alikhlash/platform/auth'
 import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ssoService } from '@mts241alikhlash/platform/auth'
+import { SITE_PAGES } from '../data/landingSections'
 import type { PublicNavItem, SchoolIdentitySnapshot } from '../types'
 import {
   ADMISSION_URL,
   formatIdentityAddress,
   normalizePublicHref,
 } from '../utils/publicLinks'
+import { schoolNameLines } from '../utils/unbroken'
 
 const props = withDefaults(
   defineProps<{
@@ -22,15 +24,26 @@ const props = withDefaults(
 )
 
 const currentYear = currentYearWib()
-const addressText = computed(() => formatIdentityAddress(props.identity))
+const details = computed(() => {
+  const { nsm, npsn, phone, email } = props.identity ?? {}
+  return [
+    { label: 'NSM', text: nsm },
+    { label: 'NPSN', text: npsn },
+    { label: 'Alamat', text: formatIdentityAddress(props.identity) },
+    { label: 'Telepon', text: phone, href: `tel:${phone}` },
+    { label: 'Surel', text: email, href: `mailto:${email}` },
+  ].filter(({ text }) => text)
+})
 
 const defaultNav = [
   { label: 'Beranda', to: '/' },
+  ...SITE_PAGES.map(({ label, href }) => ({ label, to: href })),
   { label: 'Berita', to: '/news' },
   { label: 'Artikel', to: '/articles' },
   { label: 'Pengumuman', to: '/announcements' },
   { label: 'Agenda', to: '/agenda' },
   { label: 'Galeri', to: '/gallery' },
+  { label: 'Ruang jelajah', to: '/explore' },
 ]
 
 const defaultHrefSet = new Set(defaultNav.map((item) => item.to))
@@ -51,53 +64,53 @@ const extraNav = computed(() =>
       <div class="footer-grid">
         <div class="footer-brand-col">
           <div class="footer-brand-head">
-            <img
-              src="/logo.webp"
-              alt="Logo MTs Persis 241 Al-Ikhlash"
-              width="40"
-              height="40"
-              loading="lazy"
-              class="footer-logo"
-            />
-            <div>
-              <p class="footer-brand-name">
-                {{ identity?.name ?? 'MTs Persis 241 Al-Ikhlash' }}
-              </p>
-              <p
-                v-if="identity?.nsm || identity?.npsn"
-                class="footer-brand-ids"
-              >
-                <span v-if="identity?.nsm">NSM {{ identity.nsm }}</span>
-                <span v-if="identity?.nsm && identity?.npsn"> · </span>
-                <span v-if="identity?.npsn">NPSN {{ identity.npsn }}</span>
-              </p>
-            </div>
+            <span class="footer-plate">
+              <img
+                src="/logo.webp"
+                alt="Logo MTs Persis 241 Al-Ikhlash"
+                width="40"
+                height="40"
+                loading="lazy"
+                class="footer-logo"
+              />
+            </span>
+            <p class="footer-brand-name">
+              {{
+                schoolNameLines(identity?.name ?? 'MTs Persis 241 Al-Ikhlash')
+              }}
+            </p>
           </div>
-          <p
-            v-if="addressText"
-            class="footer-address"
+          <dl
+            v-if="details.length"
+            class="footer-details"
           >
-            {{ addressText }}
-          </p>
-          <p
-            v-if="identity?.phone || identity?.email"
-            class="footer-contact-meta"
-          >
-            <span v-if="identity?.phone">{{ identity.phone }}</span>
-            <span v-if="identity?.phone && identity?.email"> · </span>
-            <span v-if="identity?.email">{{ identity.email }}</span>
-          </p>
+            <div
+              v-for="{ label, text, href } in details"
+              :key="label"
+            >
+              <dt>{{ label }}</dt>
+              <dd>
+                <a
+                  v-if="href"
+                  class="footer-link"
+                  :href="href"
+                  >{{ text }}</a
+                >
+                <template v-else>{{ text }}</template>
+              </dd>
+            </div>
+          </dl>
         </div>
 
         <nav
           aria-labelledby="footer-nav-heading"
-          class="footer-col"
+          class="footer-col footer-pages"
         >
           <h2
             id="footer-nav-heading"
             class="footer-col-heading"
           >
-            Navigasi Halaman
+            Halaman
           </h2>
           <ul class="footer-link-list">
             <li
@@ -137,13 +150,13 @@ const extraNav = computed(() =>
 
         <nav
           aria-labelledby="footer-services-heading"
-          class="footer-col"
+          class="footer-col footer-services"
         >
           <h2
             id="footer-services-heading"
             class="footer-col-heading"
           >
-            Layanan 241 Apps
+            Layanan daring
           </h2>
           <ul class="footer-link-list">
             <li>
@@ -153,7 +166,7 @@ const extraNav = computed(() =>
                 rel="noopener noreferrer"
                 class="footer-link"
               >
-                Penerimaan Siswa Baru (PPDB)
+                Daftar PPDB
               </a>
             </li>
             <li>
@@ -161,7 +174,7 @@ const extraNav = computed(() =>
                 :href="ssoService.accountsUrl('/')"
                 class="footer-link"
               >
-                Portal Staf (Akun)
+                Portal staf
               </a>
             </li>
           </ul>

@@ -67,6 +67,7 @@ const sampleClassScores: ClassFinalScoresDto = {
     name: 'MTs Persis 241',
     addressLines: ['Garut'],
   },
+  subjectPlacements: [],
   subjects: [firstSubject],
 }
 

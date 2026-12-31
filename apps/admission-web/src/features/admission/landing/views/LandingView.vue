@@ -14,6 +14,7 @@ import LandingPpdbShowcase from '../components/LandingPpdbShowcase.vue'
 import LandingRequirements from '../components/LandingRequirements.vue'
 import LandingStories from '../components/LandingStories.vue'
 import LandingWaveSection from '../components/LandingWaveSection.vue'
+import { useCommunityStories } from '../composables/useCommunityStories'
 import { useLandingContent } from '../composables/useLandingContent'
 import { usePublicAdmission } from '../composables/usePublicAdmission'
 
@@ -27,6 +28,9 @@ const router = useRouter()
 const landing = useLandingContent(props.mode)
 const content = landing.content
 const admission = usePublicAdmission()
+const showInfo = computed(() => !!content.value?.info.posters.length)
+const stories = useCommunityStories()
+const showStories = computed(() => stories.value.length > 0)
 const primaryWave = computed(() => admission.waves.value[0] ?? null)
 
 onMounted(() => {
@@ -57,9 +61,9 @@ onMounted(() => {
 
     <LandingNavbar
       :ready="landing.ready.value"
-      :show-info="content.info.posters.length > 0"
+      :show-info="showInfo"
       :show-downloads="admission.downloads.value.length > 0"
-      :show-stories="content.stories.items.length > 0"
+      :show-stories="showStories"
     />
 
     <main
@@ -67,15 +71,30 @@ onMounted(() => {
       tabindex="-1"
     >
       <p
-        v-if="landing.ready.value && landing.error.value"
+        v-if="landing.error.value && mode === 'draft'"
         data-test="draft-error"
         role="alert"
         class="mx-auto max-w-xl p-8 text-center text-sm text-destructive"
       >
         Pratinjau draf gagal dimuat. Kembali ke pengaturan, lalu coba lagi.
       </p>
+      <div
+        v-else-if="landing.error.value"
+        data-test="landing-error"
+        role="alert"
+        class="border-y border-warning/30 bg-warning-soft p-4 text-center text-sm text-warning"
+      >
+        Halaman ini belum dapat dimuat. Silakan coba kembali.
+        <button
+          type="button"
+          class="ml-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+          @click="landing.refetch()"
+        >
+          Coba lagi
+        </button>
+      </div>
 
-      <template v-else-if="landing.ready.value">
+      <template v-else-if="content">
         <LandingHero
           :content="content.hero"
           :error="admission.hasError.value"
@@ -136,7 +155,11 @@ onMounted(() => {
           v-else
           :downloads="admission.downloads.value"
         />
-        <LandingStories :content="content.stories" />
+        <LandingStories
+          v-if="showStories"
+          :content="content.stories"
+          :stories="stories"
+        />
         <LandingFaq
           id="faq"
           :content="content.faq"
@@ -146,9 +169,9 @@ onMounted(() => {
     </main>
 
     <LandingFooter
-      :show-info="content.info.posters.length > 0"
+      :show-info="showInfo"
       :show-downloads="admission.downloads.value.length > 0"
-      :show-stories="content.stories.items.length > 0"
+      :show-stories="showStories"
     />
   </div>
 </template>

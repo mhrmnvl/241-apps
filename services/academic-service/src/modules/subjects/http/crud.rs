@@ -112,7 +112,8 @@ pub(crate) async fn handle_update_subject(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Subject deleted"),
-        (status = 404)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_subject(

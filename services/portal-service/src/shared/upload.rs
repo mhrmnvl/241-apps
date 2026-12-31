@@ -131,7 +131,7 @@ pub fn build_storage_key(app_key: AppKey, category_name: Option<&str>, filename:
     format!("{}/files/{folder}/{final_file}", app_key.as_lower())
 }
 
-pub fn sanitize_image_mime(mime: &str) -> &'static str {
+pub fn sanitize_media_mime(mime: &str) -> &'static str {
     let base = mime
         .split(';')
         .next()
@@ -143,12 +143,13 @@ pub fn sanitize_image_mime(mime: &str) -> &'static str {
         "image/png" => "image/png",
         "image/webp" => "image/webp",
         "image/gif" => "image/gif",
+        "application/pdf" => "application/pdf",
         _ => "application/octet-stream",
     }
 }
 
-pub fn inline_image_response(bytes: Vec<u8>, mime: &str) -> Response {
-    let safe_mime = sanitize_image_mime(mime);
+pub fn inline_media_response(bytes: Vec<u8>, mime: &str) -> Response {
+    let safe_mime = sanitize_media_mime(mime);
     let content_length = HeaderValue::from_str(&bytes.len().to_string())
         .unwrap_or_else(|_| HeaderValue::from_static("0"));
     (

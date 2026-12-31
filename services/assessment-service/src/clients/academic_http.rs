@@ -6,8 +6,8 @@ use uuid::Uuid;
 use super::academic_lookup::{
     AcademicLookupPort, AcademicSettingSummary, ClassroomDetail, ExtracurricularRoster,
     HomeroomSupervisor, LessonScope, PassingScoreQuery, ResolvedPassingScore, ScheduleRef,
-    SemesterContext, StudentAchievement, SubjectPlacementRef, SubjectSummary, SupervisedClassroom,
-    TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
+    SemesterContext, StudentAchievement, SubjectPlacementRef, SupervisedClassroom,
+    TeachingAssignmentDetail, TeachingLoad, TimetableLesson, UnscheduledAssignment,
 };
 
 #[async_trait]
@@ -21,6 +21,36 @@ impl AcademicLookupPort for AcademicClient {
         queries: &[PassingScoreQuery],
     ) -> Result<Vec<ResolvedPassingScore>, AppError> {
         self.passing_scores(queries).await
+    }
+
+    async fn semesters_for_cleanup(&self) -> Result<Vec<SemesterContext>, AppError> {
+        self.semesters().await
+    }
+
+    async fn unscheduled_assignments(
+        &self,
+        semester_id: Uuid,
+    ) -> Result<Vec<UnscheduledAssignment>, AppError> {
+        Self::unscheduled_assignments(self, semester_id).await
+    }
+
+    async fn remove_empty_assignment(
+        &self,
+        id: Uuid,
+        classroom_id: Uuid,
+        semester_id: Uuid,
+        version: &str,
+        has_other_assignment: bool,
+    ) -> Result<bool, AppError> {
+        Self::remove_empty_assignment(
+            self,
+            id,
+            classroom_id,
+            semester_id,
+            version,
+            has_other_assignment,
+        )
+        .await
     }
 
     async fn teaching_assignment_exists(&self, id: Uuid) -> Result<bool, AppError> {
@@ -152,15 +182,11 @@ impl AcademicLookupPort for AcademicClient {
         self.achievements(semester_id, enrollment_ids).await
     }
 
-    async fn list_subject_layout(
+    async fn list_subject_places(
         &self,
-        grade_id: Uuid,
+        ids: &[Uuid],
     ) -> Result<Vec<SubjectPlacementRef>, AppError> {
-        self.subject_layout(grade_id).await
-    }
-
-    async fn list_subjects(&self, ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError> {
-        self.subjects_by_ids(ids).await
+        self.subject_places(ids).await
     }
 
     async fn list_classrooms(&self, ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError> {

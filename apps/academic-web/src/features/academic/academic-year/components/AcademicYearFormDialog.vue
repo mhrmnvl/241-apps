@@ -5,8 +5,6 @@ import { AlertCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
-import { Switch } from '@mts241alikhlash/ui/switch'
 import {
   academicYearFormSchema,
   initialAcademicYearFormValues,
@@ -33,7 +31,7 @@ const showConfirmAlert = ref(false)
 const pendingValues = ref<AcademicYearFormValues | null>(null)
 const isEditing = computed(() => Boolean(props.editData))
 
-const { values, handleSubmit, resetForm, setFieldValue } = useForm({
+const { handleSubmit, resetForm } = useForm({
   validationSchema: academicYearFormSchema,
   initialValues: initialAcademicYearFormValues(),
 })
@@ -108,17 +106,12 @@ function confirmSave() {
       </FormControl>
     </FloatingField>
 
-    <div class="flex items-center justify-between rounded-md border px-3 py-2">
-      <Label for="academic-year-is-active">
-        Status ({{ values.isActive ? 'Aktif' : 'Nonaktif' }})
-      </Label>
-      <Switch
-        id="academic-year-is-active"
-        :model-value="Boolean(values.isActive)"
-        :disabled="submitting"
-        @update:model-value="(val: boolean) => setFieldValue('isActive', val)"
-      />
-    </div>
+    <p
+      v-if="!isEditing"
+      class="text-sm"
+    >
+      Tahun ajaran baru belum aktif. Buat semester dulu, lalu pilih Aktifkan.
+    </p>
 
     <Alert
       v-if="errorMessage"

@@ -86,6 +86,7 @@ describe('ScoreExportView & parseAttachmentFilename', () => {
           semesterId: 'sem-1',
           employeeId: 'emp-1',
           passingScore: 75,
+          canChangeScope: false,
           subject: { id: 'sub-1', name: 'Matematika', code: 'MTK' },
           semester: {
             id: 'sem-1',

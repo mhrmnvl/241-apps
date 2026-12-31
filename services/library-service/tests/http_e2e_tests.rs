@@ -25,6 +25,9 @@ use uuid::Uuid;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
+#[path = "http_e2e_tests/public_titles.rs"]
+mod public_titles;
+
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::Error>> {
@@ -85,8 +88,7 @@ async fn send_json(
     let resp = app.clone().oneshot(req.body(payload)?).await?;
     let status = resp.status();
     let bytes = to_bytes(resp.into_body(), 1024 * 1024).await?;
-    let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
-    Ok((status, parsed))
+    Ok((status, serde_json::from_slice(&bytes).unwrap_or_default()))
 }
 
 async fn mount_identity(server: &MockServer, user_id: Uuid, roles: &[&str], perms: &[&str]) {

@@ -175,7 +175,8 @@ pub(crate) async fn handle_update_teaching_assignment(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Teaching assignment deleted"),
-        (status = 404)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_teaching_assignment(

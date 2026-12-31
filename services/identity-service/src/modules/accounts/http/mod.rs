@@ -2,7 +2,7 @@ pub mod handlers;
 pub mod lifecycle_handlers;
 
 use axum::Router;
-use axum::routing::{get, patch, post};
+use axum::routing::{delete, get, patch, post};
 
 use crate::state::IdentityState;
 
@@ -16,6 +16,10 @@ pub fn router() -> Router<IdentityState> {
             get(lifecycle_handlers::handle_get_one)
                 .patch(lifecycle_handlers::handle_set_active)
                 .delete(lifecycle_handlers::handle_deprovision),
+        )
+        .route(
+            "/accounts/{userId}/take-back",
+            delete(lifecycle_handlers::handle_take_back),
         )
         .route(
             "/accounts/{userId}/profile",

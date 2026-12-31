@@ -1,0 +1,238 @@
+.play-section {
+  background: var(--landing-night);
+  color: white;
+  --landing-focus: var(--landing-saffron);
+}
+
+.play-section .section-lead {
+  color: inherit;
+}
+
+.play-introduction {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem clamp(1.5rem, 5vw, 4rem);
+}
+
+.play-lantern {
+  padding-left: 3.875rem;
+  background: url('../assets/coretan-play-lantern.svg') left center / 2.75rem
+    auto no-repeat;
+}
+
+.play-lantern [data-slot='button'] {
+  color: inherit;
+  min-height: var(--control-h-md);
+}
+
+.play-hint {
+  margin: 0;
+  font-weight: 500;
+}
+
+.play-layout {
+  gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.play-layout > [data-slot='card'] {
+  min-width: 0;
+}
+
+.play-layout > [data-slot='card']:first-child {
+  --card-fill: url('../assets/marker-fill-paper.svg');
+  color: var(--landing-night);
+  --landing-focus: var(--landing-blue);
+}
+
+.play-layout > [data-slot='card']:last-child {
+  color: white;
+  padding: 0;
+}
+
+.play-layout > [data-slot='card']:last-child::before {
+  content: none;
+}
+
+.landing-page-shell .play-section .play-layout > [data-slot='card']::after {
+  content: none;
+}
+
+.play-layout
+  > [data-slot='card']:last-child
+  > :is([data-slot='card-header'], [data-slot='card-content']) {
+  padding-inline: 0;
+}
+
+.game-state {
+  margin: 0;
+  font-size: 1rem;
+  color: inherit;
+}
+
+.quiz-question {
+  margin: 0;
+  font: 400 var(--type-inside)/1.25 var(--landing-display);
+}
+
+.quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.125rem, 3vw, 2.5rem);
+  width: 100%;
+}
+
+.quiz-choices .landing-option {
+  justify-content: center;
+  font-size: var(--type-control);
+  --button-quiet-face: white;
+}
+
+.quiz-result:empty {
+  display: none;
+}
+
+.quiz-result p {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.quiz-result .quiz-score {
+  font: 400 2.5rem/1.1 var(--landing-display);
+}
+
+.memory-grid {
+  list-style: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.play-section .memory-card {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 2.75rem;
+  min-height: var(--control-h-md);
+  aspect-ratio: 1;
+  cursor: pointer;
+  --marker-frame: url('../assets/marker-white.svg');
+  --marker-offset: 0px;
+  color: var(--landing-night);
+}
+
+.play-section .memory-card::before {
+  background: url('../assets/coretan-memory-back.svg') center / contain
+    no-repeat var(--landing-blue);
+}
+
+.play-section .memory-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 18px solid transparent;
+  border-image: var(--marker-frame) 24 / 18px / 3px stretch;
+  pointer-events: none;
+}
+
+.play-section .memory-card--open::before {
+  background: white;
+}
+
+.play-section .memory-card--found {
+  --marker-frame: url('../assets/marker-gold.svg');
+}
+
+.play-section .memory-card--found::before {
+  background: var(--landing-saffron-light);
+}
+
+.memory-card svg {
+  width: 50%;
+  height: 50%;
+}
+
+@media (min-width: 900px) {
+  .play-layout,
+  .play-introduction {
+    grid-template-columns: minmax(0, 602fr) minmax(0, 576fr);
+  }
+
+  .memory-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.play-layout > [data-slot='card'] {
+  position: relative;
+}
+
+.play-layout
+  > [data-slot='card']:last-child
+  > [data-slot='card-content']
+  > [data-slot='button'] {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  --marker-frame: url('../assets/marker-white.svg');
+  --button-face: var(--landing-saffron-light);
+  --button-text: var(--landing-night);
+}
+
+.play-layout > [data-slot='card']:last-child > [data-slot='card-header'],
+.play-layout > [data-slot='card']:last-child .game-state {
+  padding-right: 8.5rem;
+}
+
+@media (min-width: 360px) {
+  .play-layout > [data-slot='card']:first-child .game-state {
+    position: absolute;
+    top: clamp(1.25rem, 2.4vw, 2rem);
+    right: clamp(1.25rem, 2.4vw, 2rem);
+    font-weight: 600;
+  }
+}
+
+.landing-page-shell .play-section .landing-right {
+  opacity: 1;
+}
+
+@media (max-width: 469px) {
+  .play-section .play-layout > [data-slot='card']:last-child .game-state {
+    padding-right: 10.5rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .play-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .play-section .play-introduction {
+    display: contents;
+  }
+
+  .play-layout {
+    grid-row: 2;
+    margin-top: 0;
+  }
+}
+
+.landing-page-shell .play-section [data-slot='card-title'] {
+  font-size: var(--type-inside-small);
+}
+
+.play-section .play-layout > [data-slot='card']:last-child {
+  gap: 0.25rem;
+}
+
+.play-section .memory-grid {
+  margin-top: 0.25rem;
+}

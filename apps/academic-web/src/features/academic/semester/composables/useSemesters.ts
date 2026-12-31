@@ -81,11 +81,6 @@ export function useSemesters() {
     onSuccess: invalidateSemesters,
   })
 
-  const deactivateMutation = useMutation({
-    mutationFn: (id: string) => semesterApi.deactivate(id),
-    onSuccess: invalidateSemesters,
-  })
-
   const rolloverMutation = useMutation({
     mutationFn: (payload: RolloverSemesterPayload) =>
       semesterApi.rollover(payload),
@@ -118,29 +113,14 @@ export function useSemesters() {
     }
   }
 
-  async function toggleSemesterStatus(
-    type: 'activate' | 'deactivate',
-    id: string,
-  ): Promise<Semester[] | null> {
+  async function activateSemester(id: string): Promise<Semester[] | null> {
     try {
-      if (type === 'activate') {
-        await activateMutation.mutateAsync(id)
-        toast.success('Semester berhasil diaktifkan.')
-      } else {
-        await deactivateMutation.mutateAsync(id)
-        toast.success('Semester berhasil dinonaktifkan.')
-      }
+      await activateMutation.mutateAsync(id)
+      toast.success('Semester berhasil diaktifkan.')
       const fresh = await semestersQuery.refetch()
       return fresh.data ?? semestersQuery.data.value ?? []
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(
-          error,
-          type === 'activate'
-            ? 'Gagal mengaktifkan semester.'
-            : 'Gagal menonaktifkan semester.',
-        ),
-      )
+      toast.error(readServiceError(error, 'Gagal mengaktifkan semester.'))
       return null
     }
   }
@@ -169,10 +149,7 @@ export function useSemesters() {
     isError: computed(() => semestersQuery.isError.value),
     isFetching: computed(() => semestersQuery.isFetching.value),
     isSaving: computed(() => saveMutation.isPending.value),
-    isToggling: computed(
-      () =>
-        activateMutation.isPending.value || deactivateMutation.isPending.value,
-    ),
+    isToggling: activateMutation.isPending,
     isRollingOver: computed(() => rolloverMutation.isPending.value),
     rolloverSummary,
     clearRolloverSummary: () => {
@@ -181,7 +158,7 @@ export function useSemesters() {
     refetch: () => semestersQuery.refetch(),
     saveSemester,
     deleteSemester,
-    toggleSemesterStatus,
+    activateSemester,
     rolloverSemester,
   }
 }

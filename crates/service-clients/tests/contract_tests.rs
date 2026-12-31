@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use contract::{Provider, TestResult, read_contract};
 use jiff::Timestamp;
+use reqwest::StatusCode;
 use serde_json::{Value, json};
 use service_clients::admission::{
     AdmissionClient, AdmissionPaymentStatus, AdmissionPaymentsQuery, AdmissionSearchQuery,
@@ -12,8 +13,11 @@ use service_clients::admission::{
 use service_clients::assessment::AssessmentClient;
 use service_clients::employee::{EmployeeClient, PayrollRunStatus, PayrollRunsQuery};
 use service_clients::identity::{AccountLookupInput, IdentityClient, UpdateAccountProfileInput};
+use service_clients::library::LibraryClient;
 use service_clients::presence::PresenceClient;
 use uuid::Uuid;
+use wiremock::matchers::{method, path};
+use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const ID: Uuid = Uuid::from_u128(7);
 
@@ -56,9 +60,28 @@ async fn identity_answers_what_its_client_reads() -> TestResult {
         reset_passwords(&[ID], ID),
     );
     client.remove_account(ID).await?;
+    client.take_back_account(ID).await?;
     client.assign_role(ID, "STUDENT").await?;
     client.record_address(ID, &address).await?;
     assert_eq!(provider.problems(), Vec::<String>::new());
+    Ok(())
+}
+
+#[tokio::test]
+async fn take_back_account_reports_404_as_error() -> TestResult {
+    let server = MockServer::start().await;
+    Mock::given(method("DELETE"))
+        .and(path(format!("/accounts/{ID}/take-back")))
+        .respond_with(ResponseTemplate::new(404))
+        .mount(&server)
+        .await;
+    let client = IdentityClient::new(Provider::client()?, server.uri());
+    let err = client
+        .take_back_account(ID)
+        .await
+        .err()
+        .ok_or("expected 404 error")?;
+    assert_eq!(err.status_code(), StatusCode::SERVICE_UNAVAILABLE);
     Ok(())
 }
 
@@ -119,7 +142,18 @@ async fn admission_answers_what_its_client_reads() -> TestResult {
         client,
         applications_by_user_ids(&[ID]),
         payments(&payments),
+        public_landing(),
+        active_waves(),
+        active_downloads(),
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn library_answers_what_its_client_reads() -> TestResult {
+    let provider = Provider::start(read_contract("library")?).await;
+    let client = LibraryClient::new(Provider::client()?, provider.url());
+    check_all!(provider, client, public_titles());
     Ok(())
 }
 

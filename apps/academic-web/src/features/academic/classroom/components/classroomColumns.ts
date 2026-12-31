@@ -71,7 +71,7 @@ export function createClassroomColumns(
           hideDelete: actions.canDelete === false,
           deleteTitle: 'Hapus Kelas?',
           deleteDescription:
-            'Data kelas ini akan terhapus. Hal ini juga akan memberhentikan status siswa yang ada di dalamnya secara paksa.',
+            'Kelas hanya dapat dihapus jika tidak memiliki siswa dan tidak digunakan lagi.',
           onManage: () => actions.onManage?.(classroom),
           onDelete: (callbacks: DeleteActionCallbacks) =>
             actions.onDelete?.(classroom, callbacks),

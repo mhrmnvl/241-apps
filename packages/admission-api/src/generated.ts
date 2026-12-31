@@ -1826,10 +1826,11 @@ export interface components {
         };
         ApiResponse_LandingDraftOverviewDto: {
             data: {
+                defaults: components["schemas"]["LandingSectionsDto"];
                 hasUnpublishedChanges: boolean;
                 /** Format: date-time */
                 publishedAt?: string | null;
-                sections: components["schemas"]["LandingPublishedDto"];
+                sections: components["schemas"]["LandingDraftSectionsDto"];
             };
             message: string;
             /** Format: int32 */
@@ -1851,14 +1852,8 @@ export interface components {
             statusCode: number;
         };
         ApiResponse_LandingPublishedDto: {
-            data: {
-                closing?: Record<string, never> | null;
-                faq?: Record<string, never> | null;
-                hero?: Record<string, never> | null;
-                info?: Record<string, never> | null;
-                life?: Record<string, never> | null;
-                steps?: Record<string, never> | null;
-                stories?: Record<string, never> | null;
+            data: components["schemas"]["LandingSectionsDto"] & {
+                defaultSections: components["schemas"]["LandingSectionKey"][];
             };
             message: string;
             /** Format: int32 */
@@ -2538,11 +2533,25 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        BuiltInSrcRef: {
+            src: string;
+        };
         CancelDecisionRequest: {
             reason: string;
         };
         CancelPaymentRequest: {
             note: string;
+        };
+        ClosingPhoto: {
+            alt: string;
+            image: components["schemas"]["ImageRef"];
+        };
+        ClosingSection: {
+            description: string;
+            photo: components["schemas"]["ClosingPhoto"];
+            registerLabel: string;
+            requirementsLabel: string;
+            title: string;
         };
         ComposeNisRequest: {
             /** Format: uuid */
@@ -2852,6 +2861,15 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        FaqItem: {
+            answer: string;
+            question: string;
+        };
+        FaqSection: {
+            description: string;
+            items: components["schemas"]["FaqItem"][];
+            title: string;
+        };
         FileSummaryDto: {
             filename: string;
             /** Format: uuid */
@@ -2898,6 +2916,43 @@ export interface components {
         HealthStatusDetail: {
             status: string;
         };
+        HeroSchoolPhoto: {
+            alt: string;
+            caption: string;
+            image: components["schemas"]["ImageRef"];
+        };
+        HeroSection: {
+            description: string;
+            exploreLabel: string;
+            eyebrow: string;
+            guideLabel: string;
+            photoNoteLines: string[];
+            registerLabel: string;
+            schoolPhoto: components["schemas"]["HeroSchoolPhoto"];
+            studyPhoto: components["schemas"]["HeroStudyPhoto"];
+            titleLines: string[];
+        };
+        HeroStudyPhoto: {
+            alt: string;
+            image: components["schemas"]["ImageRef"];
+            tag: string;
+            title: string;
+        };
+        ImageIdRef: {
+            /** Format: uuid */
+            imageId: string;
+        };
+        ImageRef: components["schemas"]["ImageIdRef"] | components["schemas"]["BuiltInSrcRef"];
+        InfoPoster: {
+            alt: string;
+            caption?: string | null;
+            image: components["schemas"]["ImageRef"];
+        };
+        InfoSection: {
+            description: string;
+            posters: components["schemas"]["InfoPoster"][];
+            title: string;
+        };
         InternalApplicationDto: {
             fullName: string;
             /** Format: uuid */
@@ -2933,10 +2988,20 @@ export interface components {
             waveName: string;
         };
         LandingDraftOverviewDto: {
+            defaults: components["schemas"]["LandingSectionsDto"];
             hasUnpublishedChanges: boolean;
             /** Format: date-time */
             publishedAt?: string | null;
-            sections: components["schemas"]["LandingPublishedDto"];
+            sections: components["schemas"]["LandingDraftSectionsDto"];
+        };
+        LandingDraftSectionsDto: {
+            closing?: components["schemas"]["ClosingSection"] | null;
+            faq?: components["schemas"]["FaqSection"] | null;
+            hero?: components["schemas"]["HeroSection"] | null;
+            info?: components["schemas"]["InfoSection"] | null;
+            life?: components["schemas"]["LifeSection"] | null;
+            steps?: components["schemas"]["StepsSection"] | null;
+            stories?: components["schemas"]["StoriesSection"] | null;
         };
         LandingImageDto: {
             /** Format: int32 */
@@ -2955,14 +3020,19 @@ export interface components {
             file: string;
             purpose: components["schemas"]["LandingImagePurpose"];
         };
-        LandingPublishedDto: {
-            closing?: Record<string, never> | null;
-            faq?: Record<string, never> | null;
-            hero?: Record<string, never> | null;
-            info?: Record<string, never> | null;
-            life?: Record<string, never> | null;
-            steps?: Record<string, never> | null;
-            stories?: Record<string, never> | null;
+        LandingPublishedDto: components["schemas"]["LandingSectionsDto"] & {
+            defaultSections: components["schemas"]["LandingSectionKey"][];
+        };
+        /** @enum {string} */
+        LandingSectionKey: "hero" | "life" | "info" | "steps" | "faq" | "stories" | "closing";
+        LandingSectionsDto: {
+            closing: components["schemas"]["ClosingSection"];
+            faq: components["schemas"]["FaqSection"];
+            hero: components["schemas"]["HeroSection"];
+            info: components["schemas"]["InfoSection"];
+            life: components["schemas"]["LifeSection"];
+            steps: components["schemas"]["StepsSection"];
+            stories: components["schemas"]["StoriesSection"];
         };
         LateDocumentCountsDto: {
             /** Format: int64 */
@@ -3031,6 +3101,20 @@ export interface components {
             /** Format: uuid */
             id: string;
             name?: string | null;
+        };
+        LifePhoto: {
+            alt: string;
+            caption: string;
+            image: components["schemas"]["ImageRef"];
+            title: string;
+        };
+        LifeSection: {
+            description: string;
+            footnote: string;
+            label: string;
+            linkLabel: string;
+            photos: components["schemas"]["LifePhoto"][];
+            titleLines: string[];
         };
         LockNisRequest: {
             /** Format: uuid */
@@ -3680,6 +3764,29 @@ export interface components {
         };
         /** @enum {string} */
         SortOrder: "asc" | "desc";
+        StepItem: {
+            description: string;
+            title: string;
+        };
+        StepsSection: {
+            description: string;
+            items: components["schemas"]["StepItem"][];
+            title: string;
+        };
+        StoriesSection: {
+            description: string;
+            items: components["schemas"]["StoryItem"][];
+            label: string;
+            title: string;
+        };
+        StoryItem: {
+            kind: string;
+            name: string;
+            photo?: components["schemas"]["ImageRef"] | null;
+            position?: string | null;
+            quote: string;
+            tags: string[];
+        };
         UpdateAnnouncementRequest: {
             content?: string | null;
             isPublished?: boolean | null;

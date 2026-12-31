@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Button } from '@mts241alikhlash/ui/button'
-import { Input } from '@mts241alikhlash/ui/input'
 import {
   queryInt,
   queryString,
@@ -10,9 +9,14 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { usePublicCategoriesQuery } from '@/features/taxonomy'
 import PagePagination from '@/shared/components/PagePagination.vue'
+import PublicPageHead from '@/shared/components/PublicPageHead.vue'
+import SearchField from '@/shared/components/SearchField.vue'
 import PostCard from '../components/PostCard.vue'
+import SavedReadings from '../components/SavedReadings.vue'
 import { usePublicPostsListQuery } from '../composables/usePublicPosts'
 import { POST_TYPE_LABELS, normalizePostType } from '../types'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
+import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
 
 const route = useRoute()
 const postType = computed(() => normalizePostType(route.meta.postType))
@@ -69,17 +73,16 @@ function clearFilters() {
 
 <template>
   <div class="space-y-6">
-    <header class="space-y-1">
-      <h1 class="text-2xl font-semibold tracking-tight">{{ heading }}</h1>
-      <p class="text-sm text-muted-foreground">
-        Kabar dan informasi terbaru dari MTs Persis 241 Al-Ikhlash.
-      </p>
-    </header>
+    <PublicPageHead :title="heading">
+      <p>Kabar dan informasi terbaru dari MTs Persis 241 Al-Ikhlash.</p>
+    </PublicPageHead>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <SavedReadings />
+
+    <div class="explorer-tabs items-end">
       <Button
         :variant="categorySlug ? 'outline' : 'default'"
-        size="sm"
+        :aria-pressed="!categorySlug"
         @click="selectCategory('')"
       >
         Semua
@@ -88,7 +91,7 @@ function clearFilters() {
         v-for="category in categories"
         :key="category.id"
         :variant="categorySlug === category.slug ? 'default' : 'outline'"
-        size="sm"
+        :aria-pressed="categorySlug === category.slug"
         @click="selectCategory(category.slug)"
       >
         {{ category.name }}
@@ -98,20 +101,19 @@ function clearFilters() {
       </Button>
 
       <form
-        class="ml-auto flex items-center gap-2"
+        class="explorer-tabs w-full items-end sm:ml-auto sm:w-auto"
         @submit.prevent="submitSearch"
       >
-        <Input
-          v-model="searchDraft"
-          type="search"
-          placeholder="Cari…"
-          class="w-48"
-          aria-label="Cari konten"
-        />
+        <div class="flex-1 sm:w-56">
+          <SearchField
+            v-model="searchDraft"
+            :label="`Cari ${heading.toLowerCase()}`"
+            placeholder="Misalnya lomba"
+          />
+        </div>
         <Button
           type="submit"
           variant="outline"
-          size="sm"
         >
           Cari
         </Button>
@@ -126,7 +128,6 @@ function clearFilters() {
       <span v-if="searchQuery">Pencarian: “{{ searchQuery }}”</span>
       <Button
         variant="link"
-        size="sm"
         class="px-1"
         @click="clearFilters"
       >
@@ -141,23 +142,22 @@ function clearFilters() {
       Memuat…
     </p>
 
-    <div
+    <PartUnavailable
       v-else-if="postsQuery.isError.value"
-      role="alert"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
-    >
-      Konten sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
-    </div>
+      subject="Halaman ini"
+      :retry="postsQuery.refetch"
+    />
 
-    <div
-      v-else-if="items.length === 0"
-      class="rounded-lg border border-dashed p-6 text-center text-muted-foreground"
+    <Empty v-else-if="items.length === 0"
+      ><EmptyHeader
+        ><EmptyTitle>
+          <template v-if="hasFilters">
+            Tidak ada {{ heading.toLowerCase() }} yang cocok dengan filter ini.
+          </template>
+          <template v-else>Belum ada {{ heading.toLowerCase() }}.</template>
+        </EmptyTitle></EmptyHeader
+      ></Empty
     >
-      <template v-if="hasFilters">
-        Tidak ada {{ heading.toLowerCase() }} yang cocok dengan filter ini.
-      </template>
-      <template v-else>Belum ada {{ heading.toLowerCase() }}.</template>
-    </div>
 
     <template v-else>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

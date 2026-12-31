@@ -1,10 +1,28 @@
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use async_trait::async_trait;
+use portal_service::clients::admission_info::AdmissionInfo;
+use portal_service::clients::employee_directory::EmployeeDirectory;
+use portal_service::clients::library_shelf::LibraryShelf;
 use service_kit::error::AppError;
 use service_kit::profiles::{NameProfile, ProfileLookup};
 use uuid::Uuid;
+
+pub(crate) fn no_employees() -> Arc<EmployeeDirectory> {
+    let nobody = Arc::new(FakeProfileLookup::new(Uuid::nil(), ""));
+    Arc::new(EmployeeDirectory::new(None, nobody, Duration::ZERO))
+}
+
+pub(crate) fn no_admission() -> Arc<AdmissionInfo> {
+    Arc::new(AdmissionInfo::new(None, Duration::ZERO))
+}
+
+pub(crate) fn no_library() -> Arc<LibraryShelf> {
+    Arc::new(LibraryShelf::new(None, Duration::ZERO))
+}
 
 pub(crate) struct FakeProfileLookup {
     names: HashMap<Uuid, String>,
@@ -13,10 +31,15 @@ pub(crate) struct FakeProfileLookup {
 
 impl FakeProfileLookup {
     pub(crate) fn new(user_id: Uuid, name: &str) -> Self {
-        let mut names = HashMap::new();
-        names.insert(user_id, name.to_owned());
+        Self::of([(user_id, name)])
+    }
+
+    pub(crate) fn of<'a>(names: impl IntoIterator<Item = (Uuid, &'a str)>) -> Self {
         Self {
-            names,
+            names: names
+                .into_iter()
+                .map(|(user_id, name)| (user_id, name.to_owned()))
+                .collect(),
             fail_outage: AtomicBool::new(false),
         }
     }

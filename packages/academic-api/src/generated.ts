@@ -81,7 +81,7 @@ export interface paths {
         delete: operations["handle_bulk_delete_academic_calendars"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["handle_set_academic_calendars_public"];
         trace?: never;
     };
     "/academic-calendars/holidays": {
@@ -100,6 +100,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/academic-public/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_public_achievements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/academic-public/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_public_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/academic-public/summary": {
         parameters: {
             query?: never;
@@ -108,6 +140,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_get_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/academic-public/timetable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_public_timetable"];
         put?: never;
         post?: never;
         delete?: never;
@@ -306,6 +354,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["handle_update_achievement"];
+        trace?: never;
+    };
+    "/achievements/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["handle_set_achievements_public"];
         trace?: never;
     };
     "/achievements/by-enrollments": {
@@ -2306,15 +2370,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/subject-layouts/{gradeId}": {
+    "/subject-groups": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["handle_list_subject_layouts"];
-        put: operations["handle_replace_subject_layouts"];
+        get: operations["handle_list_subject_groups"];
+        put?: never;
+        post: operations["handle_create_subject_group"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subject-groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["handle_delete_subject_group"];
+        options?: never;
+        head?: never;
+        patch: operations["handle_rename_subject_group"];
+        trace?: never;
+    };
+    "/subject-groups/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["handle_save_subject_order"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2332,6 +2428,22 @@ export interface paths {
         get: operations["handle_list_subject_layouts_internal"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subject-layouts/by-subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_list_subject_places"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2428,6 +2540,22 @@ export interface paths {
         get: operations["handle_exists"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teaching-assignments/{id}/remove-empty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_remove_empty_assignment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2538,6 +2666,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_list_my_teaching_assignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teaching-assignments/unscheduled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_unscheduled_assignments"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2868,6 +3012,7 @@ export interface components {
             endTime?: string | null;
             /** Format: uuid */
             id: string;
+            isPublic: boolean;
             semester?: components["schemas"]["CalendarSemesterRefDto"] | null;
             /** Format: uuid */
             semesterId?: string | null;
@@ -2879,11 +3024,36 @@ export interface components {
             /** Format: uuid */
             typeId: string;
         };
+        AcademicPublicAchievementDto: {
+            /** Format: date */
+            achievedOn?: string | null;
+            fieldName?: string | null;
+            levelName?: string | null;
+            name: string;
+            rank?: string | null;
+        };
+        AcademicPublicCalendarEntryDto: {
+            /** Format: date */
+            endDate: string;
+            /** @example 11:00 */
+            endTime?: string | null;
+            /** Format: date */
+            startDate: string;
+            /** @example 08:00 */
+            startTime?: string | null;
+            title: string;
+            typeName: string;
+        };
+        AcademicPublicDayDto: {
+            day: components["schemas"]["Day"];
+            slots: components["schemas"]["AcademicPublicSlotDto"][];
+        };
         AcademicPublicExtracurricularDto: {
             description?: string | null;
             /** Format: uuid */
             id: string;
             name: string;
+            schedules: components["schemas"]["AcademicPublicScheduleDto"][];
         };
         AcademicPublicGradeDto: {
             curriculumName?: string | null;
@@ -2893,6 +3063,25 @@ export interface components {
             level: number;
             name: string;
             subjectGroups: components["schemas"]["AcademicPublicSubjectGroupDto"][];
+        };
+        AcademicPublicScheduleDto: {
+            /** Format: int32 */
+            dayOfWeek: number;
+            /** @example 10:00 */
+            endTime: string;
+            place?: string | null;
+            /** @example 08:00 */
+            startTime: string;
+        };
+        AcademicPublicSlotDto: {
+            /** @example 07:40 */
+            endTime: string;
+            isLesson: boolean;
+            name: string;
+            /** Format: int32 */
+            order: number;
+            /** @example 07:00 */
+            startTime: string;
         };
         AcademicPublicSubjectDto: {
             code?: string | null;
@@ -2904,6 +3093,8 @@ export interface components {
         };
         AcademicPublicSummaryDto: {
             academicYear?: components["schemas"]["AcademicPublicYearDto"] | null;
+            achievements: components["schemas"]["AcademicPublicAchievementDto"][];
+            calendar: components["schemas"]["AcademicPublicCalendarEntryDto"][];
             /** Format: int64 */
             classroomCount: number;
             classrooms: string[];
@@ -2913,6 +3104,11 @@ export interface components {
             primaryCurriculumName?: string | null;
             /** Format: int64 */
             subjectCount: number;
+            timetable: components["schemas"]["AcademicPublicTimetableDto"][];
+        };
+        AcademicPublicTimetableDto: {
+            classroomName: string;
+            days: components["schemas"]["AcademicPublicDayDto"][];
         };
         AcademicPublicYearDto: {
             name: string;
@@ -2959,6 +3155,7 @@ export interface components {
             fieldName?: string | null;
             /** Format: uuid */
             id: string;
+            isPublic: boolean;
             /** Format: uuid */
             levelId?: string | null;
             levelName?: string | null;
@@ -2969,6 +3166,12 @@ export interface components {
         };
         AchievementsByEnrollmentsInput: {
             enrollmentIds: string[];
+            /** Format: uuid */
+            semesterId: string;
+        };
+        ActivateAcademicYearRequest: {
+            /** Format: uuid */
+            previousYearId?: string | null;
             /** Format: uuid */
             semesterId: string;
         };
@@ -2984,6 +3187,7 @@ export interface components {
                 endTime?: string | null;
                 /** Format: uuid */
                 id: string;
+                isPublic: boolean;
                 semester?: components["schemas"]["CalendarSemesterRefDto"] | null;
                 /** Format: uuid */
                 semesterId?: string | null;
@@ -3002,6 +3206,8 @@ export interface components {
         ApiResponse_AcademicPublicSummaryDto: {
             data: {
                 academicYear?: components["schemas"]["AcademicPublicYearDto"] | null;
+                achievements: components["schemas"]["AcademicPublicAchievementDto"][];
+                calendar: components["schemas"]["AcademicPublicCalendarEntryDto"][];
                 /** Format: int64 */
                 classroomCount: number;
                 classrooms: string[];
@@ -3011,6 +3217,7 @@ export interface components {
                 primaryCurriculumName?: string | null;
                 /** Format: int64 */
                 subjectCount: number;
+                timetable: components["schemas"]["AcademicPublicTimetableDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -3040,6 +3247,14 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 startYear: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_AssignmentRemovalDto: {
+            data: {
+                removed: boolean;
             };
             message: string;
             /** Format: int32 */
@@ -3455,9 +3670,25 @@ export interface components {
                 _count: components["schemas"]["SubjectCountDto"];
                 code?: string | null;
                 /** Format: uuid */
+                groupId?: string | null;
+                /** Format: uuid */
                 id: string;
                 name: string;
+                /** Format: int32 */
+                sortOrder: number;
                 teachingAssignments: components["schemas"]["SubjectTeachingAssignmentDto"][];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SubjectGroupDto: {
+            data: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** Format: int32 */
+                sortOrder: number;
             };
             message: string;
             /** Format: int32 */
@@ -3467,8 +3698,12 @@ export interface components {
             data: {
                 code?: string | null;
                 /** Format: uuid */
+                groupId?: string | null;
+                /** Format: uuid */
                 id: string;
                 name: string;
+                /** Format: int32 */
+                sortOrder: number;
             };
             message: string;
             /** Format: int32 */
@@ -3484,6 +3719,7 @@ export interface components {
         };
         ApiResponse_TeachingAssignmentDto: {
             data: {
+                canChangeScope: boolean;
                 classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
                 /** Format: uuid */
                 classroomId: string;
@@ -3556,6 +3792,45 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_AcademicPublicAchievementDto: {
+            data: {
+                /** Format: date */
+                achievedOn?: string | null;
+                fieldName?: string | null;
+                levelName?: string | null;
+                name: string;
+                rank?: string | null;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_AcademicPublicCalendarEntryDto: {
+            data: {
+                /** Format: date */
+                endDate: string;
+                /** @example 11:00 */
+                endTime?: string | null;
+                /** Format: date */
+                startDate: string;
+                /** @example 08:00 */
+                startTime?: string | null;
+                title: string;
+                typeName: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_AcademicPublicTimetableDto: {
+            data: {
+                classroomName: string;
+                days: components["schemas"]["AcademicPublicDayDto"][];
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_AcademicYearSummaryDto: {
             data: {
                 /** Format: uuid */
@@ -3577,6 +3852,7 @@ export interface components {
                 fieldName?: string | null;
                 /** Format: uuid */
                 id: string;
+                isPublic: boolean;
                 /** Format: uuid */
                 levelId?: string | null;
                 levelName?: string | null;
@@ -3760,6 +4036,18 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_SubjectGroupDto: {
+            data: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** Format: int32 */
+                sortOrder: number;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_SubjectLayoutEntryDto: {
             data: {
                 parentLabel?: string | null;
@@ -3879,6 +4167,26 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_UnscheduledAssignmentDto: {
+            data: {
+                classroomCode: string;
+                /** Format: uuid */
+                classroomId: string;
+                hasOtherAssignment: boolean;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                semesterId: string;
+                /** Format: uuid */
+                subjectId: string;
+                subjectName: string;
+                teacherName: string;
+                version: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         AssignCurriculumInput: {
             /** Format: uuid */
             academicYearId: string;
@@ -3887,9 +4195,14 @@ export interface components {
             /** Format: uuid */
             gradeId: string;
         };
+        AssignmentRemovalDto: {
+            removed: boolean;
+        };
         BatchScheduleLessonInput: {
             /** Format: uuid */
             subjectId: string;
+            /** Format: uuid */
+            teachingAssignmentId?: string | null;
             /** Format: uuid */
             timeSlotId: string;
         };
@@ -4152,6 +4465,7 @@ export interface components {
             /** Format: date */
             endDate: string;
             endTime?: string | null;
+            isPublic?: boolean | null;
             /** Format: uuid */
             semesterId?: string | null;
             /** Format: date */
@@ -4162,7 +4476,6 @@ export interface components {
             typeId: string;
         };
         CreateAcademicYearInput: {
-            isActive?: boolean | null;
             name: string;
             /** Format: int32 */
             startYear: number;
@@ -4253,6 +4566,8 @@ export interface components {
         };
         CreateSubjectInput: {
             code?: string | null;
+            /** Format: uuid */
+            groupId?: string | null;
             name: string;
         };
         CreateTeachingAssignmentInput: {
@@ -4467,6 +4782,9 @@ export interface components {
         HealthStatusDetail: {
             status: string;
         };
+        ListSubjectPlacesRequest: {
+            ids: string[];
+        };
         MySchedulesDto: {
             classroom: components["schemas"]["ScheduleDto"][];
             teaching: components["schemas"]["ScheduleDto"][];
@@ -4483,6 +4801,7 @@ export interface components {
                 endTime?: string | null;
                 /** Format: uuid */
                 id: string;
+                isPublic: boolean;
                 semester?: components["schemas"]["CalendarSemesterRefDto"] | null;
                 /** Format: uuid */
                 semesterId?: string | null;
@@ -4739,8 +5058,12 @@ export interface components {
                 _count: components["schemas"]["SubjectCountDto"];
                 code?: string | null;
                 /** Format: uuid */
+                groupId?: string | null;
+                /** Format: uuid */
                 id: string;
                 name: string;
+                /** Format: int32 */
+                sortOrder: number;
                 teachingAssignments: components["schemas"]["SubjectTeachingAssignmentDto"][];
             }[];
             message: string;
@@ -4750,6 +5073,7 @@ export interface components {
         };
         PaginatedResponse_TeachingAssignmentDto: {
             data: {
+                canChangeScope: boolean;
                 classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
                 /** Format: uuid */
                 classroomId: string;
@@ -4809,8 +5133,13 @@ export interface components {
         PassingScoresRequest: {
             queries: components["schemas"]["PassingScoreQuery"][];
         };
-        ReplaceSubjectLayoutInput: {
-            entries: components["schemas"]["SubjectLayoutEntryInput"][];
+        RemoveEmptyAssignmentRequest: {
+            /** Format: uuid */
+            classroomId: string;
+            hasOtherAssignment: boolean;
+            /** Format: uuid */
+            semesterId: string;
+            version: string;
         };
         ResolvedPassingScoreDto: {
             /** Format: uuid */
@@ -4847,6 +5176,7 @@ export interface components {
             enrollmentId: string;
             /** Format: uuid */
             fieldId?: string | null;
+            isPublic?: boolean | null;
             /** Format: uuid */
             levelId?: string | null;
             name: string;
@@ -4863,6 +5193,7 @@ export interface components {
         };
         SaveExtracurricularMembersInput: {
             enrollmentIds: string[];
+            expectedEnrollmentIds: string[];
         };
         SaveExtracurricularScheduleInput: {
             /** Format: int32 */
@@ -4870,6 +5201,12 @@ export interface components {
             endTime: string;
             place?: string | null;
             startTime: string;
+        };
+        SaveSubjectGroupRequest: {
+            name: string;
+        };
+        SaveSubjectOrderRequest: {
+            blocks: components["schemas"]["SubjectOrderBlock"][];
         };
         SaveTimeSlotInput: components["schemas"]["CreateTimeSlotInput"] & {
             /** Format: uuid */
@@ -5037,6 +5374,14 @@ export interface components {
             /** Format: int32 */
             sequence: number;
         };
+        SetAcademicCalendarsPublicRequest: {
+            ids: string[];
+            isPublic: boolean;
+        };
+        SetAchievementsPublicRequest: {
+            ids: string[];
+            isPublic: boolean;
+        };
         SimpleListIdsRequest: {
             ids: string[];
         };
@@ -5089,9 +5434,20 @@ export interface components {
             _count: components["schemas"]["SubjectCountDto"];
             code?: string | null;
             /** Format: uuid */
+            groupId?: string | null;
+            /** Format: uuid */
             id: string;
             name: string;
+            /** Format: int32 */
+            sortOrder: number;
             teachingAssignments: components["schemas"]["SubjectTeachingAssignmentDto"][];
+        };
+        SubjectGroupDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            sortOrder: number;
         };
         SubjectIdsRequest: {
             ids: string[];
@@ -5103,18 +5459,20 @@ export interface components {
             /** Format: uuid */
             subjectId: string;
         };
-        SubjectLayoutEntryInput: {
-            parentLabel?: string | null;
-            /** Format: int32 */
-            sortOrder: number;
+        SubjectOrderBlock: {
             /** Format: uuid */
-            subjectId: string;
+            groupId?: string | null;
+            subjectIds: string[];
         };
         SubjectRecordDto: {
             code?: string | null;
             /** Format: uuid */
+            groupId?: string | null;
+            /** Format: uuid */
             id: string;
             name: string;
+            /** Format: int32 */
+            sortOrder: number;
         };
         SubjectSummaryDto: {
             code?: string | null;
@@ -5189,6 +5547,7 @@ export interface components {
             subjectName: string;
         };
         TeachingAssignmentDto: {
+            canChangeScope: boolean;
             classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
             /** Format: uuid */
             classroomId: string;
@@ -5293,6 +5652,21 @@ export interface components {
             startTime: string;
             subjectName: string;
         };
+        UnscheduledAssignmentDto: {
+            classroomCode: string;
+            /** Format: uuid */
+            classroomId: string;
+            hasOtherAssignment: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            semesterId: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName: string;
+            teacherName: string;
+            version: string;
+        };
         UpdateAcademicCalendarInput: {
             /** Format: uuid */
             academicYearId?: string | null;
@@ -5301,6 +5675,7 @@ export interface components {
             /** Format: date */
             endDate?: string | null;
             endTime?: string | null;
+            isPublic?: boolean | null;
             /** Format: uuid */
             semesterId?: string | null;
             /** Format: date */
@@ -5405,6 +5780,8 @@ export interface components {
         };
         UpdateSubjectInput: {
             code?: string | null;
+            /** Format: uuid */
+            groupId?: string | null;
             name?: string | null;
         };
         UpdateTeachingAssignmentInput: {
@@ -5678,6 +6055,7 @@ export interface operations {
         parameters: {
             query?: {
                 academicYearId?: string | null;
+                isPublic?: boolean | null;
                 limit?: number | null;
                 page?: number | null;
                 semesterId?: string | null;
@@ -5839,6 +6217,34 @@ export interface operations {
             422: components["responses"]["InvalidBody"];
         };
     };
+    handle_set_academic_calendars_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAcademicCalendarsPublicRequest"];
+            };
+        };
+        responses: {
+            /** @description Mark for the public site saved on every entry */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
     handle_list_school_holidays: {
         parameters: {
             query: {
@@ -5864,6 +6270,44 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    handle_list_public_achievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_AcademicPublicAchievementDto"];
+                };
+            };
+        };
+    };
+    handle_list_public_calendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_AcademicPublicCalendarEntryDto"];
+                };
+            };
+        };
+    };
     handle_get_summary: {
         parameters: {
             query?: never;
@@ -5882,6 +6326,25 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    handle_get_public_timetable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_AcademicPublicTimetableDto"];
+                };
+            };
         };
     };
     handle_get_settings: {
@@ -6102,7 +6565,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivateAcademicYearRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -6116,6 +6583,9 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
     handle_deactivate_academic_year: {
@@ -6325,6 +6795,34 @@ export interface operations {
         };
         responses: {
             /** @description Achievement updated */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_set_achievements_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAchievementsPublicRequest"];
+            };
+        };
+        responses: {
+            /** @description Achievement publication updated */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -6733,6 +7231,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
         };
     };
     handle_update_classroom: {
@@ -7534,6 +8034,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_curriculum: {
@@ -8546,6 +9047,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
             503: components["responses"]["Unavailable"];
@@ -8961,6 +9463,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_grade: {
@@ -11414,13 +11917,11 @@ export interface operations {
             422: components["responses"]["InvalidBody"];
         };
     };
-    handle_list_subject_layouts: {
+    handle_list_subject_groups: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                gradeId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -11430,26 +11931,79 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_SubjectLayoutEntryDto"];
+                    "application/json": components["schemas"]["ApiResponse_Vec_SubjectGroupDto"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_create_subject_group: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSubjectGroupRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubjectGroupDto"];
                 };
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
-    handle_replace_subject_layouts: {
+    handle_delete_subject_group: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                gradeId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Subject group deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    handle_rename_subject_group: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReplaceSubjectLayoutInput"];
+                "application/json": components["schemas"]["SaveSubjectGroupRequest"];
             };
         };
         responses: {
@@ -11458,13 +12012,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_SubjectLayoutEntryDto"];
+                    "application/json": components["schemas"]["ApiResponse_SubjectGroupDto"];
                 };
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_save_subject_order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSubjectOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Order of groups and subjects saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
         };
@@ -11490,6 +12073,34 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    handle_list_subject_places: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListSubjectPlacesRequest"];
+            };
+        };
+        responses: {
+            /** @description Places of the subjects, deleted ones included */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_SubjectLayoutEntryDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
     handle_list_subjects: {
@@ -11596,6 +12207,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_subject: {
@@ -11766,6 +12378,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_teaching_assignment: {
@@ -11824,6 +12437,35 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    handle_remove_empty_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveEmptyAssignmentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AssignmentRemovalDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
     handle_by_classroom: {
@@ -12002,6 +12644,30 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    handle_list_unscheduled_assignments: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_UnscheduledAssignmentDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             503: components["responses"]["Unavailable"];
         };
     };

@@ -1020,7 +1020,7 @@ async fn assert_batch_rollback_on_conflict(
             Some(json!({
                 "day": "MONDAY",
                 "lessons": [
-                    { "timeSlotId": fx.slot1, "subjectId": fx.bio },
+                    { "timeSlotId": fx.slot1, "subjectId": fx.mtk },
                     { "timeSlotId": fx.slot2, "subjectId": fx.ipa }
                 ]
             })),
@@ -1039,17 +1039,6 @@ async fn assert_batch_rollback_on_conflict(
         .await?;
         assert!(alive);
     }
-    let bio_ta: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM teaching_assignments
-                       WHERE classroom_id = $1 AND subject_id = $2 AND semester_id = $3
-                         AND deleted_at IS NULL)",
-    )
-    .bind(fx.c1)
-    .bind(fx.bio)
-    .bind(fx.s2_active)
-    .fetch_one(pool)
-    .await?;
-    assert!(!bio_ta);
     Ok(())
 }
 
@@ -1097,7 +1086,7 @@ async fn assert_batch_validation_errors(app: &TestApp, fx: &BatchFixture) -> Tes
     Ok(())
 }
 
-async fn assert_batch_commit_and_auto_ta(
+async fn assert_batch_requires_assignment(
     app: &TestApp,
     pool: &PgPool,
     fx: &BatchFixture,
@@ -1110,24 +1099,27 @@ async fn assert_batch_commit_and_auto_ta(
             { "timeSlotId": fx.slot3_non_lesson, "subjectId": fx.mtk }
         ]
     });
+    let (status, error) = app
+        .bearer(Method::PUT, &uri, "admin", Some(body.clone()))
+        .await?;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(error["code"], "SUBJECT_HAS_NO_TEACHER");
+    assert_eq!(error["data"]["subjectName"], "Biologi");
+    let kept: bool = sqlx::query_scalar("SELECT deleted_at IS NULL FROM schedules WHERE id=$1")
+        .bind(fx.s2_orig_sch)
+        .fetch_one(pool)
+        .await?;
+    assert!(kept);
+    let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM teaching_assignments WHERE classroom_id=$1 AND subject_id=$2 AND deleted_at IS NULL").bind(fx.c1).bind(fx.bio).fetch_one(pool).await?;
+    assert_eq!(count, 0);
+    insert_ta(pool, None, fx.emp3_winner, fx.c1, fx.bio, fx.s2_active).await?;
+    let mut wrong = body.clone();
+    wrong["lessons"][0]["teachingAssignmentId"] = json!(Uuid::from_u128(10));
+    let (status, _) = app.bearer(Method::PUT, &uri, "admin", Some(wrong)).await?;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
     let (st_ok, body_ok) = app.bearer(Method::PUT, &uri, "admin", Some(body)).await?;
-    let auto_emp: Uuid = sqlx::query_scalar(
-        "SELECT employee_id FROM teaching_assignments
-         WHERE classroom_id = $1 AND subject_id = $2 AND semester_id = $3 AND deleted_at IS NULL",
-    )
-    .bind(fx.c1)
-    .bind(fx.bio)
-    .bind(fx.s2_active)
-    .fetch_one(pool)
-    .await?;
-    assert_eq!(
-        (st_ok, &body_ok["data"], auto_emp),
-        (
-            StatusCode::OK,
-            &json!({ "created": 2, "day": "MONDAY" }),
-            fx.emp3_winner
-        )
-    );
+    assert_eq!(st_ok, StatusCode::OK);
+    assert_eq!(body_ok["data"], json!({"created":2,"day":"MONDAY"}));
     Ok(())
 }
 
@@ -1169,7 +1161,7 @@ async fn schedules_batch_upsert_is_atomic_and_scoped_to_active_semester(
     let fx = seed_batch_fixture(&app, &pool).await?;
     assert_batch_rollback_on_conflict(&app, &pool, &fx).await?;
     assert_batch_validation_errors(&app, &fx).await?;
-    assert_batch_commit_and_auto_ta(&app, &pool, &fx).await?;
+    assert_batch_requires_assignment(&app, &pool, &fx).await?;
     assert_batch_inactive_and_clear(&app, &fx).await?;
 
     let s1_count: i64 = sqlx::query_scalar(

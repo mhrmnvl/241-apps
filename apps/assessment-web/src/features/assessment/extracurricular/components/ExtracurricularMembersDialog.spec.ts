@@ -126,7 +126,7 @@ describe('ExtracurricularMembersDialog', () => {
       '/extracurriculars/{id}/members',
       {
         params: { path: { id: 'ek-1' }, query: { semesterId: 'sem-1' } },
-        body: { enrollmentIds: ['enr-1'] },
+        body: { enrollmentIds: ['enr-1'], expectedEnrollmentIds: ['enr-1'] },
       },
     )
   })

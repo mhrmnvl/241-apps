@@ -14,7 +14,6 @@
   "academic-service/teaching_assignments": {
     "owner": "teaching_assignments",
     "also": {
-      "schedules": "the timetable editor creates the assignment of a lesson it saves",
       "semester_rollovers": "copies the assignments of a semester in the rollover transaction"
     }
   },

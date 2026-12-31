@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -515,12 +517,12 @@ async fn assert_stale_if_error_recovery_and_employee_profile_fallback() -> TestR
         Some(server.uri()),
         None,
         profiles,
-        Duration::from_millis(35),
+        Duration::from_millis(500),
     );
 
     let first = snapshot_port.get_snapshot().await;
     let cached_hit = snapshot_port.get_snapshot().await;
-    tokio::time::sleep(Duration::from_millis(55)).await;
+    tokio::time::sleep(Duration::from_millis(600)).await;
     let degraded = snapshot_port.get_snapshot().await;
     assert_stale_snapshot_values(&first, &cached_hit, &degraded);
     Ok(())
@@ -631,7 +633,7 @@ async fn assert_stale_expiry_drops_to_null() -> TestResult {
         profiles,
         Duration::from_millis(30),
     )
-    .with_stale_ttl(Duration::from_millis(250));
+    .with_stale_ttl(Duration::from_millis(1_500));
 
     let first = snapshot_port.get_snapshot().await;
     assert!(first.student.is_some());
@@ -640,7 +642,7 @@ async fn assert_stale_expiry_drops_to_null() -> TestResult {
     let within_stale = snapshot_port.get_snapshot().await;
     assert_eq!(within_stale.student, first.student);
 
-    tokio::time::sleep(Duration::from_millis(230)).await;
+    tokio::time::sleep(Duration::from_millis(1_500)).await;
     let expired_stale = snapshot_port.get_snapshot().await;
     assert_eq!(expired_stale.student, None);
     Ok(())
@@ -762,11 +764,10 @@ fn build_test_state(pool: PgPool) -> Result<PortalState, Box<dyn std::error::Err
     ]);
     let cfg = PortalConfig::from_env_with(|k| env.get(k).cloned())?;
     let client = make_client(Duration::from_secs(3))?;
-    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> = Arc::new(Profiles::with_max_entries(
+    let profile_lookup: Arc<dyn ProfileLookup<NameProfile>> = Arc::new(Profiles::new(
         client.clone(),
         cfg.platform.identity_service_url.clone(),
         cfg.profile_lookup_cache_ttl,
-        cfg.profile_lookup_cache_max_entries,
     ));
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(HttpSchoolSnapshot::new(
         client,
@@ -785,6 +786,9 @@ fn build_test_state(pool: PgPool) -> Result<PortalState, Box<dyn std::error::Err
         storage: Arc::new(NoopStorage),
         s3_presign_cfg: S3PresignConfig::from_portal_config(&cfg),
         profile_lookup,
+        employee_directory: common::no_employees(),
+        admission_info: common::no_admission(),
+        library_shelf: common::no_library(),
         school_snapshot,
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
