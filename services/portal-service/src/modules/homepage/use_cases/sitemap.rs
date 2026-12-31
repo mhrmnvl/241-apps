@@ -2,7 +2,7 @@ use jiff::Timestamp;
 use service_kit::error::AppError;
 
 use super::super::domain::SitemapEntryDto;
-use super::super::static_pages::STATIC_PAGES;
+use super::super::static_pages::{STATIC_PAGES, post_section};
 use crate::modules::{agenda, gallery, pages, posts};
 use crate::state::PortalState;
 
@@ -21,7 +21,7 @@ async fn collect_dynamic_entries(
     );
     for (post_type, slug, updated_at) in post_rows {
         entries.push(SitemapEntryDto {
-            path: format!("/{}/{slug}", post_type.as_public_path()),
+            path: format!("/{}/{slug}", post_section(post_type)),
             last_modified: updated_at,
         });
     }
@@ -33,7 +33,7 @@ async fn collect_dynamic_entries(
     }
     for (slug, updated_at) in album_rows {
         entries.push(SitemapEntryDto {
-            path: format!("/galeri/{slug}"),
+            path: format!("/gallery/{slug}"),
             last_modified: updated_at,
         });
     }
