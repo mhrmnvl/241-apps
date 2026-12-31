@@ -1,0 +1,81 @@
+@media (max-width: 767px) {
+  .landing-page-shell .landing-heading,
+  .section-head,
+  .hero-copy,
+  .cta-inner,
+  .photo-item figcaption,
+  .calendar-side,
+  .structure-detail,
+  .campus-detail,
+  .journey-story,
+  .graduates-answer,
+  .uniform-answer,
+  .vision-lines,
+  .clubs-count,
+  .entry-title,
+  .safety-help,
+  .map-placeholder,
+  .gravity-header,
+  .logo-section > .logo-title {
+    text-align: center;
+  }
+
+  .landing-page-shell .page-head--reading .landing-heading,
+  .uniform-details {
+    text-align: start;
+  }
+
+  .page-head:not(.page-head--reading) {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .section-lead,
+  .hero-description,
+  .vision-statement,
+  .marker-tabs,
+  .calendar-section .calendar-events .calendar-source {
+    margin-inline: auto;
+  }
+
+  .hero-cta-row,
+  .contact-actions,
+  .calendar-actions,
+  .admission-action,
+  .ask-actions,
+  .clubs-choices,
+  .explorer-tabs,
+  .gravity-header,
+  .gravity-static-list,
+  .sliding-row {
+    justify-content: safe center;
+  }
+
+  .admission-action {
+    align-self: stretch;
+  }
+
+  .photos-head,
+  .achievements-heading,
+  .journey-summary {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .contact-map-card .map-placeholder {
+    align-items: center;
+  }
+
+  .landing-page-shell .arrow-room:not(ol) {
+    padding-inline: 3rem;
+  }
+
+  .cta-section .landing-heading {
+    padding-inline: 2rem;
+  }
+
+  .graduates-answer ul {
+    padding: 0;
+    list-style: none;
+  }
+}

@@ -118,8 +118,4 @@
   .gravity-note {
     display: none;
   }
-
-  .gravity-header > [data-slot='button'] {
-    margin-left: auto;
-  }
 }
