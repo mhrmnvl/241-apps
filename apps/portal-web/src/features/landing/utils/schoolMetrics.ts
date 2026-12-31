@@ -34,7 +34,7 @@ export function schoolMetrics({
       detail:
         student.graduatedStudentCount > 0
           ? `${student.graduatedStudentCount} alumni tercatat`
-          : 'Terdaftar aktif di SIAKAD',
+          : 'Kelas VII sampai IX',
       target: sectionHref('profil'),
     })
   }

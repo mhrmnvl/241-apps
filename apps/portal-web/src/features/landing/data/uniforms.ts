@@ -7,7 +7,9 @@ import sports from '../assets/uniform-sports.svg'
 import whiteBrown from '../assets/uniform-white-brown.svg'
 
 interface OutfitDetails {
-  text: string
+  boys: string
+  girls: string
+  worn?: string
   drawing: string
   hasSquareHeadscarf: boolean
 }
@@ -19,32 +21,41 @@ interface Outfit extends OutfitDetails {
 
 const DETAILS: Record<SchoolOutfit, OutfitDetails> = {
   WHITE_BROWN: {
-    text: 'Putra: kemeja putih dan celana cokelat. Putri: blus krem, rok cokelat, dan kerudung kuning khas.',
+    boys: 'Kemeja putih dan celana cokelat.',
+    girls: 'Blus krem, rok cokelat, dan kerudung khoas kuning.',
     drawing: whiteBrown,
     hasSquareHeadscarf: true,
   },
   BLUE_GOLD: {
-    text: 'Putra: kemeja biru berlengan emas dan celana hitam. Putri: blus biru bermanset emas, rok hitam, dan kerudung biru sewarna blusnya.',
+    boys: 'Kemeja biru berlengan emas dan celana hitam.',
+    girls: 'Blus biru bermanset emas, rok hitam, dan kerudung khoas hitam.',
     drawing: blueGold,
     hasSquareHeadscarf: true,
   },
   LOGO_BATIK: {
-    text: 'Putra: kemeja batik biru bermotif logo dan celana hitam. Putri: blus batik yang sama, rok hitam, dan kerudung hitam.',
+    boys: 'Kemeja batik biru bermotif logo dan celana hitam.',
+    girls: 'Blus batik yang sama, rok hitam, dan kerudung khoas hitam.',
     drawing: logoBatik,
     hasSquareHeadscarf: true,
   },
   SCOUT: {
-    text: 'Putra: seragam pramuka dan celana cokelat tua. Putri: seragam pramuka, rok cokelat tua, dan kerudung cokelat pramuka.',
+    boys: 'Seragam pramuka dan celana cokelat tua.',
+    girls: 'Seragam pramuka, rok cokelat tua, dan kerudung cokelat pramuka.',
     drawing: scout,
     hasSquareHeadscarf: true,
   },
   SPORTS: {
-    text: 'Putra: kaus dan celana biru. Putri: kaus lengan panjang, rok, celana biru, dan kerudung geblus hitam yang panjang. Dipakai saat ada pelajaran olahraga.',
+    boys: 'Kaus dan celana biru.',
+    girls:
+      'Kaus lengan panjang, rok, celana biru, dan kerudung geblus hitam yang panjang.',
+    worn: 'Saat ada pelajaran olahraga',
     drawing: sports,
     hasSquareHeadscarf: false,
   },
   BLAZER: {
-    text: 'Dipakai staf Rijaalul Ghad dan Ummahatul Ghad (RG-UG), organisasi siswa seperti OSIS di SMP.',
+    boys: 'Staf Rijalul Ghad.',
+    girls: 'Staf Ummahatul Ghad.',
+    worn: 'Oleh staf organisasi siswa, seperti OSIS di SMP',
     drawing: blazer,
     hasSquareHeadscarf: false,
   },

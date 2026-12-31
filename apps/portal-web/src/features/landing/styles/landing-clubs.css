@@ -71,7 +71,7 @@
   margin-top: 6rem;
 }
 .clubs-more {
-  justify-self: start;
+  justify-self: end;
 }
 @media (max-width: 767px) {
   .clubs-filters {

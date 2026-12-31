@@ -3,15 +3,32 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 6rem;
+  gap: 5rem;
   background: var(--landing-sky);
 }
 
+.timetable-introduction {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.timetable-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1rem 1.25rem;
+  max-width: 100%;
+}
+
 .timetable-class {
-  max-width: 16rem;
-  margin: 1.25rem 0;
+  margin: 0 0 0.4rem;
   font-size: 1rem;
   font-weight: 600;
+  text-align: left;
 }
 
 .lessons {
@@ -59,7 +76,7 @@
 .timetable-sheet {
   position: relative;
   justify-self: center;
-  width: min(100%, 40rem);
+  width: min(100%, 44rem);
 }
 
 .timetable-note {
@@ -114,6 +131,7 @@
     top: 1rem;
     width: 7.875rem;
     height: calc(1.875rem + var(--running-shift));
+    transform: rotate(180deg);
   }
 
   .timetable-note::after {
@@ -122,6 +140,7 @@
     width: 2.25rem;
     height: 1.875rem;
     background-image: url('../assets/coretan-timetable-arrow-head.svg');
+    transform: rotate(-90deg);
   }
 }
 

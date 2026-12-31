@@ -199,13 +199,13 @@ describe('clubs, places and trophies', () => {
       props: { extracurriculars: clubs },
     })
     const more = wrapper.get('.clubs-more')
-    expect(more.text()).toBe('Tampilkan semua (6 lagi)')
+    expect(more.text()).toBe('Tampilkan semua')
     await more.trigger('click')
     await flushPromises()
     expect(more.attributes('aria-expanded')).toBe('true')
     expect(document.activeElement).toBe(wrapper.findAll('.club')[4]?.element)
     await more.trigger('click')
-    expect(more.text()).toBe('Tampilkan semua (6 lagi)')
+    expect(more.text()).toBe('Tampilkan semua')
     await buttonNamed(wrapper, 'Sains').trigger('click')
     expect(wrapper.find('.clubs-more').exists()).toBe(false)
     wrapper.unmount()
@@ -217,7 +217,7 @@ describe('clubs, places and trophies', () => {
     [3, 3, ''],
     [4, 4, ''],
     [8, 8, ''],
-    [11, 8, 'Tampilkan semua (3 lagi)'],
+    [11, 8, 'Tampilkan semua'],
   ])('of %i clubs in four columns shows %i', async (count, shown, more) => {
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({
       gridTemplateColumns: '300px 300px 300px 300px',

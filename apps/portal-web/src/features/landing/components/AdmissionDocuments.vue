@@ -12,11 +12,11 @@ import { toggled } from '@/shared/utils/toggled'
 import type { AdmissionDocument } from '../types'
 
 const STORAGE_KEY = 'portal-admission-documents'
-const NOTES = {
-  REQUIRED: '',
-  LATER: ' (bisa menyusul)',
-  OPTIONAL: ' (tidak wajib)',
-}
+const GROUPS = [
+  { requirement: 'REQUIRED', title: 'Berkas wajib' },
+  { requirement: 'LATER', title: 'Berkas yang bisa menyusul' },
+  { requirement: 'OPTIONAL', title: 'Berkas pendukung' },
+] as const
 
 const props = defineProps<{
   documents: AdmissionDocument[]
@@ -24,14 +24,18 @@ const props = defineProps<{
 }>()
 
 const ready = ref(readSavedList(STORAGE_KEY).map(unpackText))
-const required = computed(() =>
-  props.documents.filter(({ requirement }) => requirement === 'REQUIRED'),
+const groups = computed(() =>
+  GROUPS.map(({ requirement, title }) => ({
+    title,
+    documents: props.documents.filter(
+      (document) => document.requirement === requirement,
+    ),
+  })),
 )
 const progress = computed(() => {
-  const count = required.value.length
-  const done = required.value.filter(({ name }) =>
-    ready.value.includes(name),
-  ).length
+  const required = groups.value[0]?.documents ?? []
+  const count = required.length
+  const done = required.filter(({ name }) => ready.value.includes(name)).length
   if (done < count) return `${done} dari ${count} berkas wajib siap`
   const status = count
     ? 'Semua berkas wajib siap.'
@@ -54,18 +58,29 @@ watch(ready, (names) => saveList(STORAGE_KEY, names.map(packText)))
     >
       {{ progress }}
     </p>
-    <div class="admission-documents">
-      <label
-        v-for="(document, place) in documents"
-        :key="place"
-        class="checklist-item"
+    <template
+      v-for="group in groups"
+      :key="group.title"
+    >
+      <div
+        v-if="group.documents.length"
+        class="admission-documents"
+        role="group"
+        :aria-label="group.title"
       >
-        <Checkbox
-          :model-value="ready.includes(document.name)"
-          @update:model-value="ready = toggled(ready, document.name)"
-        />
-        <span>{{ document.name }}{{ NOTES[document.requirement] }}</span>
-      </label>
-    </div>
+        <h4 class="documents-title">{{ group.title }}</h4>
+        <label
+          v-for="(document, place) in group.documents"
+          :key="place"
+          class="checklist-item"
+        >
+          <Checkbox
+            :model-value="ready.includes(document.name)"
+            @update:model-value="ready = toggled(ready, document.name)"
+          />
+          <span>{{ document.name }}</span>
+        </label>
+      </div>
+    </template>
   </ToolCard>
 </template>

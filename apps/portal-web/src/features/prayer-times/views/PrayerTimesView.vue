@@ -11,7 +11,7 @@ import {
 } from '@/features/landing'
 import mosque from '@/features/landing/assets/coretan-campus-mosque.svg'
 import LandingInnerHead from '@/features/landing/components/LandingInnerHead.vue'
-import { unbroken } from '@/features/landing/utils/unbroken'
+import { schoolNameLines } from '@/features/landing/utils/unbroken'
 import { usePrayerCalendar } from '@/shared/composables/usePrayerCalendar'
 import { usePrayerMonth } from '@/shared/composables/usePrayerMonth'
 import { shiftDay } from '@/shared/utils/dayMath'
@@ -51,7 +51,7 @@ const bearing = computed(() => {
 })
 
 const schoolName = computed(() =>
-  unbroken(profile.value?.identity?.name ?? 'MTs Persis 241 Al-Ikhlash'),
+  schoolNameLines(profile.value?.identity?.name ?? 'MTs Persis 241 Al-Ikhlash'),
 )
 
 const askedMonth = useQueryState('month', {

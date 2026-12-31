@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { SchoolAcademicSnapshot, SchoolIdentitySnapshot } from '../types'
+import type {
+  SchoolAcademicSnapshot,
+  SchoolIdentitySnapshot,
+  SchoolLeadershipMember,
+} from '../types'
 
 const props = withDefaults(
   defineProps<{
     identity?: SchoolIdentitySnapshot | null
     academic?: SchoolAcademicSnapshot | null
+    leadership?: SchoolLeadershipMember[]
     serviceHours?: string | null
   }>(),
   {
     identity: null,
     academic: null,
+    leadership: () => [],
     serviceHours: null,
   },
 )
@@ -39,6 +45,15 @@ const identityRows = computed(() => {
   }
   if (props.identity?.typeName) {
     rows.push({ label: 'Jenjang', value: props.identity.typeName })
+  }
+  const head = props.leadership.find(
+    ({ positionName }) => positionName === 'Kepala Madrasah',
+  )
+  if (head?.name) {
+    rows.push({ label: 'Kepala Madrasah', value: head.name })
+  }
+  if (props.identity?.address) {
+    rows.push({ label: 'Alamat', value: props.identity.address })
   }
   if (props.academic?.academicYear?.name) {
     rows.push({

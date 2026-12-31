@@ -193,11 +193,7 @@ async function toggleAll() {
         :aria-expanded="isOpen"
         @click="toggleAll"
       >
-        {{
-          isOpen
-            ? 'Tampilkan lebih sedikit'
-            : `Tampilkan semua (${matches.length - few} lagi)`
-        }}
+        {{ isOpen ? 'Tampilkan lebih sedikit' : 'Tampilkan semua' }}
       </Button>
     </div>
     <ChoiceArrow

@@ -13,6 +13,9 @@ import type { UniformDay } from '../types'
 import { weekdayName } from '../utils/schoolTimes'
 import LandingSectionHead from './LandingSectionHead.vue'
 
+const HEADSCARF =
+  'Segi empat, minimal 130\u00a0×\u00a0130\u00a0cm. Boleh lebih besar.'
+
 const props = withDefaults(defineProps<{ uniforms?: UniformDay[] }>(), {
   uniforms: () => [],
 })
@@ -32,11 +35,16 @@ const outfit = computed(
 const targets = computed(() =>
   outfit.value.id === 'BLAZER' ? [288] : [40, 312, 555],
 )
-const days = computed(() =>
-  formatList(
-    props.uniforms.filter((day) => day.outfit === outfit.value.id).map(nameOf),
-  ),
-)
+const rows = computed(() => {
+  const { id, boys, girls, worn, hasSquareHeadscarf } = outfit.value
+  const days = props.uniforms.filter((day) => day.outfit === id).map(nameOf)
+  return [
+    { label: 'Putra', text: boys },
+    { label: 'Putri', text: girls },
+    { label: 'Kerudung', text: hasSquareHeadscarf ? HEADSCARF : '' },
+    { label: 'Dipakai', text: formatList(days) || worn },
+  ].filter(({ text }) => text)
+})
 </script>
 
 <template>
@@ -105,26 +113,21 @@ const days = computed(() =>
         role="status"
       >
         <p class="uniform-name">{{ outfit.name }}</p>
-        <p class="uniform-text">{{ outfit.text }}</p>
-        <p
-          v-if="outfit.hasSquareHeadscarf"
-          class="uniform-text"
-        >
-          Kerudung putri segi empat, minimal 130&nbsp;×&nbsp;130&nbsp;cm. Boleh
-          lebih besar.
-        </p>
         <p
           v-if="outfit.id === todayOutfit"
-          class="uniform-text uniform-today"
+          class="uniform-today"
         >
           Dipakai hari ini
         </p>
-        <p
-          v-if="days"
-          class="uniform-text"
-        >
-          Dipakai {{ days }}
-        </p>
+        <dl class="uniform-details">
+          <div
+            v-for="{ label, text } in rows"
+            :key="label"
+          >
+            <dt>{{ label }}</dt>
+            <dd>{{ text }}</dd>
+          </div>
+        </dl>
       </div>
     </div>
     <ChoiceArrow

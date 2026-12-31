@@ -2,10 +2,11 @@
 import type {
   SchoolAcademicSnapshot,
   SchoolIdentitySnapshot,
+  SchoolLeadershipMember,
   SchoolProfileEditorial,
 } from '../types'
 import { DEFAULT_MEDIA_BASE } from '../utils/publicLinks'
-import { unbroken } from '../utils/unbroken'
+import { schoolNameLines } from '../utils/unbroken'
 import LandingIdentityColumn from './LandingIdentityColumn.vue'
 import LandingStoryColumn from './LandingStoryColumn.vue'
 
@@ -14,12 +15,14 @@ withDefaults(
     editorial: SchoolProfileEditorial
     identity?: SchoolIdentitySnapshot | null
     academic?: SchoolAcademicSnapshot | null
+    leadership?: SchoolLeadershipMember[]
     mediaUrlBase?: string
     mediaUrls?: Record<string, string>
   }>(),
   {
     identity: null,
     academic: null,
+    leadership: () => [],
     mediaUrlBase: DEFAULT_MEDIA_BASE,
   },
 )
@@ -37,7 +40,8 @@ withDefaults(
           id="profile-section-heading"
           class="landing-heading"
         >
-          Mengenal {{ unbroken(identity?.name ?? 'MTs Persis 241 Al-Ikhlash') }}
+          Mengenal
+          {{ schoolNameLines(identity?.name ?? 'MTs Persis 241 Al-Ikhlash') }}
         </h2>
 
         <LandingStoryColumn
@@ -52,6 +56,7 @@ withDefaults(
         <LandingIdentityColumn
           :identity="identity"
           :academic="academic"
+          :leadership="leadership"
           :service-hours="editorial.about.serviceHours ?? null"
         />
       </div>

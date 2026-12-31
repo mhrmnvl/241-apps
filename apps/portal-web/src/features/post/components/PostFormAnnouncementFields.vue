@@ -52,7 +52,7 @@ function onSelectAttachment(selection: MediaSelection) {
     </div>
 
     <div class="space-y-2">
-      <Label>Lampiran dokumen (opsional)</Label>
+      <Label>Lampiran dokumen</Label>
       <div class="flex flex-wrap items-center gap-2">
         <Button
           type="button"

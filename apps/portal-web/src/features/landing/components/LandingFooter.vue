@@ -10,7 +10,7 @@ import {
   formatIdentityAddress,
   normalizePublicHref,
 } from '../utils/publicLinks'
-import { unbroken } from '../utils/unbroken'
+import { schoolNameLines } from '../utils/unbroken'
 
 const props = withDefaults(
   defineProps<{
@@ -24,7 +24,16 @@ const props = withDefaults(
 )
 
 const currentYear = currentYearWib()
-const addressText = computed(() => formatIdentityAddress(props.identity))
+const details = computed(() => {
+  const { nsm, npsn, phone, email } = props.identity ?? {}
+  return [
+    { label: 'NSM', text: nsm },
+    { label: 'NPSN', text: npsn },
+    { label: 'Alamat', text: formatIdentityAddress(props.identity) },
+    { label: 'Telepon', text: phone, href: `tel:${phone}` },
+    { label: 'Surel', text: email, href: `mailto:${email}` },
+  ].filter(({ text }) => text)
+})
 
 const defaultNav = [
   { label: 'Beranda', to: '/' },
@@ -65,42 +74,32 @@ const extraNav = computed(() =>
                 class="footer-logo"
               />
             </span>
-            <div>
-              <p class="footer-brand-name">
-                {{ unbroken(identity?.name ?? 'MTs Persis 241 Al-Ikhlash') }}
-              </p>
-              <p
-                v-if="identity?.nsm || identity?.npsn"
-                class="footer-brand-ids"
-              >
-                <span v-if="identity?.nsm">NSM {{ identity.nsm }}</span>
-                <span v-if="identity?.npsn">NPSN {{ identity.npsn }}</span>
-              </p>
-              <p
-                v-if="addressText"
-                class="footer-address"
-              >
-                {{ addressText }}
-              </p>
-            </div>
+            <p class="footer-brand-name">
+              {{
+                schoolNameLines(identity?.name ?? 'MTs Persis 241 Al-Ikhlash')
+              }}
+            </p>
           </div>
-          <p
-            v-if="identity?.phone || identity?.email"
-            class="footer-contact"
+          <dl
+            v-if="details.length"
+            class="footer-details"
           >
-            <a
-              v-if="identity?.phone"
-              class="footer-link"
-              :href="`tel:${identity.phone}`"
-              >{{ identity.phone }}</a
+            <div
+              v-for="{ label, text, href } in details"
+              :key="label"
             >
-            <a
-              v-if="identity?.email"
-              class="footer-link"
-              :href="`mailto:${identity.email}`"
-              >{{ identity.email }}</a
-            >
-          </p>
+              <dt>{{ label }}</dt>
+              <dd>
+                <a
+                  v-if="href"
+                  class="footer-link"
+                  :href="href"
+                  >{{ text }}</a
+                >
+                <template v-else>{{ text }}</template>
+              </dd>
+            </div>
+          </dl>
         </div>
 
         <nav

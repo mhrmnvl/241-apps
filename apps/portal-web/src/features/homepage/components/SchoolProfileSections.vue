@@ -23,6 +23,7 @@ defineProps<{
     :editorial="profile.editorial"
     :identity="profile.identity ?? null"
     :academic="profile.academic ?? null"
+    :leadership="profile.employee?.leadership ?? []"
     :media-url-base="DEFAULT_MEDIA_BASE"
     :media-urls="mediaUrls"
   />

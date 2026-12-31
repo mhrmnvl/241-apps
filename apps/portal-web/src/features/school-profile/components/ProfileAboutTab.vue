@@ -21,7 +21,7 @@ const emit = defineEmits<{
   <div class="space-y-4">
     <ProfileImageField
       :file-id="principalPhotoFileId"
-      label="Foto Kepala Madrasah (Opsional)"
+      label="Foto Kepala Madrasah"
       optional
       :uploaded-urls="uploadedUrls"
       :disabled="disabled"

@@ -127,7 +127,7 @@ function onSaveCaption(
       <FloatingField
         v-slot="{ componentField }"
         name="description"
-        label="Deskripsi (opsional)"
+        label="Deskripsi"
       >
         <FormControl>
           <Textarea

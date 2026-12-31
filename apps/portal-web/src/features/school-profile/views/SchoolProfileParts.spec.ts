@@ -147,7 +147,7 @@ describe('uniforms in the school profile', () => {
       { value: 'NONE', label: 'Belum diatur' },
       { value: 'WHITE_BROWN', label: 'Putih dan cokelat' },
       { value: 'BLUE_GOLD', label: 'Biru dan emas' },
-      { value: 'LOGO_BATIK', label: 'Batik logo' },
+      { value: 'LOGO_BATIK', label: 'Batik' },
       { value: 'SCOUT', label: 'Pramuka' },
       { value: 'SPORTS', label: 'Olahraga' },
       { value: 'BLAZER', label: 'Jas' },

@@ -96,6 +96,12 @@
   column-gap: 2rem;
   overflow-wrap: anywhere;
 }
+.documents-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
 .checklist-count {
   margin: 0;
   font-size: 1rem;
@@ -111,7 +117,7 @@
   min-height: var(--control-h-md);
 }
 .admission-note {
-  margin: 0 0 1.75rem 0.75rem;
+  margin: 0 0 2.625rem 0.5rem;
   font-size: 1.75rem;
   white-space: nowrap;
 }
@@ -122,7 +128,7 @@
   height: 2.6875rem;
   margin: 0 0.25rem -2.25rem 0;
   background: url('../assets/marker-arrow.svg') center / contain no-repeat;
-  transform: scaleY(-1);
+  transform: rotate(-70deg);
 }
 @media (max-width: 1279px) {
   .admission-note {

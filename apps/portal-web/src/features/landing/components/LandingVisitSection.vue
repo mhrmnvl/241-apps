@@ -147,7 +147,7 @@ function chooseTime(item: string) {
         />
         <TextField
           v-model="name"
-          label="Nama (boleh kosong)"
+          label="Nama"
           autocomplete="name"
           maxlength="80"
         />

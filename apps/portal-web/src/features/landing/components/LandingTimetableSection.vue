@@ -89,37 +89,39 @@ onBeforeUnmount(() => {
         id="timetable-heading"
         title="Jadwal pelajaran"
       />
-      <SelectFilter
-        v-if="classNames.length > 1"
-        class="timetable-class"
-        label="Kelas"
-        :model-value="classroom.classroomName"
-        :options="options"
-        @update:model-value="emit('choose', $event)"
-      />
-      <p
-        v-else
-        class="timetable-class"
-      >
-        Kelas {{ classroom.classroomName }}
-      </p>
-      <div
-        class="marker-tabs sliding-row"
-        role="group"
-        aria-label="Hari"
-      >
-        <Button
-          v-for="{ name } in days"
-          :key="name"
-          class="marker-tab"
-          variant="ghost"
-          type="button"
-          :aria-pressed="name === chosen?.name"
-          @click="pressedDay = name"
+      <div class="timetable-choices">
+        <SelectFilter
+          v-if="classNames.length > 1"
+          class="timetable-class"
+          label="Kelas"
+          :model-value="classroom.classroomName"
+          :options="options"
+          @update:model-value="emit('choose', $event)"
+        />
+        <p
+          v-else
+          class="timetable-class"
         >
-          {{ name }}
-        </Button>
-        <RowHints />
+          Kelas {{ classroom.classroomName }}
+        </p>
+        <div
+          class="marker-tabs sliding-row"
+          role="group"
+          aria-label="Hari"
+        >
+          <Button
+            v-for="{ name } in days"
+            :key="name"
+            class="marker-tab"
+            variant="ghost"
+            type="button"
+            :aria-pressed="name === chosen?.name"
+            @click="pressedDay = name"
+          >
+            {{ name }}
+          </Button>
+          <RowHints />
+        </div>
       </div>
     </div>
     <div class="timetable-sheet">

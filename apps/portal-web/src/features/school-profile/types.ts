@@ -159,7 +159,7 @@ export const BUILT_IN_HERO_OPTIONS: readonly {
 }[] = [
   { label: "Bai'at Siswa", src: '/hero/baiat.webp' },
   { label: "Tahfidz Al-Qur'an", src: '/hero/tahfidz.webp' },
-  { label: 'Mabit Rijaalul Ghad', src: '/hero/mabit-rg.webp' },
+  { label: 'Mabit Rijalul Ghad', src: '/hero/mabit-rg.webp' },
   { label: 'Mabit Ummahatul Ghad', src: '/hero/mabit-ug.webp' },
   { label: 'Rapat Orang Tua', src: '/hero/rapat-orangtua.webp' },
   { label: 'In-House Training Guru', src: '/hero/inhouse-training.webp' },

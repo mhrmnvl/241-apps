@@ -53,7 +53,7 @@ async function checkMessage(event: MouseEvent) {
     >
       <TextField
         v-model="question.name"
-        label="Nama (boleh kosong)"
+        label="Nama"
         autocomplete="name"
         maxlength="80"
       />

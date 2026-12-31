@@ -12,6 +12,12 @@ const DAYS: UniformDay[] = [
   { dayOfWeek: 7, outfit: 'SPORTS' },
 ]
 
+const WORN: Record<string, string> = {
+  'Putih dan cokelat': 'Senin',
+  Olahraga: 'Saat ada pelajaran olahraga',
+  Jas: 'Oleh staf organisasi siswa, seperti OSIS di SMP',
+}
+
 function openWith(
   uniforms: UniformDay[] = [{ dayOfWeek: 1, outfit: 'WHITE_BROWN' }],
 ) {
@@ -20,11 +26,12 @@ function openWith(
     wrapper,
     chosen: () => wrapper.get('[aria-pressed="true"]').text(),
     answer: () => wrapper.get('.uniform-answer').text(),
-    days: () =>
+    row: (label: string) =>
       wrapper
-        .findAll('.uniform-text')
-        .map((line) => line.text())
-        .filter((line) => /^Dipakai (?!staf)/.test(line)),
+        .findAll('.uniform-details div')
+        .find((line) => line.get('dt').text() === label)
+        ?.get('dd')
+        .text(),
     files: () =>
       wrapper.findAll('image').map((image) => image.attributes('href')),
   }
@@ -36,11 +43,11 @@ afterEach(() => vi.useRealTimers())
 
 describe('uniforms', () => {
   it('shows six real outfits and says nothing about days it does not know', async () => {
-    const { wrapper, chosen, answer, days } = openWith()
+    const { wrapper, chosen, answer, row } = openWith()
     expect(wrapper.findAll('button').map((tab) => tab.text())).toEqual([
       'Putih dan cokelat',
       'Biru dan emas',
-      'Batik logo',
+      'Batik',
       'Pramuka',
       'Olahraga',
       'Jas',
@@ -49,49 +56,55 @@ describe('uniforms', () => {
     for (const tab of wrapper.findAll('.marker-tab')) {
       await tab.trigger('click')
       expect(answer()).toContain(tab.text())
-      expect(days()).toEqual(
-        tab.text() === 'Putih dan cokelat' ? ['Dipakai Senin'] : [],
-      )
+      expect(row('Putra')).toBeTruthy()
+      expect(row('Putri')).toBeTruthy()
+      expect(row('Dipakai')).toBe(WORN[tab.text()])
     }
     expect(wrapper.text()).not.toContain('Contoh')
   })
 
   it('shows the scout uniform on its day', () => {
-    const { chosen, answer, days } = openWith([
+    const { chosen, answer, row } = openWith([
       { dayOfWeek: 4, outfit: 'SCOUT' },
     ])
     expect(chosen()).toBe('Pramuka')
-    expect(answer()).toContain(
-      'Putra: seragam pramuka dan celana cokelat tua. Putri: seragam pramuka, rok cokelat tua, dan kerudung cokelat pramuka.',
+    expect(row('Putra')).toBe('Seragam pramuka dan celana cokelat tua.')
+    expect(row('Putri')).toBe(
+      'Seragam pramuka, rok cokelat tua, dan kerudung cokelat pramuka.',
     )
-    expect(days()).toEqual(['Dipakai hari ini', 'Dipakai Kamis'])
+    expect(answer()).toContain('Dipakai hari ini')
+    expect(row('Dipakai')).toBe('Kamis')
   })
 
   it('gives the smallest size of the square headscarf only where it is worn', async () => {
-    const { wrapper, answer } = openWith()
+    const { wrapper, row } = openWith()
     const withLength: string[] = []
     for (const tab of wrapper.findAll('.marker-tab')) {
       await tab.trigger('click')
-      if (
-        answer().includes(
-          'Kerudung putri segi empat, minimal 130\u00a0×\u00a0130\u00a0cm.',
-        )
-      )
+      if (row('Kerudung')?.includes('minimal 130\u00a0×\u00a0130\u00a0cm.'))
         withLength.push(tab.text())
     }
     expect(withLength).toEqual([
       'Putih dan cokelat',
       'Biru dan emas',
-      'Batik logo',
+      'Batik',
       'Pramuka',
     ])
   })
 
-  it('says that the sports outfit goes with the lesson, not with a day', async () => {
-    const { wrapper, answer, days } = openWith()
-    await buttonNamed(wrapper, 'Olahraga').trigger('click')
-    expect(answer()).toContain('Dipakai saat ada pelajaran olahraga.')
-    expect(days()).toEqual([])
+  it('gives the blue and the batik outfit a black headscarf', async () => {
+    const { wrapper, row } = openWith()
+    for (const name of ['Biru dan emas', 'Batik']) {
+      await buttonNamed(wrapper, name).trigger('click')
+      expect(row('Putri')).toContain('kerudung khoas hitam')
+    }
+  })
+
+  it('names the boys and the girls of the student organisation apart', async () => {
+    const { wrapper, row } = openWith()
+    await buttonNamed(wrapper, 'Jas').trigger('click')
+    expect(row('Putra')).toBe('Staf Rijalul Ghad.')
+    expect(row('Putri')).toBe('Staf Ummahatul Ghad.')
   })
 
   it('asks only for the drawing of the chosen outfit', async () => {
@@ -107,15 +120,13 @@ describe('uniforms', () => {
   })
 
   it('opens on the outfit of today in school time and names the days', async () => {
-    const { wrapper, chosen, answer, days } = openWith(DAYS)
-    expect(chosen()).toBe('Batik logo')
+    const { wrapper, chosen, answer, row } = openWith(DAYS)
+    expect(chosen()).toBe('Batik')
     expect(answer()).toContain('Dipakai hari ini')
-    expect(answer()).toContain('Dipakai Kamis')
+    expect(row('Dipakai')).toBe('Kamis')
     await buttonNamed(wrapper, 'Putih dan cokelat').trigger('click')
-    expect(answer()).toContain('Dipakai Senin dan Selasa')
+    expect(row('Dipakai')).toBe('Senin dan Selasa')
     expect(answer()).not.toContain('hari ini')
-    await buttonNamed(wrapper, 'Jas').trigger('click')
-    expect(days()).toEqual([])
   })
 
   it('knows Sunday and opens on the first outfit on a free day', () => {

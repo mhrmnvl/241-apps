@@ -95,8 +95,11 @@ describe('admission', () => {
     const count = () => wrapper.get('.checklist-count').text()
     const press = (place: number) =>
       wrapper.findAll('[role="checkbox"]')[place]?.trigger('click')
-    expect(wrapper.text()).toContain('Ijazah (bisa menyusul)')
-    expect(wrapper.text()).toContain('Piagam (tidak wajib)')
+    const group = (name: string) =>
+      wrapper.get(`[role="group"][aria-label="${name}"]`).text()
+    expect(group('Berkas yang bisa menyusul')).toContain('Ijazah')
+    expect(group('Berkas pendukung')).toContain('Piagam')
+    expect(wrapper.text()).not.toContain('(')
     await press(3)
     expect(count()).toBe('0 dari 2 berkas wajib siap')
     await press(0)

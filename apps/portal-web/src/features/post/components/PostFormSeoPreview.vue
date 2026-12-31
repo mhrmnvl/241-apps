@@ -37,14 +37,14 @@ const descriptionTooLong = computed(() => ogDescription.value.length > 160)
 <template>
   <details class="rounded-md border p-4">
     <summary class="cursor-pointer text-sm font-medium">
-      Pratinjau tautan &amp; metadata SEO (opsional)
+      Pratinjau tautan &amp; metadata SEO
     </summary>
 
     <div class="mt-4 space-y-4">
       <FloatingField
         v-slot="{ componentField }"
         name="metaTitle"
-        label="Judul metadata (opsional)"
+        label="Judul metadata"
       >
         <FormControl>
           <Input
@@ -57,7 +57,7 @@ const descriptionTooLong = computed(() => ogDescription.value.length > 160)
       <FloatingField
         v-slot="{ componentField }"
         name="metaDescription"
-        label="Deskripsi metadata (opsional)"
+        label="Deskripsi metadata"
       >
         <FormControl>
           <Textarea
