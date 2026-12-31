@@ -97,6 +97,54 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+it.each([
+  [{ vision: '  ', missions: ['  '] }, [], false],
+  [{ missions: [' ', 'Misi madrasah.'] }, [], true],
+  [
+    {
+      vision: 'Visi madrasah.',
+      missions: ['Misi madrasah.'],
+      principalGreetingBody: 'Selamat datang.',
+      history: 'Berdiri pada 1999.',
+      accreditation: { grade: 'A' },
+    },
+    ['Sambutan Kepala Madrasah', 'Sejarah Madrasah', 'Akreditasi'],
+    true,
+  ],
+] as const)(
+  'shows only filled profile rows for %j',
+  async (about, headings, hasVision) => {
+    const profile = makeProfile()
+    profile.editorial.about = { ...about, missions: [...about.missions] }
+    const { names, wrapper } = await openPage('about', profile)
+    const details = wrapper.get('#profil')
+    expect(details.text()).toContain('Mengenal')
+    expect(details.text()).not.toContain('Belum diisi')
+    expect(
+      details.findAll('.editorial-heading').map((heading) => heading.text()),
+    ).toEqual(headings)
+    expect(wrapper.find('#visi-misi').exists()).toBe(hasVision)
+    expect(names.includes('Visi dan misi')).toBe(hasVision)
+    expect(
+      searchLocalProfile(profile, 'visi dan misi').some(
+        ({ to }) => to === '/about#visi-misi',
+      ),
+    ).toBe(hasVision)
+    if (hasVision && !profile.editorial.about.vision?.trim()) {
+      expect(wrapper.get('#visi-misi .vision-lines').text()).toBe(
+        'Misi madrasah.',
+      )
+      const section = wrapper.get('#visi-misi')
+      expect(section.text()).not.toContain('Pilih bagian gerbang')
+      expect(section.find('[aria-label="Bagian gerbang"]').exists()).toBe(false)
+      expect(section.find('button').exists()).toBe(false)
+      expect(section.find('.choice-arrow').exists()).toBe(false)
+      expect(section.get('.vision-gate').attributes('aria-hidden')).toBe('true')
+    }
+    wrapper.unmount()
+  },
+)
+
 describe('structure of the school', () => {
   it('shows the own roles and opens the one of the first need', () => {
     const wrapper = mountStructure()

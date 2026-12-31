@@ -6,6 +6,7 @@ import {
 } from '../data/landingSections'
 import type { LocalSearchHit, PublicSchoolProfile } from '../types'
 import { subjectGroupLabel } from './subjectGroupLabel'
+import { visionContent } from './visionContent'
 
 const SERVED_PARTS = ['kabar', 'ppdb', 'perpustakaan']
 
@@ -33,6 +34,7 @@ export function searchLocalProfile(
     (['jadwal', 'besok'].includes(id) && !hasTimetable) ||
     (id === 'prestasi' && !profile?.academic?.achievements?.length) ||
     (id === 'struktur' && !hasStructure) ||
+    (id === 'visi-misi' && !visionContent(profile?.editorial.about).length) ||
     (id === 'video' && !profile?.editorial.video)
 
   for (const { id, label, path, words = '' } of LANDING_SECTIONS) {

@@ -12,11 +12,8 @@
   --button-quiet-text: white;
 }
 
-.vision-section :is(.section-lead, .sample-note) {
-  color: inherit;
-}
-
 .vision-section .section-lead {
+  color: inherit;
   max-width: 26rem;
 }
 
@@ -27,8 +24,11 @@
 }
 
 .vision-band {
-  cursor: pointer;
   --vision-fill: var(--landing-saffron-light);
+}
+
+.vision-section--interactive .vision-band {
+  cursor: pointer;
 }
 
 .vision-band path {
@@ -38,20 +38,12 @@
   stroke-linejoin: round;
 }
 
-.vision-band--3 path {
-  stroke: white;
-}
-
-.vision-band--2 {
-  --vision-fill: #c9d9f6;
-}
-
 .vision-band--1 {
   --vision-fill: white;
 }
 
 .vision-band--active,
-.vision-band:hover {
+.vision-section--interactive .vision-band:hover {
   --vision-fill: var(--landing-saffron);
 }
 
@@ -85,8 +77,12 @@
 }
 
 @media (max-width: 899px) {
+  .landing-page-shell .vision-section {
+    padding-block-end: calc(var(--section-space) + var(--edge, 0px));
+  }
+
   .vision-section {
-    row-gap: 6rem;
+    row-gap: 1.5rem;
   }
 
   .vision-copy {
@@ -94,7 +90,11 @@
   }
 
   .landing-page-shell .vision-section .marker-tabs {
-    margin-top: -4.5rem;
+    margin-top: 0;
+  }
+
+  .vision-section--interactive .vision-gate {
+    margin-top: 4.5rem;
   }
 
   .vision-lines {
@@ -108,7 +108,7 @@
     grid-template-columns: minmax(0, 600fr) minmax(0, 560fr);
   }
 
-  .vision-lines {
+  .vision-section--interactive .vision-lines {
     margin-top: 6rem;
   }
 }

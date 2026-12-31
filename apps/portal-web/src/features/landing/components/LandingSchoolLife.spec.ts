@@ -88,17 +88,6 @@ describe('vision and missions', () => {
     await buttonNamed(wrapper, 'Misi').trigger('click')
     expect(wrapper.get('.vision-lines').text()).toBe('Misi asli.')
   })
-
-  it('marks what the school has not written yet as a sample', async () => {
-    const wrapper = mount(LandingVisionSection, {
-      props: { about: about({ vision: '  ' }) },
-    })
-
-    expect(wrapper.get('.vision-lines').text()).toContain('Contoh')
-    await wrapper.get('.vision-band--1').trigger('click')
-    expect(wrapper.findAll('.vision-list li')).toHaveLength(3)
-    expect(wrapper.get('.vision-lines').text()).toContain('Contoh')
-  })
 })
 
 describe('people', () => {

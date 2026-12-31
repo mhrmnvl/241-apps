@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import type {
   SchoolAcademicSnapshot,
   SchoolIdentitySnapshot,
@@ -10,7 +9,7 @@ import { unbroken } from '../utils/unbroken'
 import LandingIdentityColumn from './LandingIdentityColumn.vue'
 import LandingStoryColumn from './LandingStoryColumn.vue'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     editorial: SchoolProfileEditorial
     identity?: SchoolIdentitySnapshot | null
@@ -23,25 +22,6 @@ const props = withDefaults(
     academic: null,
     mediaUrlBase: DEFAULT_MEDIA_BASE,
   },
-)
-
-const editorialSections = computed(() => {
-  const { about, highlights } = props.editorial
-  return [
-    {
-      title: 'Sambutan Kepala Madrasah',
-      exists: about.principalGreetingBody?.trim(),
-    },
-    { title: 'Sejarah Madrasah', exists: about.history?.trim() },
-    { title: 'Akreditasi', exists: about.accreditation },
-    { title: 'Program Unggulan', exists: highlights?.length },
-  ]
-})
-const pendingEditorial = computed(() =>
-  editorialSections.value.filter(({ exists }) => !exists),
-)
-const hasAnyEditorial = computed(() =>
-  editorialSections.value.some(({ exists }) => exists),
 )
 </script>
 
@@ -61,19 +41,10 @@ const hasAnyEditorial = computed(() =>
         </h2>
 
         <LandingStoryColumn
-          v-if="hasAnyEditorial"
           :editorial="editorial"
           :media-url-base="mediaUrlBase"
           :media-urls="mediaUrls"
         />
-        <div
-          v-for="{ title } in pendingEditorial"
-          :key="title"
-          class="profile-pending"
-        >
-          <h3 class="editorial-heading">{{ title }}</h3>
-          <p>Belum diisi</p>
-        </div>
       </div>
       <div
         class="profile-identity marker-panel marker-panel--white marker-frame"

@@ -50,8 +50,8 @@ const about = {
   principalGreetingBody: null,
   principalPhotoFileId: null,
   history: null,
-  vision: null,
-  missions: [],
+  vision: 'Visi madrasah.',
+  missions: ['Misi madrasah.'],
   accreditation: null,
   serviceHours: null,
 }

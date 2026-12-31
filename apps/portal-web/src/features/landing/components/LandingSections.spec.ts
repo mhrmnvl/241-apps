@@ -320,6 +320,10 @@ describe('Landing sections', () => {
         profile.academic.timetable = SAMPLE_TIMETABLE
         profile.academic.achievements = SAMPLE_ACHIEVEMENTS
       }
+      if (page === 'about') {
+        profile.editorial.about.vision = 'Visi madrasah.'
+        profile.editorial.about.history = 'Madrasah berdiri pada 1999.'
+      }
       profile.editorial.video = { videoId: 'aB3_-xYz901', title: 'Tur' }
       vi.spyOn(landingApi, 'getSchoolProfile').mockResolvedValue(profile)
       vi.spyOn(landingApi, 'getEmployeeMessages').mockResolvedValue([])

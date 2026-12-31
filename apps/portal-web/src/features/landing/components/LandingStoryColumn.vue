@@ -40,7 +40,15 @@ const historyParagraphs = computed(() => splitParagraphs(about.value.history))
 </script>
 
 <template>
-  <div class="profile-right-col">
+  <div
+    v-if="
+      greetingParagraphs.length ||
+      historyParagraphs.length ||
+      about.accreditation?.grade.trim() ||
+      highlights.length
+    "
+    class="profile-right-col"
+  >
     <article
       v-if="greetingParagraphs.length > 0"
       class="editorial-block greeting-block"
@@ -85,7 +93,7 @@ const historyParagraphs = computed(() => splitParagraphs(about.value.history))
     </article>
 
     <article
-      v-if="about.accreditation"
+      v-if="about.accreditation?.grade.trim()"
       class="editorial-block accreditation-block"
     >
       <h3 class="editorial-heading">Akreditasi</h3>

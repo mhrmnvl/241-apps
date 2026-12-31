@@ -1,64 +1,32 @@
 <script setup lang="ts">
-import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
 import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import RowHints from '@/shared/components/RowHints.vue'
 import type { SchoolProfileAbout } from '../types'
+import { visionContent } from '../utils/visionContent'
 import LandingSectionHead from './LandingSectionHead.vue'
 
 const props = defineProps<{ about: SchoolProfileAbout }>()
 
-const activeIndex = ref(0)
+const chosenLabel = ref('')
 const isFromGate = ref(false)
-
-const layers = computed(() => {
-  const vision = props.about.vision?.trim()
-  const missions = props.about.missions ?? []
-  return [
-    {
-      label: 'Visi',
-      isSample: !vision,
-      lines: [vision || 'Kalimat visi madrasah akan ditulis di sini.'],
-    },
-    {
-      label: 'Misi',
-      isSample: missions.length === 0,
-      lines: missions.length
-        ? missions
-        : [
-            'Misi pertama madrasah akan ditulis di sini.',
-            'Misi kedua madrasah akan ditulis di sini.',
-            'Misi ketiga madrasah akan ditulis di sini.',
-          ],
-    },
-    {
-      label: 'Tujuan',
-      isSample: true,
-      lines: [
-        'Tujuan untuk siswa akan ditulis di sini.',
-        'Tujuan untuk guru akan ditulis di sini.',
-        'Tujuan untuk lingkungan sekitar akan ditulis di sini.',
-      ],
-    },
-    {
-      label: 'Nilai',
-      isSample: true,
-      lines: [
-        'Nilai yang dipegang bersama akan ditulis di sini.',
-        'Contoh penerapannya sehari-hari akan ditulis di sini.',
-      ],
-    },
-  ]
-})
-
+const layers = computed(() => visionContent(props.about))
+const canChooseLayer = computed(() => layers.value.length > 1)
+const activeIndex = computed(() =>
+  Math.max(
+    0,
+    layers.value.findIndex(({ label }) => label === chosenLabel.value),
+  ),
+)
 const activeLayer = computed(() => layers.value[activeIndex.value])
 
 const bands = computed(() =>
   layers.value
-    .map(({ label }, index) => {
-      const width = 84 + index * 62
-      const top = 212 - index * 70
+    .map(({ label }, index, visibleLayers) => {
+      const depth = visibleLayers.length - index - 1
+      const width = 270 - depth * 62
+      const top = 2 + depth * 70
       const height = 372 - top
       return {
         label,
@@ -70,25 +38,30 @@ const bands = computed(() =>
     .reverse(),
 )
 
-function choose(index: number, isGate: boolean) {
-  activeIndex.value = index
+function choose(label: string, isGate: boolean) {
+  chosenLabel.value = label
   isFromGate.value = isGate
 }
 </script>
 
 <template>
   <section
+    v-if="activeLayer"
     id="visi-misi"
     class="vision-section"
+    :class="{ 'vision-section--interactive': canChooseLayer }"
     aria-labelledby="vision-heading"
   >
     <div class="vision-copy">
       <LandingSectionHead
         id="vision-heading"
-        title="Visi, misi, dan tujuan"
-        lead="Pilih bagian gerbang untuk membaca isinya."
+        :title="canChooseLayer ? 'Visi dan misi' : activeLayer.label"
+        :lead="
+          canChooseLayer ? 'Pilih bagian gerbang untuk membaca isinya.' : ''
+        "
       />
       <div
+        v-if="canChooseLayer"
         class="marker-tabs sliding-row marker-tabs--on-dark"
         role="group"
         aria-label="Bagian gerbang"
@@ -100,18 +73,19 @@ function choose(index: number, isGate: boolean) {
           variant="ghost"
           type="button"
           :aria-pressed="index === activeIndex"
-          @click="choose(index, false)"
+          @click="choose(layer.label, false)"
         >
           {{ layer.label }}
         </Button>
         <RowHints />
       </div>
       <div
-        class="vision-lines arrow-room"
-        role="status"
+        class="vision-lines"
+        :class="{ 'arrow-room': canChooseLayer }"
+        :role="canChooseLayer ? 'status' : undefined"
       >
         <p
-          v-if="activeLayer?.lines.length === 1"
+          v-if="activeLayer.lines.length === 1"
           class="vision-statement"
         >
           {{ activeLayer.lines[0] }}
@@ -121,19 +95,12 @@ function choose(index: number, isGate: boolean) {
           class="vision-list"
         >
           <li
-            v-for="line in activeLayer?.lines"
-            :key="line"
+            v-for="(line, index) in activeLayer.lines"
+            :key="index"
           >
             {{ line }}
           </li>
         </ol>
-        <p
-          v-if="activeLayer?.isSample"
-          class="sample-note"
-        >
-          <Badge variant="default">Contoh</Badge>
-          Belum isi resmi madrasah.
-        </p>
       </div>
     </div>
 
@@ -150,7 +117,7 @@ function choose(index: number, isGate: boolean) {
           `vision-band--${band.index}`,
           { 'vision-band--active': band.index === activeIndex },
         ]"
-        @click="choose(band.index, true)"
+        v-on="canChooseLayer ? { click: () => choose(band.label, true) } : {}"
       >
         <path :d="band.path" />
         <text
@@ -163,6 +130,7 @@ function choose(index: number, isGate: boolean) {
       </g>
     </svg>
     <ChoiceArrow
+      v-if="canChooseLayer"
       :choice="`${isFromGate} ${activeIndex}`"
       :from="
         isFromGate

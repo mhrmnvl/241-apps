@@ -27,25 +27,6 @@
   gap: 1rem;
 }
 
-.profile-pending {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  padding-block: 0.75rem;
-}
-
-.profile-pending + .profile-pending,
-.profile-right-col + .profile-pending {
-  background: url('../assets/coretan-section-rule.svg') left top / 100% 8px
-    no-repeat;
-}
-
-.profile-pending p {
-  margin: 0;
-  flex: none;
-}
-
 .profile-identity {
   margin-top: 3rem;
   padding: 2.75rem clamp(1rem, 2.4vw, 2.125rem) 1.5rem;
