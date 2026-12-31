@@ -688,6 +688,9 @@
             "format": "uuid",
             "type": "string"
           },
+          "isPublic": {
+            "type": "boolean"
+          },
           "levelId": {
             "format": "uuid",
             "type": [
@@ -719,7 +722,8 @@
           "id",
           "enrollmentId",
           "semesterId",
-          "name"
+          "name",
+          "isPublic"
         ],
         "type": "object"
       },
@@ -3214,6 +3218,9 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "isPublic": {
+                  "type": "boolean"
+                },
                 "levelId": {
                   "format": "uuid",
                   "type": [
@@ -3245,7 +3252,8 @@
                 "id",
                 "enrollmentId",
                 "semesterId",
-                "name"
+                "name",
+                "isPublic"
               ],
               "type": "object"
             },
@@ -7823,6 +7831,12 @@
               "null"
             ]
           },
+          "isPublic": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "levelId": {
             "format": "uuid",
             "type": [
@@ -8506,6 +8520,25 @@
         "type": "object"
       },
       "SetAcademicCalendarsPublicRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "isPublic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ids",
+          "isPublic"
+        ],
+        "type": "object"
+      },
+      "SetAchievementsPublicRequest": {
         "properties": {
           "ids": {
             "items": {
@@ -11497,6 +11530,47 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Achievements"
+        ]
+      }
+    },
+    "/achievements/bulk": {
+      "patch": {
+        "operationId": "handle_set_achievements_public",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAchievementsPublicRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Achievement publication updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"

@@ -21,6 +21,6 @@ Owns academic structure, curriculum, scheduling, and reference lists for MTs Per
 ## Good to know
 
 - Demo/dev CLI seeds (`--seed-reference-data`, `--seed-timetable`) refuse to run when `NODE_ENV=production`.
-- An achievement is stored once per pupil. For the site, rows with the same name, field, level, rank and date count as one team, whatever the capitals.
+- An achievement is stored once per pupil and stays private until an editor marks it public. The site groups marked rows with the same name, field, level, rank and date, ignoring capitalization in the name and rank. One marked row is enough; the site shows no pupil count.
 - In the timetable for the site a break replaces a lesson that runs at the same time, as on the timetable of academic-web. `order` is the place in the day, not the order of the time slot. A class without lessons is left out.
 - The site shows this calendar next to the agenda of the portal. The same event entered in both places shows twice; nothing guesses at duplicates.

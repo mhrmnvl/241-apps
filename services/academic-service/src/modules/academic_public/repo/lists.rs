@@ -35,7 +35,7 @@ pub(crate) async fn fetch_achievements(
          FROM student_achievements a
          LEFT JOIN competition_fields f ON f.id = a.field_id
          LEFT JOIN competition_levels l ON l.id = a.level_id
-         WHERE a.deleted_at IS NULL
+         WHERE a.is_public AND a.deleted_at IS NULL
          GROUP BY LOWER(BTRIM(a.name)), f.name, l.name, LOWER(BTRIM(a.rank)), a.achieved_on
          ORDER BY a.achieved_on DESC NULLS LAST, name ASC, rank ASC, field_name ASC, level_name ASC
          LIMIT $1",

@@ -10,6 +10,7 @@ use crate::modules::achievements::domain::{
     AchievementDto, AchievementsByEnrollmentsInput, SaveAchievementInput,
 };
 use crate::state::AcademicState;
+use dto::SetAchievementsPublicRequest;
 
 #[derive(OpenApi)]
 #[openapi(
@@ -18,9 +19,15 @@ use crate::state::AcademicState;
         handlers::handle_list_achievements,
         handlers::handle_create_achievement,
         handlers::handle_update_achievement,
+        handlers::handle_set_achievements_public,
         handlers::handle_delete_achievement,
     ),
-    components(schemas(SaveAchievementInput, AchievementsByEnrollmentsInput, AchievementDto,))
+    components(schemas(
+        SaveAchievementInput,
+        AchievementsByEnrollmentsInput,
+        AchievementDto,
+        SetAchievementsPublicRequest,
+    ))
 )]
 pub(crate) struct AchievementsApi;
 
@@ -33,6 +40,10 @@ pub(crate) fn router() -> Router<AcademicState> {
         .route(
             "/achievements",
             get(handlers::handle_list_achievements).post(handlers::handle_create_achievement),
+        )
+        .route(
+            "/achievements/bulk",
+            patch(handlers::handle_set_achievements_public),
         )
         .route(
             "/achievements/{id}",

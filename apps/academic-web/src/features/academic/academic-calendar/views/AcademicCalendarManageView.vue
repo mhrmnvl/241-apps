@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { PageCard, SelectFilter, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  queryEnum,
-  useQueryState,
-} from '@mts241alikhlash/web-shared/composables/useQueryState'
+import { usePublicMarkFilter } from '@/features/academic/shared/publicMark'
 import AcademicCalendarTableView from '../components/AcademicCalendarTableView.vue'
 import { useAcademicCalendars } from '../composables/useAcademicCalendars'
 import type { CalendarEventData } from '../types'
@@ -16,19 +13,8 @@ import type { CalendarEventData } from '../types'
 const router = useRouter()
 const tableViewRef = ref<{ clearSelection: () => void } | null>(null)
 
-const MARK_OPTIONS = [
-  { value: '', label: 'Semua agenda' },
-  { value: 'true', label: 'Tampil di situs' },
-  { value: 'false', label: 'Tidak tampil' },
-] as const
-
-const markFilter = useQueryState(
-  'isPublic',
-  queryEnum(['', 'true', 'false'], ''),
-)
-const shownMark = computed(() =>
-  markFilter.value ? markFilter.value === 'true' : undefined,
-)
+const { markFilter, markOptions, shownMark } =
+  usePublicMarkFilter('Semua agenda')
 
 const {
   events,
@@ -127,7 +113,7 @@ async function handleSetPublic(ids: string[], isPublic: boolean) {
         <SelectFilter
           v-model="markFilter"
           label="Situs madrasah"
-          :options="MARK_OPTIONS"
+          :options="markOptions"
         />
       </template>
     </AcademicCalendarTableView>

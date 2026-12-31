@@ -82,6 +82,12 @@ export function useAchievements() {
     },
   })
 
+  const markMutation = useMutation({
+    mutationFn: ({ ids, isPublic }: { ids: string[]; isPublic: boolean }) =>
+      achievementApi.setPublic(ids, isPublic),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
+  })
+
   const semesters = computed(() => semestersQuery.data.value ?? [])
   const classrooms = computed(() => classroomsQuery.data.value ?? [])
   const semesterClassrooms = computed(() => {
@@ -127,6 +133,8 @@ export function useAchievements() {
     canUpdate,
     canDelete,
     deleteAchievement: deleteMutation.mutateAsync,
+    setAchievementsPublic: markMutation.mutateAsync,
+    isMarking: markMutation.isPending,
     invalidate,
   }
 }

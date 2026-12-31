@@ -1,4 +1,5 @@
 use service_kit::error::AppError;
+use service_kit::ids::unique_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -36,6 +37,18 @@ pub(crate) async fn update(
 ) -> Result<(), AppError> {
     let validated = input.validate()?;
     repo::update_tx(pool, id, &validated).await
+}
+
+pub(crate) async fn set_public(
+    pool: &PgPool,
+    ids: &[Uuid],
+    is_public: bool,
+) -> Result<(), AppError> {
+    if ids.is_empty() {
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "ids"));
+    }
+    let ids = unique_batch(ids)?;
+    repo::bulk::set_public(pool, &ids, is_public).await
 }
 
 pub(crate) async fn delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {

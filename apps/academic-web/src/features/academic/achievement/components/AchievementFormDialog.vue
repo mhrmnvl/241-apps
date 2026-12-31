@@ -9,6 +9,8 @@ import {
   type Classroom,
   type ClassroomEnrollment,
 } from '@/features/academic/classroom'
+import PublicMarkField from '@/features/academic/shared/PublicMarkField.vue'
+import { usePublicMark } from '@/features/academic/shared/publicMark'
 import { achievementApi } from '../api/achievementApi'
 import { achievementFormSchema } from '../schemas/achievementSchema'
 import type { Achievement, CompetitionRef } from '../types'
@@ -21,6 +23,7 @@ const props = defineProps<{
   fields: CompetitionRef[]
   levels: CompetitionRef[]
   canReadEnrollments: boolean
+  canPublish: boolean
 }>()
 
 const open = defineModel<boolean>('open', { required: true })
@@ -36,6 +39,10 @@ const fieldId = ref(NONE)
 const levelId = ref(NONE)
 const rank = ref('')
 const achievedOn = ref('')
+const isPublic = ref(false)
+const { isChosenByPerson, handleMarkUpdate } = usePublicMark((value) => {
+  isPublic.value = value
+})
 const saving = ref(false)
 const studentError = ref<string | undefined>()
 const nameError = ref<string | undefined>()
@@ -58,6 +65,8 @@ watch(
     levelId.value = props.item?.levelId ?? NONE
     rank.value = props.item?.rank ?? ''
     achievedOn.value = props.item?.achievedOn ?? ''
+    isPublic.value = props.item?.isPublic ?? false
+    isChosenByPerson.value = false
     studentError.value = undefined
     nameError.value = undefined
     if (props.item || !props.canReadEnrollments || !props.semesterId) return
@@ -106,6 +115,9 @@ async function submit() {
       levelId: parsed.data.levelId === NONE ? null : parsed.data.levelId,
       rank: parsed.data.rank || null,
       achievedOn: parsed.data.achievedOn || null,
+      ...(props.canPublish && isChosenByPerson.value
+        ? { isPublic: isPublic.value }
+        : {}),
     }
     if (props.item) await achievementApi.update(props.item.id, payload)
     else await achievementApi.create(payload)
@@ -150,6 +162,16 @@ async function submit() {
       :fields="fields"
       :levels="levels"
       @choose-classroom="chooseClassroom"
+    />
+    <PublicMarkField
+      v-if="canPublish"
+      :id="`${id}-is-public`"
+      :model-value="isPublic"
+      :disabled="saving"
+      class="sm:col-span-2"
+      label="Tampilkan di Situs"
+      hint="Jika ditampilkan, semua orang dapat membaca nama prestasi dan keterangannya, jadi jangan tulis nama siswa."
+      @update:model-value="handleMarkUpdate"
     />
   </FormDialog>
 </template>

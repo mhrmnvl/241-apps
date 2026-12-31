@@ -15,8 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { Label } from '@mts241alikhlash/ui/label'
-import { Switch } from '@mts241alikhlash/ui/switch'
+import PublicMarkField from '@/features/academic/shared/PublicMarkField.vue'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { CalendarRange, CalendarTypeRef } from '../types'
 
@@ -170,26 +169,15 @@ const emit = defineEmits<{
         </FormControl>
       </FloatingField>
 
-      <div class="flex items-start gap-3 rounded-md border p-3 md:col-span-2">
-        <Switch
-          id="calendar-is-public"
-          :model-value="isPublic"
-          :disabled="disabled"
-          aria-describedby="calendar-is-public-hint"
-          @update:model-value="emit('update:is-public', $event)"
-        />
-        <div class="space-y-0.5">
-          <Label for="calendar-is-public">Tampilkan di situs madrasah</Label>
-          <p
-            id="calendar-is-public-hint"
-            class="text-xs text-muted-foreground"
-          >
-            Kalau menyala, semua orang di internet dapat membaca nama, kategori,
-            tanggal, dan jam agenda ini. Keterangan dan kelasnya tidak ikut
-            tampil.
-          </p>
-        </div>
-      </div>
+      <PublicMarkField
+        id="calendar-is-public"
+        :model-value="isPublic"
+        :disabled="disabled"
+        class="md:col-span-2"
+        label="Tampilkan di situs madrasah"
+        hint="Kalau menyala, semua orang di internet dapat membaca nama, kategori, tanggal, dan jam agenda ini. Keterangan dan kelasnya tidak ikut tampil."
+        @update:model-value="emit('update:is-public', $event)"
+      />
     </div>
 
     <Alert

@@ -6,7 +6,7 @@ import type {
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, createExternalSelectColumn } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { publicMarkColumn } from '@/features/academic/shared/publicMark'
 import { useCalendarFormat } from '../composables/useCalendarFormat'
 import type { CalendarColumnActions, CalendarEventData } from '../types'
 
@@ -75,18 +75,7 @@ export function createCalendarColumns(
         )
       },
     },
-    {
-      id: 'isPublic',
-      accessorKey: 'isPublic',
-      header: 'Di Situs',
-      meta: { mobileLabel: 'Di Situs' },
-      cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: row.original.isPublic ? 'success' : 'secondary' },
-          () => (row.original.isPublic ? 'Tampil' : 'Tidak tampil'),
-        ),
-    },
+    publicMarkColumn<CalendarEventData>(),
   )
 
   if (actions.showActions) {

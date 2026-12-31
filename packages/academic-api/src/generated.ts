@@ -356,6 +356,22 @@ export interface paths {
         patch: operations["handle_update_achievement"];
         trace?: never;
     };
+    "/achievements/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["handle_set_achievements_public"];
+        trace?: never;
+    };
     "/achievements/by-enrollments": {
         parameters: {
             query?: never;
@@ -3107,6 +3123,7 @@ export interface components {
             fieldName?: string | null;
             /** Format: uuid */
             id: string;
+            isPublic: boolean;
             /** Format: uuid */
             levelId?: string | null;
             levelName?: string | null;
@@ -3788,6 +3805,7 @@ export interface components {
                 fieldName?: string | null;
                 /** Format: uuid */
                 id: string;
+                isPublic: boolean;
                 /** Format: uuid */
                 levelId?: string | null;
                 levelName?: string | null;
@@ -5078,6 +5096,7 @@ export interface components {
             enrollmentId: string;
             /** Format: uuid */
             fieldId?: string | null;
+            isPublic?: boolean | null;
             /** Format: uuid */
             levelId?: string | null;
             name: string;
@@ -5275,6 +5294,10 @@ export interface components {
             sequence: number;
         };
         SetAcademicCalendarsPublicRequest: {
+            ids: string[];
+            isPublic: boolean;
+        };
+        SetAchievementsPublicRequest: {
             ids: string[];
             isPublic: boolean;
         };
@@ -6668,6 +6691,34 @@ export interface operations {
         };
         responses: {
             /** @description Achievement updated */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_set_achievements_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAchievementsPublicRequest"];
+            };
+        };
+        responses: {
+            /** @description Achievement publication updated */
             204: {
                 headers: {
                     [name: string]: unknown;

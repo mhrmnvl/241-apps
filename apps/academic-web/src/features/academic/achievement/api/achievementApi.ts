@@ -15,16 +15,22 @@ export const achievementApi = {
     )
   },
 
-  create(body: SaveAchievementPayload): Promise<Achievement> {
-    return unwrap<Achievement>(academicClient.POST('/achievements', { body }))
+  create(body: SaveAchievementPayload): Promise<void> {
+    return unwrap<void>(academicClient.POST('/achievements', { body }))
   },
 
-  update(id: string, body: SaveAchievementPayload): Promise<Achievement> {
-    return unwrap<Achievement>(
+  update(id: string, body: SaveAchievementPayload): Promise<void> {
+    return unwrap<void>(
       academicClient.PATCH('/achievements/{id}', {
         params: { path: { id } },
         body,
       }),
+    )
+  },
+
+  setPublic(ids: string[], isPublic: boolean): Promise<void> {
+    return unwrap<void>(
+      academicClient.PATCH('/achievements/bulk', { body: { ids, isPublic } }),
     )
   },
 

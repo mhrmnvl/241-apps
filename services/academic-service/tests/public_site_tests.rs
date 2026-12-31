@@ -39,25 +39,92 @@ async fn a_school_without_data_shows_empty_lists(pool: PgPool) -> TestResult {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn an_unmarked_achievement_is_private(pool: PgPool) -> TestResult {
+    run(
+        &pool,
+        "INSERT INTO student_achievements (enrollment_id, semester_id, name)
+         VALUES (gen_random_uuid(), gen_random_uuid(), 'Private pupil name')",
+    )
+    .await?;
+    assert_eq!(read_as_visitor(&pool, PATHS[0]).await?, json!([]));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn only_an_achievement_editor_can_publish_a_batch(pool: PgPool) -> TestResult {
+    use axum::http::Method;
+    use uuid::Uuid;
+
+    let app = TestApp::new(pool.clone());
+    app.identity.grant("reader", &["achievements.read"]).await;
+    app.identity.grant("editor", &["achievements.update"]).await;
+    let ids: Vec<Uuid> = sqlx::query_scalar(
+        "INSERT INTO student_achievements (enrollment_id, semester_id, name)
+         SELECT gen_random_uuid(), gen_random_uuid(), name
+         FROM (VALUES ('Team A'), ('Team B')) AS teams (name) RETURNING id",
+    )
+    .fetch_all(&pool)
+    .await?;
+    for (actor, selected, mark, expected, public_count) in [
+        ("editor", vec![], true, StatusCode::BAD_REQUEST, 0),
+        ("reader", ids.clone(), true, StatusCode::FORBIDDEN, 0),
+        (
+            "editor",
+            vec![ids[0], Uuid::new_v4()],
+            true,
+            StatusCode::NOT_FOUND,
+            0,
+        ),
+        (
+            "editor",
+            vec![ids[0], ids[0], ids[1]],
+            true,
+            StatusCode::NO_CONTENT,
+            2,
+        ),
+        ("editor", ids, false, StatusCode::NO_CONTENT, 0),
+    ] {
+        let (status, _) = app
+            .bearer(
+                Method::PATCH,
+                "/achievements/bulk",
+                actor,
+                Some(json!({ "ids": selected, "isPublic": mark })),
+            )
+            .await?;
+        assert_eq!(status, expected, "{actor} {selected:?} {mark}");
+        assert_eq!(
+            read_as_visitor(&pool, PATHS[0])
+                .await?
+                .as_array()
+                .ok_or("list")?
+                .len(),
+            public_count
+        );
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn an_achievement_of_a_team_is_one_row_without_pupils(pool: PgPool) -> TestResult {
     run(
         &pool,
         "INSERT INTO competition_fields (name) VALUES ('Bola');
          INSERT INTO competition_levels (name) VALUES ('Antarkota');
          INSERT INTO student_achievements
-           (enrollment_id, semester_id, name, field_id, level_id, rank, achieved_on, deleted_at)
+           (enrollment_id, semester_id, name, field_id, level_id, rank, achieved_on, deleted_at, is_public)
          SELECT gen_random_uuid(), gen_random_uuid(), entry.name,
                 CASE WHEN known THEN f.id END, CASE WHEN known THEN l.id END,
-                entry.rank, day::date, CASE WHEN gone THEN now() END
+                entry.rank, day::date, CASE WHEN gone THEN now() END, published
          FROM competition_fields f, competition_levels l, (VALUES
-           ('Futsal Cup', true, 'Juara 1', '2026-10-02', false),
-           ('futsal cup ', true, 'juara 1', '2026-10-02', false),
-           ('Futsal Cup', true, 'Juara 1', '2026-10-02', false),
-           ('Futsal Cup', true, 'Juara 2', '2026-10-02', false),
-           ('Lomba Pidato', false, NULL, NULL, false),
-           ('Dihapus', true, 'Juara 1', '2026-11-01', true),
-           ('Olimpiade IPA', true, 'Juara 3', '2026-11-20', false)
-         ) AS entry (name, known, rank, day, gone)
+           ('FUTSAL CUP', true, 'JUARA 1', '2026-10-02', false, false),
+           ('futsal cup ', true, 'juara 1', '2026-10-02', false, true),
+           ('Futsal Cup', true, 'Juara 1', '2026-10-02', false, true),
+           ('Futsal Cup', true, 'Juara 2', '2026-10-02', false, true),
+           ('Lomba Pidato', false, NULL, NULL, false, true),
+           ('Dihapus', true, 'Juara 1', '2026-11-01', true, true),
+           ('Olimpiade IPA', true, 'Juara 3', '2026-11-20', false, true)
+         ) AS entry (name, known, rank, day, gone, published)
          WHERE f.name = 'Bola' AND l.name = 'Antarkota'",
     )
     .await?;
@@ -82,8 +149,8 @@ async fn an_achievement_of_a_team_is_one_row_without_pupils(pool: PgPool) -> Tes
 async fn only_the_sixty_newest_achievements_go_out(pool: PgPool) -> TestResult {
     run(
         &pool,
-        "INSERT INTO student_achievements (enrollment_id, semester_id, name, achieved_on)
-         SELECT gen_random_uuid(), gen_random_uuid(), 'Lomba ' || n, DATE '2026-01-01' + n
+        "INSERT INTO student_achievements (enrollment_id, semester_id, name, achieved_on, is_public)
+         SELECT gen_random_uuid(), gen_random_uuid(), 'Lomba ' || n, DATE '2026-01-01' + n, true
          FROM generate_series(1, 61) AS n",
     )
     .await?;
@@ -232,8 +299,8 @@ async fn the_summary_for_the_portal_holds_the_same_lists(pool: PgPool) -> TestRe
     run(&pool, TIMETABLE).await?;
     run(
         &pool,
-        "INSERT INTO student_achievements (enrollment_id, semester_id, name)
-           VALUES (gen_random_uuid(), gen_random_uuid(), 'Futsal Cup');
+        "INSERT INTO student_achievements (enrollment_id, semester_id, name, is_public)
+           VALUES (gen_random_uuid(), gen_random_uuid(), 'Futsal Cup', true);
          INSERT INTO academic_calendar_types (name) VALUES ('Kegiatan');
          INSERT INTO academic_calendars
            (academic_year_id, type_id, title, start_date, end_date, is_public)

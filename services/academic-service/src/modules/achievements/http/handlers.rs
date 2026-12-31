@@ -7,7 +7,7 @@ use service_kit::error::AppError;
 use service_kit::response::ApiResponse;
 use uuid::Uuid;
 
-use super::dto::ListAchievementsQuery;
+use super::dto::{ListAchievementsQuery, SetAchievementsPublicRequest};
 use crate::modules::achievements::domain::{AchievementDto, SaveAchievementInput};
 use crate::modules::achievements::use_cases;
 use crate::state::AcademicState;
@@ -47,6 +47,9 @@ pub(crate) async fn handle_create_achievement(
     Json(input): Json<SaveAchievementInput>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["achievements.create"])?;
+    if input.is_public == Some(true) {
+        assert_permissions(&user, &["achievements.update"])?;
+    }
     use_cases::create(&state.pool, input).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -70,6 +73,26 @@ pub(crate) async fn handle_update_achievement(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["achievements.update"])?;
     use_cases::update(&state.pool, id, input).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    patch,
+    path = "/achievements/bulk",
+    tag = "Achievements",
+    request_body = SetAchievementsPublicRequest,
+    responses(
+        (status = 204, description = "Achievement publication updated"),
+        (status = 404)
+    )
+)]
+pub(crate) async fn handle_set_achievements_public(
+    user: AuthenticatedUser,
+    State(state): State<AcademicState>,
+    Json(input): Json<SetAchievementsPublicRequest>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["achievements.update"])?;
+    use_cases::set_public(&state.pool, &input.ids, input.is_public).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

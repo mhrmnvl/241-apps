@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
-import { computed, ref, watch } from 'vue'
-import { Eye, EyeOff, Trash2 } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { Trash2 } from '@lucide/vue'
 import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
+import PublicMarkActions from '@/features/academic/shared/PublicMarkActions.vue'
+import { useSelectedRows } from '@/features/academic/shared/useSelectedRows'
 import type { CalendarEventData } from '../types'
 import { createCalendarColumns } from './calendarColumns'
 
@@ -32,45 +34,20 @@ const emit = defineEmits<{
   edit: [eventObj: CalendarEventData]
 }>()
 
-const selectedIds = ref<Set<string>>(new Set())
 const isBulkAlertOpen = ref(false)
-const isShowAlertOpen = ref(false)
-
-watch(
-  () => props.tableEvents,
-  (rows) => {
-    const validIds = new Set(rows.map((row) => row.id))
-    const pruned = new Set(
-      [...selectedIds.value].filter((id) => validIds.has(id)),
-    )
-    if (pruned.size !== selectedIds.value.size) {
-      selectedIds.value = pruned
-    }
-  },
-)
+const {
+  selectedIds,
+  selectedCount,
+  selection,
+  clearSelection: clearRows,
+} = useSelectedRows(() => props.tableEvents, 'agenda kalender')
 
 function clearSelection() {
-  selectedIds.value = new Set()
+  clearRows()
   isBulkAlertOpen.value = false
-  isShowAlertOpen.value = false
 }
 
 defineExpose({ clearSelection })
-
-const selectedCount = computed(() => selectedIds.value.size)
-
-function toggleOne(row: CalendarEventData, checked: boolean) {
-  const next = new Set(selectedIds.value)
-  if (checked) next.add(row.id)
-  else next.delete(row.id)
-  selectedIds.value = next
-}
-
-function toggleAllVisible(checked: boolean) {
-  selectedIds.value = checked
-    ? new Set(props.tableEvents.map((row) => row.id))
-    : new Set()
-}
 
 const columns = computed(() =>
   createCalendarColumns({
@@ -81,14 +58,7 @@ const columns = computed(() =>
       onEdit: (item) => emit('edit', item),
       onDelete: (item, callbacks) => emit('delete-one', item, callbacks),
     },
-    selection: {
-      rows: () => props.tableEvents,
-      isSelected: (id) => selectedIds.value.has(id),
-      toggleOne,
-      toggleAllVisible,
-      ariaLabelAll: 'Pilih semua agenda kalender',
-      ariaLabelRow: 'Pilih agenda kalender',
-    },
+    selection,
   }),
 )
 
@@ -128,28 +98,13 @@ function confirmBulkDelete() {
           <span class="text-sm text-muted-foreground">
             {{ selectedCount }} baris dipilih
           </span>
-          <template v-if="canUpdate">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              :disabled="isMarking"
-              @click="isShowAlertOpen = true"
-            >
-              <Eye class="size-4" />
-              Tampilkan di Situs
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              :disabled="isMarking"
-              @click="markSelected(false)"
-            >
-              <EyeOff class="size-4" />
-              Sembunyikan dari Situs
-            </Button>
-          </template>
+          <PublicMarkActions
+            v-if="canUpdate"
+            :is-marking="isMarking"
+            title="Tampilkan agenda terpilih di situs?"
+            :description="`Nama, kategori, tanggal, dan jam ${selectedCount} agenda ini akan dapat dibaca semua orang di internet.`"
+            @set-public="markSelected"
+          />
           <Button
             v-if="canDelete"
             type="button"
@@ -169,15 +124,6 @@ function confirmBulkDelete() {
         <DataTableEmpty message="Belum ada agenda kalender terdaftar." />
       </template>
     </DataTable>
-
-    <ConfirmDialog
-      v-model:open="isShowAlertOpen"
-      title="Tampilkan agenda terpilih di situs?"
-      :description="`Nama, kategori, tanggal, dan jam ${selectedCount} agenda ini akan dapat dibaca semua orang di internet.`"
-      :confirm-label="isMarking ? 'Menyimpan...' : 'Tampilkan'"
-      :busy="isMarking"
-      @confirm="markSelected(true)"
-    />
 
     <ConfirmDialog
       v-model:open="isBulkAlertOpen"
