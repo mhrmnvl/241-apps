@@ -2,32 +2,24 @@
 import { ArrowLeft, ArrowRight } from '@lucide/vue'
 import { computed } from 'vue'
 import { useInView } from '../composables/useInView'
-import { imageUrl } from '../composables/useLandingContent'
 import { useLoopCarousel } from '../composables/useLoopCarousel'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
-import type { LandingStoriesContent } from '../types'
+import type { CommunityStory, LandingStoriesContent } from '../types'
 
-const props = withDefaults(defineProps<{ content?: LandingStoriesContent }>(), {
-  content: () => LANDING_DEFAULTS.stories,
-})
+const KIND_LABELS: Record<CommunityStory['kind'], string> = {
+  STUDENT: 'Cerita siswa',
+  PARENT: 'Cerita orang tua',
+  ALUMNI: 'Cerita alumni',
+}
 
-const stories = computed(() =>
-  props.content.items.map((story, index) => ({
-    id: `story-${index}`,
-    kind: story.kind,
-    quote: story.quote,
-    name: story.name,
-    position: story.position,
-    tags: story.tags,
-    photoUrl: story.photo ? imageUrl(story.photo) : null,
-    placeholder: story.placeholder ?? false,
-  })),
-)
+const props = defineProps<{
+  content: LandingStoriesContent
+  stories: CommunityStory[]
+}>()
 
-const canScroll = computed(() => stories.value.length > 1)
+const canScroll = computed(() => props.stories.length > 1)
 const { bindTrack, current, middleCopy, onScroll, go, goTo, loop } =
-  useLoopCarousel(Math.max(props.content.items.length, 1))
-const slides = computed(() => loop(stories.value))
+  useLoopCarousel(props.stories.length)
+const slides = computed(() => loop(props.stories))
 const { target, visible } = useInView()
 
 function initials(name: string): string {
@@ -42,7 +34,6 @@ function initials(name: string): string {
 
 <template>
   <section
-    v-if="stories.length"
     id="cerita"
     :ref="target"
     class="scroll-mt-14 bg-[#f5f2e9] py-14 sm:py-20"
@@ -89,61 +80,34 @@ function initials(name: string): string {
             :aria-hidden="story.copy === middleCopy ? undefined : 'true'"
           >
             <div class="space-y-4">
-              <p
-                class="flex items-center justify-between text-xs font-semibold text-[#836d29]"
-              >
-                <span>{{ story.kind }}</span>
-                <span
-                  v-if="story.placeholder"
-                  class="rounded-full bg-[#f5f2e9] px-2 py-0.5 text-slate-600"
-                >
-                  Contoh
-                </span>
+              <p class="text-xs font-semibold text-[#836d29]">
+                {{ KIND_LABELS[story.kind] }}
               </p>
               <blockquote
-                class="font-[Georgia,serif] text-base leading-7 text-[#203f73]"
+                class="font-[Georgia,serif] text-base leading-7 wrap-anywhere whitespace-pre-line text-[#203f73]"
               >
-                “{{ story.quote }}”
+                “{{ story.body }}”
               </blockquote>
             </div>
 
             <figcaption
               class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4"
             >
-              <img
-                v-if="story.photoUrl"
-                :src="story.photoUrl"
-                :alt="story.name"
-                class="size-11 rounded-full object-cover"
-              />
               <span
-                v-else
                 class="grid size-11 shrink-0 place-items-center rounded-full bg-[#203f73] text-xs font-semibold text-[#e5cc87]"
               >
                 {{ initials(story.name) }}
               </span>
               <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-[#203f73]">
+                <p class="wrap-anywhere text-sm font-semibold text-[#203f73]">
                   {{ story.name }}
                 </p>
                 <p
-                  v-if="story.position"
-                  class="truncate text-xs text-slate-600"
+                  v-if="story.detail"
+                  class="wrap-anywhere text-xs text-slate-600"
                 >
-                  {{ story.position }}
+                  {{ story.detail }}
                 </p>
-                <div
-                  v-if="story.tags.length"
-                  class="mt-1 flex flex-wrap gap-1"
-                >
-                  <span
-                    v-for="tag in story.tags"
-                    :key="tag"
-                    class="rounded bg-[#f5f2e9] px-2 py-0.5 text-[11px] text-slate-700"
-                  >
-                    {{ tag }}
-                  </span>
-                </div>
               </div>
             </figcaption>
           </figure>
@@ -153,7 +117,7 @@ function initials(name: string): string {
           v-if="canScroll"
           class="mt-4 flex items-center justify-between gap-4"
         >
-          <div class="flex items-center gap-2">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
             <button
               v-for="(story, idx) in stories"
               :key="story.id"
@@ -166,7 +130,7 @@ function initials(name: string): string {
               @click="goTo(idx)"
             />
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex shrink-0 items-center gap-2">
             <button
               type="button"
               class="inline-flex size-10 items-center justify-center rounded-full border border-[#203f73]/25 bg-white text-[#203f73]"

@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type {
   LandingClosingContent,
   LandingContent,
@@ -129,16 +128,31 @@ export function parseLandingPublished(raw: unknown): LandingPublished {
   }
 }
 
+const landingContentSchema: z.ZodType<LandingContent> = z.object({
+  hero: landingHeroSchema,
+  life: landingLifeSchema,
+  info: landingInfoSchema,
+  steps: landingStepsSchema,
+  faq: landingFaqSchema,
+  stories: landingStoriesSchema,
+  closing: landingClosingSchema,
+})
+
+export function parseLandingContent(raw: unknown): LandingContent {
+  return landingContentSchema.parse(raw)
+}
+
 export function mergeLandingContent(
-  sections?: Partial<LandingPublished> | null,
+  sections: LandingPublished,
+  defaults: LandingContent,
 ): LandingContent {
   return {
-    hero: sections?.hero ?? LANDING_DEFAULTS.hero,
-    life: sections?.life ?? LANDING_DEFAULTS.life,
-    info: sections?.info ?? LANDING_DEFAULTS.info,
-    steps: sections?.steps ?? LANDING_DEFAULTS.steps,
-    faq: sections?.faq ?? LANDING_DEFAULTS.faq,
-    stories: sections?.stories ?? LANDING_DEFAULTS.stories,
-    closing: sections?.closing ?? LANDING_DEFAULTS.closing,
+    hero: sections.hero ?? defaults.hero,
+    life: sections.life ?? defaults.life,
+    info: sections.info ?? defaults.info,
+    steps: sections.steps ?? defaults.steps,
+    faq: sections.faq ?? defaults.faq,
+    stories: sections.stories ?? defaults.stories,
+    closing: sections.closing ?? defaults.closing,
   }
 }

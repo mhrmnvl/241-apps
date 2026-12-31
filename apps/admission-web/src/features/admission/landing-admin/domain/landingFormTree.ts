@@ -57,6 +57,7 @@ function validateField(
   value: LandingJson,
   prefix: string,
   errors: Record<string, string>,
+  defaults: LandingRecord,
 ): void {
   const key = prefix ? `${prefix}.${field.name}` : field.name
   if (field.kind === 'text') {
@@ -103,7 +104,7 @@ function validateField(
   if (field.kind === 'group') {
     const rec = isLandingRecord(value) ? value : {}
     for (const child of field.fields) {
-      validateField(child, rec[child.name], key, errors)
+      validateField(child, rec[child.name], key, errors, defaults)
     }
     return
   }
@@ -118,9 +119,9 @@ function validateField(
     const itemRec = isLandingRecord(item) ? item : {}
     const itemPrefix = `${key}.${index}`
     for (const child of field.fields) {
-      validateField(child, itemRec[child.name], itemPrefix, errors)
+      validateField(child, itemRec[child.name], itemPrefix, errors, defaults)
     }
-    const check = field.itemCheck?.(itemRec)
+    const check = field.itemCheck?.(itemRec, defaults)
     if (check) errors[`${itemPrefix}.${check.path}`] = check.message
   })
 }
@@ -128,10 +129,11 @@ function validateField(
 export function validateLandingFields(
   fields: LandingField[],
   state: LandingRecord,
+  defaults: LandingRecord,
 ): Record<string, string> {
   const errors: Record<string, string> = {}
   for (const field of fields) {
-    validateField(field, state[field.name], '', errors)
+    validateField(field, state[field.name], '', errors, defaults)
   }
   return errors
 }

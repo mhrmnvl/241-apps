@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
-import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
+import { LANDING_DEFAULTS } from '@/test/landingDefaults'
 import {
   discardLandingDraft,
   getLandingDraft,
@@ -55,6 +55,7 @@ describe('landingAdminApi', () => {
             stories: null,
             closing: null,
           },
+          defaults: LANDING_DEFAULTS,
           hasUnpublishedChanges: true,
           publishedAt: '2026-10-01T00:00:00Z',
         },
@@ -67,7 +68,8 @@ describe('landingAdminApi', () => {
     const overview = await getLandingDraft()
     expect(overview.hasUnpublishedChanges).toBe(true)
     expect(overview.sections.hero?.eyebrow).toBe('Custom Draft')
-    expect(overview.sections.life).toBeNull()
+    expect(overview.sections.life).toEqual(LANDING_DEFAULTS.life)
+    expect(overview.defaults.hero).toEqual(LANDING_DEFAULTS.hero)
   })
 
   it('serializes dynamic section content via bodySerializer without casts', async () => {

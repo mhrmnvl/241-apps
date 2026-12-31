@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { useInView } from '../composables/useInView'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type { LandingStepsContent } from '../types'
 
-withDefaults(defineProps<{ content?: LandingStepsContent }>(), {
-  content: () => LANDING_DEFAULTS.steps,
-})
+defineProps<{ content: LandingStepsContent }>()
 
 const { target, visible } = useInView()
 </script>

@@ -3,13 +3,10 @@ import { ArrowLeft, ArrowRight } from '@lucide/vue'
 import { computed } from 'vue'
 import { imageUrl } from '../composables/useLandingContent'
 import { useLoopCarousel } from '../composables/useLoopCarousel'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type { LandingLifeContent } from '../types'
 import LandingLines from './LandingLines.vue'
 
-const props = withDefaults(defineProps<{ content?: LandingLifeContent }>(), {
-  content: () => LANDING_DEFAULTS.life,
-})
+const props = defineProps<{ content: LandingLifeContent }>()
 
 const photos = computed(() =>
   props.content.photos.map((photo) => ({

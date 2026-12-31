@@ -3,20 +3,29 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestPlugins } from '@/test/testUtils'
 import * as landingPublicApi from '../api/landingPublicApi'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
+import { LANDING_DEFAULTS } from '@/test/landingDefaults'
 import LandingView from './LandingView.vue'
+
+async function openLanding() {
+  const { plugins, router } = createTestPlugins({
+    routes: [
+      { path: '/', name: 'landing', component: LandingView },
+      { path: '/login', name: 'login', component: { template: '<div />' } },
+    ],
+  })
+  await router!.push('/')
+  await router!.isReady()
+  const wrapper = mount(LandingView, { global: { plugins } })
+  await flushPromises()
+  return wrapper
+}
 
 describe('LandingView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     vi.spyOn(landingPublicApi, 'getPublishedLanding').mockResolvedValue({
+      ...LANDING_DEFAULTS,
       hero: LANDING_DEFAULTS.hero,
-      life: null,
-      info: null,
-      steps: null,
-      faq: null,
-      stories: null,
-      closing: null,
     })
     vi.spyOn(landingPublicApi, 'getActiveWaves').mockResolvedValue({
       waves: [
@@ -45,6 +54,7 @@ describe('LandingView', () => {
         },
       ],
     })
+    vi.spyOn(landingPublicApi, 'getCommunityStories').mockResolvedValue([])
     vi.spyOn(landingPublicApi, 'getActiveDownloads').mockResolvedValue([
       {
         id: 'dl-1',
@@ -80,6 +90,79 @@ describe('LandingView', () => {
     )
     expect(downloadLink.exists()).toBe(true)
     expect(wrapper.find('[data-test="draft-banner"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('shows the texts of the server, and a way to try again without them', async () => {
+    const landing = vi
+      .spyOn(landingPublicApi, 'getPublishedLanding')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(LANDING_DEFAULTS)
+    const { plugins, router } = createTestPlugins({
+      routes: [
+        { path: '/', name: 'landing', component: LandingView },
+        { path: '/login', name: 'login', component: { template: '<div />' } },
+      ],
+    })
+    await router!.push('/')
+    await router!.isReady()
+    const wrapper = mount(LandingView, { global: { plugins } })
+    await flushPromises()
+
+    const notice = wrapper.get('[data-test="landing-error"]')
+    expect(notice.text()).toContain('Halaman ini belum dapat dimuat.')
+    await notice.get('button').trigger('click')
+    await flushPromises()
+
+    expect(landing).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('[data-test="landing-error"]').exists()).toBe(false)
+    const { hero, life, steps, faq, closing } = LANDING_DEFAULTS
+    for (const text of [
+      hero.description,
+      life.photos[0].caption,
+      ...steps.items.flatMap((step) => [step.title, step.description]),
+      ...faq.items.flatMap((item) => [item.question, item.answer]),
+      closing.description,
+    ]) {
+      expect(wrapper.text()).toContain(text)
+    }
+    wrapper.unmount()
+  })
+
+  it('tells the stories of the portal and none of its own', async () => {
+    vi.spyOn(landingPublicApi, 'getCommunityStories').mockResolvedValue([
+      {
+        id: 's1',
+        kind: 'PARENT',
+        body: 'Anak kami betah.',
+        name: 'Ibu Contoh',
+        detail: 'Wali kelas 8',
+        publishedAt: '2026-12-01T00:00:00Z',
+      },
+    ])
+    const wrapper = await openLanding()
+    const part = wrapper.get('#cerita').text()
+    expect(part).toContain('Cerita orang tua')
+    expect(part).toContain('Anak kami betah.')
+    expect(part).toContain('Ibu Contoh')
+    expect(part).toContain('Wali kelas 8')
+    for (const { quote } of LANDING_DEFAULTS.stories.items) {
+      expect(wrapper.text()).not.toContain(quote)
+    }
+    expect(wrapper.findAll('a[href="#cerita"]').length).toBeGreaterThan(0)
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['has no stories', () => Promise.resolve([])],
+    ['does not answer', () => Promise.reject(new Error('down'))],
+  ])('leaves the stories out when the portal %s', async (_, answer) => {
+    vi.spyOn(landingPublicApi, 'getCommunityStories').mockImplementation(answer)
+    const wrapper = await openLanding()
+    expect(wrapper.find('#cerita').exists()).toBe(false)
+    expect(wrapper.find('a[href="#cerita"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Gelombang 1')
+    expect(wrapper.find('#faq').exists()).toBe(true)
     wrapper.unmount()
   })
 

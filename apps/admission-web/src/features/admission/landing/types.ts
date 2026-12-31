@@ -1,9 +1,11 @@
 import type { components } from '@mts241alikhlash/admission-api'
+import type { components as portalComponents } from '@mts241alikhlash/portal-api'
 
 export type ActiveWaveDto = components['schemas']['ActiveWaveDto']
 export type ActiveWavesResponseDto =
   components['schemas']['ActiveWavesResponseDto']
 export type ActiveDownloadDto = components['schemas']['ActiveDownloadDto']
+export type CommunityStory = portalComponents['schemas']['StoryDto']
 
 export type LandingImageRef = { imageId: string } | { src: string }
 

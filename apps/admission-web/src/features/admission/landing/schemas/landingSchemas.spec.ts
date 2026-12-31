@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
-import { mergeLandingContent, parseLandingPublished } from './landingSchemas'
+import { LANDING_DEFAULTS } from '@/test/landingDefaults'
+import {
+  mergeLandingContent,
+  parseLandingContent,
+  parseLandingPublished,
+} from './landingSchemas'
 
 describe('landingSchemas', () => {
   it('parses valid dynamic sections and falls back on null or malformed payloads', () => {
@@ -31,24 +35,18 @@ describe('landingSchemas', () => {
     expect(parsed.closing?.title).toBe(LANDING_DEFAULTS.closing.title)
   })
 
-  it('merges parsed overrides over LANDING_DEFAULTS without mutating defaults', () => {
-    const merged = mergeLandingContent({
-      hero: { ...LANDING_DEFAULTS.hero, registerLabel: 'Daftar Cepat' },
-      life: null,
-      info: null,
-      steps: null,
-      faq: null,
-      stories: null,
-      closing: null,
-    })
-
-    expect(merged.hero.registerLabel).toBe('Daftar Cepat')
-    expect(merged.faq.items.length).toBe(LANDING_DEFAULTS.faq.items.length)
-    expect(LANDING_DEFAULTS.hero.registerLabel).toBe('Mulai pendaftaran')
+  it('fills the sections that nobody has changed with the defaults', () => {
+    const changed = { ...LANDING_DEFAULTS.hero, registerLabel: 'Daftar Cepat' }
+    const merged = mergeLandingContent(
+      parseLandingPublished({ hero: changed }),
+      LANDING_DEFAULTS,
+    )
+    expect(merged).toEqual({ ...LANDING_DEFAULTS, hero: changed })
   })
 
-  it('returns LANDING_DEFAULTS when input is null or undefined', () => {
-    expect(mergeLandingContent(null)).toEqual(LANDING_DEFAULTS)
-    expect(mergeLandingContent(undefined)).toEqual(LANDING_DEFAULTS)
+  it('refuses an answer in which a section is missing', () => {
+    const { faq, ...rest } = LANDING_DEFAULTS
+    expect(parseLandingContent({ ...rest, faq })).toEqual(LANDING_DEFAULTS)
+    expect(() => parseLandingContent(rest)).toThrow()
   })
 })

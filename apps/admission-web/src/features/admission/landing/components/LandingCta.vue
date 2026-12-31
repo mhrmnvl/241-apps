@@ -2,12 +2,9 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { RouterLink } from 'vue-router'
 import { imageUrl } from '../composables/useLandingContent'
-import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type { LandingClosingContent } from '../types'
 
-withDefaults(defineProps<{ content?: LandingClosingContent }>(), {
-  content: () => LANDING_DEFAULTS.closing,
-})
+defineProps<{ content: LandingClosingContent }>()
 </script>
 
 <template>
