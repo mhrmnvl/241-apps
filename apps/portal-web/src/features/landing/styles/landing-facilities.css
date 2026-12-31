@@ -4,7 +4,7 @@
   --button-quiet-face: #ffffff;
   display: grid;
   grid-template-columns: minmax(0, 410fr) minmax(0, 800fr);
-  gap: 1.5rem clamp(1rem, 4.85vw, 4.375rem);
+  gap: 2.75rem clamp(1rem, 4.85vw, 4.375rem);
   align-items: start;
   background: var(--landing-wash);
   color: var(--landing-night);
@@ -21,7 +21,7 @@
 .campus-map {
   grid-area: 1 / 2 / span 2;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--places), minmax(0, 1fr));
   gap: 3.75rem 0.5rem;
   padding: 1.125rem;
 }
@@ -32,6 +32,12 @@
   height: 3.25rem;
   background: url('../assets/coretan-campus-road.svg') center / 100% 100%
     no-repeat;
+}
+.campus-map:not(:has(.campus-pin:nth-of-type(5))) {
+  padding-bottom: 5rem;
+}
+.campus-map:not(:has(.campus-pin:nth-of-type(5))) .campus-road {
+  inset: auto 2px 1.125rem;
 }
 .campus-map .campus-pin {
   --button-face: transparent;
@@ -53,7 +59,9 @@
 .campus-pin span {
   position: relative;
   isolation: isolate;
+  max-width: 100%;
   padding: 0.25rem 0.75rem;
+  overflow-wrap: anywhere;
 }
 .campus-pin[aria-pressed='true'] span::before,
 .campus-pin[aria-pressed='true'] span::after {
@@ -81,22 +89,6 @@
   margin: 0;
   font: 400 var(--type-inside)/1.2 var(--landing-display);
 }
-.campus-directory {
-  margin-top: 1rem;
-}
-.campus-directory summary {
-  min-height: var(--control-h-md);
-  padding-block: 0.625rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.campus-list {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
 @media (max-width: 899px) {
   .facilities-section {
     grid-template-columns: minmax(0, 1fr);
@@ -106,14 +98,29 @@
   .campus-side {
     grid-area: auto;
   }
+  .campus-side {
+    margin-top: 2.5rem;
+  }
   .campus-map {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.875rem;
+    gap: 1.25rem 0.875rem;
+  }
+  .campus-map:not(:has(.campus-pin:nth-of-type(5))) {
+    padding-bottom: 1.125rem;
+  }
+  .campus-map:has(.campus-pin:only-of-type) {
+    grid-template-columns: minmax(0, 1fr);
   }
   .campus-road {
     display: none;
   }
   .campus-pin img {
     width: 5.6rem;
+  }
+}
+@media (min-width: 900px) {
+  .campus:not(:has(.campus-pin:nth-of-type(5))) .campus-side {
+    grid-area: 3 / 2;
+    margin-top: 2.5rem;
   }
 }

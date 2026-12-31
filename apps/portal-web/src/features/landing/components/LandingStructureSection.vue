@@ -2,31 +2,49 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { Check } from '@lucide/vue'
 import { computed, ref } from 'vue'
-import { SAMPLE_NEEDS, SAMPLE_ROLES } from '../data/sampleStructure'
+import { RouterLink } from 'vue-router'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
+import { sectionHref } from '../data/landingSections'
+import type { SchoolProfileStructure } from '../types'
+import { structureLines } from '../utils/structureLines'
 import LandingSectionHead from './LandingSectionHead.vue'
 
-const LEVELS = [1, 2, 3].map((level) =>
-  SAMPLE_ROLES.filter((role) => role.level === level),
-)
-const activeId = ref('homeroom')
-const active = computed(() =>
-  SAMPLE_ROLES.find(({ id }) => id === activeId.value),
-)
-const activeNeed = ref(SAMPLE_NEEDS[1]?.label ?? '')
+const props = defineProps<{ structure: SchoolProfileStructure | undefined }>()
 
-function chooseNeed(label: string, roleId: string) {
-  activeNeed.value = label
-  activeId.value = roleId
-}
+const chosenNeed = ref(0)
+const chosenRole = ref('')
+const roles = computed(() => props.structure?.roles ?? [])
+const needs = computed(() => props.structure?.needs ?? [])
+const levels = computed(() =>
+  [1, 2, 3]
+    .map((level) => roles.value.filter((role) => role.level === level))
+    .filter((row) => row.length > 0)
+    .map((row, place, rows) => ({
+      row,
+      style: {
+        '--columns': row.length,
+        '--lines': structureLines(rows[place - 1]?.length ?? 1, row.length),
+      },
+    })),
+)
+const activeNeed = computed(() =>
+  chosenRole.value ? undefined : needs.value[chosenNeed.value],
+)
+const active = computed(() => {
+  const id = activeNeed.value?.roleId ?? chosenRole.value
+  return roles.value.find((role) => role.id === id) ?? levels.value[0]?.row[0]
+})
 
-function chooseRole(id: string) {
-  activeNeed.value = ''
-  activeId.value = id
+function chooseNeed(place: number) {
+  chosenNeed.value = place
+  chosenRole.value = ''
 }
 </script>
 
 <template>
   <section
+    v-if="active"
     id="struktur"
     class="structure-section"
     aria-labelledby="structure-heading"
@@ -35,67 +53,87 @@ function chooseRole(id: string) {
       <LandingSectionHead
         id="structure-heading"
         title="Harus bicara dengan siapa?"
-        lead="Pilih urusanmu, nanti orangnya menyala di bagan."
-        is-sample
+        :lead="
+          needs.length > 0
+            ? 'Pilih urusan Anda, lalu orangnya menyala di bagan.'
+            : 'Pilih jabatannya, lalu tugasnya tampil di sini.'
+        "
       />
-      <div class="explorer-tabs">
+      <div
+        v-if="needs.length > 0"
+        class="explorer-tabs sliding-row"
+      >
         <Button
-          v-for="need in SAMPLE_NEEDS"
-          :key="need.label"
+          v-for="(need, place) in needs"
+          :key="place"
           class="marker-chip"
           variant="outline"
           type="button"
-          :aria-pressed="need.label === activeNeed"
-          @click="chooseNeed(need.label, need.roleId)"
+          :aria-pressed="need === activeNeed"
+          @click="chooseNeed(place)"
         >
           <Check
-            v-if="need.label === activeNeed"
+            v-if="need === activeNeed"
             aria-hidden="true"
           />
           {{ need.label }}
         </Button>
-        <span
-          v-if="activeNeed === SAMPLE_NEEDS[1]?.label"
-          class="structure-arrow"
-          aria-hidden="true"
-        />
+        <RowHints />
       </div>
     </div>
     <div class="structure-layout">
-      <ol class="structure-levels">
+      <ol class="structure-levels marker-frame">
         <li
-          v-for="(roles, level) in LEVELS"
-          :key="level"
+          v-for="{ row, style } in levels"
+          :key="row[0]?.id"
           class="structure-level"
+          :class="{
+            'structure-level--one': row.length === 1,
+            'structure-level--four': row.length === 4,
+          }"
+          :style="style"
         >
           <Button
-            v-for="role in roles"
+            v-for="role in row"
             :key="role.id"
             type="button"
             class="structure-role"
             variant="outline"
-            :aria-pressed="role.id === activeId"
-            @click="chooseRole(role.id)"
+            :aria-pressed="role.id === active.id"
+            @click="chosenRole = role.id"
           >
             {{ role.name }}
           </Button>
         </li>
       </ol>
       <div
-        v-if="active"
         class="structure-detail"
         role="status"
       >
-        <h3 class="campus-name">{{ active.name }}</h3>
+        <h3 class="campus-name arrow-room">{{ active.name }}</h3>
         <p>{{ active.duty }}</p>
         <Button
-          as="a"
+          as-child
           variant="link"
-          href="/#tanya-jawab"
         >
-          Kirim pertanyaan
+          <RouterLink :to="sectionHref('tanya-jawab')"
+            >Kirim pertanyaan</RouterLink
+          >
         </Button>
       </div>
     </div>
+    <ChoiceArrow
+      :choice="`${activeNeed ? chosenNeed : ''} ${active.id}`"
+      :from="
+        activeNeed
+          ? '.marker-chip[aria-pressed=true]'
+          : '.structure-role[aria-pressed=true]'
+      "
+      :to="
+        activeNeed
+          ? '.structure-role[aria-pressed=true]'
+          : '.structure-detail .campus-name'
+      "
+    />
   </section>
 </template>

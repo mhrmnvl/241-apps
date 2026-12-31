@@ -5,6 +5,8 @@ export type UploadedPortalFile = components['schemas']['PortalFileResponseDto']
 
 export interface MediaSelection {
   fileId: string
+  originalName: string
+  mimeType: string
   publicUrl: string
   previewUrl: string
   altText: string

@@ -3,27 +3,41 @@ import type { Club } from '../data/sampleActivities'
 const INTEREST_WORDS: [string, RegExp][] = [
   [
     'Olahraga',
-    /futsal|voli|basket|badminton|bulu tangkis|silat|karate|bela diri|panah|atletik|renang|bola/i,
+    /\b(?:olahraga|futsal|voli|basket|badminton|bulu tangkis|silat|karate|bela diri|panah(?:an)?|atletik|(?:be)?renang|(?:sepak )?bola(?!\s+mata))\b/i,
   ],
   [
     'Seni',
-    /seni|hadroh|marawis|nasyid|kaligrafi|angklung|teater|musik|gambar|desain|foto|video|film/i,
+    /\b(?:seni|hadr[ao]h|marawis|nasyid|kaligrafi|angklung|teater|musik(?:al)?|(?:meng)?gambar|desain|foto(?:grafi)?|video(?:grafi)?|film)\b/i,
   ],
-  ["Al-Qur'an", /tahfi|tilawah|qiro|qur.?an|kaligrafi/i],
-  ['Alam terbuka', /pramuka|pecinta alam|kemah|kebun|palang merah|\bpmr\b/i],
-  ['Sains', /sains|robot|komputer|program|matematika|\bipa\b/i],
+  [
+    "Al-Qur'an",
+    /(?:\b(?:tahfi(?:dz?|zh)|tilawah|qiro(?:ah)?|qira(?:ah|’ah|'ah)|kaligrafi)\b|\b(?:al[ -]?)?qur['’]?an\b)/i,
+  ],
+  [
+    'Alam terbuka',
+    /\b(?:pramuka|pe[n]?cinta alam|(?:ber|per)?kemah(?:an)?|(?:ber|per)?kebun(?:an)?|palang merah|pmr)\b/i,
+  ],
+  [
+    'Sains',
+    /\b(?:sains|robot(?:ik|ika)?|komputer|(?:pe|me)mrogram(?:an)?|program(?:er|mer)|matematika|ipa)\b/i,
+  ],
   [
     'Bahasa',
-    /bahasa|english|\barab|nahwu|shorof|pidato|debat|jurnalis|menulis/i,
+    /\b(?:bahasa(?!\s+pemrograman\b)|english|arab(?:ic)?|nahwu|shorof|pidato|(?:ber)?debat|jurnalis(?:tik)?|menulis)\b/i,
   ],
 ]
-
-export const CLUB_INTERESTS = INTEREST_WORDS.map(([interest]) => interest)
 
 export function clubInterests(club: Club): string[] {
   const text = `${club.name} ${club.description}`
   return INTEREST_WORDS.filter(([, words]) => words.test(text)).map(
     ([interest]) => interest,
+  )
+}
+
+export function interestsOf(clubs: Club[]): string[] {
+  const present = new Set(clubs.flatMap(clubInterests))
+  return INTEREST_WORDS.map(([interest]) => interest).filter((interest) =>
+    present.has(interest),
   )
 }
 

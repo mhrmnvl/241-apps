@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { sectionHref } from '../data/landingSections'
 import type { LocalSearchHit, PublicSearchResult } from '../types'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { postPublicPath } from '../utils/publicLinks'
 
 const props = defineProps<{
@@ -20,7 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const SHORTCUTS = [
-  { label: 'Kurikulum & Mapel', to: '/students#kurikulum' },
+  { label: 'Kurikulum & Mapel', to: sectionHref('kurikulum') },
   { label: 'Berita Madrasah', to: '/news' },
   { label: 'Pengumuman', to: '/announcements' },
   { label: 'Agenda Kegiatan', to: '/agenda' },
@@ -136,12 +137,10 @@ const shownGroups = computed(() =>
         role="status"
         class="search-status"
       >
-        Memuat hasil pencarian dari arsip portal...
+        Mencari berita, agenda, dan halaman...
       </p>
-      <ServiceUnavailable
+      <PartUnavailable
         v-else-if="remoteError"
-        subject="Arsip berita dan halaman"
-        message="Periksa koneksi internet, lalu coba lagi."
         :retry="() => emit('retry')"
       />
       <p

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import ToolCard from '@/shared/components/ToolCard.vue'
 import { ELEMENTS } from '../data/elements'
 import { electronShells } from '../utils/electronShells'
@@ -106,5 +107,10 @@ function open(index: number) {
         </p>
       </div>
     </div>
+    <ChoiceArrow
+      :choice="place"
+      from=".atom-key[aria-pressed='true']"
+      to=".atom g:last-of-type"
+    />
   </ToolCard>
 </template>

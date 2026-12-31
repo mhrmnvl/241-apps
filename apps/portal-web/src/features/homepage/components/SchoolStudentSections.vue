@@ -5,26 +5,35 @@ import {
   LandingMorningSection,
   LandingTimetableSection,
   LandingUniformSection,
-  LandingWorksSection,
   LandingGraduatesSection,
   type PublicSchoolProfile,
+  useChosenClass,
 } from '@/features/landing'
 
-defineProps<{ profile: PublicSchoolProfile }>()
+const props = defineProps<{ profile: PublicSchoolProfile }>()
 const emit = defineEmits<{ retry: [] }>()
+
+const { classNames, classroom, choose } = useChosenClass(
+  () => props.profile.academic?.timetable ?? [],
+)
 </script>
 
 <template>
-  <LandingTimetableSection />
-  <LandingMorningSection />
-  <LandingUniformSection />
+  <template v-if="classroom">
+    <LandingTimetableSection
+      :classroom="classroom"
+      :class-names="classNames"
+      @choose="choose"
+    />
+    <LandingMorningSection :classroom="classroom" />
+  </template>
+  <LandingUniformSection :uniforms="profile.editorial.uniforms" />
   <LandingCurriculumSection
     :academic="profile.academic ?? null"
     :loading="false"
     :error="false"
     @retry="emit('retry')"
   />
-  <LandingWorksSection />
   <LandingLibrarySection />
   <LandingGraduatesSection />
 </template>

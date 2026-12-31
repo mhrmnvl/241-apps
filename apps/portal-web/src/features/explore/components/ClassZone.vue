@@ -21,7 +21,7 @@ const emit = defineEmits<{ earn: [stamp: string] }>()
       id="class-heading"
       class="landing-heading"
     >
-      Dipakai bareng di kelas
+      Alat untuk satu kelas
     </h2>
     <div class="zone-pair">
       <GroupMaker

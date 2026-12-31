@@ -123,6 +123,8 @@ function confirm() {
   if (!selected.value || !canConfirm.value) return
   emit('select', {
     fileId: selected.value.id,
+    originalName: selected.value.originalName,
+    mimeType: selected.value.mimeType,
     publicUrl: selected.value.publicUrl,
     previewUrl: selected.value.previewUrl,
     altText: altText.value.trim(),

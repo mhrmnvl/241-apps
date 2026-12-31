@@ -2,9 +2,9 @@
 import certificate from '../assets/coretan-certificate.svg'
 import medal from '../assets/coretan-medal.svg'
 import cup from '../assets/coretan-trophy.svg'
-import type { Achievement } from '../data/sampleActivities'
+import type { TrophyKind } from '../utils/trophyKind'
 
-defineProps<{ kind: Achievement['kind'] }>()
+defineProps<{ kind: TrophyKind }>()
 const illustrations = { cup, medal, certificate }
 </script>
 

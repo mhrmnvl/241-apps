@@ -15,8 +15,8 @@ import PostCard from '../components/PostCard.vue'
 import SavedReadings from '../components/SavedReadings.vue'
 import { usePublicPostsListQuery } from '../composables/usePublicPosts'
 import { POST_TYPE_LABELS, normalizePostType } from '../types'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const postType = computed(() => normalizePostType(route.meta.postType))
@@ -142,10 +142,9 @@ function clearFilters() {
       Memuat…
     </p>
 
-    <ServiceUnavailable
+    <PartUnavailable
       v-else-if="postsQuery.isError.value"
-      subject="Konten"
-      message="Periksa koneksi internet, lalu coba lagi."
+      subject="Halaman ini"
       :retry="postsQuery.refetch"
     />
 

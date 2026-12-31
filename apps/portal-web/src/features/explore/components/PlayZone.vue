@@ -25,7 +25,7 @@ const emit = defineEmits<{ earn: [stamp: string] }>()
       id="games-heading"
       class="landing-heading"
     >
-      Main sebentar
+      Sepuluh permainan untuk istirahat
     </h2>
     <div class="zone-pair">
       <MathSprint

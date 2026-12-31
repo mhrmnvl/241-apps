@@ -101,6 +101,7 @@
   white-space: normal;
   text-align: center;
   line-height: 1.35;
+  overflow-wrap: anywhere;
   font-weight: 400;
   color: #ffffff;
 }
@@ -161,6 +162,9 @@
 .day-card {
   grid-area: 3 / 1;
   max-width: 70%;
+}
+.day-card {
+  overflow-wrap: anywhere;
 }
 .day-title {
   margin: 0;

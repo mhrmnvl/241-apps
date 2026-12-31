@@ -8,15 +8,15 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import { SCHOOL_COMPARISON } from '../data/schoolGuides'
-import { entryAcademicYear } from '../utils/entryYear'
+import EntryRoad from './EntryRoad.vue'
 import LandingSectionHead from './LandingSectionHead.vue'
 
 const GRADES = [1, 2, 3, 4, 5, 6]
 const grade = ref(6)
-const entryYear = computed(() => entryAcademicYear(grade.value, todayWib()))
 </script>
 
 <template>
@@ -57,11 +57,11 @@ const entryYear = computed(() => entryAcademicYear(grade.value, todayWib()))
     </div>
     <div class="entry">
       <div>
-        <h3 class="entry-title">Sekarang anakmu kelas berapa?</h3>
+        <h3 class="entry-title">Putra-putri Anda sekarang kelas berapa?</h3>
         <div
-          class="grade-choices marker-tabs marker-tabs--gold"
+          class="grade-choices sliding-row marker-tabs marker-tabs--gold"
           role="group"
-          aria-label="Kelas anak sekarang"
+          aria-label="Kelas putra-putri Anda sekarang"
         >
           <Button
             v-for="item in GRADES"
@@ -75,15 +75,15 @@ const entryYear = computed(() => entryAcademicYear(grade.value, todayWib()))
           >
             {{ item }}
           </Button>
+          <RowHints />
         </div>
       </div>
-      <p
-        class="entry-result"
-        role="status"
-      >
-        Masuk MTs tahun ajaran
-        <strong>{{ entryYear }}</strong>
-      </p>
+      <EntryRoad :grade="grade" />
     </div>
+    <ChoiceArrow
+      :choice="grade"
+      from=".marker-tab[aria-pressed='true']"
+      to=".entry-stop:first-child img"
+    />
   </section>
 </template>

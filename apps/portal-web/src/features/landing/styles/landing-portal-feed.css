@@ -4,10 +4,7 @@
 .feed-inner {
   gap: 1.75rem;
 }
-.feed-state p {
-  margin: 0;
-}
-.feed-empty-links,
+
 .feed-group-head {
   display: flex;
   flex-wrap: wrap;

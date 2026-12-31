@@ -3,9 +3,10 @@ import { Menu, Search } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { providePageReader } from '../composables/usePageReader'
+import { SITE_PAGES } from '../data/landingSections'
 import type { PublicNavItem, PublicSchoolProfile } from '../types'
 import { ADMISSION_URL, normalizePublicHref } from '../utils/publicLinks'
+import { SCHOOL_NAME, SHORT_SCHOOL_NAME } from '../utils/unbroken'
 import LandingMenuModal from './LandingMenuModal.vue'
 import LandingPill from './LandingPill.vue'
 import LandingSearchModal from './LandingSearchModal.vue'
@@ -22,15 +23,10 @@ const props = withDefaults(
   },
 )
 
-providePageReader()
-
 const isSearchOpen = ref(false)
 const isMenuOpen = ref(false)
 
-const DEFAULT_TOP_NAV: PublicNavItem[] = [
-  { id: 'about', label: 'Profil', href: '/about', isExternal: false },
-  { id: 'students', label: 'Siswa', href: '/students', isExternal: false },
-  { id: 'services', label: 'Layanan', href: '/services', isExternal: false },
+const DEFAULT_NEWS_PAGES: PublicNavItem[] = [
   { id: 'news', label: 'Berita', href: '/news', isExternal: false },
   {
     id: 'announcements',
@@ -41,19 +37,22 @@ const DEFAULT_TOP_NAV: PublicNavItem[] = [
   { id: 'agenda', label: 'Agenda', href: '/agenda', isExternal: false },
   { id: 'gallery', label: 'Galeri', href: '/gallery', isExternal: false },
 ]
+const MENU_ONLY = ['/prayer-times', '/articles', '/announcements', '/gallery']
 
-const navigation = computed(() => {
-  const source = props.navItems.length > 0 ? props.navItems : DEFAULT_TOP_NAV
-  return source.map((item) => ({
+const navigation = computed<PublicNavItem[]>(() => {
+  const source = props.navItems.length > 0 ? props.navItems : DEFAULT_NEWS_PAGES
+  const items = source.map((item) => ({
     ...item,
     href: normalizePublicHref(item.href, item.isExternal),
   }))
+  const missing = SITE_PAGES.filter(
+    (page) => !items.some(({ href }) => href === page.href),
+  )
+  return [...missing.map((page) => ({ ...page, isExternal: false })), ...items]
 })
 
-const topNav = computed(() => navigation.value.slice(0, 7))
-
-const schoolName = computed(
-  () => props.profile?.identity?.name ?? 'MTs Persis 241 Al-Ikhlash',
+const topNav = computed(() =>
+  navigation.value.filter(({ href }) => !MENU_ONLY.includes(href)).slice(0, 7),
 )
 
 function openSearch() {
@@ -101,8 +100,8 @@ onBeforeUnmount(() => {
           class="brand-logo"
         />
         <span class="brand-text">
-          <span class="brand-name">{{ schoolName }}</span>
-          <span class="brand-name-short">MTs Persis 241</span>
+          <span class="brand-name">{{ SCHOOL_NAME }}</span>
+          <span class="brand-name-short">{{ SHORT_SCHOOL_NAME }}</span>
         </span>
       </RouterLink>
 
@@ -169,7 +168,6 @@ onBeforeUnmount(() => {
         >
           Daftar PPDB
         </Button>
-        <slot name="tools" />
       </div>
     </div>
 
@@ -187,7 +185,6 @@ onBeforeUnmount(() => {
     <LandingMenuModal
       :open="isMenuOpen"
       :nav-items="navigation"
-      :identity="profile?.identity ?? null"
       @close="isMenuOpen = false"
       @search="openSearch"
     />

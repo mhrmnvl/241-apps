@@ -5,9 +5,10 @@ import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { ProfileArrayHelpers } from '../composables/createProfileArrayHelpers'
+import type { SchoolProfileFormValues } from '../types'
 
 defineProps<{
-  missions: readonly string[]
+  values: SchoolProfileFormValues
   disabled: boolean
   helpers: ProfileArrayHelpers
 }>()
@@ -34,7 +35,7 @@ defineProps<{
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p class="text-control font-medium">
-            Misi Madrasah ({{ missions.length }} dari maks. 20)
+            Misi Madrasah ({{ values.about.missions.length }} dari maks. 20)
           </p>
           <p class="text-xs text-muted-foreground">
             Kosongkan visi dan misi bila bagian ini belum ingin ditampilkan di
@@ -44,7 +45,7 @@ defineProps<{
         <Button
           type="button"
           variant="outline"
-          :disabled="disabled || missions.length >= 20"
+          :disabled="disabled || values.about.missions.length >= 20"
           @click="helpers.addMission"
         >
           <Plus
@@ -56,14 +57,14 @@ defineProps<{
       </div>
 
       <p
-        v-if="missions.length === 0"
+        v-if="values.about.missions.length === 0"
         class="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground"
       >
         Belum ada butir misi.
       </p>
 
       <div
-        v-for="(_, index) in missions"
+        v-for="(_, index) in values.about.missions"
         :key="index"
         class="flex items-start gap-2"
       >
@@ -102,7 +103,7 @@ defineProps<{
             variant="outline"
             size="icon"
             :aria-label="`Turunkan misi ${index + 1}`"
-            :disabled="disabled || index === missions.length - 1"
+            :disabled="disabled || index === values.about.missions.length - 1"
             @click="helpers.moveMission(index, index + 1)"
           >
             <ArrowDown

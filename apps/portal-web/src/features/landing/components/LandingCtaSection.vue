@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import students from '../assets/coretan-students.svg'
+import { sectionHref } from '../data/landingSections'
 import { ADMISSION_URL, safeActionUrl } from '../utils/publicLinks'
 import HiddenLantern from './HiddenLantern.vue'
 
@@ -39,6 +42,7 @@ const isExternal = computed(() => /^https?:\/\//i.test(resolvedUrl.value))
       <div class="cta-actions">
         <Button
           as="a"
+          class="max-w-full whitespace-normal wrap-anywhere text-center"
           :href="resolvedUrl"
           :target="isExternal ? '_blank' : undefined"
           :rel="isExternal ? 'noopener noreferrer' : undefined"
@@ -46,11 +50,10 @@ const isExternal = computed(() => /^https?:\/\//i.test(resolvedUrl.value))
           {{ ctaLabel }}
         </Button>
         <Button
-          as="a"
+          as-child
           variant="outline"
-          href="#kontak"
         >
-          Hubungi madrasah
+          <RouterLink :to="sectionHref('kontak')">Hubungi madrasah</RouterLink>
         </Button>
       </div>
       <p
@@ -59,6 +62,14 @@ const isExternal = computed(() => /^https?:\/\//i.test(resolvedUrl.value))
       >
         calon siswa baru
       </p>
+      <img
+        class="cta-students"
+        :src="students"
+        alt=""
+        width="640"
+        height="360"
+        loading="lazy"
+      />
     </div>
 
     <HiddenLantern id="closing" />

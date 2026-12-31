@@ -10,8 +10,8 @@ import SafePortalHtml from '@/shared/components/SafePortalHtml.vue'
 import ShareLinks from '@/shared/components/ShareLinks.vue'
 import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import { usePublicAgendaDetailQuery } from '../composables/useAgenda'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { calendarHref } from '../utils/calendarFile'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
@@ -38,10 +38,9 @@ const isNotFound = computed(() => {
 
   <NotFoundView v-else-if="isNotFound" />
 
-  <ServiceUnavailable
+  <PartUnavailable
     v-else-if="detailQuery.isError.value || !entry"
-    subject="Agenda"
-    message="Periksa koneksi internet, lalu coba lagi."
+    subject="Halaman ini"
     :retry="detailQuery.refetch"
   />
 

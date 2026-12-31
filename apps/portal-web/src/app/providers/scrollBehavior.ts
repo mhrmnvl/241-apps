@@ -52,7 +52,7 @@ function waitForHashElement(
 
 export const portalScrollBehavior: RouterScrollBehavior = async (
   to,
-  _from,
+  from,
   savedPosition,
 ) => {
   if (savedPosition) {
@@ -72,5 +72,6 @@ export const portalScrollBehavior: RouterScrollBehavior = async (
     }
   }
 
+  if (to.meta.keepsPosition && to.path === from.path) return false
   return { top: 0 }
 }

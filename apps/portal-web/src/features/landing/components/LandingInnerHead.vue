@@ -1,10 +1,22 @@
 <script setup lang="ts">
-defineProps<{ title: string }>()
+import { Button } from '@mts241alikhlash/ui/button'
+import { RouterLink } from 'vue-router'
+
+defineProps<{ title: string; back?: { to: string; label: string } }>()
 </script>
 
 <template>
   <header class="landing-inner-head landing-page-heading">
-    <h1 class="marker-title">{{ title }}</h1>
+    <div class="inner-title">
+      <Button
+        v-if="back"
+        as-child
+        variant="link"
+      >
+        <RouterLink :to="back.to">{{ back.label }}</RouterLink>
+      </Button>
+      <h1 class="marker-title">{{ title }}</h1>
+    </div>
     <slot />
   </header>
 </template>
@@ -14,6 +26,11 @@ defineProps<{ title: string }>()
 <style scoped>
 .landing-page-heading {
   align-items: center;
+}
+
+.inner-title {
+  display: grid;
+  justify-items: start;
 }
 
 .landing-page-heading :deep(img) {

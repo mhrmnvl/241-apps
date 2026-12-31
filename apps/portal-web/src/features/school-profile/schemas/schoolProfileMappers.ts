@@ -1,4 +1,6 @@
 import type { SchoolProfileEditorial, SchoolProfileFormValues } from '../types'
+import { toDraftLists, toFormLists } from './profileListMappers'
+import { toDraftParts, toFormParts } from './sitePartMappers'
 
 export function toFormValues(
   editorial: SchoolProfileEditorial,
@@ -41,6 +43,8 @@ export function toFormValues(
       description: item.description,
     })),
     gravityPills: [...(editorial.gravityPills ?? [])],
+    ...toFormLists(editorial),
+    ...toFormParts(editorial),
   }
 }
 
@@ -103,5 +107,7 @@ export function toDraftPayload(
     gravityPills: values.gravityPills
       .map((item) => item.trim())
       .filter((item) => item.length > 0),
+    ...toDraftLists(values),
+    ...toDraftParts(values),
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePrayerCalendar } from '@/shared/composables/usePrayerCalendar'
 import BreathingGuide from './BreathingGuide.vue'
 import DailyChallenge from './DailyChallenge.vue'
 import DayCountdown from './DayCountdown.vue'
@@ -6,12 +7,13 @@ import DhikrCounter from './DhikrCounter.vue'
 import FocusTimer from './FocusTimer.vue'
 import GradeCalculator from './GradeCalculator.vue'
 import MemorizationPlanner from './MemorizationPlanner.vue'
-import PrayerClock from './PrayerClock.vue'
 import SavingsPlanner from './SavingsPlanner.vue'
 import StudyPlanner from './StudyPlanner.vue'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import TaskList from './TaskList.vue'
 
 const emit = defineEmits<{ earn: [stamp: string] }>()
+const { calendar, isError, refetch } = usePrayerCalendar()
 </script>
 
 <template>
@@ -24,10 +26,13 @@ const emit = defineEmits<{ earn: [stamp: string] }>()
       id="daily-heading"
       class="landing-heading"
     >
-      Untuk setiap hari
+      Ibadah, tugas, dan kebiasaan baik
     </h2>
-    <PrayerClock />
     <DayCountdown />
+    <PartUnavailable
+      v-if="isError && !calendar"
+      :retry="refetch"
+    />
     <DailyChallenge
       id="challenge"
       @done="emit('earn', 'challenge')"

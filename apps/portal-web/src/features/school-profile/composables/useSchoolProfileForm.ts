@@ -1,13 +1,17 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
-import {
-  schoolProfileFormSchema,
-  tabForErrorPath,
-} from '../schemas/schoolProfileFormSchema'
+import { isConflictError } from '@/shared/api/errorParser'
+import { schoolProfileFormSchema } from '../schemas/schoolProfileFormSchema'
 import { toDraftPayload, toFormValues } from '../schemas/schoolProfileMappers'
-import type { SchoolProfileFormValues, SchoolProfileTab } from '../types'
+import type {
+  AdminSchoolProfile,
+  SchoolProfileFormValues,
+  SchoolProfileTab,
+} from '../types'
+import { emptyProfile } from '../utils/emptyProfile'
+import { tabForErrorPath } from '../utils/profileParts'
 import { createProfileArrayHelpers } from './createProfileArrayHelpers'
 import {
   activeEditorial,
@@ -25,44 +29,44 @@ export function useSchoolProfileForm() {
 
   const activeTab = ref<SchoolProfileTab>('hero')
   const uploadedUrls = ref<Record<string, string>>({})
+  const seen = shallowRef<AdminSchoolProfile | null>(null)
+  const isOutdated = ref(false)
   const confirmOpen = ref(false)
   const confirmAction = ref<'publish' | 'discard'>('publish')
 
   const form = useForm<SchoolProfileFormValues>({
     validationSchema: toTypedSchema(schoolProfileFormSchema),
     keepValuesOnUnmount: true,
-    initialValues: {
-      hero: {
-        headline: '',
-        description: '',
-        primaryCtaLabel: '',
-        primaryCtaUrl: '',
-        slides: [],
-      },
-      about: {
-        principalGreetingTitle: '',
-        principalGreetingBody: '',
-        principalPhotoFileId: null,
-        history: '',
-        vision: '',
-        missions: [],
-        accreditation: { grade: '', certificateNumber: '', year: '' },
-        serviceHours: '',
-      },
-      highlights: [],
-      gravityPills: [],
-    },
+    initialValues: emptyProfile(),
   })
+
+  function load(profile: AdminSchoolProfile) {
+    seen.value = profile
+    isOutdated.value = false
+    form.resetForm({ values: toFormValues(activeEditorial(profile)) })
+  }
 
   watch(
     () => profileQuery.data.value,
     (data) => {
-      if (data) {
-        form.resetForm({ values: toFormValues(activeEditorial(data)) })
-      }
+      const keepsTyping = seen.value !== null && form.meta.value.dirty
+      if (data && !keepsTyping) load(data)
     },
     { immediate: true },
   )
+
+  async function loadNewest() {
+    const { data, isSuccess } = await profileQuery.refetch()
+    if (data && isSuccess) load(data)
+    else toast.error('Versi terbaru belum bisa dimuat. Coba lagi.')
+  }
+
+  async function onRefused(error: Error) {
+    if (!isConflictError(error)) return null
+    if (form.meta.value.dirty) isOutdated.value = true
+    else await loadNewest()
+    return null
+  }
 
   const busy = computed(
     () =>
@@ -73,13 +77,14 @@ export function useSchoolProfileForm() {
 
   const saveDraft = form.handleSubmit(
     async (formValues) => {
-      if (!canUpdate.value) return
+      if (!canUpdate.value || !seen.value) return
       const updated = await saveDraftMutation
-        .mutateAsync(toDraftPayload(formValues))
-        .catch(() => null)
-      if (updated) {
-        form.resetForm({ values: toFormValues(activeEditorial(updated)) })
-      }
+        .mutateAsync({
+          editorial: toDraftPayload(formValues),
+          seen: seen.value,
+        })
+        .catch(onRefused)
+      if (updated) load(updated)
     },
     (validation) => {
       const firstPath = Object.keys(validation.errors)[0]
@@ -96,25 +101,26 @@ export function useSchoolProfileForm() {
 
   async function runConfirm(action: 'publish' | 'discard') {
     const blocked = action === 'publish' && form.meta.value.dirty
-    if (!canUpdate.value || blocked) {
+    if (!canUpdate.value || blocked || !seen.value) {
       confirmOpen.value = false
       return
     }
     const updated = await (
       action === 'publish'
-        ? publishMutation.mutateAsync()
-        : discardMutation.mutateAsync()
-    ).catch(() => null)
+        ? publishMutation.mutateAsync(seen.value)
+        : discardMutation.mutateAsync(seen.value)
+    ).catch(onRefused)
     confirmOpen.value = false
-    if (updated) {
-      form.resetForm({ values: toFormValues(activeEditorial(updated)) })
-    }
+    if (updated) load(updated)
   }
 
   function fillBuiltIn() {
     const profile = profileQuery.data.value
     if (!profile || !canUpdate.value) return
-    form.setValues(toFormValues(profile.defaults), true)
+    const { hero, about, highlights, gravityPills } = toFormValues(
+      profile.defaults,
+    )
+    form.setValues({ hero, about, highlights, gravityPills }, true)
   }
 
   function onUploaded(payload: { id: string; url: string }) {
@@ -127,6 +133,8 @@ export function useSchoolProfileForm() {
   )
 
   return {
+    isOutdated,
+    loadNewest,
     canUpdate,
     profileQuery,
     busy,

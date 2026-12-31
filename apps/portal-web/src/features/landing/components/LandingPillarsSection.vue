@@ -1,29 +1,18 @@
 <script setup lang="ts">
-import characterUrl from '../assets/coretan-character.svg'
-import scienceUrl from '../assets/coretan-science.svg'
-import shariaUrl from '../assets/coretan-sharia.svg'
+import innerGate from '../assets/gate-inner.svg'
+import middleGate from '../assets/gate-middle.svg'
+import outerGate from '../assets/gate-outer.svg'
+import { PILLAR_TEXTS } from '../data/schoolPageTexts'
+import type { SchoolProfileTitledText } from '../types'
 
-const PILLARS = [
-  {
-    title: 'Ilmu syariah',
-    text: "Al-Qur'an Hadis, Akidah Akhlak, Fikih, dan Bahasa Arab dipelajari di kelas. Hafalan berjalan lewat program tahfidz.",
-    image: shariaUrl,
-  },
-  {
-    title: 'Akhlak',
-    text: "Adab dilatih lewat kebiasaan: bai'at yang menumbuhkan kedisiplinan dan mabit yang membina iman serta karakter.",
-    image: characterUrl,
-  },
-  {
-    title: 'Sains',
-    text: 'Matematika, IPA, dan pelajaran umum lain mengikuti kurikulum nasional, berdampingan dengan pelajaran agama.',
-    image: scienceUrl,
-  },
-]
+defineProps<{ pillars?: SchoolProfileTitledText[] }>()
+
+const GATES = [outerGate, middleGate, innerGate]
 </script>
 
 <template>
   <section
+    id="pilar"
     class="pillars-section"
     aria-labelledby="pillars-heading"
   >
@@ -31,26 +20,24 @@ const PILLARS = [
       id="pillars-heading"
       class="landing-heading"
     >
-      Tiga hal yang tumbuh bersama setiap hari
+      Tiga gerbang pembentuk karakter
     </h2>
     <ul class="pillars-row">
       <li
-        v-for="pillar in PILLARS"
-        :key="pillar.title"
+        v-for="(gate, index) in pillars?.length ? pillars : PILLAR_TEXTS"
+        :key="gate.title"
         class="pillar"
       >
-        <div class="pillar-figure">
-          <img
-            :src="pillar.image"
-            alt=""
-            width="120"
-            height="112"
-            loading="lazy"
-            class="pillar-image"
-          />
-        </div>
-        <h3 class="pillar-title">{{ pillar.title }}</h3>
-        <p class="pillar-text">{{ pillar.text }}</p>
+        <img
+          :src="GATES[index]"
+          alt=""
+          width="216"
+          height="254"
+          loading="lazy"
+          class="pillar-image"
+        />
+        <h3 class="pillar-title">{{ gate.title }}</h3>
+        <p class="pillar-text">{{ gate.text }}</p>
       </li>
     </ul>
   </section>

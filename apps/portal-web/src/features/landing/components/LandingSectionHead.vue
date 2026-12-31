@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Badge } from '@mts241alikhlash/ui/badge'
+import SampleNote from './SampleNote.vue'
+
 withDefaults(
   defineProps<{
     id: string
@@ -25,12 +26,6 @@ withDefaults(
     >
       {{ lead }}
     </p>
-    <p
-      v-if="isSample"
-      class="sample-note"
-    >
-      <Badge variant="default">Contoh</Badge>
-      Belum data resmi madrasah.
-    </p>
+    <SampleNote v-if="isSample" />
   </div>
 </template>

@@ -2,16 +2,19 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { sectionHref } from '../data/landingSections'
 import type { SchoolProfileHero } from '../types'
 import { safeActionUrl } from '../utils/publicLinks'
+import { unbroken } from '../utils/unbroken'
 
 const props = defineProps<{
   hero: SchoolProfileHero
 }>()
 
-const lastWord = computed(() => /\S+$/.exec(props.hero.headline)?.[0] ?? '')
+const headline = computed(() => unbroken(props.hero.headline))
+const lastWord = computed(() => /\S+$/.exec(headline.value)?.[0] ?? '')
 const headingStart = computed(() =>
-  props.hero.headline.slice(0, -lastWord.value.length),
+  headline.value.slice(0, -lastWord.value.length),
 )
 const primaryHref = computed(() => safeActionUrl(props.hero.primaryCtaUrl))
 const isExternalPrimary = computed(() =>
@@ -27,12 +30,13 @@ const isExternalPrimary = computed(() =>
           {{ headingStart }}<span class="marker-title">{{ lastWord }}</span>
         </h1>
         <p class="hero-description">
-          {{ hero.description }}
+          {{ unbroken(hero.description) }}
         </p>
 
         <div class="hero-cta-row">
           <Button
             as="a"
+            class="max-w-full whitespace-normal wrap-anywhere text-center"
             :href="primaryHref"
             :target="isExternalPrimary ? '_blank' : undefined"
             :rel="isExternalPrimary ? 'noopener noreferrer' : undefined"
@@ -43,7 +47,9 @@ const isExternalPrimary = computed(() =>
             as-child
             variant="outline"
           >
-            <RouterLink to="/students#kurikulum">Lihat kurikulum</RouterLink>
+            <RouterLink :to="sectionHref('kurikulum')"
+              >Lihat kurikulum</RouterLink
+            >
           </Button>
         </div>
         <p

@@ -1,5 +1,20 @@
 import { z } from 'zod'
-import type { SchoolProfileTab } from '../types'
+import { downloadsFormSchema, structureFormSchema } from './profileListSchemas'
+import {
+  dayActivitiesFormSchema,
+  lettersFormSchema,
+  milestonesFormSchema,
+  organizationsFormSchema,
+} from './schoolLifeFormSchemas'
+import {
+  facilitiesFormSchema,
+  pillarsFormSchema,
+  safetyGuidesFormSchema,
+  supportWaysFormSchema,
+  uniformsFormSchema,
+  videoFormSchema,
+  visitFormSchema,
+} from './sitePartFormSchemas'
 
 const HERO_SLIDE_BUILTIN_PATTERN =
   /^\/hero\/[a-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i
@@ -21,21 +36,6 @@ export function isSafeCtaUrl(value: string): boolean {
   } catch {
     return false
   }
-}
-
-export function tabForErrorPath(path: string): SchoolProfileTab {
-  if (path.startsWith('hero.')) return 'hero'
-  if (path.startsWith('about.vision') || path.startsWith('about.missions')) {
-    return 'vision'
-  }
-  if (
-    path.startsWith('about.accreditation') ||
-    path.startsWith('highlights') ||
-    path.startsWith('gravityPills')
-  ) {
-    return 'accreditation'
-  }
-  return 'about'
 }
 
 const slideFormSchema = z
@@ -179,4 +179,17 @@ export const schoolProfileFormSchema = z.object({
         .max(50, 'Teks kapsul maksimal 50 karakter.'),
     )
     .max(16, 'Maksimal 16 kapsul sorotan.'),
+  structure: structureFormSchema,
+  downloads: downloadsFormSchema,
+  organizations: organizationsFormSchema,
+  milestones: milestonesFormSchema,
+  dayActivities: dayActivitiesFormSchema,
+  letters: lettersFormSchema,
+  facilities: facilitiesFormSchema,
+  uniforms: uniformsFormSchema,
+  video: videoFormSchema,
+  visit: visitFormSchema,
+  pillars: pillarsFormSchema,
+  supportWays: supportWaysFormSchema,
+  safetyGuides: safetyGuidesFormSchema,
 })

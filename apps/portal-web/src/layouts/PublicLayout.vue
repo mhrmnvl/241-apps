@@ -7,17 +7,20 @@ import {
   LandingFooter,
   LandingHeader,
   LanternNotice,
+  useComfort,
   usePublicSchoolProfileQuery,
 } from '@/features/landing'
 import '@/features/landing/styles/landing.css'
 import { usePublicNavigationQuery } from '@/features/page'
 
 provide(LABEL_ABOVE_KEY, true)
+useComfort()
 
 const route = useRoute()
 const navQuery = usePublicNavigationQuery()
 const profileQuery = usePublicSchoolProfileQuery()
 
+const isBrochure = computed(() => route.name === 'public-brochure')
 const isFullBleed = computed(() => Boolean(route.meta.fullBleed))
 const publicNav = computed(() => navQuery.data.value ?? [])
 const profile = computed(() => profileQuery.data.value ?? null)
@@ -35,12 +38,10 @@ const profile = computed(() => profileQuery.data.value ?? null)
     <LandingHeader
       :nav-items="publicNav"
       :profile="profile"
-      :has-pill="route.name !== 'public-brochure'"
-    >
-      <template #tools>
-        <LandingComfortPanel />
-      </template>
-    </LandingHeader>
+      :has-pill="!isBrochure"
+    />
+
+    <LandingComfortPanel v-if="!isBrochure" />
 
     <main
       id="main-content"

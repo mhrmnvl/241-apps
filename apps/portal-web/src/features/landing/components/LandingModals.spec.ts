@@ -7,12 +7,28 @@ import {
   mount,
   RouterLinkStub,
 } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { homepageApi } from '@/features/homepage/api/homepageApi'
 import { ssoService } from '@mts241alikhlash/platform/auth'
+import {
+  EMPTY_ADMISSION,
+  SAMPLE_ADMISSION,
+  SAMPLE_TITLES,
+} from '@/test/servedParts'
 import type { PublicSchoolProfile } from '../types'
 import { landingApi } from '../api/landingApi'
 import LandingHeader from './LandingHeader.vue'
 import LandingMenuModal from './LandingMenuModal.vue'
 import LandingSearchModal from './LandingSearchModal.vue'
+
+type GlobalMountOptions = NonNullable<
+  NonNullable<Parameters<typeof mount>[1]>['global']
+>
+
+const makeGlobal = (): GlobalMountOptions => ({
+  plugins: [[VueQueryPlugin, { queryClient: new QueryClient() }]],
+  stubs: { RouterLink: RouterLinkStub },
+})
 
 const page = new DOMWrapper(document.body)
 
@@ -78,17 +94,21 @@ describe('Landing modals and header shortcuts', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.restoreAllMocks()
+    vi.spyOn(homepageApi, 'getPublic').mockResolvedValue({ sections: [] })
+    vi.spyOn(landingApi, 'getAdmission').mockResolvedValue(EMPTY_ADMISSION)
+    vi.spyOn(landingApi, 'getLibraryTitles').mockResolvedValue([])
   })
 
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    vi.spyOn(homepageApi, 'getPublic').mockResolvedValue({ sections: [] })
   })
 
   it('opens LandingSearchModal via Cmd/Ctrl+K shortcut in LandingHeader', async () => {
     const wrapper = mount(LandingHeader, {
       props: { navItems: [], profile: makeProfile() },
-      global: { stubs: { RouterLink: RouterLinkStub } },
+      global: makeGlobal(),
     })
 
     expect(page.find('[role="dialog"]').exists()).toBe(false)
@@ -101,6 +121,27 @@ describe('Landing modals and header shortcuts', () => {
     await flushPromises()
     expect(page.find('[role="dialog"]').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it('finds the parts of the other apps only while they are filled', async () => {
+    const hitsFor = async (word: string) => {
+      const wrapper = mount(LandingSearchModal, {
+        props: { open: true, profile: makeProfile() },
+        global: makeGlobal(),
+      })
+      await flushPromises()
+      await page.get('input[type="search"]').setValue(word)
+      const text = page.text()
+      wrapper.unmount()
+      return text
+    }
+    expect(await hitsFor('ppdb')).not.toContain('Bagian situs')
+    expect(await hitsFor('perpustakaan')).not.toContain('Bagian situs')
+
+    vi.spyOn(landingApi, 'getAdmission').mockResolvedValue(SAMPLE_ADMISSION)
+    vi.spyOn(landingApi, 'getLibraryTitles').mockResolvedValue(SAMPLE_TITLES)
+    expect(await hitsFor('ppdb')).toContain('Bagian situs')
+    expect(await hitsFor('perpustakaan')).toContain('Bagian situs')
   })
 
   it('shows instant local hits, debounces remote search at 250ms, and retries on error', async () => {
@@ -131,7 +172,7 @@ describe('Landing modals and header shortcuts', () => {
 
     const wrapper = mount(LandingSearchModal, {
       props: { open: true, profile: makeProfile() },
-      global: { stubs: { RouterLink: RouterLinkStub } },
+      global: makeGlobal(),
     })
 
     await flushPromises()
@@ -142,13 +183,14 @@ describe('Landing modals and header shortcuts', () => {
     expect(searchSpy).not.toHaveBeenCalled()
 
     await input.setValue('Matematika')
-    expect(page.text()).toContain('MTK Matematika')
+    expect(page.text()).toContain('Matematika')
+    expect(page.text()).not.toContain('MTK')
     expect(searchSpy).not.toHaveBeenCalled()
 
     vi.advanceTimersByTime(250)
     await flushPromises()
     expect(searchSpy).toHaveBeenCalledTimes(1)
-    expect(page.text()).toContain('Arsip berita dan halaman belum bisa dimuat')
+    expect(page.text()).toContain('Bagian ini belum bisa dimuat')
 
     await buttonNamed(page, 'Coba lagi').trigger('click')
     await flushPromises()
@@ -165,7 +207,6 @@ describe('Landing modals and header shortcuts', () => {
     const wrapper = mount(LandingMenuModal, {
       props: {
         open: true,
-        identity: makeProfile().identity ?? null,
         navItems: [
           { id: 'n1', label: 'Berita CMS', href: '/berita', isExternal: false },
           {
@@ -176,16 +217,16 @@ describe('Landing modals and header shortcuts', () => {
           },
         ],
       },
-      global: { stubs: { RouterLink: RouterLinkStub } },
+      global: makeGlobal(),
     })
 
     await flushPromises()
     expect(buttonNamed(page, 'Daftar PPDB').attributes('href')).toBe(
       'https://admission.mts241alikhlash.sch.id',
     )
-    expect(
-      buttonNamed(page, 'Masuk Portal Staf (Akun)').attributes('href'),
-    ).toBe('https://accounts.mts241alikhlash.sch.id/')
+    expect(buttonNamed(page, 'Masuk portal staf').attributes('href')).toBe(
+      'https://accounts.mts241alikhlash.sch.id/',
+    )
     const links = wrapper
       .findAllComponents(RouterLinkStub)
       .map((link) => link.props('to'))

@@ -15,7 +15,7 @@
   display: contents;
 }
 .safety-section > .marker-tabs {
-  margin: 0.25rem 0 0.75rem;
+  margin: 0.25rem 0 5rem;
 }
 .safety-steps {
   grid-area: 3 / 1;
@@ -24,6 +24,7 @@
   padding-left: 1.875rem;
   font-size: 1rem;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 .safety-steps li {
   padding-left: 0.35rem;

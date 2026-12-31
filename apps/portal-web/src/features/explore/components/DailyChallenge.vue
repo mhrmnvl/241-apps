@@ -5,6 +5,7 @@ import {
   todayWib,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import { recentDays, streakLength } from '@/shared/utils/dayMath'
 import { readSavedList, saveList } from '@/shared/utils/savedList'
 import { DAILY_CHALLENGES } from '../data/dailyChallenges'
@@ -57,7 +58,7 @@ function toggle() {
       </Button>
     </div>
     <div>
-      <ol class="challenge-week">
+      <ol class="challenge-week marker-panel marker-panel--white marker-frame">
         <li
           v-for="day in week"
           :key="day"
@@ -83,5 +84,10 @@ function toggle() {
         }}
       </p>
     </div>
+    <ChoiceArrow
+      :choice="String(isDone)"
+      from="[aria-pressed='true']"
+      to=".challenge-week"
+    />
   </article>
 </template>

@@ -70,9 +70,7 @@ export function useCurriculumFilter(
         const subjects = groupMatches
           ? group.subjects
           : group.subjects.filter((subject) =>
-              `${subject.name} ${subject.code ?? ''}`
-                .toLowerCase()
-                .includes(needle),
+              subject.name.toLowerCase().includes(needle),
             )
         return { label, subjects }
       })

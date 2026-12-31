@@ -7,9 +7,11 @@ import {
   PopoverTrigger,
 } from '@mts241alikhlash/ui/popover'
 import { useComfort } from '../composables/useComfort'
+import { providePageReader } from '../composables/usePageReader'
 import ComfortChoices from './ComfortChoices.vue'
 
 useComfort()
+providePageReader()
 </script>
 
 <template>
@@ -26,8 +28,11 @@ useComfort()
       </Button>
     </PopoverTrigger>
     <PopoverContent
-      side="bottom"
+      class="comfort-panel"
+      side="top"
       align="end"
+      :side-offset="12"
+      :collision-padding="8"
       aria-labelledby="comfort-title"
     >
       <p

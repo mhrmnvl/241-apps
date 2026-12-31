@@ -1,26 +1,11 @@
 <script setup lang="ts">
-import school from '@/features/landing/assets/coretan-school.svg'
-import bag from '@/features/landing/assets/coretan-bag.svg'
-import letter from '@/features/landing/assets/coretan-letter.svg'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { computed } from 'vue'
-import {
-  DEFAULT_MEDIA_BASE,
-  usePublicSchoolProfileQuery,
-} from '@/features/landing'
-import LandingInnerHead from '@/features/landing/components/LandingInnerHead.vue'
-import SchoolStudentSections from '../components/SchoolStudentSections.vue'
-import SchoolProfileSections from '../components/SchoolProfileSections.vue'
-import SchoolServiceSections from '../components/SchoolServiceSections.vue'
+import { usePublicSchoolProfileQuery } from '@/features/landing'
+import type { SchoolPageId } from '@/features/landing/data/landingSections'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
+import SchoolPage from '../components/SchoolPage.vue'
 
-const props = defineProps<{ page: 'about' | 'students' | 'services' }>()
-const pages = {
-  about: { title: 'Profil', icon: school },
-  students: { title: 'Siswa', icon: bag },
-  services: { title: 'Layanan', icon: letter },
-}
-const current = computed(() => pages[props.page])
+defineProps<{ page: SchoolPageId }>()
 const {
   data: profile,
   isError,
@@ -34,37 +19,17 @@ function retry() {
 </script>
 
 <template>
-  <div class="landing-home-canvas">
-    <LandingInnerHead :title="current.title">
-      <img
-        :src="current.icon"
-        :class="{ 'inner-drawing-wide': page !== 'students' }"
-        alt=""
-      />
-    </LandingInnerHead>
-    <template v-if="profile">
-      <SchoolProfileSections
-        v-if="page === 'about'"
-        :profile="profile"
-        :media-url-base="DEFAULT_MEDIA_BASE"
-      />
-      <SchoolStudentSections
-        v-else-if="page === 'students'"
-        :profile="profile"
-        @retry="retry"
-      />
-      <SchoolServiceSections
-        v-else
-        :profile="profile"
-      />
-    </template>
+  <SchoolPage
+    :page="page"
+    :profile="profile"
+    @retry="retry"
+  >
     <div
-      v-else-if="isError"
+      v-if="isError"
       class="landing-state-shell"
     >
-      <ServiceUnavailable
-        subject="Profil madrasah"
-        message="Periksa koneksi internet, lalu coba lagi."
+      <PartUnavailable
+        subject="Halaman ini"
         :retry="retry"
       />
     </div>
@@ -84,5 +49,5 @@ function retry() {
     >
       Profil madrasah belum tersedia.
     </p>
-  </div>
+  </SchoolPage>
 </template>

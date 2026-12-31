@@ -186,7 +186,7 @@
     --button-face: var(--landing-saffron);
   }
 
-  .calendar-day:where(:not(.calendar-day--event)) {
+  .calendar-day:where(:not(.calendar-day--event, .calendar-day--academic)) {
     --button-face: transparent;
   }
 

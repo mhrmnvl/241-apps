@@ -1,8 +1,11 @@
 import type { components } from '@mts241alikhlash/portal-api'
 import { HIJRI_MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
+import { formatList } from '@mts241alikhlash/web-shared/utils/format'
 import { daysUntil } from './dayMath'
 
 export type PrayerCalendar = components['schemas']['PrayerCalendarDto']
+export type PrayerMonth = components['schemas']['PrayerMonthDto']
+export type PrayerDay = components['schemas']['PrayerDayDto']
 export type HijriMonth = components['schemas']['HijriMonthDto']
 
 export interface PrayerTime {
@@ -10,7 +13,13 @@ export interface PrayerTime {
   minutes: number
 }
 
+export interface UpcomingPrayer extends PrayerTime {
+  left: number
+  isTomorrow: boolean
+}
+
 const SHORTEST_MONTH = 29
+const DAY_MINUTES = 1440
 
 export function hijriDateOn(day: string, months: HijriMonth[]): string | null {
   const next = months.findIndex(({ startDate }) => startDate > day)
@@ -21,12 +30,30 @@ export function hijriDateOn(day: string, months: HijriMonth[]): string | null {
   return `${date} ${HIJRI_MONTH_NAMES[month.month - 1]} ${month.year} H`
 }
 
+export function hijriMonthsLabel(days: string[], months: HijriMonth[]): string {
+  const named = [
+    ...new Set(
+      days.flatMap(
+        (day) => hijriDateOn(day, months)?.replace(/^\d+ /, '') ?? [],
+      ),
+    ),
+  ]
+  const names = named.map((name, index) => {
+    const year = name.slice(-7)
+    return named[index + 1]?.endsWith(year) ? name.slice(0, -7) : name
+  })
+  return formatList(names)
+}
+
 export function prayerTimesOn(
   day: string,
   calendar: PrayerCalendar | undefined,
 ): PrayerTime[] {
   const times = calendar?.prayer?.days.find(({ date }) => date === day)
-  if (!times) return []
+  return times ? prayerTimesOf(times) : []
+}
+
+export function prayerTimesOf(times: PrayerDay): PrayerTime[] {
   return [
     { name: 'Subuh', minutes: minutesOfDay(times.fajr) },
     { name: 'Terbit', minutes: minutesOfDay(times.sunrise) },
@@ -55,4 +82,26 @@ export function nextPrayer(
     times.find(({ name, minutes }) => name !== 'Terbit' && minutes > now) ??
     null
   )
+}
+
+export function upcomingPrayer(
+  today: PrayerTime[],
+  tomorrow: PrayerTime[],
+  now: number,
+): UpcomingPrayer | null {
+  const next = nextPrayer(today, now)
+  if (next) return { ...next, left: next.minutes - now, isTomorrow: false }
+  const first = tomorrow[0]
+  if (!today.length || !first) return null
+  return { ...first, left: first.minutes + DAY_MINUTES - now, isTomorrow: true }
+}
+
+export function durationLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  return [
+    hours > 0 ? `${hours} jam` : '',
+    minutes % 60 > 0 || hours === 0 ? `${minutes % 60} menit` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }

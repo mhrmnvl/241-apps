@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
+import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   currentMonthWib,
@@ -8,52 +8,30 @@ import {
   formatDate,
   formatMonthYear,
   formatWeekday,
-  toDateInput,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { usePublicAgendasQuery } from '@/features/agenda'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import { usePrayerCalendar } from '@/shared/composables/usePrayerCalendar'
+import { useCalendarEvents } from '../composables/useCalendarEvents'
+import type { AcademicCalendarEntry } from '../types'
 import { addMonths, monthDays } from '../utils/monthDays'
-import LandingCalendarNote from './LandingCalendarNote.vue'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import LandingSectionHead from './LandingSectionHead.vue'
 
 const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+const props = defineProps<{ entries: AcademicCalendarEntry[] }>()
+
 const { today, hijriDate } = usePrayerCalendar()
 const shown = ref({ year: currentYearWib(), month: currentMonthWib() })
 const selected = ref(today.value)
 
-const upcoming = usePublicAgendasQuery({
-  scope: 'upcoming',
-  page: 1,
-  limit: 20,
-})
-const past = usePublicAgendasQuery({ scope: 'past', page: 1, limit: 20 })
+const { isFailed, isLoading, isPartial, eventsOn, retry } = useCalendarEvents(
+  () => props.entries,
+)
 
-const isFailed = computed(() => upcoming.isError.value || past.isError.value)
-const isLoading = computed(
-  () => upcoming.isPending.value || past.isPending.value,
-)
-const isPartial = computed(() =>
-  [upcoming, past].some(
-    ({ data }) => data.value && data.value.meta.total > data.value.data.length,
-  ),
-)
 const days = computed(() => monthDays(shown.value.year, shown.value.month))
-const events = computed(() =>
-  [...(past.data.value?.data ?? []), ...(upcoming.data.value?.data ?? [])].map(
-    (event) => ({
-      ...event,
-      from: toDateInput(event.startTime),
-      to: toDateInput(event.endTime),
-    }),
-  ),
-)
 const selectedEvents = computed(() => eventsOn(selected.value))
-
-function eventsOn(day: string) {
-  return events.value.filter(({ from, to }) => from <= day && day <= to)
-}
 
 function move(step: number) {
   shown.value = addMonths(shown.value.year, shown.value.month, step)
@@ -64,18 +42,19 @@ function goToToday() {
   selected.value = today.value
 }
 
-function retry() {
-  void upcoming.refetch()
-  void past.refetch()
+function countOf(day: string, source: 'agenda' | 'academic'): number {
+  return eventsOn(day).filter((event) => event.source === source).length
 }
 
 function dayLabel(day: string): string {
-  const count = eventsOn(day).length
+  const agendas = countOf(day, 'agenda')
+  const academic = countOf(day, 'academic')
   return [
     formatWeekday(day),
     formatDate(day, 'long'),
     hijriDate(day),
-    count ? `${count} agenda` : null,
+    agendas ? `${agendas} agenda` : null,
+    academic ? `${academic} dari kalender akademik` : null,
   ]
     .filter(Boolean)
     .join(', ')
@@ -121,7 +100,7 @@ function dayLabel(day: string): string {
             <ChevronRight aria-hidden="true" />
           </Button>
         </div>
-        <div class="calendar-grid">
+        <div class="calendar-grid marker-frame">
           <span
             v-for="weekday in WEEKDAYS"
             :key="weekday"
@@ -139,7 +118,10 @@ function dayLabel(day: string): string {
               v-else
               type="button"
               class="calendar-day"
-              :class="{ 'calendar-day--event': eventsOn(day).length > 0 }"
+              :class="{
+                'calendar-day--event': countOf(day, 'agenda') > 0,
+                'calendar-day--academic': countOf(day, 'academic') > 0,
+              }"
               :aria-label="dayLabel(day)"
               :aria-pressed="day === selected"
               :aria-current="day === today ? 'date' : undefined"
@@ -151,23 +133,48 @@ function dayLabel(day: string): string {
               </span>
             </button>
           </template>
-          <LandingCalendarNote
-            :days="days"
-            :selected="selected"
-          />
         </div>
       </div>
       <div class="calendar-side">
-        <h3 class="calendar-date">
+        <h3 class="calendar-date arrow-room">
           {{ formatWeekday(selected) }}, {{ formatDate(selected, 'long') }}
         </h3>
         <p class="calendar-hijri-date">
           {{ hijriDate(selected) ?? '\u00a0' }}
         </p>
-        <ServiceUnavailable
+        <span
+          class="calendar-note marker-note"
+          aria-hidden="true"
+          >tanggal ini</span
+        >
+        <ul
+          v-if="selectedEvents.length"
+          class="calendar-events"
+        >
+          <li
+            v-for="event in selectedEvents"
+            :key="event.key"
+          >
+            <Badge
+              :class="`calendar-source calendar-source--${event.source}`"
+              >{{
+                event.source === 'agenda' ? 'Agenda' : 'Kalender akademik'
+              }}</Badge
+            >
+            <Button
+              v-if="event.href"
+              variant="link"
+              as-child
+              ><RouterLink :to="event.href">{{
+                event.title
+              }}</RouterLink></Button
+            >
+            <strong v-else>{{ event.title }}</strong>
+            <p>{{ event.detail }}</p>
+          </li>
+        </ul>
+        <PartUnavailable
           v-if="isFailed"
-          subject="Agenda"
-          message="Periksa koneksi internet, lalu coba lagi."
           :retry="retry"
         />
         <p
@@ -177,48 +184,44 @@ function dayLabel(day: string): string {
         >
           Memuat agenda...
         </p>
-        <ul
-          v-else-if="selectedEvents.length"
-          class="calendar-events"
-        >
-          <li
-            v-for="event in selectedEvents"
-            :key="event.id"
-          >
-            <Button
-              variant="link"
-              as-child
-              ><RouterLink :to="`/agenda/${event.slug}`">
-                {{ event.title }}
-              </RouterLink></Button
-            >
-            <p>{{ event.location }}</p>
-          </li>
-        </ul>
         <div
-          v-else
+          v-else-if="selectedEvents.length === 0"
           class="calendar-events"
         >
-          <template v-if="isPartial">
-            <p>Tidak ada di sini, tetapi belum semua agenda dimuat.</p>
-          </template>
-          <template v-else>Tidak ada agenda di tanggal ini.</template>
+          {{
+            isPartial
+              ? 'Tidak ada di sini, tetapi belum semua agenda dimuat.'
+              : 'Tidak ada agenda di tanggal ini.'
+          }}
         </div>
-        <Button
-          variant="link"
-          as-child
-        >
-          <RouterLink to="/agenda">Lihat semua agenda</RouterLink>
-        </Button>
-        <Button
-          v-if="selected !== today"
-          variant="outline"
-          type="button"
-          @click="goToToday"
-        >
-          Kembali ke hari ini
-        </Button>
+        <div class="calendar-actions">
+          <Button
+            variant="link"
+            as-child
+          >
+            <RouterLink to="/agenda">Lihat semua agenda</RouterLink>
+          </Button>
+          <Button
+            variant="link"
+            as-child
+          >
+            <RouterLink to="/prayer-times">Lihat jadwal salat</RouterLink>
+          </Button>
+          <Button
+            v-if="selected !== today"
+            variant="outline"
+            type="button"
+            @click="goToToday"
+          >
+            Kembali ke hari ini
+          </Button>
+        </div>
       </div>
     </div>
+    <ChoiceArrow
+      :choice="`${shown.month} ${selected}`"
+      from=".calendar-day[aria-pressed='true']"
+      to=".calendar-date"
+    />
   </section>
 </template>

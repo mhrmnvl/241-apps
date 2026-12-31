@@ -2,6 +2,8 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { formatDate, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import RangeField from '@/shared/components/RangeField.vue'
 import ToolCard from '@/shared/components/ToolCard.vue'
 import { shiftDay } from '@/shared/utils/dayMath'
@@ -48,7 +50,7 @@ function chooseStart(label: string) {
       :value-text="`${perDay} ayat sehari`"
       @commit="emit('done')"
     />
-    <div class="explorer-tabs">
+    <div class="explorer-tabs sliding-row">
       <Button
         v-for="point in START_POINTS"
         :key="point.label"
@@ -59,9 +61,10 @@ function chooseStart(label: string) {
       >
         {{ point.label }}
       </Button>
+      <RowHints />
     </div>
     <p
-      class="plan-result"
+      class="plan-result arrow-room"
       role="status"
     >
       Selesai dalam {{ plan.length }} hari
@@ -78,5 +81,10 @@ function chooseStart(label: string) {
         <span>{{ day.map(rangeText).join(', ') }}</span>
       </li>
     </ol>
+    <ChoiceArrow
+      :choice="startLabel"
+      from="[aria-pressed='true']"
+      to=".plan-result"
+    />
   </ToolCard>
 </template>

@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { Button } from '@mts241alikhlash/ui/button'
+import RowHints from '@/shared/components/RowHints.vue'
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { sectionHref } from '../data/landingSections'
 import type { SchoolProfileHeroSlide } from '../types'
 import { DEFAULT_MEDIA_BASE, resolveSlideImageUrl } from '../utils/publicLinks'
 
@@ -8,6 +12,7 @@ const props = withDefaults(
     slides: SchoolProfileHeroSlide[]
     mediaUrlBase?: string
     mediaUrls?: Record<string, string>
+    isSummary?: boolean
   }>(),
   {
     mediaUrlBase: DEFAULT_MEDIA_BASE,
@@ -22,13 +27,17 @@ const FALLBACK_SLIDE: SchoolProfileHeroSlide = {
   alt: 'Kegiatan siswa MTs Persis 241 Al-Ikhlash',
 }
 
+const SUMMARY_LENGTH = 3
+
 const selectedIndex = ref(0)
 
 const photos = computed(() =>
-  (props.slides.length > 0 ? props.slides : [FALLBACK_SLIDE]).map((slide) => ({
-    ...slide,
-    src: resolveSlideImageUrl(slide, props.mediaUrlBase, props.mediaUrls),
-  })),
+  (props.slides.length > 0 ? props.slides : [FALLBACK_SLIDE])
+    .slice(0, props.isSummary ? SUMMARY_LENGTH : undefined)
+    .map((slide) => ({
+      ...slide,
+      src: resolveSlideImageUrl(slide, props.mediaUrlBase, props.mediaUrls),
+    })),
 )
 
 const activeIndex = computed(() => selectedIndex.value % photos.value.length)
@@ -36,6 +45,7 @@ const activeIndex = computed(() => selectedIndex.value % photos.value.length)
 
 <template>
   <section
+    :id="isSummary ? 'keseharian' : 'foto'"
     class="photos-section"
     aria-labelledby="photos-heading"
   >
@@ -46,6 +56,13 @@ const activeIndex = computed(() => selectedIndex.value % photos.value.length)
       >
         Keseharian di madrasah
       </h2>
+      <Button
+        v-if="isSummary"
+        as-child
+        variant="link"
+      >
+        <RouterLink :to="sectionHref('foto')">Lihat semua foto</RouterLink>
+      </Button>
     </div>
 
     <div
@@ -83,7 +100,7 @@ const activeIndex = computed(() => selectedIndex.value % photos.value.length)
 
     <div
       v-if="photos.length > 1"
-      class="photo-choices"
+      class="photo-choices sliding-row"
       aria-label="Pilih foto"
     >
       <button
@@ -105,6 +122,7 @@ const activeIndex = computed(() => selectedIndex.value % photos.value.length)
         </span>
         {{ photo.title }}
       </button>
+      <RowHints />
     </div>
   </section>
 </template>

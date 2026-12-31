@@ -28,6 +28,11 @@ export function clockText(minute: number): string {
   return `${hour}.${String(minute % 60).padStart(2, '0')}`
 }
 
+export function minuteOf(time: string): number {
+  const [hour = 0, minute = 0] = time.split(':').map(Number)
+  return hour * 60 + minute
+}
+
 export function activityAt(
   activities: DayActivity[],
   minute: number,

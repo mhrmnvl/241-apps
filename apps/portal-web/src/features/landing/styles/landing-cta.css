@@ -46,16 +46,44 @@
 @media (max-width: 767px) {
   .cta-actions {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .cta-note {
     display: none;
   }
+}
+.cta-students {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  margin: 1.5rem auto -1.5rem;
+}
+@media (max-width: 999px) {
   .cta-section .landing-heading {
-    padding-right: 2rem;
+    padding-right: 3rem;
   }
-  .cta-section .lantern--closing {
-    top: 1rem;
-    bottom: auto;
-    right: var(--landing-gutter);
+}
+@media (min-width: 1000px) {
+  .cta-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-rows: 1fr repeat(2, auto) 1fr;
+    column-gap: 3rem;
+  }
+  .cta-inner > * {
+    grid-column: 1;
+  }
+  .cta-inner .landing-heading {
+    align-self: end;
+  }
+  .cta-inner .cta-note {
+    align-self: start;
+  }
+  .cta-inner .cta-students {
+    grid-area: 1 / 2 / span 4;
+    align-self: end;
+    max-width: 36rem;
+    margin: 0 0 -2.5rem auto;
   }
 }

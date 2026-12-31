@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -18,7 +19,7 @@ function openPageWith(content: string, path: string) {
       components: { LandingHeader },
       template: `<LandingHeader has-pill /><main id="main-content"><RouterView /></main>`,
     },
-    { attachTo: document.body, global: { plugins: [router] } },
+    { attachTo: document.body, global: { plugins: [router, VueQueryPlugin] } },
   )
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: Element) {
@@ -37,9 +38,9 @@ async function scrollTo(places: Record<string, number>) {
 
 const LETTERS = 'surat'
 const services = `<div>
-  <section id="surat"><h2>Mau mengurus surat apa?</h2></section>
-  <section id="dukung"><h2>Ikut membesarkan madrasah</h2></section>
-  <section id="unduhan"><h2>Berkas untuk dibawa pulang</h2></section>
+  <section id="surat"><h2>Layanan surat</h2></section>
+  <section id="dukung"><h2>Dukung madrasah</h2></section>
+  <section id="unduhan"><h2>Unduhan</h2></section>
 </div>`
 
 afterEach(() => {
@@ -67,9 +68,9 @@ describe('pill', () => {
     await scrollTo({ header: -60, [LETTERS]: 700, dukung: 1500, unduhan: 2500 })
     expect(name()).toBe('Surat')
     await scrollTo({ [LETTERS]: -900, dukung: 32, unduhan: 900 })
-    expect(name()).toBe('Ikut membantu')
+    expect(name()).toBe('Dukung madrasah')
     await scrollTo({ dukung: -900, unduhan: 700 })
-    expect(name()).toBe('Ikut membantu')
+    expect(name()).toBe('Dukung madrasah')
     await scrollTo({ unduhan: 32 })
     expect(name()).toBe('Unduhan')
     wrapper.unmount()
@@ -83,7 +84,7 @@ describe('pill', () => {
     const items = page.findAll('[role="menuitem"]')
     expect(items.map((item) => item.text())).toEqual([
       'Surat',
-      'Ikut membantu',
+      'Dukung madrasah',
       'Unduhan',
       'Kembali ke atas',
     ])
@@ -95,9 +96,7 @@ describe('pill', () => {
     expect(router.currentRoute.value.fullPath).toBe('/services#unduhan')
     expect(page.find('[role="menu"]').exists()).toBe(false)
     await vi.waitFor(() =>
-      expect(document.activeElement?.textContent).toBe(
-        'Berkas untuk dibawa pulang',
-      ),
+      expect(document.activeElement?.textContent).toBe('Unduhan'),
     )
     wrapper.unmount()
   })
@@ -124,6 +123,23 @@ describe('pill', () => {
     wrapper.unmount()
   })
 
+  it('gives the categories on a page of the explore room', async () => {
+    const { router, wrapper } = await openPageWith(
+      '<h1>Meja belajar</h1>',
+      '/explore/learn',
+    )
+    await scrollTo({ header: -60 })
+    expect(wrapper.get('.pill-name').text()).toBe('Meja belajar')
+    await wrapper.get('.pill-part').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    const items = page.findAll('[role="menuitem"]')
+    expect(items).toHaveLength(8)
+    await items[2]?.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/explore/games')
+    wrapper.unmount()
+  })
+
   it('shows the name of a page without parts as plain text', async () => {
     const { wrapper } = await openPageWith('<h1>Agenda</h1>', '/agenda')
     await scrollTo({ header: -60 })
@@ -132,50 +148,29 @@ describe('pill', () => {
     wrapper.unmount()
   })
 
-  it('keeps reading the part on the screen after its menu closes', async () => {
-    const speak = vi.fn<(speech: { text: string }) => void>()
-    const cancel = vi.fn()
-    vi.stubGlobal('speechSynthesis', {
-      getVoices: () => [{ lang: 'id-ID' }],
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      speak,
-      cancel,
-    })
-    vi.stubGlobal(
-      'SpeechSynthesisUtterance',
-      class {
-        constructor(readonly text: string) {}
-      },
-    )
+  it('walks through the names in reading order with all four arrow keys', async () => {
     const { wrapper } = await openPageWith(services, '/services')
-    await scrollTo({
-      header: -60,
-      [LETTERS]: -900,
-      dukung: window.innerHeight / 2 - 10,
-      unduhan: 1800,
-    })
-    const openMenu = async () => {
-      await buttonNamed(wrapper.get('.landing-pill'), 'Menu').trigger('click')
-      await flushPromises()
-      return page.get('[role="dialog"]')
-    }
-    await buttonNamed(await openMenu(), 'Bacakan bagian ini').trigger('click')
+    await scrollTo({ header: -60 })
+    await wrapper.get('.pill-part').trigger('keydown', { key: 'Enter' })
     await flushPromises()
-    expect(page.find('[role="dialog"]').exists()).toBe(false)
-    expect(speak).toHaveBeenCalledTimes(1)
-    expect(speak.mock.calls[0]?.[0].text).toContain('Ikut membesarkan madrasah')
-    const stops = cancel.mock.calls.length
-    await buttonNamed(await openMenu(), 'Berhenti membaca').trigger('click')
-    expect(cancel).toHaveBeenCalledTimes(stops + 1)
-    expect(
-      buttonNamed(page.get('[role="dialog"]'), 'Bacakan bagian ini').exists(),
-    ).toBe(true)
+    const press = async (key: string) => {
+      const target = page
+        .findAll('[role="menuitem"]')
+        .find((item) => item.element === document.activeElement)
+      await (target ?? page.get('[role="menu"]')).trigger('keydown', { key })
+      await flushPromises()
+      return document.activeElement?.textContent?.trim()
+    }
+    await press('Home')
+    expect(await press('ArrowRight')).toBe('Dukung madrasah')
+    expect(await press('ArrowDown')).toBe('Unduhan')
+    expect(await press('ArrowRight')).toBe('Kembali ke atas')
+    expect(await press('ArrowLeft')).toBe('Unduhan')
+    expect(await press('ArrowUp')).toBe('Dukung madrasah')
     wrapper.unmount()
-    vi.unstubAllGlobals()
   })
 
-  it('reaches search, comfort and admission from its menu', async () => {
+  it('reaches search and admission from its menu', async () => {
     const { wrapper } = await openPageWith('<h1>Agenda</h1>', '/agenda')
     await scrollTo({ header: -60 })
     const menuButton = buttonNamed(wrapper.get('.landing-pill'), 'Menu')
@@ -186,8 +181,7 @@ describe('pill', () => {
     expect(buttonNamed(menu, 'Daftar PPDB').attributes('href')).toContain(
       'admission',
     )
-    await menu.findAll('[role="checkbox"]')[2]?.trigger('click')
-    expect(document.documentElement.dataset.comfort).toBe('contrast')
+    expect(menu.find('[role="checkbox"]').exists()).toBe(false)
     await buttonNamed(menu, 'Cari').trigger('click')
     await flushPromises()
     await vi.waitFor(() =>
@@ -200,6 +194,5 @@ describe('pill', () => {
       expect(document.activeElement?.getAttribute('aria-label')).toBe('Menu'),
     )
     wrapper.unmount()
-    localStorage.clear()
   })
 })

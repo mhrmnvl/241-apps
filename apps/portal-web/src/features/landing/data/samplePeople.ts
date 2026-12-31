@@ -1,12 +1,13 @@
+import type { StoryItem } from '../types'
+
 export type PersonGroup = 'Pimpinan' | 'Guru' | 'Tenaga kependidikan'
 
 export interface Person {
   id: string
   name: string
   role: string
-  group: PersonGroup
-  portrait: 'man' | 'woman' | null
-  message: string
+  group: PersonGroup | null
+  message: string | null
 }
 
 export const PERSON_GROUPS: PersonGroup[] = [
@@ -23,7 +24,6 @@ export const SAMPLE_LEADERS: Person[] = [
     name: 'Nama kepala madrasah',
     role: 'Kepala madrasah',
     group: 'Pimpinan',
-    portrait: 'man',
     message: PENDING_MESSAGE,
   },
   {
@@ -31,20 +31,19 @@ export const SAMPLE_LEADERS: Person[] = [
     name: 'Nama wakil kepala',
     role: 'Wakil kepala kurikulum',
     group: 'Pimpinan',
-    portrait: 'woman',
     message: PENDING_MESSAGE,
   },
 ]
 
-const STAFF: Pick<Person, 'role' | 'group' | 'portrait'>[] = [
-  { role: "Guru Al-Qur'an Hadis", group: 'Guru', portrait: 'man' },
-  { role: 'Guru Matematika', group: 'Guru', portrait: 'woman' },
-  { role: 'Guru IPA', group: 'Guru', portrait: 'woman' },
-  { role: 'Guru Bahasa Arab', group: 'Guru', portrait: 'man' },
-  { role: 'Guru Bahasa Indonesia', group: 'Guru', portrait: 'woman' },
-  { role: 'Guru PJOK', group: 'Guru', portrait: 'man' },
-  { role: 'Tata usaha', group: 'Tenaga kependidikan', portrait: 'woman' },
-  { role: 'Pustakawan', group: 'Tenaga kependidikan', portrait: 'man' },
+const STAFF: Pick<Person, 'role' | 'group'>[] = [
+  { role: "Guru Al-Qur'an Hadis", group: 'Guru' },
+  { role: 'Guru Matematika', group: 'Guru' },
+  { role: 'Guru IPA', group: 'Guru' },
+  { role: 'Guru Bahasa Arab', group: 'Guru' },
+  { role: 'Guru Bahasa Indonesia', group: 'Guru' },
+  { role: 'Guru PJOK', group: 'Guru' },
+  { role: 'Tata usaha', group: 'Tenaga kependidikan' },
+  { role: 'Pustakawan', group: 'Tenaga kependidikan' },
 ]
 
 export const SAMPLE_STAFF = STAFF.map((person, index): Person => ({
@@ -54,41 +53,28 @@ export const SAMPLE_STAFF = STAFF.map((person, index): Person => ({
   message: PENDING_MESSAGE,
 }))
 
-export interface Story {
-  id: string
-  voice: string
-  text: string
-  name: string
-  detail: string
-  portrait: 'man' | 'woman'
-}
-
-export const SAMPLE_STORIES: Story[] = [
-  {
-    id: 'student',
-    voice: 'Siswa',
-    text: 'Di sini siswa akan bercerita tentang hari pertamanya, teman barunya, dan pelajaran yang paling ditunggu.',
-    name: 'Nama siswa',
-    detail: 'Kelas VIII',
-    portrait: 'man',
-  },
-  {
-    id: 'parent',
-    voice: 'Orang tua',
-    text: 'Di sini orang tua akan bercerita tentang kebiasaan baik yang terbawa sampai ke rumah.',
-    name: 'Nama orang tua',
-    detail: 'Orang tua siswa kelas VII',
-    portrait: 'woman',
-  },
-  {
-    id: 'alumni',
-    voice: 'Alumni',
-    text: 'Di sini alumni akan bercerita tentang bekal dari madrasah yang masih dipakai sampai sekarang.',
-    name: 'Nama alumni',
-    detail: 'Tahun lulus dan kegiatan sekarang',
-    portrait: 'man',
-  },
-]
+export const SAMPLE_STORIES = (
+  [
+    {
+      kind: 'STUDENT',
+      body: 'Di sini siswa akan bercerita tentang hari pertamanya, teman barunya, dan pelajaran yang paling ditunggu.',
+      name: 'Nama siswa',
+      detail: 'Kelas VIII',
+    },
+    {
+      kind: 'PARENT',
+      body: 'Di sini orang tua akan bercerita tentang kebiasaan baik yang terbawa sampai ke rumah.',
+      name: 'Nama orang tua',
+      detail: 'Orang tua siswa kelas VII',
+    },
+    {
+      kind: 'ALUMNI',
+      body: 'Di sini alumni akan bercerita tentang bekal dari madrasah yang masih dipakai sampai sekarang.',
+      name: 'Nama alumni',
+      detail: 'Tahun lulus dan kegiatan sekarang',
+    },
+  ] as const
+).map((story): StoryItem => ({ ...story, id: story.kind, publishedAt: '' }))
 
 export interface Organization {
   name: string

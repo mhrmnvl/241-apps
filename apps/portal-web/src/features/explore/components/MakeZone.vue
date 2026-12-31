@@ -19,7 +19,7 @@ const emit = defineEmits<{ earn: [stamp: string] }>()
       id="make-heading"
       class="landing-heading"
     >
-      Buat, lalu simpan
+      Karya buatanmu sendiri
     </h2>
     <PatternMaker
       id="pattern"

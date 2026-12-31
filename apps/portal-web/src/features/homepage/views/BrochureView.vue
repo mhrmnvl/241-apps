@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Printer } from '@lucide/vue'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
 import {
@@ -9,6 +8,7 @@ import {
   usePublicSchoolProfileQuery,
 } from '@/features/landing'
 import gateUrl from '@/features/landing/assets/gate.svg'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import '@/features/landing/styles/landing-brochure.css'
 
 const { data: profile, isPending, refetch } = usePublicSchoolProfileQuery()
@@ -47,10 +47,9 @@ function print() {
     >
       Menyiapkan brosur...
     </p>
-    <ServiceUnavailable
+    <PartUnavailable
       v-else-if="!profile"
-      subject="Profil madrasah"
-      message="Periksa koneksi internet, lalu coba lagi."
+      subject="Halaman ini"
       :retry="refetch"
     />
     <template v-else>

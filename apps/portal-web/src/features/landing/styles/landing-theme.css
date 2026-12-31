@@ -79,6 +79,7 @@
   --primary: var(--landing-mat);
 }
 .passport,
+.prayer-now,
 .zone--read,
 .metrics-band,
 .gravity-section,
@@ -109,6 +110,7 @@
 }
 
 .passport,
+.prayer-now,
 .journey-section,
 .cta-section {
   --ground: var(--landing-night);

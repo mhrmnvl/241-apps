@@ -2,6 +2,8 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import RangeField from '@/shared/components/RangeField.vue'
 import ToolCard from '@/shared/components/ToolCard.vue'
 import { shapeFacts, type Shape } from '../utils/shapeFacts'
@@ -32,7 +34,7 @@ function choose(id: Shape) {
 
 <template>
   <ToolCard title="Ukur bangunnya">
-    <div class="explorer-tabs">
+    <div class="explorer-tabs sliding-row">
       <Button
         v-for="item in SHAPES"
         :key="item.id"
@@ -43,6 +45,7 @@ function choose(id: Shape) {
       >
         {{ item.label }}
       </Button>
+      <RowHints />
     </div>
     <svg
       viewBox="0 0 22 22"
@@ -94,5 +97,10 @@ function choose(id: Shape) {
         {{ active?.formula }}. Keliling {{ round(facts.edge) }} cm.
       </p>
     </div>
+    <ChoiceArrow
+      :choice="shape"
+      from="[aria-pressed='true']"
+      to=".shape-paper"
+    />
   </ToolCard>
 </template>

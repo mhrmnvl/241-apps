@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { stampHref } from '@/features/landing/data/landingSections'
 import { STAMPS } from '../data/stamps'
 
 const props = defineProps<{ earned: string[]; isFull: boolean }>()
@@ -48,14 +50,14 @@ const nextStamp = computed(() =>
         v-for="stamp in STAMPS"
         :key="stamp.id"
       >
-        <a
-          :href="stamp.id === 'lantern' ? '#bermain' : `#${stamp.id}`"
+        <RouterLink
+          :to="stampHref(stamp.id)"
           class="stamp"
           :class="{ 'stamp--earned': earned.includes(stamp.id) }"
           :aria-label="`${stamp.label}, ${earned.includes(stamp.id) ? 'sudah dicap' : stamp.task}`"
         >
           {{ stamp.label }}
-        </a>
+        </RouterLink>
       </li>
     </ul>
   </header>

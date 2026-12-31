@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import mosque from '../assets/coretan-campus-mosque.svg'
 import classrooms from '../assets/coretan-campus-classrooms.svg'
 import laboratory from '../assets/coretan-campus-laboratory.svg'
@@ -10,6 +10,7 @@ import office from '../assets/coretan-campus-office.svg'
 import field from '../assets/coretan-campus-field.svg'
 import canteen from '../assets/coretan-campus-canteen.svg'
 import { SAMPLE_FACILITIES } from '../data/sampleActivities'
+import type { SchoolProfileFacility } from '../types'
 import LandingSectionHead from './LandingSectionHead.vue'
 
 const drawings = {
@@ -22,13 +23,28 @@ const drawings = {
   field,
   canteen,
 }
-const activeId = ref('mosque')
-const mapPlaces = Object.entries(drawings).flatMap(([id, picture]) => {
-  const place = SAMPLE_FACILITIES.find((item) => item.id === id)
-  return place ? [{ ...place, picture }] : []
+const props = withDefaults(
+  defineProps<{ facilities?: SchoolProfileFacility[] }>(),
+  { facilities: () => [] },
+)
+
+const places = computed(() => {
+  const filled = props.facilities.length
+    ? props.facilities.map(({ building, name, text }) => ({
+        id: building.toLowerCase(),
+        name,
+        text,
+      }))
+    : SAMPLE_FACILITIES
+  return Object.entries(drawings).flatMap(([id, picture]) =>
+    filled
+      .filter((place) => place.id === id)
+      .map((place) => ({ ...place, picture })),
+  )
 })
-const active = computed(() =>
-  SAMPLE_FACILITIES.find(({ id }) => id === activeId.value),
+const chosenId = ref('')
+const active = computed(
+  () => places.value.find(({ id }) => id === chosenId.value) ?? places.value[0],
 )
 </script>
 
@@ -40,24 +56,27 @@ const active = computed(() =>
   >
     <LandingSectionHead
       id="facilities-heading"
-      title="Jalan-jalan keliling madrasah"
+      title="Fasilitas madrasah"
       lead="Pilih tempat di peta untuk melihat gunanya. Letak bangunan di gambar belum sesuai aslinya."
-      is-sample
+      :is-sample="facilities.length === 0"
     />
     <div class="campus">
-      <div class="campus-map marker-panel marker-panel--paper marker-frame">
+      <div
+        class="campus-map marker-panel marker-panel--paper marker-frame"
+        :style="{ '--places': Math.min(places.length, 4) }"
+      >
         <span
           class="campus-road"
           aria-hidden="true"
         />
         <button
-          v-for="facility in mapPlaces"
+          v-for="facility in places"
           :key="facility.id"
           type="button"
           class="campus-pin"
           :aria-label="facility.name"
-          :aria-pressed="facility.id === activeId"
-          @click="activeId = facility.id"
+          :aria-pressed="facility.id === active?.id"
+          @click="chosenId = facility.id"
         >
           <img
             :src="facility.picture"
@@ -75,29 +94,15 @@ const active = computed(() =>
           class="campus-detail"
           role="status"
         >
-          <h3 class="campus-name">{{ active.name }}</h3>
+          <h3 class="campus-name arrow-room">{{ active.name }}</h3>
           <p>{{ active.text }}</p>
         </div>
-        <details class="campus-directory">
-          <summary>Daftar tempat</summary>
-          <ol class="campus-list">
-            <li
-              v-for="(facility, index) in SAMPLE_FACILITIES"
-              :key="facility.id"
-            >
-              <Button
-                type="button"
-                class="landing-option w-full"
-                :variant="facility.id === activeId ? 'default' : 'outline'"
-                :aria-pressed="facility.id === activeId"
-                @click="activeId = facility.id"
-              >
-                {{ index + 1 }}. {{ facility.name }}
-              </Button>
-            </li>
-          </ol>
-        </details>
       </div>
     </div>
+    <ChoiceArrow
+      :choice="active?.id"
+      from=".campus-pin[aria-pressed='true']"
+      to=".campus-detail .campus-name"
+    />
   </section>
 </template>

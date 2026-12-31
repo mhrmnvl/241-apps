@@ -1,4 +1,5 @@
 import { BookHeart, HandCoins, Handshake, Presentation } from '@lucide/vue'
+import type { SchoolProfileSafetyGuides } from '../types'
 
 export const SCHOOL_COMPARISON = [
   {
@@ -30,7 +31,7 @@ export const SCHOOL_COMPARISON = [
 ]
 
 export interface SafetyGuide {
-  id: string
+  id: keyof SchoolProfileSafetyGuides
   label: string
   steps: string[]
 }

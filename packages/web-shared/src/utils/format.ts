@@ -234,6 +234,10 @@ export function formatNumber(
   return formatter.format(value)
 }
 
+export function formatList(items: string[]): string {
+  return new Intl.ListFormat('id').format(items)
+}
+
 const CHOICES_FORMATTER = new Intl.ListFormat('id', { type: 'disjunction' })
 
 export function formatChoices(items: string[]): string {

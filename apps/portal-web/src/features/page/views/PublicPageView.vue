@@ -5,8 +5,8 @@ import { NotFoundView } from '@mts241alikhlash/platform/auth'
 import { ServiceRequestError } from '@/shared/api/clients'
 import SafePortalHtml from '@/shared/components/SafePortalHtml.vue'
 import PublicPageHead from '@/shared/components/PublicPageHead.vue'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { usePublicPageQuery } from '../composables/usePages'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,10 +44,9 @@ const isNotFound = computed(() => {
 
   <NotFoundView v-else-if="isNotFound" />
 
-  <ServiceUnavailable
+  <PartUnavailable
     v-else-if="pageQuery.isError.value || !page"
-    subject="Halaman"
-    message="Periksa koneksi internet, lalu coba lagi."
+    subject="Halaman ini"
     :retry="pageQuery.refetch"
   />
 

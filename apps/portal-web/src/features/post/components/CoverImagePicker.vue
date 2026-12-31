@@ -13,10 +13,20 @@ import {
 const fileId = defineModel<string | null>('fileId', { required: true })
 const altText = defineModel<string>('altText', { required: true })
 
-const props = defineProps<{
-  previewUrl?: string | null
-  isPublished?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    previewUrl?: string | null
+    isPublished?: boolean
+    label?: string
+    altHint?: string
+    altError?: string
+  }>(),
+  {
+    label: 'Gambar Sampul',
+    altHint:
+      'Dibaca pembaca layar dan tampil saat gambar gagal dimuat. Wajib diisi sebelum konten dapat diterbitkan.',
+  },
+)
 
 const { rememberPreview, resolveMediaPreview } = useDraftMediaPreviews()
 const libraryOpen = ref(false)
@@ -41,7 +51,7 @@ function clear() {
 
 <template>
   <div class="space-y-3">
-    <Label>Gambar Sampul</Label>
+    <Label>{{ label }}</Label>
 
     <div
       v-if="fileId"
@@ -50,7 +60,7 @@ function clear() {
       <img
         v-if="previewSrc"
         :src="previewSrc"
-        :alt="altText || 'Pratinjau gambar sampul'"
+        :alt="altText || `Pratinjau ${label.toLowerCase()}`"
         class="h-40 w-full rounded-md border object-cover"
       />
 
@@ -62,11 +72,16 @@ function clear() {
         <Input
           id="cover-alt"
           v-model="altText"
+          :aria-invalid="Boolean(altError)"
+          aria-describedby="cover-alt-hint"
           placeholder="Jelaskan isi gambar, mis. Penyerahan piala di aula madrasah"
         />
-        <p class="text-xs text-muted-foreground">
-          Dibaca pembaca layar dan tampil saat gambar gagal dimuat. Wajib diisi
-          sebelum konten dapat diterbitkan.
+        <p
+          id="cover-alt-hint"
+          class="text-xs"
+          :class="altError ? 'text-destructive' : 'text-muted-foreground'"
+        >
+          {{ altError ?? altHint }}
         </p>
       </div>
 

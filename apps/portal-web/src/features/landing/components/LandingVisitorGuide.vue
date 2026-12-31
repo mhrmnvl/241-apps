@@ -1,14 +1,35 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
+import { useLibraryTitlesQuery } from '../composables/useLanding'
+import { sectionHref } from '../data/landingSections'
 import { VISITOR_GUIDES } from '../data/visitorGuides'
 
+const props = defineProps<{ hasTimetable: boolean }>()
+
 const activeId = ref(VISITOR_GUIDES[0]?.id)
+const { data: titles, isPending } = useLibraryTitlesQuery()
+const hasLibrary = computed(() => isPending.value || !!titles.value?.length)
+const hidden = computed(() =>
+  [
+    ...(hasLibrary.value ? [] : ['perpustakaan']),
+    ...(props.hasTimetable ? [] : ['jadwal', 'besok']),
+  ].map(sectionHref),
+)
+const guides = computed(() =>
+  VISITOR_GUIDES.map((guide) => ({
+    ...guide,
+    links: guide.links.filter(({ to }) => !hidden.value.includes(to)),
+  })),
+)
 </script>
 
 <template>
   <section
+    id="pengunjung"
     class="visitor-guide"
     aria-labelledby="visitor-heading"
   >
@@ -17,11 +38,11 @@ const activeId = ref(VISITOR_GUIDES[0]?.id)
         id="visitor-heading"
         class="landing-heading"
       >
-        Kamu datang sebagai siapa?
+        Informasi untuk Anda
       </h2>
-      <div class="visitor-tabs">
+      <div class="visitor-tabs sliding-row">
         <Button
-          v-for="guide in VISITOR_GUIDES"
+          v-for="guide in guides"
           :key="guide.id"
           variant="ghost"
           type="button"
@@ -30,11 +51,12 @@ const activeId = ref(VISITOR_GUIDES[0]?.id)
         >
           {{ guide.label }}
         </Button>
+        <RowHints />
       </div>
     </div>
     <div class="visitor-groups">
       <article
-        v-for="guide in VISITOR_GUIDES"
+        v-for="guide in guides"
         :key="guide.id"
         class="visitor-group marker-panel marker-panel--navy"
         :class="{ 'visitor-group--selected': guide.id === activeId }"
@@ -55,5 +77,10 @@ const activeId = ref(VISITOR_GUIDES[0]?.id)
         </ul>
       </article>
     </div>
+    <ChoiceArrow
+      :choice="activeId"
+      from=".visitor-tabs [aria-pressed='true']"
+      to=".visitor-group--selected"
+    />
   </section>
 </template>

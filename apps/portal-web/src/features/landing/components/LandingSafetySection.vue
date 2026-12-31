@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import { SAFETY_GUIDES } from '../data/schoolGuides'
-import { revealTab } from '../utils/revealTab'
+import type { SchoolProfileSafetyGuides } from '../types'
 import LandingSectionHead from './LandingSectionHead.vue'
 
-const activeId = ref('victim')
-const active = computed(() =>
-  SAFETY_GUIDES.find(({ id }) => id === activeId.value),
-)
+const props = defineProps<{ safetyGuides?: SchoolProfileSafetyGuides }>()
+
+const activeId = ref<keyof SchoolProfileSafetyGuides>('victim')
+const steps = computed(() => {
+  const own = props.safetyGuides?.[activeId.value] ?? []
+  return own.length
+    ? own
+    : SAFETY_GUIDES.find(({ id }) => id === activeId.value)?.steps
+})
 </script>
 
 <template>
@@ -23,11 +30,9 @@ const active = computed(() =>
       lead="Perundungan tidak boleh dibiarkan. Mulai dari sini."
     />
     <div
-      class="marker-tabs"
+      class="marker-tabs sliding-row"
       role="group"
       aria-label="Kamu sebagai siapa"
-      @click="revealTab"
-      @focusin="revealTab"
     >
       <Button
         v-for="guide in SAFETY_GUIDES"
@@ -40,15 +45,13 @@ const active = computed(() =>
       >
         {{ guide.label }}
       </Button>
+      <RowHints />
     </div>
     <div class="safety-layout">
-      <ol
-        v-if="active"
-        class="safety-steps"
-      >
+      <ol class="safety-steps arrow-room">
         <li
-          v-for="step in active.steps"
-          :key="step"
+          v-for="(step, index) in steps"
+          :key="index"
         >
           {{ step }}
         </li>
@@ -78,5 +81,10 @@ const active = computed(() =>
         </div>
       </div>
     </div>
+    <ChoiceArrow
+      :choice="activeId"
+      from=".marker-tab[aria-pressed='true']"
+      to=".safety-steps li:first-child"
+    />
   </section>
 </template>

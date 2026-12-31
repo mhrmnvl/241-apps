@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
+  EXPLORE_PAGES,
   LANDING_SECTIONS,
   type LandingSectionLink,
 } from '../data/landingSections'
@@ -17,6 +18,18 @@ export function useCurrentPart() {
   function update() {
     const header = document.querySelector('.landing-header')
     isPastHeader.value = !!header && header.getBoundingClientRect().bottom <= 0
+
+    pageName.value =
+      document.querySelector('#main-content h1')?.textContent?.trim() ||
+      route.meta.title ||
+      ''
+
+    const category = EXPLORE_PAGES.find(({ path }) => path === route.path)
+    if (category) {
+      parts.value = EXPLORE_PAGES
+      currentId.value = category.id
+      return
+    }
 
     const found = LANDING_SECTIONS.flatMap((part) => {
       const element =
@@ -36,11 +49,6 @@ export function useCurrentPart() {
         document.documentElement.scrollHeight - 1
     const current = isAtEnd ? found.at(-1) : (passed.at(-1) ?? found[0])
     currentId.value = current?.part.id ?? ''
-
-    pageName.value =
-      document.querySelector('#main-content h1')?.textContent?.trim() ||
-      route.meta.title ||
-      ''
   }
 
   onMounted(() => {
@@ -54,5 +62,5 @@ export function useCurrentPart() {
     window.removeEventListener('resize', update)
   })
 
-  return { currentId, isPastHeader, pageName, parts }
+  return { currentId, isPastHeader, pageName, parts, update }
 }

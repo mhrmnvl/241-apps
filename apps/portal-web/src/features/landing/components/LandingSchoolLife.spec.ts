@@ -1,17 +1,18 @@
 // @vitest-environment happy-dom
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Slider } from '@mts241alikhlash/ui/slider'
 import { nextTick } from 'vue'
 import { buttonNamed } from '@/test/buttonNamed'
+import { mountLoaded } from '@/test/prayerCalendar'
+import { landingApi } from '../api/landingApi'
 import type { SchoolProfileAbout } from '../types'
 import canteenDrawing from '../assets/coretan-campus-canteen.svg'
-import LandingAchievementsSection from './LandingAchievementsSection.vue'
 import LandingClubsSection from './LandingClubsSection.vue'
+import LandingCurriculumSection from './LandingCurriculumSection.vue'
 import LandingDaySection from './LandingDaySection.vue'
 import LandingFacilitiesSection from './LandingFacilitiesSection.vue'
 import LandingPeopleSection from './LandingPeopleSection.vue'
-import LandingUniformSection from './LandingUniformSection.vue'
 import LandingVisionSection from './LandingVisionSection.vue'
 
 function about(values: Partial<SchoolProfileAbout> = {}): SchoolProfileAbout {
@@ -101,11 +102,15 @@ describe('vision and missions', () => {
 })
 
 describe('people', () => {
+  beforeEach(() => {
+    vi.spyOn(landingApi, 'getEmployeeMessages').mockResolvedValue([])
+  })
+
   const leader = { userId: 'u1', name: 'Budi Santoso', positionName: 'Kepala' }
 
-  it('puts the real leaders in place of the sample ones, without a drawn face', () => {
-    const wrapper = mount(LandingPeopleSection, {
-      props: { leadership: [leader] },
+  it('puts the real leaders in place of the sample ones, without a drawn face', async () => {
+    const wrapper = await mountLoaded(LandingPeopleSection, {
+      leadership: [leader],
     })
     const first = wrapper.get('.person')
 
@@ -116,7 +121,9 @@ describe('people', () => {
   })
 
   it('filters by group and opens one message at a time', async () => {
-    const wrapper = mount(LandingPeopleSection, { props: { leadership: [] } })
+    const wrapper = await mountLoaded(LandingPeopleSection, {
+      leadership: [],
+    })
 
     await buttonNamed(wrapper, 'Pimpinan').trigger('click')
     const people = wrapper.findAll('.person')
@@ -130,60 +137,138 @@ describe('people', () => {
   })
 })
 
-describe('uniforms', () => {
-  it('opens on today in school time', () => {
-    vi.setSystemTime('2026-12-30T18:00:00Z')
-    const wrapper = mount(LandingUniformSection)
-
-    expect(wrapper.get('[aria-pressed="true"]').text()).toBe('Kamis')
-    expect(wrapper.text()).toContain('Ini seragam untuk hari ini.')
-  })
-
-  it('opens on Monday when there is no school', async () => {
-    vi.setSystemTime('2027-01-03T05:00:00Z')
-    const wrapper = mount(LandingUniformSection)
-
-    expect(wrapper.get('[aria-pressed="true"]').text()).toBe('Senin')
-    expect(wrapper.text()).not.toContain('Ini seragam untuk hari ini.')
-    await buttonNamed(wrapper, 'Sabtu').trigger('click')
-    expect(wrapper.get('.uniform-name').text()).toBe('Olahraga')
-  })
-})
+const ACADEMIC = {
+  academicYear: { name: '2026/2027' },
+  curricula: [],
+  primaryCurriculumName: null,
+  classroomCount: 1,
+  classrooms: ['VII A'],
+  subjectCount: 2,
+  extracurriculars: [],
+  grades: [
+    {
+      id: 'g7',
+      name: 'Kelas VII',
+      level: 7,
+      curriculumName: null,
+      subjectGroups: [
+        {
+          label: null,
+          subjects: [
+            { code: 'MTK', name: 'Matematika' },
+            { code: 'IPA', name: 'Ilmu Pengetahuan Alam' },
+          ],
+        },
+      ],
+    },
+  ],
+}
 
 describe('clubs, places and trophies', () => {
-  it('uses the clubs of the school and says when nothing matches', async () => {
+  it('uses the clubs of the school and offers only choices that some club fits', async () => {
     const wrapper = mount(LandingClubsSection, {
       props: {
-        extracurriculars: [{ id: '1', name: 'Futsal', description: null }],
+        extracurriculars: [
+          { id: '1', name: 'Futsal', description: null },
+          { id: '2', name: 'Kaligrafi', description: null },
+        ],
       },
     })
 
     expect(wrapper.text()).not.toContain('Contoh')
-    await buttonNamed(wrapper, 'Bahasa').trigger('click')
-    expect(wrapper.get('[role="status"]').text()).toContain('Belum ada ekskul')
+    expect(
+      wrapper.findAll('.clubs-choices button').map((item) => item.text()),
+    ).toEqual(['Olahraga', 'Seni', "Al-Qur'an"])
     await buttonNamed(wrapper, 'Olahraga').trigger('click')
     expect(wrapper.get('[role="status"]').text()).toBe(
-      '1 ekskul cocok untukmu.',
+      '1 ekskul cocok dengan pilihan ini.',
     )
+    await wrapper.setProps({
+      extracurriculars: [{ id: '1', name: 'Futsal', description: null }],
+    })
+    expect(wrapper.find('.clubs-choices').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Pilih minat')
+    expect(wrapper.findAll('.club')).toHaveLength(1)
   })
 
-  it('opens the same place from the illustrated map and from the list', async () => {
+  it('opens the rest of the clubs, goes to the first new one and closes again', async () => {
+    const wrapper = mount(LandingClubsSection, {
+      attachTo: document.body,
+      props: { extracurriculars: [] },
+    })
+    const more = wrapper.get('.clubs-more')
+    expect(more.text()).toBe('Tampilkan semua (6 lagi)')
+    await more.trigger('click')
+    await flushPromises()
+    expect(more.attributes('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(wrapper.findAll('.club')[4]?.element)
+    await more.trigger('click')
+    expect(more.text()).toBe('Tampilkan semua (6 lagi)')
+    await buttonNamed(wrapper, 'Sains').trigger('click')
+    expect(wrapper.find('.clubs-more').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it.each([
+    [0, 0, ''],
+    [1, 1, ''],
+    [3, 3, ''],
+    [4, 4, ''],
+    [8, 8, ''],
+    [11, 8, 'Tampilkan semua (3 lagi)'],
+  ])('of %i clubs in four columns shows %i', async (count, shown, more) => {
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      gridTemplateColumns: '300px 300px 300px 300px',
+    } as CSSStyleDeclaration)
+    const wrapper = mount(LandingClubsSection, {
+      props: {
+        extracurriculars: [
+          { id: 'other', name: 'Kaligrafi', description: null },
+          ...Array.from({ length: count }, (_, place) => ({
+            id: `${place}`,
+            name: `Futsal ${place}`,
+            description: null,
+          })),
+        ],
+      },
+    })
+    await flushPromises()
+    const sport = wrapper
+      .findAll('.clubs-choices button')
+      .find((choice) => choice.text() === 'Olahraga')
+    await sport?.trigger('click')
+    const names = wrapper.findAll('.club-name').map((name) => name.text())
+    expect(names.filter((name) => name.startsWith('Futsal'))).toHaveLength(
+      shown,
+    )
+    const button = wrapper.find('.clubs-more')
+    expect(button.exists() ? button.text() : '').toBe(more)
+    vi.restoreAllMocks()
+  })
+
+  it('names the subjects of a grade without codes and finds one by its name', async () => {
+    const wrapper = mount(LandingCurriculumSection, {
+      props: { academic: ACADEMIC, loading: false, error: false },
+    })
+
+    expect(wrapper.text()).not.toMatch(/VII A|MTK/)
+    expect(wrapper.get('.subject-groups').text()).toContain('Umum')
+    await wrapper.get('input').setValue('matem')
+    expect(wrapper.findAll('.subject-list li').map((it) => it.text())).toEqual([
+      'Matematika',
+    ])
+  })
+
+  it('opens a place from the illustrated map, each one by its name', async () => {
     const wrapper = mount(LandingFacilitiesSection)
 
     const pin = wrapper.get('.campus-pin[aria-label="Kantin"]')
     expect(pin.get('img').attributes('src')).toBe(canteenDrawing)
     await pin.trigger('click')
     expect(wrapper.get('.campus-name').text()).toBe('Kantin')
-    await buttonNamed(wrapper, '6. Perpustakaan').trigger('click')
+    expect(wrapper.findAll('.campus-pin')).toHaveLength(8)
+    await wrapper.get('.campus-pin[aria-label="Perpustakaan"]').trigger('click')
     expect(wrapper.get('.campus-name').text()).toBe('Perpustakaan')
     expect(wrapper.findAll('.campus-pin[aria-pressed="true"]')).toHaveLength(1)
-  })
-
-  it('keeps only the trophies of one field', async () => {
-    const wrapper = mount(LandingAchievementsSection)
-
-    expect(wrapper.findAll('.shelf-item')).toHaveLength(8)
-    await buttonNamed(wrapper, 'Seni').trigger('click')
-    expect(wrapper.findAll('.shelf-item')).toHaveLength(2)
   })
 })

@@ -36,14 +36,10 @@
   min-width: 0;
 }
 
-.brand-name {
-  font-family: var(--landing-body);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.25;
+.brand-name,
+.brand-name-short {
+  font: 400 1.125rem/1.2 var(--landing-display);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .brand-name-short {
@@ -54,11 +50,17 @@
   display: none;
 }
 
-@media (min-width: 1260px) {
+@media (min-width: 1024px) {
   .desktop-nav {
     display: flex;
     align-items: center;
     gap: 0.25rem;
+  }
+}
+
+@media (max-width: 1279px) {
+  :root:is([data-comfort~='large'], [data-comfort~='spacing']) .desktop-nav {
+    display: none;
   }
 }
 
@@ -70,6 +72,7 @@
   min-height: var(--control-h-md);
   margin-bottom: 0;
   padding-inline: 0.625rem;
+  white-space: nowrap;
 }
 
 .header-actions {
@@ -80,15 +83,37 @@
 }
 
 @media (max-width: 767px) {
-  .brand-name,
   .header-actions a {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .brand-name,
+  .brand-name-short {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 367px), (min-width: 1024px) and (max-width: 1179px) {
+  .brand-name {
     display: none;
   }
 
   .brand-name-short {
     display: block;
-    font: 400 var(--type-inside-small)/1.05 var(--landing-display);
-    white-space: nowrap;
+  }
+}
+
+@media (max-width: 479px), (min-width: 1280px) and (max-width: 1439px) {
+  :root:is([data-comfort~='large'], [data-comfort~='spacing']) {
+    & .brand-name {
+      display: none;
+    }
+
+    & .brand-name-short {
+      display: block;
+    }
   }
 }
 

@@ -8,22 +8,24 @@ import RangeField from '@/shared/components/RangeField.vue'
 import { usePrayerCalendar } from '@/shared/composables/usePrayerCalendar'
 import { shiftDay } from '@/shared/utils/dayMath'
 import { clockLabel, minutesOfDay } from '@/shared/utils/prayerCalendar'
-import { SAMPLE_TIMETABLE } from '../data/sampleTimetable'
+import type { ClassTimetable } from '../types'
 import { morningPlan } from '../utils/morningPlan'
+import { nextSchoolDay } from '../utils/nextSchoolDay'
 import LandingSectionHead from './LandingSectionHead.vue'
+
+const props = defineProps<{ classroom: ClassTimetable }>()
 
 const { today, isPending, prayerTimes } = usePrayerCalendar()
 
-const bell = minutesOfDay(
-  (SAMPLE_TIMETABLE[0]?.lessons[0]?.start ?? '').replace('.', ':'),
-)
+const next = computed(() => nextSchoolDay(props.classroom, today.value))
+const bell = computed(() => minutesOfDay(next.value?.startTime ?? ''))
 const travel = ref(20)
 const ready = ref(45)
 const fajr = computed(
   () => prayerTimes(shiftDay(today.value, 1))[0]?.minutes ?? null,
 )
 const plan = computed(() =>
-  morningPlan(bell, travel.value, ready.value, fajr.value),
+  morningPlan(bell.value, travel.value, ready.value, fajr.value),
 )
 const steps = computed(() => [
   {
@@ -44,12 +46,13 @@ const steps = computed(() => [
     label: 'Berangkat',
     minutes: plan.value.leave,
   },
-  { id: 'bell', drawing: bellDrawing, label: 'Bel masuk', minutes: bell },
+  { id: 'bell', drawing: bellDrawing, label: 'Bel masuk', minutes: bell.value },
 ])
 </script>
 
 <template>
   <section
+    v-if="next"
     id="besok"
     class="morning-section"
     aria-labelledby="morning-heading"
@@ -57,10 +60,12 @@ const steps = computed(() => [
     <div class="morning-introduction">
       <LandingSectionHead
         id="morning-heading"
-        title="Siap untuk besok"
+        title="Persiapan untuk besok"
         lead="Geser sesuai rumahmu. Hitungannya memberi delapan jam tidur dan sepuluh menit cadangan di gerbang."
-        is-sample
       />
+      <p class="morning-day">
+        {{ next.dayName }}, kelas {{ classroom.classroomName }}
+      </p>
       <div class="morning-inputs">
         <RangeField
           v-model="travel"

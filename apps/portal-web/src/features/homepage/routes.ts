@@ -1,4 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { SCHOOL_PAGES } from '@/features/landing/data/landingSections'
 
 export const portalHomeRoutes: RouteRecordRaw[] = [
   {
@@ -7,18 +8,12 @@ export const portalHomeRoutes: RouteRecordRaw[] = [
     component: () => import('./views/HomeView.vue'),
     meta: { title: 'MTs Persis 241 Al-Ikhlash', fullBleed: true },
   },
-  ...(
-    [
-      ['about', 'Profil'],
-      ['students', 'Siswa'],
-      ['services', 'Layanan'],
-    ] as const
-  ).map(([page, title]) => ({
-    path: page,
-    name: `portal-${page}`,
+  ...SCHOOL_PAGES.map(({ id, label }) => ({
+    path: id,
+    name: `portal-${id}`,
     component: () => import('./views/SchoolInformationView.vue'),
-    props: { page },
-    meta: { title, fullBleed: true },
+    props: { page: id },
+    meta: { title: label, fullBleed: true },
   })),
   {
     path: 'brochure',

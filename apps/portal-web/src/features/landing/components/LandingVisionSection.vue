@@ -2,13 +2,15 @@
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import type { SchoolProfileAbout } from '../types'
-import { revealTab } from '../utils/revealTab'
 import LandingSectionHead from './LandingSectionHead.vue'
 
 const props = defineProps<{ about: SchoolProfileAbout }>()
 
 const activeIndex = ref(0)
+const isFromGate = ref(false)
 
 const layers = computed(() => {
   const vision = props.about.vision?.trim()
@@ -67,6 +69,11 @@ const bands = computed(() =>
     })
     .reverse(),
 )
+
+function choose(index: number, isGate: boolean) {
+  activeIndex.value = index
+  isFromGate.value = isGate
+}
 </script>
 
 <template>
@@ -79,14 +86,12 @@ const bands = computed(() =>
       <LandingSectionHead
         id="vision-heading"
         title="Visi, misi, dan tujuan"
-        lead="Pilih lapisan gerbangnya. Visi ada di tengah, yang lain menjaganya."
+        lead="Pilih bagian gerbang untuk membaca isinya."
       />
       <div
-        class="marker-tabs marker-tabs--on-dark"
+        class="marker-tabs sliding-row marker-tabs--on-dark"
         role="group"
-        aria-label="Lapisan gerbang"
-        @click="revealTab"
-        @focusin="revealTab"
+        aria-label="Bagian gerbang"
       >
         <Button
           v-for="(layer, index) in layers"
@@ -95,13 +100,14 @@ const bands = computed(() =>
           variant="ghost"
           type="button"
           :aria-pressed="index === activeIndex"
-          @click="activeIndex = index"
+          @click="choose(index, false)"
         >
           {{ layer.label }}
         </Button>
+        <RowHints />
       </div>
       <div
-        class="vision-lines"
+        class="vision-lines arrow-room"
         role="status"
       >
         <p
@@ -144,7 +150,7 @@ const bands = computed(() =>
           `vision-band--${band.index}`,
           { 'vision-band--active': band.index === activeIndex },
         ]"
-        @click="activeIndex = band.index"
+        @click="choose(band.index, true)"
       >
         <path :d="band.path" />
         <text
@@ -156,5 +162,18 @@ const bands = computed(() =>
         </text>
       </g>
     </svg>
+    <ChoiceArrow
+      :choice="`${isFromGate} ${activeIndex}`"
+      :from="
+        isFromGate
+          ? '.vision-band--active text'
+          : '.marker-tab[aria-pressed=true]'
+      "
+      :to="
+        isFromGate
+          ? '.vision-statement, .vision-list li:first-child'
+          : '.vision-gate'
+      "
+    />
   </section>
 </template>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { tabForErrorPath } from '../utils/profileParts'
 import type { SchoolProfileEditorial } from '@/features/landing'
 import {
   isSafeCtaUrl,
   schoolProfileFormSchema,
-  tabForErrorPath,
 } from './schoolProfileFormSchema'
 import { toDraftPayload, toFormValues } from './schoolProfileMappers'
 
@@ -63,6 +63,11 @@ describe('schoolProfileFormSchema and mappers', () => {
     expect(tabForErrorPath('highlights[0].title')).toBe('accreditation')
     expect(tabForErrorPath('gravityPills[0]')).toBe('accreditation')
     expect(tabForErrorPath('about.history')).toBe('about')
+    expect(tabForErrorPath('structure.needs[0].roleId')).toBe('structure')
+    expect(tabForErrorPath('downloads[0].fileId')).toBe('downloads')
+    expect(tabForErrorPath('about.principalGreetingBody')).toBe('about')
+    expect(tabForErrorPath('dayActivities[1].startTime')).toBe('dayActivities')
+    expect(tabForErrorPath('letters[0].needs')).toBe('letters')
   })
 
   it('enforces array limits and accreditation year bounds', () => {
@@ -156,6 +161,12 @@ describe('schoolProfileFormSchema and mappers', () => {
     expect(formValues.about.missions).toEqual([])
     expect(formValues.highlights).toEqual([])
     expect(formValues.gravityPills).toEqual([])
+    expect(formValues.structure).toEqual({ roles: [], needs: [] })
+    expect(formValues.downloads).toEqual([])
+    expect(formValues.organizations).toEqual([])
+    expect(formValues.milestones).toEqual([])
+    expect(formValues.dayActivities).toEqual([])
+    expect(formValues.letters).toEqual([])
     expect(formValues.hero.slides[0].caption).toBe('')
     expect(formValues.hero.slides[0].fileId).toBeNull()
 

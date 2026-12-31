@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
@@ -11,11 +10,11 @@ import {
   type HomepageItem,
   type HomepageSection,
 } from '@/features/homepage'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { postPublicPath } from '../utils/publicLinks'
 
 const props = defineProps<{
   sections: HomepageSection[]
-  loading: boolean
   unavailable: boolean
 }>()
 
@@ -95,41 +94,10 @@ function itemSummaryText(item: HomepageItem): string {
         Kabar dari madrasah
       </h2>
 
-      <div
-        v-if="loading"
-        role="status"
-        class="feed-state"
-      >
-        Memuat kabar dan agenda terbaru...
-      </div>
-
-      <ServiceUnavailable
-        v-else-if="unavailable"
-        subject="Kabar dan agenda"
-        message="Periksa koneksi internet, lalu coba lagi."
+      <PartUnavailable
+        v-if="unavailable"
         :retry="() => emit('retry')"
       />
-
-      <div
-        v-else-if="populatedSections.length === 0"
-        class="feed-state"
-      >
-        <p>
-          Belum ada berita, pengumuman, agenda, atau galeri yang diterbitkan.
-        </p>
-        <div class="feed-empty-links">
-          <Button
-            variant="outline"
-            as-child
-            ><RouterLink to="/news"> Buka Arsip Berita </RouterLink></Button
-          >
-          <Button
-            variant="outline"
-            as-child
-            ><RouterLink to="/agenda"> Buka Arsip Agenda </RouterLink></Button
-          >
-        </div>
-      </div>
 
       <div
         v-else

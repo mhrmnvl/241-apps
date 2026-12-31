@@ -1,7 +1,7 @@
 .uniform-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 8rem;
   clip-path: inset(-3rem 0 0);
   background: var(--landing-wash);
 }
@@ -18,29 +18,29 @@
   margin: 0;
 }
 
-.uniform-drawing {
-  margin-inline: calc(-1 * var(--landing-gutter));
-  overflow: hidden;
+.uniform-display {
+  display: grid;
+  gap: 1.5rem;
 }
 
 .uniform-figure {
-  --uniform-scarf-shade: color-mix(in srgb, var(--uniform-scarf) 88%, black);
   display: block;
-  width: 170%;
+  width: 100%;
+  max-width: 47rem;
   height: auto;
-  margin-left: -27.5%;
+  margin-inline: auto;
   overflow: visible;
 }
 
-.uniform-notes {
-  display: none;
-  fill: var(--landing-night);
-  font: 400 1.75rem var(--landing-note);
-  text-anchor: end;
+.uniform-rope {
+  fill: none;
+  stroke: var(--landing-night);
+  stroke-width: 5;
 }
 
-.uniform-answer {
-  margin-top: 1rem;
+.uniform-target {
+  fill: none;
+  pointer-events: none;
 }
 
 .uniform-name {
@@ -55,30 +55,14 @@
   line-height: 1.55;
 }
 
-@media (min-width: 1080px) {
+.uniform-today {
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
   .uniform-display {
-    position: relative;
-  }
-
-  .uniform-drawing {
-    margin-inline: 0;
-    overflow: visible;
-  }
-
-  .uniform-figure {
-    width: 112.5%;
-    margin-left: -6.25%;
-  }
-
-  .uniform-notes {
-    display: block;
-  }
-
-  .uniform-answer {
-    position: absolute;
-    top: 39%;
-    left: 80.5%;
-    width: 19.5%;
-    margin: 0;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 3rem;
   }
 }

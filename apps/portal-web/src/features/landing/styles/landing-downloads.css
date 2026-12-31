@@ -38,6 +38,7 @@
   grid-template-columns: 2.75rem minmax(0, 1fr);
   gap: 0.125rem 0.875rem;
   align-items: center;
+  align-content: start;
   padding-block: 0.75rem;
 }
 
@@ -45,12 +46,20 @@
   content: '';
   width: 100%;
   aspect-ratio: 52 / 62;
-  grid-row: span 3;
-  background: url('../assets/coretan-empty-document.svg') center / contain
-    no-repeat;
+  grid-row: 1 / span 3;
+  background: url('../assets/coretan-document.svg') center / contain no-repeat;
+}
+
+.download > * {
+  grid-column: 2;
+}
+
+.download a {
+  justify-self: start;
 }
 
 .download-name {
+  overflow-wrap: anywhere;
   margin: 0;
   font: 400 var(--type-inside)/1.2 var(--landing-display);
 }
@@ -59,14 +68,9 @@
   font-size: var(--type-inside);
 }
 
-.download-text,
-.download-state {
+.download-text {
   margin: 0.125rem 0 0;
   font-size: 1rem;
-}
-
-.download-state {
-  font-weight: 600;
 }
 
 @media (min-width: 1020px) {
@@ -76,6 +80,24 @@
 
   .downloads-section .downloads {
     grid-column: auto;
+  }
+
+  .downloads-section--brochure {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .downloads-section--brochure .brochure-drawing {
+    justify-self: center;
+  }
+
+  .downloads-section--many {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .downloads-section--many .downloads {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2rem;
   }
 }
 
@@ -104,7 +126,8 @@
   }
 }
 
-.download + .download {
+.download + .download,
+.downloads-section--many .download {
   background: url('../assets/coretan-section-rule.svg') left top / 100% 8px
     no-repeat;
 }

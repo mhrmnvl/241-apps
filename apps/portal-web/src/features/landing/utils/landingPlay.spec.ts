@@ -82,6 +82,31 @@ describe('club match', () => {
     ])
   })
 
+  it.each([
+    ['Futsal', 'Latihan setiap Senin. Program unggulan.', ['Olahraga']],
+    [
+      'Karya Ilmiah',
+      'Membuat gambaran gerak bola mata dan pembuluh darah.',
+      [],
+    ],
+    [
+      'Pramuka',
+      'Program kerja perkebunan dan kegiatan di perkemahan.',
+      ['Alam terbuka'],
+    ],
+    ['Bola Voli', 'Latihan permainan bola voli.', ['Olahraga']],
+    ['Menggambar', 'Membuat gambar dan pemrograman visual.', ['Seni', 'Sains']],
+    ['Pencak Silat', 'Seni bela diri.', ['Olahraga', 'Seni']],
+    ['Koperasi', 'Program beasiswa, silaturahmi, dan ikon komputerisasi.', []],
+    ['Pemrograman', 'Belajar bahasa pemrograman.', ['Sains']],
+    ['Rohis', 'Menghafal Alquran.', ["Al-Qur'an"]],
+  ])(
+    'matches real interests rather than substrings for %s',
+    (name, description, interests) => {
+      expect(clubInterests({ id: '1', name, description })).toEqual(interests)
+    },
+  )
+
   it('puts the club with the most matches first and drops the rest', () => {
     const clubs = [
       { id: 'a', name: 'Futsal', description: '' },

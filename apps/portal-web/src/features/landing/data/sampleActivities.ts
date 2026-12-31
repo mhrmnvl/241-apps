@@ -2,6 +2,7 @@ export interface Club {
   id: string
   name: string
   description: string
+  times?: string[]
 }
 
 export const SAMPLE_CLUBS: Club[] = [
@@ -95,37 +96,3 @@ export const SAMPLE_FACILITIES: Facility[] = [
     top: 91,
   },
 ]
-
-export type AchievementField = 'Akademik' | 'Keagamaan' | 'Olahraga' | 'Seni'
-
-export interface Achievement {
-  id: number
-  title: string
-  detail: string
-  field: AchievementField
-  kind: 'cup' | 'medal' | 'certificate'
-}
-
-export const ACHIEVEMENT_FIELDS: AchievementField[] = [
-  'Akademik',
-  'Keagamaan',
-  'Olahraga',
-  'Seni',
-]
-
-const TROPHIES: Omit<Achievement, 'id' | 'detail'>[] = [
-  { field: 'Keagamaan', kind: 'cup', title: 'Nama lomba tahfidz' },
-  { field: 'Akademik', kind: 'medal', title: 'Nama olimpiade IPA' },
-  { field: 'Olahraga', kind: 'cup', title: 'Nama kejuaraan futsal' },
-  { field: 'Seni', kind: 'certificate', title: 'Nama lomba kaligrafi' },
-  { field: 'Akademik', kind: 'certificate', title: 'Nama lomba matematika' },
-  { field: 'Keagamaan', kind: 'medal', title: 'Nama lomba pidato' },
-  { field: 'Olahraga', kind: 'medal', title: 'Nama kejuaraan silat' },
-  { field: 'Seni', kind: 'cup', title: 'Nama festival hadroh' },
-]
-
-export const SAMPLE_ACHIEVEMENTS = TROPHIES.map((item, index): Achievement => ({
-  ...item,
-  id: index,
-  detail: 'Peringkat, tingkat, dan tahun',
-}))

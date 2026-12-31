@@ -3,8 +3,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 1.5rem 4rem;
+  gap: 6rem;
   background: var(--landing-sky);
+}
+
+.timetable-class {
+  max-width: 16rem;
+  margin: 1.25rem 0;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .lessons {
@@ -51,6 +58,8 @@
 
 .timetable-sheet {
   position: relative;
+  justify-self: center;
+  width: min(100%, 40rem);
 }
 
 .timetable-note {
@@ -58,10 +67,6 @@
 }
 
 @media (min-width: 950px) {
-  .timetable-section {
-    grid-template-columns: minmax(0, 560fr) minmax(0, 640fr);
-  }
-
   .lesson {
     grid-template-columns: 8.75rem minmax(0, 1fr) auto;
     min-height: 3.1875rem;
@@ -91,6 +96,7 @@
     top: 0.25rem;
     right: calc(100% + 1.25rem);
     width: 14.5rem;
+    height: calc(3.375rem + var(--running-shift));
     margin: 0;
     font-size: 1.75rem;
   }
@@ -107,11 +113,11 @@
   .timetable-note::before {
     top: 1rem;
     width: 7.875rem;
-    height: calc(1.875rem + 3.1875rem * var(--running));
+    height: calc(1.875rem + var(--running-shift));
   }
 
   .timetable-note::after {
-    top: calc(1.5rem + 3.1875rem * var(--running));
+    top: calc(1.5rem + var(--running-shift));
     right: -0.625rem;
     width: 2.25rem;
     height: 1.875rem;

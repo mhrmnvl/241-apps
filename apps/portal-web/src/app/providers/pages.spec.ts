@@ -8,5 +8,8 @@ testEveryPage(router, {
     '/admin/pages/new',
     '/admin/agenda/new',
     '/admin/gallery/new',
+    '/admin/stories/new',
+    '/admin/works/new',
+    '/admin/employee-messages/new',
   ],
 })

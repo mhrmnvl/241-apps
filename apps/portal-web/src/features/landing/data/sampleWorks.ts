@@ -1,48 +1,45 @@
-export interface StudentWork {
-  id: string
-  kind: string
-  title: string
-  text: string
-}
+import type { WorkItem } from '../types'
 
-export const SAMPLE_WORKS: StudentWork[] = [
+const SAMPLES: Pick<WorkItem, 'kind' | 'title' | 'body'>[] = [
   {
-    id: 'poem',
-    kind: 'Puisi',
+    kind: 'POEM',
     title: 'Judul puisi',
-    text: 'Bait-bait puisi siswa akan ditempel di sini.',
+    body: 'Bait-bait puisi siswa akan ditempel di sini.',
   },
   {
-    id: 'calligraphy',
-    kind: 'Kaligrafi',
+    kind: 'CALLIGRAPHY',
     title: 'Judul kaligrafi',
-    text: 'Foto kaligrafi siswa akan ditempel di sini.',
+    body: 'Foto kaligrafi siswa akan ditempel di sini.',
   },
   {
-    id: 'story',
-    kind: 'Cerpen',
+    kind: 'SHORT_STORY',
     title: 'Judul cerpen',
-    text: 'Pembuka cerita pendek siswa akan ditempel di sini.',
+    body: 'Pembuka cerita pendek siswa akan ditempel di sini.',
   },
   {
-    id: 'experiment',
-    kind: 'Proyek IPA',
+    kind: 'SCIENCE_PROJECT',
     title: 'Judul percobaan',
-    text: 'Pertanyaan, langkah, dan hasil percobaan siswa akan ditempel di sini.',
+    body: 'Pertanyaan, langkah, dan hasil percobaan siswa akan ditempel di sini.',
   },
   {
-    id: 'drawing',
-    kind: 'Gambar',
+    kind: 'DRAWING',
     title: 'Judul gambar',
-    text: 'Gambar karya siswa akan ditempel di sini.',
+    body: 'Gambar karya siswa akan ditempel di sini.',
   },
   {
-    id: 'review',
-    kind: 'Resensi',
+    kind: 'BOOK_REVIEW',
     title: 'Judul buku',
-    text: 'Pendapat siswa tentang buku yang baru dibaca akan ditempel di sini.',
+    body: 'Pendapat siswa tentang buku yang baru dibaca akan ditempel di sini.',
   },
 ]
+
+export const SAMPLE_WORKS = SAMPLES.map((work): WorkItem => ({
+  ...work,
+  id: work.kind,
+  studentName: 'Nama siswa',
+  className: 'kelas',
+  publishedAt: '',
+}))
 
 export const NEXT_SCHOOLS = [
   {

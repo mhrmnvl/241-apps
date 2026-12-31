@@ -7,16 +7,9 @@
 
 .entry {
   display: grid;
-  gap: 1.5rem;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5rem;
   margin-top: 2.5rem;
-}
-
-@media (min-width: 768px) {
-  .entry {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 4rem;
-  }
 }
 
 .entry-title {
@@ -34,17 +27,60 @@
   padding-inline: 0.75rem;
 }
 
-.entry-result {
+.entry-road {
+  display: grid;
+  gap: 1.25rem;
   margin: 0;
-  font-size: 1rem;
+  padding: 0;
+  list-style: none;
 }
 
-.entry-result strong {
+.entry-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: center;
+}
+
+.entry-stop img {
+  position: relative;
+  z-index: 1;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+}
+
+.entry-stop strong {
   display: block;
-  font-family: var(--landing-display);
-  font-size: clamp(2.25rem, 4vw, 3rem);
-  font-weight: 400;
-  line-height: 1.05;
+  font: 400 1.35rem/1.1 var(--landing-display);
+}
+
+.entry-stop span {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.entry-stop--entry img {
+  width: 4rem;
+  height: 4.5rem;
+}
+
+.entry-stop--entry strong {
+  font-size: 2.25rem;
+}
+
+.entry-stop--later {
+  margin-bottom: 2.5rem;
+}
+
+.entry-stop--later::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 1.625rem;
+  height: 2.75rem;
+  border-left: 5px dashed #9db6e4;
 }
 
 .madrasah-section {
@@ -148,5 +184,78 @@
   .comparison td[data-school]::before {
     content: attr(data-school);
     font-weight: 700;
+  }
+}
+
+@media (min-width: 1000px) {
+  .entry-road {
+    grid-template-columns: 1fr 1.35fr 1fr 1fr 1.25fr;
+    gap: 0;
+    min-height: 15rem;
+  }
+
+  .entry-stop {
+    --middle: 10.75rem;
+    --next-middle: 7.45rem;
+    --reach: 117.5%;
+    --drawing: 3.5rem;
+    display: block;
+    margin: 0;
+    padding-top: calc(var(--middle) - var(--drawing) / 2);
+    text-align: center;
+  }
+
+  .entry-stop--entry {
+    --middle: 7.45rem;
+    --next-middle: 6.35rem;
+    --reach: 87%;
+    --drawing: 4.5rem;
+  }
+
+  .entry-stop:nth-child(3) {
+    --middle: 6.35rem;
+    --next-middle: 4.65rem;
+    --reach: 100%;
+  }
+
+  .entry-stop:nth-child(4) {
+    --middle: 4.65rem;
+    --next-middle: 2.95rem;
+    --reach: 112.5%;
+  }
+
+  .entry-stop:last-child {
+    --middle: 2.95rem;
+  }
+
+  .entry-stop img {
+    margin: 0 auto 0.5rem;
+  }
+
+  .entry-stop:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: var(--next-middle);
+    left: 50%;
+    width: var(--reach);
+    height: calc(var(--middle) - var(--next-middle));
+    border: 0;
+    background: url('../assets/entry-road.svg') center / 100% 100% no-repeat;
+  }
+
+  .entry-stop--later:not(:last-child)::after {
+    background-image: url('../assets/entry-road-dashed.svg');
+  }
+}
+
+@media (min-width: 1280px) {
+  .entry {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    gap: 3.5rem;
+    align-items: end;
+  }
+
+  .entry > :first-child {
+    margin-bottom: 4.5rem;
   }
 }

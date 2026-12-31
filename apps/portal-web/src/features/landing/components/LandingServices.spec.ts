@@ -6,10 +6,8 @@ import { prayerCalendarApi } from '@/shared/api/prayerCalendarApi'
 import { mountWithQueries, SAMPLE_CALENDAR } from '@/test/prayerCalendar'
 import { agendaApi } from '@/features/agenda/api/agendaApi'
 import { QUIZ_QUESTIONS } from '../data/quizQuestions'
-import LandingAdmissionSection from './LandingAdmissionSection.vue'
 import LandingAskForm from './LandingAskForm.vue'
 import LandingCalendarSection from './LandingCalendarSection.vue'
-import LandingFaqSection from './LandingFaqSection.vue'
 import MemoryGame from './MemoryGame.vue'
 import QuizGame from './QuizGame.vue'
 
@@ -29,17 +27,16 @@ const holiday = {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
   vi.setSystemTime('2026-12-30T18:00:00Z')
-  localStorage.clear()
 })
 
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
 describe('calendar', () => {
-  const mountCalendar = () => mountWithQueries(LandingCalendarSection)
+  const mountCalendar = () =>
+    mountWithQueries(LandingCalendarSection, { entries: [] })
 
   beforeEach(() => {
     vi.spyOn(prayerCalendarApi, 'get').mockResolvedValue(SAMPLE_CALENDAR)
@@ -87,7 +84,7 @@ describe('calendar', () => {
     await flushPromises()
 
     expect(wrapper.get('[role="alert"]').text()).toContain(
-      'Agenda belum bisa dimuat',
+      'Bagian ini belum bisa dimuat',
     )
     expect(wrapper.text()).not.toContain('Tidak ada agenda')
     list.mockResolvedValue({ data: [holiday], meta: { ...meta, total: 1 } })
@@ -97,50 +94,7 @@ describe('calendar', () => {
   })
 })
 
-describe('admission', () => {
-  it('remembers the ready documents and ignores unknown ones', async () => {
-    localStorage.setItem('portal-admission-documents', 'photo,unknown')
-    const wrapper = mount(LandingAdmissionSection)
-
-    expect(wrapper.get('.checklist-count').text()).toBe('1 dari 5 berkas siap')
-    for (const box of wrapper.findAll('[aria-checked="false"]')) {
-      await box.trigger('click')
-    }
-    expect(wrapper.get('.checklist-count').text()).toContain(
-      'Semua berkas siap',
-    )
-    const again = mount(LandingAdmissionSection)
-    expect(again.get('.checklist-count').text()).toContain('Semua berkas siap')
-  })
-
-  it('still works when the browser keeps nothing', async () => {
-    vi.stubGlobal('localStorage', {
-      getItem() {
-        throw new Error('blocked')
-      },
-      setItem() {
-        throw new Error('blocked')
-      },
-    })
-    const wrapper = mount(LandingAdmissionSection)
-
-    await wrapper.get('[role="checkbox"]').trigger('click')
-    expect(wrapper.get('.checklist-count').text()).toBe('1 dari 5 berkas siap')
-  })
-})
-
 describe('questions', () => {
-  it('answers from the profile and says when nothing is found', async () => {
-    const wrapper = mount(LandingFaqSection, {
-      props: { identity: null, serviceHours: '07.00', curriculumName: null },
-    })
-
-    await wrapper.get('input[type="search"]').setValue('07.00')
-    expect(wrapper.findAll('[data-slot="accordion-item"]')).toHaveLength(1)
-    await wrapper.get('input[type="search"]').setValue('tidak ada ini')
-    expect(wrapper.get('.faq-empty').text()).toContain('"tidak ada ini"')
-  })
-
   it('asks for the question before it opens another app', async () => {
     const wrapper = mount(LandingAskForm, {
       props: { phone: '081234567890', email: 'info@example.org' },

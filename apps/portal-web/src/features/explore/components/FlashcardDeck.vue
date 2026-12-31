@@ -118,7 +118,7 @@ function answer(isKnown: boolean) {
         {{ notice || 'Kartumu tersimpan di perangkat ini saja.' }}
       </p>
       <template v-if="cards.length > 0">
-        <ul class="tasks flash-list">
+        <ul class="tasks">
           <li
             v-for="(card, index) in cards"
             :key="index"

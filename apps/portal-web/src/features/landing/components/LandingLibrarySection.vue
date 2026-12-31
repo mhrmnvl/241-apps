@@ -1,48 +1,74 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { SAMPLE_BOOKS } from '../data/sampleServices'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
+import { useLibraryTitlesQuery } from '../composables/useLanding'
 import LandingSectionHead from './LandingSectionHead.vue'
 
-const openId = ref('novel')
-const open = computed(() => SAMPLE_BOOKS.find(({ id }) => id === openId.value))
+const HEIGHTS = [88, 72, 94, 100, 78, 64, 90, 98]
+
+const { data, isPending } = useLibraryTitlesQuery()
+const books = computed(() => data.value ?? [])
+const openPlace = ref(0)
+const open = computed(() => books.value[openPlace.value] ?? books.value[0])
 </script>
 
 <template>
   <section
+    v-if="isPending || books.length"
     id="perpustakaan"
     class="library-section"
     aria-labelledby="library-heading"
   >
     <LandingSectionHead
       id="library-heading"
-      title="Tarik satu buku dari rak"
-      is-sample
+      title="Koleksi perpustakaan"
     />
-    <div class="library-layout">
-      <div class="book-shelf">
-        <button
-          v-for="book in SAMPLE_BOOKS"
-          :key="book.id"
-          type="button"
-          class="book"
-          :style="{ height: `${book.height}%` }"
-          :aria-pressed="book.id === openId"
-          @click="openId = book.id"
+    <p
+      v-if="!open"
+      role="status"
+    >
+      Memuat koleksi...
+    </p>
+    <template v-else>
+      <div class="library-layout">
+        <div class="book-shelf sliding-row">
+          <button
+            v-for="(book, place) in books"
+            :key="place"
+            type="button"
+            class="book"
+            :style="{ height: `${HEIGHTS[place % HEIGHTS.length]}%` }"
+            :aria-pressed="book === open"
+            @click="openPlace = place"
+          >
+            <span>{{ book.title }}</span>
+          </button>
+          <RowHints />
+        </div>
+        <div
+          class="library-open"
+          role="status"
         >
-          <span>{{ book.spine }}</span>
-        </button>
+          <div>
+            <h3 class="campus-name">{{ open.title }}</h3>
+            <p>{{ open.author }}</p>
+          </div>
+          <div>
+            <p>{{ open.category }}</p>
+            <p>
+              <strong>{{
+                open.available ? 'Bisa dipinjam' : 'Sedang dipinjam'
+              }}</strong>
+            </p>
+          </div>
+        </div>
       </div>
-      <div
-        v-if="open"
-        class="library-open"
-        role="status"
-      >
-        <h3 class="campus-name">{{ open.spine }}</h3>
-        <p>{{ open.text }}</p>
-        <p class="library-catalog">
-          Judul, penulis, dan jumlah buku akan ditulis di sini.
-        </p>
-      </div>
-    </div>
+      <ChoiceArrow
+        :choice="openPlace"
+        from=".book[aria-pressed='true']"
+        to=".library-open"
+      />
+    </template>
   </section>
 </template>

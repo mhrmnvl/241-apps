@@ -11,6 +11,10 @@
 .faq-section {
   background: #ffffff;
 }
+.faq-answers {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .faq-main .section-head {
   margin-bottom: 1.5rem;
 }

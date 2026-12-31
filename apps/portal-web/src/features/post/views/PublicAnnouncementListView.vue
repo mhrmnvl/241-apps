@@ -12,8 +12,8 @@ import {
 import PagePagination from '@/shared/components/PagePagination.vue'
 import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import { usePublicPostsListQuery } from '../composables/usePublicPosts'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const scope = useQueryState(
   'scope',
@@ -70,10 +70,9 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 12)
       Memuat…
     </p>
 
-    <ServiceUnavailable
+    <PartUnavailable
       v-else-if="postsQuery.isError.value"
-      subject="Pengumuman"
-      message="Periksa koneksi internet, lalu coba lagi."
+      subject="Halaman ini"
       :retry="postsQuery.refetch"
     />
 

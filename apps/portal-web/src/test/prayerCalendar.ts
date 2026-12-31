@@ -1,7 +1,8 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import type { Component } from 'vue'
-import type { PrayerCalendar } from '@/shared/utils/prayerCalendar'
+import type { PrayerCalendar, PrayerMonth } from '@/shared/utils/prayerCalendar'
+import { shiftDay } from '@/shared/utils/dayMath'
 
 const TIMES = {
   fajr: '04:10',
@@ -28,11 +29,24 @@ export const SAMPLE_CALENDAR: PrayerCalendar = {
   },
 }
 
-export function mountWithQueries(component: Component) {
+export function sampleMonth(month: string): PrayerMonth {
+  const [year = 0, number = 1] = month.split('-').map(Number)
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate()
+  return {
+    month,
+    days: Array.from({ length }, (_, index) => ({
+      date: shiftDay(`${month}-01`, index),
+      ...TIMES,
+    })),
+  }
+}
+
+export function mountWithQueries(component: Component, props = {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   return mount(component, {
+    props,
     global: {
       plugins: [[VueQueryPlugin, { queryClient }]],
       stubs: { RouterLink: RouterLinkStub },
@@ -40,8 +54,8 @@ export function mountWithQueries(component: Component) {
   })
 }
 
-export async function mountLoaded(component: Component) {
-  const wrapper = mountWithQueries(component)
+export async function mountLoaded(component: Component, props = {}) {
+  const wrapper = mountWithQueries(component, props)
   await flushPromises()
   return wrapper
 }

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, onBeforeUnmount, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import ToolCard from '@/shared/components/ToolCard.vue'
 
 const emit = defineEmits<{ done: [] }>()
@@ -49,7 +51,7 @@ onBeforeUnmount(() => clearInterval(timer))
     <p class="tool-lead">
       Simpan ponselmu, belajar sampai angkanya habis, lalu istirahat.
     </p>
-    <div class="explorer-tabs">
+    <div class="explorer-tabs sliding-row">
       <Button
         v-for="length in LENGTHS"
         :key="length"
@@ -61,9 +63,10 @@ onBeforeUnmount(() => clearInterval(timer))
       >
         {{ length }} menit
       </Button>
+      <RowHints />
     </div>
     <p
-      class="focus-clock"
+      class="focus-clock arrow-room"
       role="timer"
     >
       {{ clock }}
@@ -82,5 +85,10 @@ onBeforeUnmount(() => clearInterval(timer))
         {{ finished }} kali selesai. Berdiri dulu, minum air.
       </template>
     </p>
+    <ChoiceArrow
+      :choice="minutes"
+      from="[aria-pressed='true']"
+      to=".focus-clock"
+    />
   </ToolCard>
 </template>

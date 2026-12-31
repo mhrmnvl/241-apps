@@ -10,8 +10,8 @@ import {
 import PagePagination from '@/shared/components/PagePagination.vue'
 import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import { usePublicAlbumsQuery } from '../composables/useGallery'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const page = useQueryState('page', queryInt(1))
 
@@ -37,10 +37,9 @@ const limit = computed(() => albumsQuery.data.value?.meta.limit ?? 12)
       Memuat…
     </p>
 
-    <ServiceUnavailable
+    <PartUnavailable
       v-else-if="albumsQuery.isError.value"
-      subject="Galeri"
-      message="Periksa koneksi internet, lalu coba lagi."
+      subject="Halaman ini"
       :retry="albumsQuery.refetch"
     />
 

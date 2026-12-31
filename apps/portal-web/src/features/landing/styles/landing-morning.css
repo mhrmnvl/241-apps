@@ -11,6 +11,12 @@
   color: inherit;
 }
 
+.morning-day {
+  margin: 1rem 0;
+  font: 400 var(--type-inside)/1.2 var(--landing-display);
+  overflow-wrap: anywhere;
+}
+
 .morning-inputs {
   display: grid;
   gap: 1rem;

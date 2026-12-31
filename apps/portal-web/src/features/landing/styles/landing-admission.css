@@ -6,38 +6,52 @@
   background: var(--landing-night);
   color: #ffffff;
 }
-.admission-layout {
-  grid-template-columns: minmax(0, 700fr) minmax(0, 480fr);
-  margin-top: 2rem;
-  gap: clamp(1rem, 6vw, 6.25rem);
-}
 .admission-steps {
   display: grid;
   gap: 1.5rem;
-  margin: 0;
+  margin: 2rem 0 2.5rem;
   padding: 0;
   list-style: none;
 }
 .admission-step {
+  position: relative;
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  column-gap: 1.25rem;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 1rem;
+  overflow-wrap: anywhere;
 }
 .admission-step p {
+  max-width: 38rem;
   margin: 0.25rem 0 0;
   font-size: 1rem;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .admission-number {
+  position: relative;
+  z-index: 1;
   grid-row: span 2;
-  color: var(--landing-saffron-light);
-  font: 400 2.25rem/1 var(--landing-display);
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  background: var(--landing-saffron);
+  box-shadow:
+    0 0 0 3px var(--landing-night),
+    2px 2px 0 5px #ffffff;
+  color: var(--landing-night);
+  font: 400 1.5rem/1 var(--landing-display);
 }
 .admission-title {
   margin: 0;
   font: 400 var(--type-inside)/1.2 var(--landing-display);
 }
-.admission-layout .admission-documents {
+.admission-cards {
+  display: grid;
+  gap: 1.5rem;
+}
+.admission-section .admission-card {
   --card: var(--landing-paper);
   --landing-ink: var(--landing-night);
   --foreground: var(--landing-night);
@@ -46,13 +60,41 @@
   background: none;
   color: var(--landing-night);
 }
-.landing-page-shell .admission-documents::after {
+.landing-page-shell .admission-card::after {
   z-index: -1;
   border-image: url('../assets/marker-fill-paper.svg') 22 fill / 22px / 6px
     stretch;
 }
-.admission-documents .section-lead {
+.admission-card .section-lead {
   font-size: 1rem;
+}
+.admission-wave {
+  width: 100%;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.admission-wave p,
+.admission-wave dd {
+  margin: 0;
+}
+.admission-wave dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+.admission-wave dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+}
+.admission-wave dd {
+  font-weight: 600;
+}
+.admission-documents {
+  display: grid;
+  width: 100%;
+  column-gap: 2rem;
+  overflow-wrap: anywhere;
 }
 .checklist-count {
   margin: 0;
@@ -64,7 +106,8 @@
   align-items: flex-end;
   margin-top: 0.75rem;
 }
-.admission-documents .checklist-item {
+.admission-card .checklist-item {
+  padding-block: 0.375rem;
   min-height: var(--control-h-md);
 }
 .admission-note {
@@ -81,20 +124,49 @@
   background: url('../assets/marker-arrow.svg') center / contain no-repeat;
   transform: scaleY(-1);
 }
-@media (max-width: 767px) {
-  .admission-layout {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 1.25rem;
-    gap: 2rem;
-  }
-  .admission-steps {
-    gap: 1.125rem;
-  }
-  .admission-step {
-    grid-template-columns: 1.75rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-  }
+@media (max-width: 1279px) {
   .admission-note {
     display: none;
+  }
+}
+@media (min-width: 640px) {
+  .admission-documents {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admission-cards--single .admission-wave dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .admission-cards--single .admission-wave dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+@media (min-width: 1000px) {
+  .admission-steps {
+    grid-template-columns: repeat(var(--step-columns), minmax(0, 1fr));
+    gap: 2.5rem 1.75rem;
+    margin: 2.5rem 0 3rem;
+  }
+  .admission-step {
+    display: block;
+  }
+  .admission-number {
+    margin: 0 0 1rem 5px;
+  }
+  .admission-step--joined::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 4.25rem;
+    width: calc(100% - 3rem);
+    height: 2rem;
+    background: url('../assets/step-road.svg') center / 100% 100% no-repeat;
+  }
+  .admission-step--joined:nth-child(even)::before {
+    transform: scaleY(-1);
+  }
+  .admission-cards:not(.admission-cards--single) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   }
 }

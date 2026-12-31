@@ -100,8 +100,7 @@
   font-size: var(--type-small);
   color: var(--landing-gold-ink);
 }
-.curriculum-state,
-.feed-state {
+.curriculum-state {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -129,6 +128,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem;
+}
+.explorer-tabs.sliding-row {
+  flex-wrap: nowrap;
+  max-width: calc(100% + 1rem);
+  margin-inline: -0.5rem;
+  padding: 0.5rem 0.5rem 0.625rem;
 }
 .facilities-section,
 .achievements-section,
@@ -170,7 +175,7 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
-  min-height: 3rem;
+  min-height: 3.375rem;
   font-size: 1rem;
   cursor: pointer;
 }

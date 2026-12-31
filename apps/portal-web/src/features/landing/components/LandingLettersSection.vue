@@ -2,18 +2,36 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import { toggled } from '@/shared/utils/toggled'
 import { SAMPLE_LETTERS } from '../data/sampleServices'
+import type { SchoolProfileLetter } from '../types'
 import { questionChannels } from '../utils/questionLinks'
 import ChannelButtons from './ChannelButtons.vue'
 import LandingSectionHead from './LandingSectionHead.vue'
 
-const props = defineProps<{ phone: string | null; email: string | null }>()
+const props = withDefaults(
+  defineProps<{
+    letters?: SchoolProfileLetter[]
+    phone: string | null
+    email: string | null
+  }>(),
+  { letters: () => [] },
+)
 
-const activeId = ref('active')
+const shownLetters = computed(() =>
+  props.letters.length ? props.letters : SAMPLE_LETTERS,
+)
+const chosen = ref(0)
+const activeIndex = computed(() =>
+  Math.min(chosen.value, shownLetters.value.length - 1),
+)
 const ready = ref<string[]>([])
-const active = computed(() =>
-  SAMPLE_LETTERS.find(({ id }) => id === activeId.value),
+const active = computed(() => shownLetters.value[activeIndex.value])
+const topic = computed(
+  () =>
+    `surat ${active.value?.name.toLowerCase().replace(/^surat\s+/, '') ?? ''}`,
 )
 const missing = computed(() =>
   (active.value?.needs ?? []).filter((need) => !ready.value.includes(need)),
@@ -21,7 +39,7 @@ const missing = computed(() =>
 const channels = computed(() =>
   questionChannels(props.phone, props.email, {
     name: '',
-    topic: `surat ${active.value?.name.toLowerCase()}`,
+    topic: topic.value,
     message:
       missing.value.length === 0
         ? 'Semua syaratnya sudah siap. Kapan bisa diurus?'
@@ -29,8 +47,8 @@ const channels = computed(() =>
   }),
 )
 
-function choose(id: string) {
-  activeId.value = id
+function choose(index: number) {
+  chosen.value = index
   ready.value = []
 }
 </script>
@@ -44,22 +62,23 @@ function choose(id: string) {
     <div class="letters-introduction">
       <LandingSectionHead
         id="letters-heading"
-        title="Mau mengurus surat apa?"
+        title="Layanan surat"
         lead="Siapkan syaratnya dari rumah, supaya cukup sekali datang."
-        is-sample
+        :is-sample="letters.length === 0"
       />
-      <div class="letters-options">
+      <div class="letters-options sliding-row">
         <Button
-          v-for="letter in SAMPLE_LETTERS"
-          :key="letter.id"
+          v-for="(letter, index) in shownLetters"
+          :key="index"
           variant="outline"
           class="landing-option"
           type="button"
-          :aria-pressed="letter.id === activeId"
-          @click="choose(letter.id)"
+          :aria-pressed="index === activeIndex"
+          @click="choose(index)"
         >
           {{ letter.name }}
         </Button>
+        <RowHints />
       </div>
     </div>
     <div class="letters-layout">
@@ -92,7 +111,7 @@ function choose(id: string) {
         >
           {{
             missing.length === 0
-              ? 'Lengkap. Tinggal hubungi tata usaha.'
+              ? 'Lengkap. Silakan hubungi tata usaha.'
               : `${missing.length} syarat lagi.`
           }}
         </p>
@@ -106,6 +125,11 @@ function choose(id: string) {
       v-if="channels.length"
       :channels="channels"
       class="letters-channels"
+    />
+    <ChoiceArrow
+      :choice="activeIndex"
+      from=".landing-option[aria-pressed='true']"
+      to=".letters-needs"
     />
   </section>
 </template>

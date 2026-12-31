@@ -2,6 +2,7 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { defineAsyncComponent } from 'vue'
 import { RouterLink } from 'vue-router'
+import { sectionHref } from '../data/landingSections'
 import LandingSectionHead from './LandingSectionHead.vue'
 
 const QuizGame = defineAsyncComponent(() => import('./QuizGame.vue'))
@@ -17,7 +18,7 @@ const MemoryGame = defineAsyncComponent(() => import('./MemoryGame.vue'))
     <div class="play-introduction">
       <LandingSectionHead
         id="play-heading"
-        title="Pojok bermain"
+        title="Kuis dan pasangan kartu"
         lead="Istirahat sebentar. Jawab kuisnya atau cari pasangan kartunya."
       />
       <div class="play-lantern">
@@ -27,7 +28,7 @@ const MemoryGame = defineAsyncComponent(() => import('./MemoryGame.vue'))
         <Button
           variant="link"
           as-child
-          ><RouterLink to="/explore#passport">
+          ><RouterLink :to="sectionHref('passport')">
             Lihat paspor jelajah
           </RouterLink></Button
         >

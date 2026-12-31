@@ -19,7 +19,7 @@
   }
 }
 
-.landing-home-canvas > :not(:first-child, .today, .today + *),
+.landing-home-canvas > :not(:first-child),
 .landing-footer,
 .page-head {
   position: relative;
@@ -44,8 +44,6 @@
 
 .landing-page-shell:not(:has(.hero-section, .landing-inner-head, .page-head))
   > .landing-header,
-.today,
-.hero-section,
 .brochure :is(.brochure-cover, .brochure-figures, .brochure-body),
 [data-slot='dialog-content']:not(.marker-menu)
   > [data-slot='dialog-header']:not(:last-child) {
@@ -67,17 +65,10 @@
   }
 }
 
-.today,
-.hero-section,
 .brochure :is(.brochure-cover, .brochure-figures, .brochure-body),
 [data-slot='dialog-content']:not(.marker-menu) > [data-slot='dialog-header'] {
   position: relative;
   z-index: 1;
-}
-
-.today {
-  z-index: 31;
-  --bar-edge-at: -300px;
 }
 
 .brochure-figures {
@@ -90,11 +81,6 @@
 
 .brochure .brochure-figures {
   z-index: 2;
-}
-
-.hero-section {
-  z-index: 32;
-  --bar-edge-line: #ffffff;
 }
 
 .landing-page-shell .page-head::before,
@@ -120,13 +106,19 @@
     .achievements-section,
     .admission-section,
     .vision-section,
+    .pillars-section,
     .morning-section,
     .passport,
     .play-section,
     .zone--read,
-    .zone--class
+    .zone--class,
+    .prayer-now
   )
   + * {
+  --edge-line: #ffffff;
+}
+
+main:has(.landing-home-canvas > .video-section:last-child) + .landing-footer {
   --edge-line: #ffffff;
 }
 
@@ -152,7 +144,9 @@
   .downloads-section,
   .profile-section,
   .people-section,
+  .logo-section,
   .uniform-section,
+  .explore-categories,
   .zone--play,
   .zone--make
 ) {
@@ -162,7 +156,6 @@
 }
 
 :is(
-  .pillars-section,
   .metrics-band,
   .clubs-section,
   .stories-section,
@@ -170,7 +163,7 @@
   .support-section,
   .journey-section,
   .structure-section,
-  .works-section
+  .category-turn
 ) {
   & + & {
     --edge: 0px;
@@ -182,6 +175,8 @@
   .letters-section,
   .timetable-section,
   .library-section,
+  .works-section,
+  .way-on-section,
   .zone--learn,
   .gravity-section
 ) {
@@ -196,6 +191,7 @@
   .achievements-section,
   .admission-section,
   .vision-section,
+  .pillars-section,
   .morning-section,
   .passport,
   .play-section

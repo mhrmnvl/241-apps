@@ -1,34 +1,24 @@
 <script setup lang="ts">
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { computed } from 'vue'
 import {
   DEFAULT_MEDIA_BASE,
-  LandingSchoolTypeSection,
-  LandingVideoSection,
-  LandingClubsSection,
-  LandingFacilitiesSection,
-  LandingAchievementsSection,
-  LandingSafetySection,
-  LandingAdmissionSection,
-  LandingVisitSection,
-  LandingFaqSection,
   LandingCalendarSection,
   LandingContactSection,
   LandingCtaSection,
-  LandingDaySection,
   LandingHeroSection,
   LandingMetricsBand,
   LandingPhotosSection,
   LandingPillarsSection,
   LandingPortalFeedSection,
-  LandingStoriesSection,
-  LandingTodayStrip,
   LandingVisitorGuide,
+  LandingWayOnSection,
   usePublicSchoolProfileQuery,
   type PublicSchoolProfile,
 } from '@/features/landing'
 import { usePublicHomepageQuery } from '../composables/useHomepage'
+import { hasHomepageItems } from '../utils/homepageItems'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import '@/features/landing/styles/landing.css'
 
 const props = withDefaults(
@@ -105,9 +95,8 @@ function retryHomepage() {
       v-else-if="isProfileError"
       class="landing-state-shell"
     >
-      <ServiceUnavailable
-        subject="Profil madrasah"
-        message="Periksa koneksi internet, lalu coba lagi."
+      <PartUnavailable
+        subject="Halaman ini"
         :retry="retryProfile"
       />
     </div>
@@ -115,19 +104,18 @@ function retryHomepage() {
     <template v-else-if="activeProfile">
       <LandingHeroSection :hero="activeProfile.editorial.hero" />
 
-      <LandingTodayStrip />
+      <LandingVisitorGuide
+        :has-timetable="!!activeProfile.academic?.timetable?.length"
+      />
 
-      <LandingVisitorGuide />
-
-      <LandingPillarsSection />
+      <LandingPillarsSection :pillars="activeProfile.editorial.pillars" />
 
       <LandingPhotosSection
+        is-summary
         :slides="activeProfile.editorial.hero.slides"
         :media-url-base="mediaUrlBase"
         :media-urls="mediaUrls"
       />
-
-      <LandingDaySection />
 
       <LandingMetricsBand
         :student="activeProfile.student ?? null"
@@ -135,35 +123,17 @@ function retryHomepage() {
         :academic="activeProfile.academic ?? null"
       />
 
-      <LandingSchoolTypeSection />
-      <LandingVideoSection />
-      <LandingClubsSection
-        :extracurriculars="activeProfile.academic?.extracurriculars ?? []"
-      />
-      <LandingFacilitiesSection />
-      <LandingAchievementsSection />
+      <LandingWayOnSection />
 
       <LandingPortalFeedSection
+        v-if="homepageQuery.isError.value || hasHomepageItems(homepageSections)"
         :sections="homepageSections"
-        :loading="homepageQuery.isPending.value"
         :unavailable="homepageQuery.isError.value"
         @retry="retryHomepage"
       />
 
-      <LandingCalendarSection />
-
-      <LandingStoriesSection />
-
-      <LandingSafetySection />
-      <LandingAdmissionSection />
-      <LandingVisitSection
-        :phone="activeProfile.identity?.phone ?? null"
-        :email="activeProfile.identity?.email ?? null"
-      />
-      <LandingFaqSection
-        :identity="activeProfile.identity ?? null"
-        :service-hours="activeProfile.editorial.about.serviceHours ?? null"
-        :curriculum-name="activeProfile.academic?.primaryCurriculumName ?? null"
+      <LandingCalendarSection
+        :entries="activeProfile.academic?.calendar ?? []"
       />
 
       <LandingContactSection

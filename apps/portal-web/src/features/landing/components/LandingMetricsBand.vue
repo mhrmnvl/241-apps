@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
     v-if="metrics.length > 0"
     ref="bandRef"
     class="metrics-band"
-    aria-label="Statistik langsung madrasah"
+    aria-label="Madrasah dalam angka"
   >
     <div class="metrics-inner marker-panel marker-panel--white marker-frame">
       <RouterLink

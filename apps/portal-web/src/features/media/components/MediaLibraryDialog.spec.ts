@@ -119,6 +119,8 @@ describe('MediaLibraryDialog', () => {
     expect(emitted).toHaveLength(1)
     expect(emitted?.[0]?.[0]).toEqual({
       fileId: 'new-file-id',
+      originalName: 'foto.webp',
+      mimeType: 'image/webp',
       publicUrl: '/portal/public/media/new-file-id',
       previewUrl: 'https://s3.local/new-file-id',
       altText: 'Upacara bendera',

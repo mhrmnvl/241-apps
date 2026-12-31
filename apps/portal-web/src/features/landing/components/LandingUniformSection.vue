@@ -1,23 +1,42 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatWeekday } from '@mts241alikhlash/web-shared/utils/format'
+import {
+  formatList,
+  formatWeekday,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
-import { SAMPLE_UNIFORMS } from '../data/sampleSchoolLife'
-import { revealTab } from '../utils/revealTab'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
+import { useTodayWib } from '@/shared/composables/useTodayWib'
+import { OUTFITS } from '../data/uniforms'
+import type { UniformDay } from '../types'
+import { weekdayName } from '../utils/schoolTimes'
 import LandingSectionHead from './LandingSectionHead.vue'
-import clothes from '../assets/coretan-uniform-clothes.svg?no-inline'
 
-const today = formatWeekday(new Date())
-const activeDay = ref(
-  SAMPLE_UNIFORMS.find(({ day }) => day === today)?.day ?? 'Senin',
-)
-const uniform = computed(() =>
-  SAMPLE_UNIFORMS.find(({ day }) => day === activeDay.value),
-)
-const colorNotes = computed(() => {
-  const names = uniform.value?.name.split(' dan ') ?? []
-  return names.length === 2 ? names : []
+const props = withDefaults(defineProps<{ uniforms?: UniformDay[] }>(), {
+  uniforms: () => [],
 })
+
+const today = useTodayWib()
+const nameOf = ({ dayOfWeek }: UniformDay) => weekdayName(dayOfWeek)
+const todayOutfit = computed(() => {
+  const weekday = formatWeekday(today.value)
+  return props.uniforms.find((day) => nameOf(day) === weekday)?.outfit
+})
+const chosenId = ref<string>()
+const outfit = computed(
+  () =>
+    OUTFITS.find(({ id }) => id === (chosenId.value ?? todayOutfit.value)) ??
+    OUTFITS[0],
+)
+const targets = computed(() =>
+  outfit.value.id === 'BLAZER' ? [288] : [40, 312, 555],
+)
+const days = computed(() =>
+  formatList(
+    props.uniforms.filter((day) => day.outfit === outfit.value.id).map(nameOf),
+  ),
+)
 </script>
 
 <template>
@@ -29,84 +48,87 @@ const colorNotes = computed(() => {
     <div class="uniform-copy">
       <LandingSectionHead
         id="uniform-heading"
-        title="Hari ini pakai seragam apa?"
-        lead="Pilih harinya, bajunya ikut berganti."
-        is-sample
+        title="Seragam madrasah"
+        lead="Pilih seragam untuk melihat pakaian putra dan putri."
       />
       <div
-        class="marker-tabs"
+        class="marker-tabs sliding-row"
         role="group"
-        aria-label="Hari"
-        @click="revealTab"
-        @focusin="revealTab"
+        aria-label="Seragam"
       >
         <Button
-          v-for="{ day } in SAMPLE_UNIFORMS"
-          :key="day"
+          v-for="{ id, name } in OUTFITS"
+          :key="id"
           class="marker-tab"
           variant="ghost"
           type="button"
-          :aria-pressed="activeDay === day"
-          @click="activeDay = day"
+          :aria-pressed="outfit.id === id"
+          @click="chosenId = id"
         >
-          {{ day }}
+          {{ name }}
         </Button>
+        <RowHints />
       </div>
     </div>
-    <div
-      v-if="uniform"
-      class="uniform-display"
-    >
-      <div class="uniform-drawing">
-        <svg
-          class="uniform-figure"
-          viewBox="0 0 1440 556"
-          role="img"
-          :aria-label="`Seragam ${uniform.name}`"
-          :style="{
-            '--uniform-shirt': uniform.top,
-            '--uniform-bottom': uniform.bottom,
-            '--uniform-scarf': uniform.scarf,
-          }"
-        >
-          <use :href="`${clothes}#clothes`" />
-          <g
-            v-if="colorNotes.length"
-            class="uniform-notes"
-          >
-            <use :href="`${clothes}#arrows`" />
-            <text
-              x="200"
-              y="306"
-              transform="rotate(-4 200 306)"
-            >
-              {{ colorNotes[0] }}
-            </text>
-            <text
-              x="190"
-              y="488"
-              transform="rotate(-4 190 488)"
-            >
-              {{ colorNotes[1] }}
-            </text>
-          </g>
-        </svg>
-      </div>
+    <div class="uniform-display">
+      <svg
+        class="uniform-figure"
+        viewBox="-20 -60 756 540"
+        role="img"
+        :aria-label="`Seragam ${outfit.name}`"
+      >
+        <path
+          class="uniform-rope"
+          d="M-1642 -110Q358 30 2358 -110"
+        />
+        <image
+          :key="outfit.id"
+          :href="outfit.drawing"
+          x="-20"
+          y="-60"
+          width="756"
+          height="540"
+        />
+        <rect
+          v-for="x in targets"
+          :key="x"
+          class="uniform-target"
+          :x="x"
+          y="-60"
+          width="140"
+          height="12"
+        />
+      </svg>
       <div
         class="uniform-answer"
         role="status"
       >
-        <p class="uniform-name">
-          {{ uniform.name }}
-        </p>
-        <p class="uniform-text">{{ uniform.text }}</p>
+        <p class="uniform-name">{{ outfit.name }}</p>
+        <p class="uniform-text">{{ outfit.text }}</p>
         <p
-          v-if="activeDay === today"
+          v-if="outfit.hasSquareHeadscarf"
           class="uniform-text"
         >
-          Ini seragam untuk hari ini.
+          Kerudung putri panjang, sekitar 150 cm.
+        </p>
+        <p
+          v-if="outfit.id === todayOutfit"
+          class="uniform-text uniform-today"
+        >
+          Dipakai hari ini
+        </p>
+        <p
+          v-if="days"
+          class="uniform-text"
+        >
+          Dipakai {{ days }}
         </p>
       </div>
     </div>
+    <ChoiceArrow
+      :choice="outfit.id"
+      from=".marker-tab[aria-pressed='true']"
+      to=".uniform-target"
+    />
   </section>
 </template>

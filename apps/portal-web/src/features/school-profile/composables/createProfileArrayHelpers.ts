@@ -1,15 +1,14 @@
 import type { FormValue } from '@mts241alikhlash/ui/form'
 import type { SchoolProfileFormValues } from '../types'
+import { countOnLevel, MAX_LIST_ITEMS } from '../schemas/profileListSchemas'
+import { exampleDownloads, exampleStructure } from '../utils/profileExamples'
+import {
+  createProfileListHelpers,
+  moveItem,
+  type ProfileListHelpers,
+} from './createProfileListHelpers'
 
-function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
-  if (to < 0 || to >= list.length) return [...list]
-  const next = [...list]
-  const [moved] = next.splice(from, 1)
-  next.splice(to, 0, moved)
-  return next
-}
-
-export interface ProfileArrayHelpers {
+export interface ProfileArrayHelpers extends ProfileListHelpers {
   addSlide: () => void
   moveSlide: (from: number, to: number) => void
   removeSlide: (index: number) => void
@@ -28,6 +27,17 @@ export interface ProfileArrayHelpers {
   removeHighlight: (index: number) => void
   addPill: () => void
   removePill: (index: number) => void
+  addRole: () => void
+  moveRole: (from: number, to: number) => void
+  removeRole: (index: number) => void
+  addNeed: () => void
+  removeNeed: (index: number) => void
+  fillStructure: () => void
+  addDownload: () => void
+  moveDownload: (from: number, to: number) => void
+  removeDownload: (index: number) => void
+  setDownloadFile: (index: number, fileId: string) => void
+  fillDownloads: () => void
 }
 
 export function createProfileArrayHelpers(
@@ -35,6 +45,7 @@ export function createProfileArrayHelpers(
   setFieldValue: (name: string, value: FormValue) => void,
 ): ProfileArrayHelpers {
   return {
+    ...createProfileListHelpers(values, setFieldValue),
     addSlide() {
       if (values.hero.slides.length >= 10) return
       setFieldValue('hero.slides', [
@@ -108,6 +119,69 @@ export function createProfileArrayHelpers(
         'gravityPills',
         values.gravityPills.filter((_, idx) => idx !== index),
       )
+    },
+    addRole() {
+      const { roles } = values.structure
+      if (roles.length >= MAX_LIST_ITEMS) return
+      setFieldValue('structure.roles', [
+        ...roles,
+        {
+          id: crypto.randomUUID(),
+          name: '',
+          duty: '',
+          level: countOnLevel(roles, 1) === 0 ? 1 : 3,
+        },
+      ])
+    },
+    moveRole(from, to) {
+      setFieldValue(
+        'structure.roles',
+        moveItem(values.structure.roles, from, to),
+      )
+    },
+    removeRole(index) {
+      setFieldValue(
+        'structure.roles',
+        values.structure.roles.filter((_, idx) => idx !== index),
+      )
+    },
+    addNeed() {
+      if (values.structure.needs.length >= MAX_LIST_ITEMS) return
+      setFieldValue('structure.needs', [
+        ...values.structure.needs,
+        { label: '', roleId: '' },
+      ])
+    },
+    removeNeed(index) {
+      setFieldValue(
+        'structure.needs',
+        values.structure.needs.filter((_, idx) => idx !== index),
+      )
+    },
+    fillStructure() {
+      setFieldValue('structure', exampleStructure())
+    },
+    addDownload() {
+      if (values.downloads.length >= MAX_LIST_ITEMS) return
+      setFieldValue('downloads', [
+        ...values.downloads,
+        { title: '', description: '', fileId: null },
+      ])
+    },
+    moveDownload(from, to) {
+      setFieldValue('downloads', moveItem(values.downloads, from, to))
+    },
+    removeDownload(index) {
+      setFieldValue(
+        'downloads',
+        values.downloads.filter((_, idx) => idx !== index),
+      )
+    },
+    setDownloadFile(index, fileId) {
+      setFieldValue(`downloads[${index}].fileId`, fileId)
+    },
+    fillDownloads() {
+      setFieldValue('downloads', exampleDownloads())
     },
   }
 }

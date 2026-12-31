@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import TextField from '@/shared/components/TextField.vue'
 import { CARD_THEMES } from '../data/cardThemes'
 import { saveDrawing } from '../utils/saveDrawing'
@@ -43,14 +44,6 @@ async function save() {
     class="card-maker"
     aria-labelledby="card-title"
   >
-    <NameCard
-      v-if="theme"
-      ref="cardRef"
-      :name="name"
-      :dream="dream"
-      :theme="theme"
-      :has-badge="hasBadge"
-    />
     <form
       class="card-form"
       @submit.prevent="save"
@@ -79,6 +72,14 @@ async function save() {
         placeholder="Misalnya dokter hewan"
       />
       <ThemePicker v-model="themeName" />
+      <NameCard
+        v-if="theme"
+        ref="cardRef"
+        :name="name"
+        :dream="dream"
+        :theme="theme"
+        :has-badge="hasBadge"
+      />
       <Button type="submit"> Simpan kartu </Button>
       <p
         class="tool-note"
@@ -87,5 +88,10 @@ async function save() {
         {{ notice }}
       </p>
     </form>
+    <ChoiceArrow
+      :choice="themeName"
+      from="[aria-pressed='true']"
+      to=".name-card"
+    />
   </article>
 </template>

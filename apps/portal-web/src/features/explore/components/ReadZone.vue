@@ -16,7 +16,7 @@ const emit = defineEmits<{ earn: [stamp: string] }>()
       id="read-heading"
       class="landing-heading"
     >
-      Baca pelan-pelan
+      Ayat, pantun, dan istilah
     </h2>
     <VerseCards
       id="verses"

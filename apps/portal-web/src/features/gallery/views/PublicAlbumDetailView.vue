@@ -7,8 +7,8 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { ServiceRequestError } from '@/shared/api/clients'
 import PublicPageHead from '@/shared/components/PublicPageHead.vue'
 import AlbumLightboxModal from '../components/AlbumLightboxModal.vue'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { usePublicAlbumInfiniteQuery } from '../composables/useGallery'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
@@ -36,10 +36,9 @@ const lightboxIndex = ref<number | null>(null)
 
   <NotFoundView v-else-if="isNotFound" />
 
-  <ServiceUnavailable
+  <PartUnavailable
     v-else-if="albumQuery.isError.value || !album"
-    subject="Album"
-    message="Periksa koneksi internet, lalu coba lagi."
+    subject="Halaman ini"
     :retry="albumQuery.refetch"
   />
 

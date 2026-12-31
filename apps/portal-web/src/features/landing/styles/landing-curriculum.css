@@ -2,8 +2,7 @@
   background: white;
 }
 
-.curriculum-section .curriculum-inner,
-.curriculum-explorer {
+.curriculum-section .curriculum-inner {
   gap: 1.375rem;
 }
 
@@ -29,31 +28,15 @@
   margin-top: 0;
 }
 
-@media (min-width: 850px) {
-  .curriculum-section .subject-groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 2.5rem;
-  }
-
-  .curriculum-section .subject-groups > :nth-child(even) {
-    padding-left: 2.5rem;
-  }
-}
-
-.curriculum-meta {
-  margin: 0.75rem 0 0;
-  line-height: 1.6;
-  color: var(--landing-ink);
-}
 .curriculum-explorer {
   display: flex;
   flex-direction: column;
-  gap: 1.375rem;
+  gap: 6rem;
 }
 
 .explorer-toolbar {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 1.25rem;
 }
 
@@ -68,16 +51,6 @@
   background: transparent;
   gap: 0.625rem;
   padding-block: 0;
-}
-
-@media (min-width: 850px) {
-  .landing-page-shell
-    .curriculum-section
-    .subject-groups
-    > [data-slot='card']:nth-child(even) {
-    border-radius: 0;
-    background: url('../assets/rule-vertical.svg') left / 10px 100% no-repeat;
-  }
 }
 
 .landing-page-shell
@@ -116,7 +89,7 @@
 .subject-groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: 1.75rem;
 }
 
 .subject-list {
@@ -126,23 +99,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-  gap: 0.625rem 1rem;
-}
-
-.subject-item {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-}
-
-.subject-code {
-  min-width: 2.25rem;
-  font-size: var(--type-small);
-  font-variant-numeric: tabular-nums;
-  color: var(--landing-ink);
-}
-
-.subject-name {
+  gap: 0.625rem 2rem;
   font-size: 1rem;
 }
 

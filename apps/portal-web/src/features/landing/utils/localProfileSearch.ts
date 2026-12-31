@@ -1,11 +1,18 @@
 import { STAMPS } from '@/features/explore/data/stamps'
-import { LANDING_SECTIONS, sectionHref } from '../data/landingSections'
+import {
+  LANDING_SECTIONS,
+  sectionHref,
+  stampHref,
+} from '../data/landingSections'
 import type { LocalSearchHit, PublicSchoolProfile } from '../types'
 import { subjectGroupLabel } from './subjectGroupLabel'
+
+const SERVED_PARTS = ['kabar', 'ppdb', 'perpustakaan']
 
 export function searchLocalProfile(
   profile: PublicSchoolProfile | null | undefined,
   rawQuery: string,
+  filledParts: readonly string[] = [],
 ): LocalSearchHit[] {
   const needle = rawQuery.trim().toLowerCase()
   if (!needle) return []
@@ -18,8 +25,19 @@ export function searchLocalProfile(
     hits.push(hit)
   }
 
-  for (const { id, label, path } of LANDING_SECTIONS) {
-    if (label.toLowerCase().includes(needle)) {
+  const hasStructure = !!profile?.editorial.structure?.roles?.length
+
+  const hasTimetable = !!profile?.academic?.timetable?.length
+  const isHidden = (id: string) =>
+    (SERVED_PARTS.includes(id) && !filledParts.includes(id)) ||
+    (['jadwal', 'besok'].includes(id) && !hasTimetable) ||
+    (id === 'prestasi' && !profile?.academic?.achievements?.length) ||
+    (id === 'struktur' && !hasStructure) ||
+    (id === 'video' && !profile?.editorial.video)
+
+  for (const { id, label, path, words = '' } of LANDING_SECTIONS) {
+    if (isHidden(id)) continue
+    if (`${label}, ${words}`.toLowerCase().includes(needle)) {
       pushHit({
         id: `section-${id}`,
         title: label,
@@ -35,7 +53,7 @@ export function searchLocalProfile(
         id: `explore-${id}`,
         title: task,
         category: 'Ruang jelajah',
-        to: id === 'lantern' ? '/explore#bermain' : `/explore#${id}`,
+        to: stampHref(id),
       })
     }
   }
@@ -47,15 +65,13 @@ export function searchLocalProfile(
       const groupLabel = subjectGroupLabel(group)
       for (const subject of group.subjects) {
         const haystack =
-          `${subject.name} ${subject.code ?? ''} ${grade.name} ${groupLabel}`.toLowerCase()
+          `${subject.name} ${grade.name} ${groupLabel}`.toLowerCase()
         if (haystack.includes(needle)) {
           pushHit({
-            id: `subj-${grade.id}-${subject.code ?? subject.name}`,
-            title: subject.code
-              ? `${subject.code} ${subject.name}`
-              : subject.name,
+            id: `subj-${grade.id}-${subject.name}`,
+            title: subject.name,
             category: `${grade.name} · ${groupLabel}`,
-            to: '/students#kurikulum',
+            to: sectionHref('kurikulum'),
           })
         }
       }
@@ -69,7 +85,7 @@ export function searchLocalProfile(
         id: `extra-${extra.id}`,
         title: extra.name,
         category: 'Ekstrakurikuler',
-        to: '/#ekskul',
+        to: sectionHref('ekskul'),
       })
     }
   }
@@ -82,7 +98,7 @@ export function searchLocalProfile(
         id: `lead-${leader.userId}-${leader.positionName}`,
         title: label,
         category: leader.positionName,
-        to: '/about#guru',
+        to: sectionHref('guru'),
       })
     }
   }
@@ -94,7 +110,7 @@ export function searchLocalProfile(
         id: `hl-${highlight.title}`,
         title: highlight.title,
         category: 'Program Unggulan',
-        to: '/about#profil',
+        to: sectionHref('profil'),
       })
     }
   }
@@ -108,7 +124,7 @@ export function searchLocalProfile(
         id: 'identity-contact',
         title: identity.name,
         category: identity.address ?? 'Identitas & Kontak Madrasah',
-        to: '/#kontak',
+        to: sectionHref('kontak'),
       })
     }
   }

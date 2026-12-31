@@ -1,6 +1,7 @@
-import type { Lesson } from '../data/sampleTimetable'
+import type { LessonSlot } from '../types'
 
-export function currentLesson(lessons: Lesson[], clock: string): number {
-  const now = clock.replace(':', '.')
-  return lessons.findIndex(({ start, end }) => start <= now && now < end)
+export function currentLesson(lessons: LessonSlot[], clock: string): number {
+  return lessons.findIndex(
+    ({ startTime, endTime }) => startTime <= clock && clock < endTime,
+  )
 }

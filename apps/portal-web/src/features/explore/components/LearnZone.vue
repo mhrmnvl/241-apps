@@ -17,7 +17,7 @@ const emit = defineEmits<{ earn: [stamp: string] }>()
       id="learn-heading"
       class="landing-heading"
     >
-      Meja belajar
+      Coba, ukur, lalu pahami
     </h2>
     <div class="zone-pair">
       <ShapeLab

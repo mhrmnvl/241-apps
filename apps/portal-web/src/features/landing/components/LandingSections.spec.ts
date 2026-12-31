@@ -8,23 +8,49 @@ import type { PublicSchoolProfile } from '../types'
 import { landingApi } from '../api/landingApi'
 import { prayerCalendarApi } from '@/shared/api/prayerCalendarApi'
 import { SAMPLE_CALENDAR } from '@/test/prayerCalendar'
+import { SAMPLE_ACHIEVEMENTS, SAMPLE_TIMETABLE } from '@/test/academicParts'
+import { SAMPLE_ADMISSION, SAMPLE_TITLES } from '@/test/servedParts'
 import { agendaApi } from '@/features/agenda/api/agendaApi'
 import { homepageApi } from '@/features/homepage/api/homepageApi'
+import type { HomepageSection } from '@/features/homepage'
 import { pageApi } from '@/features/page/api/pageApi'
 import SchoolInformationView from '@/features/homepage/views/SchoolInformationView.vue'
 import HomeView from '@/features/homepage/views/HomeView.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import {
-  ABOUT_SECTIONS,
   HOME_SECTIONS,
-  SERVICES_SECTIONS,
-  STUDENTS_SECTIONS,
+  SCHOOL_PAGES,
+  SCHOOL_SECTIONS,
 } from '../data/landingSections'
+import { SAMPLE_NEEDS, SAMPLE_ROLES } from '../data/sampleStructure'
 import { searchLocalProfile } from '../utils/localProfileSearch'
 import LandingContactSection from './LandingContactSection.vue'
 import LandingCurriculumSection from './LandingCurriculumSection.vue'
 import LandingGravityStage from './LandingGravityStage.vue'
+import LandingPhotosSection from './LandingPhotosSection.vue'
 import LandingPortalFeedSection from './LandingPortalFeedSection.vue'
+
+const NEWS: HomepageSection = {
+  key: 'berita',
+  displayOrder: 1,
+  kind: 'post',
+  items: [
+    {
+      id: 'b1',
+      type: 'BERITA',
+      title: 'Berita Utama',
+      slug: 'berita-utama',
+      summary: 'Ringkasan berita utama.',
+      coverImageUrl: null,
+      coverAltText: null,
+      category: null,
+      authorName: 'Admin',
+      publishedAt: '2026-12-01T00:00:00Z',
+      isPinned: false,
+      tags: [],
+    },
+  ],
+}
 
 function makeProfile(
   overrides: Partial<PublicSchoolProfile> = {},
@@ -32,8 +58,7 @@ function makeProfile(
   return {
     editorial: {
       hero: {
-        headline:
-          'Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah.',
+        headline: 'Cinta, Bangga, Al-Ikhlash Juara',
         description:
           'MTs Persis 241 Al-Ikhlash memadukan Kurikulum Merdeka dan kepesantrenan.',
         primaryCtaLabel: 'Daftar Siswa Baru',
@@ -67,6 +92,7 @@ function makeProfile(
       },
       highlights: [],
       gravityPills: ["Tahfidz Al-Qur'an", 'Kurikulum Merdeka', 'Bahasa Arab'],
+      structure: { roles: SAMPLE_ROLES, needs: SAMPLE_NEEDS },
     },
     identity: {
       name: 'MTs Persis 241 Al-Ikhlash',
@@ -137,6 +163,8 @@ function makeQueryClient() {
 describe('Landing sections', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    vi.spyOn(landingApi, 'getAdmission').mockResolvedValue(SAMPLE_ADMISSION)
+    vi.spyOn(landingApi, 'getLibraryTitles').mockResolvedValue(SAMPLE_TITLES)
     vi.spyOn(prayerCalendarApi, 'get').mockResolvedValue(SAMPLE_CALENDAR)
     vi.spyOn(agendaApi, 'listPublic').mockResolvedValue({
       data: [],
@@ -148,8 +176,11 @@ describe('Landing sections', () => {
     vi.restoreAllMocks()
   })
 
-  function mountHome(profile: PublicSchoolProfile) {
-    vi.spyOn(homepageApi, 'getPublic').mockResolvedValue({ sections: [] })
+  function mountHome(
+    profile: PublicSchoolProfile,
+    sections: HomepageSection[] = [],
+  ) {
+    vi.spyOn(homepageApi, 'getPublic').mockResolvedValue({ sections })
     return mount(HomeView, {
       props: { mode: 'draft', draftOverride: profile },
       global: {
@@ -194,19 +225,21 @@ describe('Landing sections', () => {
     )
   })
 
-  it('explains the three pillars below the headline', () => {
+  it('keeps the name of the school whole and explains the three gates', () => {
     const wrapper = mountHome(makeProfile())
 
     expect(wrapper.get('h1').text()).toBe(
-      'Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah.',
+      'Cinta, Bangga, Al-\u2060Ikhlash Juara',
     )
+    expect(wrapper.get('h1 .marker-title').text()).toBe('Juara')
     expect(
       wrapper.findAll('.pillar h3').map((heading) => heading.text()),
-    ).toEqual(['Ilmu syariah', 'Akhlak', 'Sains'])
+    ).toEqual(['Bermujahadah', 'Beruswah', 'Berqudwah'])
   })
 
-  it('renders home sections in order and links to the moved curriculum', () => {
-    const wrapper = mountHome(makeProfile())
+  it('renders home sections in order and links to the moved curriculum', async () => {
+    const wrapper = mountHome(makeProfile(), [NEWS])
+    await flushPromises()
     const ids = HOME_SECTIONS.map(({ id }) => id)
     expect(
       wrapper
@@ -220,20 +253,78 @@ describe('Landing sections', () => {
     ).toBe(true)
   })
 
-  it.each([
-    ['about', ABOUT_SECTIONS],
-    ['students', STUDENTS_SECTIONS],
-    ['services', SERVICES_SECTIONS],
-  ] as const)(
+  it('leaves the news out while they load and when there are none', async () => {
+    const wrapper = mountHome(makeProfile(), [{ ...NEWS, items: [] }])
+    expect(wrapper.find('#kabar').exists()).toBe(false)
+    await flushPromises()
+    expect(wrapper.find('#kabar').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Kabar dari madrasah')
+    expect(wrapper.find('#kalender').exists()).toBe(true)
+  })
+
+  it('tells when the news cannot be loaded and brings them after a retry', async () => {
+    vi.spyOn(homepageApi, 'getPublic').mockRejectedValue(new Error('down'))
+    const failed = mount(HomeView, {
+      props: { mode: 'draft', draftOverride: makeProfile() },
+      global: {
+        plugins: [[VueQueryPlugin, { queryClient: makeQueryClient() }]],
+        stubs: { RouterLink: RouterLinkStub },
+      },
+    })
+    await flushPromises()
+    expect(failed.get('#kabar').text()).toContain('belum bisa dimuat')
+    vi.spyOn(homepageApi, 'getPublic').mockResolvedValue({ sections: [NEWS] })
+    await failed.get('#kabar [role="alert"] button').trigger('click')
+    await vi.waitFor(() =>
+      expect(failed.get('#kabar').text()).toContain('Berita Utama'),
+    )
+  })
+
+  it('shows three photos at home and all of them on the activities page', () => {
+    const profile = makeProfile()
+    const [slide] = profile.editorial.hero.slides
+    if (!slide) throw new Error('The profile needs a slide')
+    profile.editorial.hero.slides = Array.from({ length: 7 }, (_, index) => ({
+      ...slide,
+      title: `Foto ${index + 1}`,
+    }))
+    const home = mountHome(profile)
+    expect(home.findAll('.photo-title').map((title) => title.text())).toEqual([
+      'Foto 1',
+      'Foto 2',
+      'Foto 3',
+    ])
+    expect(
+      home
+        .findAllComponents(RouterLinkStub)
+        .find((link) => link.text() === 'Lihat semua foto')
+        ?.props('to'),
+    ).toBe('/activities#foto')
+    const all = mount(LandingPhotosSection, {
+      props: { slides: profile.editorial.hero.slides },
+    })
+    expect(all.findAll('.photo-title')).toHaveLength(7)
+    expect(all.text()).not.toContain('Lihat semua foto')
+  })
+
+  it.each(SCHOOL_PAGES.map(({ id, label }) => [id, label] as const))(
     'shows the sections for %s in menu order',
-    async (page, sections) => {
+    async (page, title) => {
       const profile = makeProfile()
       if (profile.employee) {
         profile.employee.leadership = [
           { userId: 'u1', name: 'Budi Santoso', positionName: 'Kepala' },
         ]
       }
+      if (profile.academic) {
+        profile.academic.timetable = SAMPLE_TIMETABLE
+        profile.academic.achievements = SAMPLE_ACHIEVEMENTS
+      }
+      profile.editorial.video = { videoId: 'aB3_-xYz901', title: 'Tur' }
       vi.spyOn(landingApi, 'getSchoolProfile').mockResolvedValue(profile)
+      vi.spyOn(landingApi, 'getEmployeeMessages').mockResolvedValue([])
+      vi.spyOn(landingApi, 'getStories').mockRejectedValue(new Error('down'))
+      vi.spyOn(landingApi, 'getWorks').mockRejectedValue(new Error('down'))
       const wrapper = mount(SchoolInformationView, {
         props: { page },
         global: {
@@ -242,9 +333,9 @@ describe('Landing sections', () => {
         },
       })
       await flushPromises()
-      expect(wrapper.get('.landing-page-heading h1').text()).toBe(
-        { about: 'Profil', students: 'Siswa', services: 'Layanan' }[page],
-      )
+      expect(wrapper.findAll('h1').map((heading) => heading.text())).toEqual([
+        title,
+      ])
       expect(wrapper.get('.landing-page-heading img').attributes('alt')).toBe(
         '',
       )
@@ -252,14 +343,16 @@ describe('Landing sections', () => {
         wrapper
           .findAll('.landing-home-canvas > section[id]')
           .map(({ element }) => element.id),
-      ).toEqual(sections.map(({ id }) => id))
+      ).toEqual(SCHOOL_SECTIONS[page].map(({ id }) => id))
       if (page === 'about') {
         expect(wrapper.get('#profil').text()).toContain('Sejarah Madrasah')
         expect(wrapper.text().split('Budi Santoso')).toHaveLength(2)
         expect(wrapper.get('#guru').text()).toContain('Budi Santoso')
         expect(searchLocalProfile(profile, 'budi')[0]?.to).toBe('/about#guru')
       }
-      expect(searchLocalProfile(profile, 'pramuka')[0]?.to).toBe('/#ekskul')
+      expect(searchLocalProfile(profile, 'pramuka')[0]?.to).toBe(
+        '/activities#ekskul',
+      )
     },
   )
 
@@ -330,6 +423,8 @@ describe('Landing sections', () => {
 
     expect(wrapper.text()).toContain('Matematika')
     await wrapper.get('input[type="search"]').setValue('MTK')
+    expect(wrapper.text()).not.toContain('Matematika')
+    await wrapper.get('input[type="search"]').setValue('matem')
     expect(wrapper.text()).toContain('Matematika')
     expect(wrapper.text()).not.toContain('Ilmu Pengetahuan Alam')
 
@@ -344,30 +439,9 @@ describe('Landing sections', () => {
   it('renders typed HomepageSectionDto items for berita, agenda, and galeri with UTC eventDate', () => {
     const wrapper = mount(LandingPortalFeedSection, {
       props: {
-        loading: false,
         unavailable: false,
         sections: [
-          {
-            key: 'berita',
-            displayOrder: 1,
-            kind: 'post',
-            items: [
-              {
-                id: 'b1',
-                type: 'BERITA',
-                title: 'Berita Utama',
-                slug: 'berita-utama',
-                summary: 'Ringkasan berita utama.',
-                coverImageUrl: null,
-                coverAltText: null,
-                category: null,
-                authorName: 'Admin',
-                publishedAt: '2026-12-01T00:00:00Z',
-                isPinned: false,
-                tags: [],
-              },
-            ],
-          },
+          NEWS,
           {
             key: 'agenda',
             displayOrder: 2,
@@ -417,7 +491,7 @@ describe('Landing sections', () => {
     expect(wrapper.text()).toContain('12 Desember 2026 · 14 foto')
   })
 
-  it('loads OpenStreetMap iframe only on click and copies address to clipboard', async () => {
+  it('copies the address to the clipboard', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -431,12 +505,6 @@ describe('Landing sections', () => {
         serviceHours: profile.editorial.about.serviceHours,
       },
     })
-
-    expect(wrapper.find('iframe').exists()).toBe(false)
-    await buttonNamed(wrapper, 'Muat peta interaktif').trigger('click')
-    expect(wrapper.find('iframe').attributes('src')).toContain(
-      'openstreetmap.org/export/embed.html',
-    )
 
     await buttonNamed(wrapper, 'Salin alamat').trigger('click')
     await flushPromises()
@@ -460,9 +528,7 @@ describe('Landing sections', () => {
     })
     await flushPromises()
     expect(profileSpy).not.toHaveBeenCalled()
-    expect(draftWrapper.text()).not.toContain(
-      'Profil madrasah belum bisa dimuat',
-    )
+    expect(draftWrapper.text()).not.toContain('belum bisa dimuat')
 
     const router = createRouter({
       history: createMemoryHistory(),
@@ -481,6 +547,11 @@ describe('Landing sections', () => {
               path: 'news',
               name: 'public-news',
               component: { template: '<div>Subpage</div>' },
+            },
+            {
+              path: 'brochure',
+              name: 'public-brochure',
+              component: { template: '<div>Brochure</div>' },
             },
           ],
         },
@@ -506,5 +577,10 @@ describe('Landing sections', () => {
     expect(layoutWrapper.get('main#main-content').classes()).not.toContain(
       'public-page',
     )
+    expect(layoutWrapper.find('.comfort-opener').exists()).toBe(true)
+    await router.push('/brochure')
+    await flushPromises()
+    expect(layoutWrapper.find('.comfort-opener').exists()).toBe(false)
+    expect(document.documentElement.dataset.comfort).toBeDefined()
   })
 })

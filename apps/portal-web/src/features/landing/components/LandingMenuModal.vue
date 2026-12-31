@@ -11,14 +11,13 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import type { PublicNavItem, SchoolIdentitySnapshot } from '../types'
+import type { PublicNavItem } from '../types'
 import { ADMISSION_URL, normalizePublicHref } from '../utils/publicLinks'
-import ComfortChoices from './ComfortChoices.vue'
+import { SCHOOL_NAME } from '../utils/unbroken'
 
 const props = defineProps<{
   open: boolean
   navItems: PublicNavItem[]
-  identity: SchoolIdentitySnapshot | null
 }>()
 
 const emit = defineEmits<{
@@ -72,10 +71,7 @@ async function openNext() {
             width="40"
             height="40"
           />
-          <span class="menu-brand-full">{{
-            identity?.name ?? 'MTs Persis 241'
-          }}</span>
-          <span class="brand-name-short">MTs Persis 241</span>
+          <span>{{ SCHOOL_NAME }}</span>
         </div>
         <DialogTitle>Menu</DialogTitle>
         <DialogClose as-child>
@@ -158,18 +154,9 @@ async function openNext() {
             :href="ssoService.accountsUrl('/')"
             @click="closeMenu"
           >
-            Masuk Portal Staf (Akun)
+            Masuk portal staf
           </Button>
         </div>
-        <section aria-labelledby="menu-comfort-title">
-          <h3
-            id="menu-comfort-title"
-            class="menu-comfort-title"
-          >
-            Kenyamanan membaca
-          </h3>
-          <ComfortChoices @read="closeMenu" />
-        </section>
       </div>
     </DialogContent>
   </Dialog>

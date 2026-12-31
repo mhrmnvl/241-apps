@@ -1,12 +1,14 @@
+import { sectionHref } from './landingSections'
+
 export const VISITOR_GUIDES = [
   {
     id: 'applicant',
     label: 'Calon siswa',
     links: [
-      { to: '/#ppdb', label: 'Cara mendaftar' },
-      { to: '/#kunjungan', label: 'Lihat madrasah langsung' },
-      { to: '/students#seragam', label: 'Seragam tiap hari' },
-      { to: '/#ekskul', label: 'Ekskul yang cocok' },
+      { to: sectionHref('ppdb'), label: 'Cara mendaftar' },
+      { to: sectionHref('kunjungan'), label: 'Lihat madrasah langsung' },
+      { to: sectionHref('seragam'), label: 'Seragam madrasah' },
+      { to: sectionHref('ekskul'), label: 'Ekstrakurikuler' },
       { to: '/brochure', label: 'Brosur satu lembar' },
     ],
   },
@@ -14,11 +16,11 @@ export const VISITOR_GUIDES = [
     id: 'parent',
     label: 'Orang tua',
     links: [
-      { to: '/#aman', label: 'Kalau anak dirundung' },
-      { to: '/students#jadwal', label: 'Jam belajar' },
-      { to: '/#kalender', label: 'Kalender kegiatan' },
-      { to: '/services#surat', label: 'Mengurus surat' },
-      { to: '/#kontak', label: 'Nomor dan alamat' },
+      { to: sectionHref('aman'), label: 'Kalau anak dirundung' },
+      { to: sectionHref('jadwal'), label: 'Jam belajar' },
+      { to: sectionHref('kalender'), label: 'Kalender kegiatan' },
+      { to: sectionHref('surat'), label: 'Layanan surat' },
+      { to: sectionHref('kontak'), label: 'Nomor dan alamat' },
     ],
   },
   {
@@ -26,9 +28,9 @@ export const VISITOR_GUIDES = [
     label: 'Siswa',
     links: [
       { to: '/explore', label: 'Alat belajar dan permainan' },
-      { to: '/students#karya', label: 'Mading' },
-      { to: '/students#perpustakaan', label: 'Rak buku' },
-      { to: '/students#besok', label: 'Jam bangun besok' },
+      { to: sectionHref('karya'), label: 'Mading' },
+      { to: sectionHref('perpustakaan'), label: 'Koleksi perpustakaan' },
+      { to: sectionHref('besok'), label: 'Persiapan untuk besok' },
       { to: '/announcements', label: 'Pengumuman' },
     ],
   },
@@ -36,11 +38,11 @@ export const VISITOR_GUIDES = [
     id: 'guest',
     label: 'Alumni dan tamu',
     links: [
-      { to: '/about#perjalanan', label: 'Perjalanan madrasah' },
-      { to: '/#cerita', label: 'Cerita warga' },
-      { to: '/services#dukung', label: 'Ikut membantu' },
+      { to: sectionHref('perjalanan'), label: 'Perjalanan madrasah' },
+      { to: sectionHref('cerita'), label: 'Cerita warga madrasah' },
+      { to: sectionHref('dukung'), label: 'Dukung madrasah' },
       { to: '/gallery', label: 'Galeri kegiatan' },
-      { to: '/#kontak', label: 'Nomor dan alamat' },
+      { to: sectionHref('kontak'), label: 'Nomor dan alamat' },
     ],
   },
 ]

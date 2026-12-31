@@ -3,14 +3,12 @@
   --landing-focus: var(--landing-blue);
   --marker-frame: url('../assets/marker-navy.svg');
   --marker-focus: url('../assets/marker-blue.svg');
-  display: flex;
-  gap: 0.25rem;
+  --row-gap: 0.25rem;
+  --row-side: 0.375rem;
+  --row-face: var(--tabs-face);
   width: fit-content;
   max-width: 100%;
   padding: 0.375rem;
-  overflow: auto hidden;
-  scrollbar-width: none;
-  scroll-padding-inline: 2.5rem;
   border: 2px solid transparent;
   border-radius: 14px;
   border-image: var(--tabs-frame, url('../assets/tab-bar-white.svg')) 30 fill /
@@ -24,35 +22,6 @@
 
 .marker-tabs--on-dark {
   --tabs-frame: url('../assets/tab-bar-dark.svg');
-}
-
-.marker-tabs::after {
-  content: '';
-  position: sticky;
-  z-index: 1;
-  right: 0;
-  flex: none;
-  width: 3rem;
-  margin-left: -3.25rem;
-  background:
-    url('../assets/marker-next.svg') right 0.5rem center / 1rem 1.5rem no-repeat,
-    linear-gradient(to right, transparent, var(--tabs-face) 55%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  .marker-tabs::after {
-    animation: more-tabs linear;
-    animation-timeline: scroll(nearest inline);
-  }
-}
-
-@keyframes more-tabs {
-  0%,
-  85% {
-    opacity: 1;
-  }
 }
 
 .landing-page-shell .marker-tabs .marker-tab {

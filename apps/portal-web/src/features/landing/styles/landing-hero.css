@@ -1,6 +1,10 @@
-.hero-section,
-.pillars-section {
+.hero-section {
   background: var(--landing-paper);
+}
+
+.pillars-section {
+  background: var(--landing-night);
+  color: white;
 }
 
 .hero-inner {
@@ -8,7 +12,7 @@
   grid-template-columns: minmax(0, 584fr) minmax(0, 696fr);
   align-items: start;
   gap: 2.5rem;
-  padding: 2.25rem var(--landing-gutter) 1.5rem;
+  padding: 2.25rem var(--landing-gutter) 3.5rem;
 }
 
 .hero-headline {
@@ -80,11 +84,18 @@
   list-style: none;
 }
 
+.pillar {
+  text-align: center;
+}
+
 .pillar-image {
-  display: block;
-  width: 7rem;
+  width: 11rem;
   height: auto;
-  margin-bottom: 1rem;
+  margin: 0 auto 1.25rem;
+}
+
+.pillar-title {
+  color: var(--landing-saffron);
 }
 
 .pillar-title,
@@ -104,7 +115,7 @@
   .hero-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.125rem;
-    padding-block: 1.125rem 2rem;
+    padding-block: 1.125rem calc(var(--edge) + 0.5rem);
   }
 
   .hero-headline {
@@ -138,11 +149,15 @@
 
   .pillar {
     display: grid;
-    grid-template-columns: 4.25rem minmax(0, 1fr);
-    column-gap: 1.125rem;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.25rem;
+    text-align: start;
   }
 
-  .pillar-figure {
+  .pillar-image {
     grid-row: span 2;
+    width: 100%;
+    margin: 0;
   }
 }

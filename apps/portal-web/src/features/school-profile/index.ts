@@ -10,8 +10,8 @@ export { useProfileMediaUrls } from './composables/useProfileMediaUrls'
 export {
   isSafeCtaUrl,
   schoolProfileFormSchema,
-  tabForErrorPath,
 } from './schemas/schoolProfileFormSchema'
+export { tabForErrorPath } from './utils/profileParts'
 export { toDraftPayload, toFormValues } from './schemas/schoolProfileMappers'
 export {
   portalSchoolProfilePreviewRoutes,

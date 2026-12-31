@@ -1,5 +1,7 @@
 export * from './types'
 export { landingApi } from './api/landingApi'
+export { useChosenClass } from './composables/useChosenClass'
+export { useComfort } from './composables/useComfort'
 export {
   landingKeys,
   usePublicSchoolProfileQuery,
@@ -39,6 +41,7 @@ export { default as LandingJourneySection } from './components/LandingJourneySec
 export { default as LandingSchoolTypeSection } from './components/LandingSchoolTypeSection.vue'
 export { default as LandingLettersSection } from './components/LandingLettersSection.vue'
 export { default as LandingLibrarySection } from './components/LandingLibrarySection.vue'
+export { default as LandingLogoSection } from './components/LandingLogoSection.vue'
 export { default as LandingMenuModal } from './components/LandingMenuModal.vue'
 export { default as LandingMorningSection } from './components/LandingMorningSection.vue'
 export { default as LandingMetricsBand } from './components/LandingMetricsBand.vue'
@@ -56,11 +59,11 @@ export { default as LandingStructureSection } from './components/LandingStructur
 export { default as LandingSupportSection } from './components/LandingSupportSection.vue'
 export { default as LanternNotice } from './components/LanternNotice.vue'
 export { default as LandingTimetableSection } from './components/LandingTimetableSection.vue'
-export { default as LandingTodayStrip } from './components/LandingTodayStrip.vue'
 export { default as LandingUniformSection } from './components/LandingUniformSection.vue'
 export { default as LandingVideoSection } from './components/LandingVideoSection.vue'
 export { default as LandingVisitorGuide } from './components/LandingVisitorGuide.vue'
 export { default as LandingVisitSection } from './components/LandingVisitSection.vue'
 export { default as LandingVisionSection } from './components/LandingVisionSection.vue'
+export { default as LandingWayOnSection } from './components/LandingWayOnSection.vue'
 export { default as LandingWorksSection } from './components/LandingWorksSection.vue'
 export { schoolMetrics } from './utils/schoolMetrics'

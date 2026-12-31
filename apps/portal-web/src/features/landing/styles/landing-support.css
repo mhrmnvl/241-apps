@@ -29,6 +29,11 @@
   height: auto;
 }
 
+.support-way > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .support-way p {
   margin: 0;
   line-height: 1.55;
@@ -52,6 +57,12 @@
 }
 
 @media (min-width: 1050px) {
+  .support-layout {
+    display: grid;
+    align-items: center;
+    min-height: 9.25rem;
+  }
+
   .support-ways {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.75rem clamp(14.75rem, 24vw, 22.75rem);

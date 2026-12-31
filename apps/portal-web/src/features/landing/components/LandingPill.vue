@@ -14,7 +14,7 @@ import { sectionHref } from '../data/landingSections'
 
 const emit = defineEmits<{ menu: [] }>()
 
-const { currentId, isPastHeader, pageName, parts } = useCurrentPart()
+const { currentId, isPastHeader, pageName, parts, update } = useCurrentPart()
 const isListOpen = ref(false)
 const nextFocus = ref('')
 const currentLabel = computed(
@@ -24,6 +24,17 @@ const currentLabel = computed(
 watch(isPastHeader, (isPast) => {
   if (!isPast) isListOpen.value = false
 })
+
+watch(isListOpen, (isOpen) => {
+  if (isOpen) update()
+})
+
+function moveSideways(event: KeyboardEvent, key: string) {
+  event.preventDefault()
+  event.target?.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true }),
+  )
+}
 
 function goToTop() {
   nextFocus.value = '.brand-link'
@@ -76,11 +87,13 @@ function moveFocus(event: Event) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        class="pill-list"
+        class="pill-list scattered"
         align="center"
         :side-offset="12"
         :collision-padding="8"
         @close-auto-focus="moveFocus"
+        @keydown.left="moveSideways($event, 'ArrowUp')"
+        @keydown.right="moveSideways($event, 'ArrowDown')"
       >
         <DropdownMenuItem
           v-for="{ id, label } in parts"

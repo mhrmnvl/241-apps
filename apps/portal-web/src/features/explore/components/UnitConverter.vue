@@ -3,6 +3,8 @@ import { SelectFilter } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import TextField from '@/shared/components/TextField.vue'
 import ToolCard from '@/shared/components/ToolCard.vue'
 import { convertUnit, MEASURES } from '../utils/unitConversion'
@@ -32,7 +34,7 @@ function choose(name: string) {
 
 <template>
   <ToolCard title="Ubah satuan">
-    <div class="explorer-tabs">
+    <div class="explorer-tabs sliding-row">
       <Button
         v-for="{ name } in MEASURES"
         :key="name"
@@ -43,6 +45,7 @@ function choose(name: string) {
       >
         {{ name }}
       </Button>
+      <RowHints />
     </div>
     <div class="converter">
       <TextField
@@ -75,5 +78,10 @@ function choose(name: string) {
           : `${formatNumber(result, 8)} ${to}`
       }}
     </p>
+    <ChoiceArrow
+      :choice="measureName"
+      from="[aria-pressed='true']"
+      to=".converter > :first-child label"
+    />
   </ToolCard>
 </template>

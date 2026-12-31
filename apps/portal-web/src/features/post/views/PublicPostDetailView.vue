@@ -21,8 +21,8 @@ import {
   POST_TYPE_ROUTE_PATHS,
   normalizePostType,
 } from '../types'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { readingMinutes } from '../utils/readingMinutes'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -66,10 +66,9 @@ const related = computed(() => relatedQuery.data.value ?? [])
 
   <NotFoundView v-else-if="isNotFound" />
 
-  <ServiceUnavailable
+  <PartUnavailable
     v-else-if="detailQuery.isError.value || !post"
-    subject="Konten"
-    message="Periksa koneksi internet, lalu coba lagi."
+    subject="Halaman ini"
     :retry="detailQuery.refetch"
   />
 

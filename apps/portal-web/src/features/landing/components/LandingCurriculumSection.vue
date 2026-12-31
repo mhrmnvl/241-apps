@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { revealTab } from '../utils/revealTab'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
+import RowHints from '@/shared/components/RowHints.vue'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
   Tabs,
@@ -12,6 +12,7 @@ import { toRef } from 'vue'
 import { useCurriculumFilter } from '../composables/useCurriculumFilter'
 import type { SchoolAcademicSnapshot } from '../types'
 import SearchField from '@/shared/components/SearchField.vue'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import CurriculumSubjectList from './CurriculumSubjectList.vue'
 
 const props = withDefaults(
@@ -48,20 +49,12 @@ const {
     aria-labelledby="curriculum-heading"
   >
     <div class="curriculum-inner">
-      <div>
-        <h2
-          id="curriculum-heading"
-          class="landing-heading"
-        >
-          Yang dipelajari di tiap kelas
-        </h2>
-        <p
-          v-if="academic?.classrooms.length"
-          class="curriculum-meta"
-        >
-          Rombongan belajar aktif: {{ academic.classrooms.join(', ') }}
-        </p>
-      </div>
+      <h2
+        id="curriculum-heading"
+        class="landing-heading"
+      >
+        Mata pelajaran tiap kelas
+      </h2>
 
       <div
         v-if="loading"
@@ -78,10 +71,8 @@ const {
         </div>
       </div>
 
-      <ServiceUnavailable
+      <PartUnavailable
         v-else-if="error"
-        subject="Kurikulum"
-        message="Periksa koneksi internet, lalu coba lagi."
         :retry="() => emit('retry')"
       />
 
@@ -93,8 +84,8 @@ const {
           Data kurikulum belum tersedia untuk tahun ajaran berjalan.
         </p>
         <p class="state-subtitle">
-          Informasi mata pelajaran dan ekstrakurikuler akan muncul otomatis
-          setelah disinkronkan oleh layanan akademik.
+          Mata pelajaran dan ekstrakurikuler akan tampil di sini setelah
+          ditetapkan madrasah.
         </p>
       </div>
 
@@ -106,10 +97,8 @@ const {
       >
         <div class="explorer-toolbar">
           <TabsList
-            class="marker-tabs marker-tabs--gold"
+            class="marker-tabs sliding-row marker-tabs--gold"
             aria-label="Tingkat kelas dan ekstrakurikuler"
-            @click="revealTab"
-            @focusin="revealTab"
           >
             <TabsTrigger
               v-for="tab in tabs"
@@ -119,6 +108,7 @@ const {
             >
               {{ tab.label }}
             </TabsTrigger>
+            <RowHints />
           </TabsList>
 
           <div class="w-full sm:w-80">
@@ -144,5 +134,10 @@ const {
         </TabsContent>
       </Tabs>
     </div>
+    <ChoiceArrow
+      :choice="activeTabId"
+      from=".marker-tab[data-state='active']"
+      to=".curriculum-notebook"
+    />
   </section>
 </template>

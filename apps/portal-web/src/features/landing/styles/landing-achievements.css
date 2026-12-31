@@ -5,6 +5,7 @@
   padding-inline: 0;
   background: var(--landing-night);
   color: #ffffff;
+  --arrow-ink: var(--landing-saffron-light);
 }
 .achievements-heading {
   display: flex;
@@ -17,15 +18,18 @@
   color: #ffffff;
 }
 .shelf {
-  display: grid;
-  grid-auto-columns: minmax(16rem, 1fr);
-  grid-auto-flow: column;
-  margin: 1.5rem 0 0;
+  --row-gap: 1.5rem;
+  --row-side: var(--landing-gutter);
+  --row-face: var(--landing-night);
+  --row-ink: #ffffff;
+  margin: 7rem 0 0;
   padding: 0.5rem var(--landing-gutter) 0.5rem;
-  overflow-x: auto;
   background: url('../assets/coretan-trophy-shelf.svg') 0 8.5rem / 100% 2.375rem
     no-repeat;
   list-style: none;
+}
+.shelf .shelf-item {
+  flex: 1 0 16rem;
 }
 .shelf-item {
   display: grid;
@@ -58,7 +62,7 @@
   }
 }
 @media (max-width: 767px) {
-  .shelf {
-    grid-auto-columns: 10.5rem;
+  .shelf .shelf-item {
+    flex-basis: 10.5rem;
   }
 }

@@ -2,6 +2,7 @@
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
+import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import { NEXT_SCHOOLS } from '../data/sampleWorks'
 import LandingSectionHead from './LandingSectionHead.vue'
 
@@ -19,7 +20,7 @@ const active = computed(() =>
   >
     <LandingSectionHead
       id="graduates-heading"
-      title="Setelah lulus, ke mana?"
+      title="Pilihan setelah lulus"
       lead="Pilih yang paling cocok denganmu."
     />
     <div class="graduates-layout">
@@ -41,7 +42,7 @@ const active = computed(() =>
         class="graduates-answer"
         role="status"
       >
-        <p class="graduates-name">{{ active.name }}</p>
+        <p class="graduates-name arrow-room">{{ active.name }}</p>
         <p>{{ active.text }}</p>
         <p class="sample-note">
           <Badge variant="default">Contoh</Badge>
@@ -49,5 +50,10 @@ const active = computed(() =>
         </p>
       </div>
     </div>
+    <ChoiceArrow
+      :choice="activeId"
+      from=".landing-option[aria-pressed='true']"
+      to=".graduates-name"
+    />
   </section>
 </template>

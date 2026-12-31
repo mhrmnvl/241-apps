@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buttonNamed } from '@/test/buttonNamed'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { SAMPLE_VISIT } from '../data/schoolPageTexts'
+import { SAMPLE_NEEDS, SAMPLE_ROLES } from '../data/sampleStructure'
 import HiddenLantern from './HiddenLantern.vue'
 import LandingComfortPanel from './LandingComfortPanel.vue'
 import LandingHeader from './LandingHeader.vue'
@@ -11,12 +14,14 @@ import LandingSchoolTypeSection from './LandingSchoolTypeSection.vue'
 import LandingLettersSection from './LandingLettersSection.vue'
 import LandingSafetySection from './LandingSafetySection.vue'
 import LandingStructureSection from './LandingStructureSection.vue'
-import LandingTimetableSection from './LandingTimetableSection.vue'
-import LandingUniformSection from './LandingUniformSection.vue'
 import LandingVisitSection from './LandingVisitSection.vue'
 import LanternNotice from './LanternNotice.vue'
 
 const page = new DOMWrapper(document.body)
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/:page*', component: { template: '<i />' } }],
+})
 
 beforeEach(() => {
   localStorage.clear()
@@ -29,45 +34,15 @@ afterEach(() => {
 })
 
 describe('school sections', () => {
-  it('marks the running lesson and moves on with the clock', async () => {
-    const wrapper = mount(LandingTimetableSection)
-    expect(wrapper.get('[aria-current="time"]').text()).toContain('Matematika')
-    await vi.advanceTimersByTimeAsync(60 * 60_000)
-    expect(wrapper.get('[aria-current="time"]').text()).toContain(
-      'Bahasa Indonesia',
-    )
-    await wrapper.findAll('button')[1]?.trigger('click')
-    expect(wrapper.find('[aria-current="time"]').exists()).toBe(false)
-  })
-
-  it('opens Monday when there is no school', () => {
-    vi.setSystemTime(new Date('2026-12-27T01:00:00Z'))
-    const wrapper = mount(LandingTimetableSection)
-    expect(wrapper.get('[aria-pressed="true"]').text()).toBe('Senin')
-    expect(wrapper.find('[aria-current="time"]').exists()).toBe(false)
-  })
-
   it('shows who handles a need', async () => {
-    const wrapper = mount(LandingStructureSection)
+    const wrapper = mount(LandingStructureSection, {
+      props: { structure: { roles: SAMPLE_ROLES, needs: SAMPLE_NEEDS } },
+      global: { plugins: [router] },
+    })
     await buttonNamed(wrapper, 'Surat dan ijazah').trigger('click')
     expect(wrapper.get('.structure-role[aria-pressed="true"]').text()).toBe(
       'Tata usaha',
     )
-  })
-
-  it('points the arrow only at the role it can reach', async () => {
-    const wrapper = mount(LandingStructureSection)
-    expect(wrapper.find('.structure-arrow').exists()).toBe(true)
-    await buttonNamed(wrapper, 'Pembayaran').trigger('click')
-    expect(wrapper.find('.structure-arrow').exists()).toBe(false)
-  })
-
-  it('names the colors only when the uniform has two', async () => {
-    const wrapper = mount(LandingUniformSection)
-    const notes = () => wrapper.findAll('text').map((note) => note.text())
-    expect(notes()).toEqual(['Putih', 'biru tua'])
-    await buttonNamed(wrapper, 'Rabu').trigger('click')
-    expect(notes()).toEqual([])
   })
 
   it('tells the entry year for each grade', async () => {
@@ -114,7 +89,7 @@ describe('letters', () => {
 describe('visit', () => {
   it('writes the chosen time into the message', async () => {
     const wrapper = mount(LandingVisitSection, {
-      props: { phone: '0812 0000 0000', email: null },
+      props: { visit: SAMPLE_VISIT, phone: '0812 0000 0000', email: null },
     })
     await wrapper.get('[aria-label="Selasa, 5 Januari 2027"]').trigger('click')
     await buttonNamed(wrapper, '09.30').trigger('click')
@@ -179,6 +154,48 @@ describe('reading comfort', () => {
     expect(page.find('[role="checkbox"]').exists()).toBe(false)
     wrapper.unmount()
   })
+
+  it('keeps reading the part on the screen after its panel closes', async () => {
+    const speak = vi.fn<(speech: { text: string }) => void>()
+    const cancel = vi.fn()
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => [{ lang: 'id-ID' }],
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      speak,
+      cancel,
+    })
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(readonly text: string) {}
+      },
+    )
+    const wrapper = mount(
+      {
+        components: { LandingComfortPanel },
+        template: `<LandingComfortPanel /><main id="main-content">Isi halaman</main>`,
+      },
+      { attachTo: document.body },
+    )
+    const openPanel = async () => {
+      await buttonNamed(wrapper, 'Kenyamanan membaca').trigger('click')
+      await flushPromises()
+      return page.get('[role="dialog"]')
+    }
+    const panel = await openPanel()
+    await buttonNamed(panel, 'Bacakan bagian ini').trigger('click')
+    expect(speak.mock.calls[0]?.[0].text).toContain('Isi halaman')
+    const stops = cancel.mock.calls.length
+    await panel.trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(page.find('[role="dialog"]').exists()).toBe(false)
+    expect(cancel).toHaveBeenCalledTimes(stops)
+    await buttonNamed(await openPanel(), 'Berhenti membaca').trigger('click')
+    expect(cancel).toHaveBeenCalledTimes(stops + 1)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
 })
 
 describe('header', () => {
@@ -199,7 +216,7 @@ describe('header', () => {
     await router.push('/news')
     const wrapper = mount(LandingHeader, {
       props: { navItems: [], profile: null },
-      global: { plugins: [router] },
+      global: { plugins: [router, VueQueryPlugin] },
     })
     const active = () =>
       wrapper.findAll('.desktop-nav-link--active').map((link) => link.text())

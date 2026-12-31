@@ -1,3 +1,4 @@
+import { sectionHref } from '../data/landingSections'
 import type {
   SchoolAcademicSnapshot,
   SchoolEmployeeSnapshot,
@@ -34,7 +35,7 @@ export function schoolMetrics({
         student.graduatedStudentCount > 0
           ? `${student.graduatedStudentCount} alumni tercatat`
           : 'Terdaftar aktif di SIAKAD',
-      target: '/about#profil',
+      target: sectionHref('profil'),
     })
   }
 
@@ -44,7 +45,7 @@ export function schoolMetrics({
       value: employee.teacherCount,
       label: 'Guru pendidik',
       detail: `${employee.totalEmployees} total pegawai aktif`,
-      target: '/about#guru',
+      target: sectionHref('guru'),
     })
   }
 
@@ -56,21 +57,21 @@ export function schoolMetrics({
       detail: academic.academicYear?.name
         ? `Tahun Ajaran ${academic.academicYear.name}`
         : 'Rombongan belajar berjalan',
-      target: '/students#kurikulum',
+      target: sectionHref('kurikulum'),
     })
     list.push({
       id: 'subjects',
       value: academic.subjectCount,
       label: 'Mata pelajaran',
       detail: academic.primaryCurriculumName ?? 'Struktur kurikulum aktif',
-      target: '/students#kurikulum',
+      target: sectionHref('kurikulum'),
     })
     list.push({
       id: 'extracurriculars',
       value: academic.extracurriculars.length,
       label: 'Ekstrakurikuler',
       detail: 'Pembinaan minat dan bakat',
-      target: '/#ekskul',
+      target: sectionHref('ekskul'),
     })
   }
 

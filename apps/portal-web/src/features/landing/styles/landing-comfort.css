@@ -1,4 +1,23 @@
-.comfort-opener {
+.landing-page-shell .comfort-opener {
+  position: fixed;
+  z-index: 40;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--landing-night);
+}
+
+@media (max-width: 1023px) {
+  .comfort-opener ~ .landing-footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+.comfort-panel {
+  max-width: calc(100vw - 1rem);
+  max-height: var(--reka-popover-content-available-height);
+  overflow-y: auto;
   color: var(--landing-night);
 }
 
@@ -76,6 +95,10 @@
     right: 1.75rem;
     bottom: 5.5rem;
   }
+
+  .day-stops li:nth-last-child(-n + 3) {
+    max-width: calc(100% - 4.5rem);
+  }
 }
 
 .lantern--journey {
@@ -94,8 +117,8 @@
 }
 
 .lantern--closing {
-  right: 8%;
-  bottom: 9%;
+  top: 1rem;
+  right: var(--landing-gutter);
 }
 
 .lantern-notice {

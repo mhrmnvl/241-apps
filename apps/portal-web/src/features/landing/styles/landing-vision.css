@@ -1,8 +1,10 @@
 .vision-section {
+  --arrow-ink: var(--landing-saffron-light);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   align-items: center;
-  gap: 1.5rem clamp(2rem, 6vw, 5rem);
+  gap: 2.75rem clamp(2rem, 6vw, 5rem);
   background: var(--landing-night);
   color: white;
   --landing-focus: var(--landing-saffron);
@@ -12,6 +14,10 @@
 
 .vision-section :is(.section-lead, .sample-note) {
   color: inherit;
+}
+
+.vision-section .section-lead {
+  max-width: 26rem;
 }
 
 .vision-gate {
@@ -63,7 +69,7 @@
   margin: 0;
   max-width: 30rem;
   color: var(--landing-saffron-light);
-  font: 400 var(--type-inside)/1.25 var(--landing-display);
+  font: 400 var(--type-inside)/1.45 var(--landing-display);
 }
 
 .vision-list {
@@ -74,20 +80,35 @@
   line-height: 1.6;
 }
 
+.vision-list li + li {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 899px) {
+  .vision-section {
+    row-gap: 6rem;
+  }
+
+  .vision-copy {
+    display: contents;
+  }
+
+  .landing-page-shell .vision-section .marker-tabs {
+    margin-top: -4.5rem;
+  }
+
+  .vision-lines {
+    order: 1;
+    margin-top: 0;
+  }
+}
+
 @media (min-width: 900px) {
   .vision-section {
     grid-template-columns: minmax(0, 600fr) minmax(0, 560fr);
   }
-}
 
-@media (max-width: 767px) {
-  .vision-section {
-    padding-bottom: 0;
-  }
-}
-
-@media (max-width: 767px) {
-  .landing-page-shell .vision-section {
-    padding-bottom: 0;
+  .vision-lines {
+    margin-top: 6rem;
   }
 }

@@ -1,0 +1,70 @@
+.scattered {
+  display: flex;
+  flex-wrap: wrap;
+
+  & > * {
+    margin-inline: var(--gap-before, 0.25rem) var(--gap-after, 0.25rem);
+    transform: translateY(var(--drop, 0)) rotate(var(--turn, 0));
+  }
+
+  & > :nth-child(7n + 1) {
+    --turn: -3deg;
+  }
+
+  & > :nth-child(7n + 2) {
+    --turn: 2deg;
+  }
+
+  & > :nth-child(7n + 3) {
+    --turn: -1.5deg;
+  }
+
+  & > :nth-child(7n + 4) {
+    --turn: 3deg;
+  }
+
+  & > :nth-child(7n + 5) {
+    --turn: -2.5deg;
+  }
+
+  & > :nth-child(7n + 6) {
+    --turn: 1.5deg;
+  }
+
+  & > :nth-child(7n) {
+    --turn: -2deg;
+  }
+
+  & > :nth-child(5n + 1) {
+    --drop: 2px;
+  }
+
+  & > :nth-child(5n + 2) {
+    --drop: -5px;
+  }
+
+  & > :nth-child(5n + 3) {
+    --drop: 5px;
+  }
+
+  & > :nth-child(5n + 4) {
+    --drop: -3px;
+  }
+
+  & > :nth-child(5n) {
+    --drop: 4px;
+  }
+
+  & > :nth-child(4n + 2) {
+    --gap-before: 0.75rem;
+  }
+
+  & > :nth-child(4n + 3) {
+    --gap-after: 0.875rem;
+  }
+
+  & > :nth-child(4n) {
+    --gap-before: 0.5rem;
+    --gap-after: 0.625rem;
+  }
+}

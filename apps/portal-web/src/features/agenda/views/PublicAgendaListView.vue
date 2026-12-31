@@ -9,11 +9,12 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import PagePagination from '@/shared/components/PagePagination.vue'
 import PublicPageHead from '@/shared/components/PublicPageHead.vue'
+import AcademicEntries from '../components/AcademicEntries.vue'
 import AgendaCard from '../components/AgendaCard.vue'
 import { usePublicAgendasQuery } from '../composables/useAgenda'
 import { calendarHref } from '../utils/calendarFile'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
-import { ServiceUnavailable } from '@mts241alikhlash/ui'
 
 const scope = useQueryState(
   'scope',
@@ -80,10 +81,9 @@ function selectScope(next: 'upcoming' | 'past') {
       Memuat…
     </p>
 
-    <ServiceUnavailable
+    <PartUnavailable
       v-else-if="agendasQuery.isError.value"
-      subject="Agenda"
-      message="Periksa koneksi internet, lalu coba lagi."
+      subject="Halaman ini"
       :retry="agendasQuery.refetch"
     />
 
@@ -116,5 +116,10 @@ function selectScope(next: 'upcoming' | 'past') {
         @update:page="page = $event"
       />
     </template>
+
+    <AcademicEntries
+      :key="scope"
+      :scope="scope"
+    />
   </div>
 </template>

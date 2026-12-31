@@ -4,19 +4,47 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { Slider } from '@mts241alikhlash/ui/slider'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { SAMPLE_DAY } from '../data/sampleSchoolLife'
+import type { SchoolProfileDayActivity } from '../types'
 import {
   activityAt,
   clockText,
   DAY_END,
-  DAY_START,
   dayPosition,
   minuteAt,
+  minuteOf,
 } from '../utils/dayScene'
 import HiddenLantern from './HiddenLantern.vue'
 import LandingSectionHead from './LandingSectionHead.vue'
 
-const STARTS = SAMPLE_DAY.map(({ start }) => start)
-const minute = ref(420)
+const props = withDefaults(
+  defineProps<{ dayActivities?: SchoolProfileDayActivity[] }>(),
+  { dayActivities: () => [] },
+)
+
+const isSample = computed(() => props.dayActivities.length === 0)
+const activities = computed(() =>
+  isSample.value
+    ? SAMPLE_DAY
+    : props.dayActivities.map(({ startTime, title, text }) => ({
+        start: minuteOf(startTime),
+        title,
+        text,
+      })),
+)
+const starts = computed(() => activities.value.map(({ start }) => start))
+const dayStart = computed(() => starts.value[0] ?? DAY_END)
+const hasCourse = computed(() => starts.value.length > 1)
+const lead = computed(() => {
+  if (!hasCourse.value) return undefined
+  return isSample.value
+    ? 'Geser waktunya, dari subuh sampai malam, dan lihat apa yang sedang terjadi.'
+    : 'Geser waktunya dan lihat apa yang sedang terjadi.'
+})
+const chosenMinute = ref(420)
+const minute = computed({
+  get: () => Math.max(chosenMinute.value, dayStart.value),
+  set: (value) => (chosenMinute.value = value),
+})
 const isPlaying = ref(false)
 const isVertical = ref(false)
 const isDragging = ref(false)
@@ -24,8 +52,8 @@ let viewport: MediaQueryList | undefined
 let timer: ReturnType<typeof setInterval> | undefined
 
 const clock = computed(() => clockText(minute.value))
-const activity = computed(() => activityAt(SAMPLE_DAY, minute.value))
-const position = computed(() => dayPosition(STARTS, minute.value))
+const activity = computed(() => activityAt(activities.value, minute.value))
+const position = computed(() => dayPosition(starts.value, minute.value))
 
 function stop() {
   clearInterval(timer)
@@ -37,7 +65,7 @@ function togglePlay() {
     stop()
     return
   }
-  if (minute.value >= DAY_END) minute.value = DAY_START
+  if (minute.value >= DAY_END) minute.value = dayStart.value
   isPlaying.value = true
   timer = setInterval(() => {
     minute.value = Math.min(DAY_END, minute.value + 5)
@@ -56,7 +84,7 @@ function follow({ clientX, clientY, currentTarget }: PointerEvent) {
   const [offset, length] = isVertical.value
     ? [clientY - top, height]
     : [clientX - left, width]
-  if (length > 0) minute.value = minuteAt(STARTS, offset / length)
+  if (length > 0) minute.value = minuteAt(starts.value, offset / length)
 }
 
 function startDrag(event: PointerEvent) {
@@ -97,8 +125,8 @@ onBeforeUnmount(() => {
     <LandingSectionHead
       id="day-heading"
       title="Sehari di madrasah"
-      lead="Geser waktunya, dari subuh sampai malam, dan lihat apa yang sedang terjadi."
-      is-sample
+      :lead="lead"
+      :is-sample="isSample"
     />
     <p class="day-clock">{{ clock }}</p>
     <div class="day-card">
@@ -108,6 +136,7 @@ onBeforeUnmount(() => {
     <HiddenLantern id="day" />
 
     <Button
+      v-if="hasCourse"
       class="day-play"
       type="button"
       @click="togglePlay"
@@ -120,6 +149,7 @@ onBeforeUnmount(() => {
     </Button>
 
     <div
+      v-if="hasCourse"
       class="day-timeline"
       :style="{ '--day-position': `${position * 100}%` }"
     >
@@ -137,11 +167,11 @@ onBeforeUnmount(() => {
         @lostpointercapture="isDragging = false"
       >
         <span
-          v-for="(start, index) in STARTS"
+          v-for="(start, index) in starts"
           :key="start"
           class="day-dot"
           :style="{
-            '--dot-position': `${((index + 0.5) / STARTS.length) * 100}%`,
+            '--dot-position': `${((index + 0.5) / starts.length) * 100}%`,
           }"
         />
         <Slider
@@ -150,7 +180,7 @@ onBeforeUnmount(() => {
           :orientation="isVertical ? 'vertical' : 'horizontal'"
           :inverted="isVertical"
           :model-value="[minute]"
-          :min="DAY_START"
+          :min="dayStart"
           :max="DAY_END"
           :step="5"
           :value-text="`${clock}, ${activity?.title}`"
@@ -160,7 +190,7 @@ onBeforeUnmount(() => {
       </div>
       <ul class="day-stops">
         <li
-          v-for="stopItem in SAMPLE_DAY"
+          v-for="stopItem in activities"
           :key="stopItem.start"
         >
           <Button

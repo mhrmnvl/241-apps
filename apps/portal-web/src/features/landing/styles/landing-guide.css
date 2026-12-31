@@ -1,39 +1,3 @@
-.today {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.75rem;
-  padding: 0.875rem var(--landing-gutter) 0;
-  background: var(--landing-night);
-  color: #ffffff;
-  --button-quiet-text: #ffffff;
-  --landing-focus: var(--landing-saffron);
-}
-
-.today p {
-  margin: 0;
-}
-
-.today-heading {
-  font: 400 var(--type-inside)/1.2 var(--landing-display);
-}
-
-.today-date {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 2.25rem;
-  font-weight: 600;
-}
-
-.today-hijri {
-  white-space: nowrap;
-  font-weight: 400;
-}
-
-.today [data-slot='button'] {
-  margin-inline-start: auto;
-}
-
 .visitor-guide {
   padding: var(--landing-opening-space) var(--landing-gutter);
   background: var(--landing-wash);
@@ -105,9 +69,10 @@
 
 @media (max-width: 900px) {
   .visitor-tabs {
+    --row-gap: 1rem;
+    --row-side: 0.25rem;
+    --row-face: var(--landing-wash);
     display: flex;
-    gap: 1rem;
-    overflow-x: auto;
     padding: 0.25rem 0.25rem 0.5rem;
     margin-top: 1rem;
   }
@@ -118,7 +83,7 @@
 
   .visitor-groups {
     display: block;
-    margin-top: 0.5rem;
+    margin-top: 4.5rem;
   }
 
   .visitor-group {
@@ -130,25 +95,5 @@
   .visitor-group h3,
   .visitor-group:not(.visitor-group--selected) {
     display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .today {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 0.5rem;
-    padding-block: 0.875rem 0.5rem;
-  }
-
-  .today-date,
-  .today-prayer {
-    grid-column: 1 / -1;
-    gap: 0.25rem 0.875rem;
-  }
-
-  .today [data-slot='button'] {
-    grid-column: 2;
-    grid-row: 1;
   }
 }

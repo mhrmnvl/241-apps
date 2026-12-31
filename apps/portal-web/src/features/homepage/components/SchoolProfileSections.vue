@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import {
+  DEFAULT_MEDIA_BASE,
+  LandingFacilitiesSection,
   LandingJourneySection,
+  LandingLogoSection,
   LandingPeopleSection,
   LandingProfileSection,
   LandingStructureSection,
+  LandingVideoSection,
   LandingVisionSection,
   type PublicSchoolProfile,
 } from '@/features/landing'
 
 defineProps<{
   profile: PublicSchoolProfile
-  mediaUrlBase: string
   mediaUrls?: Record<string, string>
 }>()
 </script>
@@ -20,11 +23,17 @@ defineProps<{
     :editorial="profile.editorial"
     :identity="profile.identity ?? null"
     :academic="profile.academic ?? null"
-    :media-url-base="mediaUrlBase"
+    :media-url-base="DEFAULT_MEDIA_BASE"
     :media-urls="mediaUrls"
   />
   <LandingVisionSection :about="profile.editorial.about" />
-  <LandingJourneySection />
+  <LandingLogoSection />
+  <LandingJourneySection :milestones="profile.editorial.milestones" />
   <LandingPeopleSection :leadership="profile.employee?.leadership ?? []" />
-  <LandingStructureSection />
+  <LandingStructureSection :structure="profile.editorial.structure" />
+  <LandingFacilitiesSection :facilities="profile.editorial.facilities" />
+  <LandingVideoSection
+    v-if="profile.editorial.video"
+    :video="profile.editorial.video"
+  />
 </template>

@@ -3,6 +3,7 @@ import { ssoService } from '@mts241alikhlash/platform/auth'
 import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { SITE_PAGES } from '../data/landingSections'
 import type { PublicNavItem, SchoolIdentitySnapshot } from '../types'
 import {
   ADMISSION_URL,
@@ -27,9 +28,7 @@ const addressText = computed(() => formatIdentityAddress(props.identity))
 
 const defaultNav = [
   { label: 'Beranda', to: '/' },
-  { label: 'Profil', to: '/about' },
-  { label: 'Siswa', to: '/students' },
-  { label: 'Layanan', to: '/services' },
+  ...SITE_PAGES.map(({ label, href }) => ({ label, to: href })),
   { label: 'Berita', to: '/news' },
   { label: 'Artikel', to: '/articles' },
   { label: 'Pengumuman', to: '/announcements' },
@@ -112,7 +111,7 @@ const extraNav = computed(() =>
             id="footer-nav-heading"
             class="footer-col-heading"
           >
-            Navigasi Halaman
+            Halaman
           </h2>
           <ul class="footer-link-list">
             <li
@@ -158,7 +157,7 @@ const extraNav = computed(() =>
             id="footer-services-heading"
             class="footer-col-heading"
           >
-            Layanan 241 Apps
+            Layanan daring
           </h2>
           <ul class="footer-link-list">
             <li>
@@ -176,7 +175,7 @@ const extraNav = computed(() =>
                 :href="ssoService.accountsUrl('/')"
                 class="footer-link"
               >
-                Portal Staf (Akun)
+                Portal staf
               </a>
             </li>
           </ul>

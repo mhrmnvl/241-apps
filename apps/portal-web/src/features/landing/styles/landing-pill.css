@@ -46,7 +46,7 @@
   margin-inline: auto;
   padding-inline: 0.25rem;
   border: 1px solid transparent;
-  border-image: url('../assets/sheet-pill.svg') 25 fill / 25px / 2.5px stretch;
+  border-image: url('../assets/sheet-pill.svg') 24 fill / 24px / 2.5px stretch;
   color: var(--landing-night);
   visibility: hidden;
   transform: translateY(-4rem);
@@ -106,14 +106,17 @@
 }
 
 .pill-list {
-  max-width: calc(100vw - 1rem);
-  padding: 0.5rem;
+  justify-content: center;
+  row-gap: 1rem;
+  width: fit-content;
+  max-width: min(700px, calc(100vw - 1rem));
+  padding: 1.125rem 0.75rem;
   color: var(--landing-night);
   font-family: var(--landing-body);
 
   & > * {
     min-height: 2.75rem;
-    padding-inline: 1rem;
+    padding-inline: 0.75rem;
     cursor: pointer;
     color: var(--landing-night);
     font-size: var(--type-control);
@@ -127,14 +130,6 @@
 
   & > [aria-current] {
     --fill-face: var(--landing-saffron);
-  }
-
-  & > :last-child {
-    margin-top: 0.25rem;
-    background-image: url('../assets/marker-rule.svg');
-    background-position: top;
-    background-size: 100% 5px;
-    background-repeat: no-repeat;
   }
 }
 

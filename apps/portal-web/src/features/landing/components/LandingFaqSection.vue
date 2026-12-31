@@ -7,7 +7,9 @@ import {
 } from '@mts241alikhlash/ui/accordion'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
-import { PENDING_ANSWER, PENDING_QUESTIONS } from '../data/sampleAdmission'
+import { RouterLink } from 'vue-router'
+import { usePublicAdmissionQuery } from '../composables/useLanding'
+import { sectionHref } from '../data/landingSections'
 import type { SchoolIdentitySnapshot } from '../types'
 import { ADMISSION_URL } from '../utils/publicLinks'
 import SearchField from '@/shared/components/SearchField.vue'
@@ -27,39 +29,35 @@ const props = defineProps<{
   curriculumName: string | null
 }>()
 
+const { data: admission, isPending } = usePublicAdmissionQuery()
 const keyword = ref('')
 const admissionLink = { label: 'Buka situs PPDB', href: ADMISSION_URL }
 
-const answers = computed<Answer[]>(() => [
-  {
-    question: 'Bagaimana cara mendaftar siswa baru?',
-    answer: 'Lewat situs PPDB: buat akun, isi formulir, lalu unggah berkas.',
+const answers = computed<Answer[]>(() => {
+  const list: Answer[] = (admission.value?.questions ?? []).map((item) => ({
+    ...item,
     link: admissionLink,
-  },
-  {
-    question: 'Kapan pendaftaran dibuka?',
-    answer: 'Jadwal setiap gelombang ditampilkan di situs PPDB.',
-    link: admissionLink,
-  },
-  {
-    question: 'Berapa biaya pendidikannya?',
-    answer: 'Rincian biaya ditampilkan di situs PPDB.',
-    link: admissionLink,
-  },
-  {
-    question: 'Jam berapa madrasah bisa dihubungi?',
-    answer: props.serviceHours?.trim() || PENDING_ANSWER,
-  },
-  {
-    question: 'Kurikulum apa yang dipakai?',
-    answer: props.curriculumName?.trim() || PENDING_ANSWER,
-    link: { label: 'Lihat pelajaran tiap kelas', href: '/students#kurikulum' },
-  },
-  ...PENDING_QUESTIONS.map((question) => ({
-    question,
-    answer: PENDING_ANSWER,
-  })),
-])
+  }))
+  const hours = props.serviceHours?.trim()
+  if (hours) {
+    list.push({
+      question: 'Jam berapa madrasah bisa dihubungi?',
+      answer: hours,
+    })
+  }
+  const curriculum = props.curriculumName?.trim()
+  if (curriculum) {
+    list.push({
+      question: 'Kurikulum apa yang dipakai?',
+      answer: curriculum,
+      link: {
+        label: 'Lihat pelajaran tiap kelas',
+        href: sectionHref('kurikulum'),
+      },
+    })
+  }
+  return list
+})
 
 const visibleAnswers = computed(() => {
   const needle = keyword.value.trim().toLowerCase()
@@ -79,15 +77,19 @@ const visibleAnswers = computed(() => {
       <div class="faq-main">
         <LandingSectionHead
           id="faq-heading"
-          title="Yang sering ditanyakan"
+          title="Pertanyaan yang sering diajukan"
         />
         <SearchField
+          v-if="answers.length"
           v-model="keyword"
           label="Cari pertanyaan"
           placeholder="Misalnya biaya"
         />
       </div>
-      <div class="faq-answers">
+      <div
+        v-if="answers.length"
+        class="faq-answers"
+      >
         <p
           v-if="visibleAnswers.length === 0"
           role="status"
@@ -98,6 +100,7 @@ const visibleAnswers = computed(() => {
         </p>
         <Accordion
           v-else
+          :key="String(isPending)"
           type="multiple"
           :default-value="
             visibleAnswers.slice(0, 1).map(({ question }) => question)
@@ -116,11 +119,19 @@ const visibleAnswers = computed(() => {
               <p>{{ item.answer }}</p>
               <Button
                 v-if="item.link"
-                as="a"
+                as-child
                 variant="link"
-                :href="item.link.href"
               >
-                {{ item.link.label }}
+                <RouterLink
+                  v-if="item.link.href.startsWith('/')"
+                  :to="item.link.href"
+                  >{{ item.link.label }}</RouterLink
+                >
+                <a
+                  v-else
+                  :href="item.link.href"
+                  >{{ item.link.label }}</a
+                >
               </Button>
             </AccordionContent>
           </AccordionItem>

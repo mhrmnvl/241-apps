@@ -4,15 +4,32 @@
 
 .people-grid {
   list-style: none;
-  margin: 1.5rem 0 0;
+  margin: 7.5rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 0.875rem;
+  gap: 1.5rem 1.125rem;
+}
+
+.section-head + .people-grid {
+  margin-top: 2.5rem;
+}
+
+.people-grid li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.person > * {
+  max-width: 100%;
 }
 
 .person-expanded {
   grid-column: 1 / -1;
+}
+
+.people-failed {
+  margin-top: 2.5rem;
 }
 
 .person {
@@ -23,6 +40,9 @@
   width: 100%;
   min-height: var(--control-h-md);
   text-align: center;
+}
+
+button.person {
   cursor: pointer;
 }
 
@@ -43,7 +63,7 @@
   --portrait-frame: url('../assets/coretan-portrait-rectangle.svg');
 }
 
-.person:hover .person-name {
+button.person:hover .person-name {
   text-decoration: underline;
 }
 
@@ -80,8 +100,11 @@
     min-height: 9.5rem;
     aspect-ratio: auto;
     align-items: start;
-    background: url('../assets/coretan-portrait-message.svg') center / 100% 100%
-      no-repeat;
+    padding-bottom: 1.75rem;
+    background: none;
+    border: 0 solid transparent;
+    border-image: url('../assets/coretan-portrait-message.svg') 12 12 34 64
+      fill / 12px 12px 34px 64px stretch;
   }
 }
 

@@ -20,7 +20,7 @@ const titleId = useId()
     <CardHeader>
       <CardTitle :id="titleId">{{ title }}</CardTitle>
     </CardHeader>
-    <CardContent class="flex flex-col items-start gap-4">
+    <CardContent class="flex flex-col items-start gap-6">
       <slot />
     </CardContent>
   </Card>

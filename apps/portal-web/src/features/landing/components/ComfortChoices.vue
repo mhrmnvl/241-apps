@@ -5,18 +5,12 @@ import { toggled } from '@/shared/utils/toggled'
 import { COMFORT_CHOICES, useComfort } from '../composables/useComfort'
 import { usePageReader } from '../composables/usePageReader'
 
-const emit = defineEmits<{ read: [] }>()
-
 const { chosen } = useComfort()
 const { isSpeaking, languages, readPart, stop } = usePageReader()
 
 function toggleReading() {
-  if (isSpeaking.value) {
-    stop()
-    return
-  }
-  readPart()
-  emit('read')
+  if (isSpeaking.value) stop()
+  else readPart()
 }
 </script>
 

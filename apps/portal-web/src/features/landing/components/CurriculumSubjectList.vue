@@ -80,16 +80,9 @@ defineProps<{
           <ul class="subject-list">
             <li
               v-for="subject in group.subjects"
-              :key="`${subject.code ?? ''}-${subject.name}`"
-              class="subject-item"
+              :key="subject.name"
             >
-              <span
-                v-if="subject.code"
-                class="subject-code"
-              >
-                {{ subject.code }}
-              </span>
-              <span class="subject-name">{{ subject.name }}</span>
+              {{ subject.name }}
             </li>
           </ul>
         </ToolCard>

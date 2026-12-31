@@ -4,9 +4,22 @@ import bookDonation from '../assets/coretan-book-donation.svg'
 import partnership from '../assets/coretan-partnership.svg'
 import alms from '../assets/coretan-alms.svg'
 import { Button } from '@mts241alikhlash/ui/button'
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { sectionHref } from '../data/landingSections'
 import { SUPPORT_WAYS } from '../data/schoolGuides'
+import type { SchoolProfileTitledText } from '../types'
 import LandingSectionHead from './LandingSectionHead.vue'
 
+const props = withDefaults(
+  defineProps<{ supportWays?: SchoolProfileTitledText[] }>(),
+  { supportWays: () => [] },
+)
+
+const COUNTS = ['Satu', 'Dua', 'Tiga', 'Empat']
+const ways = computed(() =>
+  props.supportWays.length ? props.supportWays : SUPPORT_WAYS,
+)
 const drawings = [guestClass, bookDonation, partnership, alms]
 </script>
 
@@ -18,14 +31,14 @@ const drawings = [guestClass, bookDonation, partnership, alms]
   >
     <LandingSectionHead
       id="support-heading"
-      title="Ikut membesarkan madrasah"
-      lead="Empat cara yang bisa dimulai dari satu pesan."
+      title="Dukung madrasah"
+      :lead="`${COUNTS[ways.length - 1]} cara yang bisa dimulai dari satu pesan.`"
     />
     <div class="support-layout">
       <ul class="support-ways">
         <li
-          v-for="(way, index) in SUPPORT_WAYS"
-          :key="way.title"
+          v-for="(way, index) in ways"
+          :key="index"
           class="support-way"
         >
           <img
@@ -40,11 +53,8 @@ const drawings = [guestClass, bookDonation, partnership, alms]
         </li>
       </ul>
       <div class="support-message">
-        <Button
-          as="a"
-          href="/#tanya-jawab"
-        >
-          Tulis pesan
+        <Button as-child>
+          <RouterLink :to="sectionHref('tanya-jawab')">Tulis pesan</RouterLink>
         </Button>
       </div>
     </div>

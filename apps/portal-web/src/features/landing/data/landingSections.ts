@@ -1,71 +1,150 @@
+import { EXPLORE_CATEGORIES } from '@/features/explore/data/categories'
+import { STAMPS } from '@/features/explore/data/stamps'
+
 export interface LandingSectionLink {
   id: string
   label: string
   path: string
+  isPage?: boolean
+  words?: string
 }
 
-export const HOME_SECTIONS: LandingSectionLink[] = [
-  { id: 'sehari', label: 'Sehari di madrasah', path: '/' },
-  { id: 'kenal-mts', label: 'Kenal MTs', path: '/' },
-  { id: 'ekskul', label: 'Ekskul', path: '/' },
-  { id: 'fasilitas', label: 'Fasilitas', path: '/' },
-  { id: 'prestasi', label: 'Prestasi', path: '/' },
-  { id: 'kabar', label: 'Kabar', path: '/' },
-  { id: 'kalender', label: 'Kalender', path: '/' },
-  { id: 'cerita', label: 'Cerita', path: '/' },
-  { id: 'aman', label: 'Aman di madrasah', path: '/' },
-  { id: 'ppdb', label: 'PPDB', path: '/' },
-  { id: 'kunjungan', label: 'Kunjungan', path: '/' },
-  { id: 'tanya-jawab', label: 'Tanya jawab', path: '/' },
-  { id: 'kontak', label: 'Kontak', path: '/' },
+export const SCHOOL_PAGES = [
+  { id: 'about', label: 'Profil', href: '/about' },
+  { id: 'students', label: 'Siswa', href: '/students' },
+  { id: 'activities', label: 'Kegiatan', href: '/activities' },
+  { id: 'services', label: 'Layanan', href: '/services' },
+  { id: 'admission', label: 'Info PPDB', href: '/admission' },
+] as const
+
+const PRAYER_PAGE = {
+  id: 'prayer-times',
+  label: 'Jadwal salat',
+  href: '/prayer-times',
+}
+
+export const SITE_PAGES = [...SCHOOL_PAGES, PRAYER_PAGE]
+
+export type SchoolPageId = (typeof SCHOOL_PAGES)[number]['id']
+
+function partsOf(
+  path: string,
+  parts: [id: string, label: string][],
+): LandingSectionLink[] {
+  return parts.map(([id, label]) => ({ id, label, path }))
+}
+
+export const HOME_SECTIONS = partsOf('/', [
+  ['pengunjung', 'Informasi'],
+  ['pilar', 'Tiga gerbang'],
+  ['keseharian', 'Keseharian'],
+  ['lanjut', 'Kenali madrasah'],
+  ['kabar', 'Kabar'],
+  ['kalender', 'Kalender'],
+  ['kontak', 'Kontak'],
+])
+
+export const SCHOOL_SECTIONS: Record<SchoolPageId, LandingSectionLink[]> = {
+  about: partsOf('/about', [
+    ['profil', 'Profil'],
+    ['visi-misi', 'Visi dan misi'],
+    ['arti-logo', 'Arti logo'],
+    ['perjalanan', 'Perjalanan'],
+    ['guru', 'Guru'],
+    ['struktur', 'Siapa mengurus apa'],
+    ['fasilitas', 'Fasilitas'],
+    ['video', 'Video'],
+  ]),
+  students: partsOf('/students', [
+    ['jadwal', 'Jadwal'],
+    ['besok', 'Persiapan besok'],
+    ['seragam', 'Seragam'],
+    ['kurikulum', 'Kurikulum'],
+    ['perpustakaan', 'Perpustakaan'],
+    ['lulusan', 'Setelah lulus'],
+  ]),
+  activities: partsOf('/activities', [
+    ['sehari', 'Sehari di madrasah'],
+    ['foto', 'Foto'],
+    ['ekskul', 'Ekskul'],
+    ['prestasi', 'Prestasi'],
+    ['cerita', 'Cerita'],
+    ['karya', 'Mading'],
+  ]),
+  services: partsOf('/services', [
+    ['surat', 'Surat'],
+    ['dukung', 'Dukung madrasah'],
+    ['unduhan', 'Unduhan'],
+    ['aman', 'Aman di madrasah'],
+  ]),
+  admission: partsOf('/admission', [
+    ['kenal-mts', 'Kenal MTs'],
+    ['ppdb', 'PPDB'],
+    ['kunjungan', 'Kunjungan'],
+    ['tanya-jawab', 'Tanya jawab'],
+  ]),
+}
+
+export const PRAYER_SECTIONS: LandingSectionLink[] = [
+  {
+    id: PRAYER_PAGE.id,
+    label: PRAYER_PAGE.label,
+    path: PRAYER_PAGE.href,
+    isPage: true,
+    words:
+      'waktu salat, waktu sholat, waktu shalat, jadwal sholat, jadwal shalat, solat, subuh, shubuh, terbit, zuhur, dzuhur, asar, ashar, magrib, maghrib, isya, imsak, imsakiyah, azan, adzan',
+  },
+  ...partsOf(PRAYER_PAGE.href, [
+    ['hari-ini', 'Hari ini'],
+    ['sebulan', 'Sebulan'],
+    ['kiblat', 'Arah kiblat'],
+  ]),
 ]
 
-export const ABOUT_SECTIONS: LandingSectionLink[] = [
-  { id: 'profil', label: 'Profil', path: '/about' },
-  { id: 'visi-misi', label: 'Visi dan misi', path: '/about' },
-  { id: 'perjalanan', label: 'Perjalanan', path: '/about' },
-  { id: 'guru', label: 'Guru', path: '/about' },
-  { id: 'struktur', label: 'Siapa mengurus apa', path: '/about' },
-]
+export const EXPLORE_PAGES: LandingSectionLink[] = EXPLORE_CATEGORIES.map(
+  ({ id, label }) => ({ id, label, path: `/explore/${id}`, isPage: true }),
+)
 
-export const STUDENTS_SECTIONS: LandingSectionLink[] = [
-  { id: 'jadwal', label: 'Jadwal', path: '/students' },
-  { id: 'besok', label: 'Siap besok', path: '/students' },
-  { id: 'seragam', label: 'Seragam', path: '/students' },
-  { id: 'kurikulum', label: 'Kurikulum', path: '/students' },
-  { id: 'karya', label: 'Mading', path: '/students' },
-  { id: 'perpustakaan', label: 'Perpustakaan', path: '/students' },
-  { id: 'lulusan', label: 'Setelah lulus', path: '/students' },
-]
-
-export const SERVICES_SECTIONS: LandingSectionLink[] = [
-  { id: 'surat', label: 'Surat', path: '/services' },
-  { id: 'dukung', label: 'Ikut membantu', path: '/services' },
-  { id: 'unduhan', label: 'Unduhan', path: '/services' },
-]
-
-export const EXPLORE_SECTIONS: LandingSectionLink[] = [
-  { id: 'passport', label: 'Paspor jelajah', path: '/explore' },
-  { id: 'daily', label: 'Untuk setiap hari', path: '/explore' },
-  { id: 'learn', label: 'Meja belajar', path: '/explore' },
-  { id: 'games', label: 'Main sebentar', path: '/explore' },
-  { id: 'read', label: 'Baca pelan-pelan', path: '/explore' },
-  { id: 'class', label: 'Bareng di kelas', path: '/explore' },
-  { id: 'make', label: 'Buat, lalu simpan', path: '/explore' },
-  { id: 'bermain', label: 'Pojok bermain', path: '/explore' },
-  { id: 'facts', label: 'Fakta singkat', path: '/explore' },
-]
-
-export const LANDING_SECTIONS = [
+export const LANDING_SECTIONS: LandingSectionLink[] = [
   ...HOME_SECTIONS,
-  ...ABOUT_SECTIONS,
-  ...STUDENTS_SECTIONS,
-  ...SERVICES_SECTIONS,
-  ...EXPLORE_SECTIONS,
+  ...Object.values(SCHOOL_SECTIONS).flat(),
+  ...PRAYER_SECTIONS,
+  ...partsOf('/explore', [
+    ['passport', 'Paspor jelajah'],
+    ['kategori', 'Semua kategori'],
+  ]),
+  ...EXPLORE_PAGES,
+  ...partsOf('/explore/play', [
+    ['bermain', 'Kuis dan kartu'],
+    ['facts', 'Fakta singkat'],
+  ]),
 ]
+
+const PLACES: LandingSectionLink[] = [
+  ...LANDING_SECTIONS,
+  {
+    id: 'prayer-title',
+    label: PRAYER_PAGE.label,
+    path: PRAYER_PAGE.href,
+    isPage: true,
+  },
+  ...STAMPS.map(({ id, category, task }) => ({
+    id,
+    label: task,
+    path: `/explore/${category}`,
+  })),
+]
+
+export function findSection(id: string): LandingSectionLink | undefined {
+  return PLACES.find((section) => section.id === id)
+}
 
 export function sectionHref(id: string): string {
-  const path =
-    LANDING_SECTIONS.find((section) => section.id === id)?.path ?? '/'
-  return `${path}#${id}`
+  const section = findSection(id)
+  if (!section) return `/#${id}`
+  return section.isPage ? section.path : `${section.path}#${id}`
+}
+
+export function stampHref(id: string): string {
+  return sectionHref(id === 'lantern' ? 'bermain' : id)
 }

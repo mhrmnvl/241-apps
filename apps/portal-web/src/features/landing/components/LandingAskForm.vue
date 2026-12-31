@@ -42,9 +42,9 @@ async function checkMessage(event: MouseEvent) {
 </script>
 
 <template>
-  <ToolCard title="Belum ketemu jawabannya?">
+  <ToolCard title="Belum menemukan jawabannya?">
     <p class="ask-lead">
-      Tulis di sini, lalu kirim dari aplikasi pesanmu sendiri. Halaman ini tidak
+      Tulis di sini, lalu kirim dari aplikasi pesan Anda. Halaman ini tidak
       menyimpan isinya.
     </p>
     <form

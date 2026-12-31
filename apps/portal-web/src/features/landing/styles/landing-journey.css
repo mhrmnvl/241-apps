@@ -14,11 +14,28 @@
 .journey-road {
   position: relative;
   display: grid;
+  width: fit-content;
   gap: 0;
-  min-height: 19.875rem;
+  min-height: calc(3.8125rem * var(--stops) + 0.8125rem);
   padding-block: 0 0.75rem;
   background: url('../assets/coretan-journey-road-mobile.svg') left top / 62px
     100% no-repeat;
+}
+
+.journey-road[data-stops='1'] {
+  background-image: url('../assets/coretan-journey-road-1.svg');
+}
+
+.journey-road[data-stops='2'] {
+  background-image: url('../assets/coretan-journey-road-2.svg');
+}
+
+.journey-road[data-stops='3'] {
+  background-image: url('../assets/coretan-journey-road-3.svg');
+}
+
+.journey-road[data-stops='4'] {
+  background-image: url('../assets/coretan-journey-road-4.svg');
 }
 
 .journey-stop {
@@ -61,23 +78,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem 3.25rem;
-  margin-top: 1.5rem;
+  margin-top: 6.5rem;
 }
 
 .journey-story {
   max-width: 45rem;
   font-size: 1rem;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .journey-section .lantern--journey {
-  top: -4.75rem;
+  top: auto;
   right: 1.25rem;
-  bottom: auto;
+  bottom: 0;
 }
 
 .journey-story p {
   margin: 0;
+  white-space: pre-line;
 }
 
 .journey-title {
@@ -85,12 +104,25 @@
   font: 400 var(--type-inside)/1.25 var(--landing-display);
 }
 
+@media (max-width: 899px) {
+  .journey-story {
+    flex-basis: 100%;
+  }
+}
+
 @media (min-width: 900px) {
-  .journey-road {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  .journey-section .journey-road {
+    grid-template-columns: repeat(var(--stops), 20%);
+    justify-content: center;
+    width: auto;
     min-height: 11.5rem;
     padding: 0;
     background: none;
+  }
+
+  .journey-story {
+    max-width: 30rem;
+    margin-left: 25%;
   }
 
   .journey-road::before {
@@ -100,6 +132,7 @@
     background: url('../assets/coretan-journey-road.svg') center / 100% 100%
       no-repeat;
     pointer-events: none;
+    translate: calc((5 - var(--stops)) * 10% / 3);
   }
 
   .journey-section .lantern--journey {

@@ -1,0 +1,1 @@
+export { portalPublicPrayerTimesRoutes } from './routes'

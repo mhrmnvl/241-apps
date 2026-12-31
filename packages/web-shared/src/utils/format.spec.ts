@@ -13,6 +13,7 @@ import {
   formatDateTime,
   formatDateTimeRange,
   formatHijriDate,
+  formatList,
   formatMonthYear,
   formatNumber,
   formatRupiah,
@@ -241,6 +242,17 @@ describe('numbers', () => {
     expect(formatBytes(1024 * 1024 - 1)).toBe('1 MB')
     expect(formatBytes(null)).toBe('-')
     expect(formatBytes(-1)).toBe('-')
+  })
+})
+
+describe('lists', () => {
+  it('joins every item with "dan"', () => {
+    expect(formatList([])).toBe('')
+    expect(formatList(['Senin'])).toBe('Senin')
+    expect(formatList(['Senin', 'Selasa'])).toBe('Senin dan Selasa')
+    expect(formatList(['Senin', 'Selasa', 'Rabu'])).toBe(
+      'Senin, Selasa, dan Rabu',
+    )
   })
 })
 
