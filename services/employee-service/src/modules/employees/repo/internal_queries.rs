@@ -1,12 +1,8 @@
-use std::collections::{HashMap, HashSet};
-
 use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use super::super::domain::{
-    EmployeeDirectoryDto, EmployeeNumbersDto, EmployeeRefDto, PublicSummaryPositionRow,
-};
+use super::super::domain::{ActivePositionRow, EmployeeNumbersDto, EmployeeRefDto};
 
 #[derive(FromRow)]
 struct NumbersRow {
@@ -22,13 +18,7 @@ struct RefRow {
 }
 
 #[derive(FromRow)]
-struct DirPositionRow {
-    employee_id: Uuid,
-    position_name: String,
-}
-
-#[derive(FromRow)]
-struct PublicPositionRow {
+struct PositionRow {
     employee_id: Uuid,
     user_id: Uuid,
     position_name: String,
@@ -118,16 +108,37 @@ pub(crate) async fn list_roster_user_ids(pool: &PgPool) -> Result<Vec<Uuid>, App
     )
 }
 
-pub(in crate::modules::employees) async fn list_directory(
+pub(in crate::modules::employees) async fn list_refs(
     pool: &PgPool,
-) -> Result<Vec<EmployeeDirectoryDto>, AppError> {
-    let employees: Vec<RefRow> = sqlx::query_as(
+) -> Result<Vec<EmployeeRefDto>, AppError> {
+    let rows: Vec<RefRow> = sqlx::query_as(
         "SELECT id, user_id, nip FROM employees WHERE deleted_at IS NULL ORDER BY id ASC",
     )
     .fetch_all(pool)
     .await?;
-    let pos_rows: Vec<DirPositionRow> = sqlx::query_as(
-        "SELECT ep.employee_id, p.name AS position_name
+    Ok(rows
+        .into_iter()
+        .map(|row| EmployeeRefDto {
+            id: row.id,
+            user_id: row.user_id,
+            nip: row.nip,
+        })
+        .collect())
+}
+
+pub(in crate::modules::employees) async fn count_employees(pool: &PgPool) -> Result<i64, AppError> {
+    let total = sqlx::query_scalar("SELECT COUNT(*) FROM employees WHERE deleted_at IS NULL")
+        .fetch_one(pool)
+        .await?;
+    Ok(total)
+}
+
+pub(in crate::modules::employees) async fn list_active_positions(
+    pool: &PgPool,
+) -> Result<Vec<ActivePositionRow>, AppError> {
+    let rows: Vec<PositionRow> = sqlx::query_as(
+        "SELECT ep.employee_id, e.user_id, p.name AS position_name,
+                COALESCE(p.code = 'PRINCIPAL', false) AS is_principal, c.code AS category_code
          FROM employee_positions ep
          JOIN employees e ON e.id = ep.employee_id AND e.deleted_at IS NULL
          JOIN positions p
@@ -138,56 +149,14 @@ pub(in crate::modules::employees) async fn list_directory(
     )
     .fetch_all(pool)
     .await?;
-    let mut by_emp: HashMap<Uuid, Vec<String>> = HashMap::new();
-    let mut seen: HashMap<Uuid, HashSet<String>> = HashMap::new();
-    for row in pos_rows {
-        let entry = seen.entry(row.employee_id).or_default();
-        if entry.insert(row.position_name.clone()) {
-            by_emp
-                .entry(row.employee_id)
-                .or_default()
-                .push(row.position_name);
-        }
-    }
-    Ok(employees
+    Ok(rows
         .into_iter()
-        .map(|emp| EmployeeDirectoryDto {
-            positions: by_emp.remove(&emp.id).unwrap_or_default(),
-            id: emp.id,
-            user_id: emp.user_id,
-            nip: emp.nip,
+        .map(|row| ActivePositionRow {
+            employee_id: row.employee_id,
+            user_id: row.user_id,
+            position_name: row.position_name,
+            is_principal: row.is_principal,
+            category_code: row.category_code,
         })
         .collect())
-}
-
-pub(in crate::modules::employees) async fn fetch_public_summary_source(
-    pool: &PgPool,
-) -> Result<(i64, Vec<PublicSummaryPositionRow>), AppError> {
-    let total_employees: i64 =
-        sqlx::query_scalar("SELECT COUNT(*) FROM employees WHERE deleted_at IS NULL")
-            .fetch_one(pool)
-            .await?;
-    let rows: Vec<PublicPositionRow> = sqlx::query_as(
-        "SELECT ep.employee_id, e.user_id, p.name AS position_name,
-                COALESCE(p.code = 'PRINCIPAL', false) AS is_principal, c.code AS category_code
-         FROM employee_positions ep
-         JOIN employees e ON e.id = ep.employee_id AND e.deleted_at IS NULL
-         JOIN positions p
-           ON p.id = ep.position_id AND p.deleted_at IS NULL AND p.is_active = true
-         JOIN position_categories c ON c.id = p.category_id AND c.deleted_at IS NULL
-         WHERE ep.deleted_at IS NULL",
-    )
-    .fetch_all(pool)
-    .await?;
-    let mapped = rows
-        .into_iter()
-        .map(|r| PublicSummaryPositionRow {
-            employee_id: r.employee_id,
-            user_id: r.user_id,
-            position_name: r.position_name,
-            is_principal: r.is_principal,
-            category_code: r.category_code,
-        })
-        .collect();
-    Ok((total_employees, mapped))
 }

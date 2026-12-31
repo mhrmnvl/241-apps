@@ -31,10 +31,6 @@ pub(crate) fn prayer_place(
     today: Date,
     tz: &TimeZone,
 ) -> Result<PrayerPlaceDto, AppError> {
-    let is_on_earth = place.latitude.abs() <= 90.0 && place.longitude.abs() <= 180.0;
-    if !is_on_earth {
-        return Err(unavailable());
-    }
     let qibla_bearing =
         ArahKiblat::default().arah_qiblat_spherical(place.longitude, place.latitude);
     if !qibla_bearing.is_finite() {
@@ -49,7 +45,11 @@ pub(crate) fn prayer_place(
     })
 }
 
-fn prayer_day(place: Place, day: Date, tz: &TimeZone) -> Result<PrayerDayDto, AppError> {
+pub(super) fn prayer_day(place: Place, day: Date, tz: &TimeZone) -> Result<PrayerDayDto, AppError> {
+    let is_on_earth = place.latitude.abs() <= 90.0 && place.longitude.abs() <= 180.0;
+    if !is_on_earth {
+        return Err(unavailable());
+    }
     let noon = day
         .at(12, 0, 0, 0)
         .to_zoned_datetime(tz.clone())

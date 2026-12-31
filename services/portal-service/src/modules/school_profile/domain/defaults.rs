@@ -1,7 +1,9 @@
+use super::guides::SchoolProfileSafetyGuidesDto;
 use super::models::{
     SchoolProfileAboutDto, SchoolProfileEditorialDto, SchoolProfileHeroDto,
     SchoolProfileHeroSlideDto,
 };
+use super::structure::SchoolProfileStructureDto;
 
 fn slide(built_in_src: &str, title: &str, caption: &str, alt: &str) -> SchoolProfileHeroSlideDto {
     SchoolProfileHeroSlideDto {
@@ -63,9 +65,8 @@ fn default_hero_slides() -> Vec<SchoolProfileHeroSlideDto> {
 pub(crate) fn default_editorial() -> SchoolProfileEditorialDto {
     SchoolProfileEditorialDto {
         hero: SchoolProfileHeroDto {
-            headline: "Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah."
-                .to_owned(),
-            description: "Madrasah Tsanawiyah Persis 241 Al-Ikhlash memadukan Kurikulum Merdeka dan pendidikan kepesantrenan Persis."
+            headline: "Cinta, Bangga, Al-Ikhlash Juara".to_owned(),
+            description: "Madrasah Tsanawiyah Persis 241 Al-Ikhlash memadukan Kurikulum Merdeka dengan pendidikan kepesantrenan Persis, berlandaskan Al-Qur'an dan Sunnah."
                 .to_owned(),
             primary_cta_label: "Daftar Siswa Baru".to_owned(),
             primary_cta_url: "https://admission.mts241alikhlash.sch.id".to_owned(),
@@ -83,5 +84,18 @@ pub(crate) fn default_editorial() -> SchoolProfileEditorialDto {
         },
         highlights: Vec::new(),
         gravity_pills: Vec::new(),
+        structure: SchoolProfileStructureDto::default(),
+        downloads: Vec::new(),
+        organizations: Vec::new(),
+        milestones: Vec::new(),
+        day_activities: Vec::new(),
+        letters: Vec::new(),
+        facilities: Vec::new(),
+        uniforms: Vec::new(),
+        video: None,
+        visit: None,
+        pillars: Vec::new(),
+        support_ways: Vec::new(),
+        safety_guides: SchoolProfileSafetyGuidesDto::default(),
     }
 }

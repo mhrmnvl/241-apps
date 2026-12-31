@@ -17,6 +17,7 @@ Owns PPDB (Penerimaan Peserta Didik Baru) admissions for MTs Persis 241 Al-Ikhla
 - Registration sequence increment, payment verification/rollover, document/decision transitions, and `ACCEPTED -> ENROLLING -> ENROLLED` handovers use short transactions (`SELECT ... FOR UPDATE` and `pg_advisory_xact_lock`, never `pg_advisory_lock`) and never hold database locks across outbound HTTP calls.
 - Registration fees and payment amounts are integer Rupiah (`BIGINT` / `i64`); late-document deadlines (`limitDate`, `overdueAfter`) and active wave dates are evaluated in `Asia/Jakarta`.
 - All protected endpoints enforce 39 explicit `admissions.*` / `admission-*.*` permissions, internal endpoints enforce `ProvisioningToken` (`x-provisioning-token`), and admin mutations record post-commit audit logs via `service_kit::audit_log::audit`.
+- The default texts of the front page stand only in `src/modules/landing/defaults.json`. `GET /admissions/landing` answers with the published section, or with the default when none was published or the stored one is unreadable, and names those sections in `defaultSections`. `admission-web` and `portal-service` read them from there. The draft answer carries all of them in `defaults`.
 - Router is tiered explicitly: standard JSON/streaming (`1 MiB`, 15s), multipart uploads (`6 MiB`, 30s), and bulk/fan-out routes (`1 MiB`, `BULK_REQUEST_TIMEOUT` default 60s).
 
 ## Good to know

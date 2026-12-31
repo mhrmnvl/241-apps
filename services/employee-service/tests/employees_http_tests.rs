@@ -1730,11 +1730,11 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
         let row = dir_items.iter().find(of_user).ok_or("no row")?;
         assert_eq!(row["id"], employee.to_string());
     }
-    let e1_entry = dir_items
-        .iter()
-        .find(|item| item["id"] == e1.to_string())
-        .ok_or("e1 in dir")?;
+    let is_e1 = |item: &&Value| item["id"] == e1.to_string();
+    let e1_entry = dir_items.iter().find(is_e1).ok_or("e1 in dir")?;
     assert_eq!(e1_entry["positions"], json!(["Guru", "Wakamad Kurikulum"]));
+    let codes = json!(["EDUCATOR", "LEADERSHIP"]);
+    assert_eq!(e1_entry["categoryCodes"], codes);
 
     let (_, by_ids) = send_req(
         &app,

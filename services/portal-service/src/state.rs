@@ -3,6 +3,9 @@ use std::time::Duration;
 
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
+use service_clients::admission::AdmissionClient;
+use service_clients::employee::EmployeeClient;
+use service_clients::library::LibraryClient;
 use service_kit::audit_log::{AuditLogClient, HttpAuditLogClient};
 use service_kit::auth::HasIdentityPort;
 use service_kit::db::create_pool;
@@ -12,11 +15,15 @@ use service_kit::service_client::ServiceClient;
 use service_kit::storage::{HttpS3Storage, ObjectStoragePort};
 use sqlx::PgPool;
 
+use crate::clients::admission_info::AdmissionInfo;
+use crate::clients::employee_directory::EmployeeDirectory;
+use crate::clients::library_shelf::LibraryShelf;
+use crate::clients::normalize_optional_url;
 use crate::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::config::PortalConfig;
 use crate::shared::public_cache::{DEFAULT_PUBLIC_CACHE_MAX_ENTRIES, PublicCache};
 use service_kit::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
-use service_kit::storage::{S3StorageConfig, presign_get};
+use service_kit::storage::{S3StorageConfig, presign_get, presign_get_pdf};
 
 #[derive(Debug, Clone)]
 pub struct S3PresignConfig {
@@ -40,7 +47,13 @@ impl S3PresignConfig {
         }
     }
 
-    pub fn presign_get(&self, key: &str, now: Timestamp) -> Result<String, AppError> {
+    pub fn presign_file(
+        &self,
+        key: &str,
+        mime_type: &str,
+        original_name: &str,
+        now: Timestamp,
+    ) -> Result<String, AppError> {
         let storage = S3StorageConfig {
             endpoint: self.public_endpoint.clone(),
             region: self.region.clone(),
@@ -48,7 +61,11 @@ impl S3PresignConfig {
             access_key_id: self.access_key_id.clone(),
             secret_access_key: self.secret_access_key.clone(),
         };
-        presign_get(&storage, key, self.signed_url_ttl, now)
+        if mime_type == "application/pdf" {
+            presign_get_pdf(&storage, key, original_name, self.signed_url_ttl, now)
+        } else {
+            presign_get(&storage, key, self.signed_url_ttl, now)
+        }
     }
 }
 
@@ -62,6 +79,9 @@ pub struct PortalState {
     pub s3_presign_cfg: S3PresignConfig,
     pub profile_lookup: Arc<dyn ProfileLookup<NameProfile>>,
     pub school_snapshot: Arc<dyn SchoolSnapshotPort>,
+    pub employee_directory: Arc<EmployeeDirectory>,
+    pub admission_info: Arc<AdmissionInfo>,
+    pub library_shelf: Arc<LibraryShelf>,
     pub public_cache: PublicCache,
     pub portal_base_url: String,
 }
@@ -72,18 +92,21 @@ impl HasIdentityPort for PortalState {
     }
 }
 
+fn snapshot_client(cfg: &PortalConfig, http: &reqwest::Client) -> ServiceClient {
+    ServiceClient::new(
+        http.clone(),
+        cfg.platform.provisioning_service_token.clone(),
+        cfg.school_snapshot_timeout,
+    )
+}
+
 fn build_snapshot_port(
     cfg: &PortalConfig,
     http: &reqwest::Client,
     profile_lookup: &Arc<dyn ProfileLookup<NameProfile>>,
 ) -> Arc<dyn SchoolSnapshotPort> {
-    let client = ServiceClient::new(
-        http.clone(),
-        cfg.platform.provisioning_service_token.clone(),
-        cfg.school_snapshot_timeout,
-    );
     Arc::new(HttpSchoolSnapshot::new(
-        client,
+        snapshot_client(cfg, http),
         cfg.platform.identity_service_url.clone(),
         cfg.academic_service_url.clone(),
         cfg.employee_service_url.clone(),
@@ -91,6 +114,32 @@ fn build_snapshot_port(
         Arc::clone(profile_lookup),
         cfg.school_snapshot_cache_ttl,
     ))
+}
+
+fn build_employee_directory(
+    cfg: &PortalConfig,
+    http: &reqwest::Client,
+    profile_lookup: &Arc<dyn ProfileLookup<NameProfile>>,
+) -> Arc<EmployeeDirectory> {
+    let client = normalize_optional_url(cfg.employee_service_url.clone())
+        .map(|url| EmployeeClient::new(snapshot_client(cfg, http), url));
+    Arc::new(EmployeeDirectory::new(
+        client,
+        Arc::clone(profile_lookup),
+        cfg.school_snapshot_cache_ttl,
+    ))
+}
+
+fn build_admission_info(cfg: &PortalConfig, http: &reqwest::Client) -> Arc<AdmissionInfo> {
+    let client = normalize_optional_url(cfg.admission_service_url.clone())
+        .map(|url| AdmissionClient::new(snapshot_client(cfg, http), url));
+    Arc::new(AdmissionInfo::new(client, cfg.school_snapshot_cache_ttl))
+}
+
+fn build_library_shelf(cfg: &PortalConfig, http: &reqwest::Client) -> Arc<LibraryShelf> {
+    let client = normalize_optional_url(cfg.library_service_url.clone())
+        .map(|url| LibraryClient::new(snapshot_client(cfg, http), url));
+    Arc::new(LibraryShelf::new(client, cfg.school_snapshot_cache_ttl))
 }
 
 impl PortalState {
@@ -109,10 +158,13 @@ impl PortalState {
                 cfg.profile_lookup_cache_max_entries,
             ));
         let school_snapshot = build_snapshot_port(&cfg, &http, &profile_lookup);
+        let employee_directory = build_employee_directory(&cfg, &http, &profile_lookup);
         let s3_presign_cfg = S3PresignConfig::from_portal_config(&cfg);
 
         Ok(Self {
             pool,
+            admission_info: build_admission_info(&cfg, &http),
+            library_shelf: build_library_shelf(&cfg, &http),
             tz: cfg.platform.school_time_zone.clone(),
             identity: Arc::new(HttpIdentityClient::new(
                 http.clone(),
@@ -134,6 +186,7 @@ impl PortalState {
             s3_presign_cfg,
             profile_lookup,
             school_snapshot,
+            employee_directory,
             public_cache: PublicCache::new(
                 cfg.portal_public_cache_ttl,
                 DEFAULT_PUBLIC_CACHE_MAX_ENTRIES,

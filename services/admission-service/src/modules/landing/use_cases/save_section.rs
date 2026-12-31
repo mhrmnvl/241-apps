@@ -2,8 +2,8 @@ use jiff::Timestamp;
 use service_kit::error::AppError;
 use uuid::Uuid;
 
-use super::gc;
-use crate::modules::landing::domain::{LandingSectionKey, build_overview};
+use super::{gc, get_landing};
+use crate::modules::landing::domain::LandingSectionKey;
 use crate::modules::landing::dto::{LandingDraftOverviewDto, SaveLandingSectionRequest};
 use crate::modules::landing::repo;
 use crate::modules::landing::schemas::{collect_image_ids, parse_landing_section};
@@ -26,6 +26,5 @@ pub(in crate::modules::landing) async fn execute(
     }
     repo::sections::save_draft(&state.pool, key, &document, actor_id).await?;
     gc::run_unused_image_gc(state, Timestamp::now()).await;
-    let rows = repo::sections::find_all_sections(&state.pool).await?;
-    Ok(LandingDraftOverviewDto::from(build_overview(&rows)))
+    get_landing::draft(state).await
 }

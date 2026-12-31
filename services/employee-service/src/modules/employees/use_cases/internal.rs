@@ -5,14 +5,16 @@ use uuid::Uuid;
 
 use super::super::domain::{
     EmployeeDirectoryDto, EmployeeExistsDto, EmployeeIdByUserDto, EmployeeNumbersDto,
-    EmployeeRefDto,
+    EmployeeRefDto, build_directory,
 };
 use super::super::repo;
 
 pub(in crate::modules::employees) async fn directory(
     pool: &PgPool,
 ) -> Result<Vec<EmployeeDirectoryDto>, AppError> {
-    repo::internal_queries::list_directory(pool).await
+    let employees = repo::internal_queries::list_refs(pool).await?;
+    let positions = repo::internal_queries::list_active_positions(pool).await?;
+    Ok(build_directory(employees, positions))
 }
 
 pub(in crate::modules::employees) async fn by_ids(

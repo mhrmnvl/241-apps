@@ -38,6 +38,14 @@ pub(crate) struct PrayerPlaceDto {
     pub days: Vec<PrayerDayDto>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PrayerMonthDto {
+    #[schema(example = "2027-01")]
+    pub month: String,
+    pub days: Vec<PrayerDayDto>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PrayerCalendarDto {

@@ -4,12 +4,12 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::super::domain::{
-    AlbumVersionInput, GalleryAlbumDto, PublishAlbumInput, to_album_dto, validate_schedule_time,
-    validate_version,
+    AlbumVersionInput, GalleryAlbumDto, PublishAlbumInput, to_album_dto, validate_version,
 };
 use super::super::repo::{album_lifecycle, photos as photo_repo};
 use super::albums::{lock_and_check_version_tx, version_conflict};
 use super::sync_album_media_tx;
+use crate::shared::content::schedule::validate_schedule_time;
 use crate::state::PortalState;
 
 pub(crate) async fn publish_album(

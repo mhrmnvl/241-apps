@@ -5,21 +5,9 @@ use service_kit::patch::PatchField;
 use super::inputs::{
     CreateAgendaInput, UpdateAgendaInput, ValidatedAgendaCreate, ValidatedAgendaUpdate,
 };
+use crate::shared::content::text::validate_required_text;
 use crate::shared::html_sanitizer::sanitize_html;
 use crate::shared::slug::{MAX_SLUG_LEN, explicit_slug, to_slug};
-use crate::shared::visibility::ContentStatus;
-
-fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<String, AppError> {
-    let trimmed = raw.trim();
-    let count = trimmed.chars().count();
-    if count == 0 || count > max_len {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
-            .with("min", 1)
-            .with("field", label)
-            .with("max", max_len));
-    }
-    Ok(trimmed.to_owned())
-}
 
 fn validate_description_html(raw: &str) -> Result<String, AppError> {
     let sanitized = sanitize_html(raw);
@@ -44,35 +32,6 @@ pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
         return Err(AppError::bad_request("INVALID_REQUEST"));
     }
     Ok(version)
-}
-
-pub(crate) struct PublishSchedule {
-    pub status: ContentStatus,
-    pub published_at: Timestamp,
-    pub scheduled_at: Option<Timestamp>,
-}
-
-pub(crate) fn validate_schedule_time(
-    scheduled_at: Option<Timestamp>,
-    now: Timestamp,
-) -> Result<PublishSchedule, AppError> {
-    match scheduled_at {
-        Some(target) => {
-            if target <= now {
-                return Err(AppError::bad_request("PUBLISH_TIME_IN_PAST"));
-            }
-            Ok(PublishSchedule {
-                status: ContentStatus::Scheduled,
-                published_at: target,
-                scheduled_at: Some(target),
-            })
-        }
-        None => Ok(PublishSchedule {
-            status: ContentStatus::Published,
-            published_at: now,
-            scheduled_at: None,
-        }),
-    }
 }
 
 pub(crate) fn apply_patch<T>(current: Option<T>, patch: PatchField<T>) -> Option<T> {

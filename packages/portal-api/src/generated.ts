@@ -308,6 +308,118 @@ export interface paths {
         patch: operations["handle_update_category"];
         trace?: never;
     };
+    "/portal/employee-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_employee_messages"];
+        put?: never;
+        post: operations["handle_create_employee_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/employee-messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_employee_message"];
+        put?: never;
+        post?: never;
+        delete: operations["handle_delete_employee_message"];
+        options?: never;
+        head?: never;
+        patch: operations["handle_update_employee_message"];
+        trace?: never;
+    };
+    "/portal/employee-messages/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_archive_employee_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/employee-messages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_publish_employee_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/employee-messages/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_restore_employee_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/employee-messages/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_unpublish_employee_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/employee-messages/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_message_employees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/homepage/sections": {
         parameters: {
             query?: never;
@@ -612,6 +724,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portal/public/admission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_public_admission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/public/agenda": {
         parameters: {
             query?: never;
@@ -692,6 +820,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portal/public/employee-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_public_employee_messages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/public/homepage": {
         parameters: {
             query?: never;
@@ -700,6 +844,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_get_public_homepage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/public/library-titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_public_library_titles"];
         put?: never;
         post?: never;
         delete?: never;
@@ -836,6 +996,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portal/public/prayer-calendar/{year}/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_prayer_month"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/public/school-profile": {
         parameters: {
             query?: never;
@@ -884,6 +1060,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portal/public/stories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_public_stories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/public/tags": {
         parameters: {
             query?: never;
@@ -892,6 +1084,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_list_public_tags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/public/works": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_public_works"];
         put?: never;
         post?: never;
         delete?: never;
@@ -996,6 +1204,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portal/stories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_stories"];
+        put?: never;
+        post: operations["handle_create_story"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/stories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_story"];
+        put?: never;
+        post?: never;
+        delete: operations["handle_delete_story"];
+        options?: never;
+        head?: never;
+        patch: operations["handle_update_story"];
+        trace?: never;
+    };
+    "/portal/stories/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_archive_story"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/stories/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_publish_story"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/stories/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_restore_story"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/stories/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_unpublish_story"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/tags": {
         parameters: {
             query?: never;
@@ -1028,6 +1332,102 @@ export interface paths {
         patch: operations["handle_update_tag"];
         trace?: never;
     };
+    "/portal/works": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_works"];
+        put?: never;
+        post: operations["handle_create_work"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/works/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_work"];
+        put?: never;
+        post?: never;
+        delete: operations["handle_delete_work"];
+        options?: never;
+        head?: never;
+        patch: operations["handle_update_work"];
+        trace?: never;
+    };
+    "/portal/works/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_archive_work"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/works/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_publish_work"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/works/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_restore_work"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/works/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_unpublish_work"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1048,6 +1448,40 @@ export interface components {
             published?: components["schemas"]["SchoolProfileEditorialDto"] | null;
             /** Format: date-time */
             publishedAt?: string | null;
+        };
+        AdmissionDocument: {
+            name: string;
+            requirement: components["schemas"]["AdmissionDocumentRequirement"];
+        };
+        /** @enum {string} */
+        AdmissionDocumentRequirement: "REQUIRED" | "LATER" | "OPTIONAL";
+        AdmissionDownload: {
+            description?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            title: string;
+        };
+        AdmissionQuestion: {
+            answer: string;
+            question: string;
+        };
+        AdmissionStep: {
+            description: string;
+            title: string;
+        };
+        AdmissionWave: {
+            academicYear?: string | null;
+            /** Format: date-time */
+            endDate: string;
+            name: string;
+            /** Format: int64 */
+            registrationFee: number;
+            /** Format: int64 */
+            remainingQuota: number;
+            /** Format: date-time */
+            startDate: string;
         };
         AgendaAdminDto: {
             /** Format: uuid */
@@ -1186,6 +1620,20 @@ export interface components {
                 /** Format: date-time */
                 startTime: string;
                 title: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_EmployeeMessageAdminDto: {
+            data: components["schemas"]["PublicationDto"] & {
+                /** Format: uuid */
+                employeeId: string;
+                employeeName?: string | null;
+                employeePosition?: string | null;
+                /** Format: uuid */
+                id: string;
+                message: string;
             };
             message: string;
             /** Format: int32 */
@@ -1491,6 +1939,28 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_PrayerMonthDto: {
+            data: {
+                days: components["schemas"]["PrayerDayDto"][];
+                /** @example 2027-01 */
+                month: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_PublicAdmissionDto: {
+            data: {
+                documents: components["schemas"]["AdmissionDocument"][];
+                downloads: components["schemas"]["AdmissionDownload"][];
+                questions: components["schemas"]["AdmissionQuestion"][];
+                steps: components["schemas"]["AdmissionStep"][];
+                waves?: components["schemas"]["AdmissionWave"][] | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_PublicGalleryAlbumDetailDto: {
             data: {
                 coverImageUrl?: string | null;
@@ -1554,6 +2024,32 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_StoryAdminDto: {
+            data: components["schemas"]["PublicationDto"] & {
+                body: string;
+                detail: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["StoryKind"];
+                name: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_EmployeeMessageDto: {
+            data: {
+                group?: components["schemas"]["EmployeeGroup"] | null;
+                /** Format: uuid */
+                id: string;
+                message: string;
+                name: string;
+                position?: string | null;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_HomepageSectionSettingDto: {
             data: {
                 /** Format: int32 */
@@ -1564,6 +2060,17 @@ export interface components {
                 /** Format: int32 */
                 itemCount: number;
                 key: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_LibraryTitle: {
+            data: {
+                author: string;
+                available: boolean;
+                category: string;
+                title: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -1582,6 +2089,17 @@ export interface components {
                 publicUrl: string;
                 /** Format: int32 */
                 sizeBytes: number;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_MessageEmployeeDto: {
+            data: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                position?: string | null;
             }[];
             message: string;
             /** Format: int32 */
@@ -1737,10 +2255,31 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_WorkAdminDto: {
+            data: components["schemas"]["PublicationDto"] & {
+                body?: string | null;
+                className: string;
+                /** Format: uuid */
+                id: string;
+                imageAltText?: string | null;
+                /** Format: uuid */
+                imageFileId?: string | null;
+                kind: components["schemas"]["WorkKind"];
+                studentName: string;
+                title: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         /** @enum {string} */
         AppKey: "ACADEMIC" | "ADMIN" | "ADMISSION" | "INVENTORY" | "PORTAL" | "PRESENCE";
         /** @enum {string} */
         ContentStatus: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
+        ContentVersionRequest: {
+            /** Format: int32 */
+            version: number;
+        };
         CreateAgendaInput: {
             /** Format: uuid */
             coverFileId?: string | null;
@@ -1767,6 +2306,11 @@ export interface components {
             isActive?: boolean | null;
             name: string;
             slug?: string | null;
+        };
+        CreateEmployeeMessageRequest: {
+            /** Format: uuid */
+            employeeId: string;
+            message: string;
         };
         CreateNavItemInput: {
             /** Format: int32 */
@@ -1802,8 +2346,43 @@ export interface components {
             title: string;
             type: components["schemas"]["PostType"];
         };
+        CreateStoryRequest: {
+            body: string;
+            detail: string;
+            kind: components["schemas"]["StoryKind"];
+            name: string;
+        };
         CreateTagInput: {
             name: string;
+        };
+        CreateWorkRequest: {
+            body?: string | null;
+            className: string;
+            imageAltText?: string | null;
+            /** Format: uuid */
+            imageFileId?: string | null;
+            kind: components["schemas"]["WorkKind"];
+            studentName: string;
+            title: string;
+        };
+        /** @enum {string} */
+        EmployeeGroup: "LEADERSHIP" | "EDUCATOR" | "EDUCATION_STAFF";
+        EmployeeMessageAdminDto: components["schemas"]["PublicationDto"] & {
+            /** Format: uuid */
+            employeeId: string;
+            employeeName?: string | null;
+            employeePosition?: string | null;
+            /** Format: uuid */
+            id: string;
+            message: string;
+        };
+        EmployeeMessageDto: {
+            group?: components["schemas"]["EmployeeGroup"] | null;
+            /** Format: uuid */
+            id: string;
+            message: string;
+            name: string;
+            position?: string | null;
         };
         ErrorEnvelope: {
             code?: string | null;
@@ -1959,6 +2538,77 @@ export interface components {
             itemCount: number;
             key: string;
         };
+        KindCountDto_StoryKind: {
+            /** @enum {string} */
+            kind: "STUDENT" | "PARENT" | "ALUMNI";
+            /** Format: int64 */
+            total: number;
+        };
+        KindCountDto_WorkKind: {
+            /** @enum {string} */
+            kind: "POEM" | "CALLIGRAPHY" | "SHORT_STORY" | "SCIENCE_PROJECT" | "DRAWING" | "BOOK_REVIEW";
+            /** Format: int64 */
+            total: number;
+        };
+        KindListMetaDto_StoryKind: {
+            counts: components["schemas"]["KindCountDto_StoryKind"][];
+            /** Format: int64 */
+            limit: number;
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            total: number;
+        };
+        KindListMetaDto_WorkKind: {
+            counts: components["schemas"]["KindCountDto_WorkKind"][];
+            /** Format: int64 */
+            limit: number;
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            total: number;
+        };
+        KindListResponse_StoryDto_StoryKind: {
+            data: {
+                body: string;
+                detail: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["StoryKind"];
+                name: string;
+                /** Format: date-time */
+                publishedAt: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["KindListMetaDto_StoryKind"];
+            /** Format: int32 */
+            statusCode: number;
+        };
+        KindListResponse_WorkDto_WorkKind: {
+            data: {
+                body?: string | null;
+                className: string;
+                /** Format: uuid */
+                id: string;
+                imageAltText?: string | null;
+                imageUrl?: string | null;
+                kind: components["schemas"]["WorkKind"];
+                /** Format: date-time */
+                publishedAt: string;
+                studentName: string;
+                title: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["KindListMetaDto_WorkKind"];
+            /** Format: int32 */
+            statusCode: number;
+        };
+        LibraryTitle: {
+            author: string;
+            available: boolean;
+            category: string;
+            title: string;
+        };
         MediaLibraryItemDto: {
             /** Format: date-time */
             createdAt: string;
@@ -1989,9 +2639,15 @@ export interface components {
             title: string;
         };
         /** @enum {string} */
-        MediaUsageOwnerType: "post" | "agenda" | "album" | "page" | "profile";
+        MediaUsageOwnerType: "post" | "agenda" | "album" | "page" | "profile" | "work";
         /** @enum {string} */
         MediaVariant: "preview";
+        MessageEmployeeDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            position?: string | null;
+        };
         NavItemDto: {
             /** Format: int32 */
             displayOrder: number;
@@ -2096,6 +2752,21 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        PaginatedResponse_EmployeeMessageAdminDto: {
+            data: (components["schemas"]["PublicationDto"] & {
+                /** Format: uuid */
+                employeeId: string;
+                employeeName?: string | null;
+                employeePosition?: string | null;
+                /** Format: uuid */
+                id: string;
+                message: string;
+            })[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginatedResponse_GalleryAlbumListItemDto: {
             data: {
                 /** Format: uuid */
@@ -2171,6 +2842,38 @@ export interface components {
                 title: string;
                 type: components["schemas"]["PostType"];
             }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
+        PaginatedResponse_StoryAdminDto: {
+            data: (components["schemas"]["PublicationDto"] & {
+                body: string;
+                detail: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["StoryKind"];
+                name: string;
+            })[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
+        PaginatedResponse_WorkAdminDto: {
+            data: (components["schemas"]["PublicationDto"] & {
+                body?: string | null;
+                className: string;
+                /** Format: uuid */
+                id: string;
+                imageAltText?: string | null;
+                /** Format: uuid */
+                imageFileId?: string | null;
+                kind: components["schemas"]["WorkKind"];
+                studentName: string;
+                title: string;
+            })[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
             /** Format: int32 */
@@ -2374,10 +3077,37 @@ export interface components {
             /** @example 05:32 */
             sunrise: string;
         };
+        PrayerMonthDto: {
+            days: components["schemas"]["PrayerDayDto"][];
+            /** @example 2027-01 */
+            month: string;
+        };
         PrayerPlaceDto: {
             days: components["schemas"]["PrayerDayDto"][];
             /** Format: double */
             qiblaBearing: number;
+        };
+        PublicAdmissionDto: {
+            documents: components["schemas"]["AdmissionDocument"][];
+            downloads: components["schemas"]["AdmissionDownload"][];
+            questions: components["schemas"]["AdmissionQuestion"][];
+            steps: components["schemas"]["AdmissionStep"][];
+            waves?: components["schemas"]["AdmissionWave"][] | null;
+        };
+        PublicationDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deletedAt?: string | null;
+            /** Format: date-time */
+            publishedAt?: string | null;
+            /** Format: date-time */
+            scheduledAt?: string | null;
+            status: components["schemas"]["ContentStatus"];
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
         };
         PublicGalleryAlbumDetailDto: {
             coverImageUrl?: string | null;
@@ -2468,6 +3198,12 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        PublishContentRequest: {
+            /** Format: date-time */
+            scheduledAt?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
         PublishPostInput: {
             /** Format: date-time */
             scheduledAt?: string | null;
@@ -2480,11 +3216,38 @@ export interface components {
         ReorderNavItemsInput: {
             itemIds: string[];
         };
+        SchoolAcademicAchievementSnapshot: {
+            /** Format: date */
+            achievedOn?: string | null;
+            fieldName?: string | null;
+            levelName?: string | null;
+            name: string;
+            rank?: string | null;
+        };
+        SchoolAcademicCalendarEntrySnapshot: {
+            /** Format: date */
+            endDate: string;
+            /** @example 11:00 */
+            endTime?: string | null;
+            /** Format: date */
+            startDate: string;
+            /** @example 08:00 */
+            startTime?: string | null;
+            title: string;
+            typeName: string;
+        };
+        /** @enum {string} */
+        SchoolAcademicDay: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY";
+        SchoolAcademicDaySnapshot: {
+            day: components["schemas"]["SchoolAcademicDay"];
+            slots: components["schemas"]["SchoolAcademicSlotSnapshot"][];
+        };
         SchoolAcademicExtracurricularSnapshot: {
             description?: string | null;
             /** Format: uuid */
             id: string;
             name: string;
+            schedules?: components["schemas"]["SchoolAcademicScheduleSnapshot"][];
         };
         SchoolAcademicGradeSnapshot: {
             curriculumName?: string | null;
@@ -2495,8 +3258,29 @@ export interface components {
             name: string;
             subjectGroups: components["schemas"]["SchoolAcademicSubjectGroupSnapshot"][];
         };
+        SchoolAcademicScheduleSnapshot: {
+            /** Format: int32 */
+            dayOfWeek: number;
+            /** @example 10:00 */
+            endTime: string;
+            place?: string | null;
+            /** @example 08:00 */
+            startTime: string;
+        };
+        SchoolAcademicSlotSnapshot: {
+            /** @example 07:40 */
+            endTime: string;
+            isLesson: boolean;
+            name: string;
+            /** Format: int32 */
+            order: number;
+            /** @example 07:00 */
+            startTime: string;
+        };
         SchoolAcademicSnapshot: {
             academicYear?: components["schemas"]["SchoolAcademicYearSnapshot"] | null;
+            achievements?: components["schemas"]["SchoolAcademicAchievementSnapshot"][];
+            calendar?: components["schemas"]["SchoolAcademicCalendarEntrySnapshot"][];
             /** Format: int64 */
             classroomCount: number;
             classrooms: string[];
@@ -2506,6 +3290,7 @@ export interface components {
             primaryCurriculumName?: string | null;
             /** Format: int64 */
             subjectCount: number;
+            timetable?: components["schemas"]["SchoolAcademicTimetableSnapshot"][];
         };
         SchoolAcademicSubjectGroupSnapshot: {
             label?: string | null;
@@ -2514,6 +3299,10 @@ export interface components {
         SchoolAcademicSubjectSnapshot: {
             code?: string | null;
             name: string;
+        };
+        SchoolAcademicTimetableSnapshot: {
+            classroomName: string;
+            days: components["schemas"]["SchoolAcademicDaySnapshot"][];
         };
         SchoolAcademicYearSnapshot: {
             name: string;
@@ -2528,6 +3317,8 @@ export interface components {
             street: string;
             village: string;
         };
+        /** @enum {string} */
+        SchoolBuilding: "MOSQUE" | "CLASSROOMS" | "LABORATORY" | "CLINIC" | "LIBRARY" | "OFFICE" | "FIELD" | "CANTEEN";
         SchoolEmployeeSnapshot: {
             leadership: components["schemas"]["SchoolLeadershipMemberDto"][];
             /** Format: int64 */
@@ -2569,6 +3360,8 @@ export interface components {
             /** Format: date-time */
             syncedAt: string;
         };
+        /** @enum {string} */
+        SchoolOutfit: "WHITE_BROWN" | "BLUE_GOLD" | "LOGO_BATIK" | "SCOUT" | "BLAZER" | "SPORTS";
         SchoolProfileAboutDto: {
             accreditation?: components["schemas"]["SchoolProfileAccreditationDto"] | null;
             history?: string | null;
@@ -2586,11 +3379,41 @@ export interface components {
             /** Format: int32 */
             year?: number | null;
         };
+        SchoolProfileDayActivityDto: {
+            /** @example 07:00 */
+            startTime: string;
+            text: string;
+            title: string;
+        };
+        SchoolProfileDownloadDto: {
+            description?: string;
+            /** Format: uuid */
+            fileId: string;
+            title: string;
+        };
         SchoolProfileEditorialDto: {
             about: components["schemas"]["SchoolProfileAboutDto"];
+            dayActivities?: components["schemas"]["SchoolProfileDayActivityDto"][];
+            downloads?: components["schemas"]["SchoolProfileDownloadDto"][];
+            facilities?: components["schemas"]["SchoolProfileFacilityDto"][];
             gravityPills?: string[];
             hero: components["schemas"]["SchoolProfileHeroDto"];
             highlights?: components["schemas"]["SchoolProfileHighlightDto"][];
+            letters?: components["schemas"]["SchoolProfileLetterDto"][];
+            milestones?: components["schemas"]["SchoolProfileMilestoneDto"][];
+            organizations?: components["schemas"]["SchoolProfileOrganizationDto"][];
+            pillars?: components["schemas"]["SchoolProfileTitledTextDto"][];
+            safetyGuides?: components["schemas"]["SchoolProfileSafetyGuidesDto"];
+            structure?: components["schemas"]["SchoolProfileStructureDto"];
+            supportWays?: components["schemas"]["SchoolProfileTitledTextDto"][];
+            uniforms?: components["schemas"]["SchoolProfileUniformDto"][];
+            video?: components["schemas"]["SchoolProfileVideoDto"] | null;
+            visit?: components["schemas"]["SchoolProfileVisitDto"] | null;
+        };
+        SchoolProfileFacilityDto: {
+            building: components["schemas"]["SchoolBuilding"];
+            name: string;
+            text: string;
         };
         SchoolProfileHeroDto: {
             description: string;
@@ -2611,6 +3434,74 @@ export interface components {
             description: string;
             title: string;
         };
+        SchoolProfileLetterDto: {
+            name: string;
+            needs: string[];
+        };
+        SchoolProfileMilestoneDto: {
+            text: string;
+            title: string;
+            year: string;
+        };
+        SchoolProfileNeedDto: {
+            label: string;
+            roleId: string;
+        };
+        SchoolProfileOrganizationDto: {
+            name: string;
+            text: string;
+        };
+        SchoolProfileRoleDto: {
+            duty: string;
+            id: string;
+            /** Format: int32 */
+            level: number;
+            name: string;
+        };
+        SchoolProfileSafetyGuidesDto: {
+            /** @default [] */
+            parent: string[];
+            /** @default [] */
+            victim: string[];
+            /** @default [] */
+            witness: string[];
+        };
+        SchoolProfileStructureDto: {
+            needs?: components["schemas"]["SchoolProfileNeedDto"][];
+            roles?: components["schemas"]["SchoolProfileRoleDto"][];
+        };
+        SchoolProfileTitledTextDto: {
+            text: string;
+            title: string;
+        };
+        SchoolProfileUniformDto: {
+            /** Format: int32 */
+            dayOfWeek: number;
+            outfit: components["schemas"]["SchoolOutfit"];
+        };
+        SchoolProfileVideoDto: {
+            title: string;
+            /** @example dQw4w9WgXcQ */
+            videoId: string;
+        };
+        SchoolProfileVisitDto: {
+            /**
+             * @example [
+             *       1,
+             *       3
+             *     ]
+             */
+            days: number[];
+            /** Format: int32 */
+            maxPeople: number;
+            /**
+             * @example [
+             *       "08:00",
+             *       "13:00"
+             *     ]
+             */
+            times: string[];
+        };
         SchoolSocialMediaSnapshot: {
             baseUrl: string;
             name: string;
@@ -2629,6 +3520,26 @@ export interface components {
         };
         /** @enum {string} */
         SortOrder: "asc" | "desc";
+        StoryAdminDto: components["schemas"]["PublicationDto"] & {
+            body: string;
+            detail: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["StoryKind"];
+            name: string;
+        };
+        StoryDto: {
+            body: string;
+            detail: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["StoryKind"];
+            name: string;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        /** @enum {string} */
+        StoryKind: "STUDENT" | "PARENT" | "ALUMNI";
         UpdateAgendaInput: {
             /** Format: uuid */
             coverFileId?: string | null;
@@ -2665,6 +3576,11 @@ export interface components {
             isActive?: boolean | null;
             name?: string | null;
             slug?: string | null;
+        };
+        UpdateEmployeeMessageRequest: {
+            message: string;
+            /** Format: int32 */
+            version: number;
         };
         UpdateHomepageSectionInput: {
             /** Format: int32 */
@@ -2712,8 +3628,28 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        UpdateStoryRequest: {
+            body?: string | null;
+            detail?: string | null;
+            kind?: components["schemas"]["StoryKind"] | null;
+            name?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
         UpdateTagInput: {
             name: string;
+        };
+        UpdateWorkRequest: {
+            body?: string | null;
+            className?: string | null;
+            imageAltText?: string | null;
+            /** Format: uuid */
+            imageFileId?: string | null;
+            kind?: components["schemas"]["WorkKind"] | null;
+            studentName?: string | null;
+            title?: string | null;
+            /** Format: int32 */
+            version: number;
         };
         UploadFileForm: {
             /** Format: binary */
@@ -2723,6 +3659,33 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        WorkAdminDto: components["schemas"]["PublicationDto"] & {
+            body?: string | null;
+            className: string;
+            /** Format: uuid */
+            id: string;
+            imageAltText?: string | null;
+            /** Format: uuid */
+            imageFileId?: string | null;
+            kind: components["schemas"]["WorkKind"];
+            studentName: string;
+            title: string;
+        };
+        WorkDto: {
+            body?: string | null;
+            className: string;
+            /** Format: uuid */
+            id: string;
+            imageAltText?: string | null;
+            imageUrl?: string | null;
+            kind: components["schemas"]["WorkKind"];
+            /** Format: date-time */
+            publishedAt: string;
+            studentName: string;
+            title: string;
+        };
+        /** @enum {string} */
+        WorkKind: "POEM" | "CALLIGRAPHY" | "SHORT_STORY" | "SCIENCE_PROJECT" | "DRAWING" | "BOOK_REVIEW";
     };
     responses: {
         /** @description The request is wrong by itself */
@@ -3603,6 +4566,285 @@ export interface operations {
             422: components["responses"]["InvalidBody"];
         };
     };
+    handle_list_employee_messages: {
+        parameters: {
+            query?: {
+                includeDeleted?: boolean;
+                limit?: number;
+                page?: number;
+                status?: components["schemas"]["ContentStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_create_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEmployeeMessageRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_get_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_delete_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Employee message deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_update_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEmployeeMessageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_archive_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_publish_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishContentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_restore_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_unpublish_employee_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EmployeeMessageAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_list_message_employees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_MessageEmployeeDto"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
     handle_list_sections: {
         parameters: {
             query?: never;
@@ -4346,6 +5588,25 @@ export interface operations {
             422: components["responses"]["InvalidBody"];
         };
     };
+    handle_get_public_admission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PublicAdmissionDto"];
+                };
+            };
+        };
+    };
     handle_list_public_agendas: {
         parameters: {
             query?: {
@@ -4461,6 +5722,25 @@ export interface operations {
             };
         };
     };
+    handle_list_public_employee_messages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_EmployeeMessageDto"];
+                };
+            };
+        };
+    };
     handle_get_public_homepage: {
         parameters: {
             query?: never;
@@ -4476,6 +5756,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_HomepageResponseDto"];
+                };
+            };
+        };
+    };
+    handle_list_public_library_titles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_LibraryTitle"];
                 };
             };
         };
@@ -4679,6 +5978,31 @@ export interface operations {
             503: components["responses"]["Unavailable"];
         };
     };
+    handle_get_prayer_month: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: number;
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PrayerMonthDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
     handle_get_public_profile: {
         parameters: {
             query?: never;
@@ -4739,6 +6063,30 @@ export interface operations {
             };
         };
     };
+    handle_list_public_stories: {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["StoryKind"];
+                limit?: number;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KindListResponse_StoryDto_StoryKind"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
     handle_list_public_tags: {
         parameters: {
             query?: never;
@@ -4756,6 +6104,30 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_PostTagDto"];
                 };
             };
+        };
+    };
+    handle_list_public_works: {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["WorkKind"];
+                limit?: number;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KindListResponse_WorkDto_WorkKind"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
         };
     };
     handle_get_admin_profile: {
@@ -4781,7 +6153,10 @@ export interface operations {
     };
     handle_discard_draft: {
         parameters: {
-            query?: never;
+            query?: {
+                draftUpdatedAt?: string;
+                publishedAt?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4796,13 +6171,18 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_AdminSchoolProfileDto"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_save_draft: {
         parameters: {
-            query?: never;
+            query?: {
+                draftUpdatedAt?: string;
+                publishedAt?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4824,6 +6204,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
         };
@@ -4884,7 +6265,10 @@ export interface operations {
     };
     handle_publish_profile: {
         parameters: {
-            query?: never;
+            query?: {
+                draftUpdatedAt?: string;
+                publishedAt?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4903,6 +6287,264 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    handle_list_stories: {
+        parameters: {
+            query?: {
+                includeDeleted?: boolean;
+                kind?: components["schemas"]["StoryKind"];
+                limit?: number;
+                page?: number;
+                status?: components["schemas"]["ContentStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_create_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_get_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_delete_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Story deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_update_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_archive_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_publish_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishContentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_restore_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_unpublish_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
     handle_list_tags: {
@@ -5009,6 +6651,264 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_list_works: {
+        parameters: {
+            query?: {
+                includeDeleted?: boolean;
+                kind?: components["schemas"]["WorkKind"];
+                limit?: number;
+                page?: number;
+                status?: components["schemas"]["ContentStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_create_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_get_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_delete_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Work deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_update_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_archive_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_publish_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishContentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_restore_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    handle_unpublish_work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkAdminDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
         };

@@ -199,13 +199,6 @@ pub(crate) fn normalize_meta_path(raw: Option<&str>) -> String {
     }
 }
 
-pub(crate) fn is_static_portal_path(path: &str) -> bool {
-    matches!(
-        path,
-        "/" | "/berita" | "/artikel" | "/pengumuman" | "/agenda" | "/galeri"
-    )
-}
-
 pub(crate) fn default_site_meta(base_url: &str, normalized_path: &str) -> PageMetaDto {
     PageMetaDto {
         title: DEFAULT_SITE_NAME.to_owned(),

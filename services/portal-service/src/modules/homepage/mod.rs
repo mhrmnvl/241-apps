@@ -2,6 +2,7 @@ mod domain;
 mod html_builder;
 mod http;
 mod repo;
+mod static_pages;
 mod use_cases;
 
 use axum::Router;

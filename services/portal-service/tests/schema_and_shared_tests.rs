@@ -21,7 +21,7 @@ use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::slug::{to_plain_summary, to_slug, to_unique_slug};
 use portal_service::shared::upload::{
     MAX_UPLOAD_BODY_BYTES, MAX_UPLOAD_BYTES, build_storage_key, extract_single_file,
-    inline_image_response, sanitize_image_mime, validate_portal_upload,
+    inline_media_response, sanitize_media_mime, validate_portal_upload,
 };
 use portal_service::shared::visibility::{
     AppKey, ContentStatus, MediaUsageKind, MediaVariant, PUBLIC_MEDIA_PATH, PostType,
@@ -343,13 +343,13 @@ async fn upload_validator_checks_magic_bytes_gif_pdf_size_and_traversal() -> Tes
     assert!(!custom_key.contains(".."));
     assert_eq!(custom_key.matches('/').count(), 3);
 
-    assert_eq!(sanitize_image_mime("image/png; charset=utf-8"), "image/png");
+    assert_eq!(sanitize_media_mime("image/png; charset=utf-8"), "image/png");
     assert_eq!(
-        sanitize_image_mime("image/svg+xml"),
+        sanitize_media_mime("image/svg+xml"),
         "application/octet-stream"
     );
 
-    let resp = inline_image_response(vec![1, 2, 3, 4], "image/svg+xml");
+    let resp = inline_media_response(vec![1, 2, 3, 4], "image/svg+xml");
     assert_eq!(resp.status(), StatusCode::OK);
     assert_eq!(
         resp.headers()

@@ -70,10 +70,14 @@ pub async fn upload_portal_file(
         }
     };
 
-    let url = state
-        .s3_presign_cfg
-        .presign_get(&row.storage_key, Timestamp::now())?;
+    let url = presign_row(state, &row, Timestamp::now())?;
     Ok(to_response_dto(row, url))
+}
+
+fn presign_row(state: &PortalState, row: &FileRow, now: Timestamp) -> Result<String, AppError> {
+    state
+        .s3_presign_cfg
+        .presign_file(&row.storage_key, &row.mime_type, &row.original_name, now)
 }
 
 pub(crate) async fn list_files(
@@ -83,7 +87,7 @@ pub(crate) async fn list_files(
     let now = Timestamp::now();
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let url = state.s3_presign_cfg.presign_get(&row.storage_key, now)?;
+        let url = presign_row(state, &row, now)?;
         out.push(to_response_dto(row, url));
     }
     Ok(out)
@@ -121,14 +125,26 @@ fn dedupe_uuids(ids: &[Uuid]) -> Vec<Uuid> {
     ids.iter().copied().filter(|id| seen.insert(*id)).collect()
 }
 
-fn validate_image_mimes(unique: &[Uuid], found_rows: Vec<(Uuid, String)>) -> Result<(), AppError> {
-    let found: HashMap<Uuid, String> = found_rows.into_iter().collect();
-    for id in unique {
+async fn assert_active_files_of_type_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    ids: &[Uuid],
+    is_allowed: fn(&str) -> bool,
+    allowed: &[&str],
+) -> Result<(), AppError> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let unique = dedupe_uuids(ids);
+    let found: HashMap<Uuid, String> = repo::lock_active_file_mimes_tx(tx, &unique)
+        .await?
+        .into_iter()
+        .collect();
+    for id in &unique {
         let Some(mime) = found.get(id) else {
             return Err(AppError::bad_request("FILE_NOT_FOUND"));
         };
-        if !is_allowed_image_mime(mime) {
-            return Err(invalid_file_type(&["JPG", "PNG", "WebP", "GIF"]));
+        if !is_allowed(mime) {
+            return Err(invalid_file_type(allowed));
         }
     }
     Ok(())
@@ -138,12 +154,15 @@ pub async fn assert_active_image_files_tx(
     tx: &mut Transaction<'_, Postgres>,
     ids: &[Uuid],
 ) -> Result<(), AppError> {
-    if ids.is_empty() {
-        return Ok(());
-    }
-    let unique = dedupe_uuids(ids);
-    let rows = repo::lock_active_file_mimes_tx(tx, &unique).await?;
-    validate_image_mimes(&unique, rows)
+    let allowed = ["JPG", "PNG", "WebP", "GIF"];
+    assert_active_files_of_type_tx(tx, ids, is_allowed_image_mime, &allowed).await
+}
+
+pub async fn assert_active_pdf_files_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    ids: &[Uuid],
+) -> Result<(), AppError> {
+    assert_active_files_of_type_tx(tx, ids, |mime| mime == "application/pdf", &["PDF"]).await
 }
 
 pub async fn assert_active_file_tx(

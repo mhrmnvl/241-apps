@@ -1004,6 +1004,7 @@ export interface components {
         };
         ApiResponse_Vec_EmployeeDirectoryDto: {
             data: {
+                categoryCodes: string[];
                 /** Format: uuid */
                 id: string;
                 nip?: string | null;
@@ -1241,6 +1242,7 @@ export interface components {
             type: components["schemas"]["SalaryComponentType"];
         };
         EmployeeDirectoryDto: {
+            categoryCodes: string[];
             /** Format: uuid */
             id: string;
             nip?: string | null;

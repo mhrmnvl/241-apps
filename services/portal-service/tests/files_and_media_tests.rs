@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -35,6 +37,9 @@ use portal_service::shared::upload::{MAX_UPLOAD_BODY_BYTES, MAX_UPLOAD_BYTES};
 use portal_service::shared::visibility::AppKey;
 use portal_service::state::{PortalState, S3PresignConfig};
 use service_kit::profiles::{NameProfile, ProfileBatchClient, ProfileLookup};
+
+#[path = "files_and_media_tests/pdf_names.rs"]
+mod pdf_names;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -210,6 +215,9 @@ fn build_state(
         storage,
         s3_presign_cfg: S3PresignConfig::from_portal_config(&cfg),
         profile_lookup,
+        employee_directory: common::no_employees(),
+        admission_info: common::no_admission(),
+        library_shelf: common::no_library(),
         school_snapshot,
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
@@ -1271,38 +1279,15 @@ async fn delete_file_vs_concurrent_attach_is_linearizable(pool: PgPool) -> TestR
         );
         let (del_res, draft_res) = tokio::join!(del_fut, draft_fut);
         let (del_st, del_body) = del_res?;
-        let (draft_st, _) = draft_res?;
+        let (draft_st, draft_body) = draft_res?;
         if draft_st == StatusCode::OK {
             assert_eq!(del_body["code"], "FILE_IN_USE");
             assert_file_race_invariant(&pool, &storage, file_id, &key, true, del_st).await?;
-            let (st_clr, _) = send_json_body(
-                &app,
-                Method::PUT,
-                "/portal/school-profile/draft",
-                "tok-files",
-                json!({
-                    "hero": {
-                        "headline": "Madrasah",
-                        "description": "Deskripsi",
-                        "primaryCtaLabel": "Daftar",
-                        "primaryCtaUrl": "/daftar",
-                        "slides": []
-                    },
-                    "about": {
-                        "principalGreetingTitle": "Sambutan",
-                        "principalGreetingBody": "Assalamu'alaikum",
-                        "principalPhotoFileId": null,
-                        "history": null,
-                        "vision": "Visi",
-                        "missions": ["Misi 1"],
-                        "serviceHours": "07.00 - 15.00",
-                        "accreditation": { "grade": "A", "certificateNumber": null, "year": 2025 }
-                    },
-                    "highlights": [{ "title": "H1", "description": "D1" }],
-                    "gravityPills": ["Tahfidz"]
-                }),
-            )
-            .await?;
+            let seen = draft_body["data"]["draftUpdatedAt"]
+                .as_str()
+                .ok_or("no draft")?;
+            let clear_uri = format!("/portal/school-profile/discard?draftUpdatedAt={seen}");
+            let (st_clr, _) = send_req(&app, Method::POST, &clear_uri, Some("tok-files")).await?;
             assert_eq!(st_clr, StatusCode::OK);
         } else {
             assert_eq!(draft_st, StatusCode::BAD_REQUEST);

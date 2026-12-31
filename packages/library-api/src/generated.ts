@@ -340,6 +340,22 @@ export interface paths {
         patch: operations["handle_update_policy"];
         trace?: never;
     };
+    "/library/public-titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_public_titles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/library/references/borrowers": {
         parameters: {
             query?: never;
@@ -813,6 +829,17 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_PublicTitleDto: {
+            data: {
+                author: string;
+                available: boolean;
+                category: string;
+                title: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_SemesterRef: {
             data: {
                 academicYearName?: string | null;
@@ -1218,6 +1245,12 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
+        };
+        PublicTitleDto: {
+            author: string;
+            available: boolean;
+            category: string;
+            title: string;
         };
         ReturnByCodeInput: {
             copyCode: string;
@@ -2043,6 +2076,26 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_list_public_titles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_PublicTitleDto"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
         };
     };
     handle_search_borrowers: {

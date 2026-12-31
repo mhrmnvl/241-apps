@@ -4,11 +4,11 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::super::domain::{
-    AgendaAdminDto, AgendaVersionInput, PublishAgendaInput, to_admin_dto, validate_schedule_time,
-    validate_version,
+    AgendaAdminDto, AgendaVersionInput, PublishAgendaInput, to_admin_dto, validate_version,
 };
 use super::super::repo::lifecycle_commands;
 use super::admin::{lock_and_check_version_tx, version_conflict};
+use crate::shared::content::schedule::validate_schedule_time;
 use crate::state::PortalState;
 
 pub(crate) async fn publish_agenda(

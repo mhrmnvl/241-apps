@@ -10,8 +10,8 @@ use service_kit::middleware::{
 };
 
 use crate::modules::{
-    agenda, files, gallery, homepage, media, pages, posts, prayer_calendar, school_profile,
-    taxonomy,
+    agenda, employee_messages, files, gallery, homepage, media, other_apps, pages, posts,
+    prayer_calendar, school_profile, stories, taxonomy, works,
 };
 use crate::shared::upload::MAX_UPLOAD_BODY_BYTES;
 use crate::state::PortalState;
@@ -55,7 +55,11 @@ pub fn build_router(state: PortalState) -> Router {
         .merge(pages::router())
         .merge(school_profile::router())
         .merge(prayer_calendar::router())
-        .merge(homepage::router());
+        .merge(homepage::router())
+        .merge(employee_messages::router())
+        .merge(stories::router())
+        .merge(works::router())
+        .merge(other_apps::router());
     let upload_routes = Router::new()
         .merge(files::upload_router())
         .merge(school_profile::upload_router());

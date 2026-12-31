@@ -1,12 +1,9 @@
 use jiff::Timestamp;
-use serde_json::Value;
 use service_kit::error::AppError;
-use sqlx::{Executor, FromRow, PgPool, Postgres};
+use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use super::super::domain::{
-    MediaUsageOwnerDto, MediaUsageOwnerType, PortalMediaFileRecord, parse_usage_kind,
-};
+use super::super::domain::PortalMediaFileRecord;
 
 #[derive(FromRow)]
 struct MediaFileDbRow {
@@ -17,37 +14,6 @@ struct MediaFileDbRow {
     size_bytes: i32,
     storage_key: String,
     created_at: jiff_sqlx::Timestamp,
-}
-
-#[derive(FromRow)]
-struct UsageDbRow {
-    kind: String,
-    post_id: Option<Uuid>,
-    agenda_id: Option<Uuid>,
-    album_id: Option<Uuid>,
-    page_id: Option<Uuid>,
-    profile_id: Option<Uuid>,
-    owner_title: String,
-    is_public: bool,
-}
-
-fn resolve_owner_ref(row: &UsageDbRow) -> Result<(MediaUsageOwnerType, Uuid), AppError> {
-    if let Some(id) = row.post_id {
-        return Ok((MediaUsageOwnerType::Post, id));
-    }
-    if let Some(id) = row.agenda_id {
-        return Ok((MediaUsageOwnerType::Agenda, id));
-    }
-    if let Some(id) = row.album_id {
-        return Ok((MediaUsageOwnerType::Album, id));
-    }
-    if let Some(id) = row.page_id {
-        return Ok((MediaUsageOwnerType::Page, id));
-    }
-    if let Some(id) = row.profile_id {
-        return Ok((MediaUsageOwnerType::Profile, id));
-    }
-    Err(AppError::internal("media usage row has no owner"))
 }
 
 pub(crate) async fn list_portal_media_files(
@@ -86,13 +52,20 @@ pub(crate) async fn active_file_exists(pool: &PgPool, file_id: Uuid) -> Result<b
     Ok(exists)
 }
 
-pub(crate) async fn find_public_media_storage_key(
+#[derive(sqlx::FromRow)]
+pub(crate) struct PublicMediaFile {
+    pub storage_key: String,
+    pub mime_type: String,
+    pub original_name: String,
+}
+
+pub(crate) async fn find_public_media_file(
     pool: &PgPool,
     file_id: Uuid,
     now: Timestamp,
-) -> Result<Option<String>, AppError> {
-    let key: Option<String> = sqlx::query_scalar(
-        "SELECT f.storage_key
+) -> Result<Option<PublicMediaFile>, AppError> {
+    let file = sqlx::query_as(
+        "SELECT f.storage_key, f.mime_type, f.original_name
          FROM files f
          WHERE f.id = $1
            AND f.deleted_at IS NULL
@@ -112,81 +85,16 @@ pub(crate) async fn find_public_media_storage_key(
                  OR (pg.id IS NOT NULL AND pg.deleted_at IS NULL AND pg.status IN ('SCHEDULED', 'PUBLISHED') AND pg.published_at IS NOT NULL AND pg.published_at <= $2)
                  OR (sp.id IS NOT NULL AND sp.published IS NOT NULL)
                )
+             UNION ALL
+             SELECT 1
+             FROM portal_works w
+             WHERE w.image_file_id = f.id
+               AND w.deleted_at IS NULL AND w.status IN ('SCHEDULED', 'PUBLISHED') AND w.published_at <= $2
            )",
     )
     .bind(file_id)
     .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(pool)
     .await?;
-    Ok(key)
-}
-
-pub(crate) async fn find_usage_owners<'e, E>(
-    executor: E,
-    file_id: Uuid,
-    now: Timestamp,
-) -> Result<Vec<MediaUsageOwnerDto>, AppError>
-where
-    E: Executor<'e, Database = Postgres>,
-{
-    let rows: Vec<UsageDbRow> = sqlx::query_as(
-        "SELECT
-           mu.kind,
-           mu.post_id,
-           mu.agenda_id,
-           mu.album_id,
-           mu.page_id,
-           mu.profile_id,
-           COALESCE(
-             p.title,
-             ag.title,
-             al.title,
-             pg.title,
-             ''
-           ) AS owner_title,
-           (
-             COALESCE(p.id IS NOT NULL AND p.deleted_at IS NULL AND p.status IN ('SCHEDULED', 'PUBLISHED') AND p.published_at IS NOT NULL AND p.published_at <= $2, FALSE)
-             OR COALESCE(ag.id IS NOT NULL AND ag.deleted_at IS NULL AND ag.status IN ('SCHEDULED', 'PUBLISHED') AND ag.published_at IS NOT NULL AND ag.published_at <= $2, FALSE)
-             OR COALESCE(al.id IS NOT NULL AND al.deleted_at IS NULL AND al.status IN ('SCHEDULED', 'PUBLISHED') AND al.published_at IS NOT NULL AND al.published_at <= $2, FALSE)
-             OR COALESCE(pg.id IS NOT NULL AND pg.deleted_at IS NULL AND pg.status IN ('SCHEDULED', 'PUBLISHED') AND pg.published_at IS NOT NULL AND pg.published_at <= $2, FALSE)
-             OR COALESCE(sp.id IS NOT NULL AND sp.published IS NOT NULL, FALSE)
-           ) AS is_public
-         FROM portal_media_usages mu
-         LEFT JOIN portal_posts p ON p.id = mu.post_id
-         LEFT JOIN portal_agenda_entries ag ON ag.id = mu.agenda_id
-         LEFT JOIN portal_gallery_albums al ON al.id = mu.album_id
-         LEFT JOIN portal_pages pg ON pg.id = mu.page_id
-         LEFT JOIN portal_school_profiles sp ON sp.id = mu.profile_id
-         WHERE mu.file_id = $1
-         ORDER BY mu.created_at ASC, mu.id ASC",
-    )
-    .bind(file_id)
-    .bind(jiff_sqlx::Timestamp::from(now))
-    .fetch_all(executor)
-    .await?;
-
-    let mut out = Vec::with_capacity(rows.len());
-    for row in rows {
-        let kind = parse_usage_kind(&row.kind)?;
-        let (owner_type, owner_id) = resolve_owner_ref(&row)?;
-        out.push(MediaUsageOwnerDto {
-            kind,
-            owner_type,
-            owner_id,
-            title: row.owner_title,
-            is_public: row.is_public,
-        });
-    }
-    Ok(out)
-}
-
-pub(crate) async fn find_profile_drafts<'e, E>(executor: E) -> Result<Vec<Value>, AppError>
-where
-    E: Executor<'e, Database = Postgres>,
-{
-    let drafts: Vec<Value> =
-        sqlx::query_scalar("SELECT draft FROM portal_school_profiles WHERE draft IS NOT NULL")
-            .fetch_all(executor)
-            .await?;
-    Ok(drafts)
+    Ok(file)
 }

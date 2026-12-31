@@ -8,6 +8,4 @@ pub(crate) use inputs::{
 };
 pub(crate) use models::{AgendaAdminDto, AgendaRecord, AgendaScope, to_admin_dto, to_summary_dto};
 pub use models::{AgendaMetaRecord, AgendaSummaryDto};
-pub(crate) use validation::{
-    apply_patch, validate_schedule_time, validate_time_range, validate_version,
-};
+pub(crate) use validation::{apply_patch, validate_time_range, validate_version};

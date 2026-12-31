@@ -518,6 +518,10 @@
       "app": "portal",
       "label": "Kategori Berita"
     },
+    "portal-employee-messages": {
+      "app": "portal",
+      "label": "Pesan Guru"
+    },
     "portal-pages": {
       "app": "portal",
       "label": "Halaman Portal"
@@ -530,9 +534,17 @@
       "app": "portal",
       "label": "Pengaturan Portal"
     },
+    "portal-stories": {
+      "app": "portal",
+      "label": "Cerita Warga"
+    },
     "portal-tags": {
       "app": "portal",
       "label": "Tag Berita"
+    },
+    "portal-works": {
+      "app": "portal",
+      "label": "Mading Siswa"
     },
     "positions": {
       "app": "employee",

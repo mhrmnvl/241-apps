@@ -1,3 +1,4 @@
+pub(crate) mod content;
 pub(crate) mod error;
 pub mod html_sanitizer;
 pub mod public_cache;

@@ -1,30 +1,31 @@
 use serde::de::Deserializer;
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::{ImageRef, trim_text, validate_image_ref, validate_lines};
 use service_kit::error::AppError;
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct HeroSchoolPhoto {
+pub(crate) struct HeroSchoolPhoto {
     pub image: ImageRef,
     pub alt: String,
     pub caption: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct HeroStudyPhoto {
+pub(crate) struct HeroStudyPhoto {
     pub image: ImageRef,
     pub alt: String,
     pub title: String,
     pub tag: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct HeroSection {
+pub(crate) struct HeroSection {
     pub eyebrow: String,
     pub title_lines: Vec<String>,
     pub description: String,
@@ -57,18 +58,18 @@ impl HeroSection {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct LifePhoto {
+pub(crate) struct LifePhoto {
     pub image: ImageRef,
     pub alt: String,
     pub title: String,
     pub caption: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct LifeSection {
+pub(crate) struct LifeSection {
     pub label: String,
     pub title_lines: Vec<String>,
     pub description: String,

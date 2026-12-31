@@ -1,21 +1,22 @@
 use serde::{Deserialize, Serialize};
 use service_kit::error::AppError;
+use utoipa::ToSchema;
 
 use super::hero_life::deserialize_required_nullable_string;
 use super::{ImageRef, trim_nullable, trim_text, validate_image_ref, validate_len_bounds};
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct InfoPoster {
+pub(crate) struct InfoPoster {
     pub image: ImageRef,
     pub alt: String,
     #[serde(deserialize_with = "deserialize_required_nullable_string")]
     pub caption: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct InfoSection {
+pub(crate) struct InfoSection {
     pub title: String,
     pub description: String,
     pub posters: Vec<InfoPoster>,
@@ -39,16 +40,16 @@ impl InfoSection {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct StepItem {
+pub(crate) struct StepItem {
     pub title: String,
     pub description: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct StepsSection {
+pub(crate) struct StepsSection {
     pub title: String,
     pub description: String,
     pub items: Vec<StepItem>,
@@ -68,16 +69,16 @@ impl StepsSection {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct FaqItem {
+pub(crate) struct FaqItem {
     pub question: String,
     pub answer: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct FaqSection {
+pub(crate) struct FaqSection {
     pub title: String,
     pub description: String,
     pub items: Vec<FaqItem>,

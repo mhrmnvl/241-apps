@@ -5,7 +5,7 @@ use std::time::Duration;
 use jiff::Timestamp;
 use portal_service::app::build_router;
 use portal_service::config::{DEFAULT_PORT, PortalConfig};
-use portal_service::modules::{agenda, gallery, posts};
+use portal_service::modules::{agenda, employee_messages, gallery, posts, stories, works};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::PortalState;
 use service_kit::error::AppError;
@@ -87,6 +87,18 @@ async fn normalize_tick(pool: &PgPool, public_cache: &PublicCache) {
         .saturating_add(collect_normalized(
             "galeri",
             gallery::normalize_due_scheduled(pool, now).await,
+        ))
+        .saturating_add(collect_normalized(
+            "stories",
+            stories::normalize_due_scheduled(pool, now).await,
+        ))
+        .saturating_add(collect_normalized(
+            "works",
+            works::normalize_due_scheduled(pool, now).await,
+        ))
+        .saturating_add(collect_normalized(
+            "employee messages",
+            employee_messages::normalize_due_scheduled(pool, now).await,
         ));
     if updated > 0 {
         public_cache.invalidate().await;

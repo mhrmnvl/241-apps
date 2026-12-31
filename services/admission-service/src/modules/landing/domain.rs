@@ -9,8 +9,11 @@ use super::schemas::collect_image_ids;
 
 pub(super) const UNUSED_IMAGE_MIN_AGE_HOURS: i64 = 24;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum LandingSectionKey {
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum LandingSectionKey {
     Hero,
     Life,
     Info,

@@ -6,8 +6,8 @@ use crate::modules::catalog::domain::{
     AcquisitionSource, BookCategory, BookCopy, BookTitle, CopyCondition, CopyStatus, TitleSortBy,
 };
 use crate::modules::catalog::{
-    CreateCategoryInput, CreateCopyInput, CreateTitleInput, UpdateCategoryInput, UpdateCopyInput,
-    UpdateTitleInput,
+    CreateCategoryInput, CreateCopyInput, CreateTitleInput, PublicTitleDto, UpdateCategoryInput,
+    UpdateCopyInput, UpdateTitleInput,
 };
 use crate::modules::circulation::domain::{
     BookLoan, FineReason, FineStatus, LoanFine, LoanSettlement, LoanSortBy, LoanStatus,
@@ -37,6 +37,7 @@ use crate::modules::references::http::BorrowerSearchItem;
         crate::modules::catalog::http::title_handlers::handle_create_title,
         crate::modules::catalog::http::title_handlers::handle_update_title,
         crate::modules::catalog::http::title_handlers::handle_delete_title,
+        crate::modules::catalog::http::public_handlers::handle_list_public_titles,
         crate::modules::catalog::http::copy_handlers::handle_list_copies,
         crate::modules::catalog::http::copy_handlers::handle_create_copy,
         crate::modules::catalog::http::copy_handlers::handle_find_copy_by_code,
@@ -75,6 +76,7 @@ use crate::modules::references::http::BorrowerSearchItem;
         BookTitle,
         CreateTitleInput,
         UpdateTitleInput,
+        PublicTitleDto,
         TitleSortBy,
         BookCopy,
         CopyCondition,

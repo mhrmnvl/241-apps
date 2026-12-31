@@ -7,11 +7,13 @@ use async_trait::async_trait;
 
 pub use client::HttpSchoolSnapshot;
 pub use models::{
-    SchoolAcademicExtracurricularSnapshot, SchoolAcademicGradeSnapshot, SchoolAcademicSnapshot,
-    SchoolAcademicSubjectGroupSnapshot, SchoolAcademicSubjectSnapshot, SchoolAcademicYearSnapshot,
-    SchoolAddressPartsSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
-    SchoolLeadershipMemberDto, SchoolLiveSnapshotDto, SchoolSnapshot, SchoolSocialMediaSnapshot,
-    SchoolStudentSnapshot,
+    SchoolAcademicAchievementSnapshot, SchoolAcademicCalendarEntrySnapshot, SchoolAcademicDay,
+    SchoolAcademicDaySnapshot, SchoolAcademicExtracurricularSnapshot, SchoolAcademicGradeSnapshot,
+    SchoolAcademicScheduleSnapshot, SchoolAcademicSlotSnapshot, SchoolAcademicSnapshot,
+    SchoolAcademicSubjectGroupSnapshot, SchoolAcademicSubjectSnapshot,
+    SchoolAcademicTimetableSnapshot, SchoolAcademicYearSnapshot, SchoolAddressPartsSnapshot,
+    SchoolEmployeeSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto,
+    SchoolLiveSnapshotDto, SchoolSnapshot, SchoolSocialMediaSnapshot, SchoolStudentSnapshot,
 };
 
 #[async_trait]

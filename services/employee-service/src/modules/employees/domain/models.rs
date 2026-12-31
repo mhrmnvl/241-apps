@@ -100,15 +100,6 @@ pub(crate) struct EmployeePublicSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct EmployeeDirectoryDto {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nip: Option<String>,
-    pub positions: Vec<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
 pub(crate) struct EmployeeRefDto {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -153,15 +144,6 @@ pub(crate) struct OfficialDto {
     pub name: String,
     pub title: String,
     pub nip: Option<String>,
-}
-
-#[derive(Debug, Clone)]
-pub(crate) struct PublicSummaryPositionRow {
-    pub employee_id: Uuid,
-    pub user_id: Uuid,
-    pub position_name: String,
-    pub is_principal: bool,
-    pub category_code: String,
 }
 
 pub(crate) fn attach_profile(record: EmployeeRecord, profile: Option<FullProfile>) -> EmployeeDto {

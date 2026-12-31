@@ -7,7 +7,8 @@ use tokio::sync::Mutex;
 use tokio::task::spawn_blocking;
 
 use super::domain::{
-    HijriMonthDto, Place, PrayerCalendarDto, hijri_months, prayer_place, unavailable,
+    HijriMonthDto, Place, PrayerCalendarDto, PrayerMonthDto, hijri_months, listed_month,
+    prayer_month, prayer_place, unavailable,
 };
 use crate::state::PortalState;
 
@@ -38,17 +39,7 @@ pub(crate) async fn get_public_calendar(
     state
         .public_cache
         .get_or_load(format!("public:prayer-calendar:{today}"), || async {
-            let place = state
-                .school_snapshot
-                .get_snapshot()
-                .await
-                .identity
-                .and_then(|identity| {
-                    Some(Place {
-                        latitude: identity.latitude?,
-                        longitude: identity.longitude?,
-                    })
-                });
+            let place = school_place(state).await;
             let hijri_months = months_of_day.get(today).await?;
             let tz = state.tz.clone();
             let prayer = match place {
@@ -61,6 +52,30 @@ pub(crate) async fn get_public_calendar(
             })
         })
         .await
+}
+
+pub(crate) async fn get_public_month(
+    state: &PortalState,
+    year: i16,
+    month: i8,
+) -> Result<PrayerMonthDto, AppError> {
+    let first = listed_month(year, month, today_jakarta(&state.tz))?;
+    state
+        .public_cache
+        .get_or_load(format!("public:prayer-month:{first}"), || async {
+            let place = school_place(state).await.ok_or_else(unavailable)?;
+            let tz = state.tz.clone();
+            compute(move || prayer_month(place, first, &tz)).await
+        })
+        .await
+}
+
+async fn school_place(state: &PortalState) -> Option<Place> {
+    let identity = state.school_snapshot.get_snapshot().await.identity?;
+    Some(Place {
+        latitude: identity.latitude?,
+        longitude: identity.longitude?,
+    })
 }
 
 async fn compute<T: Send + 'static>(

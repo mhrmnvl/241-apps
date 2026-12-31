@@ -2320,6 +2320,9 @@
         "properties": {
           "data": {
             "properties": {
+              "defaults": {
+                "$ref": "#/components/schemas/LandingSectionsDto"
+              },
               "hasUnpublishedChanges": {
                 "type": "boolean"
               },
@@ -2331,11 +2334,12 @@
                 ]
               },
               "sections": {
-                "$ref": "#/components/schemas/LandingPublishedDto"
+                "$ref": "#/components/schemas/LandingDraftSectionsDto"
               }
             },
             "required": [
               "sections",
+              "defaults",
               "hasUnpublishedChanges"
             ],
             "type": "object"
@@ -2404,51 +2408,25 @@
       "ApiResponse_LandingPublishedDto": {
         "properties": {
           "data": {
-            "properties": {
-              "closing": {
-                "type": [
-                  "object",
-                  "null"
-                ]
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingSectionsDto"
               },
-              "faq": {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              },
-              "hero": {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              },
-              "info": {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              },
-              "life": {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              },
-              "steps": {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              },
-              "stories": {
-                "type": [
-                  "object",
-                  "null"
-                ]
+              {
+                "properties": {
+                  "defaultSections": {
+                    "items": {
+                      "$ref": "#/components/schemas/LandingSectionKey"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "defaultSections"
+                ],
+                "type": "object"
               }
-            },
-            "type": "object"
+            ]
           },
           "message": {
             "type": "string"
@@ -5054,6 +5032,18 @@
         ],
         "type": "object"
       },
+      "BuiltInSrcRef": {
+        "additionalProperties": false,
+        "properties": {
+          "src": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "src"
+        ],
+        "type": "object"
+      },
       "CancelDecisionRequest": {
         "properties": {
           "reason": {
@@ -5073,6 +5063,50 @@
         },
         "required": [
           "note"
+        ],
+        "type": "object"
+      },
+      "ClosingPhoto": {
+        "additionalProperties": false,
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageRef"
+          }
+        },
+        "required": [
+          "image",
+          "alt"
+        ],
+        "type": "object"
+      },
+      "ClosingSection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "photo": {
+            "$ref": "#/components/schemas/ClosingPhoto"
+          },
+          "registerLabel": {
+            "type": "string"
+          },
+          "requirementsLabel": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "registerLabel",
+          "requirementsLabel",
+          "photo"
         ],
         "type": "object"
       },
@@ -6170,6 +6204,45 @@
         ],
         "type": "object"
       },
+      "FaqItem": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ],
+        "type": "object"
+      },
+      "FaqSection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FaqItem"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "items"
+        ],
+        "type": "object"
+      },
       "FileSummaryDto": {
         "properties": {
           "filename": {
@@ -6396,6 +6469,168 @@
         ],
         "type": "object"
       },
+      "HeroSchoolPhoto": {
+        "additionalProperties": false,
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageRef"
+          }
+        },
+        "required": [
+          "image",
+          "alt",
+          "caption"
+        ],
+        "type": "object"
+      },
+      "HeroSection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "exploreLabel": {
+            "type": "string"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "guideLabel": {
+            "type": "string"
+          },
+          "photoNoteLines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "registerLabel": {
+            "type": "string"
+          },
+          "schoolPhoto": {
+            "$ref": "#/components/schemas/HeroSchoolPhoto"
+          },
+          "studyPhoto": {
+            "$ref": "#/components/schemas/HeroStudyPhoto"
+          },
+          "titleLines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "eyebrow",
+          "titleLines",
+          "description",
+          "registerLabel",
+          "guideLabel",
+          "exploreLabel",
+          "photoNoteLines",
+          "schoolPhoto",
+          "studyPhoto"
+        ],
+        "type": "object"
+      },
+      "HeroStudyPhoto": {
+        "additionalProperties": false,
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageRef"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "image",
+          "alt",
+          "title",
+          "tag"
+        ],
+        "type": "object"
+      },
+      "ImageIdRef": {
+        "additionalProperties": false,
+        "properties": {
+          "imageId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imageId"
+        ],
+        "type": "object"
+      },
+      "ImageRef": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ImageIdRef"
+          },
+          {
+            "$ref": "#/components/schemas/BuiltInSrcRef"
+          }
+        ]
+      },
+      "InfoPoster": {
+        "additionalProperties": false,
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageRef"
+          }
+        },
+        "required": [
+          "image",
+          "alt"
+        ],
+        "type": "object"
+      },
+      "InfoSection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "posters": {
+            "items": {
+              "$ref": "#/components/schemas/InfoPoster"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "posters"
+        ],
+        "type": "object"
+      },
       "InternalApplicationDto": {
         "properties": {
           "fullName": {
@@ -6522,6 +6757,9 @@
       },
       "LandingDraftOverviewDto": {
         "properties": {
+          "defaults": {
+            "$ref": "#/components/schemas/LandingSectionsDto"
+          },
           "hasUnpublishedChanges": {
             "type": "boolean"
           },
@@ -6533,13 +6771,89 @@
             ]
           },
           "sections": {
-            "$ref": "#/components/schemas/LandingPublishedDto"
+            "$ref": "#/components/schemas/LandingDraftSectionsDto"
           }
         },
         "required": [
           "sections",
+          "defaults",
           "hasUnpublishedChanges"
         ],
+        "type": "object"
+      },
+      "LandingDraftSectionsDto": {
+        "properties": {
+          "closing": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClosingSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "faq": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FaqSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hero": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HeroSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "info": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InfoSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "life": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LifeSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StepsSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stories": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StoriesSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
         "type": "object"
       },
       "LandingImageDto": {
@@ -6593,50 +6907,71 @@
         "type": "object"
       },
       "LandingPublishedDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LandingSectionsDto"
+          },
+          {
+            "properties": {
+              "defaultSections": {
+                "items": {
+                  "$ref": "#/components/schemas/LandingSectionKey"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "defaultSections"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "LandingSectionKey": {
+        "enum": [
+          "hero",
+          "life",
+          "info",
+          "steps",
+          "faq",
+          "stories",
+          "closing"
+        ],
+        "type": "string"
+      },
+      "LandingSectionsDto": {
         "properties": {
           "closing": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/ClosingSection"
           },
           "faq": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/FaqSection"
           },
           "hero": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/HeroSection"
           },
           "info": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/InfoSection"
           },
           "life": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/LifeSection"
           },
           "steps": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/StepsSection"
           },
           "stories": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/StoriesSection"
           }
         },
+        "required": [
+          "hero",
+          "life",
+          "info",
+          "steps",
+          "faq",
+          "stories",
+          "closing"
+        ],
         "type": "object"
       },
       "LateDocumentCountsDto": {
@@ -6883,6 +7218,68 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      },
+      "LifePhoto": {
+        "additionalProperties": false,
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageRef"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "image",
+          "alt",
+          "title",
+          "caption"
+        ],
+        "type": "object"
+      },
+      "LifeSection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "footnote": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "linkLabel": {
+            "type": "string"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/LifePhoto"
+            },
+            "type": "array"
+          },
+          "titleLines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "titleLines",
+          "description",
+          "footnote",
+          "linkLabel",
+          "photos"
         ],
         "type": "object"
       },
@@ -9265,6 +9662,115 @@
           "desc"
         ],
         "type": "string"
+      },
+      "StepItem": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ],
+        "type": "object"
+      },
+      "StepsSection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StepItem"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "items"
+        ],
+        "type": "object"
+      },
+      "StoriesSection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StoryItem"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "title",
+          "description",
+          "items"
+        ],
+        "type": "object"
+      },
+      "StoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ImageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "quote",
+          "name",
+          "tags"
+        ],
+        "type": "object"
       },
       "UpdateAnnouncementRequest": {
         "properties": {

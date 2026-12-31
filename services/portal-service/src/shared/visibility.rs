@@ -157,7 +157,7 @@ fn push_uuid_field(obj: Option<&Value>, key: &str, seen: &mut HashSet<Uuid>, ids
     }
 }
 
-pub fn extract_editorial_file_ids(editorial: &Value) -> Vec<Uuid> {
+pub fn extract_editorial_image_ids(editorial: &Value) -> Vec<Uuid> {
     let mut seen = HashSet::new();
     let mut ids = Vec::new();
     if let Some(slides) = editorial
@@ -175,6 +175,26 @@ pub fn extract_editorial_file_ids(editorial: &Value) -> Vec<Uuid> {
         &mut seen,
         &mut ids,
     );
+    ids
+}
+
+pub fn extract_editorial_download_ids(editorial: &Value) -> Vec<Uuid> {
+    let mut seen = HashSet::new();
+    let mut ids = Vec::new();
+    let downloads = editorial.get("downloads").and_then(Value::as_array);
+    for download in downloads.into_iter().flatten() {
+        push_uuid_field(Some(download), "fileId", &mut seen, &mut ids);
+    }
+    ids
+}
+
+pub fn extract_editorial_file_ids(editorial: &Value) -> Vec<Uuid> {
+    let mut ids = extract_editorial_image_ids(editorial);
+    for id in extract_editorial_download_ids(editorial) {
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
     ids
 }
 

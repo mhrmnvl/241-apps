@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -37,6 +39,18 @@ use portal_service::modules::school_profile::extract_editorial_file_ids;
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 use service_kit::profiles::{NameProfile, ProfileLookup};
+
+#[path = "pages_and_school_profile_tests/profile_revisions.rs"]
+mod profile_revisions;
+#[path = "pages_and_school_profile_tests/school_life_lists.rs"]
+mod school_life_lists;
+#[path = "pages_and_school_profile_tests/school_profile_lists.rs"]
+mod school_profile_lists;
+#[path = "pages_and_school_profile_tests/site_parts.rs"]
+mod site_parts;
+
+use profile_revisions::profile_uri;
+use school_profile_lists::valid_editorial_payload;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -251,6 +265,9 @@ fn build_harness(pool: PgPool) -> Result<TestHarness, Box<dyn std::error::Error>
         storage,
         s3_presign_cfg: S3PresignConfig::from_portal_config(&cfg),
         profile_lookup,
+        employee_directory: common::no_employees(),
+        admission_info: common::no_admission(),
+        library_shelf: common::no_library(),
         school_snapshot,
         public_cache: PublicCache::new(cfg.portal_public_cache_ttl, 512),
         portal_base_url: cfg.portal_base_url,
@@ -1009,47 +1026,6 @@ async fn navigation_crud_destination_xor_reset_reorder_and_public_filtering(
     Ok(())
 }
 
-fn valid_editorial_payload(slide_file_id: Option<Uuid>, principal_file_id: Option<Uuid>) -> Value {
-    json!({
-        "hero": {
-            "headline": "Madrasah Unggul Berkarakter",
-            "description": "Membentuk generasi berakhlak karimah dan berprestasi.",
-            "primaryCtaLabel": "Daftar Sekarang",
-            "primaryCtaUrl": "/pendaftaran",
-            "slides": [
-                {
-                    "fileId": slide_file_id,
-                    "builtInSrc": "/hero/baiat.webp",
-                    "title": "Upacara Bai'at",
-                    "caption": "Pembinaan karakter siswa",
-                    "alt": "Siswa mengikuti upacara bai'at"
-                }
-            ]
-        },
-        "about": {
-            "principalGreetingTitle": "Sambutan Mudir",
-            "principalGreetingBody": "  Assalamu'alaikum  ",
-            "principalPhotoFileId": principal_file_id,
-            "history": "   ",
-            "vision": "Mencetak generasi Qur'ani",
-            "missions": ["Menghafal Al-Qur'an", "Menguasai Sains"],
-            "serviceHours": "Senin - Sabtu 07.00 - 15.00",
-            "accreditation": {
-                "grade": "A",
-                "certificateNumber": "   ",
-                "year": 2025
-            }
-        },
-        "highlights": [
-            {
-                "title": "Tahfidz",
-                "description": "Program tahfidz intensif"
-            }
-        ],
-        "gravityPills": ["Tahfidz", "Sains"]
-    })
-}
-
 #[sqlx::test(migrations = "./migrations")]
 async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_snapshot(
     pool: PgPool,
@@ -1070,7 +1046,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     assert_eq!(adm0["data"]["hasUnpublishedChanges"], false);
     assert_eq!(
         adm0["data"]["defaults"]["hero"]["headline"],
-        "Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah."
+        "Cinta, Bangga, Al-Ikhlash Juara"
     );
     assert_eq!(
         adm0["data"]["defaults"]["hero"]["primaryCtaUrl"],
@@ -1123,7 +1099,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_pub_no_draft, _, _) = send_json(
         &h.app,
         Method::POST,
-        "/portal/school-profile/publish",
+        &profile_uri(&h.app, "publish").await?,
         Some("tok-portal"),
         None,
     )
@@ -1145,7 +1121,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
         let (st, _, _) = send_json(
             &h.app,
             Method::PUT,
-            "/portal/school-profile/draft",
+            &profile_uri(&h.app, "draft").await?,
             Some("tok-portal"),
             Some(bad),
         )
@@ -1159,7 +1135,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
         let (st, _, _) = send_json(
             &h.app,
             Method::PUT,
-            "/portal/school-profile/draft",
+            &profile_uri(&h.app, "draft").await?,
             Some("tok-portal"),
             Some(bad),
         )
@@ -1170,7 +1146,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_pdf_rej, _, _) = send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(valid_editorial_payload(Some(pdf_id), None)),
     )
@@ -1180,7 +1156,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_missing_rej, _, _) = send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(valid_editorial_payload(Some(Uuid::new_v4()), None)),
     )
@@ -1194,7 +1170,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_draft, _, draft_res) = send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(draft_payload),
     )
@@ -1219,7 +1195,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     assert_eq!(st_pub_still_default, StatusCode::OK);
     assert_eq!(
         pub_still_default["data"]["editorial"]["hero"]["headline"],
-        "Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah."
+        "Cinta, Bangga, Al-Ikhlash Juara"
     );
 
     let (st_del_draft_img, _, _) = send_json(
@@ -1236,7 +1212,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_pub, _, pub_res) = send_json(
         &h.app,
         Method::POST,
-        "/portal/school-profile/publish",
+        &profile_uri(&h.app, "publish").await?,
         Some("tok-portal"),
         None,
     )
@@ -1279,7 +1255,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(empty_slides),
     )
@@ -1287,7 +1263,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_discard, _, discarded) = send_json(
         &h.app,
         Method::POST,
-        "/portal/school-profile/discard",
+        &profile_uri(&h.app, "discard").await?,
         Some("tok-portal"),
         None,
     )
@@ -1301,7 +1277,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(empty_slides_pub),
     )
@@ -1309,7 +1285,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     send_json(
         &h.app,
         Method::POST,
-        "/portal/school-profile/publish",
+        &profile_uri(&h.app, "publish").await?,
         Some("tok-portal"),
         None,
     )
@@ -1343,7 +1319,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(valid_editorial_payload(None, None)),
     )
@@ -1381,7 +1357,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     .await?;
     assert_eq!(
         corrupt_adm["data"]["published"]["hero"]["headline"],
-        "Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah."
+        "Cinta, Bangga, Al-Ikhlash Juara"
     );
 
     let mut bad_year = valid_editorial_payload(None, None);
@@ -1389,7 +1365,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_year, _, _) = send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(bad_year),
     )
@@ -1401,7 +1377,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
     let (st_case_src, _, _) = send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(case_src),
     )
@@ -1513,7 +1489,7 @@ async fn school_profile_image_upload_and_admin_media_stream(pool: PgPool) -> Tes
     send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(valid_editorial_payload(Some(file_id), Some(principal_id))),
     )
@@ -1562,7 +1538,7 @@ async fn school_profile_image_upload_and_admin_media_stream(pool: PgPool) -> Tes
     send_json(
         &h.app,
         Method::POST,
-        "/portal/school-profile/discard",
+        &profile_uri(&h.app, "discard").await?,
         Some("tok-portal"),
         None,
     )
@@ -1594,7 +1570,7 @@ async fn school_profile_publish_validates_images_on_single_connection_pool_witho
     let (st_draft, _, _) = send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(valid_editorial_payload(Some(slide_img_id), None)),
     )
@@ -1604,7 +1580,7 @@ async fn school_profile_publish_validates_images_on_single_connection_pool_witho
     let (st_pub, _, pub_res) = send_json(
         &h.app,
         Method::POST,
-        "/portal/school-profile/publish",
+        &profile_uri(&h.app, "publish").await?,
         Some("tok-portal"),
         None,
     )
@@ -1619,7 +1595,7 @@ async fn school_profile_publish_validates_images_on_single_connection_pool_witho
     send_json(
         &h.app,
         Method::PUT,
-        "/portal/school-profile/draft",
+        &profile_uri(&h.app, "draft").await?,
         Some("tok-portal"),
         Some(valid_editorial_payload(Some(deleted_later_id), None)),
     )
@@ -1631,7 +1607,7 @@ async fn school_profile_publish_validates_images_on_single_connection_pool_witho
     let (st_pub_deleted, _, _) = send_json(
         &h.app,
         Method::POST,
-        "/portal/school-profile/publish",
+        &profile_uri(&h.app, "publish").await?,
         Some("tok-portal"),
         None,
     )

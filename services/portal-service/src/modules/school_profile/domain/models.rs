@@ -4,8 +4,18 @@ use serde_json::Value;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use super::day_activities::SchoolProfileDayActivityDto;
 use super::defaults::default_editorial;
+use super::downloads::SchoolProfileDownloadDto;
+use super::facilities::SchoolProfileFacilityDto;
+use super::guides::{SchoolProfileSafetyGuidesDto, SchoolProfileTitledTextDto};
 use super::merge::merge_editorial_with_defaults;
+use super::school_life::{
+    SchoolProfileLetterDto, SchoolProfileMilestoneDto, SchoolProfileOrganizationDto,
+};
+use super::structure::SchoolProfileStructureDto;
+use super::uniforms::SchoolProfileUniformDto;
+use super::visits::{SchoolProfileVideoDto, SchoolProfileVisitDto};
 use crate::clients::school_snapshot::{
     SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot, SchoolLiveSnapshotDto,
     SchoolSnapshot, SchoolStudentSnapshot,
@@ -81,6 +91,32 @@ pub(crate) struct SchoolProfileEditorialDto {
     pub highlights: Vec<SchoolProfileHighlightDto>,
     #[serde(default)]
     pub gravity_pills: Vec<String>,
+    #[serde(default)]
+    pub structure: SchoolProfileStructureDto,
+    #[serde(default)]
+    pub downloads: Vec<SchoolProfileDownloadDto>,
+    #[serde(default)]
+    pub organizations: Vec<SchoolProfileOrganizationDto>,
+    #[serde(default)]
+    pub milestones: Vec<SchoolProfileMilestoneDto>,
+    #[serde(default)]
+    pub day_activities: Vec<SchoolProfileDayActivityDto>,
+    #[serde(default)]
+    pub letters: Vec<SchoolProfileLetterDto>,
+    #[serde(default)]
+    pub facilities: Vec<SchoolProfileFacilityDto>,
+    #[serde(default)]
+    pub uniforms: Vec<SchoolProfileUniformDto>,
+    #[serde(default)]
+    pub video: Option<SchoolProfileVideoDto>,
+    #[serde(default)]
+    pub visit: Option<SchoolProfileVisitDto>,
+    #[serde(default)]
+    pub pillars: Vec<SchoolProfileTitledTextDto>,
+    #[serde(default)]
+    pub support_ways: Vec<SchoolProfileTitledTextDto>,
+    #[serde(default)]
+    pub safety_guides: SchoolProfileSafetyGuidesDto,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]

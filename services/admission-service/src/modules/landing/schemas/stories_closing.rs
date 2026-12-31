@@ -1,12 +1,13 @@
 use serde::{Deserialize, Serialize};
 use service_kit::error::AppError;
+use utoipa::ToSchema;
 
 use super::hero_life::{deserialize_required_nullable_image, deserialize_required_nullable_string};
 use super::{ImageRef, trim_nullable, trim_text, validate_image_ref, validate_len_bounds};
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct StoryItem {
+pub(crate) struct StoryItem {
     pub kind: String,
     pub quote: String,
     pub name: String,
@@ -17,9 +18,9 @@ pub(super) struct StoryItem {
     pub photo: Option<ImageRef>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct StoriesSection {
+pub(crate) struct StoriesSection {
     pub label: String,
     pub title: String,
     pub description: String,
@@ -54,16 +55,16 @@ fn normalize_story_item(idx: usize, item: &mut StoryItem) -> Result<(), AppError
     Ok(())
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct ClosingPhoto {
+pub(crate) struct ClosingPhoto {
     pub image: ImageRef,
     pub alt: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct ClosingSection {
+pub(crate) struct ClosingSection {
     pub title: String,
     pub description: String,
     pub register_label: String,

@@ -811,9 +811,10 @@ async fn landing_fresh_defaults_draft_publish_discard_and_image_upload(pool: PgP
         Some("public, max-age=60")
     );
     let pub_empty_json: Value = serde_json::from_slice(&pub_empty)?;
-    for key in ["hero", "life", "info", "steps", "faq", "stories", "closing"] {
-        assert_eq!(pub_empty_json["data"][key], Value::Null);
-    }
+    let all = ["hero", "life", "info", "steps", "faq", "stories", "closing"];
+    let fresh = &pub_empty_json["data"];
+    assert_eq!(fresh["defaultSections"], json!(all));
+    assert_eq!(fresh["steps"]["items"][0]["title"], "Buat akun");
 
     let (draft_empty_s, draft_empty) = send_json(
         &h.router,
@@ -826,9 +827,8 @@ async fn landing_fresh_defaults_draft_publish_discard_and_image_upload(pool: PgP
     assert_eq!(draft_empty_s, StatusCode::OK);
     assert_eq!(draft_empty["data"]["hasUnpublishedChanges"], json!(false));
     assert_eq!(draft_empty["data"]["publishedAt"], Value::Null);
-    for key in ["hero", "life", "info", "steps", "faq", "stories", "closing"] {
-        assert_eq!(draft_empty["data"]["sections"][key], Value::Null);
-    }
+    assert_eq!(draft_empty["data"]["sections"]["faq"], Value::Null);
+    assert_eq!(draft_empty["data"]["defaults"]["faq"], fresh["faq"]);
 
     let (pub_conflict_s, _) = send_json(
         &h.router,

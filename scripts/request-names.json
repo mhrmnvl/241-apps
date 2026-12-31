@@ -20,7 +20,6 @@
     "CreateTeachingAssignmentInput",
     "CreateTimeSlotInput",
     "CreateTimeSlotTypeInput",
-    "ReplaceSubjectLayoutInput",
     "RolloverSemesterInput",
     "SaveAchievementInput",
     "SaveExtracurricularInput",

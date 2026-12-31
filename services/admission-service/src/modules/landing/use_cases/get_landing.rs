@@ -1,5 +1,6 @@
 use service_kit::error::AppError;
 
+use crate::modules::landing::defaults::{default_sections, with_defaults};
 use crate::modules::landing::domain::{build_overview, published_sections};
 use crate::modules::landing::dto::{LandingDraftOverviewDto, LandingPublishedDto};
 use crate::modules::landing::repo;
@@ -9,12 +10,18 @@ pub(in crate::modules::landing) async fn published(
     state: &AdmissionState,
 ) -> Result<LandingPublishedDto, AppError> {
     let rows = repo::sections::find_all_sections(&state.pool).await?;
-    Ok(LandingPublishedDto::from(published_sections(&rows)))
+    Ok(with_defaults(
+        published_sections(&rows),
+        default_sections()?,
+    ))
 }
 
 pub(in crate::modules::landing) async fn draft(
     state: &AdmissionState,
 ) -> Result<LandingDraftOverviewDto, AppError> {
     let rows = repo::sections::find_all_sections(&state.pool).await?;
-    Ok(LandingDraftOverviewDto::from(build_overview(&rows)))
+    Ok(LandingDraftOverviewDto::new(
+        build_overview(&rows),
+        default_sections()?,
+    ))
 }

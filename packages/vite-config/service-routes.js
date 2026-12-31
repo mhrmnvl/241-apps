@@ -23,6 +23,7 @@ export const SERVICE_ROUTES = {
     prefixes: [
       '/academic-calendar-types',
       '/academic-calendars',
+      '/academic-public',
       '/academic-settings',
       '/academic-years',
       '/achievements',
@@ -52,6 +53,7 @@ export const SERVICE_ROUTES = {
       '/semesters',
       '/special-needs',
       '/student-residences',
+      '/subject-groups',
       '/subject-layouts',
       '/subjects',
       '/teaching-assignments',
@@ -180,7 +182,10 @@ export const APP_SERVICES = {
   },
   account: { port: 5180, services: ['identity', 'portal'] },
   admin: { port: 5178, services: ['identity', 'portal', 'inventory'] },
-  admission: { port: 5175, services: ['identity', 'academic', 'admission'] },
+  admission: {
+    port: 5175,
+    services: ['identity', 'academic', 'admission', 'portal'],
+  },
   assessment: {
     port: 5179,
     services: ['identity', 'assessment', 'academic', 'student', 'employee'],

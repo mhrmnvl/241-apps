@@ -6,7 +6,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::CACHE_CONTROL;
 use axum::http::{Request, StatusCode};
-use jiff::Timestamp;
+use jiff::{Timestamp, ToSpan};
 use portal_service::app::build_router;
 use portal_service::clients::school_snapshot::{SchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
@@ -51,7 +51,22 @@ async fn portal_at(place: Option<(f64, f64)>) -> Result<Router, TestError> {
 }
 
 async fn get_calendar(app: Router) -> Result<(StatusCode, Option<String>, Value), TestError> {
-    let request = Request::get("/portal/public/prayer-calendar").body(Body::empty())?;
+    get_answer(app, "/portal/public/prayer-calendar").await
+}
+
+async fn get_month(
+    app: &Router,
+    month: &str,
+) -> Result<(StatusCode, Option<String>, Value), TestError> {
+    let uri = format!("/portal/public/prayer-calendar/{month}");
+    get_answer(app.clone(), &uri).await
+}
+
+async fn get_answer(
+    app: Router,
+    uri: &str,
+) -> Result<(StatusCode, Option<String>, Value), TestError> {
+    let request = Request::get(uri).body(Body::empty())?;
     let answer = app.oneshot(request).await?;
     let status = answer.status();
     let cache = answer
@@ -108,5 +123,66 @@ async fn refuses_instead_of_giving_a_wrong_time() -> Result<(), TestError> {
     assert_eq!(cache, None);
     assert_eq!(body["code"], "PRAYER_CALENDAR_UNAVAILABLE");
     assert_eq!(body["data"], Value::Null);
+    Ok(())
+}
+
+#[tokio::test]
+async fn answers_with_every_day_of_the_twelve_months() -> Result<(), TestError> {
+    let app = portal_at(Some((-7.2, 107.9))).await?;
+    let today = today_jakarta(&jakarta_tz());
+    let (_, _, calendar) = get_calendar(app.clone()).await?;
+    let mut listed = Vec::new();
+    for ahead in 0..12 {
+        let first = today.first_of_month().checked_add(ahead.months())?;
+        let (status, cache, body) = get_month(&app, &first.strftime("%Y/%m").to_string()).await?;
+        let days = body["data"]["days"].as_array().ok_or("missing days")?;
+
+        assert_eq!(status, StatusCode::OK, "{first}");
+        assert_eq!(cache.as_deref(), Some("public, max-age=60"));
+        assert_eq!(body["data"]["month"], first.strftime("%Y-%m").to_string());
+        assert_eq!(days.len(), usize::try_from(first.days_in_month())?);
+        assert_eq!(days[0]["date"], first.to_string());
+        listed.extend(days.clone());
+    }
+    for day in calendar["data"]["prayer"]["days"]
+        .as_array()
+        .ok_or("missing days")?
+    {
+        assert!(listed.contains(day), "{day}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn refuses_a_month_outside_the_twelve_and_text() -> Result<(), TestError> {
+    let app = portal_at(None).await?;
+    let first = today_jakarta(&jakarta_tz()).first_of_month();
+    let before = first.checked_sub(1.month())?.strftime("%Y/%m").to_string();
+    let after = first
+        .checked_add(12.months())?
+        .strftime("%Y/%m")
+        .to_string();
+    let no_month = format!("{}/13", first.year());
+
+    for month in [
+        &before, &after, &no_month, "2027/0", "2027/abc", "abc/1", "99999/1", "2027/999",
+    ] {
+        let (status, cache, body) = get_month(&app, month).await?;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{month}");
+        assert_eq!(cache, None);
+        assert_eq!(body["code"], "PRAYER_MONTH_NOT_FOUND", "{month}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn refuses_a_month_without_a_school_location() -> Result<(), TestError> {
+    let month = today_jakarta(&jakarta_tz()).strftime("%Y/%m").to_string();
+    for place in [None, Some((97.0, 107.9))] {
+        let (status, cache, body) = get_month(&portal_at(place).await?, &month).await?;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(cache, None);
+        assert_eq!(body["code"], "PRAYER_CALENDAR_UNAVAILABLE");
+    }
     Ok(())
 }
