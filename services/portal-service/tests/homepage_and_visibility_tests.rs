@@ -934,10 +934,10 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
     let expected_img =
         format!("https://mts241alikhlash.sch.id/portal/public/media/{cover_id}?variant=preview");
     for detail_path in [
-        format!("/berita/{new_post_slug}"),
-        format!("/pengumuman/{p_exp_slug}"),
+        format!("/news/{new_post_slug}"),
+        format!("/announcements/{p_exp_slug}"),
         format!("/agenda/{ag_slug}"),
-        format!("/galeri/{al_slug}"),
+        format!("/gallery/{al_slug}"),
     ] {
         let (st_d, _, d) = send_json(
             &app,
@@ -968,7 +968,7 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
     let (st_hist, _, _) = send_json(
         &app,
         Method::GET,
-        "/portal/public/meta?path=/berita/judul-awal-lama",
+        "/portal/public/meta?path=/news/judul-awal-lama",
         None,
         None,
     )
@@ -981,15 +981,15 @@ async fn public_search_meta_and_sitemap_contracts(pool: PgPool) -> TestResult {
     let paths: Vec<&str> = entries.iter().filter_map(|e| e["path"].as_str()).collect();
     for expected in [
         "/",
-        "/berita",
-        "/artikel",
-        "/pengumuman",
+        "/news",
+        "/articles",
+        "/announcements",
         "/agenda",
-        "/galeri",
-        &format!("/pengumuman/{p_exp_slug}"),
-        &format!("/berita/{new_post_slug}"),
+        "/gallery",
+        &format!("/announcements/{p_exp_slug}"),
+        &format!("/news/{new_post_slug}"),
         &format!("/agenda/{ag_slug}"),
-        &format!("/galeri/{al_slug}"),
+        &format!("/gallery/{al_slug}"),
         &format!("/{pg_slug}"),
     ] {
         assert!(paths.contains(&expected), "missing sitemap path {expected}");
@@ -1051,7 +1051,7 @@ async fn site_map_robots_and_link_previews(pool: PgPool) -> TestResult {
     let xml = String::from_utf8(raw_xml)?;
     assert!(xml.contains("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"));
     assert!(xml.contains(&format!(
-        "<loc>https://mts241alikhlash.sch.id/berita/{slug}</loc>"
+        "<loc>https://mts241alikhlash.sch.id/news/{slug}</loc>"
     )));
 
     let (st_rob, hdr_rob, raw_rob) = send_raw(&app, Method::GET, "/robots.txt", None, None).await?;
@@ -1066,7 +1066,7 @@ async fn site_map_robots_and_link_previews(pool: PgPool) -> TestResult {
     );
 
     let (st_detail, hdr_detail, raw_detail) =
-        send_raw(&app, Method::GET, &format!("/berita/{slug}"), None, None).await?;
+        send_raw(&app, Method::GET, &format!("/news/{slug}"), None, None).await?;
     assert_eq!(st_detail, StatusCode::OK);
     assert_eq!(
         hdr_detail.get(CONTENT_TYPE.as_str()).map(String::as_str),
@@ -1090,7 +1090,7 @@ async fn site_map_robots_and_link_previews(pool: PgPool) -> TestResult {
     assert!(html_detail.contains("property=\"article:published_time\""));
     assert!(html_detail.contains("rel=\"canonical\""));
 
-    for path in ["/", "/berita", "/halaman/yang-tidak-ada"] {
+    for path in ["/", "/news", "/halaman/yang-tidak-ada"] {
         let (status, _, raw) = send_raw(&app, Method::GET, path, None, None).await?;
         assert_eq!(status, StatusCode::OK, "{path}");
         let html = String::from_utf8(raw)?;
@@ -1100,7 +1100,7 @@ async fn site_map_robots_and_link_previews(pool: PgPool) -> TestResult {
 
     assert_api_prefix_json_404(&app).await?;
 
-    let (st_405, _, _) = send_raw(&app, Method::POST, "/berita/apa-saja", None, None).await?;
+    let (st_405, _, _) = send_raw(&app, Method::POST, "/news/apa-saja", None, None).await?;
     assert_eq!(st_405, StatusCode::METHOD_NOT_ALLOWED);
 
     let big = vec![b'a'; DEFAULT_BODY_LIMIT_BYTES + 128];
@@ -1207,6 +1207,11 @@ async fn seed_post_states(
     items: &mut Vec<VisibilityItem>,
 ) -> TestResult {
     let path_seg = post_type.to_ascii_lowercase();
+    let page_seg = match post_type {
+        "BERITA" => "news",
+        "ARTIKEL" => "articles",
+        _ => "announcements",
+    };
     let future = (Timestamp::now() + SignedDuration::from_hours(24 * (2))).to_string();
     for state in VisState::all() {
         let marker = format!("VIS_{prefix}_{}", state.tag());
@@ -1216,7 +1221,7 @@ async fn seed_post_states(
         items.push(VisibilityItem {
             marker,
             detail_path: format!("/portal/public/posts/{path_seg}/{slug}"),
-            meta_path: format!("/{path_seg}/{slug}"),
+            meta_path: format!("/{page_seg}/{slug}"),
             file_id,
             should_be_visible: state.is_visible(),
         });
@@ -1328,7 +1333,7 @@ async fn seed_album_states(
         items.push(VisibilityItem {
             marker,
             detail_path: format!("/portal/public/albums/{slug}"),
-            meta_path: format!("/galeri/{slug}"),
+            meta_path: format!("/gallery/{slug}"),
             file_id: cover_id,
             should_be_visible: state.is_visible(),
         });

@@ -5,11 +5,11 @@ use super::{TestResult, build_harness, send_json, send_raw};
 
 const STATIC_PAGES: [(&str, &str); 20] = [
     ("/", "MTs Persis 241 Al-Ikhlash"),
-    ("/berita", "MTs Persis 241 Al-Ikhlash"),
-    ("/artikel", "MTs Persis 241 Al-Ikhlash"),
-    ("/pengumuman", "MTs Persis 241 Al-Ikhlash"),
+    ("/news", "MTs Persis 241 Al-Ikhlash"),
+    ("/articles", "MTs Persis 241 Al-Ikhlash"),
+    ("/announcements", "MTs Persis 241 Al-Ikhlash"),
     ("/agenda", "MTs Persis 241 Al-Ikhlash"),
-    ("/galeri", "MTs Persis 241 Al-Ikhlash"),
+    ("/gallery", "MTs Persis 241 Al-Ikhlash"),
     ("/about", "Profil"),
     ("/students", "Siswa"),
     ("/services", "Layanan"),

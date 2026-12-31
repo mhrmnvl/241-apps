@@ -1,12 +1,13 @@
 use super::domain::DEFAULT_SITE_NAME;
+use crate::shared::visibility::PostType;
 
 pub(super) const STATIC_PAGES: [(&str, &str); 20] = [
     ("/", DEFAULT_SITE_NAME),
-    ("/berita", DEFAULT_SITE_NAME),
-    ("/artikel", DEFAULT_SITE_NAME),
-    ("/pengumuman", DEFAULT_SITE_NAME),
+    ("/news", DEFAULT_SITE_NAME),
+    ("/articles", DEFAULT_SITE_NAME),
+    ("/announcements", DEFAULT_SITE_NAME),
     ("/agenda", DEFAULT_SITE_NAME),
-    ("/galeri", DEFAULT_SITE_NAME),
+    ("/gallery", DEFAULT_SITE_NAME),
     ("/about", "Profil"),
     ("/students", "Siswa"),
     ("/services", "Layanan"),
@@ -28,4 +29,18 @@ pub(super) fn static_page_title(path: &str) -> Option<&'static str> {
         .iter()
         .find(|(page, _)| *page == path)
         .map(|(_, title)| *title)
+}
+
+pub(super) fn post_section(post_type: PostType) -> &'static str {
+    match post_type {
+        PostType::News => "news",
+        PostType::Article => "articles",
+        PostType::Announcement => "announcements",
+    }
+}
+
+pub(super) fn post_type_of_section(section: &str) -> Option<PostType> {
+    [PostType::News, PostType::Article, PostType::Announcement]
+        .into_iter()
+        .find(|post_type| post_section(*post_type) == section)
 }

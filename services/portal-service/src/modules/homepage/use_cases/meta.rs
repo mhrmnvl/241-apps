@@ -3,9 +3,9 @@ use service_kit::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{PageMetaDto, PageMetaType, default_site_meta, normalize_meta_path};
-use super::super::static_pages::static_page_title;
+use super::super::static_pages::{post_type_of_section, static_page_title};
 use crate::modules::{agenda, gallery, pages, posts};
-use crate::shared::visibility::{PUBLIC_MEDIA_PATH, PostType};
+use crate::shared::visibility::PUBLIC_MEDIA_PATH;
 use crate::state::PortalState;
 
 fn build_article_meta(
@@ -66,7 +66,7 @@ async fn resolve_section_detail_meta(
     now: Timestamp,
 ) -> Result<Option<PageMetaDto>, AppError> {
     let base = &state.portal_base_url;
-    if let Some(post_type) = PostType::from_public_path(section) {
+    if let Some(post_type) = post_type_of_section(section) {
         let rec = posts::find_public_meta(&state.pool, post_type, slug, now).await?;
         return Ok(rec.map(|r| {
             build_article_meta(
@@ -93,7 +93,7 @@ async fn resolve_section_detail_meta(
                 )
             }))
         }
-        "galeri" => {
+        "gallery" => {
             let rec = gallery::find_public_meta(&state.pool, slug, now).await?;
             Ok(rec.map(|r| {
                 build_article_meta(
