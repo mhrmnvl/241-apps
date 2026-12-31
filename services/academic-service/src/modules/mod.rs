@@ -11,6 +11,7 @@ pub(crate) mod reference_data;
 pub(crate) mod schedules;
 pub(crate) mod semester_rollovers;
 pub(crate) mod semesters;
+pub(crate) mod subject_groups;
 pub(crate) mod subject_layouts;
 pub(crate) mod subjects;
 pub(crate) mod teaching_assignments;
@@ -30,6 +31,7 @@ pub fn router() -> Router<AcademicState> {
         .merge(reference_data::router())
         .merge(classrooms::router())
         .merge(subjects::router())
+        .merge(subject_groups::router())
         .merge(subject_layouts::router())
         .merge(curricula::router())
         .merge(teaching_assignments::router())
@@ -48,6 +50,7 @@ pub fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     reference_data::merge_openapi(doc);
     doc.merge(classrooms::ClassroomsApi::openapi());
     doc.merge(subjects::SubjectsApi::openapi());
+    doc.merge(subject_groups::SubjectGroupsApi::openapi());
     doc.merge(subject_layouts::SubjectLayoutsApi::openapi());
     doc.merge(curricula::CurriculaApi::openapi());
     doc.merge(teaching_assignments::TeachingAssignmentsApi::openapi());

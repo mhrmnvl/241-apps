@@ -17,7 +17,7 @@ use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const EXPECTED_TABLES: [&str; 41] = [
+const EXPECTED_TABLES: [&str; 42] = [
     "academic_settings",
     "academic_years",
     "semester_types",
@@ -34,6 +34,7 @@ const EXPECTED_TABLES: [&str; 41] = [
     "subjects",
     "curriculum_subjects",
     "grade_subject_layouts",
+    "subject_groups",
     "time_slot_types",
     "time_slots",
     "teaching_assignments",
@@ -116,7 +117,7 @@ async fn migration_creates_41_tables_singleton_and_income_range_uuids(pool: PgPo
     )
     .fetch_all(&pool)
     .await?;
-    assert_eq!(tables.len(), 41);
+    assert_eq!(tables.len(), 42);
     let table_set: HashSet<&str> = tables.iter().map(String::as_str).collect();
     for expected in EXPECTED_TABLES {
         assert!(table_set.contains(expected), "missing table {expected}");
@@ -367,6 +368,10 @@ fn classroom_display_name_formats_combinations() {
         ""
     );
     assert_eq!(classroom_display_name(None, None, None), "");
+    assert_eq!(
+        classroom_display_name(Some("VII-A"), Some(" vii-a "), Some("Kelas 7")),
+        "VII-A"
+    );
 }
 
 #[test]

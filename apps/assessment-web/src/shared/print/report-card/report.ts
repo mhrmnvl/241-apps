@@ -19,7 +19,7 @@ function reportCardPageOne(
   student: PrintedStudentDto,
   data: ReportCardPrintDataDto,
 ): string {
-  const bodies = scoreUnits(student)
+  const bodies = scoreUnits(student, data)
     .map((unit) => `<tbody class="unit">${renderUnit(unit, 'report')}</tbody>`)
     .join('')
   return `

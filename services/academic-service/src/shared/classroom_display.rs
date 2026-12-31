@@ -8,7 +8,8 @@ pub fn classroom_display_name(
     grade_name: Option<&str>,
 ) -> String {
     let code = non_empty_trimmed(code);
-    let alias = non_empty_trimmed(alias);
+    let alias = non_empty_trimmed(alias)
+        .filter(|alias| code.is_none_or(|code| !code.eq_ignore_ascii_case(alias)));
     let grade = non_empty_trimmed(grade_name);
 
     match (code, alias, grade) {

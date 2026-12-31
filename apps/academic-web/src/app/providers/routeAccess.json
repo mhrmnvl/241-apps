@@ -107,12 +107,6 @@
     "classrooms.read-own": "my-subject /learning/my-subject",
     "unrelated academic-calendar-types.read": "profile-view /profile"
   },
-  "/learning/subject-order": {
-    "no session": "login /login?redirect=/learning/subject-order",
-    "no permission": "profile-view /profile",
-    "subjects.read": "subject-order /learning/subject-order",
-    "unrelated academic-calendar-types.read": "profile-view /profile"
-  },
   "/learning/teaching-assignment": {
     "no session": "login /login?redirect=/learning/teaching-assignment",
     "no permission": "profile-view /profile",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
-import { Trash2 } from '@lucide/vue'
+import { Eye, EyeOff, Trash2 } from '@lucide/vue'
 import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { CalendarEventData } from '../types'
@@ -12,12 +12,14 @@ const props = withDefaults(
     tableEvents: CalendarEventData[]
     isLoading?: boolean
     isDeletingBulk?: boolean
+    isMarking?: boolean
     canUpdate?: boolean
     canDelete?: boolean
   }>(),
   {
     isLoading: false,
     isDeletingBulk: false,
+    isMarking: false,
     canUpdate: false,
     canDelete: false,
   },
@@ -25,12 +27,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'delete-bulk': [ids: string[]]
+  'set-public': [ids: string[], isPublic: boolean]
   'delete-one': [eventObj: CalendarEventData, callbacks: DeleteActionCallbacks]
   edit: [eventObj: CalendarEventData]
 }>()
 
 const selectedIds = ref<Set<string>>(new Set())
 const isBulkAlertOpen = ref(false)
+const isShowAlertOpen = ref(false)
 
 watch(
   () => props.tableEvents,
@@ -48,6 +52,7 @@ watch(
 function clearSelection() {
   selectedIds.value = new Set()
   isBulkAlertOpen.value = false
+  isShowAlertOpen.value = false
 }
 
 defineExpose({ clearSelection })
@@ -87,6 +92,10 @@ const columns = computed(() =>
   }),
 )
 
+function markSelected(isPublic: boolean) {
+  emit('set-public', [...selectedIds.value], isPublic)
+}
+
 function confirmBulkDelete() {
   const ids = [...selectedIds.value]
   if (ids.length === 0) return
@@ -106,14 +115,43 @@ function confirmBulkDelete() {
       filter-placeholder="Cari nama agenda..."
     >
       <template
-        v-if="canDelete && selectedCount > 0"
+        v-if="$slots.filters"
+        #filters
+      >
+        <slot name="filters" />
+      </template>
+      <template
+        v-if="selectedCount > 0"
         #actions
       >
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm text-muted-foreground">
             {{ selectedCount }} baris dipilih
           </span>
+          <template v-if="canUpdate">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              :disabled="isMarking"
+              @click="isShowAlertOpen = true"
+            >
+              <Eye class="size-4" />
+              Tampilkan di Situs
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              :disabled="isMarking"
+              @click="markSelected(false)"
+            >
+              <EyeOff class="size-4" />
+              Sembunyikan dari Situs
+            </Button>
+          </template>
           <Button
+            v-if="canDelete"
             type="button"
             variant="destructive"
             size="sm"
@@ -131,6 +169,15 @@ function confirmBulkDelete() {
         <DataTableEmpty message="Belum ada agenda kalender terdaftar." />
       </template>
     </DataTable>
+
+    <ConfirmDialog
+      v-model:open="isShowAlertOpen"
+      title="Tampilkan agenda terpilih di situs?"
+      :description="`Nama, kategori, tanggal, dan jam ${selectedCount} agenda ini akan dapat dibaca semua orang di internet.`"
+      :confirm-label="isMarking ? 'Menyimpan...' : 'Tampilkan'"
+      :busy="isMarking"
+      @confirm="markSelected(true)"
+    />
 
     <ConfirmDialog
       v-model:open="isBulkAlertOpen"

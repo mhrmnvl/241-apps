@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use super::domain::{ReportCardFormatQuery, SaveReportCardFormatSettingsRequest};
 use super::use_cases;
-use crate::shared::report_card_layout::ArrangedEntry;
+use crate::shared::report_card_layout::{ArrangedEntry, SubjectPlacementDto};
 use crate::shared::report_card_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
     PrintedPersonalityDto, PrintedStudentDto, PrintedSubjectDto, ReportCardFormatSettingsDto,
@@ -42,6 +42,7 @@ use crate::state::AssessmentState;
         PrintedSubjectDto,
         ArrangedEntry<PrintedSubjectDto>,
         UnscoredSubjectDto,
+        SubjectPlacementDto,
         PrintedExtracurricularDto,
         PrintedPersonalityDto,
         PrintedAbsenceDto,

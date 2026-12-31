@@ -1,7 +1,10 @@
 import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type { components } from '@mts241alikhlash/assessment-api'
-import { arrangeScoreSubjects } from '../arrangeReportCardSubjects'
+import {
+  arrangeSubjects,
+  type ArrangedEntry,
+} from '../arrangeReportCardSubjects'
 import { dash } from '../dash'
 import { numberToIndonesianWords } from '../numberToIndonesianWords'
 
@@ -21,7 +24,7 @@ interface ScoreInput {
   words: string | null
 }
 
-type ArrangedScore = ReturnType<typeof arrangeScoreSubjects<ScoreInput>>[number]
+type ArrangedScore = ArrangedEntry<ScoreInput>
 
 export interface ScoreUnit {
   number: number
@@ -114,8 +117,11 @@ export function kopBlock(
     </div>`
 }
 
-export function scoreUnits(student: PrintedStudentDto): ScoreUnit[] {
-  const entries = arrangeScoreSubjects<ScoreInput>([
+export function scoreUnits(
+  student: PrintedStudentDto,
+  data: ReportCardPrintDataDto,
+): ScoreUnit[] {
+  const subjects: ScoreInput[] = [
     ...student.subjects.map(({ subject }) => ({
       subjectId: subject.subjectId,
       name: subject.name,
@@ -130,7 +136,8 @@ export function scoreUnits(student: PrintedStudentDto): ScoreUnit[] {
       description: null,
       words: null,
     })),
-  ])
+  ]
+  const entries = arrangeSubjects(subjects, data.subjectPlacements)
   const units: ScoreUnit[] = []
   for (let index = 0; index < entries.length; index += 1) {
     const entry = entries[index]
@@ -193,9 +200,10 @@ export function renderUnit(unit: ScoreUnit, variant: ScoreVariant): string {
 
 export function scoreRows(
   student: PrintedStudentDto,
+  data: ReportCardPrintDataDto,
   variant: ScoreVariant = 'scores',
 ): string {
-  return scoreUnits(student)
+  return scoreUnits(student, data)
     .map((unit) => renderUnit(unit, variant))
     .join('')
 }

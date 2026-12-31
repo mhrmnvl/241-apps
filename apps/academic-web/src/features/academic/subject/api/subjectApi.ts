@@ -14,16 +14,12 @@ import type {
 } from '../types'
 
 export const subjectApi = {
-  list: (search?: string): Promise<Subject[]> =>
+  list: (): Promise<Subject[]> =>
     fetchAllPages((page, limit) =>
       unwrapPage<Subject>(
         academicClient.GET('/subjects', {
           params: {
-            query: {
-              page,
-              limit,
-              ...(search ? { search } : {}),
-            },
+            query: { page, limit },
           },
         }),
       ),

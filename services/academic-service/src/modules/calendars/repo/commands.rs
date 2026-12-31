@@ -52,9 +52,9 @@ pub(crate) async fn insert_tx(
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO academic_calendars (
              academic_year_id, semester_id, title, type_id,
-             start_date, end_date, start_time, end_time, description
+             start_date, end_date, start_time, end_time, description, is_public
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id",
     )
     .bind(input.academic_year_id)
@@ -66,6 +66,7 @@ pub(crate) async fn insert_tx(
     .bind(input.start_time.map(ToSqlx::to_sqlx))
     .bind(input.end_time.map(ToSqlx::to_sqlx))
     .bind(&input.description)
+    .bind(input.is_public)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -90,7 +91,8 @@ pub(crate) async fn apply_update_in_tx(
              end_date = $7,
              start_time = $8,
              end_time = $9,
-             description = CASE WHEN $10 THEN $11 ELSE description END
+             description = CASE WHEN $10 THEN $11 ELSE description END,
+             is_public = COALESCE($12, is_public)
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING id",
     )
@@ -105,6 +107,7 @@ pub(crate) async fn apply_update_in_tx(
     .bind(update.end_time.map(ToSqlx::to_sqlx))
     .bind(update.description.is_changed())
     .bind(update.description.value().map(String::as_str))
+    .bind(update.is_public)
     .fetch_optional(&mut **tx)
     .await?;
 
@@ -134,32 +137,5 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     if affected == 0 {
         return Err(AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"));
     }
-    Ok(())
-}
-
-pub(crate) async fn bulk_soft_delete_tx(
-    pool: &PgPool,
-    unique_ids: &[Uuid],
-) -> Result<(), AppError> {
-    let mut tx = pool.begin().await?;
-    let affected = sqlx::query(
-        "UPDATE academic_calendars
-         SET deleted_at = now()
-         WHERE id = ANY($1) AND deleted_at IS NULL",
-    )
-    .bind(unique_ids)
-    .execute(&mut *tx)
-    .await?
-    .rows_affected();
-
-    let expected = u64::try_from(unique_ids.len()).unwrap_or(u64::MAX);
-    if affected != expected {
-        tx.rollback().await?;
-        let missing = expected.saturating_sub(affected);
-        return Err(AppError::not_found("CALENDAR_ENTRIES_NOT_FOUND")
-            .with("missing", missing)
-            .with("expected", expected));
-    }
-    tx.commit().await?;
     Ok(())
 }

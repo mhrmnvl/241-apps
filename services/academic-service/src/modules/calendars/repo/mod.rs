@@ -1,3 +1,4 @@
+pub(super) mod bulk;
 pub(super) mod commands;
 pub(super) mod queries;
 
@@ -35,7 +36,8 @@ pub(super) const CALENDAR_DETAIL_SELECT: &str = "SELECT ac.id,
             ac.end_date,
             ac.start_time,
             ac.end_time,
-            ac.description
+            ac.description,
+            ac.is_public
      FROM academic_calendars ac
      JOIN academic_years ay ON ay.id = ac.academic_year_id
      JOIN academic_calendar_types act ON act.id = ac.type_id
@@ -66,6 +68,7 @@ pub(super) struct CalendarDetailRow {
     pub start_time: Option<jiff_sqlx::Time>,
     pub end_time: Option<jiff_sqlx::Time>,
     pub description: Option<String>,
+    pub is_public: bool,
 }
 
 fn build_semester_ref(row: &CalendarDetailRow) -> Option<CalendarSemesterRefDto> {
@@ -110,6 +113,7 @@ impl From<CalendarDetailRow> for AcademicCalendarDto {
                 name: row.type_name,
             },
             classrooms: Vec::new(),
+            is_public: row.is_public,
         }
     }
 }

@@ -15,6 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
+import { Label } from '@mts241alikhlash/ui/label'
+import { Switch } from '@mts241alikhlash/ui/switch'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { CalendarRange, CalendarTypeRef } from '../types'
 
@@ -27,10 +29,12 @@ defineProps<{
   dateRangeValue: CalendarRange
   dateRangeError?: string
   submitError?: string | null
+  isPublic: boolean
 }>()
 
 const emit = defineEmits<{
   'update:date-range': [value: CalendarRange]
+  'update:is-public': [value: boolean]
 }>()
 </script>
 
@@ -165,6 +169,27 @@ const emit = defineEmits<{
           />
         </FormControl>
       </FloatingField>
+
+      <div class="flex items-start gap-3 rounded-md border p-3 md:col-span-2">
+        <Switch
+          id="calendar-is-public"
+          :model-value="isPublic"
+          :disabled="disabled"
+          aria-describedby="calendar-is-public-hint"
+          @update:model-value="emit('update:is-public', $event)"
+        />
+        <div class="space-y-0.5">
+          <Label for="calendar-is-public">Tampilkan di situs madrasah</Label>
+          <p
+            id="calendar-is-public-hint"
+            class="text-xs text-muted-foreground"
+          >
+            Kalau menyala, semua orang di internet dapat membaca nama, kategori,
+            tanggal, dan jam agenda ini. Keterangan dan kelasnya tidak ikut
+            tampil.
+          </p>
+        </div>
+      </div>
     </div>
 
     <Alert

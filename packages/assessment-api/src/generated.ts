@@ -1341,6 +1341,7 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 semesterName: string;
+                subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
                 subjects: components["schemas"]["FinalScoreSubjectDto"][];
             };
             message: string;
@@ -1702,6 +1703,7 @@ export interface components {
                 settings: components["schemas"]["ReportCardFormatSettingsDto"];
                 signers: components["schemas"]["SignersDto"];
                 students: components["schemas"]["PrintedStudentDto"][];
+                subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -2287,6 +2289,7 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
             semesterName: string;
+            subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
             subjects: components["schemas"]["FinalScoreSubjectDto"][];
         };
         ClassroomLockResultDto: {
@@ -3462,6 +3465,7 @@ export interface components {
             settings: components["schemas"]["ReportCardFormatSettingsDto"];
             signers: components["schemas"]["SignersDto"];
             students: components["schemas"]["PrintedStudentDto"][];
+            subjectPlacements: components["schemas"]["SubjectPlacementDto"][];
         };
         /** @enum {string} */
         ReportCardPrintPart: "cover" | "identity" | "scores" | "report" | "recap";
@@ -3676,6 +3680,13 @@ export interface components {
             semesterId: string;
             semesterName: string;
             subject: components["schemas"]["FinalScoreSubjectDto"];
+        };
+        SubjectPlacementDto: {
+            parentLabel?: string | null;
+            /** Format: int32 */
+            sortOrder: number;
+            /** Format: uuid */
+            subjectId: string;
         };
         /** @enum {string} */
         SubmissionStatus: "NOT_SUBMITTED" | "SUBMITTED" | "OUTDATED";

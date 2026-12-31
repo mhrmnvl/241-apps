@@ -17,9 +17,10 @@ use crate::shared::grading::{
 };
 use crate::shared::grading_query::resolve_passing_scores_for_rows;
 use crate::shared::report_card_builder::find_submitted_scores_batch;
-use crate::shared::report_card_layout::arrange_score_subjects;
+use crate::shared::report_card_layout::arrange_subjects;
 use crate::shared::report_card_types::PrintedAbsenceDto;
 use crate::shared::signers::resolve_homeroom_semester;
+use crate::shared::subject_places::load_subject_places;
 use crate::state::AssessmentState;
 
 struct GradedLedgerRow<'a> {
@@ -29,31 +30,25 @@ struct GradedLedgerRow<'a> {
     absence: PrintedAbsenceDto,
 }
 
-async fn load_layout_subjects(
+async fn load_taught_subjects(
     state: &AssessmentState,
-    grade_id: Option<Uuid>,
+    classroom_id: Uuid,
+    semester_id: Uuid,
 ) -> Result<HashMap<Uuid, LedgerSubjectDto>, AppError> {
-    let Some(gid) = grade_id else {
-        return Ok(HashMap::new());
-    };
-    let layout = state.academic.list_subject_layout(gid).await?;
-    if layout.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let ids: Vec<Uuid> = layout.into_iter().map(|r| r.subject_id).collect();
-    let subjects = state.academic.list_subjects(&ids).await?;
-    Ok(subjects
+    let assignments = state
+        .academic
+        .list_teaching_assignments_by_classroom(classroom_id, semester_id)
+        .await?;
+    Ok(assignments
         .into_iter()
-        .map(|s| {
-            (
-                s.id,
-                LedgerSubjectDto {
-                    subject_id: s.id,
-                    name: s.name,
-                    code: s.code,
-                    group: None,
-                },
-            )
+        .map(|assignment| {
+            let subject = LedgerSubjectDto {
+                subject_id: assignment.subject_id,
+                name: assignment.subject_name,
+                code: assignment.subject_code,
+                group: None,
+            };
+            (assignment.subject_id, subject)
         })
         .collect())
 }
@@ -147,14 +142,20 @@ fn grade_enrollments<'a>(
     rows
 }
 
-fn arrange_ledger_subjects(candidates: HashMap<Uuid, LedgerSubjectDto>) -> Vec<LedgerSubjectDto> {
-    arrange_score_subjects(candidates.into_values().collect())
+async fn arrange_ledger_subjects(
+    state: &AssessmentState,
+    candidates: HashMap<Uuid, LedgerSubjectDto>,
+) -> Result<Vec<LedgerSubjectDto>, AppError> {
+    let ids = candidates.keys().copied().collect();
+    let places = load_subject_places(state.academic.as_ref(), ids).await?;
+    let arranged = arrange_subjects(candidates.into_values().collect(), &places);
+    Ok(arranged
         .into_iter()
         .map(|entry| LedgerSubjectDto {
             group: entry.parent_label,
             ..entry.subject
         })
-        .collect()
+        .collect())
 }
 
 pub(crate) async fn get_ledger(
@@ -174,11 +175,10 @@ pub(crate) async fn get_ledger(
         ),
     )?;
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
-    let grade_id = header.classroom.as_ref().map(|c| c.grade_id);
     let (submitted, attendance_map, mut candidates) = tokio::try_join!(
         find_submitted_scores_batch(&state.pool, state.academic.as_ref(), &enrollment_ids),
         absence_days(&state.pool, &enrollment_ids),
-        load_layout_subjects(state, grade_id),
+        load_taught_subjects(state, classroom_id, semester.id),
     )?;
     let flat_rows: Vec<ReportCardScoreRow> = submitted.values().flatten().cloned().collect();
     let passing_map = resolve_passing_scores_for_rows(state.academic.as_ref(), &flat_rows).await?;
@@ -197,7 +197,7 @@ pub(crate) async fn get_ledger(
         semester_name: header.semester_name,
         academic_year_name: header.academic_year_name,
         school: header.school,
-        subjects: arrange_ledger_subjects(candidates),
+        subjects: arrange_ledger_subjects(state, candidates).await?,
         students,
     })
 }

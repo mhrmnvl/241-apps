@@ -128,6 +128,9 @@
             "format": "uuid",
             "type": "string"
           },
+          "isPublic": {
+            "type": "boolean"
+          },
           "semester": {
             "oneOf": [
               {
@@ -175,7 +178,101 @@
           "endDate",
           "academicYear",
           "type",
-          "classrooms"
+          "classrooms",
+          "isPublic"
+        ],
+        "type": "object"
+      },
+      "AcademicPublicAchievementDto": {
+        "properties": {
+          "achievedOn": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fieldName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "levelName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "rank": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "AcademicPublicCalendarEntryDto": {
+        "properties": {
+          "endDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "endTime": {
+            "example": "11:00",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "startTime": {
+            "example": "08:00",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "typeName",
+          "startDate",
+          "endDate"
+        ],
+        "type": "object"
+      },
+      "AcademicPublicDayDto": {
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Day"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicSlotDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "slots"
         ],
         "type": "object"
       },
@@ -193,11 +290,18 @@
           },
           "name": {
             "type": "string"
+          },
+          "schedules": {
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicScheduleDto"
+            },
+            "type": "array"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "schedules"
         ],
         "type": "object"
       },
@@ -232,6 +336,66 @@
           "name",
           "level",
           "subjectGroups"
+        ],
+        "type": "object"
+      },
+      "AcademicPublicScheduleDto": {
+        "properties": {
+          "dayOfWeek": {
+            "format": "int32",
+            "maximum": 7,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "endTime": {
+            "example": "10:00",
+            "type": "string"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startTime": {
+            "example": "08:00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dayOfWeek",
+          "startTime",
+          "endTime"
+        ],
+        "type": "object"
+      },
+      "AcademicPublicSlotDto": {
+        "properties": {
+          "endTime": {
+            "example": "07:40",
+            "type": "string"
+          },
+          "isLesson": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "startTime": {
+            "example": "07:00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order",
+          "startTime",
+          "endTime",
+          "name",
+          "isLesson"
         ],
         "type": "object"
       },
@@ -284,6 +448,18 @@
               }
             ]
           },
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicAchievementDto"
+            },
+            "type": "array"
+          },
+          "calendar": {
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicCalendarEntryDto"
+            },
+            "type": "array"
+          },
           "classroomCount": {
             "format": "int64",
             "type": "integer"
@@ -321,6 +497,12 @@
           "subjectCount": {
             "format": "int64",
             "type": "integer"
+          },
+          "timetable": {
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicTimetableDto"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -329,7 +511,28 @@
           "classrooms",
           "subjectCount",
           "grades",
-          "extracurriculars"
+          "extracurriculars",
+          "achievements",
+          "timetable",
+          "calendar"
+        ],
+        "type": "object"
+      },
+      "AcademicPublicTimetableDto": {
+        "properties": {
+          "classroomName": {
+            "type": "string"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicDayDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "classroomName",
+          "days"
         ],
         "type": "object"
       },
@@ -577,6 +780,9 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "isPublic": {
+                "type": "boolean"
+              },
               "semester": {
                 "oneOf": [
                   {
@@ -624,7 +830,8 @@
               "endDate",
               "academicYear",
               "type",
-              "classrooms"
+              "classrooms",
+              "isPublic"
             ],
             "type": "object"
           },
@@ -657,6 +864,18 @@
                     "type": "null"
                   }
                 ]
+              },
+              "achievements": {
+                "items": {
+                  "$ref": "#/components/schemas/AcademicPublicAchievementDto"
+                },
+                "type": "array"
+              },
+              "calendar": {
+                "items": {
+                  "$ref": "#/components/schemas/AcademicPublicCalendarEntryDto"
+                },
+                "type": "array"
               },
               "classroomCount": {
                 "format": "int64",
@@ -695,6 +914,12 @@
               "subjectCount": {
                 "format": "int64",
                 "type": "integer"
+              },
+              "timetable": {
+                "items": {
+                  "$ref": "#/components/schemas/AcademicPublicTimetableDto"
+                },
+                "type": "array"
               }
             },
             "required": [
@@ -703,7 +928,10 @@
               "classrooms",
               "subjectCount",
               "grades",
-              "extracurriculars"
+              "extracurriculars",
+              "achievements",
+              "timetable",
+              "calendar"
             ],
             "type": "object"
           },
@@ -2337,12 +2565,23 @@
                   "null"
                 ]
               },
+              "groupId": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
               },
               "name": {
                 "type": "string"
+              },
+              "sortOrder": {
+                "format": "int32",
+                "type": "integer"
               },
               "teachingAssignments": {
                 "items": {
@@ -2354,8 +2593,48 @@
             "required": [
               "id",
               "name",
+              "sortOrder",
               "_count",
               "teachingAssignments"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_SubjectGroupDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "sortOrder": {
+                "format": "int32",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "sortOrder"
             ],
             "type": "object"
           },
@@ -2385,17 +2664,29 @@
                   "null"
                 ]
               },
+              "groupId": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
               },
               "name": {
                 "type": "string"
+              },
+              "sortOrder": {
+                "format": "int32",
+                "type": "integer"
               }
             },
             "required": [
               "id",
-              "name"
+              "name",
+              "sortOrder"
             ],
             "type": "object"
           },
@@ -2680,6 +2971,162 @@
               "defaultDurationMinutes"
             ],
             "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_AcademicPublicAchievementDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "achievedOn": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fieldName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "levelName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_AcademicPublicCalendarEntryDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "endDate": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "endTime": {
+                  "example": "11:00",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "startDate": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "startTime": {
+                  "example": "08:00",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "typeName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "typeName",
+                "startDate",
+                "endDate"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_AcademicPublicTimetableDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "classroomName": {
+                  "type": "string"
+                },
+                "days": {
+                  "items": {
+                    "$ref": "#/components/schemas/AcademicPublicDayDto"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "classroomName",
+                "days"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "message": {
             "type": "string"
@@ -3413,6 +3860,48 @@
           "data": {
             "items": {
               "type": "string"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_SubjectGroupDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sortOrder": {
+                  "format": "int32",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "sortOrder"
+              ],
+              "type": "object"
             },
             "type": "array"
           },
@@ -4823,6 +5312,12 @@
               "null"
             ]
           },
+          "isPublic": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "semesterId": {
             "format": "uuid",
             "type": [
@@ -5174,6 +5669,13 @@
       "CreateSubjectInput": {
         "properties": {
           "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupId": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
@@ -5920,6 +6422,21 @@
         ],
         "type": "object"
       },
+      "ListSubjectPlacesRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "type": "object"
+      },
       "MySchedulesDto": {
         "properties": {
           "classroom": {
@@ -5979,6 +6496,9 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "isPublic": {
+                  "type": "boolean"
+                },
                 "semester": {
                   "oneOf": [
                     {
@@ -6026,7 +6546,8 @@
                 "endDate",
                 "academicYear",
                 "type",
-                "classrooms"
+                "classrooms",
+                "isPublic"
               ],
               "type": "object"
             },
@@ -6932,12 +7453,23 @@
                     "null"
                   ]
                 },
+                "groupId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "id": {
                   "format": "uuid",
                   "type": "string"
                 },
                 "name": {
                   "type": "string"
+                },
+                "sortOrder": {
+                  "format": "int32",
+                  "type": "integer"
                 },
                 "teachingAssignments": {
                   "items": {
@@ -6949,6 +7481,7 @@
               "required": [
                 "id",
                 "name",
+                "sortOrder",
                 "_count",
                 "teachingAssignments"
               ],
@@ -7183,20 +7716,6 @@
         ],
         "type": "object"
       },
-      "ReplaceSubjectLayoutInput": {
-        "properties": {
-          "entries": {
-            "items": {
-              "$ref": "#/components/schemas/SubjectLayoutEntryInput"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "entries"
-        ],
-        "type": "object"
-      },
       "ResolvedPassingScoreDto": {
         "properties": {
           "academicYearId": {
@@ -7401,6 +7920,32 @@
           "dayOfWeek",
           "startTime",
           "endTime"
+        ],
+        "type": "object"
+      },
+      "SaveSubjectGroupRequest": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "SaveSubjectOrderRequest": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectOrderBlock"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "blocks"
         ],
         "type": "object"
       },
@@ -7960,6 +8505,25 @@
         ],
         "type": "object"
       },
+      "SetAcademicCalendarsPublicRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "isPublic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ids",
+          "isPublic"
+        ],
+        "type": "object"
+      },
       "SimpleListIdsRequest": {
         "properties": {
           "ids": {
@@ -8147,12 +8711,23 @@
               "null"
             ]
           },
+          "groupId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "format": "uuid",
             "type": "string"
           },
           "name": {
             "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
           },
           "teachingAssignments": {
             "items": {
@@ -8164,8 +8739,30 @@
         "required": [
           "id",
           "name",
+          "sortOrder",
           "_count",
           "teachingAssignments"
+        ],
+        "type": "object"
+      },
+      "SubjectGroupDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sortOrder"
         ],
         "type": "object"
       },
@@ -8207,26 +8804,25 @@
         ],
         "type": "object"
       },
-      "SubjectLayoutEntryInput": {
+      "SubjectOrderBlock": {
         "properties": {
-          "parentLabel": {
+          "groupId": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
             ]
           },
-          "sortOrder": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "subjectId": {
-            "format": "uuid",
-            "type": "string"
+          "subjectIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
-          "subjectId",
-          "sortOrder"
+          "subjectIds"
         ],
         "type": "object"
       },
@@ -8238,17 +8834,29 @@
               "null"
             ]
           },
+          "groupId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "format": "uuid",
             "type": "string"
           },
           "name": {
             "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "sortOrder"
         ],
         "type": "object"
       },
@@ -8889,6 +9497,12 @@
               "null"
             ]
           },
+          "isPublic": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "semesterId": {
             "format": "uuid",
             "type": [
@@ -9282,6 +9896,13 @@
       "UpdateSubjectInput": {
         "properties": {
           "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupId": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
@@ -9770,6 +10391,17 @@
           },
           {
             "in": "query",
+            "name": "isPublic",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
             "name": "page",
             "required": false,
             "schema": {
@@ -9879,6 +10511,45 @@
         "responses": {
           "204": {
             "description": "Calendar entry deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Academic Calendar"
+        ]
+      },
+      "patch": {
+        "operationId": "handle_set_academic_calendars_public",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAcademicCalendarsPublicRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Mark for the public site saved on every entry"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -10092,6 +10763,50 @@
         ]
       }
     },
+    "/academic-public/achievements": {
+      "get": {
+        "operationId": "handle_list_public_achievements",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_AcademicPublicAchievementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "tags": [
+          "Academic Public"
+        ]
+      }
+    },
+    "/academic-public/calendar": {
+      "get": {
+        "operationId": "handle_list_public_calendar",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_AcademicPublicCalendarEntryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "tags": [
+          "Academic Public"
+        ]
+      }
+    },
     "/academic-public/summary": {
       "get": {
         "operationId": "handle_get_summary",
@@ -10113,6 +10828,28 @@
           {
             "provisioningToken": []
           }
+        ],
+        "tags": [
+          "Academic Public"
+        ]
+      }
+    },
+    "/academic-public/timetable": {
+      "get": {
+        "operationId": "handle_get_public_timetable",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_AcademicPublicTimetableDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
         ],
         "tags": [
           "Academic Public"
@@ -20135,6 +20872,215 @@
         ]
       }
     },
+    "/subject-groups": {
+      "get": {
+        "operationId": "handle_list_subject_groups",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_SubjectGroupDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "tags": [
+          "Subject Groups"
+        ]
+      },
+      "post": {
+        "operationId": "handle_create_subject_group",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSubjectGroupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SubjectGroupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Subject Groups"
+        ]
+      }
+    },
+    "/subject-groups/order": {
+      "put": {
+        "operationId": "handle_save_subject_order",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSubjectOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Order of groups and subjects saved"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Subject Groups"
+        ]
+      }
+    },
+    "/subject-groups/{id}": {
+      "delete": {
+        "operationId": "handle_delete_subject_group",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Subject group deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "tags": [
+          "Subject Groups"
+        ]
+      },
+      "patch": {
+        "operationId": "handle_rename_subject_group",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSubjectGroupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SubjectGroupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Subject Groups"
+        ]
+      }
+    },
     "/subject-layouts/by-grade/{gradeId}": {
       "get": {
         "operationId": "handle_list_subject_layouts_internal",
@@ -20176,62 +21122,14 @@
         ]
       }
     },
-    "/subject-layouts/{gradeId}": {
-      "get": {
-        "operationId": "handle_list_subject_layouts",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "gradeId",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_SubjectLayoutEntryDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        },
-        "tags": [
-          "Subject Layouts"
-        ]
-      },
-      "put": {
-        "operationId": "handle_replace_subject_layouts",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "gradeId",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
+    "/subject-layouts/by-subjects": {
+      "post": {
+        "operationId": "handle_list_subject_places",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReplaceSubjectLayoutInput"
+                "$ref": "#/components/schemas/ListSubjectPlacesRequest"
               }
             }
           },
@@ -20245,19 +21143,14 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_SubjectLayoutEntryDto"
                 }
               }
-            }
+            },
+            "description": "Places of the subjects, deleted ones included"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"
@@ -20266,8 +21159,13 @@
             "$ref": "#/components/responses/InvalidBody"
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
-          "Subject Layouts"
+          "Subject Layouts Internal"
         ]
       }
     },

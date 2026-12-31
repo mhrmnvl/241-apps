@@ -121,6 +121,7 @@ describe('HomeroomDataView', () => {
         homeroom: { numberLabel: 'NUPTK', name: 'Wali Kelas' },
         principal: { numberLabel: 'NUPTK', name: 'Kepala Madrasah' },
       },
+      subjectPlacements: [],
       students: [],
     })
     vi.spyOn(finalScoreApi, 'getClassroom').mockResolvedValue({
@@ -134,6 +135,7 @@ describe('HomeroomDataView', () => {
         name: 'MTs Persis 241',
         addressLines: ['Garut'],
       },
+      subjectPlacements: [],
       subjects: [],
     })
   })

@@ -79,6 +79,7 @@
   "STUDENT_NOT_ACTIVE_THIS_SEMESTER": "Sebagian siswa tidak lagi aktif di semester ini.",
   "STUDENT_NOT_IN_CLASS": "Ada siswa yang tidak terdaftar di kelas ini. Muat ulang halaman.",
   "STUDENT_NOT_IN_EXTRACURRICULAR": "Nilai hanya dapat diisi untuk anggota ekstrakurikuler ini.",
+  "SUBJECT_ORDER_UNAVAILABLE": "Susunan mata pelajaran tidak dapat diambil dari aplikasi Akademik. Coba lagi beberapa saat lagi.",
   "SUBJECT_TEACHER_NOT_SET": "Belum ada guru mata pelajaran ini di kelas tersebut.",
   "SUBJECT_TEACHER_ONLY": "Hanya guru mata pelajaran ini di kelas ini yang dapat membuka atau mengubah nilainya.",
   "SUMMATIVE_COUNT_MISMATCH": "Mapel ini memakai Rincian Sumatif, jadi Sumatif dikirim sebagai {count} nilai ({names}). Atur jumlah Sumatif di RDM menjadi {count}, lalu unduh ulang templatenya.",

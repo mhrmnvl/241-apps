@@ -49,6 +49,13 @@ export const academicCalendarApi = {
       }),
     ),
 
+  setPublic: (ids: string[], isPublic: boolean): Promise<void> =>
+    unwrap<void>(
+      academicClient.PATCH('/academic-calendars/bulk', {
+        body: { ids, isPublic },
+      }),
+    ),
+
   removeBulk: (ids: string[]): Promise<void> =>
     unwrap<void>(
       academicClient.DELETE('/academic-calendars/bulk', {

@@ -128,10 +128,10 @@ fn assert_simple_list_paths(doc: &OpenApi) {
 }
 
 #[test]
-fn openapi_document_has_exact_177_paths_280_operations_and_package_version() -> TestResult {
+fn openapi_document_has_exact_183_paths_288_operations_and_package_version() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 177);
+    assert_eq!(doc.paths.paths.len(), 183);
 
     let op_count: usize = doc
         .paths
@@ -139,7 +139,7 @@ fn openapi_document_has_exact_177_paths_280_operations_and_package_version() -> 
         .values()
         .map(|item| path_operations(item).len())
         .sum();
-    assert_eq!(op_count, 280);
+    assert_eq!(op_count, 288);
 
     assert_simple_list_paths(&doc);
 

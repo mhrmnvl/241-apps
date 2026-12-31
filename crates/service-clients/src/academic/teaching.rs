@@ -162,12 +162,9 @@ impl AcademicClient {
         .await
     }
 
-    pub async fn subject_layout(
-        &self,
-        grade_id: Uuid,
-    ) -> Result<Vec<SubjectPlacementRef>, AppError> {
+    pub async fn subject_places(&self, ids: &[Uuid]) -> Result<Vec<SubjectPlacementRef>, AppError> {
         self.provider
-            .get(&format!("/subject-layouts/by-grade/{grade_id}"))
+            .by_ids("/subject-layouts/by-subjects", ids)
             .await
     }
 

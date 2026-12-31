@@ -8,7 +8,6 @@ export {
 export { dash } from './dash'
 export { numberToIndonesianWords } from './numberToIndonesianWords'
 export {
-  arrangeScoreSubjects,
   arrangeSubjects,
   type ArrangeableSubject,
   type ArrangedEntry,

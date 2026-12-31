@@ -1,12 +1,10 @@
 use std::cmp::Ordering;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use uuid::Uuid;
 
-use super::dto::{
-    AcademicPublicSubjectDto, AcademicPublicSubjectGroupDto, RawActiveSubject,
-    RawCurriculumSubject, RawGradeCurriculum, RawGradeSubjectLayout,
-};
+use super::dto::{AcademicPublicSubjectDto, AcademicPublicSubjectGroupDto, RawGradeCurriculum};
+use crate::shared::subject_order::SubjectPlaceRow;
 
 pub(crate) fn cmp_name(left: &str, right: &str) -> Ordering {
     left.to_lowercase()
@@ -14,105 +12,40 @@ pub(crate) fn cmp_name(left: &str, right: &str) -> Ordering {
         .then_with(|| left.cmp(right))
 }
 
-pub(crate) fn group_layouts_by_grade(
-    layouts: &[RawGradeSubjectLayout],
-) -> HashMap<Uuid, Vec<&RawGradeSubjectLayout>> {
-    let mut by_grade: HashMap<Uuid, Vec<&RawGradeSubjectLayout>> = HashMap::new();
-    for layout in layouts {
-        by_grade.entry(layout.grade_id).or_default().push(layout);
-    }
-    for rows in by_grade.values_mut() {
-        rows.sort_by_key(|layout| layout.sort_order);
-    }
-    by_grade
-}
-
-pub(crate) fn resolve_grade_curriculum(
+pub(crate) fn active_curriculum(
     curriculum: Option<&RawGradeCurriculum>,
-) -> (Option<String>, Vec<&RawCurriculumSubject>) {
-    let Some(cur) = curriculum.filter(|cur| cur.is_active && !cur.is_deleted) else {
-        return (None, Vec::new());
-    };
-    let active_subjects = cur
-        .curriculum_subjects
-        .iter()
-        .filter(|entry| !entry.is_deleted && !entry.subject.is_deleted)
-        .collect();
-    (Some(cur.name.clone()), active_subjects)
-}
-
-struct GradeGroupBuilder<'a> {
-    groups: Vec<AcademicPublicSubjectGroupDto>,
-    group_index: HashMap<Option<String>, usize>,
-    seen_in_grade: HashSet<Uuid>,
-    displayed_subject_ids: &'a mut HashSet<Uuid>,
-}
-
-impl<'a> GradeGroupBuilder<'a> {
-    fn new(displayed_subject_ids: &'a mut HashSet<Uuid>) -> Self {
-        Self {
-            groups: Vec::new(),
-            group_index: HashMap::new(),
-            seen_in_grade: HashSet::new(),
-            displayed_subject_ids,
-        }
-    }
-
-    fn push(&mut self, label: Option<&str>, subject_id: Uuid, subject: &RawActiveSubject) {
-        if !self.seen_in_grade.insert(subject_id) {
-            return;
-        }
-        self.displayed_subject_ids.insert(subject_id);
-        let item = AcademicPublicSubjectDto {
-            code: subject.code.clone(),
-            name: subject.name.clone(),
-        };
-        let label = label.map(str::to_owned);
-        if let Some(&idx) = self.group_index.get(&label) {
-            self.groups[idx].subjects.push(item);
-        } else {
-            let idx = self.groups.len();
-            self.group_index.insert(label.clone(), idx);
-            self.groups.push(AcademicPublicSubjectGroupDto {
-                label,
-                subjects: vec![item],
-            });
-        }
-    }
+) -> Option<&RawGradeCurriculum> {
+    curriculum.filter(|curriculum| curriculum.is_active && !curriculum.is_deleted)
 }
 
 pub(crate) fn build_subject_groups(
-    layouts: &[&RawGradeSubjectLayout],
-    active_subjects_by_id: &HashMap<Uuid, &RawActiveSubject>,
-    active_curriculum_subjects: &[&RawCurriculumSubject],
+    places: &[SubjectPlaceRow],
+    curriculum: Option<&RawGradeCurriculum>,
     displayed_subject_ids: &mut HashSet<Uuid>,
 ) -> Vec<AcademicPublicSubjectGroupDto> {
-    let curriculum_subject_ids: HashSet<Uuid> = active_curriculum_subjects
+    let mut groups: Vec<AcademicPublicSubjectGroupDto> = Vec::new();
+    let Some(curriculum) = curriculum else {
+        return groups;
+    };
+    let taught = places
         .iter()
-        .map(|entry| entry.subject_id)
-        .collect();
-    let has_curriculum_subjects = !curriculum_subject_ids.is_empty();
-    let mut builder = GradeGroupBuilder::new(displayed_subject_ids);
-
-    for layout in layouts {
-        let Some(subject) = active_subjects_by_id.get(&layout.subject_id) else {
-            continue;
+        .filter(|place| !place.is_deleted && curriculum.subject_ids.contains(&place.subject_id));
+    for place in taught {
+        displayed_subject_ids.insert(place.subject_id);
+        let subject = AcademicPublicSubjectDto {
+            code: place.code.clone(),
+            name: place.name.clone(),
         };
-        if has_curriculum_subjects && !curriculum_subject_ids.contains(&layout.subject_id) {
-            continue;
+        match groups
+            .iter_mut()
+            .find(|group| group.label == place.group_name)
+        {
+            Some(group) => group.subjects.push(subject),
+            None => groups.push(AcademicPublicSubjectGroupDto {
+                label: place.group_name.clone(),
+                subjects: vec![subject],
+            }),
         }
-        let label = layout
-            .parent_label
-            .as_deref()
-            .map(str::trim)
-            .filter(|part| !part.is_empty());
-        builder.push(label, layout.subject_id, subject);
     }
-
-    let mut unlaid_out: Vec<&RawCurriculumSubject> = active_curriculum_subjects.to_vec();
-    unlaid_out.sort_by(|left, right| cmp_name(&left.subject.name, &right.subject.name));
-    for entry in unlaid_out {
-        builder.push(None, entry.subject_id, &entry.subject);
-    }
-    builder.groups
+    groups
 }

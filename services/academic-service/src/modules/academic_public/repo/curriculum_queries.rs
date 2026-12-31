@@ -1,10 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
-
-use super::super::dto::{RawActiveSubject, RawCurriculumSubject, RawGradeSubjectLayout};
 
 #[derive(FromRow)]
 pub(super) struct GradeYearRow {
@@ -15,29 +13,6 @@ pub(super) struct GradeYearRow {
     pub curriculum_name: String,
     pub curriculum_is_active: bool,
     pub curriculum_deleted: bool,
-}
-
-#[derive(FromRow)]
-struct CurriculumSubjectRow {
-    curriculum_id: Uuid,
-    subject_id: Uuid,
-    subject_code: Option<String>,
-    subject_name: String,
-}
-
-#[derive(FromRow)]
-struct SubjectRow {
-    id: Uuid,
-    code: Option<String>,
-    name: String,
-}
-
-#[derive(FromRow)]
-struct LayoutRow {
-    grade_id: Uuid,
-    subject_id: Uuid,
-    parent_label: Option<String>,
-    sort_order: i32,
 }
 
 pub(super) async fn fetch_grade_year_rows(
@@ -63,87 +38,23 @@ pub(super) async fn fetch_grade_year_rows(
     Ok(rows)
 }
 
-pub(super) async fn fetch_curriculum_subjects_map(
+pub(super) async fn fetch_curriculum_subject_ids(
     pool: &PgPool,
     curriculum_ids: &[Uuid],
-) -> Result<HashMap<Uuid, Vec<RawCurriculumSubject>>, AppError> {
-    if curriculum_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let rows: Vec<CurriculumSubjectRow> = sqlx::query_as(
-        "SELECT cs.curriculum_id, s.id AS subject_id,
-                s.code AS subject_code, s.name AS subject_name
-         FROM curriculum_subjects cs
-         INNER JOIN subjects s ON s.id = cs.subject_id
-         WHERE cs.curriculum_id = ANY($1)
-           AND cs.deleted_at IS NULL
-           AND s.deleted_at IS NULL
-         ORDER BY s.name ASC",
+) -> Result<HashMap<Uuid, HashSet<Uuid>>, AppError> {
+    let rows: Vec<(Uuid, Uuid)> = sqlx::query_as(
+        "SELECT curriculum_id, subject_id FROM curriculum_subjects
+         WHERE curriculum_id = ANY($1) AND deleted_at IS NULL",
     )
     .bind(curriculum_ids)
     .fetch_all(pool)
     .await?;
-    let mut by_curriculum: HashMap<Uuid, Vec<RawCurriculumSubject>> = HashMap::new();
-    for row in rows {
+    let mut by_curriculum: HashMap<Uuid, HashSet<Uuid>> = HashMap::new();
+    for (curriculum_id, subject_id) in rows {
         by_curriculum
-            .entry(row.curriculum_id)
+            .entry(curriculum_id)
             .or_default()
-            .push(RawCurriculumSubject {
-                subject_id: row.subject_id,
-                is_deleted: false,
-                subject: RawActiveSubject {
-                    id: row.subject_id,
-                    code: row.subject_code,
-                    name: row.subject_name,
-                    is_deleted: false,
-                },
-            });
+            .insert(subject_id);
     }
     Ok(by_curriculum)
-}
-
-pub(super) async fn fetch_active_subjects(
-    pool: &PgPool,
-) -> Result<Vec<RawActiveSubject>, AppError> {
-    let rows: Vec<SubjectRow> = sqlx::query_as(
-        "SELECT id, code, name FROM subjects WHERE deleted_at IS NULL ORDER BY name ASC",
-    )
-    .fetch_all(pool)
-    .await?;
-    Ok(rows
-        .into_iter()
-        .map(|row| RawActiveSubject {
-            id: row.id,
-            code: row.code,
-            name: row.name,
-            is_deleted: false,
-        })
-        .collect())
-}
-
-pub(super) async fn fetch_grade_subject_layouts(
-    pool: &PgPool,
-    grade_ids: &[Uuid],
-) -> Result<Vec<RawGradeSubjectLayout>, AppError> {
-    if grade_ids.is_empty() {
-        return Ok(Vec::new());
-    }
-    let rows: Vec<LayoutRow> = sqlx::query_as(
-        "SELECT grade_id, subject_id, parent_label, sort_order
-         FROM grade_subject_layouts
-         WHERE grade_id = ANY($1)
-         ORDER BY grade_id ASC, sort_order ASC",
-    )
-    .bind(grade_ids)
-    .fetch_all(pool)
-    .await?;
-    Ok(rows
-        .into_iter()
-        .map(|row| RawGradeSubjectLayout {
-            grade_id: row.grade_id,
-            subject_id: row.subject_id,
-            parent_label: row.parent_label,
-            sort_order: row.sort_order,
-        })
-        .collect())
 }

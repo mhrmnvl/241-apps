@@ -37,6 +37,8 @@ pub struct EmployeeDirectoryRow {
     pub nip: Option<String>,
     #[serde(default)]
     pub positions: Vec<String>,
+    #[serde(default)]
+    pub category_codes: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

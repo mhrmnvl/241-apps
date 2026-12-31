@@ -478,6 +478,12 @@
               "semesterName": {
                 "type": "string"
               },
+              "subjectPlacements": {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectPlacementDto"
+                },
+                "type": "array"
+              },
               "subjects": {
                 "items": {
                   "$ref": "#/components/schemas/FinalScoreSubjectDto"
@@ -493,7 +499,8 @@
               "academicYearName",
               "isLocked",
               "school",
-              "subjects"
+              "subjects",
+              "subjectPlacements"
             ],
             "type": "object"
           },
@@ -1961,6 +1968,12 @@
                   "$ref": "#/components/schemas/PrintedStudentDto"
                 },
                 "type": "array"
+              },
+              "subjectPlacements": {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectPlacementDto"
+                },
+                "type": "array"
               }
             },
             "required": [
@@ -1970,6 +1983,7 @@
               "isEvenSemester",
               "settings",
               "signers",
+              "subjectPlacements",
               "students"
             ],
             "type": "object"
@@ -4126,6 +4140,12 @@
           "semesterName": {
             "type": "string"
           },
+          "subjectPlacements": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectPlacementDto"
+            },
+            "type": "array"
+          },
           "subjects": {
             "items": {
               "$ref": "#/components/schemas/FinalScoreSubjectDto"
@@ -4141,7 +4161,8 @@
           "academicYearName",
           "isLocked",
           "school",
-          "subjects"
+          "subjects",
+          "subjectPlacements"
         ],
         "type": "object"
       },
@@ -8898,6 +8919,12 @@
               "$ref": "#/components/schemas/PrintedStudentDto"
             },
             "type": "array"
+          },
+          "subjectPlacements": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectPlacementDto"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -8907,6 +8934,7 @@
           "isEvenSemester",
           "settings",
           "signers",
+          "subjectPlacements",
           "students"
         ],
         "type": "object"
@@ -9736,6 +9764,29 @@
           "isLocked",
           "school",
           "subject"
+        ],
+        "type": "object"
+      },
+      "SubjectPlacementDto": {
+        "properties": {
+          "parentLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subjectId",
+          "sortOrder"
         ],
         "type": "object"
       },

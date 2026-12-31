@@ -1,18 +1,20 @@
+pub(crate) mod commands;
+
 use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
 use service_kit::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::modules::subjects::domain::{
-    SubjectDto, SubjectRecordDto, SubjectSummaryDto, ValidatedCreateSubject, ValidatedUpdateSubject,
-};
+use crate::modules::subjects::domain::{SubjectDto, SubjectRecordDto, SubjectSummaryDto};
 
 #[derive(FromRow)]
 struct SubjectRow {
     id: Uuid,
     code: Option<String>,
     name: String,
+    group_id: Option<Uuid>,
+    sort_order: i32,
 }
 
 #[derive(FromRow)]
@@ -30,6 +32,8 @@ impl SubjectRow {
             id: self.id,
             code: self.code,
             name: self.name,
+            group_id: self.group_id,
+            sort_order: self.sort_order,
         }
     }
 
@@ -46,11 +50,13 @@ pub(crate) async fn find_record_by_id(
     pool: &PgPool,
     id: Uuid,
 ) -> Result<SubjectRecordDto, AppError> {
-    let row: Option<SubjectRow> =
-        sqlx::query_as("SELECT id, code, name FROM subjects WHERE id = $1 AND deleted_at IS NULL")
-            .bind(id)
-            .fetch_optional(pool)
-            .await?;
+    let row: Option<SubjectRow> = sqlx::query_as(
+        "SELECT id, code, name, group_id, sort_order FROM subjects
+         WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
     row.map(SubjectRow::into_record)
         .ok_or_else(|| AppError::not_found("SUBJECT_NOT_FOUND"))
 }
@@ -69,7 +75,7 @@ pub(crate) async fn list_paged(
     .fetch_one(pool)
     .await?;
     let rows: Vec<SubjectRow> = sqlx::query_as(
-        "SELECT id, code, name FROM subjects WHERE deleted_at IS NULL
+        "SELECT id, code, name, group_id, sort_order FROM subjects WHERE deleted_at IS NULL
          AND ($1::text IS NULL OR name ILIKE $1 OR COALESCE(code, '') ILIKE $1)
          ORDER BY name ASC, id ASC LIMIT $2 OFFSET $3",
     )
@@ -90,7 +96,7 @@ pub(crate) async fn list_summaries_by_ids(
     ids: &[Uuid],
 ) -> Result<Vec<SubjectSummaryDto>, AppError> {
     let rows: Vec<SubjectRow> = sqlx::query_as(
-        "SELECT id, code, name FROM subjects
+        "SELECT id, code, name, group_id, sort_order FROM subjects
          WHERE id = ANY($1) AND deleted_at IS NULL ORDER BY name ASC, id ASC",
     )
     .bind(ids)
@@ -154,51 +160,4 @@ pub(crate) async fn has_duplicate_code(
     .fetch_one(pool)
     .await?;
     Ok(exists)
-}
-
-pub(crate) async fn insert(
-    pool: &PgPool,
-    input: &ValidatedCreateSubject,
-) -> Result<SubjectRecordDto, AppError> {
-    let row: SubjectRow = sqlx::query_as(
-        "INSERT INTO subjects (name, code) VALUES ($1, $2) RETURNING id, code, name",
-    )
-    .bind(&input.name)
-    .bind(&input.code)
-    .fetch_one(pool)
-    .await?;
-    Ok(row.into_record())
-}
-
-pub(crate) async fn update(
-    pool: &PgPool,
-    id: Uuid,
-    input: &ValidatedUpdateSubject,
-) -> Result<SubjectRecordDto, AppError> {
-    let row: Option<SubjectRow> = sqlx::query_as(
-        "UPDATE subjects SET name = COALESCE($2, name),
-            code = CASE WHEN $3 THEN $4 ELSE code END
-         WHERE id = $1 AND deleted_at IS NULL RETURNING id, code, name",
-    )
-    .bind(id)
-    .bind(&input.name)
-    .bind(input.code.is_changed())
-    .bind(input.code.value().map(String::as_str))
-    .fetch_optional(pool)
-    .await?;
-    row.map(SubjectRow::into_record)
-        .ok_or_else(|| AppError::not_found("SUBJECT_NOT_FOUND"))
-}
-
-pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    let deleted: Option<Uuid> = sqlx::query_scalar(
-        "UPDATE subjects SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL RETURNING id",
-    )
-    .bind(id)
-    .fetch_optional(pool)
-    .await?;
-    if deleted.is_none() {
-        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
-    }
-    Ok(())
 }

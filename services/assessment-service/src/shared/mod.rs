@@ -17,6 +17,7 @@ mod report_card_layout_words;
 pub(crate) mod report_card_personal_data;
 pub mod report_card_types;
 pub mod signers;
+pub(crate) mod subject_places;
 pub mod submission_rows;
 pub mod types;
 pub mod unsent_scores;

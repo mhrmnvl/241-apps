@@ -1,10 +1,11 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
-import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { subjectApi } from '../api/subjectApi'
+import { subjectGroupApi } from '../api/subjectGroupApi'
+import { buildSubjectBlocks } from '../services/subjectBlocks'
 import {
   toSubjectCreatePayload,
   toSubjectUpdatePayload,
@@ -13,16 +14,22 @@ import type { SubjectFormValues } from '../schemas/subjectSchema'
 import type { Subject } from '../types'
 
 export const SUBJECTS_QUERY_KEY = ['academic', 'subjects'] as const
+const SUBJECT_BLOCKS_KEY = [...SUBJECTS_QUERY_KEY, 'blocks'] as const
 
-export function useSubjects(search?: Ref<string>) {
+export function useSubjects() {
   const queryClient = useQueryClient()
   const { can } = useRoleGuard()
   const canRead = computed(() => can('subjects.read'))
-  const normalizedSearch = computed(() => search?.value.trim() ?? '')
 
   const query = useQuery({
-    queryKey: computed(() => [...SUBJECTS_QUERY_KEY, normalizedSearch.value]),
-    queryFn: () => subjectApi.list(normalizedSearch.value || undefined),
+    queryKey: SUBJECT_BLOCKS_KEY,
+    queryFn: async () => {
+      const [groups, subjects] = await Promise.all([
+        subjectGroupApi.list(),
+        subjectApi.list(),
+      ])
+      return { groups, blocks: buildSubjectBlocks(groups, subjects) }
+    },
     enabled: canRead,
   })
 
@@ -76,7 +83,8 @@ export function useSubjects(search?: Ref<string>) {
   }
 
   return {
-    subjects: computed(() => query.data.value ?? []),
+    blocks: computed(() => query.data.value?.blocks ?? []),
+    groups: computed(() => query.data.value?.groups ?? []),
     isLoading: computed(() => query.isPending.value && canRead.value),
     isError: computed(() => query.isError.value),
     isFetching: computed(() => query.isFetching.value),

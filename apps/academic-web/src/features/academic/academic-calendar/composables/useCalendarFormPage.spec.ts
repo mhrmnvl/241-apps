@@ -29,6 +29,7 @@ const SAMPLE_EVENT: CalendarEventData = {
   semester: null,
   type: { id: 'type-99', name: 'Evaluasi' },
   classrooms: [],
+  isPublic: false,
 }
 
 describe('useCalendarFormPage permission-gated lookups (Spec 6 #3)', () => {
@@ -189,6 +190,7 @@ describe('useCalendarFormPage permission-gated lookups (Spec 6 #3)', () => {
             selectableTypes: [],
             canReadCalendarTypes: false,
             canReadAcademicYears: true,
+            isPublic: false,
             isEditMode: false,
             disabled: false,
             dateRangeValue: { start: '', end: '' },

@@ -7,7 +7,7 @@ use std::sync::atomic::Ordering;
 
 use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, ExtracurricularRoster, HomeroomSupervisor, StudentAchievement,
-    SubjectPlacementRef, SubjectSummary,
+    SubjectPlacementRef,
 };
 use assessment_service::clients::employee_lookup::{EmployeeNumbers, Official};
 use assessment_service::clients::student_identity::{
@@ -58,57 +58,17 @@ struct ClassFixture {
     enr_b: Uuid,
 }
 
-fn seed_world_subjects(
-    world: &mut ReportWorld,
-    grade_id: Uuid,
-    sub_fiqh: Uuid,
-    sub_math: Uuid,
-    sub_unscored: Uuid,
-) {
-    world.subjects.insert(
-        sub_fiqh,
-        SubjectSummary {
-            id: sub_fiqh,
-            code: Some("FQH".to_owned()),
-            name: "Fikih".to_owned(),
-        },
-    );
-    world.subjects.insert(
-        sub_math,
-        SubjectSummary {
-            id: sub_math,
-            code: Some("MTK".to_owned()),
-            name: "Matematika".to_owned(),
-        },
-    );
-    world.subjects.insert(
-        sub_unscored,
-        SubjectSummary {
-            id: sub_unscored,
-            code: Some("IPA".to_owned()),
-            name: "IPA".to_owned(),
-        },
-    );
-    world.subject_layouts.insert(
-        grade_id,
-        vec![
+fn seed_world_places(world: &mut ReportWorld, places: [(Uuid, Option<&str>); 3]) {
+    for (sort_order, (subject_id, label)) in (1..).zip(places) {
+        world.subject_places.insert(
+            subject_id,
             SubjectPlacementRef {
-                subject_id: sub_fiqh,
-                parent_label: Some("Pendidikan Agama Islam".to_owned()),
-                sort_order: 1,
+                subject_id,
+                parent_label: label.map(str::to_owned),
+                sort_order,
             },
-            SubjectPlacementRef {
-                subject_id: sub_math,
-                parent_label: None,
-                sort_order: 2,
-            },
-            SubjectPlacementRef {
-                subject_id: sub_unscored,
-                parent_label: None,
-                sort_order: 3,
-            },
-        ],
-    );
+        );
+    }
 }
 
 fn seed_world_students(
@@ -146,8 +106,7 @@ fn seed_world_assignments(
     cls_id: Uuid,
     sem_id: Uuid,
     grade_and_ay: (Uuid, Uuid),
-    sub_fiqh: Uuid,
-    sub_math: Uuid,
+    [sub_fiqh, sub_math, sub_unscored]: [Uuid; 3],
 ) -> (Uuid, Uuid) {
     let ta_fiqh = Uuid::new_v4();
     let ta_math = Uuid::new_v4();
@@ -175,6 +134,19 @@ fn seed_world_assignments(
             Some(75),
         ),
     );
+    let ta_unscored = Uuid::new_v4();
+    world.teaching_assignments.insert(
+        ta_unscored,
+        make_assignment(
+            ta_unscored,
+            cls_id,
+            sub_unscored,
+            sem_id,
+            grade_and_ay,
+            "IPA",
+            Some(75),
+        ),
+    );
     (ta_fiqh, ta_math)
 }
 
@@ -196,14 +168,20 @@ fn build_class_fixture(semester_type: &str) -> ClassFixture {
         cls_id,
         make_classroom(cls_id, "7A", "Kelas 7A", grade_id, 7, "Kelas 7"),
     );
-    seed_world_subjects(&mut world, grade_id, sub_fiqh, sub_math, sub_unscored);
+    seed_world_places(
+        &mut world,
+        [
+            (sub_fiqh, Some("Pendidikan Agama Islam")),
+            (sub_math, None),
+            (sub_unscored, None),
+        ],
+    );
     let (ta_fiqh, ta_math) = seed_world_assignments(
         &mut world,
         cls_id,
         sem_id,
         (grade_id, ay_id),
-        sub_fiqh,
-        sub_math,
+        [sub_fiqh, sub_math, sub_unscored],
     );
     let (stu_a, user_a, enr_a, enr_b) = seed_world_students(&mut world, cls_id, sem_id);
     ClassFixture {

@@ -14,6 +14,7 @@ export interface CalendarQueryParams {
   academicYearId?: string
   semesterId?: string
   typeId?: string
+  isPublic?: boolean
 }
 
 export interface CalendarRange {

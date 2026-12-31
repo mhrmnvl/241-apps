@@ -66,7 +66,7 @@ async fn academic_answers_what_its_client_reads_about_reference_data() -> TestRe
         occupation(ID),
         public_summary(),
         settings(),
-        subject_layout(ID),
+        subject_places(&[ID]),
     );
     Ok(())
 }

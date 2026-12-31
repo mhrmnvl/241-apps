@@ -1,0 +1,103 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`order of subjects on the printed page > prints the same page: grade 7, every score 1`] = `
+[
+  "ea715d92d2595e3cd1f8d07d88e8650c255f45e82cf962dfc9011d6f20114639",
+  "cc3205c06ec5d48d03a863f802584b5c772727683f49f4f468f0a73f5d7078fe",
+  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the same page: grade 7, no score 1`] = `
+[
+  "1bf85fe55fda54e7579b9916e77aa51caf2c5d605c10315d7d0fb78657f20702",
+  "0b6d3c81db2904a988857b808f28a9e68a89f1c1f19979fd3f978b05b75ad7a9",
+  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the same page: grade 7, scores missing 1`] = `
+[
+  "36b632559455ef0eed36ce48f6e6a2ac42c7a7bef8cb61a118df68929db87bb9",
+  "88855bdedd69b95098e583ef280d6872eb1d7d47af63325f970e5fe732f574f5",
+  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the same page: grade 8, every score 1`] = `
+[
+  "ea715d92d2595e3cd1f8d07d88e8650c255f45e82cf962dfc9011d6f20114639",
+  "cc3205c06ec5d48d03a863f802584b5c772727683f49f4f468f0a73f5d7078fe",
+  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the same page: grade 8, scores missing 1`] = `
+[
+  "36b632559455ef0eed36ce48f6e6a2ac42c7a7bef8cb61a118df68929db87bb9",
+  "88855bdedd69b95098e583ef280d6872eb1d7d47af63325f970e5fe732f574f5",
+  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the same page: grade 9, every score 1`] = `
+[
+  "51770d946fe2e37e549eb688f4874043575fa3a43bdf22a8a3843872b385c7b9",
+  "99474d2e01acbf8782ea9eed727893f459271a9fb374608059bccea31ecd1590",
+  "8e1a5e2932a6b3a4abcfc7ae6ad98c1ed8195710b9451ba97cf4c9f548db351c",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the same page: grade 9, scores missing 1`] = `
+[
+  "82c5bd39c74b46b1cbfc4f22a5ba020fba45fd94084825fbbf6485406877eae1",
+  "c215d6caf54b5dfcaee03188946dc23ab307c3f527b3ebce716321192dc28064",
+  "8e1a5e2932a6b3a4abcfc7ae6ad98c1ed8195710b9451ba97cf4c9f548db351c",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the same page: published card with renamed and deleted subjects 1`] = `
+[
+  "69df3f361afc99819a56b51c7eedc398f9ae5799b1895b94246e3cc283006be5",
+  "65129550f90a2472ca070919ae902c02331e502e992930f43edbcf0e686395ae",
+  "ef6d6570fe5ec3b502a4286611d67765cc5c526ad08d1e844f81f44a3cfcaaf9",
+]
+`;
+
+exports[`order of subjects on the printed page > prints the subjects of grade 7 in this order 1`] = `
+[
+  "|Mata Pelajaran|Nilai Akhir|",
+  "|Angka|Huruf|",
+  "|1|Pendidikan Agama Islam|",
+  "|a.|Al-Qur&#39;an Hadits|",
+  "|b.|Akidah Akhlak|93|nilai 93|",
+  "|c.|Fikih|92|nilai 92|",
+  "|d.|Sejarah Kebudayaan Islam|",
+  "|2|Bahasa Arab|90|nilai 90|",
+  "|3|Pendidikan Pancasila dan Kewarganegaraan|89|nilai 89|",
+  "|4|Bahasa Indonesia|",
+  "|5|Matematika|87|nilai 87|",
+  "|6|Ilmu Pengetahuan Alam|86|nilai 86|",
+  "|7|Ilmu Pengetahuan Sosial|",
+  "|8|Bahasa Inggris|84|nilai 84|",
+  "|9|Pendidikan Jasmani, Olahraga, dan Kesehatan|83|nilai 83|",
+  "|10|Informatika|",
+  "|11|Prakarya|81|nilai 81|",
+  "|12|Muatan Lokal|",
+  "|a.|Bahasa Sunda|80|nilai 80|",
+  "|b.|Tahfidz|",
+  "|13|Mapel Kepesantrenan|",
+  "|a.|Hadits|78|nilai 78|",
+  "|b.|Kejam&#39;iyyahan|77|nilai 77|",
+  "|c.|Muthola&#39;ah|",
+  "|d.|Nahwu|75|nilai 75|",
+  "|e.|Shorof|74|nilai 74|",
+  "|f.|Syariah / Faroidh|",
+  "|g.|Tafsir Al-Qur&#39;an|72|nilai 72|",
+  "|h.|Tajwid / Tahsin|71|nilai 71|",
+  "|i.|Tauhid|",
+  "|Jumlah|2000|",
+  "|Rata-rata|82.50|",
+  "|Peringkat|3 dari 30 siswa|",
+]
+`;

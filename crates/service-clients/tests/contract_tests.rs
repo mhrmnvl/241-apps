@@ -12,6 +12,7 @@ use service_clients::admission::{
 use service_clients::assessment::AssessmentClient;
 use service_clients::employee::{EmployeeClient, PayrollRunStatus, PayrollRunsQuery};
 use service_clients::identity::{AccountLookupInput, IdentityClient, UpdateAccountProfileInput};
+use service_clients::library::LibraryClient;
 use service_clients::presence::PresenceClient;
 use uuid::Uuid;
 
@@ -119,7 +120,18 @@ async fn admission_answers_what_its_client_reads() -> TestResult {
         client,
         applications_by_user_ids(&[ID]),
         payments(&payments),
+        public_landing(),
+        active_waves(),
+        active_downloads(),
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn library_answers_what_its_client_reads() -> TestResult {
+    let provider = Provider::start(read_contract("library")?).await;
+    let client = LibraryClient::new(Provider::client()?, provider.url());
+    check_all!(provider, client, public_titles());
     Ok(())
 }
 

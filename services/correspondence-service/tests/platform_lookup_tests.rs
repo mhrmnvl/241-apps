@@ -329,6 +329,7 @@ async fn assert_employee_cache(client: ServiceClient) -> TestResult {
         user_id: emp_user_id,
         nip: Some("198501012010011001".to_owned()),
         positions: vec!["Kepala Madrasah".to_owned(), "Guru Fiqih".to_owned()],
+        category_codes: Vec::new(),
     }];
     assert_eq!(
         employee.list_employees().await,

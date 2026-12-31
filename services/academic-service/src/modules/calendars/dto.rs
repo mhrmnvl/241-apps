@@ -18,6 +18,7 @@ pub(crate) struct ValidatedCreateAcademicCalendar {
     pub end_time: Option<Time>,
     pub description: Option<String>,
     pub classroom_ids: Vec<Uuid>,
+    pub is_public: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -32,6 +33,7 @@ pub(crate) struct ValidatedUpdateAcademicCalendar {
     pub end_time: PatchField<Time>,
     pub description: PatchField<String>,
     pub classroom_ids: Option<Vec<Uuid>>,
+    pub is_public: Option<bool>,
 }
 
 #[derive(Debug, Clone)]
@@ -46,6 +48,7 @@ pub(crate) struct ResolvedCalendarUpdate {
     pub end_time: Option<Time>,
     pub description: PatchField<String>,
     pub classroom_ids: Option<Vec<Uuid>>,
+    pub is_public: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
@@ -111,6 +114,7 @@ pub(crate) struct AcademicCalendarDto {
     #[serde(rename = "type")]
     pub calendar_type: CalendarTypeRefDto,
     pub classrooms: Vec<CalendarClassroomRefDto>,
+    pub is_public: bool,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
@@ -133,6 +137,7 @@ pub(crate) struct CalendarListFilter {
     pub academic_year: Option<Uuid>,
     pub semester: Option<Uuid>,
     pub calendar_type: Option<Uuid>,
+    pub is_public: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy)]

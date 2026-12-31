@@ -1,4 +1,7 @@
 mod curriculum_queries;
+mod extracurriculars;
+pub(super) mod lists;
+pub(super) mod timetable;
 
 use std::collections::{HashMap, HashSet};
 
@@ -6,27 +9,18 @@ use service_kit::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use self::curriculum_queries::{
-    GradeYearRow, fetch_active_subjects, fetch_curriculum_subjects_map,
-    fetch_grade_subject_layouts, fetch_grade_year_rows,
-};
+use self::curriculum_queries::{GradeYearRow, fetch_curriculum_subject_ids, fetch_grade_year_rows};
+use self::extracurriculars::fetch_active_extracurriculars;
 use super::dto::{
     RawAcademicPublicSummary, RawActiveAcademicYear, RawActiveClassroom, RawActiveCurriculum,
-    RawActiveExtracurricular, RawCurriculumSubject, RawGradeAcademicYear, RawGradeCurriculum,
-    RawGradeRef,
+    RawGradeAcademicYear, RawGradeCurriculum, RawGradeRef,
 };
+use crate::shared::subject_order::list_subject_places;
 
 #[derive(FromRow)]
 struct ActiveYearRow {
     id: Uuid,
     name: String,
-}
-
-#[derive(FromRow)]
-struct ExtracurricularRow {
-    id: Uuid,
-    name: String,
-    description: Option<String>,
 }
 
 #[derive(FromRow)]
@@ -48,27 +42,6 @@ async fn fetch_active_academic_year(pool: &PgPool) -> Result<Option<ActiveYearRo
     .fetch_optional(pool)
     .await?;
     Ok(row)
-}
-
-async fn fetch_active_extracurriculars(
-    pool: &PgPool,
-) -> Result<Vec<RawActiveExtracurricular>, AppError> {
-    let rows: Vec<ExtracurricularRow> = sqlx::query_as(
-        "SELECT id, name, description
-         FROM extracurriculars
-         WHERE deleted_at IS NULL
-         ORDER BY name ASC",
-    )
-    .fetch_all(pool)
-    .await?;
-    Ok(rows
-        .into_iter()
-        .map(|row| RawActiveExtracurricular {
-            id: row.id,
-            name: row.name,
-            description: row.description,
-        })
-        .collect())
 }
 
 async fn fetch_active_curricula(
@@ -121,7 +94,7 @@ async fn fetch_active_classrooms(
 
 fn assemble_grade_years(
     grade_rows: Vec<GradeYearRow>,
-    cs_by_curriculum: &HashMap<Uuid, Vec<RawCurriculumSubject>>,
+    subject_ids: &HashMap<Uuid, HashSet<Uuid>>,
 ) -> Vec<RawGradeAcademicYear> {
     grade_rows
         .into_iter()
@@ -135,7 +108,7 @@ fn assemble_grade_years(
                 name: row.curriculum_name,
                 is_active: row.curriculum_is_active,
                 is_deleted: row.curriculum_deleted,
-                curriculum_subjects: cs_by_curriculum
+                subject_ids: subject_ids
                     .get(&row.curriculum_id)
                     .cloned()
                     .unwrap_or_default(),
@@ -156,13 +129,12 @@ pub(crate) async fn load_raw_summary(pool: &PgPool) -> Result<RawAcademicPublicS
         });
     };
 
-    let (active_curricula, grade_rows, active_subjects, classrooms) = tokio::try_join!(
+    let (active_curricula, grade_rows, subject_places, classrooms) = tokio::try_join!(
         fetch_active_curricula(pool, year.id),
         fetch_grade_year_rows(pool, year.id),
-        fetch_active_subjects(pool),
+        list_subject_places(pool),
         fetch_active_classrooms(pool, year.id),
     )?;
-    let grade_ids: Vec<Uuid> = grade_rows.iter().map(|row| row.grade_id).collect();
     let curriculum_ids: Vec<Uuid> = grade_rows
         .iter()
         .filter(|row| row.curriculum_is_active && !row.curriculum_deleted)
@@ -170,18 +142,14 @@ pub(crate) async fn load_raw_summary(pool: &PgPool) -> Result<RawAcademicPublicS
         .collect::<HashSet<_>>()
         .into_iter()
         .collect();
-    let (grade_subject_layouts, cs_by_curriculum) = tokio::try_join!(
-        fetch_grade_subject_layouts(pool, &grade_ids),
-        fetch_curriculum_subjects_map(pool, &curriculum_ids),
-    )?;
-    let grade_academic_years = assemble_grade_years(grade_rows, &cs_by_curriculum);
+    let subject_ids = fetch_curriculum_subject_ids(pool, &curriculum_ids).await?;
+    let grade_academic_years = assemble_grade_years(grade_rows, &subject_ids);
 
     Ok(RawAcademicPublicSummary {
         academic_year: Some(RawActiveAcademicYear { name: year.name }),
         active_curricula,
         grade_academic_years,
-        grade_subject_layouts,
-        active_subjects,
+        subject_places,
         classrooms,
         extracurriculars,
     })

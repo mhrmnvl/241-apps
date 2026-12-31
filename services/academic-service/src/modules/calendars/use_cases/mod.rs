@@ -1,3 +1,3 @@
-pub(crate) mod bulk_delete;
+pub(crate) mod bulk;
 pub(crate) mod crud;
 pub(crate) mod holidays;

@@ -8,10 +8,13 @@ use service_kit::pagination::PaginationParams;
 use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use super::dto::{BulkDeleteAcademicCalendarsRequest, ListAcademicCalendarsQuery};
+use super::dto::{
+    BulkDeleteAcademicCalendarsRequest, ListAcademicCalendarsQuery,
+    SetAcademicCalendarsPublicRequest,
+};
 use crate::modules::calendars::domain::{CreateAcademicCalendarInput, UpdateAcademicCalendarInput};
 use crate::modules::calendars::dto::{AcademicCalendarDto, CalendarListFilter};
-use crate::modules::calendars::use_cases::{bulk_delete, crud};
+use crate::modules::calendars::use_cases::{bulk, crud};
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -38,6 +41,7 @@ pub(crate) async fn handle_list_academic_calendars(
         academic_year: query.academic_year_id,
         semester: query.semester_id,
         calendar_type: query.type_id,
+        is_public: query.is_public,
     };
     let res = crud::list_paged(&state.pool, &filter, page).await?;
     Ok(PaginatedResponse::new(
@@ -107,6 +111,26 @@ pub(crate) async fn handle_update_academic_calendar(
 }
 
 #[utoipa::path(
+    patch,
+    path = "/academic-calendars/bulk",
+    tag = "Academic Calendar",
+    request_body = SetAcademicCalendarsPublicRequest,
+    responses(
+        (status = 204, description = "Mark for the public site saved on every entry"),
+        (status = 404)
+    )
+)]
+pub(crate) async fn handle_set_academic_calendars_public(
+    user: AuthenticatedUser,
+    State(state): State<AcademicState>,
+    Json(req): Json<SetAcademicCalendarsPublicRequest>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["academic-calendars.update"])?;
+    bulk::set_public(&state.pool, &req.ids, req.is_public).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
     delete,
     path = "/academic-calendars/bulk",
     tag = "Academic Calendar",
@@ -122,7 +146,7 @@ pub(crate) async fn handle_bulk_delete_academic_calendars(
     Json(req): Json<BulkDeleteAcademicCalendarsRequest>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["academic-calendars.delete"])?;
-    bulk_delete::bulk_delete(&state.pool, &req.ids).await?;
+    bulk::delete(&state.pool, &req.ids).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -6,8 +6,8 @@ pub use service_clients::academic::{
     AcademicClient as HttpAcademicLookup, AcademicSettingSummary, ClassroomDetail,
     ExtracurricularRoster, HomeroomSupervisor, LessonScope, PassingScoreQuery,
     ResolvedPassingScore, ScheduleRef, SemesterContext, SemesterTypeCode, StudentAchievement,
-    SubjectPlacementRef, SubjectSummary, SupervisedClassroom, TeachingAssignmentDetail,
-    TeachingLoad, TimetableLesson,
+    SubjectPlacementRef, SupervisedClassroom, TeachingAssignmentDetail, TeachingLoad,
+    TimetableLesson,
 };
 
 #[async_trait]
@@ -85,11 +85,8 @@ pub trait AcademicLookupPort: Send + Sync {
         semester_id: Uuid,
         enrollment_ids: &[Uuid],
     ) -> Result<Vec<StudentAchievement>, AppError>;
-    async fn list_subject_layout(
-        &self,
-        grade_id: Uuid,
-    ) -> Result<Vec<SubjectPlacementRef>, AppError>;
-    async fn list_subjects(&self, ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError>;
+    async fn list_subject_places(&self, ids: &[Uuid])
+    -> Result<Vec<SubjectPlacementRef>, AppError>;
     async fn list_classrooms(&self, ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError>;
     async fn list_semesters(&self, ids: &[Uuid]) -> Result<Vec<SemesterContext>, AppError>;
     async fn find_semester(&self, id: Uuid) -> Result<Option<SemesterContext>, AppError>;

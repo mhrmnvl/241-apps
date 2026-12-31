@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use crate::common::TestResult;
 use assessment_service::shared::report_card_layout::{
-    ArrangeableSubject, SubjectPlacement, arrange_score_subjects, arrange_subjects,
-    class_name_with_words, number_to_indonesian_words, phase_of_grade_level,
+    ArrangeableSubject, SubjectPlacementDto, arrange_subjects, class_name_with_words,
+    number_to_indonesian_words, phase_of_grade_level,
 };
 use uuid::Uuid;
 
@@ -77,8 +77,9 @@ fn entry_summary(
         .collect()
 }
 
-fn place(parent_label: Option<&str>, sort_order: i32) -> SubjectPlacement {
-    SubjectPlacement {
+fn place(subject_id: Uuid, parent_label: Option<&str>, sort_order: i32) -> SubjectPlacementDto {
+    SubjectPlacementDto {
+        subject_id,
         parent_label: parent_label.map(str::to_owned),
         sort_order,
     }
@@ -105,9 +106,9 @@ fn arrange_subjects_groups_and_prints_unplaced_alphabetically() {
     let fikih = sub("Fiqih");
     let unplaced = sub("Zeta");
     let placements = HashMap::from([
-        (tafsir.id, place(Some("Al-Quran"), 1)),
-        (fikih.id, place(Some("Syariah"), 2)),
-        (tajwid.id, place(Some("Al-Quran"), 3)),
+        (tafsir.id, place(tafsir.id, Some("Al-Quran"), 1)),
+        (fikih.id, place(fikih.id, Some("Syariah"), 2)),
+        (tajwid.id, place(tajwid.id, Some("Al-Quran"), 3)),
     ]);
     let summary = entry_summary(arrange_subjects(
         vec![unplaced, tajwid, fikih, tafsir],
@@ -126,42 +127,4 @@ fn arrange_subjects_groups_and_prints_unplaced_alphabetically() {
         entry_row(2, Some("Syariah"), Some("a"), "Fiqih")
     );
     assert_eq!(summary[3], entry_row(3, None, None, "Zeta"));
-}
-
-#[test]
-fn arrange_score_subjects_normalizes_fikih_and_groups_boarding_subjects() {
-    let arranged = entry_summary(arrange_score_subjects(vec![
-        sub("Nahwu"),
-        sub("  Fiqih "),
-        sub("Matematika"),
-        sub("Tahfidz"),
-    ]));
-    assert_eq!(
-        arranged[0],
-        (
-            1,
-            Some("Pendidikan Agama Islam".to_owned()),
-            Some("a".to_owned()),
-            "  Fiqih ".to_owned()
-        )
-    );
-    assert_eq!(arranged[1], (2, None, None, "Matematika".to_owned()));
-    assert_eq!(
-        arranged[2],
-        (
-            3,
-            Some("Muatan Lokal".to_owned()),
-            Some("a".to_owned()),
-            "Tahfidz".to_owned()
-        )
-    );
-    assert_eq!(
-        arranged[3],
-        (
-            4,
-            Some("Mapel Kepesantrenan".to_owned()),
-            Some("a".to_owned()),
-            "Nahwu".to_owned()
-        )
-    );
 }

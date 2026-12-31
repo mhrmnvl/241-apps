@@ -13,6 +13,7 @@ const route = useRoute()
 const isDeleteAlertOpen = ref(false)
 
 const {
+  values,
   eventTitle,
   isEditMode,
   isLoadingEvent,
@@ -26,6 +27,7 @@ const {
   dateRangeError,
   submitError,
   handleRangeUpdate,
+  handleMarkUpdate,
   onSubmit,
   onDelete,
   onCancel,
@@ -74,7 +76,9 @@ async function confirmDelete() {
         :date-range-value="dateRangeValue"
         :date-range-error="dateRangeError"
         :submit-error="submitError"
+        :is-public="values.isPublic ?? false"
         @update:date-range="handleRangeUpdate"
+        @update:is-public="handleMarkUpdate"
       />
     </form>
     <template

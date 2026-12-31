@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::shared::conduct_words::word_of;
 use crate::shared::grading::{class_averages, competition_rank, round2};
 use crate::shared::report_card_layout::{
-    SubjectPlacement, arrange_subjects, number_to_indonesian_words,
+    SubjectPlacementDto, arrange_subjects, number_to_indonesian_words,
 };
 pub(crate) use crate::shared::report_card_personal_data::{
     ReportCardExtracurricularInput, ReportCardHomeroomRecord, ReportCardStudentInput,
@@ -42,8 +42,8 @@ pub(crate) struct AssembleContext {
     pub semester_name: String,
     pub academic_year_name: String,
     pub is_even_semester: bool,
-    pub layouts: HashMap<Uuid, SubjectPlacement>,
-    pub grade_subjects: Vec<UnscoredSubjectDto>,
+    pub places: HashMap<Uuid, SubjectPlacementDto>,
+    pub class_subjects: Vec<UnscoredSubjectDto>,
     pub settings: ReportCardFormatSettingsDto,
 }
 
@@ -143,7 +143,7 @@ fn assemble_one(
     let printed = build_printed_subjects(&student.subjects, class_averages)?;
     let total = round2(printed.iter().map(|s| s.score).sum());
     let unscored_subjects = context
-        .grade_subjects
+        .class_subjects
         .iter()
         .filter(|gs| !printed.iter().any(|s| s.subject_id == gs.subject_id))
         .cloned()
@@ -165,7 +165,7 @@ fn assemble_one(
         semester_label: context.semester_label.clone(),
         semester_name: context.semester_name.clone(),
         academic_year_name: context.academic_year_name.clone(),
-        subjects: arrange_subjects(printed, &context.layouts),
+        subjects: arrange_subjects(printed, &context.places),
         total,
         average,
         rank,
@@ -225,8 +225,8 @@ mod tests {
             semester_name: "Genap".to_owned(),
             academic_year_name: "2026/2027".to_owned(),
             is_even_semester: true,
-            layouts: HashMap::new(),
-            grade_subjects: vec![
+            places: HashMap::new(),
+            class_subjects: vec![
                 UnscoredSubjectDto {
                     subject_id: sub_id,
                     name: "Fikih".to_owned(),

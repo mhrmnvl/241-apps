@@ -9,32 +9,10 @@ pub use super::report_card_layout_words::{
     class_name_with_words, number_to_indonesian_words, phase_of_grade_level,
 };
 
-const PAI: &str = "Pendidikan Agama Islam";
-const LOCAL_SUBJECTS: &str = "Muatan Lokal";
-const BOARDING_SUBJECTS: &str = "Mapel Kepesantrenan";
-
-const SUBJECT_STRUCTURE: [(&str, Option<&str>); 17] = [
-    ("al-qur'an hadits", Some(PAI)),
-    ("akidah akhlak", Some(PAI)),
-    ("fikih", Some(PAI)),
-    ("sejarah kebudayaan islam", Some(PAI)),
-    ("bahasa arab", None),
-    ("pendidikan pancasila dan kewarganegaraan", None),
-    ("bahasa indonesia", None),
-    ("matematika", None),
-    ("ilmu pengetahuan alam", None),
-    ("ilmu pengetahuan sosial", None),
-    ("bahasa inggris", None),
-    ("pendidikan jasmani, olahraga, dan kesehatan", None),
-    ("informatika", None),
-    ("seni dan budaya", None),
-    ("prakarya", None),
-    ("bahasa sunda", Some(LOCAL_SUBJECTS)),
-    ("tahfidz", Some(LOCAL_SUBJECTS)),
-];
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SubjectPlacement {
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SubjectPlacementDto {
+    pub subject_id: Uuid,
     pub parent_label: Option<String>,
     pub sort_order: i32,
 }
@@ -88,7 +66,7 @@ fn sort_placed<T: ArrangeableSubject>(items: &mut [PlacedSubject<T>]) {
 
 pub fn arrange_subjects<T: ArrangeableSubject, S: BuildHasher>(
     subjects: Vec<T>,
-    placements: &HashMap<Uuid, SubjectPlacement, S>,
+    placements: &HashMap<Uuid, SubjectPlacementDto, S>,
 ) -> Vec<ArrangedEntry<T>> {
     let mut sorted: Vec<PlacedSubject<T>> = subjects
         .into_iter()
@@ -131,31 +109,4 @@ pub fn arrange_subjects<T: ArrangeableSubject, S: BuildHasher>(
             })
         })
         .collect()
-}
-
-pub fn arrange_score_subjects<T: ArrangeableSubject>(subjects: Vec<T>) -> Vec<ArrangedEntry<T>> {
-    let mut placements = HashMap::new();
-    let unlisted_order = i32::try_from(SUBJECT_STRUCTURE.len()).unwrap_or(17);
-    for subject in &subjects {
-        let normalized = subject
-            .subject_name()
-            .trim()
-            .to_lowercase()
-            .replace("fiqih", "fikih");
-        let placement = match SUBJECT_STRUCTURE
-            .iter()
-            .position(|(name, _)| *name == normalized)
-        {
-            Some(pos) => SubjectPlacement {
-                parent_label: SUBJECT_STRUCTURE[pos].1.map(str::to_owned),
-                sort_order: i32::try_from(pos).unwrap_or(unlisted_order),
-            },
-            None => SubjectPlacement {
-                parent_label: Some(BOARDING_SUBJECTS.to_owned()),
-                sort_order: unlisted_order,
-            },
-        };
-        placements.insert(subject.subject_id(), placement);
-    }
-    arrange_subjects(subjects, &placements)
 }

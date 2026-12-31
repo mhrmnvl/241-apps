@@ -24,6 +24,7 @@ import {
   ACADEMIC_CALENDARS_QUERY_KEY,
   useAcademicCalendarMutations,
 } from './useAcademicCalendars'
+import { usePublicMark } from './usePublicMark'
 
 const CALENDAR_TYPES_QUERY_KEY = [
   'academic',
@@ -116,6 +117,15 @@ export function useCalendarFormPage() {
     }),
   })
 
+  const { isChosenByPerson, handleMarkUpdate } = usePublicMark({
+    typeId: () => values.typeId,
+    isNewEntry: () => !isEditMode.value,
+    isHolidayType: (id) =>
+      calendarTypesQuery.data.value?.find((item) => item.id === id)
+        ?.isHoliday ?? false,
+    setMark: (isPublic) => setFieldValue('isPublic', isPublic, false),
+  })
+
   const populatedKey = ref<string | null>(null)
   const submitError = ref<string | null>(null)
 
@@ -179,7 +189,7 @@ export function useCalendarFormPage() {
     if (isEditMode.value && eventId.value) {
       const ok = await updateCalendar(
         eventId.value,
-        toUpdateCalendarPayload(submitted),
+        toUpdateCalendarPayload(submitted, isChosenByPerson.value),
       )
       if (ok) void router.push('/academic/education-calendar/manage')
       return
@@ -221,6 +231,7 @@ export function useCalendarFormPage() {
     dateRangeError,
     submitError,
     handleRangeUpdate,
+    handleMarkUpdate,
     onSubmit,
     onDelete,
     onCancel,

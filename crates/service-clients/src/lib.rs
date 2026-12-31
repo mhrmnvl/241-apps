@@ -4,6 +4,7 @@ pub mod assessment;
 mod batch;
 pub mod employee;
 pub mod identity;
+pub mod library;
 pub mod presence;
 mod provider;
 pub mod student;

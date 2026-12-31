@@ -19,7 +19,7 @@ export function scoresPage(
   const date = settings.printDate
     ? formatDate(settings.printDate, 'long')
     : '……………………'
-  const rows = scoreUnits(student).reduce(
+  const rows = scoreUnits(student, data).reduce(
     (sum, unit) => sum + unit.children.length + (unit.label === null ? 0 : 1),
     0,
   )
@@ -39,7 +39,7 @@ export function scoresPage(
           <tr><th colspan="2" rowspan="2">Mata Pelajaran</th><th colspan="2">Nilai Akhir</th></tr>
           <tr><th class="score-col">Angka</th><th class="words-col">Huruf</th></tr>
         </thead>
-        <tbody>${scoreRows(student)}</tbody>
+        <tbody>${scoreRows(student, data)}</tbody>
         <tfoot>
           <tr><td colspan="2" class="right"><b>Jumlah</b></td><td colspan="2" class="center"><b>${Math.round(student.total)}</b></td></tr>
           <tr><td colspan="2" class="right"><b>Rata-rata</b></td><td colspan="2" class="center"><b>${student.average === null || student.average === undefined ? '-' : student.average.toFixed(2)}</b></td></tr>

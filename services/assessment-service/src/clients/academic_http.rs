@@ -6,7 +6,7 @@ use uuid::Uuid;
 use super::academic_lookup::{
     AcademicLookupPort, AcademicSettingSummary, ClassroomDetail, ExtracurricularRoster,
     HomeroomSupervisor, LessonScope, PassingScoreQuery, ResolvedPassingScore, ScheduleRef,
-    SemesterContext, StudentAchievement, SubjectPlacementRef, SubjectSummary, SupervisedClassroom,
+    SemesterContext, StudentAchievement, SubjectPlacementRef, SupervisedClassroom,
     TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
 };
 
@@ -152,15 +152,11 @@ impl AcademicLookupPort for AcademicClient {
         self.achievements(semester_id, enrollment_ids).await
     }
 
-    async fn list_subject_layout(
+    async fn list_subject_places(
         &self,
-        grade_id: Uuid,
+        ids: &[Uuid],
     ) -> Result<Vec<SubjectPlacementRef>, AppError> {
-        self.subject_layout(grade_id).await
-    }
-
-    async fn list_subjects(&self, ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError> {
-        self.subjects_by_ids(ids).await
+        self.subject_places(ids).await
     }
 
     async fn list_classrooms(&self, ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError> {

@@ -1,39 +1,45 @@
 import { describe, expect, it } from 'vitest'
-import { arrangeScoreSubjects } from './arrangeReportCardSubjects'
+import { arrangeSubjects } from './arrangeReportCardSubjects'
 
-describe('arrangeNilaiSubjects', () => {
-  it('orders PAI, core, Muatan Lokal, and unlisted subjects under Mapel Kepesantrenan', () => {
-    const arranged = arrangeScoreSubjects([
-      { subjectId: 's-nahwu', name: 'Nahwu' },
-      { subjectId: 's-fiqih', name: 'Fiqih' },
-      { subjectId: 's-math', name: 'Matematika' },
-      { subjectId: 's-sunda', name: 'Bahasa Sunda' },
-      { subjectId: 's-aqidah', name: 'Akidah Akhlak' },
-    ])
+const PLACES = [
+  { subjectId: 'nahwu', parentLabel: 'Mapel Kepesantrenan', sortOrder: 9 },
+  { subjectId: 'fikih', parentLabel: 'Pendidikan Agama Islam', sortOrder: 2 },
+  { subjectId: 'math', parentLabel: null, sortOrder: 5 },
+  { subjectId: 'akidah', parentLabel: 'Pendidikan Agama Islam', sortOrder: 1 },
+]
 
+describe('arrangeSubjects', () => {
+  it('numbers groups and letters their subjects in the given order', () => {
+    const arranged = arrangeSubjects(
+      [
+        { subjectId: 'nahwu', name: 'Nahwu' },
+        { subjectId: 'math', name: 'Any new name' },
+        { subjectId: 'fikih', name: 'Fikih' },
+        { subjectId: 'akidah', name: 'Akidah Akhlak' },
+      ],
+      PLACES,
+    )
     expect(
-      arranged.map((entry) => ({
-        number: entry.number,
-        parent: entry.parentLabel,
-        letter: entry.letter,
-        name: entry.subject.name,
-      })),
+      arranged.map((entry) => [
+        entry.number,
+        entry.letter,
+        entry.parentLabel,
+        entry.subject.subjectId,
+      ]),
     ).toEqual([
-      {
-        number: 1,
-        parent: 'Pendidikan Agama Islam',
-        letter: 'a',
-        name: 'Akidah Akhlak',
-      },
-      {
-        number: 1,
-        parent: 'Pendidikan Agama Islam',
-        letter: 'b',
-        name: 'Fiqih',
-      },
-      { number: 2, parent: null, letter: null, name: 'Matematika' },
-      { number: 3, parent: 'Muatan Lokal', letter: 'a', name: 'Bahasa Sunda' },
-      { number: 4, parent: 'Mapel Kepesantrenan', letter: 'a', name: 'Nahwu' },
+      [1, 'a', 'Pendidikan Agama Islam', 'akidah'],
+      [1, 'b', 'Pendidikan Agama Islam', 'fikih'],
+      [2, null, null, 'math'],
+      [3, 'a', 'Mapel Kepesantrenan', 'nahwu'],
     ])
+  })
+
+  it('refuses when a subject has no place', () => {
+    const subjects = [{ subjectId: 'new', name: 'Mapel Baru' }]
+    expect(() => arrangeSubjects(subjects, PLACES)).toThrow(
+      expect.objectContaining({ code: 'SUBJECT_ORDER_UNAVAILABLE' }),
+    )
+    expect(() => arrangeSubjects(subjects, undefined)).toThrow()
+    expect(arrangeSubjects([], undefined)).toEqual([])
   })
 })

@@ -1,8 +1,10 @@
 mod domain;
 mod dto;
 mod http;
+mod lists;
 mod repo;
 mod subject_groups;
+mod timetable;
 mod use_cases;
 
 use axum::Router;

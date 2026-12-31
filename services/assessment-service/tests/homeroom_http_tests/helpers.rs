@@ -7,8 +7,7 @@ use crate::common::semesters::semester;
 use assessment_service::app::build_router;
 use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, ClassroomDetail, ResolvedPassingScore, SemesterContext,
-    StudentAchievement, SubjectPlacementRef, SubjectSummary, SupervisedClassroom,
-    TeachingAssignmentDetail,
+    StudentAchievement, SubjectPlacementRef, SupervisedClassroom, TeachingAssignmentDetail,
 };
 use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
 use assessment_service::clients::profile_lookup::ProfileSummary;
@@ -34,8 +33,8 @@ pub(crate) struct HomeroomWorld {
     pub teaching_assignments: HashMap<Uuid, TeachingAssignmentDetail>,
     pub passing_scores: Vec<ResolvedPassingScore>,
     pub achievements: HashMap<Uuid, Vec<StudentAchievement>>,
-    pub subject_layouts: HashMap<Uuid, Vec<SubjectPlacementRef>>,
-    pub subjects: HashMap<Uuid, SubjectSummary>,
+    pub subject_places: HashMap<Uuid, SubjectPlacementRef>,
+    pub academic_knows_no_places: bool,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
     pub employee_by_user: HashMap<Uuid, Uuid>,
     pub profiles: HashMap<Uuid, ProfileSummary>,
@@ -256,24 +255,22 @@ fn route_curriculum_and_layout(
     if verb == "POST" && path == "/achievements/by-enrollments" {
         return route_achievements_by_enrollments(world, body);
     }
-    if verb == "GET" && path.starts_with("/subject-layouts/by-grade/") {
-        let grade = path
-            .trim_start_matches("/subject-layouts/by-grade/")
-            .parse::<Uuid>()
-            .ok()?;
-        let list = world
-            .subject_layouts
-            .get(&grade)
-            .cloned()
-            .unwrap_or_default();
-        return Some(ok_json(&json!(list)));
-    }
-    if verb == "POST" && path == "/subjects/by-ids" {
-        return Some(ok_json(&json!(collect_by_ids(
-            &world.subjects,
-            body,
-            "ids"
-        ))));
+    if verb == "POST" && path == "/subject-layouts/by-subjects" {
+        if world.academic_knows_no_places {
+            return None;
+        }
+        let places: Vec<_> = extract_ids(body, "ids")
+            .into_iter()
+            .map(|subject_id| {
+                let place = world.subject_places.get(&subject_id).cloned();
+                place.unwrap_or(SubjectPlacementRef {
+                    subject_id,
+                    parent_label: None,
+                    sort_order: 100,
+                })
+            })
+            .collect();
+        return Some(ok_json(&json!(places)));
     }
     if verb == "POST" && path == "/semesters/by-ids" {
         return Some(ok_json(&json!(collect_by_ids(

@@ -29,6 +29,7 @@ const samplePrintData: ReportCardPrintDataDto = {
     homeroom: { numberLabel: 'NUPTK', name: 'Wali Kelas' },
     principal: { numberLabel: 'NUPTK', name: 'Kepala Madrasah' },
   },
+  subjectPlacements: [],
   students: [
     {
       enrollmentId: 'enr-1',

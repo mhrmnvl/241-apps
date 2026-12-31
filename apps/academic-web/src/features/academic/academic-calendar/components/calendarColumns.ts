@@ -6,6 +6,7 @@ import type {
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, createExternalSelectColumn } from '@mts241alikhlash/ui'
+import { Badge } from '@mts241alikhlash/ui/badge'
 import { useCalendarFormat } from '../composables/useCalendarFormat'
 import type { CalendarColumnActions, CalendarEventData } from '../types'
 
@@ -22,7 +23,7 @@ export function createCalendarColumns(
   const { actions, selection } = options
   const columns: DataTableColumnDef<CalendarEventData>[] = []
 
-  if (actions.canDelete && selection) {
+  if ((actions.canDelete || actions.canUpdate) && selection) {
     columns.push(createExternalSelectColumn(selection))
   }
 
@@ -73,6 +74,18 @@ export function createCalendarColumns(
           range ?? 'Sepanjang hari',
         )
       },
+    },
+    {
+      id: 'isPublic',
+      accessorKey: 'isPublic',
+      header: 'Di Situs',
+      meta: { mobileLabel: 'Di Situs' },
+      cell: ({ row }) =>
+        h(
+          Badge,
+          { variant: row.original.isPublic ? 'success' : 'secondary' },
+          () => (row.original.isPublic ? 'Tampil' : 'Tidak tampil'),
+        ),
     },
   )
 
