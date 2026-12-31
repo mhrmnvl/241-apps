@@ -17,6 +17,7 @@ import {
 const props = defineProps<{
   gradeId: string
   open: boolean
+  saving?: boolean
 }>()
 
 const {
@@ -25,16 +26,19 @@ const {
   academicYears,
   curricula,
   isLoading,
-  savingCurriculum,
+  loadFailed,
+  saveError,
   currentValue,
   hasPending,
   setPending,
   clearPending,
-  saveCurriculum,
+  saveAssignments,
 } = useGradeCurriculumAssignments(
   () => props.gradeId,
   () => props.open,
 )
+
+defineExpose({ saveAssignments })
 </script>
 
 <template>
@@ -66,12 +70,23 @@ const {
       <Loader2 class="size-4 animate-spin text-muted-foreground" />
     </div>
 
+    <Alert
+      v-else-if="loadFailed"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription
+        >Daftar penetapan kurikulum gagal dimuat.</AlertDescription
+      >
+    </Alert>
+
     <div
       v-else
       class="space-y-2"
     >
       <div
-        v-for="ay in academicYears"
+        v-for="(ay, index) in academicYears"
         :key="ay.id"
         class="space-y-1.5"
       >
@@ -87,7 +102,7 @@ const {
         <div class="flex items-center gap-2">
           <Select
             :model-value="currentValue(ay.id)"
-            :disabled="!canUpdateAssignments || savingCurriculum[ay.id]"
+            :disabled="!canUpdateAssignments || saving"
             @update:model-value="setPending(ay.id, $event)"
           >
             <SelectTrigger class="flex-1">
@@ -96,7 +111,7 @@ const {
             <SelectContent>
               <SelectItem :value="NO_CURRICULUM">Tidak ada</SelectItem>
               <SelectItem
-                v-for="c in curricula"
+                v-for="c in curricula[index]?.data ?? []"
                 :key="c.id"
                 :value="c.id"
               >
@@ -108,31 +123,26 @@ const {
           <Button
             v-if="canUpdateAssignments && hasPending(ay.id)"
             type="button"
-            size="sm"
-            class="shrink-0"
-            :disabled="savingCurriculum[ay.id]"
-            @click="void saveCurriculum(ay.id)"
-          >
-            <Loader2
-              v-if="savingCurriculum[ay.id]"
-              class="size-3 animate-spin"
-            />
-            Simpan
-          </Button>
-          <Button
-            v-if="canUpdateAssignments && hasPending(ay.id)"
-            type="button"
             variant="ghost"
             size="icon"
             class="shrink-0"
             aria-label="Batalkan perubahan kurikulum"
-            :disabled="savingCurriculum[ay.id]"
+            :disabled="saving"
             @click="clearPending(ay.id)"
           >
             <X class="size-4" />
           </Button>
         </div>
       </div>
+
+      <Alert
+        v-if="saveError"
+        variant="destructive"
+        role="alert"
+      >
+        <AlertCircle class="size-4" />
+        <AlertDescription>{{ saveError }}</AlertDescription>
+      </Alert>
 
       <p
         v-if="academicYears.length === 0"

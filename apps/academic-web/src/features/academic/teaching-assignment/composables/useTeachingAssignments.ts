@@ -1,4 +1,3 @@
-import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
@@ -6,11 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/academic/classroom'
-import { curriculumApi } from '@/features/academic/curriculum'
-import { curriculumSubjectApi } from '@/features/academic/curriculum-subject'
 import { semesterApi } from '@/features/academic/semester'
 import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
-import { subjectApi } from '@/features/academic/subject'
 import { teachingAssignmentApi } from '../api/teachingAssignmentApi'
 import { isEveryClassroom } from '../constants/filters'
 import {
@@ -18,10 +14,7 @@ import {
   toTeachingAssignmentUpdatePayload,
 } from '../schemas/teachingAssignmentSchema'
 import type { TeachingAssignmentFormValues } from '../schemas/teachingAssignmentSchema'
-import type {
-  TeachingAssignment,
-  TeachingAssignmentSubjectOption,
-} from '../types'
+import type { TeachingAssignment } from '../types'
 import { queryKeys } from '@/shared/queryKeys'
 
 export const TEACHING_ASSIGNMENTS_QUERY_KEY = [
@@ -44,7 +37,6 @@ export function useTeachingAssignments(options: {
   const canReadClassrooms = computed(() => can('classrooms.read'))
   const canReadEmployees = computed(() => can('employees.read'))
   const canReadSemesters = computed(() => can('semesters.read'))
-  const canReadSubjects = computed(() => can('subjects.read'))
 
   const listQuery = useQuery({
     queryKey: computed(() => [
@@ -65,14 +57,9 @@ export function useTeachingAssignments(options: {
           ? {}
           : { classroomId: options.selectedClassroomId.value }),
       }
-      if (canReadOwn.value && !search) {
-        const mine = await teachingAssignmentApi.listMinePage(params)
-        if (mine.data.length > 0 || !canReadAll.value) return mine
-      }
-      if (!canReadAll.value) {
-        return { data: [], meta: { total: 0, page: 1, limit: params.limit } }
-      }
-      return teachingAssignmentApi.listPage({ ...params, search })
+      if (canReadAll.value)
+        return teachingAssignmentApi.listPage({ ...params, search })
+      return teachingAssignmentApi.listMinePage(params)
     },
     enabled: canReadAny,
   })
@@ -93,29 +80,6 @@ export function useTeachingAssignments(options: {
     queryKey: queryKeys.semesters,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
-  })
-
-  const subjectsQuery = useQuery({
-    queryKey: queryKeys.teachingAssignmentsAssignableSubjects,
-    queryFn: async (): Promise<TeachingAssignmentSubjectOption[]> => {
-      if (can('curricula.read') && can('curriculum-subjects.read')) {
-        const curricula = await curriculumApi.list().catch(() => [])
-        const active = findActive(curricula)
-        if (active) {
-          const rows = await curriculumSubjectApi.list(active.id)
-          return rows
-            .map((row) => row.subject)
-            .sort((a, b) => a.name.localeCompare(b.name, 'id'))
-        }
-      }
-      if (!canReadSubjects.value) return []
-      return subjectApi.list()
-    },
-    enabled: computed(
-      () =>
-        canReadSubjects.value ||
-        (can('curricula.read') && can('curriculum-subjects.read')),
-    ),
   })
 
   const semesterLabels = computed<Record<string, string>>(() => {
@@ -199,7 +163,6 @@ export function useTeachingAssignments(options: {
     classrooms: computed(() => classroomsQuery.data.value ?? []),
     employees: computed(() => employeesQuery.data.value ?? []),
     semesters: computed(() => semestersQuery.data.value ?? []),
-    subjects: computed(() => subjectsQuery.data.value ?? []),
     semesterLabels,
     canReadAll,
     canReadEmployees,

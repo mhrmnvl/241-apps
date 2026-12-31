@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FormDialog } from '@mts241alikhlash/ui'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { AlertCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
@@ -33,6 +33,11 @@ const emit = defineEmits<{
 }>()
 
 const isEditing = computed(() => Boolean(props.editData))
+const assignments = ref<InstanceType<typeof GradeCurriculumAssignments> | null>(
+  null,
+)
+const savingAssignments = ref(false)
+const busy = computed(() => props.submitting || savingAssignments.value)
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: gradeFormSchema,
@@ -48,8 +53,16 @@ watch(
   { immediate: true },
 )
 
-const onSubmit = handleSubmit((submitted) => {
-  emit('submit', submitted)
+const onSubmit = handleSubmit(async (submitted) => {
+  if (busy.value) return
+  savingAssignments.value = true
+  try {
+    if (assignments.value && !(await assignments.value.saveAssignments()))
+      return
+    emit('submit', submitted)
+  } finally {
+    savingAssignments.value = false
+  }
 })
 </script>
 
@@ -60,7 +73,7 @@ const onSubmit = handleSubmit((submitted) => {
     description="Kelola data tingkat kelas dan penetapan kurikulumnya."
     submit-label="Simpan"
     submitting-label="Menyimpan..."
-    :submitting="submitting"
+    :submitting="busy"
     @update:open="emit('update:open', $event)"
     @submit="onSubmit"
   >
@@ -76,7 +89,7 @@ const onSubmit = handleSubmit((submitted) => {
           min="1"
           max="15"
           v-bind="componentField"
-          :disabled="submitting"
+          :disabled="busy"
         />
       </FormControl>
     </FloatingField>
@@ -90,7 +103,7 @@ const onSubmit = handleSubmit((submitted) => {
       <FormControl>
         <Input
           v-bind="componentField"
-          :disabled="submitting"
+          :disabled="busy"
         />
       </FormControl>
     </FloatingField>
@@ -103,7 +116,7 @@ const onSubmit = handleSubmit((submitted) => {
     >
       <Select
         :model-value="value ? 'true' : 'false'"
-        :disabled="submitting"
+        :disabled="busy"
         @update:model-value="(val) => handleChange(val === 'true')"
       >
         <FormControl>
@@ -129,6 +142,8 @@ const onSubmit = handleSubmit((submitted) => {
 
     <GradeCurriculumAssignments
       v-if="editData"
+      ref="assignments"
+      :saving="busy"
       :grade-id="editData.id"
       :open="open"
     />
