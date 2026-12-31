@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import SampleNote from './SampleNote.vue'
-
 withDefaults(
   defineProps<{
     id: string
     title: string
     lead?: string
-    isSample?: boolean
   }>(),
-  { lead: '', isSample: false },
+  { lead: '' },
 )
 </script>
 
@@ -26,6 +23,5 @@ withDefaults(
     >
       {{ lead }}
     </p>
-    <SampleNote v-if="isSample" />
   </div>
 </template>

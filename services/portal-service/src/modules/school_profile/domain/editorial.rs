@@ -12,7 +12,9 @@ use super::models::{
     SchoolProfileAboutDto, SchoolProfileAccreditationDto, SchoolProfileEditorialDto,
     SchoolProfileHighlightDto,
 };
-use super::school_life::{validate_letters, validate_milestones, validate_organizations};
+use super::school_life::{
+    validate_graduates, validate_letters, validate_milestones, validate_organizations,
+};
 use super::structure::validate_structure;
 use super::uniforms::validate_uniforms;
 use super::visits::{validate_video, validate_visit};
@@ -163,6 +165,7 @@ pub(crate) fn validate_editorial(
         downloads: validate_downloads(input.downloads)?,
         organizations: validate_organizations(input.organizations)?,
         milestones: validate_milestones(input.milestones)?,
+        graduates: validate_graduates(input.graduates)?,
         day_activities: validate_day_activities(input.day_activities)?,
         letters: validate_letters(input.letters)?,
         facilities: validate_facilities(input.facilities)?,

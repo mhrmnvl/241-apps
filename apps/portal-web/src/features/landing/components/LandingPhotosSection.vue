@@ -19,20 +19,12 @@ const props = withDefaults(
   },
 )
 
-const FALLBACK_SLIDE: SchoolProfileHeroSlide = {
-  fileId: null,
-  builtInSrc: '/hero/baiat.webp',
-  title: 'Kegiatan Madrasah',
-  caption: 'Keseharian belajar dan pembinaan siswa di madrasah.',
-  alt: 'Kegiatan siswa MTs Persis 241 Al-Ikhlash',
-}
-
 const SUMMARY_LENGTH = 3
 
 const selectedIndex = ref(0)
 
 const photos = computed(() =>
-  (props.slides.length > 0 ? props.slides : [FALLBACK_SLIDE])
+  props.slides
     .slice(0, props.isSummary ? SUMMARY_LENGTH : undefined)
     .map((slide) => ({
       ...slide,
@@ -45,6 +37,7 @@ const activeIndex = computed(() => selectedIndex.value % photos.value.length)
 
 <template>
   <section
+    v-if="photos.length"
     :id="isSummary ? 'keseharian' : 'foto'"
     class="photos-section"
     aria-labelledby="photos-heading"

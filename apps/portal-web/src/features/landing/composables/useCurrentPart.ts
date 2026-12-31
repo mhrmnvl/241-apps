@@ -14,6 +14,7 @@ export function useCurrentPart() {
   const parts = ref<LandingSectionLink[]>([])
   const currentId = ref('')
   const pageName = ref('')
+  let sections: MutationObserver | undefined
 
   function update() {
     const header = document.querySelector('.landing-header')
@@ -55,11 +56,24 @@ export function useCurrentPart() {
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
+    const main =
+      document.querySelector('#main-content') ??
+      document.querySelector('.landing-home-canvas')
+    if (main) {
+      sections = new MutationObserver(update)
+      sections.observe(main, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['id'],
+      })
+    }
   })
   watch(() => route.path, update, { flush: 'post' })
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', update)
     window.removeEventListener('resize', update)
+    sections?.disconnect()
   })
 
   return { currentId, isPastHeader, pageName, parts, update }

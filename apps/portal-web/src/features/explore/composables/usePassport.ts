@@ -1,11 +1,13 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 import { LANTERN_KEY, LANTERNS } from '@/shared/utils/lanterns'
 import { readSavedList, saveList } from '@/shared/utils/savedList'
 import { STAMPS } from '../data/stamps'
 
 const STORAGE_KEY = 'portal-explorer-stamps'
 
-export function usePassport() {
+export function usePassport(
+  reachable: Readonly<Ref<string[] | null>> = ref(null),
+) {
   const saved = readSavedList(STORAGE_KEY)
   const earned = ref(
     STAMPS.map(({ id }) => id).filter((id) => saved.includes(id)),
@@ -18,8 +20,18 @@ export function usePassport() {
     saveList(STORAGE_KEY, earned.value)
   }
 
-  const lanterns = readSavedList(LANTERN_KEY)
-  if (LANTERNS.every((id) => lanterns.includes(id))) earn('lantern')
+  watch(
+    reachable,
+    (targets) => {
+      const lanterns = readSavedList(LANTERN_KEY)
+      if (
+        LANTERNS.every((id) => lanterns.includes(id)) ||
+        targets?.every((id) => lanterns.includes(id))
+      )
+        earn('lantern')
+    },
+    { immediate: true },
+  )
 
   function startOver() {
     earned.value = []

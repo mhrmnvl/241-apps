@@ -2,7 +2,6 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { sectionHref } from '../data/landingSections'
 import type { LocalSearchHit, PublicSearchResult } from '../types'
 import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { postPublicPath } from '../utils/publicLinks'
@@ -21,7 +20,6 @@ const emit = defineEmits<{
 }>()
 
 const SHORTCUTS = [
-  { label: 'Kurikulum & Mapel', to: sectionHref('kurikulum') },
   { label: 'Berita Madrasah', to: '/news' },
   { label: 'Pengumuman', to: '/announcements' },
   { label: 'Agenda Kegiatan', to: '/agenda' },

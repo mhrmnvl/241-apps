@@ -12,6 +12,12 @@ import {
 } from '@/features/landing'
 import '@/features/landing/styles/landing.css'
 import { usePublicNavigationQuery } from '@/features/page'
+import { useServedSections } from '@/features/landing/composables/useServedSections'
+import { isSectionLinkAvailable } from '@/features/landing/utils/sectionAvailability'
+import {
+  REACHABLE_LANTERNS,
+  useReachableLanterns,
+} from '@/features/landing/composables/useReachableLanterns'
 
 provide(LABEL_ABOVE_KEY, true)
 useComfort()
@@ -19,11 +25,23 @@ useComfort()
 const route = useRoute()
 const navQuery = usePublicNavigationQuery()
 const profileQuery = usePublicSchoolProfileQuery()
+provide(REACHABLE_LANTERNS, useReachableLanterns())
 
 const isBrochure = computed(() => route.name === 'public-brochure')
 const isFullBleed = computed(() => Boolean(route.meta.fullBleed))
-const publicNav = computed(() => navQuery.data.value ?? [])
 const profile = computed(() => profileQuery.data.value ?? null)
+const { filledParts } = useServedSections(() =>
+  (navQuery.data.value ?? []).some(
+    ({ href, isExternal }) => !isExternal && href.includes('#'),
+  ),
+)
+const publicNav = computed(() =>
+  (navQuery.data.value ?? []).filter(
+    ({ href, isExternal }) =>
+      isExternal ||
+      isSectionLinkAvailable(href, profile.value, filledParts.value),
+  ),
+)
 </script>
 
 <template>

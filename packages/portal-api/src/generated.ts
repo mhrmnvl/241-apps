@@ -3396,6 +3396,7 @@ export interface components {
             dayActivities?: components["schemas"]["SchoolProfileDayActivityDto"][];
             downloads?: components["schemas"]["SchoolProfileDownloadDto"][];
             facilities?: components["schemas"]["SchoolProfileFacilityDto"][];
+            graduates?: components["schemas"]["SchoolProfileGraduateDto"][];
             gravityPills?: string[];
             hero: components["schemas"]["SchoolProfileHeroDto"];
             highlights?: components["schemas"]["SchoolProfileHighlightDto"][];
@@ -3413,6 +3414,12 @@ export interface components {
         SchoolProfileFacilityDto: {
             building: components["schemas"]["SchoolBuilding"];
             name: string;
+            text: string;
+        };
+        SchoolProfileGraduateDto: {
+            interest: string;
+            name: string;
+            schools?: string[];
             text: string;
         };
         SchoolProfileHeroDto: {

@@ -45,7 +45,7 @@ export function schoolMetrics({
       value: employee.teacherCount,
       label: 'Guru pendidik',
       detail: `${employee.totalEmployees} total pegawai aktif`,
-      target: sectionHref('guru'),
+      target: sectionHref(employee.leadership?.length ? 'guru' : 'profil'),
     })
   }
 
@@ -57,14 +57,20 @@ export function schoolMetrics({
       detail: academic.academicYear?.name
         ? `Tahun Ajaran ${academic.academicYear.name}`
         : 'Rombongan belajar berjalan',
-      target: sectionHref('kurikulum'),
+      target:
+        academic.grades.length || academic.extracurriculars.length
+          ? sectionHref('kurikulum')
+          : '/students',
     })
     list.push({
       id: 'subjects',
       value: academic.subjectCount,
       label: 'Mata pelajaran',
       detail: academic.primaryCurriculumName ?? 'Struktur kurikulum aktif',
-      target: sectionHref('kurikulum'),
+      target:
+        academic.grades.length || academic.extracurriculars.length
+          ? sectionHref('kurikulum')
+          : '/students',
     })
     list.push({
       id: 'extracurriculars',

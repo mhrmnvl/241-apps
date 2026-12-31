@@ -11,14 +11,28 @@ interface KindPage<K, T> {
 interface KindPagesOptions<K, T> {
   queryKey: readonly string[]
   kinds: readonly [K, ...K[]]
-  samples: T[]
   load: (kind: K, page: number) => Promise<KindPage<K, T>>
+}
+
+export function publicKindPage<K extends string, T>(
+  queryKey: readonly string[],
+  load: (kind: K, page: number) => Promise<KindPage<K, T>>,
+  kind: K,
+  page = 1,
+) {
+  return {
+    queryKey: [...queryKey, 'public', kind, page],
+    queryFn: async () => {
+      const request = ++newestRequest
+      return { kind, request, ...(await load(kind, page)) }
+    },
+    staleTime: 60_000,
+  }
 }
 
 export function useKindPages<K extends string, T extends { kind: K }>({
   queryKey,
   kinds,
-  samples,
   load,
 }: KindPagesOptions<K, T>) {
   const queryClient = useQueryClient()
@@ -29,14 +43,8 @@ export function useKindPages<K extends string, T extends { kind: K }>({
   const totals = shallowRef(new Map<K, number>())
   let acceptedRequest = 0
 
-  const pageOf = (kind: K, page: number) => ({
-    queryKey: [...queryKey, 'public', kind, page],
-    queryFn: async () => {
-      const request = ++newestRequest
-      return { kind, request, ...(await load(kind, page)) }
-    },
-    staleTime: 60_000,
-  })
+  const pageOf = (kind: K, page: number) =>
+    publicKindPage(queryKey, load, kind, page)
 
   const first = useQuery(pageOf(kinds[0], 1))
   function accept(answer: KindPage<K, T> & { request: number }) {
@@ -47,12 +55,7 @@ export function useKindPages<K extends string, T extends { kind: K }>({
     )
   }
   const filled = computed(() => kinds.filter((kind) => totals.value.get(kind)))
-  const isSample = computed(
-    () => first.isSuccess.value && filled.value.length === 0,
-  )
-  const shownKinds = computed(() =>
-    filled.value.length > 0 ? filled.value : kinds,
-  )
+  const shownKinds = filled
   const kind = computed(
     () =>
       shownKinds.value.find((item) => item === picked.value) ??
@@ -63,7 +66,7 @@ export function useKindPages<K extends string, T extends { kind: K }>({
   const page = computed(() =>
     Math.min(askedPage.value, Math.max(total.value, 1)),
   )
-  const hasPages = computed(() => first.isSuccess.value && !isSample.value)
+  const hasPages = computed(() => filled.value.length > 0)
 
   const current = useQuery(
     computed(() => ({
@@ -72,11 +75,7 @@ export function useKindPages<K extends string, T extends { kind: K }>({
       placeholderData: keepPreviousData,
     })),
   )
-  const item = computed(() =>
-    isSample.value
-      ? samples.find((sample) => sample.kind === kind.value)
-      : current.data.value?.data[0],
-  )
+  const item = computed(() => current.data.value?.data[0])
 
   const count = computed(() => {
     const answer = current.data.value
@@ -99,7 +98,7 @@ export function useKindPages<K extends string, T extends { kind: K }>({
   watch(
     first.data,
     (answer) => {
-      if (answer && (!acceptedRequest || isSample.value)) accept(answer)
+      if (answer) accept(answer)
     },
     { immediate: true },
   )
@@ -150,7 +149,7 @@ export function useKindPages<K extends string, T extends { kind: K }>({
     paperHeight: computed(() =>
       paperHeight.value ? `${paperHeight.value}px` : undefined,
     ),
-    isSample,
+    hasPages,
     hasFailed: first.isLoadingError,
     hasPageFailed: current.isLoadingError,
     choose,

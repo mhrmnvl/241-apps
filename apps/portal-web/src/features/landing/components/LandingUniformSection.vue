@@ -41,6 +41,7 @@ const days = computed(() =>
 
 <template>
   <section
+    v-if="uniforms.length"
     id="seragam"
     class="uniform-section"
     aria-labelledby="uniform-heading"
@@ -109,7 +110,8 @@ const days = computed(() =>
           v-if="outfit.hasSquareHeadscarf"
           class="uniform-text"
         >
-          Kerudung putri panjang, sekitar 150 cm.
+          Kerudung putri segi empat, minimal 130&nbsp;×&nbsp;130&nbsp;cm. Boleh
+          lebih besar.
         </p>
         <p
           v-if="outfit.id === todayOutfit"

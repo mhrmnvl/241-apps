@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent, inject } from 'vue'
+import { REACHABLE_LANTERNS } from '@/features/landing/composables/useReachableLanterns'
 import LandingInnerHead from '@/features/landing/components/LandingInnerHead.vue'
 import {
   EXPLORE_PAGES,
@@ -30,7 +31,7 @@ const PlayCorner = defineAsyncComponent(
 const title = computed(
   () => EXPLORE_PAGES.find(({ id }) => id === props.category)?.label ?? '',
 )
-const { isFull, earn } = usePassport()
+const { isFull, earn } = usePassport(inject(REACHABLE_LANTERNS, undefined))
 </script>
 
 <template>

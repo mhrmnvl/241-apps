@@ -5,7 +5,6 @@ import { computed, ref } from 'vue'
 import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import RowHints from '@/shared/components/RowHints.vue'
 import { toggled } from '@/shared/utils/toggled'
-import { SAMPLE_LETTERS } from '../data/sampleServices'
 import type { SchoolProfileLetter } from '../types'
 import { questionChannels } from '../utils/questionLinks'
 import ChannelButtons from './ChannelButtons.vue'
@@ -20,9 +19,7 @@ const props = withDefaults(
   { letters: () => [] },
 )
 
-const shownLetters = computed(() =>
-  props.letters.length ? props.letters : SAMPLE_LETTERS,
-)
+const shownLetters = computed(() => props.letters)
 const chosen = ref(0)
 const activeIndex = computed(() =>
   Math.min(chosen.value, shownLetters.value.length - 1),
@@ -55,6 +52,7 @@ function choose(index: number) {
 
 <template>
   <section
+    v-if="active"
     id="surat"
     class="letters-section"
     aria-labelledby="letters-heading"
@@ -64,7 +62,6 @@ function choose(index: number) {
         id="letters-heading"
         title="Layanan surat"
         lead="Siapkan syaratnya dari rumah, supaya cukup sekali datang."
-        :is-sample="letters.length === 0"
       />
       <div class="letters-options sliding-row">
         <Button

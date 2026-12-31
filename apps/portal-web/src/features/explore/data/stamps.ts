@@ -211,6 +211,6 @@ export const STAMPS: Stamp[] = [
     id: 'lantern',
     category: 'play',
     label: 'Lentera',
-    task: 'Temukan lima lentera di situs ini',
+    task: 'Temukan semua lentera yang ada di situs ini',
   },
 ]

@@ -7499,6 +7499,12 @@
             },
             "type": "array"
           },
+          "graduates": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolProfileGraduateDto"
+            },
+            "type": "array"
+          },
           "gravityPills": {
             "items": {
               "type": "string"
@@ -7598,6 +7604,31 @@
         "required": [
           "building",
           "name",
+          "text"
+        ],
+        "type": "object"
+      },
+      "SchoolProfileGraduateDto": {
+        "properties": {
+          "interest": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "interest",
           "text"
         ],
         "type": "object"

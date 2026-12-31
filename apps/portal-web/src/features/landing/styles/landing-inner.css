@@ -46,19 +46,6 @@
     align-items: center;
     column-gap: 2rem;
   }
-
-  :is(.journey-section, .people-section, .library-section)
-    .section-head
-    .sample-note {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-  }
-
-  .people-section .section-head .sample-note {
-    grid-row: 1 / span 2;
-    align-self: end;
-  }
 }
 
 :is(.journey-section, .works-section) .lantern {

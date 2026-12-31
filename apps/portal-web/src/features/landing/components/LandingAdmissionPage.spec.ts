@@ -5,7 +5,7 @@ import { nextTick } from 'vue'
 import { mountLoaded } from '@/test/prayerCalendar'
 import { EMPTY_ADMISSION, SAMPLE_ADMISSION } from '@/test/servedParts'
 import { landingApi } from '../api/landingApi'
-import { SAMPLE_VISIT } from '../data/schoolPageTexts'
+import { EXAMPLE_VISIT } from '@/features/school-profile/utils/profileExamples'
 import LandingAdmissionSection from './LandingAdmissionSection.vue'
 import LandingCtaSection from './LandingCtaSection.vue'
 import LandingSchoolTypeSection from './LandingSchoolTypeSection.vue'
@@ -134,7 +134,7 @@ describe('the visit', () => {
 
   it('keeps the choices when the visiting times are known', () => {
     const wrapper = mount(LandingVisitSection, {
-      props: { ...CONTACT, visit: SAMPLE_VISIT },
+      props: { ...CONTACT, visit: EXAMPLE_VISIT },
     })
     expect(wrapper.find('.visit-choices').exists()).toBe(true)
     expect(wrapper.find('.visit-ticket img').exists()).toBe(false)

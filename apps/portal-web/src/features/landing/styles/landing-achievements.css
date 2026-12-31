@@ -14,9 +14,6 @@
   gap: 1rem;
   padding-inline: var(--landing-gutter);
 }
-.achievements-section .sample-note {
-  color: #ffffff;
-}
 .shelf {
   --row-gap: 1.5rem;
   --row-side: var(--landing-gutter);

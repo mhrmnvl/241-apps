@@ -1,21 +1,13 @@
-import { SAMPLE_FACILITIES } from '@/features/landing/data/sampleActivities'
-import { SAMPLE_DOWNLOADS } from '@/features/landing/data/sampleAdmission'
-import { SAMPLE_ORGANIZATIONS } from '@/features/landing/data/samplePeople'
-import { SAMPLE_DAY } from '@/features/landing/data/sampleSchoolLife'
-import {
-  PILLAR_TEXTS,
-  SAMPLE_VISIT,
-} from '@/features/landing/data/schoolPageTexts'
+import { SAMPLE_FACILITIES } from './activityExamples'
+import { SAMPLE_DOWNLOADS } from './downloadExamples'
+import { SAMPLE_DAY } from './dayExamples'
+import { PILLAR_TEXTS } from '@/features/landing/data/schoolPageTexts'
 import {
   SAFETY_GUIDES,
   SUPPORT_WAYS,
 } from '@/features/landing/data/schoolGuides'
-import { SAMPLE_LETTERS } from '@/features/landing/data/sampleServices'
-import {
-  SAMPLE_MILESTONES,
-  SAMPLE_NEEDS,
-  SAMPLE_ROLES,
-} from '@/features/landing/data/sampleStructure'
+import { SAMPLE_LETTERS } from './letterExamples'
+import { SAMPLE_NEEDS, SAMPLE_ROLES } from './structureExamples'
 import { SCHOOL_BUILDINGS } from '../schemas/sitePartFormSchemas'
 import { timeText } from '../schemas/schoolLifeFormSchemas'
 import type {
@@ -26,8 +18,6 @@ import type {
   SchoolProfileFormSafetyGuides,
   SchoolProfileFormStructure,
   SchoolProfileFormVisit,
-  SchoolProfileMilestone,
-  SchoolProfileOrganization,
   SchoolProfileTitledText,
 } from '../types'
 
@@ -43,18 +33,6 @@ export function exampleDownloads(): SchoolProfileFormDownload[] {
     title: name,
     description: text,
     fileId: null,
-  }))
-}
-
-export function exampleOrganizations(): SchoolProfileOrganization[] {
-  return SAMPLE_ORGANIZATIONS.map((item) => ({ ...item }))
-}
-
-export function exampleMilestones(): SchoolProfileMilestone[] {
-  return SAMPLE_MILESTONES.map(({ year, title, text }) => ({
-    year,
-    title,
-    text,
   }))
 }
 
@@ -81,11 +59,17 @@ export function exampleFacilities(): SchoolProfileFacility[] {
   )
 }
 
+export const EXAMPLE_VISIT = {
+  days: [1, 2, 3, 4, 5, 6],
+  times: ['08:00', '09:30', '13:00'],
+  maxPeople: 40,
+}
+
 export function exampleVisit(): SchoolProfileFormVisit {
   return {
-    days: [...SAMPLE_VISIT.days],
-    times: SAMPLE_VISIT.times.join('\n'),
-    maxPeople: String(SAMPLE_VISIT.maxPeople),
+    days: [...EXAMPLE_VISIT.days],
+    times: EXAMPLE_VISIT.times.join('\n'),
+    maxPeople: String(EXAMPLE_VISIT.maxPeople),
   }
 }
 

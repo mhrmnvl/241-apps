@@ -9,7 +9,9 @@ use super::editorial::validate_editorial;
 use super::facilities::validate_facilities;
 use super::guides::{validate_pillars, validate_safety_guides, validate_support_ways};
 use super::models::SchoolProfileEditorialDto;
-use super::school_life::{validate_letters, validate_milestones, validate_organizations};
+use super::school_life::{
+    validate_graduates, validate_letters, validate_milestones, validate_organizations,
+};
 use super::structure::validate_structure;
 use super::uniforms::validate_uniforms;
 use super::visits::{validate_video, validate_visit};
@@ -40,15 +42,29 @@ fn read_or_empty<T: DeserializeOwned + Default>(
         })
 }
 
+pub(super) fn merge_public_editorial(stored: Option<&Value>) -> SchoolProfileEditorialDto {
+    let mut defaults = default_editorial();
+    defaults.hero.slides.clear();
+    merge_editorial(stored, defaults)
+}
+
 pub(crate) fn merge_editorial_with_defaults(stored: Option<&Value>) -> SchoolProfileEditorialDto {
+    merge_editorial(stored, default_editorial())
+}
+
+fn merge_editorial(
+    stored: Option<&Value>,
+    defaults: SchoolProfileEditorialDto,
+) -> SchoolProfileEditorialDto {
     let Some(stored_obj) = stored.and_then(Value::as_object) else {
-        return default_editorial();
+        return defaults;
     };
     SchoolProfileEditorialDto {
         structure: read_or_empty(stored_obj, "structure", validate_structure),
         downloads: read_or_empty(stored_obj, "downloads", validate_downloads),
         organizations: read_or_empty(stored_obj, "organizations", validate_organizations),
         milestones: read_or_empty(stored_obj, "milestones", validate_milestones),
+        graduates: read_or_empty(stored_obj, "graduates", validate_graduates),
         day_activities: read_or_empty(stored_obj, "dayActivities", validate_day_activities),
         letters: read_or_empty(stored_obj, "letters", validate_letters),
         facilities: read_or_empty(stored_obj, "facilities", validate_facilities),
@@ -58,12 +74,14 @@ pub(crate) fn merge_editorial_with_defaults(stored: Option<&Value>) -> SchoolPro
         pillars: read_or_empty(stored_obj, "pillars", validate_pillars),
         support_ways: read_or_empty(stored_obj, "supportWays", validate_support_ways),
         safety_guides: read_or_empty(stored_obj, "safetyGuides", validate_safety_guides),
-        ..merge_texts_with_defaults(stored_obj)
+        ..merge_texts_with_defaults(stored_obj, defaults)
     }
 }
 
-fn merge_texts_with_defaults(stored_obj: &Map<String, Value>) -> SchoolProfileEditorialDto {
-    let defaults = default_editorial();
+fn merge_texts_with_defaults(
+    stored_obj: &Map<String, Value>,
+    defaults: SchoolProfileEditorialDto,
+) -> SchoolProfileEditorialDto {
     let Ok(mut candidate) = serde_json::to_value(&defaults) else {
         return defaults;
     };

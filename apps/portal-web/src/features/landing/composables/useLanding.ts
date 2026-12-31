@@ -1,5 +1,6 @@
 import { toValue, type MaybeRefOrGetter } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
+import { EMPLOYEE_MESSAGE_KEY } from '@/features/employee-message'
 import { landingApi } from '../api/landingApi'
 
 const SERVED_FRESH_MS = 5 * 60_000
@@ -17,6 +18,17 @@ export function usePublicSchoolProfileQuery(
   return useQuery({
     queryKey: landingKeys.schoolProfile(),
     queryFn: () => landingApi.getSchoolProfile(),
+    enabled: () => toValue(enabled),
+    staleTime: 60_000,
+  })
+}
+
+export function usePublicEmployeeMessagesQuery(
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
+  return useQuery({
+    queryKey: [...EMPLOYEE_MESSAGE_KEY, 'public'],
+    queryFn: landingApi.getEmployeeMessages,
     enabled: () => toValue(enabled),
     staleTime: 60_000,
   })

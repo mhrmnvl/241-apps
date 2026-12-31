@@ -23,7 +23,7 @@ const MemoryGame = defineAsyncComponent(() => import('./MemoryGame.vue'))
       />
       <div class="play-lantern">
         <p class="play-hint">
-          Ada lima lentera bersembunyi di situs ini. Sudah ketemu berapa?
+          Cari lentera yang tersembunyi di bagian situs yang tersedia.
         </p>
         <Button
           variant="link"

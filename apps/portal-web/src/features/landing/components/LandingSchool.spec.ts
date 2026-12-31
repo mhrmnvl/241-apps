@@ -4,8 +4,12 @@ import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buttonNamed } from '@/test/buttonNamed'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { SAMPLE_VISIT } from '../data/schoolPageTexts'
-import { SAMPLE_NEEDS, SAMPLE_ROLES } from '../data/sampleStructure'
+import { EXAMPLE_VISIT } from '@/features/school-profile/utils/profileExamples'
+import {
+  SAMPLE_NEEDS,
+  SAMPLE_ROLES,
+} from '@/features/school-profile/utils/structureExamples'
+import { letters, milestones } from '@/test/publishedSchoolParts'
 import HiddenLantern from './HiddenLantern.vue'
 import LandingComfortPanel from './LandingComfortPanel.vue'
 import LandingHeader from './LandingHeader.vue'
@@ -53,12 +57,12 @@ describe('school sections', () => {
   })
 
   it('walks through the journey and starts over', async () => {
-    const wrapper = mount(LandingJourneySection)
+    const wrapper = mount(LandingJourneySection, { props: { milestones } })
     const next = buttonNamed(wrapper, 'Lanjut')
     for (let step = 0; step < 4; step += 1) await next.trigger('click')
     expect(next.text()).toBe('Ulangi dari awal')
     await next.trigger('click')
-    expect(wrapper.get('[aria-current="step"]').text()).toBe('Tahun berdiri')
+    expect(wrapper.get('[aria-current="step"]').text()).toBe('2000')
   })
 
   it('gives the helpline number whoever asks', async () => {
@@ -73,7 +77,7 @@ describe('school sections', () => {
 describe('letters', () => {
   it('names what is still missing and forgets it for another letter', async () => {
     const wrapper = mount(LandingLettersSection, {
-      props: { phone: '081200000000', email: null },
+      props: { phone: '081200000000', email: null, letters },
     })
     const message = () =>
       decodeURIComponent(wrapper.get('a').attributes('href') ?? '')
@@ -89,7 +93,7 @@ describe('letters', () => {
 describe('visit', () => {
   it('writes the chosen time into the message', async () => {
     const wrapper = mount(LandingVisitSection, {
-      props: { visit: SAMPLE_VISIT, phone: '0812 0000 0000', email: null },
+      props: { visit: EXAMPLE_VISIT, phone: '0812 0000 0000', email: null },
     })
     await wrapper.get('[aria-label="Selasa, 5 Januari 2027"]').trigger('click')
     await buttonNamed(wrapper, '09.30').trigger('click')
@@ -121,7 +125,7 @@ describe('lanterns', () => {
     const lantern = mount(HiddenLantern, { props: { id: 'day' } })
     await lantern.trigger('click')
     await lantern.trigger('click')
-    expect(notice.text()).toBe('Lentera 1 dari 5 ketemu.')
+    expect(notice.text()).toBe('Lentera ketemu.')
     expect(localStorage.getItem('portal-lanterns')).toBe('day')
     await vi.advanceTimersByTimeAsync(4000)
     expect(notice.text()).toBe('')

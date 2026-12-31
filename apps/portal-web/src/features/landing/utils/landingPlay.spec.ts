@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { SAMPLE_CLUBS } from '../data/sampleActivities'
+import { SAMPLE_CLUBS } from '@/features/school-profile/utils/activityExamples'
 import { QUIZ_QUESTIONS } from '../data/quizQuestions'
-import { SAMPLE_DAY } from '../data/sampleSchoolLife'
+import { SAMPLE_DAY } from '@/features/school-profile/utils/dayExamples'
 import { clubInterests, matchClubs } from './clubMatch'
 import {
   activityAt,

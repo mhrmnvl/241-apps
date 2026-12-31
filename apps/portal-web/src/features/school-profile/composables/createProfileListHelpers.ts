@@ -4,6 +4,7 @@ import type { SchoolProfileFormValues } from '../types'
 export type ProfileListPath =
   | 'organizations'
   | 'milestones'
+  | 'graduates'
   | 'dayActivities'
   | 'letters'
   | 'facilities'

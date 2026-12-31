@@ -11,6 +11,12 @@ import canteenDrawing from '../assets/coretan-campus-canteen.svg'
 import LandingClubsSection from './LandingClubsSection.vue'
 import LandingCurriculumSection from './LandingCurriculumSection.vue'
 import LandingDaySection from './LandingDaySection.vue'
+import {
+  activities,
+  clubs,
+  facilities,
+  messages,
+} from '@/test/publishedSchoolParts'
 import LandingFacilitiesSection from './LandingFacilitiesSection.vue'
 import LandingPeopleSection from './LandingPeopleSection.vue'
 import LandingVisionSection from './LandingVisionSection.vue'
@@ -34,7 +40,9 @@ afterEach(() => vi.useRealTimers())
 
 describe('a day at school', () => {
   it('follows the slider and the buttons below it', async () => {
-    const wrapper = mount(LandingDaySection)
+    const wrapper = mount(LandingDaySection, {
+      props: { dayActivities: activities },
+    })
     const slider = wrapper.getComponent(Slider)
     slider.vm.$emit('update:modelValue', [725])
     await nextTick()
@@ -49,7 +57,9 @@ describe('a day at school', () => {
   })
 
   it('stops playing when the slider is touched or moved with a key', async () => {
-    const wrapper = mount(LandingDaySection)
+    const wrapper = mount(LandingDaySection, {
+      props: { dayActivities: activities },
+    })
     const play = buttonNamed(wrapper, 'Putar sehari')
     for (const event of ['pointerdown', 'keydown']) {
       await play.trigger('click')
@@ -60,7 +70,9 @@ describe('a day at school', () => {
   })
 
   it('plays to the end of the day, stops there and starts again', async () => {
-    const wrapper = mount(LandingDaySection)
+    const wrapper = mount(LandingDaySection, {
+      props: { dayActivities: activities },
+    })
     const play = buttonNamed(wrapper, 'Putar sehari')
 
     await play.trigger('click')
@@ -110,6 +122,7 @@ describe('people', () => {
   })
 
   it('filters by group and opens one message at a time', async () => {
+    vi.mocked(landingApi.getEmployeeMessages).mockResolvedValue(messages)
     const wrapper = await mountLoaded(LandingPeopleSection, {
       leadership: [],
     })
@@ -183,7 +196,7 @@ describe('clubs, places and trophies', () => {
   it('opens the rest of the clubs, goes to the first new one and closes again', async () => {
     const wrapper = mount(LandingClubsSection, {
       attachTo: document.body,
-      props: { extracurriculars: [] },
+      props: { extracurriculars: clubs },
     })
     const more = wrapper.get('.clubs-more')
     expect(more.text()).toBe('Tampilkan semua (6 lagi)')
@@ -249,7 +262,7 @@ describe('clubs, places and trophies', () => {
   })
 
   it('opens a place from the illustrated map, each one by its name', async () => {
-    const wrapper = mount(LandingFacilitiesSection)
+    const wrapper = mount(LandingFacilitiesSection, { props: { facilities } })
 
     const pin = wrapper.get('.campus-pin[aria-label="Kantin"]')
     expect(pin.get('img').attributes('src')).toBe(canteenDrawing)

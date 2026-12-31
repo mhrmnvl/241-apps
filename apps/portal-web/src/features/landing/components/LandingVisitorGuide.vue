@@ -4,25 +4,28 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import RowHints from '@/shared/components/RowHints.vue'
-import { useLibraryTitlesQuery } from '../composables/useLanding'
-import { sectionHref } from '../data/landingSections'
+import { useServedSections } from '../composables/useServedSections'
+import type { PublicSchoolProfile } from '../types'
+import { isSectionFilled } from '../utils/sectionAvailability'
 import { VISITOR_GUIDES } from '../data/visitorGuides'
 
-const props = defineProps<{ hasTimetable: boolean }>()
+const props = defineProps<{
+  profile?: PublicSchoolProfile
+  hasTimetable?: boolean
+}>()
 
 const activeId = ref(VISITOR_GUIDES[0]?.id)
-const { data: titles, isPending } = useLibraryTitlesQuery()
-const hasLibrary = computed(() => isPending.value || !!titles.value?.length)
-const hidden = computed(() =>
-  [
-    ...(hasLibrary.value ? [] : ['perpustakaan']),
-    ...(props.hasTimetable ? [] : ['jadwal', 'besok']),
-  ].map(sectionHref),
-)
+const { filledParts } = useServedSections()
 const guides = computed(() =>
   VISITOR_GUIDES.map((guide) => ({
     ...guide,
-    links: guide.links.filter(({ to }) => !hidden.value.includes(to)),
+    links: guide.links.filter(({ to }) => {
+      const id = to.split('#')[1]
+      if (!id) return true
+      if (!props.profile && ['jadwal', 'besok'].includes(id))
+        return !!props.hasTimetable
+      return isSectionFilled(id, props.profile, filledParts.value)
+    }),
   })),
 )
 </script>

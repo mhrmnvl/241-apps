@@ -26,7 +26,8 @@ pub(crate) use models::{
 };
 pub(crate) use revision::{SchoolProfileRevision, assert_revision};
 pub(crate) use school_life::{
-    SchoolProfileLetterDto, SchoolProfileMilestoneDto, SchoolProfileOrganizationDto,
+    SchoolProfileGraduateDto, SchoolProfileLetterDto, SchoolProfileMilestoneDto,
+    SchoolProfileOrganizationDto,
 };
 pub(crate) use structure::{SchoolProfileNeedDto, SchoolProfileRoleDto, SchoolProfileStructureDto};
 pub(crate) use uniforms::{SchoolOutfit, SchoolProfileUniformDto};

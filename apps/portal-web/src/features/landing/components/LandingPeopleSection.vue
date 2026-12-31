@@ -1,19 +1,11 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
-import { EMPLOYEE_MESSAGE_KEY } from '@/features/employee-message'
 import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import RowHints from '@/shared/components/RowHints.vue'
-import { landingApi } from '../api/landingApi'
-import {
-  PERSON_GROUPS,
-  SAMPLE_LEADERS,
-  SAMPLE_STAFF,
-  type Person,
-  type PersonGroup,
-} from '../data/samplePeople'
+import { usePublicEmployeeMessagesQuery } from '../composables/useLanding'
+import { PERSON_GROUPS, type Person, type PersonGroup } from '../data/people'
 import type { SchoolLeadershipMember } from '../types'
 import { schoolPeople } from '../utils/schoolPeople'
 import LandingSectionHead from './LandingSectionHead.vue'
@@ -22,25 +14,16 @@ const props = defineProps<{ leadership: SchoolLeadershipMember[] }>()
 
 const {
   data: messages,
-  isSuccess,
   isPending,
   isLoadingError,
   refetch,
-} = useQuery({
-  queryKey: [...EMPLOYEE_MESSAGE_KEY, 'public'],
-  queryFn: landingApi.getEmployeeMessages,
-  staleTime: 60_000,
-})
+} = usePublicEmployeeMessagesQuery()
 
 const activeGroup = ref<PersonGroup | null>(null)
 const pressedId = ref<string | null>()
 
-const known = computed(() =>
-  schoolPeople(props.leadership, messages.value ?? []),
-)
-const isSample = computed(() => isSuccess.value && known.value.length === 0)
 const people = computed(() =>
-  isSample.value ? [...SAMPLE_LEADERS, ...SAMPLE_STAFF] : known.value,
+  schoolPeople(props.leadership, messages.value ?? []),
 )
 const groups = computed(() => {
   const filled = PERSON_GROUPS.filter((group) =>
@@ -79,7 +62,8 @@ function initials(name: string): string {
 
 <template>
   <section
-    id="guru"
+    v-if="people.length || isLoadingError"
+    :id="people.length ? 'guru' : undefined"
     class="people-section"
     aria-labelledby="people-heading"
   >
@@ -91,7 +75,6 @@ function initials(name: string): string {
           ? 'Ketuk potretnya untuk membaca pesan mereka.'
           : undefined
       "
-      :is-sample="isSample"
     />
     <div
       v-if="groups.length"

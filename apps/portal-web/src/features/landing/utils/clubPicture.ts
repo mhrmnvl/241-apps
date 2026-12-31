@@ -1,4 +1,4 @@
-import type { Club } from '../data/sampleActivities'
+import type { Club } from './clubMatch'
 
 export type ClubPicture =
   | 'camera'

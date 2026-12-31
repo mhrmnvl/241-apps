@@ -18,10 +18,6 @@ import {
   selectedTabs,
   wrapper,
 } from '../test/settingsPage'
-import {
-  exampleMilestones,
-  exampleOrganizations,
-} from '../utils/profileExamples'
 import ProfileNeedsList from '../components/ProfileNeedsList.vue'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
@@ -194,15 +190,19 @@ describe('structure and downloads in the school profile', () => {
 
   it('fills, corrects and saves the four lists of school life', async () => {
     const save = await openSettings(plain)
-    const parts = [
-      'organizations',
-      'milestones',
-      'dayActivities',
-      'letters',
-    ] as const
-    for (const part of parts) await press('Isi contoh', part)
-    await press('Hapus wadah 1', 'organizations')
-    await press('Turunkan perhentian 1', 'milestones')
+    await press('Isi contoh', 'dayActivities')
+    await press('Isi contoh', 'letters')
+    await press('Tambah pilihan', 'graduates')
+    await wrapper
+      .get('[name="graduates[0].name"]')
+      .setValue('Pendidikan lanjutan')
+    await wrapper.get('[name="graduates[0].interest"]').setValue('Sains')
+    await wrapper
+      .get('[name="graduates[0].text"]')
+      .setValue('Pelajari sains lebih lanjut.')
+    await wrapper
+      .get('[name="graduates[0].schools"]')
+      .setValue(' SMA Contoh \n\n MA Contoh ')
     await wrapper.get('[name="letters[0].needs"]').setValue(' Nama \n\n Kelas')
     await wrapper.get('[name="dayActivities[0].startTime"]').setValue('04:00')
     await press('Simpan draf')
@@ -213,9 +213,14 @@ describe('structure and downloads in the school profile', () => {
     await wrapper.get('[name="dayActivities[0].startTime"]').setValue('05:10')
     await press('Simpan draf')
     const saved = lastSaved(save)
-    expect(saved?.organizations).toEqual(exampleOrganizations().slice(1))
-    const [first, second] = exampleMilestones()
-    expect(saved?.milestones?.slice(0, 2)).toEqual([second, first])
+    expect(saved?.graduates).toEqual([
+      {
+        name: 'Pendidikan lanjutan',
+        interest: 'Sains',
+        text: 'Pelajari sains lebih lanjut.',
+        schools: ['SMA Contoh', 'MA Contoh'],
+      },
+    ])
     expect(saved?.dayActivities?.[0]?.startTime).toBe('05:10')
     expect(saved?.letters?.[0]?.needs).toEqual(['Nama', 'Kelas'])
   })

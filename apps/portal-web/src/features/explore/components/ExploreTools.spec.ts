@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SelectFilter } from '@mts241alikhlash/ui'
 import { buttonNamed } from '@/test/buttonNamed'
 import { usePassport } from '../composables/usePassport'
+import { ref, nextTick } from 'vue'
 import { STAMPS } from '../data/stamps'
 import { HIDDEN_WORDS } from '../data/words'
 import BreathingGuide from './BreathingGuide.vue'
@@ -57,6 +58,19 @@ describe('passport', () => {
     expect(usePassport().earned.value).toEqual([])
     localStorage.setItem('portal-lanterns', 'day,journey,works,stories,closing')
     expect(usePassport().earned.value).toEqual(['lantern'])
+  })
+
+  it('waits for available lanterns and retains the earned stamp', async () => {
+    localStorage.setItem('portal-lanterns', 'closing')
+    const reachable = ref<string[] | null>(null)
+    const passport = usePassport(reachable)
+    expect(passport.earned.value).toEqual([])
+    reachable.value = ['closing']
+    await nextTick()
+    expect(passport.earned.value).toEqual(['lantern'])
+    reachable.value = ['closing', 'works']
+    await nextTick()
+    expect(usePassport(reachable).earned.value).toEqual(['lantern'])
   })
 
   it('starts over with no stamps and hidden lanterns', () => {

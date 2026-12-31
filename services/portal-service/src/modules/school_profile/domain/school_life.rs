@@ -6,6 +6,8 @@ use super::editorial::{check_count, trim_bounds};
 
 const MAX_ORGANIZATIONS: usize = 8;
 const MAX_MILESTONES: usize = 5;
+const MAX_GRADUATES: usize = 6;
+const MAX_GRADUATE_SCHOOLS: usize = 8;
 const MAX_LETTERS: usize = 6;
 const MAX_LETTER_NEEDS: usize = 6;
 
@@ -29,6 +31,38 @@ pub(crate) struct SchoolProfileMilestoneDto {
 pub(crate) struct SchoolProfileLetterDto {
     pub name: String,
     pub needs: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SchoolProfileGraduateDto {
+    pub name: String,
+    pub interest: String,
+    pub text: String,
+    #[serde(default)]
+    pub schools: Vec<String>,
+}
+
+pub(super) fn validate_graduates(
+    input: Vec<SchoolProfileGraduateDto>,
+) -> Result<Vec<SchoolProfileGraduateDto>, AppError> {
+    check_count(input.len(), MAX_GRADUATES, "graduates")?;
+    input
+        .into_iter()
+        .map(|item| {
+            check_count(item.schools.len(), MAX_GRADUATE_SCHOOLS, "graduateSchools")?;
+            Ok(SchoolProfileGraduateDto {
+                name: trim_bounds(&item.name, 1, 60, "graduateName")?,
+                interest: trim_bounds(&item.interest, 1, 100, "graduateInterest")?,
+                text: trim_bounds(&item.text, 1, 400, "graduateText")?,
+                schools: item
+                    .schools
+                    .into_iter()
+                    .map(|name| trim_bounds(&name, 1, 100, "graduateSchool"))
+                    .collect::<Result<_, _>>()?,
+            })
+        })
+        .collect()
 }
 
 pub(super) fn validate_organizations(

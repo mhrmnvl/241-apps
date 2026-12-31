@@ -6,9 +6,7 @@ import {
 } from '../data/landingSections'
 import type { LocalSearchHit, PublicSchoolProfile } from '../types'
 import { subjectGroupLabel } from './subjectGroupLabel'
-import { visionContent } from './visionContent'
-
-const SERVED_PARTS = ['kabar', 'ppdb', 'perpustakaan']
+import { isSectionFilled } from './sectionAvailability'
 
 export function searchLocalProfile(
   profile: PublicSchoolProfile | null | undefined,
@@ -26,19 +24,8 @@ export function searchLocalProfile(
     hits.push(hit)
   }
 
-  const hasStructure = !!profile?.editorial.structure?.roles?.length
-
-  const hasTimetable = !!profile?.academic?.timetable?.length
-  const isHidden = (id: string) =>
-    (SERVED_PARTS.includes(id) && !filledParts.includes(id)) ||
-    (['jadwal', 'besok'].includes(id) && !hasTimetable) ||
-    (id === 'prestasi' && !profile?.academic?.achievements?.length) ||
-    (id === 'struktur' && !hasStructure) ||
-    (id === 'visi-misi' && !visionContent(profile?.editorial.about).length) ||
-    (id === 'video' && !profile?.editorial.video)
-
   for (const { id, label, path, words = '' } of LANDING_SECTIONS) {
-    if (isHidden(id)) continue
+    if (!isSectionFilled(id, profile, filledParts)) continue
     if (`${label}, ${words}`.toLowerCase().includes(needle)) {
       pushHit({
         id: `section-${id}`,

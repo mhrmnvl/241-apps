@@ -7,7 +7,7 @@
   --landing-focus: var(--landing-saffron);
 }
 
-.morning-section :is(.section-lead, .sample-note) {
+.morning-section .section-lead {
   color: inherit;
 }
 

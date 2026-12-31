@@ -9,9 +9,10 @@ use super::defaults::default_editorial;
 use super::downloads::SchoolProfileDownloadDto;
 use super::facilities::SchoolProfileFacilityDto;
 use super::guides::{SchoolProfileSafetyGuidesDto, SchoolProfileTitledTextDto};
-use super::merge::merge_editorial_with_defaults;
+use super::merge::{merge_editorial_with_defaults, merge_public_editorial};
 use super::school_life::{
-    SchoolProfileLetterDto, SchoolProfileMilestoneDto, SchoolProfileOrganizationDto,
+    SchoolProfileGraduateDto, SchoolProfileLetterDto, SchoolProfileMilestoneDto,
+    SchoolProfileOrganizationDto,
 };
 use super::structure::SchoolProfileStructureDto;
 use super::uniforms::SchoolProfileUniformDto;
@@ -100,6 +101,8 @@ pub(crate) struct SchoolProfileEditorialDto {
     #[serde(default)]
     pub milestones: Vec<SchoolProfileMilestoneDto>,
     #[serde(default)]
+    pub graduates: Vec<SchoolProfileGraduateDto>,
+    #[serde(default)]
     pub day_activities: Vec<SchoolProfileDayActivityDto>,
     #[serde(default)]
     pub letters: Vec<SchoolProfileLetterDto>,
@@ -177,7 +180,7 @@ pub(crate) fn to_public_dto(
     row: Option<&SchoolProfileRecord>,
     snapshot: SchoolSnapshot,
 ) -> PublicSchoolProfileDto {
-    let editorial = merge_editorial_with_defaults(row.and_then(|r| r.published.as_ref()));
+    let editorial = merge_public_editorial(row.and_then(|r| r.published.as_ref()));
     PublicSchoolProfileDto {
         editorial,
         identity: snapshot.identity,

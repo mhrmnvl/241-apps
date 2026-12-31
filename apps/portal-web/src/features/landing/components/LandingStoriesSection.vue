@@ -8,25 +8,17 @@ import {
 import { STORY_KEY, STORY_KIND_LABELS, STORY_KINDS } from '@/features/story'
 import { landingApi } from '../api/landingApi'
 import { useKindPages } from '../composables/useKindPages'
-import { SAMPLE_ORGANIZATIONS, SAMPLE_STORIES } from '../data/samplePeople'
-import type { SchoolProfileOrganization, StoryKind } from '../types'
+import type { SchoolProfileOrganization } from '../types'
 import AccordionToggleIcon from './AccordionToggleIcon.vue'
 import HiddenLantern from './HiddenLantern.vue'
 import LandingSectionHead from './LandingSectionHead.vue'
 import LongText from './LongText.vue'
 import PaperTurn from './PaperTurn.vue'
 import PartUnavailable from '@/shared/components/PartUnavailable.vue'
-import SampleNote from './SampleNote.vue'
 
 withDefaults(defineProps<{ organizations?: SchoolProfileOrganization[] }>(), {
   organizations: () => [],
 })
-
-const initials: Record<StoryKind, string> = {
-  STUDENT: 'NS',
-  PARENT: 'NO',
-  ALUMNI: 'NA',
-}
 
 const {
   shownKinds,
@@ -35,7 +27,7 @@ const {
   count,
   total,
   paperHeight,
-  isSample,
+  hasPages,
   hasFailed,
   hasPageFailed,
   choose,
@@ -45,28 +37,33 @@ const {
 } = useKindPages({
   queryKey: STORY_KEY,
   kinds: STORY_KINDS,
-  samples: SAMPLE_STORIES,
   load: landingApi.getStories,
 })
 </script>
 
 <template>
   <section
-    id="cerita"
+    v-if="hasPages || hasFailed || organizations.length"
+    :id="hasPages || organizations.length ? 'cerita' : undefined"
     class="stories-section"
     aria-labelledby="stories-heading"
   >
     <LandingSectionHead
       id="stories-heading"
       title="Cerita warga madrasah"
-      :is-sample="isSample"
     />
-    <div class="stories-layout">
+    <div
+      class="stories-layout"
+      :class="{
+        'stories-layout--single':
+          !organizations.length || (!hasPages && !hasFailed),
+      }"
+    >
       <PartUnavailable
         v-if="hasFailed"
         :retry="retry"
       />
-      <div v-else>
+      <div v-else-if="hasPages">
         <div
           class="stories-voices"
           role="group"
@@ -84,9 +81,7 @@ const {
             <span
               class="voice-initials"
               aria-hidden="true"
-              >{{
-                isSample ? initials[item] : STORY_KIND_LABELS[item][0]
-              }}</span
+              >{{ STORY_KIND_LABELS[item][0] }}</span
             >
             <span class="voice-label">{{ STORY_KIND_LABELS[item] }}</span>
           </button>
@@ -132,14 +127,14 @@ const {
         </figure>
       </div>
 
-      <div class="stories-groups">
+      <div
+        v-if="organizations.length"
+        class="stories-groups"
+      >
         <h3 class="stories-subheading">Wadah siswa, orang tua, dan alumni</h3>
-        <SampleNote v-if="organizations.length === 0" />
         <Accordion type="multiple">
           <AccordionItem
-            v-for="(organization, index) in organizations.length
-              ? organizations
-              : SAMPLE_ORGANIZATIONS"
+            v-for="(organization, index) in organizations"
             :key="index"
             :value="`${index}`"
           >
@@ -154,6 +149,9 @@ const {
         </Accordion>
       </div>
     </div>
-    <HiddenLantern id="stories" />
+    <HiddenLantern
+      v-if="hasPages || organizations.length"
+      id="stories"
+    />
   </section>
 </template>

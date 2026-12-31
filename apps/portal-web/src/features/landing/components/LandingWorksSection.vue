@@ -9,7 +9,6 @@ import experiment from '../assets/coretan-science-project.svg'
 import drawing from '../assets/coretan-drawing.svg'
 import review from '../assets/coretan-book-review.svg'
 import { useKindPages } from '../composables/useKindPages'
-import { SAMPLE_WORKS } from '../data/sampleWorks'
 import type { WorkKind } from '../types'
 import HiddenLantern from './HiddenLantern.vue'
 import LandingSectionHead from './LandingSectionHead.vue'
@@ -33,7 +32,7 @@ const {
   count,
   total,
   paperHeight,
-  isSample,
+  hasPages,
   hasFailed,
   hasPageFailed,
   choose,
@@ -43,14 +42,14 @@ const {
 } = useKindPages({
   queryKey: WORK_KEY,
   kinds: WORK_KINDS,
-  samples: SAMPLE_WORKS,
   load: landingApi.getWorks,
 })
 </script>
 
 <template>
   <section
-    id="karya"
+    v-if="hasPages || hasFailed"
+    :id="hasPages ? 'karya' : undefined"
     class="works-section"
     aria-labelledby="works-heading"
   >
@@ -58,7 +57,6 @@ const {
       id="works-heading"
       title="Mading siswa"
       lead="Ambil satu kertas dari papan untuk membacanya."
-      :is-sample="isSample"
     />
     <PartUnavailable
       v-if="hasFailed"
@@ -139,7 +137,10 @@ const {
           />
         </article>
       </div>
-      <HiddenLantern id="works" />
+      <HiddenLantern
+        v-if="hasPages"
+        id="works"
+      />
     </div>
     <ChoiceArrow
       :choice="kind"

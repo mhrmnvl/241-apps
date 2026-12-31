@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  exampleDayActivities,
-  exampleLetters,
-  exampleMilestones,
-  exampleOrganizations,
-} from '../utils/profileExamples'
+import { exampleDayActivities, exampleLetters } from '../utils/profileExamples'
 import {
   dayActivitiesFormSchema,
   lettersFormSchema,
@@ -27,9 +22,9 @@ function letterProblem(needs: string): string | undefined {
 
 describe('school life in the profile form', () => {
   it('accepts every example and an empty list', () => {
+    expect(organizationsFormSchema.safeParse([]).success).toBe(true)
+    expect(milestonesFormSchema.safeParse([]).success).toBe(true)
     for (const [schema, example] of [
-      [organizationsFormSchema, exampleOrganizations()],
-      [milestonesFormSchema, exampleMilestones()],
       [dayActivitiesFormSchema, exampleDayActivities()],
       [lettersFormSchema, exampleLetters()],
     ] as const) {

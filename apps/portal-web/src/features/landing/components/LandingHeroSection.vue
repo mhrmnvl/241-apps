@@ -4,13 +4,16 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { sectionHref } from '../data/landingSections'
 import type { SchoolProfileHero } from '../types'
-import { safeActionUrl } from '../utils/publicLinks'
+import { resolveSlideImageUrl, safeActionUrl } from '../utils/publicLinks'
 import { unbroken } from '../utils/unbroken'
 
 const props = defineProps<{
   hero: SchoolProfileHero
+  mediaUrls?: Record<string, string>
+  hasCurriculum?: boolean
 }>()
 
+const photo = computed(() => props.hero.slides[0])
 const headline = computed(() => unbroken(props.hero.headline))
 const lastWord = computed(() => /\S+$/.exec(headline.value)?.[0] ?? '')
 const headingStart = computed(() =>
@@ -44,6 +47,7 @@ const isExternalPrimary = computed(() =>
             {{ hero.primaryCtaLabel }}
           </Button>
           <Button
+            v-if="hasCurriculum"
             as-child
             variant="outline"
           >
@@ -60,10 +64,13 @@ const isExternalPrimary = computed(() =>
         </p>
       </div>
 
-      <div class="hero-photo marker-photo">
+      <div
+        v-if="photo"
+        class="hero-photo marker-photo"
+      >
         <img
-          src="/hero/tahfidz.webp"
-          alt="Siswa belajar Al-Qur’an bersama guru"
+          :src="resolveSlideImageUrl(photo, undefined, mediaUrls)"
+          :alt="photo.alt"
           width="1600"
           height="1066"
           fetchpriority="high"

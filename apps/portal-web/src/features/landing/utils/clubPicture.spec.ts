@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SAMPLE_CLUBS } from '../data/sampleActivities'
+import { SAMPLE_CLUBS } from '@/features/school-profile/utils/activityExamples'
 import { clubPicture } from './clubPicture'
 
 describe('clubPicture', () => {

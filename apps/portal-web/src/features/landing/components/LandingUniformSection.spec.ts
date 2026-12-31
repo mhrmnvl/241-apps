@@ -12,7 +12,9 @@ const DAYS: UniformDay[] = [
   { dayOfWeek: 7, outfit: 'SPORTS' },
 ]
 
-function openWith(uniforms?: UniformDay[]) {
+function openWith(
+  uniforms: UniformDay[] = [{ dayOfWeek: 1, outfit: 'WHITE_BROWN' }],
+) {
   const wrapper = mount(LandingUniformSection, { props: { uniforms } })
   return {
     wrapper,
@@ -47,7 +49,9 @@ describe('uniforms', () => {
     for (const tab of wrapper.findAll('.marker-tab')) {
       await tab.trigger('click')
       expect(answer()).toContain(tab.text())
-      expect(days()).toEqual([])
+      expect(days()).toEqual(
+        tab.text() === 'Putih dan cokelat' ? ['Dipakai Senin'] : [],
+      )
     }
     expect(wrapper.text()).not.toContain('Contoh')
   })
@@ -63,12 +67,16 @@ describe('uniforms', () => {
     expect(days()).toEqual(['Dipakai hari ini', 'Dipakai Kamis'])
   })
 
-  it('gives the length of the square headscarf only where it is worn', async () => {
+  it('gives the smallest size of the square headscarf only where it is worn', async () => {
     const { wrapper, answer } = openWith()
     const withLength: string[] = []
     for (const tab of wrapper.findAll('.marker-tab')) {
       await tab.trigger('click')
-      if (answer().includes('Kerudung putri panjang, sekitar 150 cm.'))
+      if (
+        answer().includes(
+          'Kerudung putri segi empat, minimal 130\u00a0×\u00a0130\u00a0cm.',
+        )
+      )
         withLength.push(tab.text())
     }
     expect(withLength).toEqual([
@@ -77,6 +85,13 @@ describe('uniforms', () => {
       'Batik logo',
       'Pramuka',
     ])
+  })
+
+  it('says that the sports outfit goes with the lesson, not with a day', async () => {
+    const { wrapper, answer, days } = openWith()
+    await buttonNamed(wrapper, 'Olahraga').trigger('click')
+    expect(answer()).toContain('Dipakai saat ada pelajaran olahraga.')
+    expect(days()).toEqual([])
   })
 
   it('asks only for the drawing of the chosen outfit', async () => {

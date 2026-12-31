@@ -6,15 +6,9 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { usePublicHomepageQuery } from '@/features/homepage/composables/useHomepage'
 import { landingApi } from '../api/landingApi'
-import {
-  useLibraryTitlesQuery,
-  usePublicAdmissionQuery,
-} from '../composables/useLanding'
+import { useServedSections } from '../composables/useServedSections'
 import type { PublicSchoolProfile, PublicSearchResult } from '../types'
-import { hasHomepageItems } from '@/features/homepage/utils/homepageItems'
-import { hasAdmissionPart } from '../utils/admissionPart'
 import { searchLocalProfile } from '../utils/localProfileSearch'
 import SearchField from '@/shared/components/SearchField.vue'
 import LandingSearchResults from './LandingSearchResults.vue'
@@ -43,14 +37,7 @@ const remoteResult = ref<PublicSearchResult>({ ...EMPTY_REMOTE })
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
 let requestToken = 0
 
-const { data: homepage } = usePublicHomepageQuery(() => props.open)
-const { data: admission } = usePublicAdmissionQuery(() => props.open)
-const { data: titles } = useLibraryTitlesQuery(() => props.open)
-const filledParts = computed(() => [
-  ...(hasHomepageItems(homepage.value?.sections) ? ['kabar'] : []),
-  ...(hasAdmissionPart(admission.value) ? ['ppdb'] : []),
-  ...(titles.value?.length ? ['perpustakaan'] : []),
-])
+const { filledParts } = useServedSections(() => props.open)
 const trimmedQuery = computed(() => query.value.trim())
 const localHits = computed(() =>
   searchLocalProfile(props.profile, trimmedQuery.value, filledParts.value),

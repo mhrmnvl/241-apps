@@ -7,6 +7,7 @@ type ProfileLists = Pick<
   | 'downloads'
   | 'organizations'
   | 'milestones'
+  | 'graduates'
   | 'dayActivities'
   | 'letters'
 >
@@ -24,6 +25,14 @@ export function toFormLists(editorial: SchoolProfileEditorial): ProfileLists {
     })),
     organizations: (editorial.organizations ?? []).map((item) => ({ ...item })),
     milestones: (editorial.milestones ?? []).map((item) => ({ ...item })),
+    graduates: (editorial.graduates ?? []).map(
+      ({ name, interest, text, schools }) => ({
+        name,
+        interest,
+        text,
+        schools: (schools ?? []).join('\n'),
+      }),
+    ),
     dayActivities: (editorial.dayActivities ?? []).map((item) => ({ ...item })),
     letters: (editorial.letters ?? []).map(({ name, needs }) => ({
       name,
@@ -67,6 +76,12 @@ export function toDraftLists(
       year: year.trim(),
       title: title.trim(),
       text: text.trim(),
+    })),
+    graduates: values.graduates.map(({ name, interest, text, schools }) => ({
+      name: name.trim(),
+      interest: interest.trim(),
+      text: text.trim(),
+      schools: splitLines(schools),
     })),
     dayActivities: values.dayActivities.map(({ startTime, title, text }) => ({
       startTime,

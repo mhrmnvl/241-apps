@@ -78,9 +78,9 @@
   font: 400 var(--type-inside)/1.15 var(--landing-display);
 }
 
-.graduates-answer .sample-note {
-  flex-wrap: nowrap;
-  margin-top: 1.25rem;
+.graduates-answer ul {
+  padding-inline-start: 1.5rem;
+  list-style: disc;
 }
 
 @media (min-width: 850px) {

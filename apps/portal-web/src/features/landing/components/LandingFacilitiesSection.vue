@@ -9,7 +9,6 @@ import library from '../assets/coretan-campus-library.svg'
 import office from '../assets/coretan-campus-office.svg'
 import field from '../assets/coretan-campus-field.svg'
 import canteen from '../assets/coretan-campus-canteen.svg'
-import { SAMPLE_FACILITIES } from '../data/sampleActivities'
 import type { SchoolProfileFacility } from '../types'
 import LandingSectionHead from './LandingSectionHead.vue'
 
@@ -29,13 +28,11 @@ const props = withDefaults(
 )
 
 const places = computed(() => {
-  const filled = props.facilities.length
-    ? props.facilities.map(({ building, name, text }) => ({
-        id: building.toLowerCase(),
-        name,
-        text,
-      }))
-    : SAMPLE_FACILITIES
+  const filled = props.facilities.map(({ building, name, text }) => ({
+    id: building.toLowerCase(),
+    name,
+    text,
+  }))
   return Object.entries(drawings).flatMap(([id, picture]) =>
     filled
       .filter((place) => place.id === id)
@@ -50,6 +47,7 @@ const active = computed(
 
 <template>
   <section
+    v-if="active"
     id="fasilitas"
     class="facilities-section"
     aria-labelledby="facilities-heading"
@@ -58,7 +56,6 @@ const active = computed(
       id="facilities-heading"
       title="Fasilitas madrasah"
       lead="Pilih tempat di peta untuk melihat gunanya. Letak bangunan di gambar belum sesuai aslinya."
-      :is-sample="facilities.length === 0"
     />
     <div class="campus">
       <div

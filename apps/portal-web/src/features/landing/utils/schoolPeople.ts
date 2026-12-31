@@ -1,4 +1,4 @@
-import type { Person, PersonGroup } from '../data/samplePeople'
+import type { Person, PersonGroup } from '../data/people'
 import type {
   EmployeeGroup,
   EmployeeMessage,

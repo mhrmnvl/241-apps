@@ -84,10 +84,20 @@ describe('what the school filled in', () => {
   })
 })
 
+it('offers a contact link when the activities page has nothing to show', async () => {
+  const empty = { data: [], meta: { page: 1, limit: 1, total: 0, counts: [] } }
+  vi.mocked(landingApi.getStories).mockResolvedValue(empty)
+  vi.mocked(landingApi.getWorks).mockResolvedValue(empty)
+  const wrapper = await show('activities')
+  expect(wrapper.findAll('section[id]')).toHaveLength(0)
+  expect(wrapper.text()).toContain('Belum ada kegiatan yang bisa dibaca.')
+  expect(wrapper.find('.landing-state-shell a').text()).toBe('Hubungi madrasah')
+})
+
 describe('a part that does not load', () => {
   it('speaks to the visitor and leaves the other parts alone', async () => {
     const wrapper = await show('activities', FILLED)
-    const alert = wrapper.get('#karya [role="alert"]')
+    const alert = wrapper.get('.works-section [role="alert"]')
     expect(alert.text()).toContain(
       'Bagian ini belum bisa dimuat. Coba lagi sebentar lagi.',
     )

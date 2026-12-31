@@ -19,6 +19,7 @@ import {
 import { usePublicHomepageQuery } from '../composables/useHomepage'
 import { hasHomepageItems } from '../utils/homepageItems'
 import PartUnavailable from '@/shared/components/PartUnavailable.vue'
+import { isSectionFilled } from '@/features/landing/utils/sectionAvailability'
 import '@/features/landing/styles/landing.css'
 
 const props = withDefaults(
@@ -102,11 +103,13 @@ function retryHomepage() {
     </div>
 
     <template v-else-if="activeProfile">
-      <LandingHeroSection :hero="activeProfile.editorial.hero" />
-
-      <LandingVisitorGuide
-        :has-timetable="!!activeProfile.academic?.timetable?.length"
+      <LandingHeroSection
+        :hero="activeProfile.editorial.hero"
+        :media-urls="mediaUrls"
+        :has-curriculum="isSectionFilled('kurikulum', activeProfile)"
       />
+
+      <LandingVisitorGuide :profile="activeProfile" />
 
       <LandingPillarsSection :pillars="activeProfile.editorial.pillars" />
 
@@ -123,7 +126,7 @@ function retryHomepage() {
         :academic="activeProfile.academic ?? null"
       />
 
-      <LandingWayOnSection />
+      <LandingWayOnSection :profile="activeProfile" />
 
       <LandingPortalFeedSection
         v-if="homepageQuery.isError.value || hasHomepageItems(homepageSections)"

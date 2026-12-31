@@ -2,12 +2,13 @@
 import { computed, ref } from 'vue'
 import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
 import RowHints from '@/shared/components/RowHints.vue'
+import PartUnavailable from '@/shared/components/PartUnavailable.vue'
 import { useLibraryTitlesQuery } from '../composables/useLanding'
 import LandingSectionHead from './LandingSectionHead.vue'
 
 const HEIGHTS = [88, 72, 94, 100, 78, 64, 90, 98]
 
-const { data, isPending } = useLibraryTitlesQuery()
+const { data, isLoadingError, refetch } = useLibraryTitlesQuery()
 const books = computed(() => data.value ?? [])
 const openPlace = ref(0)
 const open = computed(() => books.value[openPlace.value] ?? books.value[0])
@@ -15,8 +16,8 @@ const open = computed(() => books.value[openPlace.value] ?? books.value[0])
 
 <template>
   <section
-    v-if="isPending || books.length"
-    id="perpustakaan"
+    v-if="books.length || isLoadingError"
+    :id="books.length ? 'perpustakaan' : undefined"
     class="library-section"
     aria-labelledby="library-heading"
   >
@@ -24,13 +25,11 @@ const open = computed(() => books.value[openPlace.value] ?? books.value[0])
       id="library-heading"
       title="Koleksi perpustakaan"
     />
-    <p
-      v-if="!open"
-      role="status"
-    >
-      Memuat koleksi...
-    </p>
-    <template v-else>
+    <PartUnavailable
+      v-if="isLoadingError"
+      :retry="() => refetch()"
+    />
+    <template v-else-if="open">
       <div class="library-layout">
         <div class="book-shelf sliding-row">
           <button

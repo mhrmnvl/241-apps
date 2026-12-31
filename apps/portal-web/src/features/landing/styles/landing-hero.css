@@ -15,6 +15,10 @@
   padding: 2.25rem var(--landing-gutter) 3.5rem;
 }
 
+.hero-inner:not(:has(.hero-photo)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .hero-headline {
   margin: 0;
   font: 400 var(--type-hero)/1.08 var(--landing-display);

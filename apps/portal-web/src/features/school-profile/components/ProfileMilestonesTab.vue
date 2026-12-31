@@ -2,7 +2,6 @@
 import type { ProfileArrayHelpers } from '../composables/createProfileArrayHelpers'
 import { MAX_MILESTONES } from '../schemas/schoolLifeFormSchemas'
 import type { SchoolProfileFormValues } from '../types'
-import { exampleMilestones } from '../utils/profileExamples'
 import ProfileListEditor from './ProfileListEditor.vue'
 import ProfileTextField from './ProfileTextField.vue'
 
@@ -22,7 +21,7 @@ defineProps<{
     :names="values.milestones.map(({ title }) => title)"
     :max="MAX_MILESTONES"
     :blank="{ year: '', title: '', text: '' }"
-    :example="exampleMilestones"
+    empty-note="Tulis tahun dan kisah singkat peristiwa yang tercatat dalam sejarah madrasah."
     :disabled="disabled"
     :helpers="helpers"
   >

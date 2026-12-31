@@ -7,7 +7,13 @@ use super::school_profile_lists::{
 };
 use super::{TestResult, build_harness};
 
-const LISTS: [&str; 4] = ["organizations", "milestones", "dayActivities", "letters"];
+const LISTS: [&str; 5] = [
+    "organizations",
+    "milestones",
+    "dayActivities",
+    "letters",
+    "graduates",
+];
 
 fn activity(time: &str) -> Value {
     json!({ "startTime": time, "title": "Lesson", "text": "Learning together." })
@@ -22,6 +28,10 @@ fn filled() -> Value {
     ]);
     payload["dayActivities"] = json!([activity("07:00"), activity("09:30")]);
     payload["letters"] = json!([{ "name": "Active student", "needs": ["Name", "Purpose"] }]);
+    payload["graduates"] = json!([
+        { "name": "Further study", "interest": "Science", "text": "Study science.", "schools": ["Example School"] },
+        { "name": "Other options", "interest": "Arts", "text": "Study art.", "schools": [] }
+    ]);
     payload
 }
 

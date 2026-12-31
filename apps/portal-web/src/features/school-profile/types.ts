@@ -120,6 +120,7 @@ export interface SchoolProfileFormValues {
   downloads: SchoolProfileFormDownload[]
   organizations: SchoolProfileOrganization[]
   milestones: SchoolProfileMilestone[]
+  graduates: { name: string; interest: string; text: string; schools: string }[]
   dayActivities: SchoolProfileDayActivity[]
   letters: SchoolProfileFormLetter[]
   facilities: SchoolProfileFacility[]
@@ -140,6 +141,7 @@ export type SchoolProfileTab =
   | 'downloads'
   | 'organizations'
   | 'milestones'
+  | 'graduates'
   | 'dayActivities'
   | 'letters'
   | 'facilities'

@@ -33,7 +33,7 @@ const {
   hint: string
   max: number
   blank: object
-  example: () => object[]
+  example?: () => object[]
   disabled: boolean
   helpers: ProfileArrayHelpers
   canMove?: boolean
@@ -54,9 +54,10 @@ const title = computed(() => noun.charAt(0).toUpperCase() + noun.slice(1))
       </div>
       <div class="flex flex-wrap gap-2">
         <ProfileExampleButton
+          v-if="example"
           :replaces="names.length > 0 ? `${names.length} ${noun}` : null"
           :disabled="disabled"
-          @fill="helpers.setPart(path, example())"
+          @fill="helpers.setPart(path, example?.() ?? [])"
         />
         <Button
           type="button"

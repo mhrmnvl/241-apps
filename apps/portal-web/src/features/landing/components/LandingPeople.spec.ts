@@ -39,11 +39,10 @@ enableAutoUnmount(afterEach)
 beforeEach(() => vi.restoreAllMocks())
 
 describe('people of the school', () => {
-  it('shows the samples with their sign while nobody is known', async () => {
+  it('omits the section when nobody is known', async () => {
     serve([])
     const wrapper = await people()
-    expect(wrapper.findAll('.person')).toHaveLength(10)
-    expect(wrapper.text()).toContain('Contoh')
+    expect(wrapper.find('#guru').exists()).toBe(false)
   })
 
   it('drops every invented person as soon as one is real', async () => {
@@ -106,7 +105,7 @@ describe('people of the school', () => {
       .spyOn(landingApi, 'getEmployeeMessages')
       .mockRejectedValue(new Error('down'))
     const wrapper = mountWithQueries(LandingPeopleSection, { leadership: [] })
-    expect(wrapper.text()).toContain('Memuat')
+    expect(wrapper.find('section').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Contoh')
     await flushPromises()
     expect(wrapper.text()).toContain('belum bisa dimuat')

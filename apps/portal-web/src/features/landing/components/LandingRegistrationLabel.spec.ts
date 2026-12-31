@@ -32,6 +32,7 @@ it.each(['hero', 'closing'])(
             primaryCtaUrl: '/admission',
             slides: [],
           },
+          hasCurriculum: true,
         },
       })
       const closing = mount(LandingCtaSection, {

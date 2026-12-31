@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useLibraryTitlesQuery } from '@/features/landing/composables/useLanding'
+import {
+  SCHOOL_SECTIONS,
+  sectionHref,
+} from '@/features/landing/data/landingSections'
+import { isSectionFilled } from '@/features/landing/utils/sectionAvailability'
 import {
   LandingCurriculumSection,
   LandingLibrarySection,
@@ -12,6 +20,19 @@ import {
 
 const props = defineProps<{ profile: PublicSchoolProfile }>()
 const emit = defineEmits<{ retry: [] }>()
+const library = useLibraryTitlesQuery()
+const isEmpty = computed(
+  () =>
+    !library.isPending.value &&
+    !library.isError.value &&
+    !SCHOOL_SECTIONS.students.some(({ id }) =>
+      isSectionFilled(
+        id,
+        props.profile,
+        library.data.value?.length ? ['perpustakaan'] : [],
+      ),
+    ),
+)
 
 const { classNames, classroom, choose } = useChosenClass(
   () => props.profile.academic?.timetable ?? [],
@@ -35,5 +56,13 @@ const { classNames, classroom, choose } = useChosenClass(
     @retry="emit('retry')"
   />
   <LandingLibrarySection />
-  <LandingGraduatesSection />
+  <LandingGraduatesSection :graduates="profile.editorial.graduates ?? []" />
+  <p
+    v-if="isEmpty"
+    class="landing-state-shell"
+  >
+    Belum ada informasi untuk siswa.
+    <RouterLink :to="sectionHref('kontak')">Hubungi madrasah</RouterLink> untuk
+    informasi lebih lanjut.
+  </p>
 </template>

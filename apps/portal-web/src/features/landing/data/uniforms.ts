@@ -39,7 +39,7 @@ const DETAILS: Record<SchoolOutfit, OutfitDetails> = {
     hasSquareHeadscarf: true,
   },
   SPORTS: {
-    text: 'Putra: kaus dan celana biru. Putri: kaus lengan panjang, rok, celana biru, dan kerudung geblus hitam yang panjang.',
+    text: 'Putra: kaus dan celana biru. Putri: kaus lengan panjang, rok, celana biru, dan kerudung geblus hitam yang panjang. Dipakai saat ada pelajaran olahraga.',
     drawing: sports,
     hasSquareHeadscarf: false,
   },

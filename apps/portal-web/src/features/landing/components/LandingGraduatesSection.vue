@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { Badge } from '@mts241alikhlash/ui/badge'
+import type { components } from '@mts241alikhlash/portal-api'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
 import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
-import { NEXT_SCHOOLS } from '../data/sampleWorks'
 import LandingSectionHead from './LandingSectionHead.vue'
 
-const activeId = ref('aliyah')
-const active = computed(() =>
-  NEXT_SCHOOLS.find(({ id }) => id === activeId.value),
+const props = withDefaults(
+  defineProps<{
+    graduates?: components['schemas']['SchoolProfileGraduateDto'][]
+  }>(),
+  { graduates: () => [] },
 )
+const picked = ref(0)
+const activeIndex = computed(() =>
+  props.graduates[picked.value] ? picked.value : 0,
+)
+const active = computed(() => props.graduates[activeIndex.value])
+const canChoose = computed(() => props.graduates.length > 1)
 </script>
 
 <template>
   <section
+    v-if="active"
     id="lulusan"
     class="graduates-section"
     aria-labelledby="graduates-heading"
@@ -21,37 +29,53 @@ const active = computed(() =>
     <LandingSectionHead
       id="graduates-heading"
       title="Pilihan setelah lulus"
-      lead="Pilih yang paling cocok denganmu."
+      :lead="canChoose ? 'Pilih yang paling cocok denganmu.' : undefined"
     />
-    <div class="graduates-layout">
-      <div class="graduates-interests">
+    <div :class="{ 'graduates-layout': canChoose }">
+      <div
+        v-if="canChoose"
+        class="graduates-interests"
+      >
         <Button
-          v-for="school in NEXT_SCHOOLS"
-          :key="school.id"
-          :variant="school.id === activeId ? 'default' : 'outline'"
+          v-for="(school, index) in graduates"
+          :key="index"
+          :variant="index === activeIndex ? 'default' : 'outline'"
           class="landing-option"
           type="button"
-          :aria-pressed="school.id === activeId"
-          @click="activeId = school.id"
+          :aria-pressed="index === activeIndex"
+          @click="picked = index"
         >
           {{ school.interest }}
         </Button>
       </div>
       <div
-        v-if="active"
         class="graduates-answer"
-        role="status"
+        :role="canChoose ? 'status' : undefined"
       >
-        <p class="graduates-name arrow-room">{{ active.name }}</p>
-        <p>{{ active.text }}</p>
-        <p class="sample-note">
-          <Badge variant="default">Contoh</Badge>
-          Nama sekolah tujuan alumni akan ditulis di sini.
+        <p
+          class="graduates-name"
+          :class="{ 'arrow-room': canChoose }"
+        >
+          {{ active.name }}
         </p>
+        <p v-if="!canChoose">{{ active.interest }}</p>
+        <p>{{ active.text }}</p>
+        <div v-if="active.schools?.length">
+          <h3>Sekolah tujuan alumni</h3>
+          <ul>
+            <li
+              v-for="(school, index) in active.schools"
+              :key="index"
+            >
+              {{ school }}
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
     <ChoiceArrow
-      :choice="activeId"
+      v-if="canChoose"
+      :choice="activeIndex"
       from=".landing-option[aria-pressed='true']"
       to=".graduates-name"
     />

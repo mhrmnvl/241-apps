@@ -1,4 +1,9 @@
-import type { Club } from '../data/sampleActivities'
+export interface Club {
+  id: string
+  name: string
+  description: string
+  times?: string[]
+}
 
 const INTEREST_WORDS: [string, RegExp][] = [
   [

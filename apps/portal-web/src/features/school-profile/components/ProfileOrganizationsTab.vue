@@ -2,7 +2,6 @@
 import type { ProfileArrayHelpers } from '../composables/createProfileArrayHelpers'
 import { MAX_ORGANIZATIONS } from '../schemas/schoolLifeFormSchemas'
 import type { SchoolProfileFormValues } from '../types'
-import { exampleOrganizations } from '../utils/profileExamples'
 import ProfileListEditor from './ProfileListEditor.vue'
 import ProfileTextField from './ProfileTextField.vue'
 
@@ -22,7 +21,7 @@ defineProps<{
     :names="values.organizations.map(({ name }) => name)"
     :max="MAX_ORGANIZATIONS"
     :blank="{ name: '', text: '' }"
-    :example="exampleOrganizations"
+    empty-note="Tulis nama organisasi yang aktif dan jelaskan perannya."
     :disabled="disabled"
     :helpers="helpers"
   >

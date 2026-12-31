@@ -4,20 +4,16 @@ import type { PublicSchoolProfile } from '../types'
 import { searchLocalProfile } from './localProfileSearch'
 
 describe('searchLocalProfile', () => {
-  it('finds a section of the students page, also before the profile is loaded', () => {
-    expect(searchLocalProfile(null, 'seragam')).toEqual([
-      {
-        id: 'section-seragam',
-        title: 'Seragam',
-        category: 'Bagian situs',
-        to: '/students#seragam',
-      },
-    ])
+  it('does not link uniforms before their profile data loads', () => {
+    expect(searchLocalProfile(null, 'seragam')).toEqual([])
     expect(searchLocalProfile(null, ' ')).toEqual([])
   })
 
   it('finds moved parts and categories at their new place', () => {
-    expect(searchLocalProfile(null, 'mading')[0]?.to).toBe('/activities#karya')
+    expect(searchLocalProfile(null, 'mading')).toEqual([])
+    expect(searchLocalProfile(null, 'mading', ['karya'])[0]?.to).toBe(
+      '/activities#karya',
+    )
     expect(searchLocalProfile(null, 'kunjungan')[0]?.to).toBe(
       '/admission#kunjungan',
     )

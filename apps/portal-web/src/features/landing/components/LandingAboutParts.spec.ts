@@ -26,10 +26,10 @@ describe('organizations next to the stories', () => {
     expect(wrapper.text()).not.toContain('Contoh')
   })
 
-  it('marks its own samples, whatever the stories do', async () => {
+  it('keeps the failure message without invented organizations', async () => {
     const wrapper = await mountLoaded(LandingStoriesSection)
-    expect(wrapper.text()).toContain('Rijaalul Ghad')
-    expect(wrapper.get('.stories-groups').text()).toContain('Contoh')
+    expect(wrapper.find('.stories-groups').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Coba lagi')
   })
 })
 
@@ -61,10 +61,9 @@ describe('the journey of the school', () => {
     expect(wrapper.text()).not.toContain('Lanjut')
   })
 
-  it('shows five samples with their sign while it is empty', () => {
+  it('omits the journey when no stops were published', () => {
     const wrapper = mount(LandingJourneySection)
-    expect(wrapper.findAll('.journey-stop')).toHaveLength(5)
-    expect(wrapper.text()).toContain('Contoh')
+    expect(wrapper.find('section').exists()).toBe(false)
   })
 })
 
@@ -88,10 +87,9 @@ describe('the map', () => {
     expect(wrapper.get('.campus-detail').text()).toContain('Bubur.')
   })
 
-  it('shows eight samples with their sign while it is empty', () => {
+  it('omits the map when no facilities were published', () => {
     const wrapper = mount(LandingFacilitiesSection)
-    expect(wrapper.findAll('.campus-pin')).toHaveLength(8)
-    expect(wrapper.text()).toContain('Contoh')
+    expect(wrapper.find('section').exists()).toBe(false)
   })
 })
 

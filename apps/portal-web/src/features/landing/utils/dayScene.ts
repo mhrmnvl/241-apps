@@ -1,4 +1,8 @@
-import type { DayActivity } from '../data/sampleSchoolLife'
+export interface DayActivity {
+  start: number
+  title: string
+  text: string
+}
 
 export const DAY_START = 300
 export const DAY_END = 1260

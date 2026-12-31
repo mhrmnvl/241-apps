@@ -20,8 +20,11 @@ import { SAMPLE_ACHIEVEMENTS, SAMPLE_TIMETABLE } from '@/test/academicParts'
 import { SAMPLE_TITLES } from '@/test/servedParts'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { landingApi } from '../api/landingApi'
-import { SAMPLE_VISIT } from '../data/schoolPageTexts'
-import { SAMPLE_NEEDS, SAMPLE_ROLES } from '../data/sampleStructure'
+import { EXAMPLE_VISIT } from '@/features/school-profile/utils/profileExamples'
+import {
+  SAMPLE_NEEDS,
+  SAMPLE_ROLES,
+} from '@/features/school-profile/utils/structureExamples'
 import LandingAchievementsSection from './LandingAchievementsSection.vue'
 import LandingCalendarSection from './LandingCalendarSection.vue'
 import LandingClubsSection from './LandingClubsSection.vue'
@@ -42,6 +45,16 @@ import LandingVisionSection from './LandingVisionSection.vue'
 import LandingVisitorGuide from './LandingVisitorGuide.vue'
 import LandingVisitSection from './LandingVisitSection.vue'
 import LandingWorksSection from './LandingWorksSection.vue'
+
+import {
+  clubs,
+  facilities,
+  graduates,
+  letters,
+  messages,
+  milestones,
+  workCounts,
+} from '@/test/publishedSchoolParts'
 
 const TAB = '.marker-tab'
 const contact = { phone: null, email: null }
@@ -113,14 +126,18 @@ describe('the arrow from a choice to its result', () => {
       attachTo: document.body,
       props: {
         ...contact,
-        visit: SAMPLE_VISIT,
+        visit: EXAMPLE_VISIT,
         about,
         leadership: [],
         classroom: SAMPLE_TIMETABLE[0],
         classNames: ['VII-A', 'VIII, B'],
         achievements: [...SAMPLE_ACHIEVEMENTS, ...SAMPLE_ACHIEVEMENTS],
         hasTimetable: true,
-        extracurriculars: [],
+        extracurriculars: clubs,
+        facilities,
+        graduates,
+        letters,
+        milestones,
       },
       global: {
         plugins: [[VueQueryPlugin, { queryClient: new QueryClient() }]],
@@ -135,7 +152,7 @@ describe('the arrow from a choice to its result', () => {
   it('runs from every kind of work to its paper', async () => {
     vi.spyOn(landingApi, 'getWorks').mockResolvedValue({
       data: [],
-      meta: { page: 1, limit: 1, total: 0, counts: [] },
+      meta: { page: 1, limit: 1, total: 1, counts: workCounts },
     })
     const wrapper = await mountLoaded(LandingWorksSection)
     document.body.append(wrapper.element)
@@ -148,7 +165,10 @@ describe('the arrow from a choice to its result', () => {
 
   it('points at both outfits, and at the one jacket without a bracket', async () => {
     layOut(TAB, '.uniform-target')
-    const wrapper = mount(LandingUniformSection, { attachTo: document.body })
+    const wrapper = mount(LandingUniformSection, {
+      attachTo: document.body,
+      props: { uniforms: [{ dayOfWeek: 1, outfit: 'WHITE_BROWN' }] },
+    })
     for (const [place, tab] of wrapper.findAll(TAB).entries()) {
       await tab.trigger('click')
       await flushPromises()
@@ -160,13 +180,18 @@ describe('the arrow from a choice to its result', () => {
   })
 
   it('runs from every group to its people', async () => {
-    vi.spyOn(landingApi, 'getEmployeeMessages').mockResolvedValue([])
+    vi.spyOn(landingApi, 'getEmployeeMessages').mockResolvedValue(messages)
     const wrapper = await mountLoaded(LandingPeopleSection, { leadership: [] })
     document.body.append(wrapper.element)
     layOut(TAB, '.people-grid .person-arch')
     screen.resize()
     await flushPromises()
-    await expectArrowForEach(wrapper, TAB)
+    expect(wrapper.findAll(TAB)).toHaveLength(3)
+    for (const [index, tab] of wrapper.findAll(TAB).entries()) {
+      await tab.trigger('click')
+      await flushPromises()
+      expectArrow(wrapper, index)
+    }
   })
 
   it('runs from every tab of the curriculum to the notebook', async () => {
@@ -236,7 +261,7 @@ describe('the arrow from a choice to its result', () => {
     layOut('.marker-chip', '.club')
     const wrapper = mount(LandingClubsSection, {
       attachTo: document.body,
-      props: { extracurriculars: [] },
+      props: { extracurriculars: clubs },
     })
     expect(wrapper.find('.choice-arrow-line').exists()).toBe(false)
     const chips = wrapper.findAll('.marker-chip')

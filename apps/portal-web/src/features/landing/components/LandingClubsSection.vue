@@ -13,9 +13,13 @@ import robot from '../assets/coretan-club-robot.svg'
 import star from '../assets/coretan-club-star.svg'
 import target from '../assets/coretan-club-target.svg'
 import voice from '../assets/coretan-club-voice.svg'
-import { SAMPLE_CLUBS, type Club } from '../data/sampleActivities'
 import type { SchoolAcademicExtracurricular } from '../types'
-import { clubInterests, interestsOf, matchClubs } from '../utils/clubMatch'
+import {
+  clubInterests,
+  interestsOf,
+  matchClubs,
+  type Club,
+} from '../utils/clubMatch'
 import { clubPicture } from '../utils/clubPicture'
 import { scheduleText } from '../utils/schoolTimes'
 import LandingSectionHead from './LandingSectionHead.vue'
@@ -46,14 +50,12 @@ const few = ref(LEAST_SHOWN)
 let sizes: ResizeObserver | undefined
 
 const clubs = computed<Club[]>(() =>
-  props.extracurriculars.length
-    ? props.extracurriculars.map(({ id, name, description, schedules }) => ({
-        id,
-        name,
-        description: description ?? '',
-        times: schedules?.map(scheduleText) ?? [],
-      }))
-    : SAMPLE_CLUBS,
+  props.extracurriculars.map(({ id, name, description, schedules }) => ({
+    id,
+    name,
+    description: description ?? '',
+    times: schedules?.map(scheduleText) ?? [],
+  })),
 )
 const interests = computed(() => {
   const present = interestsOf(clubs.value)
@@ -91,6 +93,7 @@ async function toggleAll() {
 
 <template>
   <section
+    v-if="clubs.length"
     id="ekskul"
     ref="section"
     class="clubs-section"
@@ -106,7 +109,6 @@ async function toggleAll() {
               ? 'Pilih minat, boleh lebih dari satu.'
               : undefined
           "
-          :is-sample="extracurriculars.length === 0"
         />
         <p
           class="clubs-count"

@@ -1088,12 +1088,7 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
         pub0_headers.get(CACHE_CONTROL.as_str()).map(String::as_str),
         Some("public, max-age=60, stale-while-revalidate=300")
     );
-    assert_eq!(
-        pub0["data"]["editorial"]["hero"]["slides"]
-            .as_array()
-            .map(Vec::len),
-        Some(7)
-    );
+    assert_eq!(pub0["data"]["editorial"]["hero"]["slides"], json!([]));
     assert!(pub0["data"]["syncedAt"].is_string());
 
     let (st_pub_no_draft, _, _) = send_json(

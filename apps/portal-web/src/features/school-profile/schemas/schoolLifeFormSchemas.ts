@@ -5,6 +5,7 @@ import { splitLines } from '../utils/splitLines'
 
 export const MAX_ORGANIZATIONS = 8
 export const MAX_MILESTONES = 5
+export const MAX_GRADUATES = 6
 export const MAX_DAY_ACTIVITIES = 12
 export const MAX_LETTERS = 6
 export const MAX_LETTER_NEEDS = 6
@@ -35,6 +36,17 @@ export const milestonesFormSchema = z
     }),
   )
   .max(MAX_MILESTONES, `Maksimal ${MAX_MILESTONES} perhentian.`)
+
+export const graduatesFormSchema = z
+  .array(
+    z.object({
+      name: requiredText('Nama pilihan', 60),
+      interest: requiredText('Minat', 100),
+      text: requiredText('Penjelasan', 400),
+      schools: lines('nama sekolah', 8, 100),
+    }),
+  )
+  .max(MAX_GRADUATES, `Maksimal ${MAX_GRADUATES} pilihan.`)
 
 export const dayActivitiesFormSchema = z
   .array(

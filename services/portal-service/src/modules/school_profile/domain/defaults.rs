@@ -88,6 +88,7 @@ pub(crate) fn default_editorial() -> SchoolProfileEditorialDto {
         downloads: Vec::new(),
         organizations: Vec::new(),
         milestones: Vec::new(),
+        graduates: Vec::new(),
         day_activities: Vec::new(),
         letters: Vec::new(),
         facilities: Vec::new(),

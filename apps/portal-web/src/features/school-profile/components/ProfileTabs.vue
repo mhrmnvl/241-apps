@@ -22,6 +22,7 @@ import ProfileHeroTab from './ProfileHeroTab.vue'
 import ProfileLettersTab from './ProfileLettersTab.vue'
 import ProfileLiveSnapshotTab from './ProfileLiveSnapshotTab.vue'
 import ProfileMilestonesTab from './ProfileMilestonesTab.vue'
+import ProfileGraduatesTab from './ProfileGraduatesTab.vue'
 import ProfileOrganizationsTab from './ProfileOrganizationsTab.vue'
 import ProfileStructureTab from './ProfileStructureTab.vue'
 import ProfileFacilitiesTab from './ProfileFacilitiesTab.vue'
@@ -52,6 +53,7 @@ const PART_TABS: Partial<Record<SchoolProfileTab, Component>> = {
   accreditation: ProfileAccreditationTab,
   structure: ProfileStructureTab,
   milestones: ProfileMilestonesTab,
+  graduates: ProfileGraduatesTab,
   dayActivities: ProfileDayActivitiesTab,
   organizations: ProfileOrganizationsTab,
   letters: ProfileLettersTab,

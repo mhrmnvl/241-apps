@@ -26,6 +26,7 @@ export function emptyProfile(): SchoolProfileFormValues {
     downloads: [],
     organizations: [],
     milestones: [],
+    graduates: [],
     dayActivities: [],
     letters: [],
     facilities: [],

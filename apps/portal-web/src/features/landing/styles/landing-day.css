@@ -17,9 +17,6 @@
 .day-section .section-head {
   grid-area: 1 / 1;
 }
-.day-section .sample-note {
-  color: #ffffff;
-}
 .day-clock {
   grid-area: 1 / 2;
   margin: 0;

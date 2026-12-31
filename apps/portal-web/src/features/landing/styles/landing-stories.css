@@ -13,6 +13,9 @@
   gap: clamp(1rem, 6vw, 6.5rem);
   margin-top: 1.5rem;
 }
+.stories-layout--single {
+  grid-template-columns: minmax(0, 1fr);
+}
 .stories-voices {
   display: flex;
   gap: clamp(1rem, 2.5vw, 2.75rem);
@@ -69,9 +72,6 @@
   border: 20px solid transparent;
   border-image: url('../assets/coretan-story-bubble.svg') 20 fill / 20px stretch;
 }
-.stories-section .sample-note {
-  color: var(--landing-night);
-}
 .story-text {
   margin: 0;
   font-size: 1rem;
@@ -95,9 +95,6 @@
 .organization-text {
   overflow-wrap: anywhere;
   white-space: pre-line;
-}
-.stories-groups .sample-note {
-  margin-block: 0.75rem;
 }
 .stories-layout [data-slot='accordion'] {
   --accordion-fill: url('../assets/marker-fill-white.svg');

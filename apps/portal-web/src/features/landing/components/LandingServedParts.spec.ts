@@ -237,15 +237,23 @@ describe('library', () => {
     expect(wrapper.text()).not.toContain('Contoh')
   })
 
-  it('goes away without titles or when the server is down', async () => {
+  it('shows nothing while loading, a retry after a failure, and books after a successful retry', async () => {
     serveTitles([])
     const empty = await mountLoaded(LandingLibrarySection)
     expect(empty.find('section').exists()).toBe(false)
+
     vi.spyOn(landingApi, 'getLibraryTitles').mockRejectedValue(new Error('x'))
     const down = mountWithQueries(LandingLibrarySection)
-    expect(down.get('#perpustakaan').text()).toContain('Memuat')
-    await flushPromises()
     expect(down.find('section').exists()).toBe(false)
+    await flushPromises()
+    expect(down.find('section').exists()).toBe(true)
+    expect(down.get('.library-section').text()).toContain('Coba lagi')
+
+    serveTitles()
+    await down.get('button').trigger('click')
+    await flushPromises()
+    expect(down.findAll('.book').length).toBeGreaterThan(0)
+    expect(down.text()).not.toContain('Coba lagi')
   })
 
   it.each([
@@ -255,6 +263,6 @@ describe('library', () => {
     serveTitles(titles)
     const wrapper = await mountLoaded(LandingVisitorGuide)
     expect(wrapper.text().includes('Koleksi perpustakaan')).toBe(isNamed)
-    expect(wrapper.text()).toContain('Mading')
+    expect(wrapper.text()).not.toContain('Mading')
   })
 })

@@ -1,8 +1,4 @@
-export interface DayActivity {
-  start: number
-  title: string
-  text: string
-}
+import type { DayActivity } from '@/features/landing/utils/dayScene'
 
 export const SAMPLE_DAY: DayActivity[] = [
   {

@@ -204,14 +204,10 @@ describe('student works', () => {
     expect(length()).toBeLessThan(430)
   })
 
-  it('keeps the example while nothing is published', async () => {
+  it('omits the wall magazine when nothing is published', async () => {
     serveWorks({})
     const wrapper = await mountLoaded(LandingWorksSection)
-    expect(wrapper.text()).toContain('Contoh')
-    expect(wrapper.findAll('.work-note')).toHaveLength(6)
-    await buttonNamed(wrapper, 'Resensi').trigger('click')
-    expect(wrapper.get('.work-title').text()).toBe('Judul buku')
-    expect(wrapper.find('.paper-turn').exists()).toBe(false)
+    expect(wrapper.find('section').exists()).toBe(false)
   })
 
   it('says when the works did not come, and asks again', async () => {
@@ -309,18 +305,15 @@ describe('stories', () => {
     expect(countOf(wrapper)).toBe('2 dari 8')
   })
 
-  it('keeps the example and the bodies of the school', async () => {
+  it('omits the section when no stories or organizations are published', async () => {
     serveStories({})
     const wrapper = await mountLoaded(LandingStoriesSection)
-    expect(wrapper.text()).toContain('Contoh')
-    await buttonNamed(wrapper, 'NAAlumni').trigger('click')
-    expect(wrapper.get('.story-name').text()).toBe('Nama alumni')
+    expect(wrapper.find('section').exists()).toBe(false)
   })
 
-  it('does not call it an example before the answer is there', () => {
+  it('does not show a story section while the first request is pending', () => {
     vi.spyOn(landingApi, 'getStories').mockReturnValue(new Promise(vi.fn()))
     const wrapper = mountWithQueries(LandingStoriesSection)
-    expect(wrapper.text()).toContain('Memuat cerita')
-    expect(wrapper.get('.section-head').text()).not.toContain('Contoh')
+    expect(wrapper.find('section').exists()).toBe(false)
   })
 })

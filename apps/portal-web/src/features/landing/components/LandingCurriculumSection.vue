@@ -44,6 +44,7 @@ const {
 
 <template>
   <section
+    v-if="hasData || loading || error"
     id="kurikulum"
     class="curriculum-section"
     aria-labelledby="curriculum-heading"
@@ -75,19 +76,6 @@ const {
         v-else-if="error"
         :retry="() => emit('retry')"
       />
-
-      <div
-        v-else-if="!hasData"
-        class="curriculum-state marker-panel marker-panel--paper marker-frame"
-      >
-        <p class="state-title">
-          Data kurikulum belum tersedia untuk tahun ajaran berjalan.
-        </p>
-        <p class="state-subtitle">
-          Mata pelajaran dan ekstrakurikuler akan tampil di sini setelah
-          ditetapkan madrasah.
-        </p>
-      </div>
 
       <Tabs
         v-else

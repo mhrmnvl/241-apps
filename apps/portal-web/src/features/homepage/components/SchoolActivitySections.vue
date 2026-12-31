@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useServedSections } from '@/features/landing/composables/useServedSections'
+import {
+  SCHOOL_SECTIONS,
+  sectionHref,
+} from '@/features/landing/data/landingSections'
+import { isSectionFilled } from '@/features/landing/utils/sectionAvailability'
 import {
   LandingAchievementsSection,
   LandingClubsSection,
@@ -9,10 +17,21 @@ import {
   type PublicSchoolProfile,
 } from '@/features/landing'
 
-defineProps<{
+const props = defineProps<{
   profile: PublicSchoolProfile
   mediaUrls?: Record<string, string>
 }>()
+
+const { filledParts, isLanternContentPending, hasLanternContentError } =
+  useServedSections()
+const isEmpty = computed(
+  () =>
+    !isLanternContentPending.value &&
+    !hasLanternContentError.value &&
+    !SCHOOL_SECTIONS.activities.some(({ id }) =>
+      isSectionFilled(id, props.profile, filledParts.value),
+    ),
+)
 </script>
 
 <template>
@@ -29,4 +48,12 @@ defineProps<{
   />
   <LandingStoriesSection :organizations="profile.editorial.organizations" />
   <LandingWorksSection />
+  <p
+    v-if="isEmpty"
+    class="landing-state-shell"
+  >
+    Belum ada kegiatan yang bisa dibaca.
+    <RouterLink :to="sectionHref('kontak')">Hubungi madrasah</RouterLink> untuk
+    informasi lebih lanjut.
+  </p>
 </template>

@@ -22,7 +22,10 @@ import {
   SCHOOL_PAGES,
   SCHOOL_SECTIONS,
 } from '../data/landingSections'
-import { SAMPLE_NEEDS, SAMPLE_ROLES } from '../data/sampleStructure'
+import {
+  SAMPLE_NEEDS,
+  SAMPLE_ROLES,
+} from '@/features/school-profile/utils/structureExamples'
 import { searchLocalProfile } from '../utils/localProfileSearch'
 import LandingContactSection from './LandingContactSection.vue'
 import LandingCurriculumSection from './LandingCurriculumSection.vue'
@@ -203,14 +206,13 @@ describe('Landing sections', () => {
     expect(photos[1]?.text()).toContain('Hafalan rutin setiap pagi.')
   })
 
-  it('shows the built-in photo when no photo is configured', () => {
+  it('omits photos when no photo is configured', () => {
     const profile = makeProfile()
     profile.editorial.hero.slides = []
 
     const photos = mountHome(profile).findAll('.photo-collage figure')
 
-    expect(photos).toHaveLength(1)
-    expect(photos[0]?.get('img').attributes('src')).toBe('/hero/baiat.webp')
+    expect(photos).toHaveLength(0)
   })
 
   it('selects a photo and its caption from the thumbnail controls', async () => {
@@ -347,7 +349,23 @@ describe('Landing sections', () => {
         wrapper
           .findAll('.landing-home-canvas > section[id]')
           .map(({ element }) => element.id),
-      ).toEqual(SCHOOL_SECTIONS[page].map(({ id }) => id))
+      ).toEqual(
+        SCHOOL_SECTIONS[page]
+          .map(({ id }) => id)
+          .filter(
+            (id) =>
+              ![
+                'perjalanan',
+                'fasilitas',
+                'seragam',
+                'lulusan',
+                'sehari',
+                'cerita',
+                'karya',
+                'surat',
+              ].includes(id),
+          ),
+      )
       if (page === 'about') {
         expect(wrapper.get('#profil').text()).toContain('Sejarah Madrasah')
         expect(wrapper.text().split('Budi Santoso')).toHaveLength(2)

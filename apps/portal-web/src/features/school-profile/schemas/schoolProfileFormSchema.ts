@@ -4,6 +4,7 @@ import {
   dayActivitiesFormSchema,
   lettersFormSchema,
   milestonesFormSchema,
+  graduatesFormSchema,
   organizationsFormSchema,
 } from './schoolLifeFormSchemas'
 import {
@@ -183,6 +184,7 @@ export const schoolProfileFormSchema = z.object({
   downloads: downloadsFormSchema,
   organizations: organizationsFormSchema,
   milestones: milestonesFormSchema,
+  graduates: graduatesFormSchema,
   dayActivities: dayActivitiesFormSchema,
   letters: lettersFormSchema,
   facilities: facilitiesFormSchema,

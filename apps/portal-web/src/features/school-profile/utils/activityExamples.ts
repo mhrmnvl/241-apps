@@ -1,9 +1,4 @@
-export interface Club {
-  id: string
-  name: string
-  description: string
-  times?: string[]
-}
+import type { Club } from '@/features/landing/utils/clubMatch'
 
 export const SAMPLE_CLUBS: Club[] = [
   { id: 'pramuka', name: 'Pramuka', description: 'Berkemah dan kerja regu.' },
@@ -49,7 +44,7 @@ export const SAMPLE_FACILITIES: Facility[] = [
   {
     id: 'classrooms',
     name: 'Ruang kelas',
-    text: 'Dua lantai ruang belajar untuk kelas VII, VIII, dan IX.',
+    text: 'Ruang untuk belajar, berdiskusi, dan mengerjakan tugas bersama.',
     left: 50,
     top: 30,
   },

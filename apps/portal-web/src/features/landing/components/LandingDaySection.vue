@@ -3,7 +3,6 @@ import { Pause, Play } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Slider } from '@mts241alikhlash/ui/slider'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { SAMPLE_DAY } from '../data/sampleSchoolLife'
 import type { SchoolProfileDayActivity } from '../types'
 import {
   activityAt,
@@ -21,24 +20,19 @@ const props = withDefaults(
   { dayActivities: () => [] },
 )
 
-const isSample = computed(() => props.dayActivities.length === 0)
 const activities = computed(() =>
-  isSample.value
-    ? SAMPLE_DAY
-    : props.dayActivities.map(({ startTime, title, text }) => ({
-        start: minuteOf(startTime),
-        title,
-        text,
-      })),
+  props.dayActivities.map(({ startTime, title, text }) => ({
+    start: minuteOf(startTime),
+    title,
+    text,
+  })),
 )
 const starts = computed(() => activities.value.map(({ start }) => start))
 const dayStart = computed(() => starts.value[0] ?? DAY_END)
 const hasCourse = computed(() => starts.value.length > 1)
 const lead = computed(() => {
   if (!hasCourse.value) return undefined
-  return isSample.value
-    ? 'Geser waktunya, dari subuh sampai malam, dan lihat apa yang sedang terjadi.'
-    : 'Geser waktunya dan lihat apa yang sedang terjadi.'
+  return 'Geser waktunya dan lihat apa yang sedang terjadi.'
 })
 const chosenMinute = ref(420)
 const minute = computed({
@@ -118,6 +112,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section
+    v-if="activities.length"
     id="sehari"
     class="day-section"
     aria-labelledby="day-heading"
@@ -126,7 +121,6 @@ onBeforeUnmount(() => {
       id="day-heading"
       title="Sehari di madrasah"
       :lead="lead"
-      :is-sample="isSample"
     />
     <p class="day-clock">{{ clock }}</p>
     <div class="day-card">

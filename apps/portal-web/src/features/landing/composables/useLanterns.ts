@@ -1,4 +1,5 @@
-import { computed, ref } from 'vue'
+import { inject, ref } from 'vue'
+import { REACHABLE_LANTERNS } from './useReachableLanterns'
 import { LANTERN_KEY, LANTERNS } from '@/shared/utils/lanterns'
 import { readSavedList, saveList } from '@/shared/utils/savedList'
 
@@ -10,16 +11,22 @@ let timer: ReturnType<typeof setTimeout> | undefined
 export function useLanterns() {
   const saved = readSavedList(LANTERN_KEY)
   found.value = LANTERNS.filter((id) => saved.includes(id))
-  const isComplete = computed(() => found.value.length === LANTERNS.length)
+  const reachable = inject(REACHABLE_LANTERNS, ref(null))
 
   function pick(id: string) {
     if (!found.value.includes(id)) {
       found.value = [...found.value, id]
       saveList(LANTERN_KEY, found.value)
     }
-    notice.value = isComplete.value
-      ? 'Lima lentera ketemu. Capnya menunggu di Ruang jelajah.'
-      : `Lentera ${found.value.length} dari ${LANTERNS.length} ketemu.`
+    const targets = reachable.value
+    const foundCount = targets?.filter((target) =>
+      found.value.includes(target),
+    ).length
+    notice.value = !targets
+      ? 'Lentera ketemu.'
+      : foundCount === targets.length
+        ? 'Semua lentera ketemu. Capnya menunggu di Ruang jelajah.'
+        : `Lentera ${foundCount} dari ${targets.length} ketemu.`
     clearTimeout(timer)
     timer = setTimeout(() => {
       notice.value = ''

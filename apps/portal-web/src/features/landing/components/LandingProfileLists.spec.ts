@@ -79,7 +79,8 @@ async function openPage(page: SchoolPageId, profile: PublicSchoolProfile) {
   await flushPromises()
   window.dispatchEvent(new Event('scroll'))
   await flushPromises()
-  await wrapper.get('.pill-part').trigger('keydown', { key: 'Enter' })
+  const picker = wrapper.find('.pill-part')
+  if (picker.exists()) await picker.trigger('keydown', { key: 'Enter' })
   await flushPromises()
   const names = [...document.querySelectorAll('[role="menuitem"]')].map(
     (item) => item.textContent?.trim(),
@@ -189,7 +190,7 @@ describe('structure of the school', () => {
     for (const profile of [empty, makeProfile()]) {
       const { names, wrapper } = await openPage('about', profile)
       expect(wrapper.find('#struktur').exists()).toBe(false)
-      expect(names).toContain('Guru')
+      expect(names).not.toContain('Guru')
       expect(names).not.toContain('Siapa mengurus apa')
       expect(searchLocalProfile(profile, 'siapa mengurus')).toEqual([])
       wrapper.unmount()
@@ -208,21 +209,30 @@ describe('structure of the school', () => {
 })
 
 describe('parts of the other apps', () => {
-  it.each<[SchoolPageId, string, string]>([
-    ['admission', 'ppdb', 'PPDB'],
-    ['students', 'perpustakaan', 'Perpustakaan'],
-  ])('on %s are in the pill only when filled', async (page, id, label) => {
-    const empty = await openPage(page, makeProfile())
-    expect(empty.wrapper.find(`#${id}`).exists()).toBe(false)
-    expect(empty.names.length).toBeGreaterThan(1)
-    expect(empty.names).not.toContain(label)
+  it('shows the admission part in the pill only when filled', async () => {
+    const empty = await openPage('admission', makeProfile())
+    expect(empty.wrapper.find('#ppdb').exists()).toBe(false)
+    expect(empty.names).not.toContain('PPDB')
     empty.wrapper.unmount()
 
     vi.spyOn(landingApi, 'getAdmission').mockResolvedValue(SAMPLE_ADMISSION)
+    const filled = await openPage('admission', makeProfile())
+    expect(filled.wrapper.find('#ppdb').exists()).toBe(true)
+    expect(filled.names).toContain('PPDB')
+    filled.wrapper.unmount()
+  })
+
+  it('hides the whole students pill when no section is filled', async () => {
+    const empty = await openPage('students', makeProfile())
+    expect(empty.wrapper.find('#perpustakaan').exists()).toBe(false)
+    expect(empty.names).not.toContain('Perpustakaan')
+    expect(empty.wrapper.find('.pill-part').exists()).toBe(false)
+    empty.wrapper.unmount()
+
     vi.spyOn(landingApi, 'getLibraryTitles').mockResolvedValue(SAMPLE_TITLES)
-    const filled = await openPage(page, makeProfile())
-    expect(filled.wrapper.find(`#${id}`).exists()).toBe(true)
-    expect(filled.names).toContain(label)
+    const filled = await openPage('students', makeProfile())
+    expect(filled.wrapper.find('#perpustakaan').exists()).toBe(true)
+    expect(filled.names).toContain('Perpustakaan')
     filled.wrapper.unmount()
   })
 })

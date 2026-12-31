@@ -62,6 +62,12 @@ export const PROFILE_PAGES: ProfilePage[] = [
           gravityPills.length > 0,
       },
       {
+        id: 'graduates',
+        label: 'Setelah lulus',
+        paths: ['graduates'],
+        isFilled: ({ graduates }) => graduates.length > 0,
+      },
+      {
         id: 'milestones',
         label: 'Perjalanan',
         paths: ['milestones'],

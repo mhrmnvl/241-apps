@@ -2,7 +2,6 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
 import ChoiceArrow from '@/shared/components/ChoiceArrow.vue'
-import { SAMPLE_MILESTONES } from '../data/sampleStructure'
 import type { SchoolProfileMilestone } from '../types'
 import HiddenLantern from './HiddenLantern.vue'
 import LandingSectionHead from './LandingSectionHead.vue'
@@ -12,9 +11,7 @@ const props = withDefaults(
   { milestones: () => [] },
 )
 
-const stops = computed(() =>
-  props.milestones.length ? props.milestones : SAMPLE_MILESTONES,
-)
+const stops = computed(() => props.milestones)
 const chosen = ref(0)
 const index = computed(() => Math.min(chosen.value, stops.value.length - 1))
 const active = computed(() => stops.value[index.value])
@@ -22,6 +19,7 @@ const active = computed(() => stops.value[index.value])
 
 <template>
   <section
+    v-if="active"
     id="perjalanan"
     class="journey-section"
     aria-labelledby="journey-heading"
@@ -29,7 +27,6 @@ const active = computed(() => stops.value[index.value])
     <LandingSectionHead
       id="journey-heading"
       title="Perjalanan madrasah"
-      :is-sample="milestones.length === 0"
     />
     <div
       class="journey-road"

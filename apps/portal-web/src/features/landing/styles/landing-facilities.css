@@ -12,7 +12,7 @@
 .facilities-section .section-head {
   grid-area: 1 / 1;
 }
-.facilities-section :is(.section-lead, .sample-note) {
+.facilities-section .section-lead {
   color: var(--landing-night);
 }
 .campus {
