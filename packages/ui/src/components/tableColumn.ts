@@ -11,6 +11,7 @@ export interface ActionQuestion {
 export interface DeleteActionCallbacks {
   closeAlert: () => void
   setLoading: (state: boolean) => void
+  setError?: (message: string) => void
 }
 
 export function confirmedDelete<T>(run: () => Promise<T>) {

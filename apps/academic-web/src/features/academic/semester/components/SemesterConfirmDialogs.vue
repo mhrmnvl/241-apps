@@ -4,7 +4,7 @@ import type { RolloverSuggestion } from '../logic/suggestRollover'
 import type { Semester } from '../types'
 
 defineProps<{
-  confirmAction: { type: 'activate' | 'deactivate'; item: Semester } | null
+  confirmAction: Semester | null
   rolloverSuggestion: RolloverSuggestion | null
   isProcessing: boolean
   isRollingOver: boolean
@@ -21,15 +21,13 @@ const emit = defineEmits<{
 <template>
   <ConfirmDialog
     :open="Boolean(confirmAction)"
-    :title="
-      confirmAction?.type === 'activate'
-        ? 'Aktifkan Semester?'
-        : 'Nonaktifkan Semester?'
-    "
+    title="Aktifkan Semester?"
     :description="
-      confirmAction?.type === 'activate'
-        ? 'Mengaktifkan semester ini akan menonaktifkan semua semester lainnya. Tahun ajaran terkait harus sudah aktif. Lanjutkan?'
-        : 'Apakah Anda yakin ingin menonaktifkan semester ini?'
+      'Aktifkan semester ' +
+      confirmAction?.type.name +
+      ' ' +
+      confirmAction?.academicYear.name +
+      ' dan nonaktifkan semester yang sedang berjalan? Tahun ajarannya harus sudah aktif.'
     "
     :confirm-label="isProcessing ? 'Memproses...' : 'Ya, Lanjutkan'"
     :busy="isProcessing"
@@ -40,7 +38,7 @@ const emit = defineEmits<{
   <ConfirmDialog
     :open="rolloverSuggestion !== null"
     title="Salin data dari semester sebelumnya?"
-    :description="`Semester yang baru diaktifkan belum punya data sama sekali. Salin kelas, siswa, wali kelas, penugasan mengajar, dan jadwal dari ${rolloverSuggestion?.source.academicYear.name ?? ''} ${rolloverSuggestion?.source.type.name ?? ''}? Tanpa ini, layar yang mengikuti semester aktif akan tampak kosong.`"
+    :description="`Salin kelas, siswa, wali kelas, penugasan mengajar, KKM khusus kelas, dan jadwal dari ${rolloverSuggestion?.source.academicYear.name ?? ''} ${rolloverSuggestion?.source.type.name ?? ''}? Pengurus kelas dan anggota ekstrakurikuler perlu diisi ulang.`"
     :confirm-label="isRollingOver ? 'Menyalin...' : 'Ya, Salin'"
     cancel-label="Nanti Saja"
     :busy="isRollingOver"

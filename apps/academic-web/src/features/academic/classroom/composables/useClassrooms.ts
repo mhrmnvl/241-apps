@@ -90,13 +90,18 @@ export function useClassrooms(
     )
   }
 
-  async function deleteClassroom(id: string): Promise<boolean> {
+  async function deleteClassroom(
+    id: string,
+    showError = (message: string) => {
+      toast.error(message)
+    },
+  ): Promise<boolean> {
     try {
       await deleteMutation.mutateAsync(id)
       toast.success('Kelas berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal menghapus kelas.'))
+      showError(readServiceError(error, 'Gagal menghapus kelas.'))
       return false
     }
   }

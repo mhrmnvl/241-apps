@@ -15,3 +15,10 @@ pub(crate) struct ListAcademicYearsQuery {
 pub(crate) struct AcademicYearIdsRequest {
     pub ids: Vec<Uuid>,
 }
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ActivateAcademicYearRequest {
+    pub semester_id: Uuid,
+    pub previous_year_id: Option<Uuid>,
+}

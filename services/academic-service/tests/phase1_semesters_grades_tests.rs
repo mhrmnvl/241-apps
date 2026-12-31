@@ -542,8 +542,8 @@ async fn assert_semester_patch_and_activation(
             None,
         )
         .await?;
-    assert_eq!(deact_st, StatusCode::OK);
-    assert_eq!(deact_body["data"]["isActive"], json!(false));
+    assert_eq!(deact_st, StatusCode::BAD_REQUEST);
+    assert_eq!(deact_body["code"], "LAST_ACTIVE_SEMESTER");
     Ok(s2_id)
 }
 
@@ -593,6 +593,7 @@ async fn assert_semester_dependents_and_delete(
     active_year: Uuid,
     inactive_year: Uuid,
     odd_type: Uuid,
+    replacement: Uuid,
 ) -> TestResult {
     assert_semester_enrollment_and_ta_guards(app, pool, sem_id, active_year, inactive_year).await?;
     let path = format!("/semesters/{sem_id}");
@@ -613,7 +614,7 @@ async fn assert_semester_dependents_and_delete(
     );
     app.bearer(
         Method::PATCH,
-        &format!("/semesters/{sem_id}/deactivate"),
+        &format!("/semesters/{replacement}/activate"),
         "sem",
         None,
     )
@@ -647,11 +648,19 @@ async fn semester_lifecycle_date_validation_and_dependent_guard(pool: PgPool) ->
 
     let sem_id =
         assert_semester_create_validation(&app, active_year, inactive_year, odd_type).await?;
-    let _s2 =
+    let s2 =
         assert_semester_patch_and_activation(&app, sem_id, active_year, inactive_year, even_type)
             .await?;
-    assert_semester_dependents_and_delete(&app, &pool, sem_id, active_year, inactive_year, odd_type)
-        .await
+    assert_semester_dependents_and_delete(
+        &app,
+        &pool,
+        sem_id,
+        active_year,
+        inactive_year,
+        odd_type,
+        s2,
+    )
+    .await
 }
 
 #[sqlx::test(migrations = "./migrations")]

@@ -63,13 +63,6 @@ export const semesterApi = {
       }),
     ),
 
-  deactivate: (id: string): Promise<Semester> =>
-    unwrap<Semester>(
-      academicClient.PATCH('/semesters/{id}/deactivate', {
-        params: { path: { id } },
-      }),
-    ),
-
   rollover: (body: RolloverSemesterPayload): Promise<RolloverSummary> =>
     unwrap<RolloverSummary>(
       academicClient.POST('/semester-rollovers', { body }),

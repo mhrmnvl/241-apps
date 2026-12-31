@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
+import { computed } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -18,7 +19,7 @@ import type {
   LessonEditorTimeSlot,
 } from '../types'
 
-defineProps<{
+const props = defineProps<{
   rowIndex: number
   row?: BatchScheduleLesson
   availableSlots: LessonEditorTimeSlot[]
@@ -27,10 +28,27 @@ defineProps<{
   saving: boolean
 }>()
 
+const selected = computed(() =>
+  props.subjects.find(
+    (s) => s.assignmentId === props.row?.teachingAssignmentId,
+  ),
+)
+
 const emit = defineEmits<{
   update: [patch: Partial<BatchScheduleLesson>]
   remove: []
 }>()
+
+function choose(value: AcceptableValue) {
+  const assignment = props.subjects.find(
+    (s) => s.assigned && s.assignmentId === value,
+  )
+  if (assignment)
+    emit('update', {
+      subjectId: assignment.id,
+      teachingAssignmentId: assignment.assignmentId,
+    })
+}
 
 function asString(value: AcceptableValue): string {
   return typeof value === 'string' ? value : ''
@@ -71,29 +89,30 @@ function asString(value: AcceptableValue): string {
     </TableCell>
     <TableCell class="px-2 py-3">
       <Select
-        :model-value="row?.subjectId ?? ''"
+        :model-value="row?.teachingAssignmentId ?? ''"
         :disabled="!canUpdate || saving"
-        @update:model-value="
-          (val) => emit('update', { subjectId: asString(val) })
-        "
+        @update:model-value="choose"
       >
         <SelectTrigger
           class="w-full bg-background"
           aria-label="Pilih Mata Pelajaran"
         >
-          <SelectValue placeholder="Pilih Mata Pelajaran..." />
+          <SelectValue placeholder="Pilih Mata Pelajaran...">{{
+            selected?.name
+          }}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem
-            v-for="sbj in subjects"
-            :key="sbj.id"
-            :value="sbj.id"
+            v-for="sbj in subjects.filter((s) => s.assigned)"
+            :key="sbj.assignmentId"
+            :value="sbj.assignmentId"
           >
-            {{ formatEntityName(sbj.name) }}
+            {{ formatEntityName(sbj.name) }} · {{ sbj.teacher }}
           </SelectItem>
         </SelectContent>
       </Select>
     </TableCell>
+    <TableCell>{{ selected?.teacher ?? '-' }}</TableCell>
     <TableCell
       v-if="canUpdate"
       class="py-3 pr-4 text-right"

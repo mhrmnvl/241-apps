@@ -67,65 +67,26 @@ pub(super) async fn validate_classroom_and_slots_tx(
     Ok(())
 }
 
-async fn restore_or_insert_ta_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    employee_id: Uuid,
-    classroom_id: Uuid,
-    subject_id: Uuid,
-    semester_id: Uuid,
-) -> Result<Uuid, AppError> {
-    let soft_ta: Option<Uuid> = sqlx::query_scalar(
-        "SELECT id FROM teaching_assignments
-         WHERE employee_id = $1 AND classroom_id = $2
-           AND subject_id = $3 AND semester_id = $4 AND deleted_at IS NOT NULL
-         ORDER BY deleted_at DESC, id ASC LIMIT 1",
-    )
-    .bind(employee_id)
-    .bind(classroom_id)
-    .bind(subject_id)
-    .bind(semester_id)
-    .fetch_optional(&mut **tx)
-    .await?;
-    if let Some(soft_id) = soft_ta {
-        let id: Uuid = sqlx::query_scalar(
-            "UPDATE teaching_assignments SET deleted_at = NULL, passing_score = NULL
-             WHERE id = $1 RETURNING id",
-        )
-        .bind(soft_id)
-        .fetch_one(&mut **tx)
-        .await?;
-        return Ok(id);
-    }
-    let id: Uuid = sqlx::query_scalar(
-        "INSERT INTO teaching_assignments (employee_id, classroom_id, subject_id, semester_id)
-         VALUES ($1, $2, $3, $4) RETURNING id",
-    )
-    .bind(employee_id)
-    .bind(classroom_id)
-    .bind(subject_id)
-    .bind(semester_id)
-    .fetch_one(&mut **tx)
-    .await?;
-    Ok(id)
-}
-
-pub(super) async fn resolve_or_create_ta_tx(
+pub(super) async fn resolve_ta_tx(
     tx: &mut Transaction<'_, Postgres>,
     classroom_id: Uuid,
     subject_id: Uuid,
     semester_id: Uuid,
+    assignment_id: Option<Uuid>,
 ) -> Result<AssignmentPair, AppError> {
     let existing: Option<AssignmentPair> = sqlx::query_as(
         "SELECT ta.id, ta.employee_id
          FROM teaching_assignments ta
          JOIN subjects subj ON subj.id = ta.subject_id
          WHERE ta.classroom_id = $1 AND ta.subject_id = $2 AND ta.semester_id = $3
+           AND ($4::uuid IS NULL OR ta.id=$4)
            AND ta.deleted_at IS NULL AND subj.deleted_at IS NULL
-         ORDER BY ta.id ASC LIMIT 1",
+         ORDER BY ta.id ASC LIMIT 1 FOR SHARE OF ta",
     )
     .bind(classroom_id)
     .bind(subject_id)
     .bind(semester_id)
+    .bind(assignment_id)
     .fetch_optional(&mut **tx)
     .await?;
     if let Some(pair) = existing {
@@ -137,22 +98,5 @@ pub(super) async fn resolve_or_create_ta_tx(
             .fetch_optional(&mut **tx)
             .await?
             .ok_or_else(|| AppError::bad_request("SUBJECT_NOT_FOUND"))?;
-    let employee_id: Option<Uuid> = sqlx::query_scalar(
-        "SELECT employee_id FROM teaching_assignments
-         WHERE subject_id = $1 AND deleted_at IS NULL
-         ORDER BY (semester_id = $2) DESC, id ASC LIMIT 1",
-    )
-    .bind(subject_id)
-    .bind(semester_id)
-    .fetch_optional(&mut **tx)
-    .await?;
-    let employee_id = employee_id.ok_or_else(|| {
-        AppError::bad_request("SUBJECT_HAS_NO_TEACHER").with("subjectName", &subject_name)
-    })?;
-    let ta_id =
-        restore_or_insert_ta_tx(tx, employee_id, classroom_id, subject_id, semester_id).await?;
-    Ok(AssignmentPair {
-        id: ta_id,
-        employee_id,
-    })
+    Err(AppError::bad_request("SUBJECT_HAS_NO_TEACHER").with("subjectName", &subject_name))
 }

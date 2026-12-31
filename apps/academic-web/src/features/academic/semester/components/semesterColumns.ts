@@ -62,19 +62,10 @@ export function createSemesterColumns(
           deleteTitle: 'Hapus Semester?',
           deleteDescription:
             'Data semester ini akan dihapus secara permanen dan tidak dapat dikembalikan.',
-          manageLabel: actions.canUpdate
-            ? semester.isActive
-              ? 'Nonaktifkan'
-              : 'Aktifkan'
-            : undefined,
+          manageLabel:
+            actions.canUpdate && !semester.isActive ? 'Aktifkan' : undefined,
           onEdit: () => actions.onEdit(semester),
-          onManage: () => {
-            if (semester.isActive) {
-              actions.onDeactivate(semester)
-            } else {
-              actions.onActivate(semester)
-            }
-          },
+          onManage: () => actions.onActivate(semester),
           onDelete: (callbacks: DeleteActionCallbacks) => {
             void actions.onDelete(semester, callbacks)
           },

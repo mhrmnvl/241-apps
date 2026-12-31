@@ -1,6 +1,6 @@
 import type { components } from '@mts241alikhlash/academic-api'
 import type { Classroom } from '@/features/academic/classroom'
-import type { Subject } from '@/features/academic/subject'
+import type { TeachingAssignment } from '@/features/academic/teaching-assignment'
 import type { Day, TimeSlot } from '@/features/academic/time-slot'
 
 export type ScheduleItem = components['schemas']['ScheduleDto']
@@ -11,7 +11,40 @@ export type BatchScheduleResult =
   components['schemas']['BatchScheduleResultDto']
 
 export type LessonClassItem = Classroom
-export type LessonEditorSubject = Subject
+export interface LessonEditorSubject {
+  assignmentId: string
+  id: string
+  name: string
+  teacher: string
+  assigned: boolean
+}
+
+export function lessonSubjects(
+  classroomId: string,
+  assignments: TeachingAssignment[],
+  schedules: ScheduleItem[],
+) {
+  const choices = new Map<string, LessonEditorSubject>()
+  function add(
+    item: ScheduleItem['teachingAssignment'] | TeachingAssignment,
+    assigned: boolean,
+  ) {
+    choices.set(item.id, {
+      assignmentId: item.id,
+      id: item.subjectId,
+      name: item.subject.name,
+      teacher: item.employee?.user?.profile?.name ?? '-',
+      assigned,
+    })
+  }
+  for (const a of assignments)
+    if (a.semester.isActive && a.classroomId === classroomId) add(a, true)
+  for (const { teachingAssignment: a } of schedules)
+    if (!choices.has(a.id)) add(a, false)
+  return [...choices.values()].sort((a, b) =>
+    a.name.localeCompare(b.name, 'id'),
+  )
+}
 
 export interface LessonEditorTimeSlot {
   id: string

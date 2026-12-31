@@ -71,13 +71,18 @@ export function useSubjects() {
     )
   }
 
-  async function deleteSubject(id: string): Promise<boolean> {
+  async function deleteSubject(
+    id: string,
+    showError = (message: string) => {
+      toast.error(message)
+    },
+  ): Promise<boolean> {
     try {
       await deleteMutation.mutateAsync(id)
       toast.success('Mata pelajaran berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal menghapus mata pelajaran.'))
+      showError(readServiceError(error, 'Gagal menghapus mata pelajaran.'))
       return false
     }
   }

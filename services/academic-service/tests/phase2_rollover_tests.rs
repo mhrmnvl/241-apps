@@ -433,7 +433,13 @@ async fn assert_target_db_state(pool: &PgPool, fx: &RolloverFixture) -> TestResu
     .bind(fx.sem_even)
     .fetch_one(pool)
     .await?;
-    assert_eq!(passing, None);
+    assert_eq!(passing, Some(88));
+    let existing: i32 =
+        sqlx::query_scalar("SELECT passing_score FROM teaching_assignments WHERE id=$1")
+            .bind(fx.target_ta2)
+            .fetch_one(pool)
+            .await?;
+    assert_eq!(existing, 70);
 
     let copied_ta1_scheds: Vec<(Uuid, String, Option<String>)> = sqlx::query_as(
         "SELECT time_slot_id, day, room FROM schedules
@@ -451,16 +457,8 @@ async fn assert_target_db_state(pool: &PgPool, fx: &RolloverFixture) -> TestResu
         ]
     );
 
-    let target_ta2_mon_room: Option<String> = sqlx::query_scalar(
-        "SELECT room FROM schedules
-         WHERE teaching_assignment_id = $1 AND time_slot_id = $2
-           AND day = 'MONDAY' AND deleted_at IS NULL",
-    )
-    .bind(fx.target_ta2)
-    .bind(fx.slot1)
-    .fetch_one(pool)
-    .await?;
-    assert_eq!(target_ta2_mon_room, Some("R-102".to_owned()));
+    let existing_room: String = sqlx::query_scalar("SELECT room FROM schedules WHERE teaching_assignment_id=$1 AND time_slot_id=$2 AND day='MONDAY' AND deleted_at IS NULL").bind(fx.target_ta2).bind(fx.slot1).fetch_one(pool).await?;
+    assert_eq!(existing_room, "R-102");
     Ok(())
 }
 

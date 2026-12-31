@@ -28,7 +28,6 @@ pub(crate) struct AcademicYearSummaryDto {
 pub(crate) struct CreateAcademicYearInput {
     pub name: String,
     pub start_year: i32,
-    pub is_active: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
@@ -71,7 +70,6 @@ impl CreateAcademicYearInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         self.name = validate_name(&self.name)?;
         self.start_year = validate_start_year(self.start_year)?;
-        self.is_active = Some(self.is_active.unwrap_or(false));
         Ok(self)
     }
 }
@@ -99,16 +97,13 @@ mod tests {
         let created = CreateAcademicYearInput {
             name: "  2025/2026  ".to_owned(),
             start_year: 2025,
-            is_active: None,
         }
         .validate()?;
         assert_eq!(created.name, "2025/2026");
-        assert_eq!(created.is_active, Some(false));
 
         let bad_year = CreateAcademicYearInput {
             name: "1899/1900".to_owned(),
             start_year: 1899,
-            is_active: Some(false),
         };
         assert_eq!(
             bad_year.validate().err().map(|e| e.status_code()),

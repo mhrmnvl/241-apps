@@ -94,8 +94,9 @@ function handleConfirmRollover() {
       <DialogHeader standard>
         <DialogTitle>Salin Data Semester</DialogTitle>
         <DialogDescription>
-          Salin kelas, siswa, wali kelas, penugasan guru, dan jadwal dari
-          semester Ganjil ke Genap pada tahun ajaran yang sama.
+          Salin kelas, siswa, wali kelas, penugasan guru, KKM khusus kelas, dan
+          jadwal dari semester Ganjil ke Genap pada tahun ajaran yang sama.
+          Pengurus kelas dan anggota ekstrakurikuler perlu diisi ulang.
         </DialogDescription>
       </DialogHeader>
 

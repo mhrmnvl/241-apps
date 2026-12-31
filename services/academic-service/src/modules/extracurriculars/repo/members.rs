@@ -2,24 +2,14 @@ use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use super::queries::list_members;
+
 async fn replace_members_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     extracurricular_id: Uuid,
     semester_id: Uuid,
     enrollment_ids: &[Uuid],
 ) -> Result<(), AppError> {
-    if enrollment_ids.is_empty() {
-        sqlx::query(
-            "DELETE FROM extracurricular_members
-             WHERE extracurricular_id = $1 AND semester_id = $2",
-        )
-        .bind(extracurricular_id)
-        .bind(semester_id)
-        .execute(&mut **tx)
-        .await?;
-        return Ok(());
-    }
-
     sqlx::query(
         "DELETE FROM extracurricular_members
          WHERE extracurricular_id = $1
@@ -50,6 +40,7 @@ pub(crate) async fn sync_members_tx(
     extracurricular_id: Uuid,
     semester_id: Uuid,
     enrollment_ids: &[Uuid],
+    expected: &[Uuid],
     required_supervisor_id: Option<Uuid>,
 ) -> Result<Vec<Uuid>, AppError> {
     let mut tx = pool.begin().await?;
@@ -72,18 +63,11 @@ pub(crate) async fn sync_members_tx(
         return Err(AppError::forbidden("EXTRACURRICULAR_MEMBERS_COACH_ONLY"));
     }
 
+    if list_members(&mut *tx, extracurricular_id, semester_id).await? != expected {
+        return Err(AppError::conflict("EXTRACURRICULAR_MEMBERS_CHANGED"));
+    }
     replace_members_in_tx(&mut tx, extracurricular_id, semester_id, enrollment_ids).await?;
-
-    let synced: Vec<Uuid> = sqlx::query_scalar(
-        "SELECT enrollment_id
-         FROM extracurricular_members
-         WHERE extracurricular_id = $1 AND semester_id = $2
-         ORDER BY enrollment_id ASC",
-    )
-    .bind(extracurricular_id)
-    .bind(semester_id)
-    .fetch_all(&mut *tx)
-    .await?;
+    let synced = list_members(&mut *tx, extracurricular_id, semester_id).await?;
 
     tx.commit().await?;
     Ok(synced)

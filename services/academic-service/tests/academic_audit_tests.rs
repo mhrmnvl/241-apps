@@ -77,19 +77,27 @@ async fn period_switches_are_recorded(pool: PgPool) -> TestResult {
     assert_eq!(refused, StatusCode::BAD_REQUEST);
     assert_eq!(records(&app, admin), []);
 
-    for (resource, id) in [
-        ("semesters", period.semester),
-        ("academic-years", last_year),
+    let other = insert(&pool,"INSERT INTO semesters (academic_year_id,type_id) SELECT $1,id FROM semester_types RETURNING id",last_year).await?;
+    for (resource, id, verb, payload) in [
+        ("semesters", period.semester, "activate", None),
+        ("academic-years", last_year, "deactivate", None),
+        (
+            "academic-years",
+            last_year,
+            "activate",
+            Some(json!({"semesterId":other,"previousYearId":period.year})),
+        ),
+        ("semesters", period.semester, "deactivate", None),
     ] {
-        for verb in ["deactivate", "activate"] {
-            let uri = format!("/{resource}/{id}/{verb}");
-            let (refused, _) = app.bearer(Method::PATCH, &uri, "reader", None).await?;
-            assert_eq!(refused, StatusCode::FORBIDDEN);
-            let (status, body) = app.bearer(Method::PATCH, &uri, "admin", None).await?;
-            assert_eq!(status, StatusCode::OK, "{uri} {body}");
-            let expected = (format!("{resource}.{verb}"), Some(id.to_string()), None);
-            assert_eq!(records(&app, admin), [expected]);
-        }
+        let uri = format!("/{resource}/{id}/{verb}");
+        let (refused, _) = app
+            .bearer(Method::PATCH, &uri, "reader", payload.clone())
+            .await?;
+        assert_eq!(refused, StatusCode::FORBIDDEN);
+        let (status, body) = app.bearer(Method::PATCH, &uri, "admin", payload).await?;
+        assert_eq!(status, StatusCode::OK, "{uri} {body}");
+        let expected = (format!("{resource}.{verb}"), Some(id.to_string()), None);
+        assert_eq!(records(&app, admin), [expected]);
     }
     Ok(())
 }
@@ -162,6 +170,11 @@ async fn teaching_assignment_changes_are_recorded(pool: PgPool) -> TestResult {
     let change = Some(json!({ "passingScore": 81 }));
     let (status, answer) = app.bearer(Method::PATCH, &uri, "admin", change).await?;
     assert_eq!(status, StatusCode::OK, "{answer}");
+    sqlx::query(
+        "UPDATE semesters SET is_active = false, start_date = DATE '2999-07-01', end_date = NULL",
+    )
+    .execute(&pool)
+    .await?;
     let (status, _) = app.bearer(Method::DELETE, &uri, "admin", None).await?;
     assert_eq!(status, StatusCode::NO_CONTENT);
     let fields = json!({ "fields": ["passingScore"] });

@@ -37,17 +37,15 @@ export const academicYearApi = {
       }),
     ),
 
-  activate: (id: string): Promise<AcademicYear> =>
+  activate: (
+    id: string,
+    semesterId: string,
+    previousYearId: string | null,
+  ): Promise<AcademicYear> =>
     unwrap<AcademicYear>(
       academicClient.PATCH('/academic-years/{id}/activate', {
         params: { path: { id } },
-      }),
-    ),
-
-  deactivate: (id: string): Promise<AcademicYear> =>
-    unwrap<AcademicYear>(
-      academicClient.PATCH('/academic-years/{id}/deactivate', {
-        params: { path: { id } },
+        body: { semesterId, previousYearId },
       }),
     ),
 }

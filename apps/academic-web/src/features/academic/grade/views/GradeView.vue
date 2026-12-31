@@ -54,10 +54,10 @@ function openForm(item: Grade | null) {
 
 async function handleDelete(
   grade: Grade,
-  { closeAlert, setLoading }: DeleteActionCallbacks,
+  { closeAlert, setLoading, setError }: DeleteActionCallbacks,
 ) {
   setLoading(true)
-  if (await deleteGrade(grade.id)) closeAlert()
+  if (await deleteGrade(grade.id, setError)) closeAlert()
   setLoading(false)
 }
 

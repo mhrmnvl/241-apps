@@ -59,10 +59,10 @@ const formError = ref<string | null>(null)
 
 async function handleDelete(
   classroom: Classroom,
-  { closeAlert, setLoading }: DeleteActionCallbacks,
+  { closeAlert, setLoading, setError }: DeleteActionCallbacks,
 ) {
   setLoading(true)
-  if (await deleteClassroom(classroom.id)) closeAlert()
+  if (await deleteClassroom(classroom.id, setError)) closeAlert()
   setLoading(false)
 }
 

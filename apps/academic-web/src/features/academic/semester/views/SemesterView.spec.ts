@@ -11,6 +11,8 @@ import { semesterTypeApi } from '@/features/academic/semester-type'
 import { semesterApi } from '../api/semesterApi'
 import type { RolloverSummary, Semester } from '../types'
 import SemesterView from './SemesterView.vue'
+import RolloverSemesterDialog from '../components/RolloverSemesterDialog.vue'
+import SemesterConfirmDialogs from '../components/SemesterConfirmDialogs.vue'
 
 const STUBS = {
   DataTable: {
@@ -118,6 +120,21 @@ function mountSemesterView(permissions: string[]) {
   })
 }
 
+async function activateEven(wrapper: ReturnType<typeof mountSemesterView>) {
+  const table = wrapper.findComponent(STUBS.DataTable)
+  const columns = table.props('columns') as {
+    id?: string
+    cell?: (ctx: { row: { original: Semester } }) => {
+      props?: { onManage?: () => void }
+    }
+  }[]
+  const actionsCol = columns.find((col) => col.id === 'actions')
+  actionsCol?.cell?.({ row: { original: EVEN } }).props?.onManage?.()
+  await nextTick()
+
+  await wrapper.find('[data-testid="confirm-activate"]').trigger('click')
+}
+
 describe('SemesterView rollover suggestion guardrails', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -131,22 +148,46 @@ describe('SemesterView rollover suggestion guardrails', () => {
     })
   })
 
+  it('explains passing scores and manual rosters before either copy action', () => {
+    const manual = mount(RolloverSemesterDialog, {
+      props: {
+        open: true,
+        semesters: [ODD, EVEN],
+        isRollingOver: false,
+        rolloverSummary: null,
+      },
+      attachTo: document.body,
+      global: { stubs: { DialogPortal: { template: '<div><slot /></div>' } } },
+    })
+    const suggested = mount(SemesterConfirmDialogs, {
+      props: {
+        confirmAction: null,
+        rolloverSuggestion: { source: ODD, target: EVEN },
+        isProcessing: false,
+        isRollingOver: false,
+      },
+      global: {
+        stubs: {
+          ConfirmDialog: {
+            props: ['description'],
+            template: '<div>{{ description }}</div>',
+          },
+        },
+      },
+    })
+    for (const dialog of [manual, suggested]) {
+      expect(dialog.text()).toContain('KKM')
+      expect(dialog.text()).toMatch(/pengurus kelas/i)
+      expect(dialog.text()).toMatch(/anggota ekstrakurikuler/i)
+      dialog.unmount()
+    }
+  })
+
   it('does not show rollover suggestion after activation when user lacks semesters.create', async () => {
     const wrapper = mountSemesterView(['semesters.read', 'semesters.update'])
     await flushPromises()
 
-    const table = wrapper.findComponent(STUBS.DataTable)
-    const columns = table.props('columns') as {
-      id?: string
-      cell?: (ctx: { row: { original: Semester } }) => {
-        props?: { onManage?: () => void }
-      }
-    }[]
-    const actionsCol = columns.find((col) => col.id === 'actions')
-    actionsCol?.cell?.({ row: { original: EVEN } }).props?.onManage?.()
-    await nextTick()
-
-    await wrapper.find('[data-testid="confirm-activate"]').trigger('click')
+    await activateEven(wrapper)
     await flushPromises()
 
     expect(wrapper.find('[data-testid="rollover-suggestion"]').exists()).toBe(
@@ -155,14 +196,11 @@ describe('SemesterView rollover suggestion guardrails', () => {
   })
 
   it('keeps suggestion dialog open with loading state during rollover and clears stale summary before opening RolloverSemesterDialog', async () => {
-    let resolveRollover: ((value: RolloverSummary) => void) | undefined
-    vi.spyOn(semesterApi, 'rollover').mockImplementation(
-      () =>
-        new Promise<RolloverSummary>((resolve) => {
-          resolveRollover = resolve
-        }),
-    )
-
+    let finish!: (summary: RolloverSummary) => void
+    const pending = new Promise<RolloverSummary>((resolve) => {
+      finish = resolve
+    })
+    vi.spyOn(semesterApi, 'rollover').mockReturnValue(pending)
     const wrapper = mountSemesterView([
       'semesters.read',
       'semesters.update',
@@ -170,35 +208,23 @@ describe('SemesterView rollover suggestion guardrails', () => {
     ])
     await flushPromises()
 
-    const table = wrapper.findComponent(STUBS.DataTable)
-    const columns = table.props('columns') as {
-      id?: string
-      cell?: (ctx: { row: { original: Semester } }) => {
-        props?: { onManage?: () => void }
-      }
-    }[]
-    const actionsCol = columns.find((col) => col.id === 'actions')
-    actionsCol?.cell?.({ row: { original: EVEN } }).props?.onManage?.()
-    await nextTick()
-
-    await wrapper.find('[data-testid="confirm-activate"]').trigger('click')
+    await activateEven(wrapper)
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="rollover-suggestion"]').exists()).toBe(
+    expect(wrapper.get('[data-testid="rollover-suggestion"]').isVisible()).toBe(
       true,
     )
 
     await wrapper.find('[data-testid="accept-suggestion"]').trigger('click')
     await nextTick()
 
-    const suggestionDuringLoad = wrapper.find(
+    const suggestionDuringLoad = wrapper.get(
       '[data-testid="rollover-suggestion"]',
     )
-    expect(suggestionDuringLoad.exists()).toBe(true)
     expect(suggestionDuringLoad.attributes('data-rolling')).toBe('true')
     expect(suggestionDuringLoad.text()).toContain('Menyalin...')
 
-    resolveRollover?.(SUMMARY)
+    finish(SUMMARY)
     await flushPromises()
 
     expect(wrapper.find('[data-testid="rollover-suggestion"]').exists()).toBe(

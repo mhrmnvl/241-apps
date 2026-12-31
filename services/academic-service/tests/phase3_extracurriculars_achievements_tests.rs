@@ -313,7 +313,7 @@ async fn seed_roster_members(
             Method::PUT,
             &format!("/extracurriculars/{pramuka_id}/members?semesterId={sem_id}"),
             "ekskul-manage",
-            Some(json!({ "enrollmentIds": [e1, e2] })),
+            Some(json!({ "expectedEnrollmentIds":[], "enrollmentIds": [e1, e2] })),
         )
         .await?;
     let (st2, _) = app
@@ -321,7 +321,7 @@ async fn seed_roster_members(
             Method::PUT,
             &format!("/extracurriculars/{pramuka_id}/members?semesterId={other_sem}"),
             "ekskul-manage",
-            Some(json!({ "enrollmentIds": [e_other] })),
+            Some(json!({ "expectedEnrollmentIds":[], "enrollmentIds": [e_other] })),
         )
         .await?;
     assert_eq!((st1, st2), (StatusCode::OK, StatusCode::OK));
@@ -544,7 +544,7 @@ async fn assert_members_guards(app: &TestApp, fx: &MembersFixture) -> TestResult
             Method::PUT,
             &missing_uri,
             "manager",
-            Some(json!({ "enrollmentIds": [] })),
+            Some(json!({ "expectedEnrollmentIds":[], "enrollmentIds": [] })),
         )
         .await?;
     let (s_put_read, _) = app
@@ -552,7 +552,7 @@ async fn assert_members_guards(app: &TestApp, fx: &MembersFixture) -> TestResult
             Method::PUT,
             &uri,
             "read-only",
-            Some(json!({ "enrollmentIds": [] })),
+            Some(json!({ "expectedEnrollmentIds":[], "enrollmentIds": [] })),
         )
         .await?;
     let too_many: Vec<Uuid> = (0..2001).map(|_| Uuid::new_v4()).collect();
@@ -561,7 +561,7 @@ async fn assert_members_guards(app: &TestApp, fx: &MembersFixture) -> TestResult
             Method::PUT,
             &uri,
             "manager",
-            Some(json!({ "enrollmentIds": too_many })),
+            Some(json!({ "expectedEnrollmentIds":[], "enrollmentIds": too_many })),
         )
         .await?;
     assert_eq!(
@@ -579,7 +579,7 @@ async fn assert_members_guards(app: &TestApp, fx: &MembersFixture) -> TestResult
 async fn assert_manager_and_super_admin_skip_employee(
     app: &TestApp,
     fx: &MembersFixture,
-) -> Result<(Uuid, Uuid, Uuid), Box<dyn std::error::Error>> {
+) -> Result<(Uuid, Uuid, Uuid, Uuid), Box<dyn std::error::Error>> {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
         fx.extracurricular_a, fx.sem_id
@@ -600,7 +600,7 @@ async fn assert_manager_and_super_admin_skip_employee(
             Method::PUT,
             &uri_a,
             "manager",
-            Some(json!({ "enrollmentIds": [e2, e1, e2] })),
+            Some(json!({ "expectedEnrollmentIds":[], "enrollmentIds": [e2, e1, e2] })),
         )
         .await?;
     assert_eq!(st_mgr, StatusCode::OK);
@@ -614,19 +614,20 @@ async fn assert_manager_and_super_admin_skip_employee(
             Method::PUT,
             &uri_other,
             "super-admin",
-            Some(json!({ "enrollmentIds": [e_other] })),
+            Some(json!({ "expectedEnrollmentIds":[], "enrollmentIds": [e_other] })),
         )
         .await?;
     assert_eq!(st_sa, StatusCode::OK);
     assert_eq!(b_sa["data"], json!([e_other]));
     assert_eq!(app.employee_lookup.call_count(), 0);
-    Ok((e1, e3, e_other))
+    Ok((e1, e2, e3, e_other))
 }
 
 async fn assert_coach_own_and_denied_scopes(
     app: &TestApp,
     fx: &MembersFixture,
     e1: Uuid,
+    e2: Uuid,
     e3: Uuid,
 ) -> TestResult {
     let uri_a = format!(
@@ -646,7 +647,7 @@ async fn assert_coach_own_and_denied_scopes(
             Method::PUT,
             &uri_a,
             "coach-a",
-            Some(json!({ "enrollmentIds": [e3, e1, e3] })),
+            Some(json!({ "expectedEnrollmentIds":[e1,e2], "enrollmentIds": [e3, e1, e3] })),
         )
         .await?;
     assert_eq!(st_own, StatusCode::OK);
@@ -655,7 +656,7 @@ async fn assert_coach_own_and_denied_scopes(
     assert_eq!(b_own["data"], json!(expected_13));
     assert_eq!(app.employee_lookup.call_count(), 1);
 
-    let payload = json!({ "enrollmentIds": [e1] });
+    let payload = json!({ "expectedEnrollmentIds":[], "enrollmentIds": [e1] });
     let (s1, _) = app
         .bearer(Method::PUT, &uri_b, "coach-a", Some(payload.clone()))
         .await?;
@@ -665,20 +666,14 @@ async fn assert_coach_own_and_denied_scopes(
     let (s3, _) = app
         .bearer(Method::PUT, &uri_u, "coach-orphan", Some(payload))
         .await?;
-    assert_eq!(
-        (s1, s2, s3),
-        (
-            StatusCode::FORBIDDEN,
-            StatusCode::FORBIDDEN,
-            StatusCode::FORBIDDEN,
-        )
-    );
+    assert_eq!([s1, s2, s3], [StatusCode::FORBIDDEN; 3]);
     Ok(())
 }
 
 async fn assert_coach_clearing_preserves_other_semester(
     app: &TestApp,
     fx: &MembersFixture,
+    e1: Uuid,
     e_other: Uuid,
 ) -> TestResult {
     let uri_a = format!(
@@ -690,7 +685,7 @@ async fn assert_coach_clearing_preserves_other_semester(
             Method::PUT,
             &uri_a,
             "coach-a",
-            Some(json!({ "enrollmentIds": [] })),
+            Some(json!({ "expectedEnrollmentIds":[e1], "enrollmentIds": [] })),
         )
         .await?;
     assert_eq!(st_clear, StatusCode::OK);
@@ -716,6 +711,7 @@ async fn assert_employee_503_fail_closed(
     app: &TestApp,
     fx: &MembersFixture,
     e1: Uuid,
+    e3: Uuid,
 ) -> TestResult {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
@@ -727,7 +723,7 @@ async fn assert_employee_503_fail_closed(
             Method::PUT,
             &uri_a,
             "coach-a",
-            Some(json!({ "enrollmentIds": [e1] })),
+            Some(json!({ "expectedEnrollmentIds":[e1,e3], "enrollmentIds": [e1] })),
         )
         .await?;
     let calls_after_coach = app.employee_lookup.call_count();
@@ -736,7 +732,7 @@ async fn assert_employee_503_fail_closed(
             Method::PUT,
             &uri_a,
             "super-admin",
-            Some(json!({ "enrollmentIds": [e1] })),
+            Some(json!({ "expectedEnrollmentIds":[e1,e3], "enrollmentIds": [e1] })),
         )
         .await?;
     let (st_mgr, b_mgr) = app
@@ -744,7 +740,7 @@ async fn assert_employee_503_fail_closed(
             Method::PUT,
             &uri_a,
             "manager",
-            Some(json!({ "enrollmentIds": [e1] })),
+            Some(json!({ "expectedEnrollmentIds":[e1], "enrollmentIds": [e1] })),
         )
         .await?;
     app.employee_lookup.set_fail_503(false);
@@ -771,10 +767,10 @@ async fn extracurricular_members_authz_matrix(pool: PgPool) -> TestResult {
     let fx = setup_members_fixture(&app, &pool).await?;
     assert_get_members_authz(&app, &fx).await?;
     assert_members_guards(&app, &fx).await?;
-    let (e1, e3, e_other) = assert_manager_and_super_admin_skip_employee(&app, &fx).await?;
-    assert_coach_own_and_denied_scopes(&app, &fx, e1, e3).await?;
-    assert_employee_503_fail_closed(&app, &fx, e1).await?;
-    assert_coach_clearing_preserves_other_semester(&app, &fx, e_other).await
+    let (e1, e2, e3, e_other) = assert_manager_and_super_admin_skip_employee(&app, &fx).await?;
+    assert_coach_own_and_denied_scopes(&app, &fx, e1, e2, e3).await?;
+    assert_employee_503_fail_closed(&app, &fx, e1, e3).await?;
+    assert_coach_clearing_preserves_other_semester(&app, &fx, e1, e_other).await
 }
 
 struct AchievementFixture {

@@ -59,7 +59,7 @@ export function createTeachingAssignmentColumns(
           hideDelete: actions.canDelete === false,
           deleteTitle: 'Hapus Penugasan?',
           deleteDescription:
-            'Data penugasan mengajar ini akan dihapus secara permanen.',
+            'Hanya penugasan tanpa jadwal sebelum semester dimulai yang bisa dihapus. Untuk mengganti guru, pilih Ubah.',
           onEdit: () => actions.onEdit?.(item),
           onDelete: (callbacks: DeleteActionCallbacks) =>
             actions.onDelete?.(item, callbacks),

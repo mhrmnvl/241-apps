@@ -9,13 +9,13 @@ import { academicYearApi } from '../api/academicYearApi'
 import type { AcademicYear } from '../types'
 import { ACADEMIC_YEARS_QUERY_KEY, useAcademicYears } from './useAcademicYears'
 
-describe('useAcademicYears cache invalidation on partial failure', () => {
+describe('useAcademicYears', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.restoreAllMocks()
   })
 
-  it('invalidates academic years cache when update succeeds but status toggle fails', async () => {
+  it('updates a year without changing the active period', async () => {
     const authStore = useAuthStore()
     authStore.setUser({
       id: 'user-1',
@@ -64,13 +64,15 @@ describe('useAcademicYears cache invalidation on partial failure', () => {
       },
     })
 
-    await expect(
-      captured.composable!.saveAcademicYear(existing, {
-        name: '2026/2027 Revisi',
-        startYear: 2026,
-        isActive: true,
-      }),
-    ).rejects.toThrow('Gagal mengaktifkan')
+    await captured.composable!.saveAcademicYear(existing, {
+      name: '2026/2027 Revisi',
+      startYear: 2026,
+    })
+    expect(academicYearApi.activate).not.toHaveBeenCalled()
+    expect(academicYearApi.update).toHaveBeenCalledWith(existing.id, {
+      name: '2026/2027 Revisi',
+      startYear: 2026,
+    })
 
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ACADEMIC_YEARS_QUERY_KEY,

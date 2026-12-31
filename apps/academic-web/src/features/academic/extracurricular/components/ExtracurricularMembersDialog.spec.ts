@@ -76,11 +76,53 @@ async function openDialog() {
 }
 
 afterEach(() => {
-  vi.clearAllMocks()
+  api.members.mockReset()
+  api.saveMembers.mockReset()
   document.body.innerHTML = ''
 })
 
+function button(label: string) {
+  const match = [...document.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === label,
+  )
+  if (!match) throw new Error(`Missing button: ${label}`)
+  return match
+}
+
 describe('ExtracurricularMembersDialog', () => {
+  it('blocks saving after a failed load until retry succeeds', async () => {
+    api.members.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = await openDialog()
+    expect(button('Simpan').disabled).toBe(true)
+    expect(document.body.textContent).not.toContain('Belum ada anggota')
+    button('Coba lagi').click()
+    await flushPromises()
+    expect(button('Simpan').disabled).toBe(false)
+    expect(document.body.textContent).toContain('Budi')
+    wrapper.unmount()
+  })
+
+  it('ignores a late roster after the club and semester change', async () => {
+    let finish!: (members: string[]) => void
+    api.members.mockReturnValueOnce(
+      new Promise<string[]>((resolve) => {
+        finish = resolve
+      }),
+    )
+    const wrapper = await openDialog()
+    api.members.mockResolvedValueOnce(['e2'])
+    await wrapper.setProps({
+      item: { ...MOCK_ITEM, id: 'ex-2' },
+      semesterId: 'sem-2',
+    })
+    await flushPromises()
+    finish(['e1'])
+    await flushPromises()
+    expect(document.body.textContent).not.toContain('Budi')
+    expect(document.body.textContent).toContain('Ahmad')
+    wrapper.unmount()
+  })
+
   it('lists the term members sorted by name', async () => {
     await openDialog()
     const names = [...document.querySelectorAll('li')].map((li) =>
@@ -99,15 +141,17 @@ describe('ExtracurricularMembersDialog', () => {
     if (!removeBtn) throw new Error('Remove button not found')
     removeBtn.click()
     await flushPromises()
+    expect(api.saveMembers).not.toHaveBeenCalled()
 
-    const saveBtn = [...document.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === 'Simpan',
-    )
-    if (!saveBtn) throw new Error('Save button not found')
-    saveBtn.click()
+    button('Simpan').click()
     await flushPromises()
 
-    expect(api.saveMembers).toHaveBeenCalledWith('ex-1', 'sem-1', ['e2'])
+    expect(api.saveMembers).toHaveBeenCalledWith(
+      'ex-1',
+      'sem-1',
+      ['e2'],
+      ['e1', 'e2'],
+    )
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 })

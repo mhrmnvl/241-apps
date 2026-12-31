@@ -13,6 +13,7 @@ struct SourceAssignmentRow {
     employee_id: Uuid,
     classroom_id: Uuid,
     subject_id: Uuid,
+    passing_score: Option<i32>,
 }
 
 #[derive(FromRow)]
@@ -61,7 +62,7 @@ async fn resolve_or_insert_ta_tx(
     let inserted: Option<Uuid> = sqlx::query_scalar(
         "INSERT INTO teaching_assignments
             (employee_id, classroom_id, subject_id, semester_id, passing_score)
-         VALUES ($1, $2, $3, $4, NULL)
+         VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (employee_id, classroom_id, subject_id, semester_id)
             WHERE deleted_at IS NULL DO NOTHING
          RETURNING id",
@@ -70,6 +71,7 @@ async fn resolve_or_insert_ta_tx(
     .bind(new_classroom_id)
     .bind(row.subject_id)
     .bind(target_semester_id)
+    .bind(row.passing_score)
     .fetch_optional(&mut **tx)
     .await?;
     if let Some(created_id) = inserted {
@@ -119,7 +121,7 @@ pub(super) async fn copy_assignments_and_schedules_tx(
     classroom_map: &HashMap<Uuid, Uuid>,
 ) -> Result<(RolloverCountsDto, RolloverCountsDto), AppError> {
     let rows: Vec<SourceAssignmentRow> = sqlx::query_as(
-        "SELECT ta.id, ta.employee_id, ta.classroom_id, ta.subject_id
+        "SELECT ta.id, ta.employee_id, ta.classroom_id, ta.subject_id, ta.passing_score
          FROM teaching_assignments ta
          INNER JOIN classrooms c ON c.id = ta.classroom_id
          INNER JOIN subjects subj ON subj.id = ta.subject_id

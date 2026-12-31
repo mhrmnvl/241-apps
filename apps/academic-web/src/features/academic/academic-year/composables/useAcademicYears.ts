@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { queryKeys } from '@/shared/queryKeys'
 import { academicYearApi } from '../api/academicYearApi'
 import {
   toAcademicYearCreatePayload,
@@ -41,13 +42,6 @@ export function useAcademicYears() {
           editing.id,
           toAcademicYearUpdatePayload(values),
         )
-        if (values.isActive !== editing.isActive) {
-          if (values.isActive) {
-            await academicYearApi.activate(editing.id)
-          } else {
-            await academicYearApi.deactivate(editing.id)
-          }
-        }
         return
       }
       await academicYearApi.create(toAcademicYearCreatePayload(values))
@@ -61,13 +55,20 @@ export function useAcademicYears() {
   })
 
   const activateMutation = useMutation({
-    mutationFn: (id: string) => academicYearApi.activate(id),
-    onSuccess: invalidate,
-  })
-
-  const deactivateMutation = useMutation({
-    mutationFn: (id: string) => academicYearApi.deactivate(id),
-    onSuccess: invalidate,
+    mutationFn: ({
+      id,
+      semesterId,
+      previousYearId,
+    }: {
+      id: string
+      semesterId: string
+      previousYearId: string | null
+    }) => academicYearApi.activate(id, semesterId, previousYearId),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ACADEMIC_YEARS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.semesters }),
+      ]),
   })
 
   async function saveAcademicYear(
@@ -93,30 +94,13 @@ export function useAcademicYears() {
     }
   }
 
-  async function toggleAcademicYearStatus(
-    type: 'activate' | 'deactivate',
+  async function activateAcademicYear(
     id: string,
-  ): Promise<boolean> {
-    try {
-      if (type === 'activate') {
-        await activateMutation.mutateAsync(id)
-        toast.success('Tahun ajaran berhasil diaktifkan.')
-      } else {
-        await deactivateMutation.mutateAsync(id)
-        toast.success('Tahun ajaran berhasil dinonaktifkan.')
-      }
-      return true
-    } catch (error: unknown) {
-      toast.error(
-        readServiceError(
-          error,
-          type === 'activate'
-            ? 'Gagal mengaktifkan tahun ajaran.'
-            : 'Gagal menonaktifkan tahun ajaran.',
-        ),
-      )
-      return false
-    }
+    semesterId: string,
+    previousYearId: string | null,
+  ) {
+    await activateMutation.mutateAsync({ id, semesterId, previousYearId })
+    toast.success('Tahun ajaran dan semester berhasil diaktifkan.')
   }
 
   return {
@@ -125,13 +109,10 @@ export function useAcademicYears() {
     isError: computed(() => query.isError.value),
     isFetching: computed(() => query.isFetching.value),
     isSaving: computed(() => saveMutation.isPending.value),
-    isToggling: computed(
-      () =>
-        activateMutation.isPending.value || deactivateMutation.isPending.value,
-    ),
+    isToggling: activateMutation.isPending,
     refetch: () => query.refetch(),
     saveAcademicYear,
     deleteAcademicYear,
-    toggleAcademicYearStatus,
+    activateAcademicYear,
   }
 }

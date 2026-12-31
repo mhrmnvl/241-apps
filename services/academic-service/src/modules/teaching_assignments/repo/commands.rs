@@ -153,16 +153,42 @@ pub(crate) async fn update(
         .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))
 }
 
-pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    let deleted: Option<Uuid> = sqlx::query_scalar(
-        "UPDATE teaching_assignments SET deleted_at = now()
-         WHERE id = $1 AND deleted_at IS NULL RETURNING id",
+pub(crate) async fn soft_delete(
+    pool: &PgPool,
+    id: Uuid,
+    today: jiff::civil::Date,
+) -> Result<(), AppError> {
+    use jiff_sqlx::ToSqlx;
+    let mut tx = pool.begin().await?;
+    let upcoming: bool = sqlx::query_scalar(
+        "SELECT NOT s.is_active AND s.deleted_at IS NULL AND s.start_date IS NOT NULL AND s.start_date > $2
+         FROM teaching_assignments ta JOIN semesters s ON s.id=ta.semester_id
+         WHERE ta.id = $1 AND ta.deleted_at IS NULL FOR UPDATE OF ta FOR SHARE OF s",
     )
     .bind(id)
-    .fetch_optional(pool)
+    .bind(today.to_sqlx())
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
+    let dependent: Option<String> = sqlx::query_scalar(
+        "SELECT CASE
+            WHEN EXISTS (SELECT 1 FROM schedules WHERE teaching_assignment_id=$1 AND deleted_at IS NULL) THEN 'SCHEDULES'
+            WHEN NOT $2 THEN 'POSSIBLE_SCORES'
+         END",
+    )
+    .bind(id)
+    .bind(upcoming)
+    .fetch_one(&mut *tx)
     .await?;
-    if deleted.is_none() {
-        return Err(AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"));
+    if let Some(reason) = dependent {
+        return Err(
+            AppError::conflict("TEACHING_ASSIGNMENT_NOT_DELETABLE").with("dependent", &reason)
+        );
     }
+    sqlx::query("UPDATE teaching_assignments SET deleted_at=now() WHERE id=$1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
     Ok(())
 }

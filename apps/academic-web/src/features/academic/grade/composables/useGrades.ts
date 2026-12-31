@@ -65,13 +65,18 @@ export function useGrades(search?: Ref<string>) {
     )
   }
 
-  async function deleteGrade(id: string): Promise<boolean> {
+  async function deleteGrade(
+    id: string,
+    showError = (message: string) => {
+      toast.error(message)
+    },
+  ): Promise<boolean> {
     try {
       await deleteMutation.mutateAsync(id)
       toast.success('Tingkat kelas berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal menghapus tingkat kelas.'))
+      showError(readServiceError(error, 'Gagal menghapus tingkat kelas.'))
       return false
     }
   }

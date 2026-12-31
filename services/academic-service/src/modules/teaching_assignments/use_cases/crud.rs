@@ -201,5 +201,5 @@ pub(crate) async fn update(
 }
 
 pub(crate) async fn delete(state: &AcademicState, id: Uuid) -> Result<(), AppError> {
-    commands::soft_delete(&state.pool, id).await
+    commands::soft_delete(&state.pool, id, service_kit::time::today_jakarta(&state.tz)).await
 }

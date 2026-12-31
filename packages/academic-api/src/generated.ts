@@ -3137,6 +3137,12 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
         };
+        ActivateAcademicYearRequest: {
+            /** Format: uuid */
+            previousYearId?: string | null;
+            /** Format: uuid */
+            semesterId: string;
+        };
         ApiResponse_AcademicCalendarDto: {
             data: {
                 academicYear: components["schemas"]["CalendarAcademicYearRefDto"];
@@ -4132,6 +4138,8 @@ export interface components {
             /** Format: uuid */
             subjectId: string;
             /** Format: uuid */
+            teachingAssignmentId?: string | null;
+            /** Format: uuid */
             timeSlotId: string;
         };
         BatchScheduleResultDto: {
@@ -4404,7 +4412,6 @@ export interface components {
             typeId: string;
         };
         CreateAcademicYearInput: {
-            isActive?: boolean | null;
             name: string;
             /** Format: int32 */
             startYear: number;
@@ -5113,6 +5120,7 @@ export interface components {
         };
         SaveExtracurricularMembersInput: {
             enrollmentIds: string[];
+            expectedEnrollmentIds: string[];
         };
         SaveExtracurricularScheduleInput: {
             /** Format: int32 */
@@ -6468,7 +6476,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivateAcademicYearRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -6482,6 +6494,9 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
         };
     };
     handle_deactivate_academic_year: {
@@ -7127,6 +7142,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
         };
     };
     handle_update_classroom: {
@@ -7928,6 +7945,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_curriculum: {
@@ -8940,6 +8958,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
             503: components["responses"]["Unavailable"];
@@ -9355,6 +9374,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_grade: {
@@ -12098,6 +12118,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_subject: {
@@ -12268,6 +12289,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     handle_update_teaching_assignment: {

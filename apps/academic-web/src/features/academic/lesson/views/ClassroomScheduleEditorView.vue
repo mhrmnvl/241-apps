@@ -76,6 +76,17 @@ onMounted(() => {
       v-else
       v-model="activeDay"
     >
+      <p
+        v-if="can('teaching-assignments.read')"
+        class="mb-3 text-sm"
+      >
+        Mata pelajaran belum ada? Tetapkan guru di
+        <RouterLink
+          class="underline"
+          to="/learning/teaching-assignment"
+          >Penugasan Mengajar</RouterLink
+        >.
+      </p>
       <TabsList class="mb-4 grid w-full grid-cols-3 sm:grid-cols-6">
         <TabsTrigger
           v-for="day in editor.days"
@@ -98,7 +109,11 @@ onMounted(() => {
           :editable-rows="editor.schedule.value[day.value]"
           :available-slots="editor.getAvailableLessonSlotsForDay(day.value)"
           :subjects="editor.subjects.value"
-          :can-update="can('schedules.update')"
+          :can-update="
+            can('schedules.update') &&
+            can('teaching-assignments.read') &&
+            can('schedules.read')
+          "
           :can-add="editor.canAddRow(day.value)"
           :saving="Boolean(editor.isSaving.value[day.value])"
           @update-row="(idx, patch) => editor.updateRow(day.value, idx, patch)"

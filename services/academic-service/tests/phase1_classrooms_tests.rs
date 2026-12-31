@@ -1145,8 +1145,15 @@ async fn classrooms_supervises_returns_false_after_classroom_soft_delete(
             None,
         )
         .await?;
-    assert_eq!(st_del, StatusCode::NO_CONTENT);
-
+    assert_eq!(st_del, StatusCode::CONFLICT);
+    assert_eq!(
+        app.internal(Method::GET, &check_uri, None).await?.1["data"]["supervises"],
+        json!(true)
+    );
+    sqlx::query("UPDATE classrooms SET deleted_at=now() WHERE id=$1")
+        .bind(classroom_id)
+        .execute(&pool)
+        .await?;
     let (st_after, body_after) = app.internal(Method::GET, &check_uri, None).await?;
     assert_eq!(st_after, StatusCode::OK);
     assert_eq!(body_after["data"]["supervises"], json!(false));

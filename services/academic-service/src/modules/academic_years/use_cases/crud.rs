@@ -28,11 +28,7 @@ pub(crate) async fn create(
     input: CreateAcademicYearInput,
 ) -> Result<AcademicYearDto, AppError> {
     let validated = input.validate()?;
-    if validated.is_active.unwrap_or(false) {
-        commands::insert_active_tx(pool, &validated.name, validated.start_year).await
-    } else {
-        commands::insert_inactive(pool, &validated.name, validated.start_year).await
-    }
+    commands::insert_inactive(pool, &validated.name, validated.start_year).await
 }
 
 pub(crate) async fn update(

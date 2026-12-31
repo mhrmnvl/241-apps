@@ -72,7 +72,7 @@ function openGroupForm(group: SubjectGroup | null) {
 async function handleDelete(row: SubjectRow, callbacks: DeleteActionCallbacks) {
   if (row.group) return deleteGroup(row.group, callbacks)
   callbacks.setLoading(true)
-  if (await deleteSubject(row.key)) callbacks.closeAlert()
+  if (await deleteSubject(row.key, callbacks.setError)) callbacks.closeAlert()
   callbacks.setLoading(false)
 }
 

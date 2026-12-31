@@ -159,14 +159,31 @@ pub(crate) async fn update(
 }
 
 pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    let affected =
-        sqlx::query("UPDATE grades SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL")
-            .bind(id)
-            .execute(pool)
-            .await?
-            .rows_affected();
-    if affected == 0 {
-        return Err(AppError::not_found("GRADE_NOT_FOUND"));
+    let mut tx = pool.begin().await?;
+    sqlx::query_scalar::<_, Uuid>(
+        "SELECT id FROM grades WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",
+    )
+    .bind(id)
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or_else(|| AppError::not_found("GRADE_NOT_FOUND"))?;
+    let dependent: Option<String> = sqlx::query_scalar(
+        "SELECT CASE
+            WHEN EXISTS (SELECT 1 FROM classrooms WHERE grade_id=$1 AND deleted_at IS NULL) THEN 'CLASSROOMS'
+            WHEN EXISTS (SELECT 1 FROM grade_academic_years WHERE grade_id=$1) THEN 'GRADE_ACADEMIC_YEARS'
+            WHEN EXISTS (SELECT 1 FROM grade_subject_layouts WHERE grade_id=$1) THEN 'GRADE_SUBJECT_LAYOUTS'
+         END",
+    )
+    .bind(id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if let Some(reason) = dependent {
+        return Err(AppError::conflict("GRADE_NOT_DELETABLE").with("dependent", &reason));
     }
+    sqlx::query("UPDATE grades SET deleted_at=now() WHERE id=$1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
     Ok(())
 }

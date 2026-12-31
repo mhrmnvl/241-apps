@@ -131,6 +131,7 @@ pub(crate) async fn handle_list_members(
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
         (status = 404),
+        (status = 409),
         (status = 503)
     )
 )]
@@ -146,6 +147,6 @@ pub(crate) async fn handle_put_members(
         &["extracurriculars.manage", "extracurricular-members.manage"],
     )?;
     Ok(ApiResponse::ok(
-        members::sync_members(&state, &user, id, query.semester_id, &body.enrollment_ids).await?,
+        members::sync_members(&state, &user, id, query.semester_id, &body).await?,
     ))
 }

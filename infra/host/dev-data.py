@@ -81,7 +81,7 @@ def main():
         sys.exit("the dev site has data already")
 
     start = date.today().year - (date.today().month < 7)
-    year = site.add("academic", "/academic-years", name="%d/%d" % (start, start + 1), startYear=start, isActive=True)
+    year = site.add("academic", "/academic-years", name="%d/%d" % (start, start + 1), startYear=start)
     terms = [
         site.add("academic", "/semester-types", code=code, name=name, sequence=number + 1)
         for number, (code, name) in enumerate([("ODD", "Ganjil"), ("EVEN", "Genap")])
@@ -92,7 +92,7 @@ def main():
         for term, (first, last) in zip(terms, periods)
     ]
     semester = semesters[date.today().month < 7]
-    site.call("academic", "PATCH", "/semesters/%s/activate" % semester["id"])
+    site.call("academic", "PATCH", "/academic-years/%s/activate" % year["id"], {"semesterId": semester["id"], "previousYearId": None})
     curriculum = site.add("academic", "/curricula", academicYearId=year["id"], name="Kurikulum Contoh", isActive=True)
     subjects = [site.add("academic", "/subjects", name=name) for name in SUBJECTS]
     for subject in subjects:

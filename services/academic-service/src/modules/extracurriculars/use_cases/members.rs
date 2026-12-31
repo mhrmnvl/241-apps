@@ -4,7 +4,9 @@ use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::extracurriculars::domain::validate_enrollment_ids;
+use crate::modules::extracurriculars::domain::{
+    SaveExtracurricularMembersInput, validate_enrollment_ids,
+};
 use crate::modules::extracurriculars::repo::{members, queries};
 use crate::state::AcademicState;
 
@@ -24,9 +26,11 @@ pub(crate) async fn sync_members(
     user: &AuthenticatedUser,
     extracurricular_id: Uuid,
     semester_id: Uuid,
-    enrollment_ids: &[Uuid],
+    input: &SaveExtracurricularMembersInput,
 ) -> Result<Vec<Uuid>, AppError> {
-    let unique_ids = validate_enrollment_ids(enrollment_ids)?;
+    let unique_ids = validate_enrollment_ids(&input.enrollment_ids)?;
+    let mut expected = validate_enrollment_ids(&input.expected_enrollment_ids)?;
+    expected.sort_unstable();
     let has_full_manage = assert_permissions(user, &["extracurriculars.manage"]).is_ok();
     let required_supervisor = if has_full_manage {
         None
@@ -54,6 +58,7 @@ pub(crate) async fn sync_members(
         extracurricular_id,
         semester_id,
         &unique_ids,
+        &expected,
         required_supervisor,
     )
     .await

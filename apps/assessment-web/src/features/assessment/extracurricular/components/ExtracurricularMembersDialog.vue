@@ -2,6 +2,7 @@
 import { toRef, useId } from 'vue'
 import { AlertCircle, Loader2, Trash2 } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import {
@@ -41,6 +42,7 @@ const {
   loading,
   saving,
   loadError,
+  retry,
   classroomCode,
   nameOf,
   toggle,
@@ -78,13 +80,12 @@ const {
             daftar siswa semester ini.
           </AlertDescription>
         </Alert>
-        <Alert
+        <ServiceUnavailable
           v-else-if="loadError"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription>{{ loadError }}</AlertDescription>
-        </Alert>
+          subject="Daftar anggota"
+          :message="loadError"
+          :retry="retry"
+        />
         <p
           v-else-if="loading"
           class="text-muted-foreground"

@@ -266,7 +266,7 @@ async fn assert_year_create_validation(app: &TestApp, year_b: Uuid) -> TestResul
         )
         .await?;
     assert_eq!(st_check, StatusCode::OK);
-    assert_eq!(body_check["data"]["isActive"], json!(true));
+    assert_eq!(body_check["data"]["isActive"], json!(false));
     Ok(())
 }
 
@@ -297,22 +297,11 @@ async fn assert_year_patch_validation(app: &TestApp, year_b: Uuid) -> TestResult
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn academic_year_create_active_deactivates_old_year_and_old_semesters(
-    pool: PgPool,
-) -> TestResult {
+async fn academic_year_create_keeps_active_period(pool: PgPool) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_academic_year_admin(&app).await;
 
-    let (st_a, body_a) = app
-        .bearer(
-            Method::POST,
-            "/academic-years",
-            "ay",
-            Some(json!({ "name": "2025/2026", "startYear": 2025, "isActive": true })),
-        )
-        .await?;
-    assert_eq!(st_a, StatusCode::CREATED);
-    let year_a = data_uuid(&body_a)?;
+    let year_a: Uuid = sqlx::query_scalar("INSERT INTO academic_years (name,start_year,is_active) VALUES ('2025/2026',2025,true) RETURNING id").fetch_one(&pool).await?;
     let sem_type = insert_semester_type(&pool, "Ganjil", 1).await?;
     let sem_a = insert_semester(&pool, year_a, sem_type, true).await?;
 
@@ -326,7 +315,7 @@ async fn academic_year_create_active_deactivates_old_year_and_old_semesters(
         .await?;
     assert_eq!(st_b, StatusCode::CREATED);
     let year_b = data_uuid(&body_b)?;
-    assert_eq!(body_b["data"]["isActive"], json!(true));
+    assert_eq!(body_b["data"]["isActive"], json!(false));
 
     let (st_get_a, get_a) = app
         .bearer(
@@ -337,13 +326,13 @@ async fn academic_year_create_active_deactivates_old_year_and_old_semesters(
         )
         .await?;
     assert_eq!(st_get_a, StatusCode::OK);
-    assert_eq!(get_a["data"]["isActive"], json!(false));
+    assert_eq!(get_a["data"]["isActive"], json!(true));
 
     let sem_a_active: bool = sqlx::query_scalar("SELECT is_active FROM semesters WHERE id = $1")
         .bind(sem_a)
         .fetch_one(&pool)
         .await?;
-    assert!(!sem_a_active);
+    assert!(sem_a_active);
 
     assert_year_create_validation(&app, year_b).await?;
     assert_year_patch_validation(&app, year_b).await
@@ -351,7 +340,7 @@ async fn academic_year_create_active_deactivates_old_year_and_old_semesters(
 
 async fn assert_active_year_and_semester_invariant(
     pool: &PgPool,
-    odd_type: Uuid,
+    selected_type: Uuid,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     let active_years: Vec<Uuid> = sqlx::query_scalar(
         "SELECT id FROM academic_years WHERE is_active = true AND deleted_at IS NULL",
@@ -367,7 +356,7 @@ async fn assert_active_year_and_semester_invariant(
     .fetch_all(pool)
     .await?;
     assert_eq!(active_sems.len(), 1);
-    assert_eq!(active_sems[0], (winner, odd_type));
+    assert_eq!(active_sems[0], (winner, selected_type));
     Ok(winner)
 }
 
@@ -399,47 +388,47 @@ async fn academic_year_parallel_activate_keeps_single_active(pool: PgPool) -> Te
 
     let even = insert_semester_type(&pool, "Genap", 2).await?;
     let odd = insert_semester_type(&pool, "Ganjil", 1).await?;
-    insert_semester(&pool, year_a, even, false).await?;
+    let a = insert_semester(&pool, year_a, even, false).await?;
+    let b = insert_semester(&pool, year_b, even, false).await?;
     insert_semester(&pool, year_a, odd, false).await?;
-    insert_semester(&pool, year_b, even, false).await?;
     insert_semester(&pool, year_b, odd, false).await?;
-
     let path_a = format!("/academic-years/{year_a}/activate");
     let path_b = format!("/academic-years/{year_b}/activate");
+    let choice = |semester, previous: Option<Uuid>| {
+        Some(json!({"semesterId":semester,"previousYearId":previous}))
+    };
     let (res_a, res_b) = tokio::join!(
-        app.bearer(Method::PATCH, &path_a, "ay", None),
-        app.bearer(Method::PATCH, &path_b, "ay", None),
+        app.bearer(Method::PATCH, &path_a, "ay", choice(a, None)),
+        app.bearer(Method::PATCH, &path_b, "ay", choice(b, None)),
     );
-    assert_eq!(res_a?.0, StatusCode::OK);
-    assert_eq!(res_b?.0, StatusCode::OK);
-
-    let winner = assert_active_year_and_semester_invariant(&pool, odd).await?;
-    let (idem_st, idem_body) = app
-        .bearer(
-            Method::PATCH,
-            &format!("/academic-years/{winner}/activate"),
-            "ay",
-            None,
-        )
+    let statuses = [res_a?.0, res_b?.0];
+    assert!(statuses.contains(&StatusCode::OK));
+    assert!(statuses.contains(&StatusCode::CONFLICT));
+    let winner = assert_active_year_and_semester_invariant(&pool, even).await?;
+    let invalid = format!("/academic-years/{year_empty}/activate");
+    let rejected = app
+        .bearer(Method::PATCH, &invalid, "ay", choice(a, Some(winner)))
         .await?;
-    assert_eq!(idem_st, StatusCode::OK);
-    assert_eq!(idem_body["data"]["isActive"], json!(true));
-
-    let (empty_st, _) = app
-        .bearer(
-            Method::PATCH,
-            &format!("/academic-years/{year_empty}/activate"),
-            "ay",
-            None,
-        )
-        .await?;
-    assert_eq!(empty_st, StatusCode::OK);
-    let active_sem_count: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM semesters WHERE is_active = true AND deleted_at IS NULL",
-    )
-    .fetch_one(&pool)
-    .await?;
-    assert_eq!(active_sem_count, 0);
+    assert_eq!(rejected.0, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        assert_active_year_and_semester_invariant(&pool, even).await?,
+        winner
+    );
+    let (target, path, semester) = if winner == year_a {
+        (year_b, path_b, b)
+    } else {
+        (year_a, path_a, a)
+    };
+    assert_eq!(
+        app.bearer(Method::PATCH, &path, "ay", choice(semester, Some(winner)))
+            .await?
+            .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        assert_active_year_and_semester_invariant(&pool, even).await?,
+        target
+    );
     Ok(())
 }
 
@@ -580,15 +569,7 @@ async fn academic_year_delete_and_deactivate_block_on_enrollments_or_only_active
     let app = TestApp::new(pool.clone());
     grant_academic_year_admin(&app).await;
 
-    let (_, body_a) = app
-        .bearer(
-            Method::POST,
-            "/academic-years",
-            "ay",
-            Some(json!({ "name": "2025/2026", "startYear": 2025, "isActive": true })),
-        )
-        .await?;
-    let year_a = data_uuid(&body_a)?;
+    let year_a: Uuid = sqlx::query_scalar("INSERT INTO academic_years (name,start_year,is_active) VALUES ('2025/2026',2025,true) RETURNING id").fetch_one(&pool).await?;
     let year_b = create_inactive_year(&app, "2026/2027", 2026).await?;
 
     let odd = insert_semester_type(&pool, "Ganjil", 1).await?;

@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::{AcademicYearRow, acquire_active_period_lock};
+use super::AcademicYearRow;
 use crate::modules::academic_years::domain::{AcademicYearDto, UpdateAcademicYearInput};
 
 pub(crate) async fn insert_inactive(
@@ -19,36 +19,6 @@ pub(crate) async fn insert_inactive(
     .bind(start_year)
     .fetch_one(pool)
     .await?;
-    Ok(AcademicYearDto::from(row))
-}
-
-pub(crate) async fn insert_active_tx(
-    pool: &PgPool,
-    name: &str,
-    start_year: i32,
-) -> Result<AcademicYearDto, AppError> {
-    let mut tx = pool.begin().await?;
-    acquire_active_period_lock(&mut tx).await?;
-    sqlx::query(
-        "UPDATE academic_years SET is_active = false WHERE is_active = true AND deleted_at IS NULL",
-    )
-    .execute(&mut *tx)
-    .await?;
-    sqlx::query(
-        "UPDATE semesters SET is_active = false WHERE is_active = true AND deleted_at IS NULL",
-    )
-    .execute(&mut *tx)
-    .await?;
-    let row: AcademicYearRow = sqlx::query_as(
-        "INSERT INTO academic_years (name, start_year, is_active)
-         VALUES ($1, $2, true)
-         RETURNING id, name, start_year, is_active",
-    )
-    .bind(name)
-    .bind(start_year)
-    .fetch_one(&mut *tx)
-    .await?;
-    tx.commit().await?;
     Ok(AcademicYearDto::from(row))
 }
 

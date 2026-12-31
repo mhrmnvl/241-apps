@@ -369,7 +369,7 @@ async fn assert_internal_by_ids(app: &TestApp, fiqh_id: Uuid, mtk_id: Uuid) -> T
     Ok(())
 }
 
-async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid) -> TestResult {
+async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid, mtk_id: Uuid) -> TestResult {
     let path = format!("/subjects/{fiqh_id}");
     let (st_fetch, body_fetch) = app.bearer(Method::GET, &path, "read", None).await?;
     assert_eq!(st_fetch, StatusCode::OK);
@@ -382,14 +382,22 @@ async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid) -> TestResult {
 
     let employee_before = app.employee_lookup.call_count();
     let prof_before = app.profile_lookup.call_count();
-    let (st_del, _) = app.bearer(Method::DELETE, &path, "delete", None).await?;
-    assert_eq!(st_del, StatusCode::NO_CONTENT);
+    let (refused, body) = app.bearer(Method::DELETE, &path, "delete", None).await?;
+    assert_eq!(refused, StatusCode::CONFLICT);
+    assert_eq!(body["data"]["dependent"], "TEACHING_ASSIGNMENTS");
+    delete_and_recreate_unused_subject(app, mtk_id).await?;
     assert_eq!(app.employee_lookup.call_count(), employee_before);
     assert_eq!(app.profile_lookup.call_count(), prof_before);
+    Ok(())
+}
 
+async fn delete_and_recreate_unused_subject(app: &TestApp, mtk_id: Uuid) -> TestResult {
+    let path = format!("/subjects/{mtk_id}");
+    let (st_del, _) = app.bearer(Method::DELETE, &path, "delete", None).await?;
+    assert_eq!(st_del, StatusCode::NO_CONTENT);
     let (st_missing, _) = app.bearer(Method::GET, &path, "read", None).await?;
     assert_eq!(st_missing, StatusCode::NOT_FOUND);
-    let _recreated = create_subject_ok(app, "Fiqih", Some("FQH")).await?;
+    let _recreated = create_subject_ok(app, "Matematika Wajib", None).await?;
     Ok(())
 }
 
@@ -423,7 +431,7 @@ async fn subjects_crud_active_semester_enrichment_and_zero_write_overfetch(
 
     assert_enriched_list_and_search(&app, fiqh_id, mtk_id, ta_a, ta_b).await?;
     assert_internal_by_ids(&app, fiqh_id, mtk_id).await?;
-    assert_get_one_and_delete(&app, fiqh_id).await
+    assert_get_one_and_delete(&app, fiqh_id, mtk_id).await
 }
 
 #[sqlx::test(migrations = "./migrations")]

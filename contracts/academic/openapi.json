@@ -747,6 +747,25 @@
         ],
         "type": "object"
       },
+      "ActivateAcademicYearRequest": {
+        "properties": {
+          "previousYearId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "semesterId"
+        ],
+        "type": "object"
+      },
       "ApiResponse_AcademicCalendarDto": {
         "properties": {
           "data": {
@@ -4389,6 +4408,13 @@
             "format": "uuid",
             "type": "string"
           },
+          "teachingAssignmentId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "timeSlotId": {
             "format": "uuid",
             "type": "string"
@@ -5362,12 +5388,6 @@
       },
       "CreateAcademicYearInput": {
         "properties": {
-          "isActive": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
           "name": {
             "type": "string"
           },
@@ -7904,9 +7924,17 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "expectedEnrollmentIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
+          "expectedEnrollmentIds",
           "enrollmentIds"
         ],
         "type": "object"
@@ -11354,6 +11382,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivateAcademicYearRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -11375,6 +11413,15 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
           }
         },
         "tags": [
@@ -12751,6 +12798,12 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         },
         "tags": [
@@ -13920,6 +13973,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         },
         "tags": [
@@ -15805,6 +15861,9 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "413": {
             "$ref": "#/components/responses/TooLarge"
           },
@@ -16537,6 +16596,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         },
         "tags": [
@@ -21431,6 +21493,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         },
         "tags": [
@@ -22131,6 +22196,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         },
         "tags": [
