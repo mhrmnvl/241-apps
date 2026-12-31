@@ -19,6 +19,10 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
         self.remove_account(user_id).await
     }
 
+    async fn take_back(&self, user_id: Uuid) -> Result<(), AppError> {
+        self.take_back_account(user_id).await
+    }
+
     async fn set_active(&self, user_id: Uuid, is_active: bool) -> Result<AccountRecord, AppError> {
         let account = self.set_account_active(user_id, is_active).await?;
         Ok(account.into())

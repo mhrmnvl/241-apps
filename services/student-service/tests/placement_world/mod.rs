@@ -213,7 +213,7 @@ impl World {
             .mount(&self.server)
             .await;
         Mock::given(method("DELETE"))
-            .and(path_regex("^/accounts/[^/]+$"))
+            .and(path_regex("^/accounts/[^/]+(/take-back)?$"))
             .respond_with(ResponseTemplate::new(204))
             .mount(&self.server)
             .await;

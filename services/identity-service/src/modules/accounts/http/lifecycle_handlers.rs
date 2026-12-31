@@ -11,7 +11,7 @@ use crate::modules::accounts::domain::{
     SetAccountActiveDto, UpdateAccountProfileDto, UserPublicResponseDto,
 };
 use crate::modules::accounts::use_cases::{
-    assign_role, deprovision, get_account, set_active, update_profile,
+    assign_role, deprovision, get_account, set_active, take_back, update_profile,
 };
 use crate::state::IdentityState;
 
@@ -67,6 +67,22 @@ pub async fn handle_deprovision(
     Path(user_id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     deprovision::execute(&state.pool, user_id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+#[utoipa::path(
+    delete,
+    path = "/accounts/{userId}/take-back", operation_id = "take_back_account",
+    tag = "Accounts",
+    params(("userId" = Uuid, Path, description = "User UUID")),
+    security(("provisioningToken" = [])),
+    responses((status = 204), (status = 409))
+)]
+pub async fn handle_take_back(
+    State(state): State<IdentityState>,
+    _prov: ProvisioningToken,
+    Path(user_id): Path<Uuid>,
+) -> Result<StatusCode, AppError> {
+    take_back::execute(&state.pool, user_id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

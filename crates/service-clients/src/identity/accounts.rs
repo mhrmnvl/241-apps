@@ -74,6 +74,14 @@ impl IdentityClient {
         Ok(())
     }
 
+    pub async fn take_back_account(&self, user_id: Uuid) -> Result<(), AppError> {
+        let path = format!("/accounts/{user_id}/take-back");
+        let request = self.provider.request(Method::DELETE, &path);
+        let response = CODES.send(request, &path).await?;
+        CODES.accept(response, &path, &[]).await?;
+        Ok(())
+    }
+
     pub async fn set_account_active(
         &self,
         user_id: Uuid,

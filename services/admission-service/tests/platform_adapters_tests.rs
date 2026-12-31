@@ -280,6 +280,13 @@ async fn account_deprovision_and_unreachable_server_map_to_503() -> TestResult {
 
     let client = account_client(&server.uri())?;
     client.deprovision(user_id).await?;
+    Mock::given(method("DELETE"))
+        .and(path(format!("/accounts/{user_id}/take-back")))
+        .respond_with(ResponseTemplate::new(204))
+        .expect(1)
+        .mount(&server)
+        .await;
+    client.take_back(user_id).await?;
 
     let down = account_client(&unused_local_url()?)?;
     for err in [

@@ -9,7 +9,8 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::Mock;
-use wiremock::matchers::path_regex;
+use wiremock::ResponseTemplate;
+use wiremock::matchers::{method, path_regex};
 
 use common::PROVISIONING_TOKEN;
 use placement_world::{
@@ -261,6 +262,80 @@ async fn an_imported_class_moves_the_student_once_and_keeps_dropped_students_out
     let before = world.snapshot().await?;
     assert!(world.attempt(&dropped).await?.is_err());
     assert_eq!(world.snapshot().await?, before);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_pupil_refused_by_a_full_class_can_join_another_class_with_the_same_account_data(
+    pool: PgPool,
+) -> TestResult {
+    let world = World::start(pool, true).await?;
+    let full = &world.rooms[FULL];
+    let other = &world.rooms[FIRST_FREE];
+    let body = |classroom_id: Uuid| {
+        json!({
+            "username": "reuse.pupil",
+            "password": "SantriPass2026!",
+            "name": "Siswa Ulang",
+            "nik": "3204019999000001",
+            "gender": "MALE",
+            "birthPlace": "Bandung",
+            "birthDate": "2011-04-12",
+            "nis": "2026999",
+            "nisn": "0099999999",
+            "classroomId": classroom_id
+        })
+    };
+    let (first_status, first_body) = world.post("/students", &body(full.id)).await?;
+    assert_eq!(first_status, StatusCode::BAD_REQUEST);
+    assert_eq!(first_body["code"], "CLASS_FULL");
+    let (second_status, second_body) = world.post("/students", &body(other.id)).await?;
+    assert_eq!(second_status, StatusCode::CREATED);
+    assert!(second_body["data"]["userId"].is_string());
+    assert_eq!(world.identity_calls("POST", "/accounts").await, 2);
+    assert_eq!(world.identity_calls("DELETE", "/take-back").await, 1);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_pupil_refused_by_a_full_class_falls_back_to_deprovision_when_take_back_fails(
+    pool: PgPool,
+) -> TestResult {
+    let world = World::start(pool, true).await?;
+    let full = &world.rooms[FULL];
+    Mock::given(method("DELETE"))
+        .and(path_regex("^/accounts/[^/]+/take-back$"))
+        .respond_with(ResponseTemplate::new(500))
+        .with_priority(1)
+        .mount(&world.server)
+        .await;
+    Mock::given(method("DELETE"))
+        .and(path_regex("^/accounts/[^/]+$"))
+        .respond_with(ResponseTemplate::new(204))
+        .with_priority(1)
+        .expect(1)
+        .mount(&world.server)
+        .await;
+    let (status, body) = world
+        .post(
+            "/students",
+            &json!({
+                "username": "fallback.pupil",
+                "password": "SantriPass2026!",
+                "name": "Siswa Fallback",
+                "nik": "3204019999000002",
+                "gender": "MALE",
+                "birthPlace": "Bandung",
+                "birthDate": "2011-04-12",
+                "nis": "2026998",
+                "nisn": "0099999998",
+                "classroomId": full.id
+            }),
+        )
+        .await?;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["code"], "CLASS_FULL");
+    world.server.verify().await;
     Ok(())
 }
 

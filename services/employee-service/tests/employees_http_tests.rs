@@ -262,6 +262,10 @@ impl AccountProvisioningPort for SoftDeleteAfterProvision {
         self.inner.deprovision(user_id).await
     }
 
+    async fn take_back(&self, user_id: Uuid) -> Result<(), AppError> {
+        self.inner.take_back(user_id).await
+    }
+
     async fn set_active(&self, user_id: Uuid, is_active: bool) -> Result<AccountRecord, AppError> {
         self.inner.set_active(user_id, is_active).await
     }
@@ -790,7 +794,7 @@ async fn create_employee_compensates_account_on_constraint_and_race_failure(
         .mount(&mock)
         .await;
     Mock::given(method("DELETE"))
-        .and(path(format!("/accounts/{colliding_uid}")))
+        .and(path(format!("/accounts/{colliding_uid}/take-back")))
         .respond_with(ResponseTemplate::new(204))
         .expect(1)
         .mount(&mock)
@@ -828,7 +832,7 @@ async fn create_employee_compensates_account_on_constraint_and_race_failure(
         .mount(&mock)
         .await;
     Mock::given(method("DELETE"))
-        .and(path(format!("/accounts/{race_uid}")))
+        .and(path(format!("/accounts/{race_uid}/take-back")))
         .respond_with(ResponseTemplate::new(204))
         .expect(1)
         .mount(&mock)

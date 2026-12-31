@@ -76,6 +76,7 @@ use crate::modules::sso::domain::{SsoAppResponseDto, SsoExchangeDto, SsoExchange
         crate::modules::accounts::http::lifecycle_handlers::handle_get_one,
         crate::modules::accounts::http::lifecycle_handlers::handle_set_active,
         crate::modules::accounts::http::lifecycle_handlers::handle_deprovision,
+        crate::modules::accounts::http::lifecycle_handlers::handle_take_back,
         crate::modules::accounts::http::lifecycle_handlers::handle_update_profile,
         crate::modules::accounts::http::lifecycle_handlers::handle_assign_role,
     ),

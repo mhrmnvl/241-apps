@@ -60,6 +60,23 @@ fn build_draft_input(
     }
 }
 
+async fn compensate_account(state: &AdmissionState, user_id: Uuid) {
+    if let Err(err) = state.account_provisioning.take_back(user_id).await {
+        tracing::error!(
+            user_id = %user_id,
+            error = %err,
+            "failed to take back account after registration failure"
+        );
+        if let Err(err) = state.account_provisioning.deprovision(user_id).await {
+            tracing::error!(
+                user_id = %user_id,
+                error = %err,
+                "failed to deprovision account after registration failure"
+            );
+        }
+    }
+}
+
 async fn insert_draft_or_deprovision(
     state: &AdmissionState,
     wave: &WaveRow,
@@ -77,13 +94,7 @@ async fn insert_draft_or_deprovision(
             username,
         }),
         Err(err) => {
-            if let Err(deprov_err) = state.account_provisioning.deprovision(user_id).await {
-                tracing::error!(
-                    user_id = %user_id,
-                    error = %deprov_err,
-                    "failed to deprovision account after registration failure"
-                );
-            }
+            compensate_account(state, user_id).await;
             Err(err)
         }
     }

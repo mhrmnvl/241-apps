@@ -239,6 +239,12 @@ async fn mount_account_lifecycle_mocks(server: &MockServer, user_id: Uuid) {
         .respond_with(ResponseTemplate::new(204))
         .mount(server)
         .await;
+    Mock::given(method("DELETE"))
+        .and(path(format!("/accounts/{user_id}/take-back")))
+        .and(header("x-provisioning-token", TOKEN))
+        .respond_with(ResponseTemplate::new(204))
+        .mount(server)
+        .await;
     let asked = json!({ "username": "241001", "nik": "3204011204110001" });
     let found = json!({ "usernameTaken": true, "nikOwnerId": user_id });
     Mock::given(method("POST"))
@@ -297,6 +303,7 @@ async fn account_provisioning_supports_provision_deprovision_lookup_role_and_add
         user_id
     );
     adapter.deprovision(user_id).await?;
+    adapter.take_back(user_id).await?;
     let asked = AccountLookupInput {
         username: "241001".to_owned(),
         nik: "3204011204110001".to_owned(),

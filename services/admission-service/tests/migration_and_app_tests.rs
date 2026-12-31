@@ -158,6 +158,10 @@ impl AccountProvisioningPort for StubPlatform {
         Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
+    async fn take_back(&self, _user_id: Uuid) -> Result<(), AppError> {
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
+    }
+
     async fn lookup(&self, _username: &str) -> Result<AccountLookupResult, AppError> {
         Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }

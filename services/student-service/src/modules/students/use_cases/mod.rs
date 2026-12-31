@@ -48,11 +48,18 @@ pub(crate) async fn ensure_unique_nis_nisn(
 }
 
 pub(crate) async fn compensate_provisioned_account(state: &StudentState, user_id: Uuid) {
-    if let Err(err) = state.account_provisioning.deprovision(user_id).await {
+    if let Err(err) = state.account_provisioning.take_back(user_id).await {
         tracing::error!(
             user_id = %user_id,
             error = %err,
-            "failed to compensate provisioned student account"
+            "failed to take back provisioned student account"
         );
+        if let Err(err) = state.account_provisioning.deprovision(user_id).await {
+            tracing::error!(
+                user_id = %user_id,
+                error = %err,
+                "failed to compensate provisioned student account"
+            );
+        }
     }
 }
