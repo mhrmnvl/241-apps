@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatList } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useServedSections } from '../composables/useServedSections'
@@ -32,11 +33,10 @@ const SIGNPOSTS: { to: string; label: string; parts: [string, string][] }[] = [
     ],
   },
 ]
-const LIST = new Intl.ListFormat('id')
 
 const signposts = computed(() =>
   SIGNPOSTS.flatMap(({ to, label, parts }) => {
-    const words = LIST.format(
+    const words = formatList(
       parts
         .filter(([id]) => isSectionFilled(id, props.profile, filledParts.value))
         .map(([, word]) => word),
