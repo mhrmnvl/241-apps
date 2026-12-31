@@ -517,12 +517,12 @@ async fn assert_stale_if_error_recovery_and_employee_profile_fallback() -> TestR
         Some(server.uri()),
         None,
         profiles,
-        Duration::from_millis(35),
+        Duration::from_millis(500),
     );
 
     let first = snapshot_port.get_snapshot().await;
     let cached_hit = snapshot_port.get_snapshot().await;
-    tokio::time::sleep(Duration::from_millis(55)).await;
+    tokio::time::sleep(Duration::from_millis(600)).await;
     let degraded = snapshot_port.get_snapshot().await;
     assert_stale_snapshot_values(&first, &cached_hit, &degraded);
     Ok(())
@@ -633,7 +633,7 @@ async fn assert_stale_expiry_drops_to_null() -> TestResult {
         profiles,
         Duration::from_millis(30),
     )
-    .with_stale_ttl(Duration::from_millis(250));
+    .with_stale_ttl(Duration::from_millis(1_500));
 
     let first = snapshot_port.get_snapshot().await;
     assert!(first.student.is_some());
@@ -642,7 +642,7 @@ async fn assert_stale_expiry_drops_to_null() -> TestResult {
     let within_stale = snapshot_port.get_snapshot().await;
     assert_eq!(within_stale.student, first.student);
 
-    tokio::time::sleep(Duration::from_millis(230)).await;
+    tokio::time::sleep(Duration::from_millis(1_500)).await;
     let expired_stale = snapshot_port.get_snapshot().await;
     assert_eq!(expired_stale.student, None);
     Ok(())
