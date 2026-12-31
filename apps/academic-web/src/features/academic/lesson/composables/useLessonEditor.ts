@@ -46,11 +46,14 @@ export function useLessonEditor(classroomId: string) {
   const loading = ref(true)
   const loadFailed = ref(false)
   const isSaving = ref<Partial<Record<Day, boolean>>>({})
-  const schedule = ref<Record<Day, BatchScheduleLesson[]>>(
-    emptyScheduleRecord(),
-  )
+  const schedule = ref(emptyScheduleRecord())
+  const savedSchedule = ref(emptyScheduleRecord())
 
   const lessonSlots = computed(() => allOrderedSlots.value.filter(isLessonSlot))
+  const hasChanges = computed(
+    () =>
+      JSON.stringify(schedule.value) !== JSON.stringify(savedSchedule.value),
+  )
 
   async function fetchData() {
     loading.value = true
@@ -96,7 +99,8 @@ export function useLessonEditor(classroomId: string) {
           return orderA - orderB
         })
       }
-      schedule.value = fresh
+      savedSchedule.value = fresh
+      schedule.value = structuredClone(fresh)
     } catch {
       loadFailed.value = true
     } finally {
@@ -154,21 +158,15 @@ export function useLessonEditor(classroomId: string) {
     const nextSlot = getAvailableLessonSlotsForDay(day).find(
       (slot) => !used.has(slot.id),
     )
-    schedule.value[day].push({
-      timeSlotId: nextSlot?.id ?? '',
-      subjectId: '',
-    })
+    const timeSlotId = nextSlot?.id ?? ''
+    schedule.value[day].push({ timeSlotId, subjectId: '' })
   }
 
   function fillAllSlots(day: Day) {
-    schedule.value[day] = getAvailableLessonSlotsForDay(day).map((slot) => ({
-      timeSlotId: slot.id,
+    schedule.value[day] = getAvailableLessonSlotsForDay(day).map(({ id }) => ({
+      timeSlotId: id,
       subjectId: '',
     }))
-  }
-
-  function removeRow(day: Day, index: number) {
-    schedule.value[day].splice(index, 1)
   }
 
   function updateRow(
@@ -177,12 +175,11 @@ export function useLessonEditor(classroomId: string) {
     patch: Partial<BatchScheduleLesson>,
   ) {
     const row = schedule.value[day][index]
-    if (!row) return
-    schedule.value[day][index] = { ...row, ...patch }
+    if (row) schedule.value[day][index] = { ...row, ...patch }
   }
 
   async function saveDay(day: Day): Promise<boolean> {
-    const rows = schedule.value[day]
+    const rows = [...schedule.value[day]]
     if (rows.some((r) => !r.timeSlotId || !r.subjectId)) {
       toast.error('Pastikan semua kolom Jam dan Mata Pelajaran telah terisi.')
       return false
@@ -203,6 +200,7 @@ export function useLessonEditor(classroomId: string) {
         return slot ? isLessonSlot(slot) : true
       })
       await lessonApi.upsertClassroomBatch(classroomId, day, lessonRows)
+      savedSchedule.value[day] = rows
       toast.success('Jadwal berhasil disimpan.')
       return true
     } catch (error: unknown) {
@@ -220,6 +218,7 @@ export function useLessonEditor(classroomId: string) {
     loading,
     loadFailed,
     isSaving,
+    hasChanges,
     days: WEEK_DAYS,
     fetchData,
     getAvailableLessonSlotsForDay,
@@ -227,7 +226,9 @@ export function useLessonEditor(classroomId: string) {
     canAddRow,
     addRow,
     fillAllSlots,
-    removeRow,
+    removeRow(day: Day, index: number) {
+      schedule.value[day].splice(index, 1)
+    },
     updateRow,
     saveDay,
   }

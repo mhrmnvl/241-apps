@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
@@ -124,5 +125,8 @@ onMounted(() => {
         />
       </TabsContent>
     </Tabs>
+    <template #dialogs>
+      <UnsavedChangesDialog :has-changes="editor.hasChanges.value" />
+    </template>
   </PageCard>
 </template>

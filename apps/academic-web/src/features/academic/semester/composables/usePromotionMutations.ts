@@ -2,7 +2,6 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { semesterApi } from '../api/semesterApi'
 import type {
@@ -19,7 +18,6 @@ export function usePromotionMutations(options: {
   canCopyClassrooms: ComputedRef<boolean>
   buildPayload: () => PromotionPayload
 }) {
-  const router = useRouter()
   const queryClient = useQueryClient()
 
   const showConfirmDialog = ref(false)
@@ -104,7 +102,6 @@ export function usePromotionMutations(options: {
     },
     handleDone: () => {
       showResultDialog.value = false
-      void router.push('/academic/semester')
     },
   }
 }

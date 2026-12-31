@@ -50,6 +50,12 @@ afterEach(() => {
 })
 
 describe('ExtracurricularFormDialog', () => {
+  it('names the information published on the public site', async () => {
+    await openDialog(null)
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Nama, deskripsi, dan jadwal latihan tampil di situs.',
+    )
+  })
   it('refuses an empty name without calling the api', async () => {
     await openDialog(null)
     await submitForm()

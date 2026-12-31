@@ -132,7 +132,7 @@ async function submit() {
   <FormDialog
     v-model:open="open"
     :title="item ? 'Ubah Ekstrakurikuler' : 'Tambah Ekstrakurikuler'"
-    description="Nama, pembina, dan jadwal latihan ekstrakurikuler."
+    description="Nama, deskripsi, dan jadwal latihan tampil di situs."
     submit-label="Simpan"
     submitting-label="Menyimpan..."
     :submitting="saving"

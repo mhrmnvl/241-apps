@@ -16,7 +16,7 @@ describe('usePromotionWorkflow year cycle selection', () => {
     vi.restoreAllMocks()
   })
 
-  it('clears selectedTargetYear to null instead of displaying a self-cycle when target year is cleared', async () => {
+  it('clears the selected class after promotion and keeps the officer on the same page', async () => {
     const authStore = useAuthStore()
     authStore.setUser({
       id: 'user-1',
@@ -35,20 +35,31 @@ describe('usePromotionWorkflow year cycle selection', () => {
       { id: 'ay-2026', name: '2026/2027', startYear: 2026, isActive: true },
       { id: 'ay-2027', name: '2027/2028', startYear: 2027, isActive: false },
     ])
-    vi.spyOn(semesterApi, 'recommendPromotions').mockResolvedValue({
-      items: [],
-      totalStudents: 0,
-      excludedGraduatingCount: 0,
-    })
+    const recommend = vi
+      .spyOn(semesterApi, 'recommendPromotions')
+      .mockResolvedValue({
+        items: [],
+        totalStudents: 0,
+        excludedGraduatingCount: 0,
+      })
     vi.spyOn(semesterApi, 'listClassroomsByAcademicYear').mockResolvedValue([])
+    vi.spyOn(semesterApi, 'executePromotions').mockResolvedValue({
+      promoted: 1,
+      repeated: 0,
+      skipped: 0,
+    })
 
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: '/', component: { template: '<div />' } }],
+      routes: [
+        { path: '/', component: { template: '<div />' } },
+        { path: '/academic/semester', component: { template: '<div />' } },
+      ],
     })
+    await router.push('/')
 
     const captured: { workflow?: ReturnType<typeof usePromotionWorkflow> } = {}
     const Host = defineComponent({
@@ -69,6 +80,16 @@ describe('usePromotionWorkflow year cycle selection', () => {
 
     expect(captured.workflow?.selectedSourceYear.value?.id).toBe('ay-2026')
     expect(captured.workflow?.selectedTargetYear.value?.id).toBe('ay-2027')
+
+    const workflow = captured.workflow!
+    workflow.selectedClass.value = 'VII A'
+    await workflow.executePromotion()
+    workflow.handleDone()
+    await flushPromises()
+    expect.soft(router.currentRoute.value.path).toBe('/')
+    expect.soft(workflow.selectedClass.value).toBe('')
+    expect(workflow.showResultDialog.value).toBe(false)
+    expect(recommend).toHaveBeenCalledTimes(2)
 
     captured.workflow!.sourceAcademicYearId.value = 'ay-2027'
     await nextTick()

@@ -2,7 +2,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { classroomApi, type Classroom } from '@/features/academic/classroom'
@@ -28,9 +29,8 @@ async function openEditor() {
   await router.push('/learning/lesson/class-1')
   const wrapper = mount(
     {
-      components: { ClassroomScheduleEditorView, TooltipProvider },
-      template:
-        '<TooltipProvider><ClassroomScheduleEditorView /></TooltipProvider>',
+      components: { RouterView, TooltipProvider },
+      template: '<TooltipProvider><RouterView /></TooltipProvider>',
     },
     { global: { plugins: [router] } },
   )
@@ -119,6 +119,46 @@ describe('ClassroomScheduleEditorView', () => {
       expect.objectContaining({ classroomId: 'class-1' }),
     )
     wrapper.unmount()
+  })
+
+  it('warns about changed lessons only until the day is saved', async () => {
+    vi.mocked(classroomApi.getById).mockResolvedValue({
+      id: 'class-1',
+      code: '7A',
+    } as Classroom)
+    const save = vi
+      .spyOn(lessonApi, 'upsertClassroomBatch')
+      .mockResolvedValue({ created: 1, day: 'MONDAY' })
+    const wrapper = await openEditor()
+    try {
+      const table = wrapper.getComponent(LessonDayEditorTable)
+      table.vm.$emit('addRow')
+      table.vm.$emit('updateRow', 0, {
+        timeSlotId: 'slot',
+        subjectId: 'math',
+        teachingAssignmentId: 'assignment',
+      })
+      await flushPromises()
+      expect(
+        wrapper
+          .findAllComponents(UnsavedChangesDialog)
+          .map((dialog) => dialog.props('hasChanges')),
+      ).toEqual([true])
+      table.vm.$emit('save')
+      await flushPromises()
+      expect(save).toHaveBeenCalledWith('class-1', 'MONDAY', [
+        {
+          timeSlotId: 'slot',
+          subjectId: 'math',
+          teachingAssignmentId: 'assignment',
+        },
+      ])
+      expect(
+        wrapper.getComponent(UnsavedChangesDialog).props('hasChanges'),
+      ).toBe(false)
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('offers a retry instead of an empty schedule that could be saved over the real one', async () => {
