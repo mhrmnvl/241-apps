@@ -119,8 +119,23 @@
   }
 }
 @media (min-width: 900px) {
-  .campus:not(:has(.campus-pin:nth-of-type(5))) .campus-side {
-    grid-area: 3 / 2;
-    margin-top: 2.5rem;
+  .facilities-section:not(:has(.campus-pin:nth-of-type(5))) {
+    .section-head {
+      margin-bottom: 1rem;
+    }
+    .campus-map {
+      grid-area: 1 / 2;
+    }
+    .campus-side {
+      margin-top: -2.75rem;
+    }
+  }
+}
+@media (min-width: 900px) and (max-width: 1149px) {
+  .campus-map .campus-pin {
+    padding-inline: 0;
+  }
+  .campus-pin span {
+    padding-inline: 0.125rem;
   }
 }
