@@ -25,7 +25,12 @@ describe('order of subjects on the printed page', () => {
   it.each(Object.entries(CARDS))('prints the same page: %s', (_, card) => {
     const pages = (['scores', 'report', 'recap'] as const).map((part) =>
       createHash('sha256')
-        .update(buildReportCardHtml(card, part))
+        .update(
+          buildReportCardHtml(card, part).replaceAll(
+            /url\('[^']*\/fonts\//g,
+            "url('/fonts/",
+          ),
+        )
         .digest('hex'),
     )
     expect(pages).toMatchSnapshot()

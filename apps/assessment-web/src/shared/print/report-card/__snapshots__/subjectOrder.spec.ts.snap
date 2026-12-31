@@ -2,65 +2,65 @@
 
 exports[`order of subjects on the printed page > prints the same page: grade 7, every score 1`] = `
 [
-  "ea715d92d2595e3cd1f8d07d88e8650c255f45e82cf962dfc9011d6f20114639",
-  "cc3205c06ec5d48d03a863f802584b5c772727683f49f4f468f0a73f5d7078fe",
-  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+  "1eb60226dc473d4d8bfb3ead24fc3303d9af946cac53de67cca0a258ff5c950b",
+  "c24bb288e9a7b9c01816981bcc6acef2eacda5d78ccfbf107562c1c89c25003f",
+  "e50944875ffd171e7e5b58e53c92def94da908481bf505bfefbf09e8bcf14200",
 ]
 `;
 
 exports[`order of subjects on the printed page > prints the same page: grade 7, no score 1`] = `
 [
-  "1bf85fe55fda54e7579b9916e77aa51caf2c5d605c10315d7d0fb78657f20702",
-  "0b6d3c81db2904a988857b808f28a9e68a89f1c1f19979fd3f978b05b75ad7a9",
-  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+  "57048fbb931e5836e121b870e2a63cc6e5f0d673ca5931ea15cdaca27e1a927e",
+  "31d36478093b734db9c3148c403189e03b80712282a6a70ebfa3b72a6bfe1377",
+  "e50944875ffd171e7e5b58e53c92def94da908481bf505bfefbf09e8bcf14200",
 ]
 `;
 
 exports[`order of subjects on the printed page > prints the same page: grade 7, scores missing 1`] = `
 [
-  "36b632559455ef0eed36ce48f6e6a2ac42c7a7bef8cb61a118df68929db87bb9",
-  "88855bdedd69b95098e583ef280d6872eb1d7d47af63325f970e5fe732f574f5",
-  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+  "6973910ad5988448db90649b8b7745d40b1603fc835db03da4fda9ab3dc3f334",
+  "843e98e4cebb2a5d1fc84408f6359c0f9322c12bec8be31a98d245c6871108ef",
+  "e50944875ffd171e7e5b58e53c92def94da908481bf505bfefbf09e8bcf14200",
 ]
 `;
 
 exports[`order of subjects on the printed page > prints the same page: grade 8, every score 1`] = `
 [
-  "ea715d92d2595e3cd1f8d07d88e8650c255f45e82cf962dfc9011d6f20114639",
-  "cc3205c06ec5d48d03a863f802584b5c772727683f49f4f468f0a73f5d7078fe",
-  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+  "1eb60226dc473d4d8bfb3ead24fc3303d9af946cac53de67cca0a258ff5c950b",
+  "c24bb288e9a7b9c01816981bcc6acef2eacda5d78ccfbf107562c1c89c25003f",
+  "e50944875ffd171e7e5b58e53c92def94da908481bf505bfefbf09e8bcf14200",
 ]
 `;
 
 exports[`order of subjects on the printed page > prints the same page: grade 8, scores missing 1`] = `
 [
-  "36b632559455ef0eed36ce48f6e6a2ac42c7a7bef8cb61a118df68929db87bb9",
-  "88855bdedd69b95098e583ef280d6872eb1d7d47af63325f970e5fe732f574f5",
-  "6b30ca591ef0c94d9c9743cab2ee0b3ee6099135cdf724ac9183d8842e3d8e3b",
+  "6973910ad5988448db90649b8b7745d40b1603fc835db03da4fda9ab3dc3f334",
+  "843e98e4cebb2a5d1fc84408f6359c0f9322c12bec8be31a98d245c6871108ef",
+  "e50944875ffd171e7e5b58e53c92def94da908481bf505bfefbf09e8bcf14200",
 ]
 `;
 
 exports[`order of subjects on the printed page > prints the same page: grade 9, every score 1`] = `
 [
-  "51770d946fe2e37e549eb688f4874043575fa3a43bdf22a8a3843872b385c7b9",
-  "99474d2e01acbf8782ea9eed727893f459271a9fb374608059bccea31ecd1590",
-  "8e1a5e2932a6b3a4abcfc7ae6ad98c1ed8195710b9451ba97cf4c9f548db351c",
+  "1b1d5534d94d08daf15cad33e6002926def149140958eb1e5eabe10d43262083",
+  "26a0bc52784bf5b056441747e766989f991cc1b87396d23dab979ee83fed4a91",
+  "4ea6d83cbb4ce2c0075769e22ad0f3cd4a860c8841992673c61b58610428c282",
 ]
 `;
 
 exports[`order of subjects on the printed page > prints the same page: grade 9, scores missing 1`] = `
 [
-  "82c5bd39c74b46b1cbfc4f22a5ba020fba45fd94084825fbbf6485406877eae1",
-  "c215d6caf54b5dfcaee03188946dc23ab307c3f527b3ebce716321192dc28064",
-  "8e1a5e2932a6b3a4abcfc7ae6ad98c1ed8195710b9451ba97cf4c9f548db351c",
+  "7418eae737d578ff09c2ee87807a48aec29117d23e8198a10173436c14feac8b",
+  "6e8bf7af6c1c4bad2272417a8707b59d09e4facebaadd55164128c17ca34f173",
+  "4ea6d83cbb4ce2c0075769e22ad0f3cd4a860c8841992673c61b58610428c282",
 ]
 `;
 
 exports[`order of subjects on the printed page > prints the same page: published card with renamed and deleted subjects 1`] = `
 [
-  "69df3f361afc99819a56b51c7eedc398f9ae5799b1895b94246e3cc283006be5",
-  "65129550f90a2472ca070919ae902c02331e502e992930f43edbcf0e686395ae",
-  "ef6d6570fe5ec3b502a4286611d67765cc5c526ad08d1e844f81f44a3cfcaaf9",
+  "0b003ac174b2bd39529e21af4e7a524a013191ccb3646a59a6082e95068c461e",
+  "af525cd88fe685c190b54913cbc3ca7eefb53dd17a0606a11dc8d4d7eff11488",
+  "b821a734a7e1b1fb3a1064762b82306f57e39435f16c9dc97bcec9af4ca5abae",
 ]
 `;
 
