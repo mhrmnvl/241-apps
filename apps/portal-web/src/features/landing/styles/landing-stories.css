@@ -124,7 +124,7 @@
     padding: 0.25rem 0 0;
   }
   .stories-section .landing-heading {
-    padding-right: 3.5rem;
+    padding-inline: 3.5rem;
   }
   .stories-section .lantern--stories {
     top: 2.5rem;

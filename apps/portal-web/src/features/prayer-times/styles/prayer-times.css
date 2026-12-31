@@ -305,14 +305,22 @@
 
   .month-name {
     flex: 1 1 calc(100% - 8rem);
-    order: 1;
     min-width: 0;
-    text-align: start;
   }
 
   .month-print {
-    order: 2;
-    margin-inline: 0;
+    margin-inline: auto;
+  }
+
+  .month-note,
+  .prayer-now-head,
+  .prayer-qibla {
+    text-align: center;
+  }
+
+  .prayer-now-head,
+  .prayer-qibla {
+    justify-content: center;
   }
 
   .month-table,

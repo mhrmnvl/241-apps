@@ -1395,3 +1395,53 @@
     grid-area: 1 / 2 / 3 / 3;
   }
 }
+
+@media (max-width: 767px) {
+  .passport-words,
+  .countdown,
+  .challenge,
+  .coloring-side,
+  .card-form,
+  .board,
+  .capsule,
+  .tool-title,
+  .verse,
+  .verse-arabic,
+  .zone [data-slot='card-title'],
+  .zone [data-slot='card-content'] {
+    text-align: center;
+  }
+
+  .zone [data-slot='card-content'] {
+    align-items: center;
+  }
+
+  .coloring-side,
+  .card-form,
+  .capsule-paper,
+  .pantun,
+  .flash-form {
+    justify-items: center;
+  }
+
+  .verse > [data-slot='button'],
+  .zone--play > [data-slot='button'] {
+    justify-self: center;
+  }
+
+  .zone :is(.plan-days, .tasks, .groups, label) {
+    text-align: start;
+  }
+
+  .explore .passport-lead {
+    margin-inline: auto;
+  }
+
+  .category-turn,
+  .letters-attempt,
+  .letters,
+  .board-tools,
+  .tool-actions {
+    justify-content: center;
+  }
+}
