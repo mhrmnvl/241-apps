@@ -258,7 +258,7 @@ describe('the dev site', () => {
       .flatMap((app) => [app.host, ...(app.redirects ?? [])])
     const names = Object.values(apps).map((app) => app.dev)
     for (const name of names)
-      expect(name).toMatch(/^dev-[a-z]+\.mts241alikhlash\.sch\.id$/)
+      expect(name).toMatch(/^dev(-[a-z]+)?\.mts241alikhlash\.sch\.id$/)
     expect(new Set([...production, ...names]).size).toBe(
       production.length + names.length,
     )

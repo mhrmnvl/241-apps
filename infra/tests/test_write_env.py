@@ -165,9 +165,9 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual(sorted(path.name for path in self.new.iterdir()), sorted(name + "-service.env" for name in LIVE + DEV_ONLY))
         identity = self.values("identity")
         self.assertEqual(identity["SSO_ACCOUNTS_ORIGIN"], "https://dev-accounts.mts241alikhlash.sch.id")
-        self.assertEqual(self.values("portal")["PORTAL_BASE_URL"], "https://dev-portal.mts241alikhlash.sch.id")
+        self.assertEqual(self.values("portal")["PORTAL_BASE_URL"], "https://dev.mts241alikhlash.sch.id")
         for name in ("SSO_APPS", "FRONTEND_URL", "GOOGLE_OAUTH_REDIRECT_ALLOWLIST"):
-            self.assertEqual(identity[name].count("https://"), identity[name].count("https://dev-"), name)
+            self.assertEqual(identity[name].count("https://"), len(re.findall(r"https://dev[-.]", identity[name])), name)
         self.assertIn("library=https://dev-library.mts241alikhlash.sch.id/oauth/callback", identity["SSO_APPS"])
         self.assertNotIn("games=", identity["SSO_APPS"])
         self.assertEqual({self.values(name)["DB_MAX_CONNECTIONS"] for name in LIVE}, {"2"})

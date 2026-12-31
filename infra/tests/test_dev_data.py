@@ -1,9 +1,12 @@
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SPEC = importlib.util.spec_from_file_location('dev_data', Path(__file__).with_name('dev-data.py'))
+HOST = Path(__file__).resolve().parents[1] / 'host'
+sys.path.insert(0, str(HOST))
+SPEC = importlib.util.spec_from_file_location('dev_data', HOST / 'dev-data.py')
 seed = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(seed)
 

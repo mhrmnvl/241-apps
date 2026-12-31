@@ -1,6 +1,6 @@
 # The dev site
 
-A second set of containers on the same server, for trying a commit of `dev` before it goes to production. The addresses start with `dev-`, for example `dev-academic`. It has made-up data only, and no mail, RDM or Google login. It is not a gate: a release does not wait for it.
+A second set of containers on the same server, for trying a commit of `dev` before it goes to production. The addresses start with `dev-`, for example `dev-academic`; the portal has the main domain in production, so here it is `dev.mts241alikhlash.sch.id`. It has made-up data only, and no mail, RDM or Google login. It is not a gate: a release does not wait for it.
 
 | What                  | Production                         | Dev site                                                              |
 | --------------------- | ---------------------------------- | --------------------------------------------------------------------- |
