@@ -872,6 +872,59 @@ async fn single_schedule_writes_are_gone_and_reads_keep_history_and_me(pool: PgP
     assert_schedule_me_empty_and_no_active_semester(&app, &pool, fx.c1).await
 }
 
+#[sqlx::test(migrations = "./migrations")]
+async fn replacing_teacher_rejects_a_live_conflict_in_the_same_semester(
+    pool: PgPool,
+) -> TestResult {
+    let app = TestApp::new(pool.clone());
+    app.identity
+        .grant("editor", &["teaching-assignments.update"])
+        .await;
+    let fx = seed_crud_fixture(&app, &pool).await?;
+    let (teacher, replacement): (Uuid, Uuid) = sqlx::query_as(
+        "SELECT a.employee_id, b.employee_id FROM teaching_assignments a
+         CROSS JOIN teaching_assignments b WHERE a.id = $1 AND b.id = $2",
+    )
+    .bind(fx.ta_c1_ipa)
+    .bind(fx.ta_c2_emp1)
+    .fetch_one(&pool)
+    .await?;
+    insert_schedule(&pool, fx.ta_c1_ipa, fx.slot1, "MONDAY", None).await?;
+    insert_schedule(&pool, fx.ta_hist, fx.slot1, "MONDAY", None).await?;
+    insert_schedule(&pool, fx.ta_c2_emp1, fx.slot2, "MONDAY", None).await?;
+    insert_schedule(&pool, fx.ta_c2_emp1, fx.slot1, "TUESDAY", None).await?;
+    let uri = format!("/teaching-assignments/{}", fx.ta_c1_ipa);
+    let patch = |id| {
+        app.bearer(
+            Method::PATCH,
+            &uri,
+            "editor",
+            Some(json!({ "employeeId": id })),
+        )
+    };
+    assert_eq!(patch(replacement).await?.0, StatusCode::OK);
+    assert_eq!(patch(teacher).await?.0, StatusCode::OK);
+
+    insert_schedule(&pool, fx.ta_c2_emp1, fx.slot1, "MONDAY", None).await?;
+    let (status, body) = patch(replacement).await?;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body["code"], "TEACHER_SCHEDULE_CONFLICT");
+    assert_eq!(
+        body["data"],
+        json!({
+            "teacherName": "Ustadz Ali", "subjectName": "Matematika",
+            "classroomCode": "VII-B", "day": "MONDAY", "timeSlotName": "Jam ke-1"
+        })
+    );
+    let stored: Uuid =
+        sqlx::query_scalar("SELECT employee_id FROM teaching_assignments WHERE id = $1")
+            .bind(fx.ta_c1_ipa)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(stored, teacher);
+    Ok(())
+}
+
 struct BatchFixture {
     s1_prev: Uuid,
     s2_active: Uuid,

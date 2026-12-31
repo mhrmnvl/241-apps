@@ -12,7 +12,7 @@ use crate::modules::schedules::domain::schedule_dto::{
 use crate::shared::person_refs::resolve_employee_refs;
 use crate::state::AcademicState;
 
-pub(super) async fn resolve_teacher_conflict_error(
+pub(crate) async fn resolve_teacher_conflict_error(
     state: &AcademicState,
     conflict: &ScheduleConflictInfo,
 ) -> AppError {

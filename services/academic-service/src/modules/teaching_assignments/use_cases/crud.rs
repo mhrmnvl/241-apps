@@ -4,6 +4,7 @@ use service_kit::time::today_jakarta;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::modules::schedules::resolve_teacher_conflict_error;
 use crate::modules::teaching_assignments::domain::{
     CreateTeachingAssignmentInput, CreateTeachingAssignmentsResultDto, PagedTeachingAssignments,
     TeachingAssignmentDto, TeachingAssignmentEmployeeDto, TeachingAssignmentListFilter,
@@ -155,8 +156,10 @@ pub(crate) async fn update(
     input: UpdateTeachingAssignmentInput,
 ) -> Result<TeachingAssignmentDto, AppError> {
     let validated = input.validate()?;
-    let row = commands::update(&state.pool, id, &validated, today_jakarta(&state.tz)).await?;
-    enrich_one(state, row).await
+    match commands::update(&state.pool, id, &validated, today_jakarta(&state.tz)).await? {
+        Ok(row) => enrich_one(state, row).await,
+        Err(conflict) => Err(resolve_teacher_conflict_error(state, &conflict).await),
+    }
 }
 
 pub(crate) async fn delete(state: &AcademicState, id: Uuid) -> Result<(), AppError> {
