@@ -4,7 +4,7 @@ export type App = keyof typeof hosts.apps
 
 export function address(app: App, path = '/'): string {
   const host = hosts.apps[app].dev
-  if (!host.startsWith('dev-')) throw new Error(`${host} is not a test site`)
+  if (!/^dev[-.]/.test(host)) throw new Error(`${host} is not a test site`)
   return `https://${host}${path}`
 }
 

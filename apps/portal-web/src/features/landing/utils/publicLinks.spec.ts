@@ -7,7 +7,7 @@ describe('schoolAppUrl', () => {
     expect(schoolAppUrl('admission', 'mts241alikhlash.sch.id')).toBe(
       'https://admission.mts241alikhlash.sch.id',
     )
-    expect(schoolAppUrl('admission', 'dev-portal.mts241alikhlash.sch.id')).toBe(
+    expect(schoolAppUrl('admission', 'dev.mts241alikhlash.sch.id')).toBe(
       'https://dev-admission.mts241alikhlash.sch.id',
     )
   })

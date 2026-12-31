@@ -6,7 +6,7 @@ import type {
 } from '../types'
 
 export function schoolAppUrl(app: string, hostname: string): string {
-  const prefix = hostname.startsWith('dev-') ? 'dev-' : ''
+  const prefix = /^dev[-.]/.test(hostname) ? 'dev-' : ''
   return `https://${prefix}${app}.mts241alikhlash.sch.id`
 }
 
