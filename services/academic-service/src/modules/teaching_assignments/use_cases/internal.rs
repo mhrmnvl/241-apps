@@ -1,15 +1,19 @@
 use std::collections::HashMap;
 
 use service_kit::error::AppError;
-use service_kit::ids::unique_batch;
+use service_kit::ids::{dedup_uuids, unique_batch};
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::teaching_assignments::domain::{
-    TeachingAssignmentDetailDto, TeachingAssignmentExistsDto, TeachingAssignmentRefDto,
-    TeachingLoadDto,
+    AssignmentRemovalDto, RemoveEmptyAssignmentRequest, TeachingAssignmentDetailDto,
+    TeachingAssignmentExistsDto, TeachingAssignmentRefDto, TeachingLoadDto,
+    UnscheduledAssignmentDto,
 };
-use crate::modules::teaching_assignments::repo::{TeachingAssignmentDetailRow, internal_queries};
+use crate::modules::teaching_assignments::repo::{
+    TeachingAssignmentDetailRow, empty_assignments, internal_queries,
+};
+use crate::shared::person_refs::resolve_employee_refs;
 use crate::state::AcademicState;
 
 async fn enrich_details(
@@ -102,4 +106,37 @@ pub(crate) async fn exists(
 ) -> Result<TeachingAssignmentExistsDto, AppError> {
     let found = internal_queries::exists(pool, id, employee_id).await?;
     Ok(TeachingAssignmentExistsDto { exists: found })
+}
+
+pub(crate) async fn list_unscheduled(
+    state: &AcademicState,
+    semester_id: Uuid,
+) -> Result<Vec<UnscheduledAssignmentDto>, AppError> {
+    let rows = empty_assignments::find_unscheduled(&state.pool, semester_id).await?;
+    let ids = dedup_uuids(rows.iter().map(|row| row.employee_id));
+    let employees = resolve_employee_refs(
+        &ids,
+        state.employee_lookup.as_ref(),
+        state.profile_lookup.as_ref(),
+    )
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| {
+            let teacher_name = employees
+                .get(&row.employee_id)
+                .and_then(|employee| employee.user.as_ref())
+                .map_or_else(|| "-".to_owned(), |user| user.profile.name.clone());
+            row.into_dto(teacher_name)
+        })
+        .collect())
+}
+
+pub(crate) async fn remove_empty(
+    pool: &PgPool,
+    id: Uuid,
+    input: &RemoveEmptyAssignmentRequest,
+) -> Result<AssignmentRemovalDto, AppError> {
+    let removed = empty_assignments::remove_empty(pool, id, input).await?;
+    Ok(AssignmentRemovalDto { removed })
 }

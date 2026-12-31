@@ -151,12 +151,22 @@ impl AppError {
     }
 }
 
+fn is_refusal_code(code: &str) -> bool {
+    code.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+        && code
+            .bytes()
+            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == b'_')
+}
+
 impl From<sqlx::Error> for AppError {
     fn from(err: sqlx::Error) -> Self {
         match err {
             sqlx::Error::PoolTimedOut => Self::service_unavailable("DATABASE_BUSY"),
             sqlx::Error::RowNotFound => Self::not_found("RECORD_NOT_FOUND"),
             sqlx::Error::Database(db_err) => match db_err.code().as_deref() {
+                Some("P4090") if is_refusal_code(db_err.message()) => {
+                    Self::conflict(db_err.message())
+                }
                 Some("23505") => Self::conflict("DUPLICATE_RECORD"),
                 Some("23503") => Self::bad_request("INVALID_REFERENCE"),
                 Some("22001" | "22021" | "22P05") => Self::bad_request("INVALID_REQUEST"),

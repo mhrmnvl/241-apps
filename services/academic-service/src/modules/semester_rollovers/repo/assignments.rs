@@ -83,7 +83,7 @@ async fn resolve_or_insert_ta_tx(
         "SELECT id FROM teaching_assignments
          WHERE employee_id = $1 AND classroom_id = $2
            AND subject_id = $3 AND semester_id = $4 AND deleted_at IS NULL
-         LIMIT 1",
+         LIMIT 1 FOR SHARE",
     )
     .bind(row.employee_id)
     .bind(new_classroom_id)

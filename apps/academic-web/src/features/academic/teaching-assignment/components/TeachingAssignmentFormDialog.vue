@@ -42,6 +42,9 @@ const emit = defineEmits<{
 const showConfirmAlert = ref(false)
 const pendingValues = ref<TeachingAssignmentFormValues | null>(null)
 const isEditing = computed(() => Boolean(props.editData))
+const locked = computed(() =>
+  props.editData && !props.editData.canChangeScope ? props.editData : null,
+)
 
 const employeeOptions = computed<ComboboxOption[]>(() =>
   props.employees.map((emp) => ({
@@ -51,25 +54,36 @@ const employeeOptions = computed<ComboboxOption[]>(() =>
 )
 
 const subjectOptions = computed<ComboboxOption[]>(() =>
-  props.subjects.map((sub) => ({
+  (locked.value ? [locked.value.subject] : props.subjects).map((sub) => ({
     value: sub.id,
     label: sub.code ? `${sub.name} (${sub.code})` : sub.name,
   })),
 )
 
 const classroomOptions = computed<ComboboxOption[]>(() =>
-  props.classrooms.map((cls) => ({
+  (locked.value ? [locked.value.classroom] : props.classrooms).map((cls) => ({
     value: cls.id,
     label: cls.code,
   })),
 )
 
-const semesterOptions = computed<ComboboxOption[]>(() =>
-  props.semesters.map((sem) => ({
+const semesterOptions = computed<ComboboxOption[]>(() => {
+  const item = locked.value
+  if (item) {
+    const semester = props.semesters.find((sem) => sem.id === item.semesterId)
+    const year = item.semester.academicYear.name
+    return [
+      {
+        value: item.semesterId,
+        label: semester ? `${semester.type.name} ${year}` : year,
+      },
+    ]
+  }
+  return props.semesters.map((sem) => ({
     value: sem.id,
     label: `${sem.type.name} ${sem.academicYear.name}`,
-  })),
-)
+  }))
+})
 
 const fallbackEmployeeLabel = computed(
   () => props.editData?.employee?.user?.profile.name ?? '',
@@ -111,9 +125,11 @@ function confirmSave() {
     :open="open"
     :title="isEditing ? 'Ubah Penugasan Mengajar' : 'Tambah Penugasan Mengajar'"
     :description="
-      isEditing
-        ? 'Perbarui informasi penugasan mengajar.'
-        : 'Masukkan informasi penugasan mengajar yang baru.'
+      locked
+        ? 'Untuk menjaga jadwal dan nilai siswa, buat penugasan baru jika kelas, mata pelajaran, atau semester berbeda.'
+        : isEditing
+          ? 'Perbarui informasi penugasan mengajar.'
+          : 'Masukkan informasi penugasan mengajar yang baru.'
     "
     submit-label="Simpan"
     submitting-label="Menyimpan..."
@@ -124,6 +140,7 @@ function confirmSave() {
   >
     <TeachingAssignmentFormFields
       :is-editing="isEditing"
+      :scope-locked="Boolean(locked)"
       :can-read-employees="canReadEmployees"
       :fallback-employee-label="fallbackEmployeeLabel"
       :employee-options="employeeOptions"

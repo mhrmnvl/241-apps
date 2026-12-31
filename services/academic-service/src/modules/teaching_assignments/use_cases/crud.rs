@@ -1,5 +1,6 @@
 use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
+use service_kit::time::today_jakarta;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -7,7 +8,6 @@ use crate::modules::teaching_assignments::domain::{
     CreateTeachingAssignmentInput, CreateTeachingAssignmentsResultDto, PagedTeachingAssignments,
     TeachingAssignmentDto, TeachingAssignmentEmployeeDto, TeachingAssignmentListFilter,
     UpdateTeachingAssignmentInput, ValidatedCreateTeachingAssignment,
-    ValidatedUpdateTeachingAssignment,
 };
 use crate::modules::teaching_assignments::repo::{TeachingAssignmentRow, commands, queries};
 use crate::modules::teaching_assignments::use_cases::teacher_search::find_teacher_ids;
@@ -75,32 +75,6 @@ async fn validate_create_refs(
     Ok(())
 }
 
-async fn validate_update_refs(
-    pool: &PgPool,
-    current: &TeachingAssignmentRow,
-    input: &ValidatedUpdateTeachingAssignment,
-) -> Result<(), AppError> {
-    if let Some(subject_id) = input.subject_id
-        && !queries::live_subject_exists(pool, subject_id).await?
-    {
-        return Err(AppError::bad_request("SUBJECT_NOT_FOUND"));
-    }
-    if input.classroom_id.is_some() || input.semester_id.is_some() {
-        let classroom_id = input.classroom_id.unwrap_or(current.classroom_id);
-        let semester_id = input.semester_id.unwrap_or(current.semester_id);
-        let classroom_year = queries::find_live_classroom_academic_year(pool, classroom_id)
-            .await?
-            .ok_or_else(|| AppError::bad_request("CLASSROOM_NOT_FOUND"))?;
-        let semester_year = queries::find_live_semester_academic_year(pool, semester_id)
-            .await?
-            .ok_or_else(|| AppError::bad_request("SEMESTER_NOT_FOUND"))?;
-        if classroom_year != semester_year {
-            return Err(AppError::bad_request("CLASSROOM_AND_SEMESTER_YEAR_DIFFER"));
-        }
-    }
-    Ok(())
-}
-
 pub(crate) async fn list_paged(
     state: &AcademicState,
     filter: &TeachingAssignmentListFilter,
@@ -118,6 +92,7 @@ pub(crate) async fn list_paged(
         resolved_semester,
         teacher_ids.as_deref(),
         page,
+        today_jakarta(&state.tz),
     )
     .await?;
     let items = enrich_many(state, rows).await?;
@@ -151,7 +126,7 @@ pub(crate) async fn get_by_id(
     state: &AcademicState,
     id: Uuid,
 ) -> Result<TeachingAssignmentDto, AppError> {
-    let row = queries::find_by_id(&state.pool, id)
+    let row = queries::find_by_id(&state.pool, id, today_jakarta(&state.tz))
         .await?
         .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     enrich_one(state, row).await
@@ -164,7 +139,9 @@ pub(crate) async fn create(
     let validated = input.validate()?;
     validate_create_refs(&state.pool, &validated).await?;
     let outcome = commands::create_batch_tx(&state.pool, &validated).await?;
-    let rows = queries::find_by_ids_ordered(&state.pool, &outcome.created_ids).await?;
+    let rows =
+        queries::find_by_ids_ordered(&state.pool, &outcome.created_ids, today_jakarta(&state.tz))
+            .await?;
     let created = enrich_many(state, rows).await?;
     Ok(CreateTeachingAssignmentsResultDto {
         created,
@@ -178,28 +155,10 @@ pub(crate) async fn update(
     input: UpdateTeachingAssignmentInput,
 ) -> Result<TeachingAssignmentDto, AppError> {
     let validated = input.validate()?;
-    let current = queries::find_by_id(&state.pool, id)
-        .await?
-        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
-    validate_update_refs(&state.pool, &current, &validated).await?;
-    let emp = validated.employee_id.unwrap_or(current.employee_id);
-    let cls = validated.classroom_id.unwrap_or(current.classroom_id);
-    let subj = validated.subject_id.unwrap_or(current.subject_id);
-    let sem = validated.semester_id.unwrap_or(current.semester_id);
-    let changed = (emp, cls, subj, sem)
-        != (
-            current.employee_id,
-            current.classroom_id,
-            current.subject_id,
-            current.semester_id,
-        );
-    if changed && queries::has_duplicate(&state.pool, emp, cls, subj, sem, Some(id)).await? {
-        return Err(AppError::conflict("DUPLICATE_TEACHING_ASSIGNMENT"));
-    }
-    let row = commands::update(&state.pool, id, &validated).await?;
+    let row = commands::update(&state.pool, id, &validated, today_jakarta(&state.tz)).await?;
     enrich_one(state, row).await
 }
 
 pub(crate) async fn delete(state: &AcademicState, id: Uuid) -> Result<(), AppError> {
-    commands::soft_delete(&state.pool, id, service_kit::time::today_jakarta(&state.tz)).await
+    commands::soft_delete(&state.pool, id, today_jakarta(&state.tz)).await
 }

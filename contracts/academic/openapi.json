@@ -1070,6 +1070,35 @@
         ],
         "type": "object"
       },
+      "ApiResponse_AssignmentRemovalDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "removed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "removed"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_BatchScheduleResultDto": {
         "properties": {
           "data": {
@@ -2762,6 +2791,9 @@
         "properties": {
           "data": {
             "properties": {
+              "canChangeScope": {
+                "type": "boolean"
+              },
               "classroom": {
                 "$ref": "#/components/schemas/TeachingAssignmentClassroomRefDto"
               },
@@ -2811,6 +2843,7 @@
             },
             "required": [
               "id",
+              "canChangeScope",
               "employeeId",
               "subjectId",
               "classroomId",
@@ -4380,6 +4413,74 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_UnscheduledAssignmentDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "classroomCode": {
+                  "type": "string"
+                },
+                "classroomId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "hasOtherAssignment": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "semesterId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "subjectId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "subjectName": {
+                  "type": "string"
+                },
+                "teacherName": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "classroomId",
+                "subjectId",
+                "semesterId",
+                "teacherName",
+                "classroomCode",
+                "subjectName",
+                "version",
+                "hasOtherAssignment"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "AssignCurriculumInput": {
         "properties": {
           "academicYearId": {
@@ -4399,6 +4500,17 @@
           "gradeId",
           "academicYearId",
           "curriculumId"
+        ],
+        "type": "object"
+      },
+      "AssignmentRemovalDto": {
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
         ],
         "type": "object"
       },
@@ -7542,6 +7654,9 @@
           "data": {
             "items": {
               "properties": {
+                "canChangeScope": {
+                  "type": "boolean"
+                },
                 "classroom": {
                   "$ref": "#/components/schemas/TeachingAssignmentClassroomRefDto"
                 },
@@ -7591,6 +7706,7 @@
               },
               "required": [
                 "id",
+                "canChangeScope",
                 "employeeId",
                 "subjectId",
                 "classroomId",
@@ -7741,6 +7857,31 @@
         },
         "required": [
           "queries"
+        ],
+        "type": "object"
+      },
+      "RemoveEmptyAssignmentRequest": {
+        "properties": {
+          "classroomId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "hasOtherAssignment": {
+            "type": "boolean"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "version",
+          "hasOtherAssignment"
         ],
         "type": "object"
       },
@@ -9164,6 +9305,9 @@
       },
       "TeachingAssignmentDto": {
         "properties": {
+          "canChangeScope": {
+            "type": "boolean"
+          },
           "classroom": {
             "$ref": "#/components/schemas/TeachingAssignmentClassroomRefDto"
           },
@@ -9213,6 +9357,7 @@
         },
         "required": [
           "id",
+          "canChangeScope",
           "employeeId",
           "subjectId",
           "classroomId",
@@ -9517,6 +9662,53 @@
           "subjectName",
           "classroomCode",
           "classroomGradeName"
+        ],
+        "type": "object"
+      },
+      "UnscheduledAssignmentDto": {
+        "properties": {
+          "classroomCode": {
+            "type": "string"
+          },
+          "classroomId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "hasOtherAssignment": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "subjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "classroomId",
+          "subjectId",
+          "semesterId",
+          "teacherName",
+          "classroomCode",
+          "subjectName",
+          "version",
+          "hasOtherAssignment"
         ],
         "type": "object"
       },
@@ -22167,6 +22359,50 @@
         ]
       }
     },
+    "/teaching-assignments/unscheduled": {
+      "get": {
+        "operationId": "handle_list_unscheduled_assignments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_UnscheduledAssignmentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
+        "tags": [
+          "Teaching Assignments Internal"
+        ]
+      }
+    },
     "/teaching-assignments/{id}": {
       "delete": {
         "operationId": "handle_delete_teaching_assignment",
@@ -22352,6 +22588,63 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
+        "tags": [
+          "Teaching Assignments Internal"
+        ]
+      }
+    },
+    "/teaching-assignments/{id}/remove-empty": {
+      "post": {
+        "operationId": "handle_remove_empty_assignment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveEmptyAssignmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AssignmentRemovalDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
           }
         },
         "security": [

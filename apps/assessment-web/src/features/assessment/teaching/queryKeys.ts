@@ -4,6 +4,8 @@ export const teachingQueryKeys = {
     [...teachingQueryKeys.all, 'mine', semesterId] as const,
   directory: (semesterId: string | null) =>
     [...teachingQueryKeys.all, 'directory', semesterId] as const,
+  empty: (semesterId: string | null) =>
+    [...teachingQueryKeys.all, 'empty', semesterId] as const,
   items: (teachingAssignmentId: string) =>
     [...teachingQueryKeys.all, 'items', teachingAssignmentId] as const,
   weights: (teachingAssignmentId: string) =>

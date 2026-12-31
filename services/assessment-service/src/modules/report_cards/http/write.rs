@@ -95,7 +95,8 @@ pub(crate) async fn handle_update(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ReportCardDto>),
-        (status = 404)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_toggle_publish(
@@ -116,6 +117,7 @@ pub(crate) async fn handle_toggle_publish(
     request_body = BulkClassroomReportCardRequest,
     responses(
         (status = 201, body = ApiResponse<PublishClassReportCardDto>),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_publish_bulk(

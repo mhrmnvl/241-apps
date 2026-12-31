@@ -15,6 +15,15 @@ export const teachingRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/assessment/empty-teaching-assignments',
+    name: 'empty-teaching-assignments',
+    component: () => import('./views/EmptyTeachingAssignmentsView.vue'),
+    meta: {
+      title: 'Penugasan Kosong',
+      requiredPermission: 'teaching-assignments.delete',
+    },
+  },
+  {
     path: '/teaching/:teachingAssignmentId',
     name: 'teaching-class',
     component: () => import('./views/TeachingClassView.vue'),

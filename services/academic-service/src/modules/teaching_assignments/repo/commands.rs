@@ -2,7 +2,7 @@ use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use super::{TeachingAssignmentRow, queries};
+use super::{TeachingAssignmentRow, queries, scope};
 use crate::modules::teaching_assignments::domain::{
     SKIP_ALREADY_ASSIGNED, SkippedClassroomDto, ValidatedCreateTeachingAssignment,
     ValidatedUpdateTeachingAssignment,
@@ -13,36 +13,6 @@ pub(crate) struct MultiCreateOutcome {
     pub skipped: Vec<SkippedClassroomDto>,
 }
 
-async fn find_matching_id(
-    tx: &mut Transaction<'_, Postgres>,
-    employee_id: Uuid,
-    classroom_id: Uuid,
-    subject_id: Uuid,
-    semester_id: Uuid,
-    deleted: bool,
-) -> Result<Option<Uuid>, AppError> {
-    let sql = if deleted {
-        "SELECT id FROM teaching_assignments
-         WHERE employee_id = $1 AND classroom_id = $2
-           AND subject_id = $3 AND semester_id = $4
-           AND deleted_at IS NOT NULL
-         ORDER BY deleted_at DESC, id ASC LIMIT 1"
-    } else {
-        "SELECT id FROM teaching_assignments
-         WHERE employee_id = $1 AND classroom_id = $2
-           AND subject_id = $3 AND semester_id = $4
-           AND deleted_at IS NULL LIMIT 1"
-    };
-    let id: Option<Uuid> = sqlx::query_scalar(sql)
-        .bind(employee_id)
-        .bind(classroom_id)
-        .bind(subject_id)
-        .bind(semester_id)
-        .fetch_optional(&mut **tx)
-        .await?;
-    Ok(id)
-}
-
 async fn upsert_single_classroom(
     tx: &mut Transaction<'_, Postgres>,
     employee_id: Uuid,
@@ -50,29 +20,32 @@ async fn upsert_single_classroom(
     subject_id: Uuid,
     semester_id: Uuid,
 ) -> Result<Option<Uuid>, AppError> {
-    if find_matching_id(
-        tx,
-        employee_id,
-        classroom_id,
-        subject_id,
-        semester_id,
-        false,
+    let latest: Option<(Uuid, bool, bool)> = sqlx::query_as(
+        "SELECT id, deleted_at IS NULL, removed_empty_at IS NOT NULL
+         FROM teaching_assignments
+         WHERE employee_id = $1 AND classroom_id = $2
+           AND subject_id = $3 AND semester_id = $4
+         ORDER BY deleted_at DESC NULLS FIRST, id ASC LIMIT 1 FOR UPDATE",
     )
-    .await?
-    .is_some()
-    {
-        return Ok(None);
-    }
-    if let Some(soft_id) =
-        find_matching_id(tx, employee_id, classroom_id, subject_id, semester_id, true).await?
-    {
-        sqlx::query(
-            "UPDATE teaching_assignments SET deleted_at = NULL, passing_score = NULL WHERE id = $1",
-        )
-        .bind(soft_id)
-        .execute(&mut **tx)
-        .await?;
-        return Ok(Some(soft_id));
+    .bind(employee_id)
+    .bind(classroom_id)
+    .bind(subject_id)
+    .bind(semester_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    if let Some((id, active, removed_empty)) = latest {
+        if active {
+            return Ok(None);
+        }
+        if !removed_empty {
+            sqlx::query(
+                "UPDATE teaching_assignments SET deleted_at = NULL, passing_score = NULL WHERE id = $1",
+            )
+            .bind(id)
+            .execute(&mut **tx)
+            .await?;
+            return Ok(Some(id));
+        }
     }
     let new_id: Uuid = sqlx::query_scalar(
         "INSERT INTO teaching_assignments (employee_id, classroom_id, subject_id, semester_id)
@@ -127,16 +100,18 @@ pub(crate) async fn update(
     pool: &PgPool,
     id: Uuid,
     input: &ValidatedUpdateTeachingAssignment,
+    today: jiff::civil::Date,
 ) -> Result<TeachingAssignmentRow, AppError> {
-    let updated: Option<Uuid> = sqlx::query_scalar(
+    let mut tx = pool.begin().await?;
+    scope::check_change(&mut tx, id, today, Some(input)).await?;
+    sqlx::query(
         "UPDATE teaching_assignments
          SET employee_id = COALESCE($2, employee_id),
              classroom_id = COALESCE($3, classroom_id),
              subject_id = COALESCE($4, subject_id),
              semester_id = COALESCE($5, semester_id),
              passing_score = CASE WHEN $6 THEN $7 ELSE passing_score END
-         WHERE id = $1 AND deleted_at IS NULL
-         RETURNING id",
+         WHERE id = $1",
     )
     .bind(id)
     .bind(input.employee_id)
@@ -145,12 +120,20 @@ pub(crate) async fn update(
     .bind(input.semester_id)
     .bind(input.passing_score.is_changed())
     .bind(input.passing_score.value().copied())
-    .fetch_optional(pool)
-    .await?;
-    let updated_id = updated.ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
-    queries::find_by_id(pool, updated_id)
+    .execute(&mut *tx)
+    .await
+    .map_err(|error| {
+        if service_kit::sql::is_unique_violation(&error) {
+            AppError::conflict("DUPLICATE_TEACHING_ASSIGNMENT")
+        } else {
+            AppError::from(error)
+        }
+    })?;
+    let row = queries::find_by_id(&mut *tx, id, today)
         .await?
-        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
+    tx.commit().await?;
+    Ok(row)
 }
 
 pub(crate) async fn soft_delete(
@@ -158,33 +141,8 @@ pub(crate) async fn soft_delete(
     id: Uuid,
     today: jiff::civil::Date,
 ) -> Result<(), AppError> {
-    use jiff_sqlx::ToSqlx;
     let mut tx = pool.begin().await?;
-    let upcoming: bool = sqlx::query_scalar(
-        "SELECT NOT s.is_active AND s.deleted_at IS NULL AND s.start_date IS NOT NULL AND s.start_date > $2
-         FROM teaching_assignments ta JOIN semesters s ON s.id=ta.semester_id
-         WHERE ta.id = $1 AND ta.deleted_at IS NULL FOR UPDATE OF ta FOR SHARE OF s",
-    )
-    .bind(id)
-    .bind(today.to_sqlx())
-    .fetch_optional(&mut *tx)
-    .await?
-    .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
-    let dependent: Option<String> = sqlx::query_scalar(
-        "SELECT CASE
-            WHEN EXISTS (SELECT 1 FROM schedules WHERE teaching_assignment_id=$1 AND deleted_at IS NULL) THEN 'SCHEDULES'
-            WHEN NOT $2 THEN 'POSSIBLE_SCORES'
-         END",
-    )
-    .bind(id)
-    .bind(upcoming)
-    .fetch_one(&mut *tx)
-    .await?;
-    if let Some(reason) = dependent {
-        return Err(
-            AppError::conflict("TEACHING_ASSIGNMENT_NOT_DELETABLE").with("dependent", &reason)
-        );
-    }
+    scope::check_change(&mut tx, id, today, None).await?;
     sqlx::query("UPDATE teaching_assignments SET deleted_at=now() WHERE id=$1")
         .bind(id)
         .execute(&mut *tx)

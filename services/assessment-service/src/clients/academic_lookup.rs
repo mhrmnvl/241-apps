@@ -7,7 +7,7 @@ pub use service_clients::academic::{
     ExtracurricularRoster, HomeroomSupervisor, LessonScope, PassingScoreQuery,
     ResolvedPassingScore, ScheduleRef, SemesterContext, SemesterTypeCode, StudentAchievement,
     SubjectPlacementRef, SupervisedClassroom, TeachingAssignmentDetail, TeachingLoad,
-    TimetableLesson,
+    TimetableLesson, UnscheduledAssignment,
 };
 
 #[async_trait]
@@ -17,6 +17,19 @@ pub trait AcademicLookupPort: Send + Sync {
         &self,
         queries: &[PassingScoreQuery],
     ) -> Result<Vec<ResolvedPassingScore>, AppError>;
+    async fn semesters_for_cleanup(&self) -> Result<Vec<SemesterContext>, AppError>;
+    async fn unscheduled_assignments(
+        &self,
+        semester_id: Uuid,
+    ) -> Result<Vec<UnscheduledAssignment>, AppError>;
+    async fn remove_empty_assignment(
+        &self,
+        id: Uuid,
+        classroom_id: Uuid,
+        semester_id: Uuid,
+        version: &str,
+        has_other_assignment: bool,
+    ) -> Result<bool, AppError>;
     async fn teaching_assignment_exists(&self, id: Uuid) -> Result<bool, AppError>;
     async fn teaching_assignment_belongs_to(
         &self,

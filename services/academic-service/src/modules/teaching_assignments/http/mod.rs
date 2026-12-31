@@ -7,12 +7,12 @@ use axum::routing::{get, post};
 use utoipa::OpenApi;
 
 use crate::modules::teaching_assignments::domain::{
-    CreateTeachingAssignmentInput, CreateTeachingAssignmentsResultDto, SkippedClassroomDto,
-    TeachingAssignmentAcademicYearRefDto, TeachingAssignmentClassroomRefDto,
-    TeachingAssignmentDetailDto, TeachingAssignmentDto, TeachingAssignmentEmployeeDto,
-    TeachingAssignmentExistsDto, TeachingAssignmentGradeRefDto, TeachingAssignmentRefDto,
-    TeachingAssignmentSemesterRefDto, TeachingAssignmentSubjectRefDto, TeachingLoadDto,
-    UpdateTeachingAssignmentInput,
+    AssignmentRemovalDto, CreateTeachingAssignmentInput, CreateTeachingAssignmentsResultDto,
+    RemoveEmptyAssignmentRequest, SkippedClassroomDto, TeachingAssignmentAcademicYearRefDto,
+    TeachingAssignmentClassroomRefDto, TeachingAssignmentDetailDto, TeachingAssignmentDto,
+    TeachingAssignmentEmployeeDto, TeachingAssignmentExistsDto, TeachingAssignmentGradeRefDto,
+    TeachingAssignmentRefDto, TeachingAssignmentSemesterRefDto, TeachingAssignmentSubjectRefDto,
+    TeachingLoadDto, UnscheduledAssignmentDto, UpdateTeachingAssignmentInput,
 };
 use crate::modules::teaching_assignments::http::dto::TeachingAssignmentIdsRequest;
 use crate::shared::person_refs::{UserProfileNameDto, UserRefDto};
@@ -34,6 +34,8 @@ use crate::state::AcademicState;
         internal::handle_employee_ids,
         internal::handle_load,
         internal::handle_exists,
+        internal::handle_list_unscheduled_assignments,
+        internal::handle_remove_empty_assignment,
     ),
     components(schemas(
         UserProfileNameDto,
@@ -54,6 +56,9 @@ use crate::state::AcademicState;
         TeachingAssignmentRefDto,
         TeachingLoadDto,
         TeachingAssignmentExistsDto,
+        UnscheduledAssignmentDto,
+        RemoveEmptyAssignmentRequest,
+        AssignmentRemovalDto,
     ))
 )]
 pub(crate) struct TeachingAssignmentsApi;
@@ -87,6 +92,14 @@ pub(crate) fn router() -> Router<AcademicState> {
             get(internal::handle_employee_ids),
         )
         .route("/teaching-assignments/load", get(internal::handle_load))
+        .route(
+            "/teaching-assignments/unscheduled",
+            get(internal::handle_list_unscheduled_assignments),
+        )
+        .route(
+            "/teaching-assignments/{id}/remove-empty",
+            post(internal::handle_remove_empty_assignment),
+        )
         .route(
             "/teaching-assignments/{id}/exists",
             get(internal::handle_exists),

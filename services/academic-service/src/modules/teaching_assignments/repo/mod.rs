@@ -1,6 +1,8 @@
 pub(crate) mod commands;
+pub(crate) mod empty_assignments;
 pub(crate) mod internal_queries;
 pub(crate) mod queries;
+mod scope;
 
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -12,8 +14,7 @@ use crate::modules::teaching_assignments::domain::{
     TeachingAssignmentSubjectRefDto,
 };
 
-pub(super) const TEACHING_ASSIGNMENT_SELECT: &str = "
-    SELECT
+pub(super) const TEACHING_ASSIGNMENT_COLUMNS: &str = "
         ta.id, ta.employee_id, ta.subject_id, ta.classroom_id, ta.semester_id, ta.passing_score,
         subj.code AS subj_code, subj.name AS subj_name,
         c.code AS c_code, c.name AS c_name, c.grade_id AS c_grade_id,
@@ -49,8 +50,13 @@ pub(super) const DETAIL_SELECT: &str = "
 ";
 
 #[derive(FromRow)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The query projects independent grade, semester, year, and assignment flags"
+)]
 pub(crate) struct TeachingAssignmentRow {
     pub id: Uuid,
+    pub can_change_scope: bool,
     pub employee_id: Uuid,
     pub subject_id: Uuid,
     pub classroom_id: Uuid,
@@ -84,6 +90,7 @@ impl TeachingAssignmentRow {
     ) -> TeachingAssignmentDto {
         TeachingAssignmentDto {
             id: self.id,
+            can_change_scope: self.can_change_scope,
             employee_id: self.employee_id,
             subject_id: self.subject_id,
             classroom_id: self.classroom_id,

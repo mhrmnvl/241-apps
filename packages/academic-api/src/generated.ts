@@ -2546,6 +2546,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teaching-assignments/{id}/remove-empty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_remove_empty_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teaching-assignments/by-classroom": {
         parameters: {
             query?: never;
@@ -2650,6 +2666,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_list_my_teaching_assignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teaching-assignments/unscheduled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_unscheduled_assignments"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3220,6 +3252,14 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_AssignmentRemovalDto: {
+            data: {
+                removed: boolean;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_BatchScheduleResultDto: {
             data: {
                 /** Format: int64 */
@@ -3679,6 +3719,7 @@ export interface components {
         };
         ApiResponse_TeachingAssignmentDto: {
             data: {
+                canChangeScope: boolean;
                 classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
                 /** Format: uuid */
                 classroomId: string;
@@ -4126,6 +4167,26 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_UnscheduledAssignmentDto: {
+            data: {
+                classroomCode: string;
+                /** Format: uuid */
+                classroomId: string;
+                hasOtherAssignment: boolean;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                semesterId: string;
+                /** Format: uuid */
+                subjectId: string;
+                subjectName: string;
+                teacherName: string;
+                version: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         AssignCurriculumInput: {
             /** Format: uuid */
             academicYearId: string;
@@ -4133,6 +4194,9 @@ export interface components {
             curriculumId: string;
             /** Format: uuid */
             gradeId: string;
+        };
+        AssignmentRemovalDto: {
+            removed: boolean;
         };
         BatchScheduleLessonInput: {
             /** Format: uuid */
@@ -5009,6 +5073,7 @@ export interface components {
         };
         PaginatedResponse_TeachingAssignmentDto: {
             data: {
+                canChangeScope: boolean;
                 classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
                 /** Format: uuid */
                 classroomId: string;
@@ -5067,6 +5132,14 @@ export interface components {
         };
         PassingScoresRequest: {
             queries: components["schemas"]["PassingScoreQuery"][];
+        };
+        RemoveEmptyAssignmentRequest: {
+            /** Format: uuid */
+            classroomId: string;
+            hasOtherAssignment: boolean;
+            /** Format: uuid */
+            semesterId: string;
+            version: string;
         };
         ResolvedPassingScoreDto: {
             /** Format: uuid */
@@ -5474,6 +5547,7 @@ export interface components {
             subjectName: string;
         };
         TeachingAssignmentDto: {
+            canChangeScope: boolean;
             classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
             /** Format: uuid */
             classroomId: string;
@@ -5577,6 +5651,21 @@ export interface components {
             room?: string | null;
             startTime: string;
             subjectName: string;
+        };
+        UnscheduledAssignmentDto: {
+            classroomCode: string;
+            /** Format: uuid */
+            classroomId: string;
+            hasOtherAssignment: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            semesterId: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName: string;
+            teacherName: string;
+            version: string;
         };
         UpdateAcademicCalendarInput: {
             /** Format: uuid */
@@ -12350,6 +12439,35 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
+    handle_remove_empty_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveEmptyAssignmentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AssignmentRemovalDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
     handle_by_classroom: {
         parameters: {
             query: {
@@ -12526,6 +12644,30 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    handle_list_unscheduled_assignments: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_UnscheduledAssignmentDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             503: components["responses"]["Unavailable"];
         };
     };

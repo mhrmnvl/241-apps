@@ -64,6 +64,14 @@ pub(crate) async fn publish_class(
     classroom_id: Uuid,
     semester_id: Uuid,
 ) -> Result<PublishClassReportCardDto, AppError> {
+    commands_publish::ensure_publishable(
+        &state.pool,
+        ClassKey {
+            classroom_id,
+            semester_id,
+        },
+    )
+    .await?;
     let enrollments = state
         .enrollments
         .list_by_classroom(

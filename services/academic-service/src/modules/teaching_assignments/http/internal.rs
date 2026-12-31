@@ -8,10 +8,12 @@ use uuid::Uuid;
 use super::dto::{
     AcademicYearEmployeeIdsQuery, ClassroomSemesterQuery, EmployeeSemesterQuery,
     FindTeachingAssignmentQuery, TeachingAssignmentExistsQuery, TeachingAssignmentIdsRequest,
+    UnscheduledAssignmentsQuery,
 };
 use crate::modules::teaching_assignments::domain::{
-    TeachingAssignmentDetailDto, TeachingAssignmentExistsDto, TeachingAssignmentRefDto,
-    TeachingLoadDto,
+    AssignmentRemovalDto, RemoveEmptyAssignmentRequest, TeachingAssignmentDetailDto,
+    TeachingAssignmentExistsDto, TeachingAssignmentRefDto, TeachingLoadDto,
+    UnscheduledAssignmentDto,
 };
 use crate::modules::teaching_assignments::use_cases::internal;
 use crate::state::AcademicState;
@@ -164,5 +166,43 @@ pub(crate) async fn handle_exists(
 ) -> Result<ApiResponse<TeachingAssignmentExistsDto>, AppError> {
     Ok(ApiResponse::ok(
         internal::exists(&state.pool, id, query.employee_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/teaching-assignments/unscheduled",
+    tag = "Teaching Assignments Internal",
+    params(UnscheduledAssignmentsQuery),
+    security(("provisioningToken" = [])),
+    responses((status = 200, body = ApiResponse<Vec<UnscheduledAssignmentDto>>), (status = 503))
+)]
+pub(crate) async fn handle_list_unscheduled_assignments(
+    _token: ProvisioningToken,
+    State(state): State<AcademicState>,
+    Query(query): Query<UnscheduledAssignmentsQuery>,
+) -> Result<ApiResponse<Vec<UnscheduledAssignmentDto>>, AppError> {
+    Ok(ApiResponse::ok(
+        internal::list_unscheduled(&state, query.semester_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/teaching-assignments/{id}/remove-empty",
+    tag = "Teaching Assignments Internal",
+    params(("id" = Uuid, Path)),
+    request_body = RemoveEmptyAssignmentRequest,
+    security(("provisioningToken" = [])),
+    responses((status = 200, body = ApiResponse<AssignmentRemovalDto>))
+)]
+pub(crate) async fn handle_remove_empty_assignment(
+    _token: ProvisioningToken,
+    State(state): State<AcademicState>,
+    Path(id): Path<Uuid>,
+    Json(input): Json<RemoveEmptyAssignmentRequest>,
+) -> Result<ApiResponse<AssignmentRemovalDto>, AppError> {
+    Ok(ApiResponse::ok(
+        internal::remove_empty(&state.pool, id, &input).await?,
     ))
 }

@@ -1,5 +1,11 @@
 {
   "ACTIVITY_OWNER_ONLY": "Hanya pembuat kegiatan yang dapat mengubah atau menghapusnya.",
+  "ASSIGNMENT_CLOSED": "Penugasan ini sedang dihapus atau sudah dihapus. Muat ulang halaman sebelum mengisi nilai.",
+  "ASSIGNMENT_NOT_EMPTY": "Penugasan sudah memiliki riwayat penilaian dan tidak dapat dihapus.",
+  "ASSIGNMENT_REMOVAL_PENDING": "Penghapusan belum dapat dipastikan. Tekan Hapus lagi di Penugasan Kosong untuk menyelesaikannya.",
+  "ASSIGNMENT_REMOVAL_REFUSED": "Penugasan sudah berubah atau memiliki jadwal. Muat ulang daftar dan periksa kembali.",
+  "CLASS_REMOVAL_PENDING": "Rapor belum bisa diterbitkan. Selesaikan penghapusan di menu Penugasan Kosong pada aplikasi Penilaian.",
+  "ASSIGNMENT_ROSTER_INCOMPLETE": "Daftar siswa terlalu panjang untuk diperiksa. Hubungi pengelola sebelum menghapus penugasan.",
   "ASSESSMENTS_NOT_SENDABLE": "Penilaian tidak dapat dikirim ke template ini: {names}.",
   "ASSESSMENT_NAME_REQUIRED": "Nama penilaian wajib diisi.",
   "ASSESSMENT_NAME_TAKEN": "Nama penilaian sudah dipakai di kelas dan mapel ini.",

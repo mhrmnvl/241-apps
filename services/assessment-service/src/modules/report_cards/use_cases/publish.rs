@@ -35,14 +35,15 @@ async fn publish_draft(
     id: Uuid,
     enrollment_id: Uuid,
 ) -> Result<ReportCardDto, AppError> {
+    let class = find_class(state, enrollment_id)
+        .await?
+        .ok_or_else(not_found)?;
+    commands_publish::ensure_publishable(&state.pool, class).await?;
     let regenerated =
         generate_report_card(state, enrollment_id, &PatchField::Unchanged, false).await?;
     if regenerated.total_average.is_none() {
         return Err(AppError::bad_request("REPORT_CARD_AVERAGE_MISSING"));
     }
-    let class = find_class(state, enrollment_id)
-        .await?
-        .ok_or_else(not_found)?;
     let snapshot = build_frozen_snapshots(
         state,
         class.classroom_id,
