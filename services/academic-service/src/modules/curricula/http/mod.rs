@@ -9,10 +9,12 @@ use utoipa::OpenApi;
 
 use crate::modules::curricula::domain::{
     BulkCreateCurriculumSubjectsInput, BulkCreateCurriculumSubjectsResultDto,
+    BulkUpdateCurriculumSubjectsRequest, BulkUpdateCurriculumSubjectsResultDto,
     CreateCurriculumInput, CreateCurriculumSubjectInput, CurriculumAcademicYearRefDto,
-    CurriculumCountDto, CurriculumDetailDto, CurriculumDto, CurriculumRefDto, CurriculumSubjectDto,
-    CurriculumSubjectRefDto, CurriculumSubjectSummaryDto, PassingScoreQuery,
-    ResolvedPassingScoreDto, UpdateCurriculumInput, UpdateCurriculumSubjectInput,
+    CurriculumCountDto, CurriculumDetailDto, CurriculumDto, CurriculumRefDto,
+    CurriculumSubjectChange, CurriculumSubjectDto, CurriculumSubjectRefDto,
+    CurriculumSubjectSummaryDto, PassingScoreQuery, ResolvedPassingScoreDto, UpdateCurriculumInput,
+    UpdateCurriculumSubjectInput,
 };
 use crate::modules::curricula::http::dto::PassingScoresRequest;
 use crate::state::AcademicState;
@@ -29,6 +31,7 @@ use crate::state::AcademicState;
         subjects::handle_get_curriculum_subject,
         subjects::handle_create_curriculum_subject,
         subjects::handle_bulk_create_curriculum_subjects,
+        subjects::handle_bulk_update_curriculum_subjects,
         subjects::handle_update_curriculum_subject,
         subjects::handle_delete_curriculum_subject,
         internal::handle_passing_scores,
@@ -48,6 +51,9 @@ use crate::state::AcademicState;
         UpdateCurriculumSubjectInput,
         BulkCreateCurriculumSubjectsInput,
         BulkCreateCurriculumSubjectsResultDto,
+        BulkUpdateCurriculumSubjectsRequest,
+        BulkUpdateCurriculumSubjectsResultDto,
+        CurriculumSubjectChange,
         PassingScoreQuery,
         PassingScoresRequest,
         ResolvedPassingScoreDto,
@@ -74,7 +80,8 @@ pub(crate) fn router() -> Router<AcademicState> {
         )
         .route(
             "/curriculum-subjects/bulk",
-            post(subjects::handle_bulk_create_curriculum_subjects),
+            post(subjects::handle_bulk_create_curriculum_subjects)
+                .patch(subjects::handle_bulk_update_curriculum_subjects),
         )
         .route(
             "/curriculum-subjects/passing-scores",

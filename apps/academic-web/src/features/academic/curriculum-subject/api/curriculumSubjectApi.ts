@@ -2,10 +2,11 @@ import { academicClient, unwrap, unwrapPage } from '@/shared/api/clients'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type {
   BulkCreateCurriculumSubjectsResult,
+  BulkUpdateCurriculumSubjectsResult,
   CreateCurriculumSubjectPayload,
   CurriculumSubject,
+  CurriculumSubjectChange,
   SubjectOption,
-  UpdateCurriculumSubjectPayload,
 } from '../types'
 
 export const curriculumSubjectApi = {
@@ -36,15 +37,11 @@ export const curriculumSubjectApi = {
       }),
     ),
 
-  update: (
-    id: string,
-    body: UpdateCurriculumSubjectPayload,
-  ): Promise<CurriculumSubject> =>
-    unwrap<CurriculumSubject>(
-      academicClient.PATCH('/curriculum-subjects/{id}', {
-        params: { path: { id } },
-        body,
-      }),
+  bulkUpdate: (
+    items: CurriculumSubjectChange[],
+  ): Promise<BulkUpdateCurriculumSubjectsResult> =>
+    unwrap<BulkUpdateCurriculumSubjectsResult>(
+      academicClient.PATCH('/curriculum-subjects/bulk', { body: { items } }),
     ),
 
   remove: (id: string): Promise<void> =>

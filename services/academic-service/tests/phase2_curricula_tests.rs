@@ -804,8 +804,7 @@ async fn passing_scores_internal_resolves_grade_year_subject_triples(pool: PgPoo
 
 #[test]
 fn openapi_registers_curricula_and_curriculum_subjects_operations() {
-    let mut doc = utoipa::openapi::OpenApiBuilder::new().build();
-    academic_service::modules::merge_openapi(&mut doc);
+    let doc = academic_service::openapi::build_openapi_document();
     let count_for = |prefix: &str| -> usize {
         doc.paths
             .paths
@@ -820,12 +819,17 @@ fn openapi_registers_curricula_and_curriculum_subjects_operations() {
             .sum()
     };
     assert_eq!(count_for("/curricula"), 5);
-    assert_eq!(count_for("/curriculum-subjects"), 7);
     assert!(doc.paths.paths.contains_key("/curricula"));
     assert!(doc.paths.paths.contains_key("/curricula/{id}"));
     assert!(doc.paths.paths.contains_key("/curriculum-subjects"));
-    assert!(doc.paths.paths.contains_key("/curriculum-subjects/bulk"));
-    assert!(doc.paths.paths.contains_key("/curriculum-subjects/{id}"));
+    let bulk = &doc.paths.paths["/curriculum-subjects/bulk"];
+    assert!(bulk.post.is_some());
+    assert!(bulk.patch.as_ref().is_some_and(|operation| {
+        ["200", "403", "404", "409"]
+            .iter()
+            .all(|status| operation.responses.responses.contains_key(*status))
+    }));
+    assert!(doc.paths.paths["/curriculum-subjects/{id}"].patch.is_some());
     assert!(
         doc.paths
             .paths

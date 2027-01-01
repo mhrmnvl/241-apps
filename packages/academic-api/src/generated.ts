@@ -883,7 +883,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["handle_bulk_update_curriculum_subjects"];
         trace?: never;
     };
     "/curriculum-subjects/passing-scores": {
@@ -3281,6 +3281,15 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_BulkUpdateCurriculumSubjectsResultDto: {
+            data: {
+                /** Format: int64 */
+                updated: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_CalendarTypeDto: {
             data: {
                 /** Format: uuid */
@@ -4227,6 +4236,13 @@ export interface components {
         BulkDeleteAcademicCalendarsRequest: {
             ids: string[];
         };
+        BulkUpdateCurriculumSubjectsRequest: {
+            items: components["schemas"]["CurriculumSubjectChange"][];
+        };
+        BulkUpdateCurriculumSubjectsResultDto: {
+            /** Format: int64 */
+            updated: number;
+        };
         CalendarAcademicYearRefDto: {
             /** Format: uuid */
             id: string;
@@ -4638,6 +4654,14 @@ export interface components {
             id: string;
             isActive: boolean;
             name: string;
+        };
+        CurriculumSubjectChange: {
+            /** Format: int32 */
+            hoursPerWeek?: number | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            passingScore?: number | null;
         };
         CurriculumSubjectDto: {
             curriculum: components["schemas"]["CurriculumRefDto"];
@@ -8232,6 +8256,36 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_bulk_update_curriculum_subjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUpdateCurriculumSubjectsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BulkUpdateCurriculumSubjectsResultDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
         };

@@ -1168,6 +1168,37 @@
         ],
         "type": "object"
       },
+      "ApiResponse_BulkUpdateCurriculumSubjectsResultDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "updated": {
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "updated"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_CalendarTypeDto": {
         "properties": {
           "data": {
@@ -4618,6 +4649,33 @@
         ],
         "type": "object"
       },
+      "BulkUpdateCurriculumSubjectsRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CurriculumSubjectChange"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "BulkUpdateCurriculumSubjectsResultDto": {
+        "properties": {
+          "updated": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "type": "object"
+      },
       "CalendarAcademicYearRefDto": {
         "properties": {
           "id": {
@@ -6074,6 +6132,32 @@
           "academicYearId",
           "name",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "CurriculumSubjectChange": {
+        "properties": {
+          "hoursPerWeek": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "passingScore": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -14401,6 +14485,54 @@
       }
     },
     "/curriculum-subjects/bulk": {
+      "patch": {
+        "operationId": "handle_bulk_update_curriculum_subjects",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdateCurriculumSubjectsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BulkUpdateCurriculumSubjectsResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Curriculum Subjects"
+        ]
+      },
       "post": {
         "operationId": "handle_bulk_create_curriculum_subjects",
         "requestBody": {

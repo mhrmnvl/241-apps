@@ -8,7 +8,5 @@ export type {
   BulkCreateCurriculumSubjectsResult,
   CreateCurriculumSubjectPayload,
   CurriculumSubject,
-  CurriculumSubjectColumnActions,
   SubjectOption,
-  UpdateCurriculumSubjectPayload,
 } from './types'

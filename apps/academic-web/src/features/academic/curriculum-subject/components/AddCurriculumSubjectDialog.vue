@@ -30,6 +30,7 @@ const props = defineProps<{
   existingSubjectIds: string[]
   canReadSubjects: boolean
   loadingSubjects: boolean
+  passingScore?: number
   saving: boolean
 }>()
 
@@ -76,6 +77,11 @@ const headerCheckbox = computed<boolean | 'indeterminate'>(() => {
   return checkedCount > 0 ? 'indeterminate' : false
 })
 
+const defaultsText = computed(
+  () =>
+    `Masuk dengan 2 jam per minggu${props.passingScore === undefined ? '' : ` dan KKM ${props.passingScore}`}. Ubah langsung di tabel.`,
+)
+
 const saveLabel = computed(() => {
   if (props.saving) return 'Menyimpan...'
   return selectedList.value.length > 0
@@ -92,10 +98,6 @@ function toggleAll(checked: boolean) {
   for (const subject of filteredSubjects.value) next[subject.id] = checked
   selectedIds.value = next
 }
-
-function handleSave() {
-  if (selectedList.value.length > 0) emit('save', selectedList.value)
-}
 </script>
 
 <template>
@@ -107,9 +109,7 @@ function handleSave() {
     <DialogContent size="xl">
       <DialogHeader standard>
         <DialogTitle>Tambah Mata Pelajaran ke Kurikulum</DialogTitle>
-        <DialogDescription>
-          Pilih mata pelajaran yang akan didaftarkan ke kurikulum ini.
-        </DialogDescription>
+        <DialogDescription>{{ defaultsText }}</DialogDescription>
       </DialogHeader>
 
       <DialogBody class="flex min-h-0 flex-1 flex-col gap-3">
@@ -222,7 +222,7 @@ function handleSave() {
         <Button
           type="button"
           :disabled="selectedList.length === 0 || saving || !canReadSubjects"
-          @click="handleSave"
+          @click="emit('save', selectedList)"
         >
           <Loader2
             v-if="saving"

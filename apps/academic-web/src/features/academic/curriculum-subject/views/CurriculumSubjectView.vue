@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import {
   DataTable,
   DataTableEmpty,
@@ -14,10 +15,9 @@ import {
 import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import AddCurriculumSubjectDialog from '../components/AddCurriculumSubjectDialog.vue'
-import CurriculumSubjectFormDialog from '../components/CurriculumSubjectFormDialog.vue'
 import { createCurriculumSubjectColumns } from '../components/curriculumSubjectColumns'
 import { useCurriculumSubjects } from '../composables/useCurriculumSubjects'
-import type { CurriculumSubjectFormValues } from '../schemas/curriculumSubjectSchema'
+import { useCurriculumSubjectDraft } from '../composables/useCurriculumSubjectDraft'
 import type { CurriculumSubject } from '../types'
 
 const route = useRoute()
@@ -28,9 +28,6 @@ const curriculumId = computed(() =>
   typeof route.params.id === 'string' ? route.params.id : '',
 )
 const isAddDialogOpen = ref(false)
-const isEditDialogOpen = ref(false)
-const editingItem = ref<CurriculumSubject | null>(null)
-const formError = ref<string | null>(null)
 
 const {
   items,
@@ -44,10 +41,13 @@ const {
   isFetching,
   isSaving,
   refetch,
-  saveCurriculumSubject,
+  defaultPassingScore,
+  bulkUpdateCurriculumSubjects,
   bulkCreateCurriculumSubjects,
   deleteCurriculumSubject,
 } = useCurriculumSubjects(curriculumId, isAddDialogOpen)
+const draft = useCurriculumSubjectDraft(items, bulkUpdateCurriculumSubjects)
+const changedCount = computed(() => draft.pending.value.rows.size)
 
 useBreadcrumbs(() => [
   { title: 'Akademik', href: '#' },
@@ -70,45 +70,22 @@ async function handleDelete(
 
 const tableColumns = computed(() =>
   createCurriculumSubjectColumns({
-    showActions:
-      can('curriculum-subjects.update') || can('curriculum-subjects.delete'),
-    canUpdate: can('curriculum-subjects.update'),
-    canDelete: can('curriculum-subjects.delete'),
-    onEdit: (item) => {
-      editingItem.value = item
-      formError.value = null
-      isEditDialogOpen.value = true
-    },
+    canUpdate: () => can('curriculum-subjects.update'),
+    hasDeletePermission: can('curriculum-subjects.delete'),
+    canDelete: () => changedCount.value === 0 && !draft.isSaving.value,
+    isSaving: () => draft.isSaving.value,
+    isChanged: (id) => draft.pending.value.rows.has(id),
+    draft: (id) => draft.drafts.get(id),
+    onEdit: draft.edit,
     onDelete: handleDelete,
   }),
 )
-
-async function handleSaveEdit(values: CurriculumSubjectFormValues) {
-  if (!editingItem.value) return
-  formError.value = null
-  try {
-    await saveCurriculumSubject(editingItem.value, values)
-    isEditDialogOpen.value = false
-  } catch (error: unknown) {
-    formError.value = readServiceError(
-      error,
-      'Gagal menyimpan mata pelajaran kurikulum.',
-    )
-  }
-}
 
 async function handleBulkSave(subjectIds: string[]) {
   if (await bulkCreateCurriculumSubjects(subjectIds)) {
     isAddDialogOpen.value = false
   }
 }
-
-watch(isEditDialogOpen, (open) => {
-  if (!open) {
-    editingItem.value = null
-    formError.value = null
-  }
-})
 </script>
 
 <template>
@@ -118,7 +95,11 @@ watch(isEditDialogOpen, (open) => {
     @back="void router.push('/academic/curriculum')"
   >
     <template
-      v-if="can('curriculum-subjects.create')"
+      v-if="
+        can('curriculum-subjects.create') &&
+        !changedCount &&
+        !draft.isSaving.value
+      "
       #actions
     >
       <Button
@@ -138,6 +119,14 @@ watch(isEditDialogOpen, (open) => {
       Kurikulum: {{ curriculumName }} ({{ curriculumAcademicYear }})
     </p>
 
+    <Alert
+      v-if="draft.error.value"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertDescription>{{ draft.error.value }}</AlertDescription>
+    </Alert>
+
     <ServiceUnavailable
       v-if="isError"
       subject="Mata pelajaran kurikulum"
@@ -149,6 +138,7 @@ watch(isEditDialogOpen, (open) => {
     <DataTable
       v-else
       mobile="cards"
+      hide-pagination
       :columns="tableColumns"
       :data="items"
       :is-loading="isLoading"
@@ -163,14 +153,35 @@ watch(isEditDialogOpen, (open) => {
       </template>
     </DataTable>
 
+    <template
+      v-if="changedCount"
+      #footer
+    >
+      <span
+        class="mr-auto text-sm text-muted-foreground"
+        role="status"
+        >{{ changedCount }} mapel diubah</span
+      >
+      <Button
+        type="button"
+        variant="outline"
+        :disabled="draft.isSaving.value"
+        @click="draft.cancel"
+      >
+        Batal
+      </Button>
+      <Button
+        type="button"
+        :disabled="draft.isSaving.value || draft.pending.value.invalid"
+        @click="void draft.save()"
+      >
+        {{ draft.isSaving.value ? 'Menyimpan...' : 'Simpan' }}
+      </Button>
+    </template>
+
     <template #dialogs>
-      <CurriculumSubjectFormDialog
-        v-if="can('curriculum-subjects.update')"
-        v-model:open="isEditDialogOpen"
-        :edit-data="editingItem"
-        :submitting="isSaving"
-        :error-message="formError"
-        @submit="handleSaveEdit"
+      <UnsavedChangesDialog
+        :has-changes="changedCount > 0 || draft.isSaving.value"
       />
 
       <AddCurriculumSubjectDialog
@@ -180,6 +191,7 @@ watch(isEditDialogOpen, (open) => {
         :existing-subject-ids="existingSubjectIds"
         :can-read-subjects="canReadSubjects"
         :loading-subjects="isLoadingSubjects"
+        :passing-score="defaultPassingScore"
         :saving="isSaving"
         @save="handleBulkSave"
       />

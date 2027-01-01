@@ -1,14 +1,19 @@
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import {
+  readFailure,
+  readServiceError,
+} from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { curriculumApi } from '@/features/academic/curriculum'
+import {
+  academicSettingApi,
+  ACADEMIC_SETTING_QUERY_KEY,
+} from '@/features/academic/academic-setting'
 import { curriculumSubjectApi } from '../api/curriculumSubjectApi'
-import { toCurriculumSubjectUpdatePayload } from '../schemas/curriculumSubjectSchema'
-import type { CurriculumSubjectFormValues } from '../schemas/curriculumSubjectSchema'
-import type { CurriculumSubject } from '../types'
+import type { CurriculumSubject, CurriculumSubjectChange } from '../types'
 import { queryKeys } from '@/shared/queryKeys'
 
 export const CURRICULUM_SUBJECTS_QUERY_KEY = [
@@ -31,11 +36,19 @@ export function useCurriculumSubjects(
   )
   const canReadSubjects = computed(() => can('subjects.read'))
 
+  const itemsKey = computed(() => [
+    ...CURRICULUM_SUBJECTS_QUERY_KEY,
+    curriculumId.value,
+  ])
+  const canReadSettings = computed(() => can('academic-settings.read'))
+  const settingsQuery = useQuery({
+    queryKey: ACADEMIC_SETTING_QUERY_KEY,
+    queryFn: academicSettingApi.getAcademicSetting,
+    enabled: computed(() => canReadSettings.value && loadSubjects.value),
+  })
+
   const itemsQuery = useQuery({
-    queryKey: computed(() => [
-      ...CURRICULUM_SUBJECTS_QUERY_KEY,
-      curriculumId.value,
-    ]),
+    queryKey: itemsKey,
     queryFn: () => curriculumSubjectApi.list(curriculumId.value),
     enabled: canRead,
   })
@@ -59,23 +72,38 @@ export function useCurriculumSubjects(
 
   function invalidate() {
     void queryClient.invalidateQueries({
-      queryKey: [...CURRICULUM_SUBJECTS_QUERY_KEY, curriculumId.value],
+      queryKey: itemsKey.value,
     })
   }
 
   const updateMutation = useMutation({
     mutationFn: ({
-      id,
-      values,
+      items,
     }: {
-      id: string
-      values: CurriculumSubjectFormValues
-    }) =>
-      curriculumSubjectApi.update(
-        id,
-        toCurriculumSubjectUpdatePayload(curriculumId.value, values),
-      ),
-    onSuccess: invalidate,
+      items: CurriculumSubjectChange[]
+      key: string[]
+    }) => curriculumSubjectApi.bulkUpdate(items),
+    onSuccess: async ({ updated }, { items, key }) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const changes = new Map(items.map((item) => [item.id, item]))
+      queryClient.setQueryData<CurriculumSubject[]>(key, (rows) =>
+        rows?.map((row) => {
+          const change = changes.get(row.id)
+          return change
+            ? {
+                ...row,
+                hoursPerWeek: change.hoursPerWeek ?? row.hoursPerWeek,
+                passingScore: change.passingScore ?? row.passingScore,
+              }
+            : row
+        }),
+      )
+      void queryClient.invalidateQueries({ queryKey: key })
+      toast.success(`${updated} mata pelajaran berhasil diperbarui.`)
+    },
+    onError: (_error, { key }) => {
+      void queryClient.invalidateQueries({ queryKey: key })
+    },
   })
 
   const bulkCreateMutation = useMutation({
@@ -93,14 +121,6 @@ export function useCurriculumSubjects(
     mutationFn: (id: string) => curriculumSubjectApi.remove(id),
     onSuccess: invalidate,
   })
-
-  async function saveCurriculumSubject(
-    editing: CurriculumSubject,
-    values: CurriculumSubjectFormValues,
-  ) {
-    await updateMutation.mutateAsync({ id: editing.id, values })
-    toast.success('Berhasil memperbarui mata pelajaran kurikulum.')
-  }
 
   async function bulkCreateCurriculumSubjects(
     subjectIds: string[],
@@ -140,6 +160,15 @@ export function useCurriculumSubjects(
     items: computed(() => itemsQuery.data.value ?? []),
     subjects: computed(() => subjectsQuery.data.value ?? []),
     canReadSubjects,
+    defaultPassingScore: computed(() => {
+      if (!canReadSettings.value) return undefined
+      if (
+        readFailure(settingsQuery.error.value).code ===
+        'ACADEMIC_SETTINGS_NOT_FOUND'
+      )
+        return 75
+      return settingsQuery.data.value?.defaultPassingScore
+    }),
     curriculumName: computed(() => curriculumQuery.data.value?.name ?? ''),
     curriculumAcademicYear: computed(
       () => curriculumQuery.data.value?.academicYear.name ?? '',
@@ -151,14 +180,15 @@ export function useCurriculumSubjects(
         canReadSubjects.value &&
         loadSubjects.value,
     ),
-    isError: computed(() => itemsQuery.isError.value),
+    isError: computed(() => itemsQuery.isLoadingError.value),
     isFetching: computed(() => itemsQuery.isFetching.value),
     isSaving: computed(
       () =>
         updateMutation.isPending.value || bulkCreateMutation.isPending.value,
     ),
     refetch: () => itemsQuery.refetch(),
-    saveCurriculumSubject,
+    bulkUpdateCurriculumSubjects: (items: CurriculumSubjectChange[]) =>
+      updateMutation.mutateAsync({ items, key: itemsKey.value }),
     bulkCreateCurriculumSubjects,
     deleteCurriculumSubject,
   }
