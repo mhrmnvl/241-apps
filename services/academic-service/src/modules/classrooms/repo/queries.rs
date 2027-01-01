@@ -77,21 +77,24 @@ pub(crate) async fn list_paged(
 pub(crate) async fn list_supervisors_for_classrooms(
     pool: &PgPool,
     classroom_ids: &[Uuid],
-    semester_id: Uuid,
 ) -> Result<Vec<SupervisorRow>, AppError> {
     if classroom_ids.is_empty() {
         return Ok(Vec::new());
     }
     let rows: Vec<SupervisorRow> = sqlx::query_as(
-        "SELECT DISTINCT ON (classroom_id) id, classroom_id, employee_id, semester_id
-         FROM classroom_supervisors
-         WHERE classroom_id = ANY($1)
-           AND semester_id = $2
-           AND deleted_at IS NULL
-         ORDER BY classroom_id, id ASC",
+        "SELECT DISTINCT ON (sv.classroom_id) sv.id, sv.classroom_id, sv.employee_id, sv.semester_id
+         FROM classrooms c
+         JOIN LATERAL (
+             SELECT s.id FROM semesters s JOIN semester_types st ON st.id = s.type_id
+             WHERE s.academic_year_id = c.academic_year_id
+               AND s.deleted_at IS NULL AND st.deleted_at IS NULL
+             ORDER BY s.is_active DESC, st.sequence ASC, s.id ASC LIMIT 1
+         ) term ON true
+         JOIN classroom_supervisors sv ON sv.classroom_id = c.id AND sv.semester_id = term.id
+         WHERE c.id = ANY($1) AND sv.deleted_at IS NULL
+         ORDER BY sv.classroom_id, sv.id ASC",
     )
     .bind(classroom_ids)
-    .bind(semester_id)
     .fetch_all(pool)
     .await?;
     Ok(rows)
@@ -153,36 +156,27 @@ pub(crate) async fn count_teaching_assignments(
     Ok(count)
 }
 
-pub(crate) async fn live_classroom_exists(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS(
-            SELECT 1
-            FROM classrooms c
-            JOIN academic_years ay ON ay.id = c.academic_year_id
-            WHERE c.id = $1
-              AND c.deleted_at IS NULL
-              AND ay.deleted_at IS NULL
-        )",
+pub(crate) async fn check_role_period(
+    conn: &mut sqlx::PgConnection,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+) -> Result<(), AppError> {
+    let (class_year, semester_year): (Option<Uuid>, Option<Uuid>) = sqlx::query_as(
+        "SELECT (SELECT c.academic_year_id FROM classrooms c
+                 JOIN academic_years y ON y.id = c.academic_year_id
+                 WHERE c.id = $1 AND c.deleted_at IS NULL AND y.deleted_at IS NULL FOR SHARE OF c),
+                (SELECT s.academic_year_id FROM semesters s
+                 JOIN academic_years y ON y.id = s.academic_year_id
+                 WHERE s.id = $2 AND s.deleted_at IS NULL AND y.deleted_at IS NULL FOR SHARE OF s)",
     )
-    .bind(id)
-    .fetch_one(pool)
+    .bind(classroom_id)
+    .bind(semester_id)
+    .fetch_one(conn)
     .await?;
-    Ok(exists)
-}
-
-pub(crate) async fn live_semester_exists(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS(
-            SELECT 1
-            FROM semesters s
-            JOIN academic_years ay ON ay.id = s.academic_year_id
-            WHERE s.id = $1
-              AND s.deleted_at IS NULL
-              AND ay.deleted_at IS NULL
-        )",
-    )
-    .bind(id)
-    .fetch_one(pool)
-    .await?;
-    Ok(exists)
+    let class_year = class_year.ok_or_else(|| AppError::not_found("CLASSROOM_NOT_FOUND"))?;
+    let semester_year = semester_year.ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))?;
+    if class_year != semester_year {
+        return Err(AppError::bad_request("CLASSROOM_AND_SEMESTER_YEAR_DIFFER"));
+    }
+    Ok(())
 }

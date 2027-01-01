@@ -57,6 +57,7 @@
   "SAME_SOURCE_AND_TARGET_SEMESTER": "Semester asal dan semester tujuan harus berbeda.",
   "SAME_SOURCE_AND_TARGET_YEAR": "Tahun ajaran sumber dan tujuan harus berbeda.",
   "SCHEDULE_NOT_FOUND": "Jadwal tidak ditemukan.",
+  "SCHEDULE_SEMESTER_LOCKED": "Jadwal hanya bisa diubah untuk semester yang aktif atau yang belum mulai.",
   "SEMESTER_ACTIVE": "Tidak dapat menghapus semester yang sedang aktif.",
   "SEMESTER_END_NOT_AFTER_START": "Tanggal selesai semester harus setelah tanggal mulai.",
   "SEMESTER_HAS_DEPENDENTS": "Semester sudah memiliki {dependent}, sehingga tahun ajaran atau tipe semester tidak dapat diubah.",

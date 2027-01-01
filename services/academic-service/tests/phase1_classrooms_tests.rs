@@ -977,9 +977,7 @@ async fn app_router_mounts_health_request_id_body_limit_and_classrooms_openapi(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn classrooms_public_list_returns_empty_supervisors_when_no_semester_is_active(
-    pool: PgPool,
-) -> TestResult {
+async fn classrooms_use_the_first_semester_when_none_is_active(pool: PgPool) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_classroom_perms(&app).await;
     let year = insert_year(&pool, "2025/2026", 2025, true).await?;
@@ -999,7 +997,8 @@ async fn classrooms_public_list_returns_empty_supervisors_when_no_semester_is_ac
 
     let (st_list, body_list) = app.bearer(Method::GET, "/classrooms", "read", None).await?;
     assert_eq!(st_list, StatusCode::OK);
-    assert_eq!(body_list["data"][0]["classroomSupervisors"], json!([]));
+    let teachers = &body_list["data"][0]["classroomSupervisors"];
+    assert_eq!(teachers[0]["employeeId"], json!(emp_id));
 
     let (st_one, body_one) = app
         .bearer(
@@ -1010,9 +1009,7 @@ async fn classrooms_public_list_returns_empty_supervisors_when_no_semester_is_ac
         )
         .await?;
     assert_eq!(st_one, StatusCode::OK);
-    assert_eq!(body_one["data"]["classroomSupervisors"], json!([]));
-    assert_eq!(app.employee_lookup.call_count(), 0);
-    assert_eq!(app.profile_lookup.call_count(), 0);
+    assert_eq!(&body_one["data"]["classroomSupervisors"], teachers);
     Ok(())
 }
 

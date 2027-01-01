@@ -5,9 +5,7 @@ use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
 
 use crate::modules::teaching_assignments::domain::ValidatedUpdateTeachingAssignment;
-
-const UPCOMING: &str =
-    "NOT s.is_active AND s.deleted_at IS NULL AND s.start_date IS NOT NULL AND s.start_date > $1";
+use crate::shared::active_period::UPCOMING;
 
 pub(super) const HAS_SCHEDULE: &str = "EXISTS (SELECT 1 FROM schedules j WHERE j.teaching_assignment_id = ta.id AND j.deleted_at IS NULL)";
 

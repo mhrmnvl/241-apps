@@ -50,12 +50,14 @@ pub(crate) struct BatchScheduleLessonInput {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct BatchUpsertScheduleInput {
     pub day: Day,
+    pub semester_id: Option<Uuid>,
     pub lessons: Vec<BatchScheduleLessonInput>,
 }
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedBatchUpsertSchedule {
     pub day: Day,
+    pub semester_id: Option<Uuid>,
     pub lessons: Vec<BatchScheduleLessonInput>,
 }
 
@@ -69,6 +71,7 @@ impl BatchUpsertScheduleInput {
         }
         Ok(ValidatedBatchUpsertSchedule {
             day: self.day,
+            semester_id: self.semester_id,
             lessons: self.lessons,
         })
     }
@@ -104,6 +107,7 @@ mod tests {
 
         let dup = BatchUpsertScheduleInput {
             day: Day::Monday,
+            semester_id: None,
             lessons: vec![
                 BatchScheduleLessonInput {
                     teaching_assignment_id: None,

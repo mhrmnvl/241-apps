@@ -4755,6 +4755,13 @@
               "$ref": "#/components/schemas/BatchScheduleLessonInput"
             },
             "type": "array"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -19076,6 +19083,18 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         ],

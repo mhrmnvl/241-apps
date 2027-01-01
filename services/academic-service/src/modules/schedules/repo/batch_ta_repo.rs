@@ -1,11 +1,14 @@
+use crate::shared::active_period::UPCOMING;
+use jiff_sqlx::ToSqlx;
 use service_kit::error::AppError;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
 
 #[derive(FromRow)]
-pub(super) struct ActiveSemester {
+pub(super) struct ScheduleSemester {
     pub id: Uuid,
-    pub academic_year_id: Uuid,
+    academic_year_id: Uuid,
+    editable: bool,
 }
 
 #[derive(FromRow)]
@@ -14,25 +17,35 @@ pub(super) struct AssignmentPair {
     pub employee_id: Uuid,
 }
 
-pub(super) async fn resolve_active_semester_tx(
+pub(super) async fn resolve_semester_tx(
     tx: &mut Transaction<'_, Postgres>,
-) -> Result<ActiveSemester, AppError> {
-    let sem: Option<ActiveSemester> = sqlx::query_as(
-        "SELECT s.id, s.academic_year_id
+    semester_id: Option<Uuid>,
+    today: jiff::civil::Date,
+) -> Result<ScheduleSemester, AppError> {
+    let sql = format!(
+        "SELECT s.id, s.academic_year_id, (s.is_active OR ({UPCOMING})) AS editable
          FROM semesters s
          JOIN academic_years ay ON ay.id = s.academic_year_id
-         WHERE s.is_active = true AND s.deleted_at IS NULL AND ay.deleted_at IS NULL
-         LIMIT 1",
-    )
-    .fetch_optional(&mut **tx)
-    .await?;
-    sem.ok_or_else(|| AppError::conflict("NO_ACTIVE_SEMESTER"))
+         WHERE (($2::uuid IS NULL AND s.is_active) OR s.id = $2)
+           AND s.deleted_at IS NULL AND ay.deleted_at IS NULL
+         LIMIT 1 FOR SHARE OF s"
+    );
+    sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(today.to_sqlx())
+        .bind(semester_id)
+        .fetch_optional(&mut **tx)
+        .await?
+        .ok_or_else(|| match semester_id {
+            Some(_) => AppError::bad_request("SEMESTER_NOT_FOUND"),
+            None => AppError::conflict("NO_ACTIVE_SEMESTER"),
+        })
 }
 
 pub(super) async fn validate_classroom_and_slots_tx(
     tx: &mut Transaction<'_, Postgres>,
     classroom_id: Uuid,
-    active_year_id: Uuid,
+    semester: &ScheduleSemester,
+    explicit: bool,
     slot_ids: &[Uuid],
 ) -> Result<(), AppError> {
     let cls_year: Option<Uuid> = sqlx::query_scalar(
@@ -41,14 +54,21 @@ pub(super) async fn validate_classroom_and_slots_tx(
          JOIN grades g ON g.id = c.grade_id
          JOIN academic_years ay ON ay.id = c.academic_year_id
          WHERE c.id = $1
-           AND c.deleted_at IS NULL AND g.deleted_at IS NULL AND ay.deleted_at IS NULL",
+           AND c.deleted_at IS NULL AND g.deleted_at IS NULL AND ay.deleted_at IS NULL FOR SHARE OF c",
     )
     .bind(classroom_id)
     .fetch_optional(&mut **tx)
     .await?;
     let year = cls_year.ok_or_else(|| AppError::not_found("CLASSROOM_NOT_FOUND"))?;
-    if year != active_year_id {
-        return Err(AppError::bad_request("CLASSROOM_NOT_IN_ACTIVE_YEAR"));
+    if year != semester.academic_year_id {
+        return Err(if explicit {
+            AppError::bad_request("CLASSROOM_AND_SEMESTER_YEAR_DIFFER")
+        } else {
+            AppError::bad_request("CLASSROOM_NOT_IN_ACTIVE_YEAR")
+        });
+    }
+    if !semester.editable {
+        return Err(AppError::bad_request("SCHEDULE_SEMESTER_LOCKED"));
     }
     if slot_ids.is_empty() {
         return Ok(());

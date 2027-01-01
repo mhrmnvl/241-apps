@@ -138,13 +138,17 @@ pub(crate) async fn get_mine(
 pub(crate) async fn list_by_classroom(
     state: &AcademicState,
     classroom_id: Uuid,
+    semester_id: Option<Uuid>,
 ) -> Result<Vec<ScheduleDto>, AppError> {
-    let Some(active_sem) = resolve_active_semester_id(&state.pool).await? else {
+    let semester = match semester_id {
+        Some(id) => Some(id),
+        None => resolve_active_semester_id(&state.pool).await?,
+    };
+    let Some(id) = semester else {
         return Ok(Vec::new());
     };
     let rows =
-        schedule_queries::find_by_classroom_and_semester(&state.pool, classroom_id, active_sem)
-            .await?;
+        schedule_queries::find_by_classroom_and_semester(&state.pool, classroom_id, id).await?;
     enrich_many(state, rows).await
 }
 
