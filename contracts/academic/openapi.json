@@ -642,6 +642,56 @@
         ],
         "type": "object"
       },
+      "AcademicYearSetupDto": {
+        "properties": {
+          "classrooms": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "curricula": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "curriculumSubjects": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "enrollments": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SetupEnrollmentsDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradesWithoutCurriculum": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "homeroomTeachers": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "schedules": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "semesters": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "teachingAssignments": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          }
+        },
+        "required": [
+          "semesters",
+          "classrooms",
+          "curricula",
+          "curriculumSubjects",
+          "gradesWithoutCurriculum",
+          "homeroomTeachers",
+          "teachingAssignments",
+          "schedules"
+        ],
+        "type": "object"
+      },
       "AcademicYearSummaryDto": {
         "properties": {
           "id": {
@@ -1070,6 +1120,74 @@
         ],
         "type": "object"
       },
+      "ApiResponse_AcademicYearSetupDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "classrooms": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "curricula": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "curriculumSubjects": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "enrollments": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SetupEnrollmentsDto"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gradesWithoutCurriculum": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "homeroomTeachers": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "schedules": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "semesters": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "teachingAssignments": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              }
+            },
+            "required": [
+              "semesters",
+              "classrooms",
+              "curricula",
+              "curriculumSubjects",
+              "gradesWithoutCurriculum",
+              "homeroomTeachers",
+              "teachingAssignments",
+              "schedules"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_AssignmentRemovalDto": {
         "properties": {
           "data": {
@@ -1149,6 +1267,37 @@
             "required": [
               "created",
               "skipped"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_BulkUpdateCurriculumSubjectsResultDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "updated": {
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "updated"
             ],
             "type": "object"
           },
@@ -2542,6 +2691,48 @@
               "name",
               "sequence",
               "isActive"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_SetupCopyResultDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "created": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "refused": {
+                "items": {
+                  "$ref": "#/components/schemas/SetupRefusalDto"
+                },
+                "type": "array"
+              },
+              "skipped": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "created",
+              "skipped",
+              "refused"
             ],
             "type": "object"
           },
@@ -4618,6 +4809,33 @@
         ],
         "type": "object"
       },
+      "BulkUpdateCurriculumSubjectsRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CurriculumSubjectChange"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "BulkUpdateCurriculumSubjectsResultDto": {
+        "properties": {
+          "updated": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "type": "object"
+      },
       "CalendarAcademicYearRefDto": {
         "properties": {
           "id": {
@@ -5392,6 +5610,27 @@
         ],
         "type": "object"
       },
+      "CopyAcademicYearSetupRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "isPreview": {
+            "type": "boolean"
+          },
+          "part": {
+            "$ref": "#/components/schemas/SetupPart"
+          },
+          "sourceAcademicYearId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceAcademicYearId",
+          "part",
+          "isPreview"
+        ],
+        "type": "object"
+      },
       "CopyClassroomsInput": {
         "properties": {
           "sourceAcademicYearId": {
@@ -6074,6 +6313,32 @@
           "academicYearId",
           "name",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "CurriculumSubjectChange": {
+        "properties": {
+          "hoursPerWeek": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "passingScore": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -8723,6 +8988,121 @@
         "required": [
           "ids",
           "isPublic"
+        ],
+        "type": "object"
+      },
+      "SetupCopyResultDto": {
+        "properties": {
+          "created": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "refused": {
+            "items": {
+              "$ref": "#/components/schemas/SetupRefusalDto"
+            },
+            "type": "array"
+          },
+          "skipped": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "skipped",
+          "refused"
+        ],
+        "type": "object"
+      },
+      "SetupEnrollmentsDto": {
+        "properties": {
+          "source": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "type": "object"
+      },
+      "SetupPart": {
+        "enum": [
+          "CURRICULA",
+          "HOMEROOM_TEACHERS",
+          "TEACHING_ASSIGNMENTS",
+          "SCHEDULES"
+        ],
+        "type": "string"
+      },
+      "SetupProgressDto": {
+        "properties": {
+          "missing": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "source": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "missing"
+        ],
+        "type": "object"
+      },
+      "SetupRefusalDto": {
+        "properties": {
+          "classroomCode": {
+            "type": "string"
+          },
+          "day": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Day"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lesson": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teacherName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "classroomCode"
         ],
         "type": "object"
       },
@@ -11666,6 +12046,115 @@
         ]
       }
     },
+    "/academic-years/{id}/setup": {
+      "get": {
+        "operationId": "handle_academic_year_setup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sourceAcademicYearId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AcademicYearSetupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "tags": [
+          "Academic Years"
+        ]
+      }
+    },
+    "/academic-years/{id}/setup/copies": {
+      "post": {
+        "operationId": "handle_copy_academic_year_setup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyAcademicYearSetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SetupCopyResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Academic Years"
+        ]
+      }
+    },
     "/academic-years/{id}/summary": {
       "get": {
         "operationId": "handle_get_academic_year_summary",
@@ -14401,6 +14890,54 @@
       }
     },
     "/curriculum-subjects/bulk": {
+      "patch": {
+        "operationId": "handle_bulk_update_curriculum_subjects",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdateCurriculumSubjectsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BulkUpdateCurriculumSubjectsResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
+          }
+        },
+        "tags": [
+          "Curriculum Subjects"
+        ]
+      },
       "post": {
         "operationId": "handle_bulk_create_curriculum_subjects",
         "requestBody": {

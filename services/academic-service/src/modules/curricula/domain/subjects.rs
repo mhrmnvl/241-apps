@@ -81,7 +81,7 @@ pub(crate) struct ValidatedCreateCurriculumSubject {
     pub curriculum_id: Uuid,
     pub subject_id: Uuid,
     pub hours_per_week: i32,
-    pub passing_score: i32,
+    pub passing_score: Option<i32>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -128,7 +128,7 @@ pub(crate) struct ResolvedPassingScoreDto {
     pub passing_score: i32,
 }
 
-fn validate_hours_per_week(value: i32) -> Result<i32, AppError> {
+pub(super) fn validate_hours_per_week(value: i32) -> Result<i32, AppError> {
     if !(MIN_HOURS_PER_WEEK..=MAX_HOURS_PER_WEEK).contains(&value) {
         return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
             .with("field", "hoursPerWeek")
@@ -138,7 +138,7 @@ fn validate_hours_per_week(value: i32) -> Result<i32, AppError> {
     Ok(value)
 }
 
-fn validate_passing_score(value: i32) -> Result<i32, AppError> {
+pub(super) fn validate_passing_score(value: i32) -> Result<i32, AppError> {
     if !(MIN_PASSING_SCORE..=MAX_PASSING_SCORE).contains(&value) {
         return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
             .with("field", "passingScore")
@@ -151,7 +151,7 @@ fn validate_passing_score(value: i32) -> Result<i32, AppError> {
 impl CreateCurriculumSubjectInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateCurriculumSubject, AppError> {
         let hours = validate_hours_per_week(self.hours_per_week.unwrap_or(DEFAULT_HOURS_PER_WEEK))?;
-        let score = validate_passing_score(self.passing_score.unwrap_or(DEFAULT_PASSING_SCORE))?;
+        let score = self.passing_score.map(validate_passing_score).transpose()?;
         Ok(ValidatedCreateCurriculumSubject {
             curriculum_id: self.curriculum_id,
             subject_id: self.subject_id,
@@ -224,7 +224,7 @@ mod tests {
         }
         .validate()?;
         assert_eq!(valid.hours_per_week, 2);
-        assert_eq!(valid.passing_score, 75);
+        assert_eq!(valid.passing_score, None);
 
         let bad_hours = CreateCurriculumSubjectInput {
             curriculum_id: Uuid::new_v4(),

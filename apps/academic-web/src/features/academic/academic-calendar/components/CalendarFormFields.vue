@@ -127,7 +127,7 @@ const emit = defineEmits<{
       <FloatingField
         v-slot="{ componentField }"
         name="startTime"
-        label="Jam Mulai (Opsional)"
+        label="Jam Mulai"
         always-float
       >
         <FormControl>
@@ -142,7 +142,7 @@ const emit = defineEmits<{
       <FloatingField
         v-slot="{ componentField }"
         name="endTime"
-        label="Jam Selesai (Opsional)"
+        label="Jam Selesai"
         always-float
       >
         <FormControl>
@@ -157,7 +157,7 @@ const emit = defineEmits<{
       <FloatingField
         v-slot="{ componentField }"
         name="description"
-        label="Deskripsi / Keterangan (Opsional)"
+        label="Deskripsi / Keterangan"
         class="md:col-span-2"
       >
         <FormControl>

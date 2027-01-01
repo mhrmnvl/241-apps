@@ -56,7 +56,7 @@ async function onImageSelected(event: Event): Promise<void> {
 
 <template>
   <div class="space-y-2">
-    <span class="block text-sm font-medium">Gambar Soal (opsional)</span>
+    <span class="block text-sm font-medium">Gambar Soal</span>
     <div class="flex items-center gap-2">
       <label
         for="q-image"

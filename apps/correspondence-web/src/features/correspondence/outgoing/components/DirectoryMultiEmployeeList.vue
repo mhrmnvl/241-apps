@@ -53,7 +53,7 @@ const emit = defineEmits<{
       <Input
         v-if="selectedEmployees[emp.id]"
         :model-value="selectedEmployees[emp.id]?.role ?? ''"
-        placeholder="Tugas / Jabatan di kepanitiaan (opsional)"
+        placeholder="Tugas / Jabatan di kepanitiaan"
         :disabled="disabled"
         :data-testid="`directory-employee-role-${emp.id}`"
         @update:model-value="(val) => emit('update-role', emp.id, val)"

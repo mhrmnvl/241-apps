@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Select } from '@mts241alikhlash/ui/select'
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { dashboardService } from '../services/dashboardService'
 import type { DashboardSummary, LookupContext } from '../types'
 import DashboardView from './DashboardView.vue'
@@ -255,18 +256,19 @@ describe('Correspondence DashboardView', () => {
   })
 
   it('syncs year selector with URL query and refetches summary when year changes', async () => {
+    const lastYear = currentYearWib() - 1
     const { wrapper, router } = await renderDashboard(
       ['/profile'],
-      '/?year=2025',
+      `/?year=${lastYear}`,
     )
-    expect(dashboardService.getSummary).toHaveBeenCalledWith(2025)
+    expect(dashboardService.getSummary).toHaveBeenCalledWith(lastYear)
 
     const select = wrapper.findComponent(Select)
-    select.vm.$emit('update:modelValue', '2024')
+    select.vm.$emit('update:modelValue', String(lastYear - 1))
     await flushPromises()
 
-    expect(router.currentRoute.value.query.year).toBe('2024')
-    expect(dashboardService.getSummary).toHaveBeenCalledWith(2024)
+    expect(router.currentRoute.value.query.year).toBe(String(lastYear - 1))
+    expect(dashboardService.getSummary).toHaveBeenCalledWith(lastYear - 1)
     wrapper.unmount()
   })
 })

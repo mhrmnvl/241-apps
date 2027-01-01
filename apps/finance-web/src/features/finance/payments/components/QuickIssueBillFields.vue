@@ -115,7 +115,7 @@ const amountInputId = useId()
       v-if="selectedFeeType?.billingCycle === 'SEMESTER'"
       class="space-y-1.5"
     >
-      <Label :for="semesterSelectId">Semester (Opsional)</Label>
+      <Label :for="semesterSelectId">Semester</Label>
       <Select
         v-model="semesterId"
         :disabled="disabled"

@@ -1,3 +1,4 @@
+mod bulk_update_subjects;
 mod subjects;
 
 use serde::{Deserialize, Serialize};
@@ -5,10 +6,14 @@ use service_kit::error::AppError;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+pub(crate) use bulk_update_subjects::{
+    BulkUpdateCurriculumSubjectsRequest, BulkUpdateCurriculumSubjectsResultDto,
+    CurriculumSubjectChange,
+};
 pub(crate) use subjects::{
     BulkCreateCurriculumSubjectsInput, BulkCreateCurriculumSubjectsResultDto,
     CreateCurriculumSubjectInput, CurriculumRefDto, CurriculumSubjectDto, CurriculumSubjectRefDto,
-    CurriculumSubjectSummaryDto, PagedCurriculumSubjects, PassingScoreQuery,
+    CurriculumSubjectSummaryDto, DEFAULT_PASSING_SCORE, PagedCurriculumSubjects, PassingScoreQuery,
     ResolvedPassingScoreDto, UpdateCurriculumSubjectInput, ValidatedCreateCurriculumSubject,
     ValidatedUpdateCurriculumSubject, validate_passing_score_queries,
 };

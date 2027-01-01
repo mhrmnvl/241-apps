@@ -250,14 +250,10 @@ describe('MakeupDialog', () => {
   it('shows a reason and a note for each chosen student and sends them', async () => {
     createMakeup.mockResolvedValue({ success: true, data: { id: 'm1' } })
     const wrapper = await open()
-    expect(
-      wrapper.find('input[placeholder="Catatan (opsional)"]').exists(),
-    ).toBe(false)
+    expect(wrapper.find('input[placeholder="Catatan"]').exists()).toBe(false)
     await wrapper.findAll('input[type="checkbox"]')[0].setValue(true)
 
-    await wrapper
-      .get('input[placeholder="Catatan (opsional)"]')
-      .setValue('Demam')
+    await wrapper.get('input[placeholder="Catatan"]').setValue('Demam')
     await fillWindow(wrapper)
     await submitForm(wrapper)
     await flushPromises()

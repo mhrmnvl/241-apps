@@ -115,6 +115,11 @@ describe('academic menuConfig', () => {
         requiredPermission: 'academic-years.update',
       },
       {
+        title: 'Siapkan Tahun Ajaran',
+        url: '/academic/academic-year/setup',
+        requiredPermission: 'academic-years.update',
+      },
+      {
         title: 'Semester',
         url: '/academic/semester',
         requiredPermission: 'semesters.update',

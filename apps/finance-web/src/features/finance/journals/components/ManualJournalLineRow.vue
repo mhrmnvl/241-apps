@@ -49,7 +49,7 @@ const emit = defineEmits<{
       <FloatingField
         v-slot="{ value, handleChange }"
         :name="`lines[${index}].fundId`"
-        :label="fundRequired ? 'Pos (Wajib untuk Kas)' : 'Pos (Opsional)'"
+        :label="fundRequired ? 'Pos (Wajib untuk Kas)' : 'Pos'"
         :required="fundRequired"
         always-float
       >
@@ -124,7 +124,7 @@ const emit = defineEmits<{
       <FloatingField
         v-slot="{ componentField }"
         :name="`lines[${index}].memo`"
-        label="Catatan Baris (Opsional)"
+        label="Catatan Baris"
       >
         <FormControl>
           <Input

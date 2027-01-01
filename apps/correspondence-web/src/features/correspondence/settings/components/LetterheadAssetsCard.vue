@@ -41,7 +41,7 @@ const ASSET_SLOTS: readonly {
   },
   {
     slot: 'basmalah',
-    title: 'Kaligrafi Basmalah (Opsional)',
+    title: 'Kaligrafi Basmalah',
     hint: 'PNG/JPG/WebP, maks 5 MB. Kosongkan untuk memakai teks Arab baku.',
     alt: 'Kaligrafi Basmalah',
   },

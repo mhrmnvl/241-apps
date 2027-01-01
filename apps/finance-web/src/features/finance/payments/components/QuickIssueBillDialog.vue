@@ -163,7 +163,7 @@ const state = useQuickIssueBill(props, {
         />
 
         <div class="space-y-1.5">
-          <Label :for="noteInputId">Catatan (Opsional)</Label>
+          <Label :for="noteInputId">Catatan</Label>
           <Input
             :id="noteInputId"
             v-model="state.note.value"

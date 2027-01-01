@@ -69,7 +69,7 @@ const openingBalanceId = useId()
   <FloatingField
     v-slot="{ value, handleChange }"
     name="semesterId"
-    label="Semester (Opsional)"
+    label="Semester"
   >
     <Select
       :model-value="typeof value === 'string' && value ? value : 'NONE'"
@@ -99,7 +99,7 @@ const openingBalanceId = useId()
     v-if="mode === 'FEE_TYPE'"
     v-slot="{ value, handleChange }"
     name="periodMonth"
-    label="Bulan Periode (Opsional)"
+    label="Bulan Periode"
   >
     <Select
       :model-value="typeof value === 'string' ? value : 'NONE'"
@@ -166,7 +166,7 @@ const openingBalanceId = useId()
     <FloatingField
       v-slot="{ value, handleChange }"
       name="dueDate"
-      label="Jatuh Tempo (Opsional)"
+      label="Jatuh Tempo"
       always-float
     >
       <FormControl>

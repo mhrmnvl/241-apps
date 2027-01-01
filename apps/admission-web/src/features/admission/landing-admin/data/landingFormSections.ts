@@ -87,11 +87,11 @@ const EXTRA_LANDING_SECTIONS: LandingSectionConfig[] = [
           textField('kind', 'Jenis cerita', 40),
           textField('quote', 'Kutipan', 500, { multiline: true }),
           textField('name', 'Nama', 60),
-          textField('position', 'Jabatan atau pekerjaan (opsional)', 80, {
+          textField('position', 'Jabatan atau pekerjaan', 80, {
             optional: true,
           }),
           { kind: 'tags', name: 'tags', label: 'Label', maxItems: 3, max: 60 },
-          imageField('photo', 'Foto (opsional)', 'photo', { optional: true }),
+          imageField('photo', 'Foto', 'photo', { optional: true }),
         ],
         itemCheck: (item, defaults) =>
           isSampleStory(item, defaults)

@@ -100,7 +100,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Template Surat' : 'Tambah Template Surat'"
-    description="Atur kategori, tata letak, placeholder entitas, redaksi isi surat, serta lampiran opsional template."
+    description="Atur kategori, tata letak, placeholder entitas, redaksi isi surat, serta lampiran template."
     size="xl"
     data-testid="template-editor-dialog"
     submit-label="Simpan"
@@ -126,7 +126,7 @@ const onSubmit = handleSubmit((form) => {
       v-if="values.layoutType === 'FORMAL_LETTER' && values.showRecipientBlock"
       class="space-y-2"
     >
-      <Label>Blok Tujuan Default (Opsional)</Label>
+      <Label>Blok Tujuan Default</Label>
       <RichTextEditor
         v-model="content.defaultRecipientHtml"
         label="Blok Tujuan Default"

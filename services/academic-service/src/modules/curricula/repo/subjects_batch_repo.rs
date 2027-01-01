@@ -3,7 +3,8 @@ use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::curricula::domain::{
-    PassingScoreQuery, ResolvedPassingScoreDto, ValidatedCreateCurriculumSubject,
+    CurriculumSubjectChange, DEFAULT_PASSING_SCORE, PassingScoreQuery, ResolvedPassingScoreDto,
+    ValidatedCreateCurriculumSubject,
 };
 
 #[derive(FromRow)]
@@ -45,9 +46,10 @@ pub(crate) async fn count_live_subjects(pool: &PgPool, ids: &[Uuid]) -> Result<i
     Ok(count)
 }
 
-async fn create_or_restore_tx(
+pub(super) async fn create_or_restore_tx(
     tx: &mut Transaction<'_, Postgres>,
     item: ValidatedCreateCurriculumSubject,
+    default_passing_score: i32,
 ) -> Result<Option<Uuid>, AppError> {
     let active: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM curriculum_subjects
@@ -60,6 +62,7 @@ async fn create_or_restore_tx(
     if active {
         return Ok(None);
     }
+    let passing_score = item.passing_score.unwrap_or(default_passing_score);
     let restored: Option<Uuid> = sqlx::query_scalar(
         "UPDATE curriculum_subjects
          SET deleted_at = NULL, hours_per_week = $3, passing_score = $4
@@ -72,7 +75,7 @@ async fn create_or_restore_tx(
     .bind(item.curriculum_id)
     .bind(item.subject_id)
     .bind(item.hours_per_week)
-    .bind(item.passing_score)
+    .bind(passing_score)
     .fetch_optional(&mut **tx)
     .await?;
     if restored.is_some() {
@@ -87,7 +90,7 @@ async fn create_or_restore_tx(
     .bind(item.curriculum_id)
     .bind(item.subject_id)
     .bind(item.hours_per_week)
-    .bind(item.passing_score)
+    .bind(passing_score)
     .fetch_optional(&mut **tx)
     .await?;
     Ok(created)
@@ -98,12 +101,58 @@ pub(crate) async fn create_many(
     items: &[ValidatedCreateCurriculumSubject],
 ) -> Result<Vec<Option<Uuid>>, AppError> {
     let mut tx = pool.begin().await?;
+    let default_passing_score = if items.iter().any(|item| item.passing_score.is_none()) {
+        sqlx::query_scalar("SELECT default_passing_score FROM academic_settings WHERE singleton")
+            .fetch_optional(&mut *tx)
+            .await?
+            .unwrap_or(DEFAULT_PASSING_SCORE)
+    } else {
+        DEFAULT_PASSING_SCORE
+    };
     let mut created = Vec::with_capacity(items.len());
     for &item in items {
-        created.push(create_or_restore_tx(&mut tx, item).await?);
+        created.push(create_or_restore_tx(&mut tx, item, default_passing_score).await?);
     }
     tx.commit().await?;
     Ok(created)
+}
+
+pub(crate) async fn update_many(
+    pool: &PgPool,
+    items: &[CurriculumSubjectChange],
+) -> Result<u64, AppError> {
+    let ids: Vec<_> = items.iter().map(|item| item.id).collect();
+    let mut tx = pool.begin().await?;
+    let locked: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT cs.id FROM curriculum_subjects cs
+         JOIN curricula c ON c.id = cs.curriculum_id AND c.deleted_at IS NULL
+         JOIN subjects s ON s.id = cs.subject_id AND s.deleted_at IS NULL
+         WHERE cs.id = ANY($1) AND cs.deleted_at IS NULL
+         ORDER BY cs.id FOR UPDATE OF cs",
+    )
+    .bind(&ids)
+    .fetch_all(&mut *tx)
+    .await?;
+    if locked.len() != ids.len() {
+        return Err(AppError::not_found("CURRICULUM_SUBJECT_NOT_FOUND"));
+    }
+    let hours: Vec<_> = items.iter().map(|item| item.hours_per_week).collect();
+    let scores: Vec<_> = items.iter().map(|item| item.passing_score).collect();
+    let updated = sqlx::query(
+        "UPDATE curriculum_subjects cs SET
+             hours_per_week = COALESCE(input.hours, cs.hours_per_week),
+             passing_score = COALESCE(input.score, cs.passing_score)
+         FROM UNNEST($1::uuid[], $2::int[], $3::int[]) AS input(id, hours, score)
+         WHERE cs.id = input.id AND (input.hours <> cs.hours_per_week OR input.score <> cs.passing_score)",
+    )
+    .bind(&ids)
+    .bind(&hours)
+    .bind(&scores)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    tx.commit().await?;
+    Ok(updated)
 }
 
 pub(crate) async fn find_passing_scores(

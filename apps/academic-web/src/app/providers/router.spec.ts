@@ -206,6 +206,7 @@ describe('academic router landingPath and guards', () => {
       '/setting/semester-type',
       ...REFERENCE_LISTS.map((list) => `/setting/${list.path}`),
       '/academic/academic-year',
+      '/academic/academic-year/setup',
       '/academic/semester',
       '/academic/semester/promotion',
       '/academic/education-calendar',
@@ -238,7 +239,7 @@ describe('academic router landingPath and guards', () => {
       '/student/achievement',
     ]
 
-    expect(allPaths).toHaveLength(53)
+    expect(allPaths).toHaveLength(54)
     for (const path of allPaths) {
       expect(router.resolve(path).name, `route ${path}`).not.toBe('not-found')
     }

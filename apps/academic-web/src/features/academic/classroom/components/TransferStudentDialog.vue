@@ -127,7 +127,7 @@ function handleTransfer() {
         </FloatingLabelField>
 
         <FloatingLabelField
-          label="Catatan (opsional)"
+          label="Catatan"
           floating
         >
           <Input

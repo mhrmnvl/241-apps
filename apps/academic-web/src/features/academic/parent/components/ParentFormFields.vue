@@ -164,7 +164,7 @@ defineProps<{
     >
       <FormControl>
         <SelectTrigger class="w-full">
-          <SelectValue placeholder="Pilih Penghasilan (opsional)" />
+          <SelectValue placeholder="Pilih Penghasilan" />
         </SelectTrigger>
       </FormControl>
       <SelectContent>

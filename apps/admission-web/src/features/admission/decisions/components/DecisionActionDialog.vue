@@ -93,7 +93,7 @@ const onSubmit = handleSubmit((parsed) => {
     <AdmissionField
       v-slot="{ componentField }"
       name="note"
-      :label="reasonRequired ? 'Alasan' : 'Catatan (opsional)'"
+      :label="reasonRequired ? 'Alasan' : 'Catatan'"
       :required="reasonRequired"
     >
       <FormControl>

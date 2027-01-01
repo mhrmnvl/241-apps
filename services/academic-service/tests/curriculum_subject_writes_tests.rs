@@ -1,3 +1,5 @@
+#[path = "common/bulk_update_subjects_tests.rs"]
+mod bulk_update_subjects_tests;
 mod common;
 
 use axum::http::{Method, StatusCode};
@@ -75,6 +77,17 @@ impl Curriculum {
                 "/curriculum-subjects/bulk",
                 "admin",
                 Some(body),
+            )
+            .await
+    }
+
+    async fn patch_many(&self, username: &str, items: Vec<Value>) -> Outcome<(StatusCode, Value)> {
+        self.app
+            .bearer(
+                Method::PATCH,
+                "/curriculum-subjects/bulk",
+                username,
+                Some(json!({ "items": items })),
             )
             .await
     }
@@ -162,5 +175,39 @@ async fn two_people_adding_the_same_subject_create_one_row(pool: PgPool) -> Test
     statuses.sort();
     assert_eq!(statuses, [StatusCode::CREATED, StatusCode::CONFLICT]);
     assert_eq!(curriculum.live(fiqh).await?.len(), 1);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn single_and_bulk_create_use_settings_or_fallback_for_new_rows_only(
+    pool: PgPool,
+) -> TestResult {
+    let curriculum = Curriculum::open(pool).await?;
+    sqlx::query("DELETE FROM academic_settings")
+        .execute(&curriculum.pool)
+        .await?;
+    for score in [75, 83] {
+        if score == 83 {
+            sqlx::query("INSERT INTO academic_settings (default_passing_score) VALUES (83)")
+                .execute(&curriculum.pool)
+                .await?;
+        }
+        let first = curriculum.subject(&format!("Single {score}")).await?;
+        let second = curriculum.subject(&format!("Bulk {score}")).await?;
+        let (status, body) = curriculum
+            .add_one(json!({ "curriculumId": curriculum.id, "subjectId": first }))
+            .await?;
+        assert_eq!(status, StatusCode::CREATED, "{body}");
+        assert_eq!(body["data"]["passingScore"], score);
+        let (status, body) = curriculum
+            .add_many(vec![
+                json!({ "curriculumId": curriculum.id, "subjectId": second }),
+            ])
+            .await?;
+        assert_eq!(status, StatusCode::CREATED, "{body}");
+        assert_eq!(curriculum.live(second).await?[0].2, score);
+    }
+    let existing: i32 = sqlx::query_scalar("SELECT cs.passing_score FROM curriculum_subjects cs JOIN subjects s ON s.id = cs.subject_id WHERE s.name = 'Bulk 75'").fetch_one(&curriculum.pool).await?;
+    assert_eq!(existing, 75);
     Ok(())
 }

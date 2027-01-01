@@ -53,7 +53,7 @@ const activeSwitchId = useId()
   <FloatingField
     v-slot="{ componentField }"
     name="nip"
-    label="NIP / NIY (Opsional)"
+    label="NIP / NIY"
   >
     <FormControl>
       <Input

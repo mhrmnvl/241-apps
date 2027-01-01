@@ -260,6 +260,38 @@ export interface paths {
         patch: operations["handle_deactivate_academic_year"];
         trace?: never;
     };
+    "/academic-years/{id}/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_academic_year_setup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/academic-years/{id}/setup/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_copy_academic_year_setup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/academic-years/{id}/summary": {
         parameters: {
             query?: never;
@@ -883,7 +915,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["handle_bulk_update_curriculum_subjects"];
         trace?: never;
     };
     "/curriculum-subjects/passing-scores": {
@@ -3140,6 +3172,18 @@ export interface components {
         AcademicYearIdsRequest: {
             ids: string[];
         };
+        AcademicYearSetupDto: {
+            classrooms: components["schemas"]["SetupProgressDto"];
+            curricula: components["schemas"]["SetupProgressDto"];
+            curriculumSubjects: components["schemas"]["SetupProgressDto"];
+            enrollments?: components["schemas"]["SetupEnrollmentsDto"] | null;
+            /** Format: int64 */
+            gradesWithoutCurriculum: number;
+            homeroomTeachers: components["schemas"]["SetupProgressDto"];
+            schedules: components["schemas"]["SetupProgressDto"];
+            semesters: components["schemas"]["SetupProgressDto"];
+            teachingAssignments: components["schemas"]["SetupProgressDto"];
+        };
         AcademicYearSummaryDto: {
             /** Format: uuid */
             id: string;
@@ -3252,6 +3296,23 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_AcademicYearSetupDto: {
+            data: {
+                classrooms: components["schemas"]["SetupProgressDto"];
+                curricula: components["schemas"]["SetupProgressDto"];
+                curriculumSubjects: components["schemas"]["SetupProgressDto"];
+                enrollments?: components["schemas"]["SetupEnrollmentsDto"] | null;
+                /** Format: int64 */
+                gradesWithoutCurriculum: number;
+                homeroomTeachers: components["schemas"]["SetupProgressDto"];
+                schedules: components["schemas"]["SetupProgressDto"];
+                semesters: components["schemas"]["SetupProgressDto"];
+                teachingAssignments: components["schemas"]["SetupProgressDto"];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_AssignmentRemovalDto: {
             data: {
                 removed: boolean;
@@ -3276,6 +3337,15 @@ export interface components {
                 created: number;
                 /** Format: int64 */
                 skipped: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_BulkUpdateCurriculumSubjectsResultDto: {
+            data: {
+                /** Format: int64 */
+                updated: number;
             };
             message: string;
             /** Format: int32 */
@@ -3647,6 +3717,18 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 sequence: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SetupCopyResultDto: {
+            data: {
+                /** Format: int64 */
+                created: number;
+                refused: components["schemas"]["SetupRefusalDto"][];
+                /** Format: int64 */
+                skipped: number;
             };
             message: string;
             /** Format: int32 */
@@ -4227,6 +4309,13 @@ export interface components {
         BulkDeleteAcademicCalendarsRequest: {
             ids: string[];
         };
+        BulkUpdateCurriculumSubjectsRequest: {
+            items: components["schemas"]["CurriculumSubjectChange"][];
+        };
+        BulkUpdateCurriculumSubjectsResultDto: {
+            /** Format: int64 */
+            updated: number;
+        };
         CalendarAcademicYearRefDto: {
             /** Format: uuid */
             id: string;
@@ -4445,6 +4534,12 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
         };
+        CopyAcademicYearSetupRequest: {
+            isPreview: boolean;
+            part: components["schemas"]["SetupPart"];
+            /** Format: uuid */
+            sourceAcademicYearId: string;
+        };
         CopyClassroomsInput: {
             /** Format: uuid */
             sourceAcademicYearId: string;
@@ -4638,6 +4733,14 @@ export interface components {
             id: string;
             isActive: boolean;
             name: string;
+        };
+        CurriculumSubjectChange: {
+            /** Format: int32 */
+            hoursPerWeek?: number | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            passingScore?: number | null;
         };
         CurriculumSubjectDto: {
             curriculum: components["schemas"]["CurriculumRefDto"];
@@ -5381,6 +5484,37 @@ export interface components {
         SetAchievementsPublicRequest: {
             ids: string[];
             isPublic: boolean;
+        };
+        SetupCopyResultDto: {
+            /** Format: int64 */
+            created: number;
+            refused: components["schemas"]["SetupRefusalDto"][];
+            /** Format: int64 */
+            skipped: number;
+        };
+        SetupEnrollmentsDto: {
+            /** Format: int64 */
+            source: number;
+            /** Format: int64 */
+            target: number;
+        };
+        /** @enum {string} */
+        SetupPart: "CURRICULA" | "HOMEROOM_TEACHERS" | "TEACHING_ASSIGNMENTS" | "SCHEDULES";
+        SetupProgressDto: {
+            /** Format: int64 */
+            missing: number;
+            /** Format: int64 */
+            source: number;
+            /** Format: int64 */
+            target: number;
+        };
+        SetupRefusalDto: {
+            classroomCode: string;
+            day?: components["schemas"]["Day"] | null;
+            lesson?: string | null;
+            reason: string;
+            subjectName?: string | null;
+            teacherName?: string | null;
         };
         SimpleListIdsRequest: {
             ids: string[];
@@ -6611,6 +6745,64 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    handle_academic_year_setup: {
+        parameters: {
+            query: {
+                sourceAcademicYearId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AcademicYearSetupDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    handle_copy_academic_year_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyAcademicYearSetupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SetupCopyResultDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -8232,6 +8424,36 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidBody"];
+        };
+    };
+    handle_bulk_update_curriculum_subjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUpdateCurriculumSubjectsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BulkUpdateCurriculumSubjectsResultDto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidBody"];
         };

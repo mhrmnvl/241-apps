@@ -110,7 +110,7 @@ defineProps<{
   <FloatingField
     v-slot="{ value, handleChange }"
     name="adjustmentDate"
-    label="Tanggal Koreksi (Opsional)"
+    label="Tanggal Koreksi"
     always-float
   >
     <FormControl>

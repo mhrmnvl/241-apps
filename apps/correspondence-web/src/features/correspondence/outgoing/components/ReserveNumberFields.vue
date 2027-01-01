@@ -97,7 +97,7 @@ function handleCategoryChange(value: AcceptableValue): void {
   <FloatingField
     v-slot="{ componentField }"
     name="subject"
-    label="Perihal (Opsional)"
+    label="Perihal"
   >
     <FormControl>
       <Input
@@ -110,7 +110,7 @@ function handleCategoryChange(value: AcceptableValue): void {
   <FloatingField
     v-slot="{ componentField }"
     name="recipientSummary"
-    label="Ringkasan Tujuan (Opsional)"
+    label="Ringkasan Tujuan"
   >
     <FormControl>
       <Input
@@ -123,7 +123,7 @@ function handleCategoryChange(value: AcceptableValue): void {
   <FloatingField
     v-slot="{ componentField }"
     name="notes"
-    label="Catatan (Opsional)"
+    label="Catatan"
     always-float
   >
     <FormControl>

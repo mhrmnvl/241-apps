@@ -17,7 +17,7 @@ defineProps<{
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <p class="text-control font-medium">
-          Kapsul Sorotan Opsional ({{ pills.length }} dari maks. 16)
+          Kapsul Sorotan ({{ pills.length }} dari maks. 16)
         </p>
         <p class="text-xs text-muted-foreground">
           Bila kosong, kapsul dibuat otomatis dari data live madrasah.

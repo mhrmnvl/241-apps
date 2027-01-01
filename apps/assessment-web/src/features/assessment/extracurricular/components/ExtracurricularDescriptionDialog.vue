@@ -67,7 +67,7 @@ function handleSave() {
             v-model="draft"
             rows="4"
             maxlength="500"
-            placeholder="Catatan capaian ekstrakurikuler (opsional)"
+            placeholder="Catatan capaian ekstrakurikuler"
           />
         </FloatingLabelField>
       </DialogBody>

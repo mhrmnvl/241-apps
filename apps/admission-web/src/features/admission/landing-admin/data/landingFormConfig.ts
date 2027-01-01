@@ -165,7 +165,7 @@ export const CORE_LANDING_SECTIONS: LandingSectionConfig[] = [
         fields: [
           imageField('image', 'Poster (potret 9:16)', 'poster'),
           textField('alt', 'Deskripsi poster (untuk pembaca layar)', 200),
-          textField('caption', 'Keterangan (opsional)', 120, {
+          textField('caption', 'Keterangan', 120, {
             optional: true,
           }),
         ],

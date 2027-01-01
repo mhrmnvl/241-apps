@@ -43,7 +43,7 @@ const takenSystemKeys = computed(() => {
     >
       <FormControl>
         <SelectTrigger class="w-full">
-          <SelectValue placeholder="Pilih peran (opsional)" />
+          <SelectValue placeholder="Pilih peran" />
         </SelectTrigger>
       </FormControl>
       <SelectContent>

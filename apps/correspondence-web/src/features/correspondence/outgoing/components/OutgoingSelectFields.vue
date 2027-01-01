@@ -53,7 +53,7 @@ function onLayoutChange(value: AcceptableValue): void {
 
 <template>
   <FloatingLabelField
-    label="Template Surat (Opsional)"
+    label="Template Surat"
     floating
   >
     <Select

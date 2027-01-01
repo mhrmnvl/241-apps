@@ -11,9 +11,10 @@ use uuid::Uuid;
 use super::dto::ListCurriculumSubjectsQuery;
 use crate::modules::curricula::domain::{
     BulkCreateCurriculumSubjectsInput, BulkCreateCurriculumSubjectsResultDto,
+    BulkUpdateCurriculumSubjectsRequest, BulkUpdateCurriculumSubjectsResultDto,
     CreateCurriculumSubjectInput, CurriculumSubjectDto, UpdateCurriculumSubjectInput,
 };
-use crate::modules::curricula::use_cases::subjects;
+use crate::modules::curricula::use_cases::{bulk_update_subjects, subjects};
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -102,6 +103,28 @@ pub(crate) async fn handle_bulk_create_curriculum_subjects(
     assert_permissions(&user, &["curriculum-subjects.create"])?;
     Ok(ApiResponse::created(
         subjects::bulk_create(&state.pool, input).await?,
+    ))
+}
+
+#[utoipa::path(
+    patch,
+    path = "/curriculum-subjects/bulk",
+    tag = "Curriculum Subjects",
+    request_body = BulkUpdateCurriculumSubjectsRequest,
+    responses(
+        (status = 200, body = ApiResponse<BulkUpdateCurriculumSubjectsResultDto>),
+        (status = 404),
+        (status = 409)
+    )
+)]
+pub(crate) async fn handle_bulk_update_curriculum_subjects(
+    user: AuthenticatedUser,
+    State(state): State<AcademicState>,
+    Json(input): Json<BulkUpdateCurriculumSubjectsRequest>,
+) -> Result<ApiResponse<BulkUpdateCurriculumSubjectsResultDto>, AppError> {
+    assert_permissions(&user, &["curriculum-subjects.update"])?;
+    Ok(ApiResponse::ok(
+        bulk_update_subjects::execute(&state.pool, input).await?,
     ))
 }
 

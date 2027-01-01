@@ -17,7 +17,7 @@ const emit = defineEmits<{
 
 <template>
   <div class="space-y-2 sm:col-span-2">
-    <Label>Bukti Transaksi (Opsional)</Label>
+    <Label>Bukti Transaksi</Label>
     <FileDropzone
       accept=".pdf,.jpg,.jpeg,.png"
       hint="Format PDF, JPG, atau PNG (maks. 5 MB)"

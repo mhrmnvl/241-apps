@@ -120,7 +120,7 @@ function submitAction(action: ApprovalDecision) {
         </div>
 
         <div class="space-y-2">
-          <Label for="approval-note">Catatan (Opsional)</Label>
+          <Label for="approval-note">Catatan</Label>
           <Input
             id="approval-note"
             v-model="note"

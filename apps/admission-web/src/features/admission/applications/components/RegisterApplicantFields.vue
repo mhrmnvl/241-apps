@@ -61,7 +61,7 @@ function toStr(val: string | number | null | undefined): string {
   <AdmissionField
     v-slot="{ componentField }"
     name="phone"
-    label="No. HP (Opsional)"
+    label="No. HP"
   >
     <FormControl>
       <Input

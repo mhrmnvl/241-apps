@@ -41,7 +41,7 @@ const occupationOptions = computed<ComboboxOption[]>(() =>
 
     <div class="flex items-center justify-between">
       <p class="text-sm text-muted-foreground">
-        Opsional. Tambahkan data ayah, ibu, atau wali siswa.
+        Tambahkan data ayah, ibu, atau wali siswa.
       </p>
       <Button
         type="button"

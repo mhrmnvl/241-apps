@@ -139,7 +139,7 @@ defineExpose({
         <FloatingField
           v-slot="{ componentField }"
           name="notes"
-          label="Catatan (opsional)"
+          label="Catatan"
         >
           <FormControl>
             <Textarea
