@@ -11,6 +11,12 @@
     "academic-calendars.update": "academic-calendar-edit /academic/education-calendar/manage/1/edit",
     "unrelated academic-calendar-types.read": "profile-view /profile"
   },
+  "/academic/academic-year/setup": {
+    "no session": "login /login?redirect=/academic/academic-year/setup",
+    "no permission": "profile-view /profile",
+    "academic-years.update": "academic-year-setup /academic/academic-year/setup",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
   "/academic/semester/promotion": {
     "no session": "login /login?redirect=/academic/semester/promotion",
     "no permission": "profile-view /profile",

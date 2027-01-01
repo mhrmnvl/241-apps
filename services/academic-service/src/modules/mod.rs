@@ -1,5 +1,6 @@
 pub(crate) mod academic_public;
 pub(crate) mod academic_settings;
+pub(crate) mod academic_year_setups;
 pub(crate) mod academic_years;
 pub(crate) mod achievements;
 pub(crate) mod calendars;
@@ -45,6 +46,7 @@ pub fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(academic_public::AcademicPublicApi::openapi());
     doc.merge(academic_settings::AcademicSettingsApi::openapi());
     doc.merge(academic_years::AcademicYearsApi::openapi());
+    doc.merge(academic_year_setups::AcademicYearSetupsApi::openapi());
     doc.merge(semesters::SemestersApi::openapi());
     doc.merge(grades::GradesApi::openapi());
     reference_data::merge_openapi(doc);

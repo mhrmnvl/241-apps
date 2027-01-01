@@ -134,5 +134,13 @@
   "field.timeSlotOrder": "Urutan jam pelajaran",
   "field.timeSlotTypeCode": "Kode tipe jam pelajaran",
   "field.timeSlotTypeName": "Nama tipe jam pelajaran",
+  "ASSIGNMENT_MISSING": "Belum ada penugasan untuk kelas dan mapel ini.",
+  "CLASSROOM_BUSY": "Kelas sudah punya pelajaran pada jam ini.",
+  "CLASSROOM_MISSING": "Kelas belum ada di tahun tujuan.",
+  "SUBJECT_DELETED": "Mata pelajaran sudah dihapus.",
+  "SUBJECT_HAS_TEACHER": "Mapel ini sudah diampu guru lain.",
+  "SUBJECT_NOT_IN_CURRICULUM": "Mapel belum masuk kurikulum tingkat ini.",
+  "TEACHER_BUSY": "Guru sudah mengajar pada jam ini.",
+  "TEACHER_NOT_ACTIVE": "Guru tidak aktif atau tidak lagi terdaftar.",
   "teacherName.UNKNOWN": "Guru ini"
 }

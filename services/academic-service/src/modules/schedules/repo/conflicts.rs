@@ -13,7 +13,7 @@ fn conflict_sql(predicate: &str) -> String {
     )
 }
 
-pub(super) async fn find_slot_conflict_tx(
+pub(crate) async fn find_slot_conflict_tx(
     tx: &mut Transaction<'_, Postgres>,
     column: &'static str,
     entity_id: Uuid,

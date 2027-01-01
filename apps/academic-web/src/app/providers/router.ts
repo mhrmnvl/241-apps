@@ -12,6 +12,7 @@ import { academicCalendarTypeRoutes } from '@/features/academic/academic-calenda
 import { academicInfoRoutes } from '@/features/academic/academic-info'
 import { academicSettingRoutes } from '@/features/academic/academic-setting'
 import { academicYearRoutes } from '@/features/academic/academic-year'
+import { academicYearSetupRoutes } from '@/features/academic/academic-year-setup'
 import { achievementRoutes } from '@/features/academic/achievement'
 import { classroomRoutes } from '@/features/academic/classroom'
 import { curriculumRoutes } from '@/features/academic/curriculum'
@@ -55,6 +56,7 @@ export const routes: RouteRecordRaw[] = [
     },
     ...academicInfoRoutes,
     ...academicYearRoutes,
+    ...academicYearSetupRoutes,
     ...semesterRoutes,
     ...academicCalendarRoutes,
     ...gradeRoutes,

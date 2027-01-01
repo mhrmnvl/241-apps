@@ -5,6 +5,7 @@ pub(crate) mod queries;
 pub(crate) mod structures_repo;
 pub(crate) mod supervisor_queries;
 pub(crate) mod supervisors_repo;
+pub(super) mod year_copy;
 
 use sqlx::FromRow;
 use uuid::Uuid;

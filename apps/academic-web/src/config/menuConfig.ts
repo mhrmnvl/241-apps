@@ -45,6 +45,11 @@ export const academicMenuSections: MenuSection[] = [
             '/academic/academic-year',
             'academic-years.update',
           ),
+          sub(
+            'Siapkan Tahun Ajaran',
+            '/academic/academic-year/setup',
+            'academic-years.update',
+          ),
           sub('Semester', '/academic/semester', 'semesters.update'),
           sub(
             'Kenaikan Kelas',

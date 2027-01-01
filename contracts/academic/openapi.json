@@ -642,6 +642,56 @@
         ],
         "type": "object"
       },
+      "AcademicYearSetupDto": {
+        "properties": {
+          "classrooms": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "curricula": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "curriculumSubjects": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "enrollments": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SetupEnrollmentsDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradesWithoutCurriculum": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "homeroomTeachers": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "schedules": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "semesters": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          },
+          "teachingAssignments": {
+            "$ref": "#/components/schemas/SetupProgressDto"
+          }
+        },
+        "required": [
+          "semesters",
+          "classrooms",
+          "curricula",
+          "curriculumSubjects",
+          "gradesWithoutCurriculum",
+          "homeroomTeachers",
+          "teachingAssignments",
+          "schedules"
+        ],
+        "type": "object"
+      },
       "AcademicYearSummaryDto": {
         "properties": {
           "id": {
@@ -1051,6 +1101,74 @@
               "name",
               "startYear",
               "isActive"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_AcademicYearSetupDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "classrooms": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "curricula": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "curriculumSubjects": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "enrollments": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SetupEnrollmentsDto"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gradesWithoutCurriculum": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "homeroomTeachers": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "schedules": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "semesters": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              },
+              "teachingAssignments": {
+                "$ref": "#/components/schemas/SetupProgressDto"
+              }
+            },
+            "required": [
+              "semesters",
+              "classrooms",
+              "curricula",
+              "curriculumSubjects",
+              "gradesWithoutCurriculum",
+              "homeroomTeachers",
+              "teachingAssignments",
+              "schedules"
             ],
             "type": "object"
           },
@@ -2573,6 +2691,48 @@
               "name",
               "sequence",
               "isActive"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_SetupCopyResultDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "created": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "refused": {
+                "items": {
+                  "$ref": "#/components/schemas/SetupRefusalDto"
+                },
+                "type": "array"
+              },
+              "skipped": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "created",
+              "skipped",
+              "refused"
             ],
             "type": "object"
           },
@@ -5447,6 +5607,27 @@
           "classroomId",
           "employeeId",
           "semesterId"
+        ],
+        "type": "object"
+      },
+      "CopyAcademicYearSetupRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "isPreview": {
+            "type": "boolean"
+          },
+          "part": {
+            "$ref": "#/components/schemas/SetupPart"
+          },
+          "sourceAcademicYearId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceAcademicYearId",
+          "part",
+          "isPreview"
         ],
         "type": "object"
       },
@@ -8810,6 +8991,121 @@
         ],
         "type": "object"
       },
+      "SetupCopyResultDto": {
+        "properties": {
+          "created": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "refused": {
+            "items": {
+              "$ref": "#/components/schemas/SetupRefusalDto"
+            },
+            "type": "array"
+          },
+          "skipped": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "skipped",
+          "refused"
+        ],
+        "type": "object"
+      },
+      "SetupEnrollmentsDto": {
+        "properties": {
+          "source": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "type": "object"
+      },
+      "SetupPart": {
+        "enum": [
+          "CURRICULA",
+          "HOMEROOM_TEACHERS",
+          "TEACHING_ASSIGNMENTS",
+          "SCHEDULES"
+        ],
+        "type": "string"
+      },
+      "SetupProgressDto": {
+        "properties": {
+          "missing": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "source": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "missing"
+        ],
+        "type": "object"
+      },
+      "SetupRefusalDto": {
+        "properties": {
+          "classroomCode": {
+            "type": "string"
+          },
+          "day": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Day"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lesson": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teacherName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "classroomCode"
+        ],
+        "type": "object"
+      },
       "SimpleListIdsRequest": {
         "properties": {
           "ids": {
@@ -11740,6 +12036,115 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Academic Years"
+        ]
+      }
+    },
+    "/academic-years/{id}/setup": {
+      "get": {
+        "operationId": "handle_academic_year_setup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sourceAcademicYearId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AcademicYearSetupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "tags": [
+          "Academic Years"
+        ]
+      }
+    },
+    "/academic-years/{id}/setup/copies": {
+      "post": {
+        "operationId": "handle_copy_academic_year_setup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyAcademicYearSetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SetupCopyResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidBody"
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"

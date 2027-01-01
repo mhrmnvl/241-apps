@@ -954,7 +954,7 @@ async fn calendar_types_and_semester_types_crud_and_guards(pool: PgPool) -> Test
 }
 
 #[test]
-fn phase1_foundation_openapi_registers_all_24_operations() {
+fn phase1_foundation_openapi_registers_all_26_operations() {
     let mut doc = utoipa::openapi::OpenApiBuilder::new().build();
     academic_service::modules::merge_openapi(&mut doc);
     let prefixes = [
@@ -975,5 +975,5 @@ fn phase1_foundation_openapi_registers_all_24_operations() {
                 .count()
         })
         .sum();
-    assert_eq!(op_count, 24);
+    assert_eq!(op_count, 26);
 }

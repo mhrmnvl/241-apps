@@ -1,0 +1,1 @@
+export { academicYearSetupRoutes } from './routes'

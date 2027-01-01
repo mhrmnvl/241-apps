@@ -3,6 +3,7 @@ pub(crate) mod empty_assignments;
 pub(crate) mod internal_queries;
 pub(crate) mod queries;
 mod scope;
+pub(super) mod year_copy;
 
 use sqlx::FromRow;
 use uuid::Uuid;

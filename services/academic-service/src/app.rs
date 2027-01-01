@@ -29,6 +29,7 @@ pub fn build_router(state: AcademicState) -> Router {
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
     let long_running_routes = modules::schedules::batch_router()
         .merge(modules::semester_rollovers::router())
+        .merge(modules::academic_year_setups::router())
         .with_state(state)
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,

@@ -46,7 +46,7 @@ pub(crate) async fn count_live_subjects(pool: &PgPool, ids: &[Uuid]) -> Result<i
     Ok(count)
 }
 
-async fn create_or_restore_tx(
+pub(super) async fn create_or_restore_tx(
     tx: &mut Transaction<'_, Postgres>,
     item: ValidatedCreateCurriculumSubject,
     default_passing_score: i32,
