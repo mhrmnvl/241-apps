@@ -15,6 +15,12 @@ pub(crate) struct ListSchedulesQuery {
     pub limit: Option<i64>,
 }
 
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ClassroomSchedulesQuery {
+    pub semester_id: Option<Uuid>,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ScheduleIdsRequest {

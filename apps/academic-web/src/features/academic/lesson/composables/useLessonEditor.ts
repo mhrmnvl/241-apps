@@ -1,5 +1,8 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import type { Ref } from 'vue'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
+import { useAcademicPeriod } from '@/features/academic/shared/useAcademicPeriod'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/academic/classroom'
@@ -8,46 +11,37 @@ import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages
 import { timeSlotApi, WEEK_DAYS } from '@/features/academic/time-slot'
 import type { Day } from '@/features/academic/time-slot'
 import { lessonApi } from '../api/lessonApi'
-import { isLessonSlot, toEditorTimeSlot, lessonSubjects } from '../types'
+import {
+  isLessonSlot,
+  toEditorTimeSlot,
+  lessonSubjects,
+  dayRows,
+  weeklySchedule,
+} from '../types'
 import type {
   BatchScheduleLesson,
   LessonClassItem,
   LessonEditorSubject,
   LessonEditorTimeSlot,
-  ScheduleTableRow,
 } from '../types'
 
-function toMinutes(isoOrTime?: string): number {
-  if (!isoOrTime) return 9999
-  const parsed = new Date(isoOrTime)
-  if (!Number.isNaN(parsed.getTime())) {
-    return parsed.getUTCHours() * 60 + parsed.getUTCMinutes()
-  }
-  const parts = isoOrTime.slice(0, 5).split(':').map(Number)
-  return (parts[0] ?? 0) * 60 + (parts[1] ?? 0)
-}
-
-function emptyScheduleRecord(): Record<Day, BatchScheduleLesson[]> {
-  return {
-    MONDAY: [],
-    TUESDAY: [],
-    WEDNESDAY: [],
-    THURSDAY: [],
-    FRIDAY: [],
-    SATURDAY: [],
-  }
-}
-
-export function useLessonEditor(classroomId: string) {
+export function useLessonEditor(classId: Ref<string>) {
   const { can } = useRoleGuard()
+  const period = useAcademicPeriod()
+  const canEdit = computed(() => {
+    const term = period.semester.value
+    if (!period.canRead.value || term?.isActive) return true
+    return Boolean(term?.startDate && term.startDate > todayWib())
+  })
+  let version = 0
   const classroomInfo = ref<LessonClassItem | null>(null)
   const allOrderedSlots = ref<LessonEditorTimeSlot[]>([])
   const subjects = ref<LessonEditorSubject[]>([])
   const loading = ref(true)
   const loadFailed = ref(false)
   const isSaving = ref<Partial<Record<Day, boolean>>>({})
-  const schedule = ref(emptyScheduleRecord())
-  const savedSchedule = ref(emptyScheduleRecord())
+  const schedule = ref(weeklySchedule())
+  const savedSchedule = ref(weeklySchedule())
 
   const lessonSlots = computed(() => allOrderedSlots.value.filter(isLessonSlot))
   const hasChanges = computed(
@@ -56,6 +50,9 @@ export function useLessonEditor(classroomId: string) {
   )
 
   async function fetchData() {
+    const request = ++version
+    const classroomId = classId.value
+    const semesterId = period.semesterId.value
     loading.value = true
     loadFailed.value = false
     try {
@@ -66,86 +63,52 @@ export function useLessonEditor(classroomId: string) {
         can('time-slots.read') ? timeSlotApi.list() : Promise.resolve([]),
         can('teaching-assignments.read')
           ? fetchAllPages((page, limit) =>
-              teachingAssignmentApi.listPage({ classroomId, page, limit }),
+              teachingAssignmentApi.listPage({
+                classroomId,
+                semesterId,
+                page,
+                limit,
+              }),
             )
           : Promise.resolve([]),
         can('schedules.read')
-          ? lessonApi.listByClassroom(classroomId)
+          ? lessonApi.listByClassroom(classroomId, semesterId)
           : Promise.resolve([]),
       ])
 
+      if (request !== version) return
       classroomInfo.value = classroom
       allOrderedSlots.value = rawSlots
         .map(toEditorTimeSlot)
         .sort((a, b) => a.order - b.order)
-      subjects.value = lessonSubjects(classroomId, assignments, schedules)
-      const fresh = emptyScheduleRecord()
-      for (const item of schedules) {
-        const { subjectId, id } = item.teachingAssignment
-        if (item.timeSlotId && subjectId) {
-          fresh[item.day].push({
-            timeSlotId: item.timeSlotId,
-            teachingAssignmentId: id,
-            subjectId,
-          })
-        }
-      }
-      for (const day of WEEK_DAYS) {
-        fresh[day.value].sort((a, b) => {
-          const orderA =
-            allOrderedSlots.value.find((s) => s.id === a.timeSlotId)?.order ?? 0
-          const orderB =
-            allOrderedSlots.value.find((s) => s.id === b.timeSlotId)?.order ?? 0
-          return orderA - orderB
-        })
-      }
+      subjects.value = lessonSubjects(
+        classroomId,
+        assignments,
+        schedules,
+        semesterId,
+      )
+      const fresh = weeklySchedule(schedules, allOrderedSlots.value)
       savedSchedule.value = fresh
       schedule.value = structuredClone(fresh)
     } catch {
-      loadFailed.value = true
+      if (request === version) loadFailed.value = true
     } finally {
-      loading.value = false
+      if (request === version) loading.value = false
     }
   }
+
+  watch(
+    [classId, period.semesterId, period.ready],
+    () => {
+      if (period.ready.value) void fetchData()
+    },
+    { immediate: true },
+  )
 
   function getAvailableLessonSlotsForDay(day: Day): LessonEditorTimeSlot[] {
     return lessonSlots.value.filter(
       (slot) => slot.days.length === 0 || slot.days.includes(day),
     )
-  }
-
-  function buildTableRows(day: Day): ScheduleTableRow[] {
-    const locked = allOrderedSlots.value.filter((slot) => !isLessonSlot(slot))
-    const editable = schedule.value[day]
-    const rows: ScheduleTableRow[] = []
-
-    for (const slot of locked) {
-      if (slot.days.length > 0 && !slot.days.includes(day)) continue
-      if (slot.typeCode === 'CEREMONY' && day !== 'MONDAY') continue
-      rows.push({ kind: 'locked', slot })
-    }
-    editable.forEach((_, idx) => rows.push({ kind: 'editable', rowIndex: idx }))
-
-    rows.sort((a, b) => {
-      const startA =
-        a.kind === 'locked'
-          ? toMinutes(a.slot.startTime)
-          : toMinutes(
-              allOrderedSlots.value.find(
-                (s) => s.id === editable[a.rowIndex]?.timeSlotId,
-              )?.startTime,
-            )
-      const startB =
-        b.kind === 'locked'
-          ? toMinutes(b.slot.startTime)
-          : toMinutes(
-              allOrderedSlots.value.find(
-                (s) => s.id === editable[b.rowIndex]?.timeSlotId,
-              )?.startTime,
-            )
-      return startA - startB
-    })
-    return rows
   }
 
   function canAddRow(day: Day): boolean {
@@ -179,6 +142,14 @@ export function useLessonEditor(classroomId: string) {
   }
 
   async function saveDay(day: Day): Promise<boolean> {
+    if (
+      !canEdit.value ||
+      loading.value ||
+      loadFailed.value ||
+      isSaving.value[day]
+    )
+      return false
+    const request = version
     const rows = [...schedule.value[day]]
     if (rows.some((r) => !r.timeSlotId || !r.subjectId)) {
       toast.error('Pastikan semua kolom Jam dan Mata Pelajaran telah terisi.')
@@ -199,7 +170,13 @@ export function useLessonEditor(classroomId: string) {
         const slot = allOrderedSlots.value.find((s) => s.id === r.timeSlotId)
         return slot ? isLessonSlot(slot) : true
       })
-      await lessonApi.upsertClassroomBatch(classroomId, day, lessonRows)
+      await lessonApi.upsertClassroomBatch(
+        classId.value,
+        day,
+        lessonRows,
+        period.semesterId.value,
+      )
+      if (request !== version) return false
       savedSchedule.value[day] = rows
       toast.success('Jadwal berhasil disimpan.')
       return true
@@ -212,6 +189,8 @@ export function useLessonEditor(classroomId: string) {
   }
 
   return {
+    period,
+    canEdit,
     classroomInfo,
     subjects,
     schedule,
@@ -222,7 +201,8 @@ export function useLessonEditor(classroomId: string) {
     days: WEEK_DAYS,
     fetchData,
     getAvailableLessonSlotsForDay,
-    buildTableRows,
+    buildTableRows: (day: Day) =>
+      dayRows(day, allOrderedSlots.value, schedule.value[day]),
     canAddRow,
     addRow,
     fillAllSlots,

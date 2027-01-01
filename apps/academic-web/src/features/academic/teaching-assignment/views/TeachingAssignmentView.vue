@@ -4,6 +4,7 @@ import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { AcademicPeriodSelects } from '@mts241alikhlash/platform/period'
 import {
   DataTable,
   DataTableEmpty,
@@ -72,6 +73,12 @@ function openForm(item: TeachingAssignment | null) {
   isFormOpen.value = true
 }
 
+function changeSemester(id: string) {
+  if (id === state.period.semesterId.value) return
+  state.period.selected.value = id
+  handleClassroomChange(EVERY_CLASSROOM)
+}
+
 function handleClassroomChange(value: string) {
   selectedClassroomId.value = value
   page.value = 1
@@ -128,6 +135,7 @@ watch(isFormOpen, (open) => {
       <Button
         type="button"
         class="shrink-0"
+        :disabled="!state.period.ready.value"
         @click="openForm(null)"
       >
         <Plus class="size-4" />
@@ -162,6 +170,12 @@ watch(isFormOpen, (open) => {
       "
     >
       <template #filters>
+        <AcademicPeriodSelects
+          v-if="state.period.canRead.value"
+          :semester-id="state.period.semesterId.value"
+          :semesters="state.period.semesters.value"
+          @update:semester-id="changeSemester"
+        />
         <SelectFilter
           :model-value="selectedClassroomId"
           label="Kelas"
@@ -199,7 +213,8 @@ watch(isFormOpen, (open) => {
         :employees="state.employees.value"
         :can-read-employees="state.canReadEmployees.value"
         :classrooms="state.classrooms.value"
-        :semesters="state.semesters.value"
+        :semesters="state.period.semesters.value"
+        :semester-id="state.period.semesterId.value"
         :edit-data="editingItem"
         :submitting="state.isSaving.value"
         :error-message="formError"

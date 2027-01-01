@@ -1,4 +1,6 @@
 mod common;
+#[path = "academic_year_setup_tests/period.rs"]
+mod period;
 
 use academic_service::clients::employee_lookup::EmployeeRef;
 use axum::http::{Method, StatusCode};

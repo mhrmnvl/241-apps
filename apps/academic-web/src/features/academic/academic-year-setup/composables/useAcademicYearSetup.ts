@@ -9,6 +9,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { toast } from 'vue-sonner'
 import { useAcademicYears } from '@/features/academic/academic-year'
 import { semesterApi } from '@/features/academic/semester'
+import { usePeriodSemesters } from '@/features/academic/shared/useAcademicPeriod'
 import { academicYearSetupApi } from '../api/academicYearSetupApi'
 import { setupSteps } from '../logic/setupSteps'
 import { setupKeys } from '../queryKeys'
@@ -18,6 +19,7 @@ export function useAcademicYearSetup() {
   const { can } = useRoleGuard()
   const client = useQueryClient()
   const years = useAcademicYears()
+  const { semesters } = usePeriodSemesters()
   const sourceId = useQueryState('sourceAcademicYearId', queryString())
   const targetId = useQueryState('targetAcademicYearId', queryString())
   const ordered = computed(() =>
@@ -60,7 +62,12 @@ export function useAcademicYearSetup() {
   })
   const steps = computed(() =>
     status.data.value && target.value
-      ? setupSteps(status.data.value, target.value.isActive, target.value.id)
+      ? setupSteps(
+          status.data.value,
+          target.value.isActive,
+          target.value.id,
+          semesters.value.find((s) => s.academicYearId === targetId.value)?.id,
+        )
       : [],
   )
   function canCopy(part: Step['part']) {

@@ -3,7 +3,7 @@ use service_kit::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::attach_active_supervisors;
+use super::attach_supervisors;
 use crate::modules::classrooms::domain::{
     ClassroomDto, ClassroomListFilter, CreateClassroomInput, PagedClassrooms, UpdateClassroomInput,
     ValidatedUpdateClassroom,
@@ -22,14 +22,14 @@ pub(crate) async fn list_paged(
         None => resolve_active_academic_year_id(&state.pool).await?,
     };
     let (mut items, total) = queries::list_paged(&state.pool, filter, resolved_year, page).await?;
-    attach_active_supervisors(state, &mut items).await?;
+    attach_supervisors(state, &mut items).await?;
     Ok(PagedClassrooms { items, total })
 }
 
 pub(crate) async fn get_by_id(state: &AcademicState, id: Uuid) -> Result<ClassroomDto, AppError> {
     let classroom = queries::find_by_id(&state.pool, id).await?;
     let mut list = [classroom];
-    attach_active_supervisors(state, &mut list).await?;
+    attach_supervisors(state, &mut list).await?;
     let [enriched] = list;
     Ok(enriched)
 }
@@ -108,7 +108,7 @@ pub(crate) async fn update(
     validate_update_guards(state, &current, &validated).await?;
     let updated = commands::update(&state.pool, id, &validated).await?;
     let mut list = [updated];
-    attach_active_supervisors(state, &mut list).await?;
+    attach_supervisors(state, &mut list).await?;
     let [enriched] = list;
     Ok(enriched)
 }

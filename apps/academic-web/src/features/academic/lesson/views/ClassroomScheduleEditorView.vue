@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
@@ -20,15 +20,23 @@ import { useLessonEditor } from '../composables/useLessonEditor'
 const route = useRoute()
 const router = useRouter()
 const { can } = useRoleGuard()
-const classroomId =
-  typeof route.params.classroomId === 'string' ? route.params.classroomId : ''
-
+const classroomId = computed(() =>
+  typeof route.params.classroomId === 'string' ? route.params.classroomId : '',
+)
 const editor = useLessonEditor(classroomId)
+const { semester, semesterId, query } = editor.period
+const list = computed(
+  () =>
+    router.resolve({
+      path: '/learning/lesson',
+      query: { semesterId: semesterId.value },
+    }).fullPath,
+)
 const activeDay = ref<Day>('MONDAY')
 
 useBreadcrumbs(() => [
   { title: 'Pembelajaran', href: '#' },
-  { title: 'Jadwal Pelajaran', href: '/learning/lesson' },
+  { title: 'Jadwal Pelajaran', href: list.value },
   {
     title: editor.classroomInfo.value
       ? `Kelas ${editor.classroomInfo.value.code}`
@@ -36,10 +44,6 @@ useBreadcrumbs(() => [
     href: '#',
   },
 ])
-
-onMounted(() => {
-  void editor.fetchData()
-})
 </script>
 
 <template>
@@ -50,10 +54,21 @@ onMounted(() => {
         : 'Jadwal Pelajaran'
     "
     back-label="Kembali ke jadwal pelajaran"
-    @back="void router.push('/learning/lesson')"
+    :subtitle="
+      semester && !semester.isActive
+        ? `${semester.type.name} ${semester.academicYear.name}`
+        : undefined
+    "
+    @back="void router.push(list)"
   >
+    <ServiceUnavailable
+      v-if="query.isError.value"
+      subject="Semester"
+      message="Daftar semester belum bisa dimuat."
+      :retry="() => void query.refetch()"
+    />
     <div
-      v-if="editor.loading.value"
+      v-else-if="editor.loading.value"
       class="space-y-4"
     >
       <Skeleton class="h-9 w-full max-w-md" />
@@ -78,13 +93,13 @@ onMounted(() => {
       v-model="activeDay"
     >
       <p
-        v-if="can('teaching-assignments.read')"
+        v-if="editor.canEdit.value && can('teaching-assignments.read')"
         class="mb-3 text-sm"
       >
         Mata pelajaran belum ada? Tetapkan guru di
         <RouterLink
           class="underline"
-          to="/learning/teaching-assignment"
+          :to="{ path: '/learning/teaching-assignment', query: { semesterId } }"
           >Penugasan Mengajar</RouterLink
         >.
       </p>
@@ -111,6 +126,7 @@ onMounted(() => {
           :available-slots="editor.getAvailableLessonSlotsForDay(day.value)"
           :subjects="editor.subjects.value"
           :can-update="
+            editor.canEdit.value &&
             can('schedules.update') &&
             can('teaching-assignments.read') &&
             can('schedules.read')

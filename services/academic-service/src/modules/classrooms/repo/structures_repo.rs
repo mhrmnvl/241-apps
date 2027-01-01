@@ -1,6 +1,6 @@
 use service_kit::error::AppError;
 use service_kit::pagination::NormalizedPagination;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
 use super::context_queries::ContextStructureRow;
@@ -69,17 +69,19 @@ pub(crate) async fn list_paged(
     Ok((rows, total))
 }
 
-pub(crate) async fn find_by_id(
-    pool: &PgPool,
+pub(crate) async fn find_by_id<'a>(
+    pool: impl sqlx::Executor<'a, Database = sqlx::Postgres>,
     id: Uuid,
+    lock: bool,
 ) -> Result<Option<ContextStructureRow>, AppError> {
+    let lock_clause = if lock { " FOR UPDATE OF cst" } else { "" };
     let sql = format!(
         "{STRUCTURE_SELECT}
          WHERE cst.id = $1
            AND cst.deleted_at IS NULL
            AND c.deleted_at IS NULL
            AND s.deleted_at IS NULL
-           AND ay.deleted_at IS NULL"
+           AND ay.deleted_at IS NULL{lock_clause}"
     );
     let row: Option<ContextStructureRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -89,7 +91,7 @@ pub(crate) async fn find_by_id(
 }
 
 pub(crate) async fn has_duplicate(
-    pool: &PgPool,
+    pool: &mut PgConnection,
     classroom_id: Uuid,
     semester_id: Uuid,
     exclude_id: Option<Uuid>,
@@ -113,7 +115,7 @@ pub(crate) async fn has_duplicate(
 }
 
 pub(crate) async fn insert(
-    pool: &PgPool,
+    pool: &mut PgConnection,
     input: &CreateClassroomStructureInput,
 ) -> Result<ContextStructureRow, AppError> {
     let id: Uuid = sqlx::query_scalar(
@@ -129,15 +131,15 @@ pub(crate) async fn insert(
     .bind(input.vice_president_id)
     .bind(input.secretary_id)
     .bind(input.treasurer_id)
-    .fetch_one(pool)
+    .fetch_one(&mut *pool)
     .await?;
-    find_by_id(pool, id)
+    find_by_id(pool, id, false)
         .await?
         .ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))
 }
 
 pub(crate) async fn update(
-    pool: &PgPool,
+    pool: &mut PgConnection,
     id: Uuid,
     classroom_id: Uuid,
     semester_id: Uuid,
@@ -160,10 +162,10 @@ pub(crate) async fn update(
     .bind(officers.vice_president_id)
     .bind(officers.secretary_id)
     .bind(officers.treasurer_id)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *pool)
     .await?;
     let updated_id = updated.ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))?;
-    find_by_id(pool, updated_id)
+    find_by_id(pool, updated_id, false)
         .await?
         .ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))
 }

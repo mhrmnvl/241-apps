@@ -2,9 +2,7 @@ use service_kit::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use super::batch_ta_repo::{
-    resolve_active_semester_tx, resolve_ta_tx, validate_classroom_and_slots_tx,
-};
+use super::batch_ta_repo::{resolve_semester_tx, resolve_ta_tx, validate_classroom_and_slots_tx};
 use super::conflicts::{find_slot_conflict_tx, lock_schedule_teacher_changes_tx};
 use super::place_repo::place_schedule_tx;
 use crate::modules::schedules::domain::schedule_dto::ScheduleConflictInfo;
@@ -88,17 +86,25 @@ pub(crate) async fn upsert_day_tx(
     pool: &PgPool,
     classroom_id: Uuid,
     input: &ValidatedBatchUpsertSchedule,
+    today: jiff::civil::Date,
 ) -> Result<BatchOutcome, AppError> {
     let mut tx = pool.begin().await?;
     lock_schedule_teacher_changes_tx(&mut tx, false).await?;
-    let sem = resolve_active_semester_tx(&mut tx).await?;
+    let sem = resolve_semester_tx(&mut tx, input.semester_id, today).await?;
     let lock_key = format!("schedule-batch:{}:{}", sem.id, input.day.as_str());
     sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
         .bind(&lock_key)
         .execute(&mut *tx)
         .await?;
     let slot_ids: Vec<Uuid> = input.lessons.iter().map(|l| l.time_slot_id).collect();
-    validate_classroom_and_slots_tx(&mut tx, classroom_id, sem.academic_year_id, &slot_ids).await?;
+    validate_classroom_and_slots_tx(
+        &mut tx,
+        classroom_id,
+        &sem,
+        input.semester_id.is_some(),
+        &slot_ids,
+    )
+    .await?;
     soft_delete_classroom_day_tx(&mut tx, classroom_id, sem.id, input.day).await?;
 
     let mut created: i64 = 0;

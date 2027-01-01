@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
@@ -32,7 +33,7 @@ async function openEditor() {
       components: { RouterView, TooltipProvider },
       template: '<TooltipProvider><RouterView /></TooltipProvider>',
     },
-    { global: { plugins: [router] } },
+    { global: { plugins: [router, VueQueryPlugin] } },
   )
   await flushPromises()
   return wrapper
@@ -146,13 +147,18 @@ describe('ClassroomScheduleEditorView', () => {
       ).toEqual([true])
       table.vm.$emit('save')
       await flushPromises()
-      expect(save).toHaveBeenCalledWith('class-1', 'MONDAY', [
-        {
-          timeSlotId: 'slot',
-          subjectId: 'math',
-          teachingAssignmentId: 'assignment',
-        },
-      ])
+      expect(save).toHaveBeenCalledWith(
+        'class-1',
+        'MONDAY',
+        [
+          {
+            timeSlotId: 'slot',
+            subjectId: 'math',
+            teachingAssignmentId: 'assignment',
+          },
+        ],
+        undefined,
+      )
       expect(
         wrapper.getComponent(UnsavedChangesDialog).props('hasChanges'),
       ).toBe(false)

@@ -173,7 +173,7 @@ defineExpose({
             <Users class="size-5" />
           </EmptyMedia>
           <EmptyTitle>Belum ada siswa terdaftar di kelas ini</EmptyTitle>
-          <EmptyDescription>
+          <EmptyDescription v-if="canCreate">
             Klik tombol "Tambah Siswa" untuk mendaftarkan siswa.
           </EmptyDescription>
         </EmptyHeader>

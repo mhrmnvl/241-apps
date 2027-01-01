@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ConfirmDialog, FormDialog } from '@mts241alikhlash/ui'
+import type { ComboboxOption } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { AlertCircle } from '@lucide/vue'
-import type { ComboboxOption } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { useForm } from '@mts241alikhlash/ui/form'
-import type { Classroom } from '@/features/academic/classroom'
+import { classroomApi, type Classroom } from '@/features/academic/classroom'
+import { useQuery } from '@tanstack/vue-query'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { queryKeys } from '@/shared/queryKeys'
 import type { Semester } from '@/features/academic/semester'
 import type { EmployeeRosterItem } from '@/features/academic/shared/roster/rosterApi'
 import {
@@ -24,6 +27,7 @@ const props = withDefaults(
     canReadEmployees: boolean
     classrooms: Classroom[]
     semesters: Semester[]
+    semesterId?: string
     editData?: TeachingAssignment | null
     submitting?: boolean
     errorMessage?: string | null
@@ -51,7 +55,7 @@ const employeeOptions = computed<ComboboxOption[]>(() =>
 )
 
 const classroomOptions = computed<ComboboxOption[]>(() =>
-  (locked.value ? [locked.value.classroom] : props.classrooms).map((cls) => ({
+  (locked.value ? [locked.value.classroom] : classrooms.value).map((cls) => ({
     value: cls.id,
     label: cls.code,
   })),
@@ -84,18 +88,48 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   initialValues: initialTeachingAssignmentFormValues(),
 })
 
-const { subjects, ready, failed, blocked } = useAssignableSubjects(
-  () => props.open && !locked.value,
+const { can } = useRoleGuard()
+const semesterYear = (id?: string) =>
+  props.semesters.find((s) => s.id === id)?.academicYearId
+const yearId = computed(
   () =>
-    props.semesters.find((semester) => semester.id === values.semesterId)
-      ?.academicYearId ??
+    semesterYear(values.semesterId) ??
     (values.semesterId === props.editData?.semesterId
       ? props.editData?.semester.academicYear.id
       : undefined),
+)
+const otherYear = computed(() =>
+  Boolean(
+    yearId.value &&
+    can('classrooms.read') &&
+    yearId.value !== semesterYear(props.semesterId),
+  ),
+)
+const otherClasses = useQuery({
+  queryKey: computed(() => [...queryKeys.classroomsAll, yearId.value]),
+  queryFn: () => classroomApi.list({ academicYearId: yearId.value }),
+  enabled: computed(() => props.open && !locked.value && otherYear.value),
+})
+const classrooms = computed(() =>
+  otherYear.value ? (otherClasses.data.value ?? []) : props.classrooms,
+)
+watch(yearId, (year, previous) => {
+  if (!props.open || !previous || year === previous) return
+  if (
+    values.classroomIds[0] === props.editData?.classroomId &&
+    values.semesterId === props.editData?.semesterId
+  )
+    return
+  setFieldValue('classroomIds', [])
+})
+
+const { subjects, ready, failed, blocked } = useAssignableSubjects(
+  () => props.open && !locked.value,
+  () => yearId.value,
   () =>
     values.classroomIds.flatMap((id) => {
       const classroom =
-        props.classrooms.find((item) => item.id === id) ??
+        classrooms.value.find((item) => item.id === id) ??
         (props.editData?.classroomId === id
           ? props.editData.classroom
           : undefined)
@@ -128,7 +162,9 @@ watch(
     if (!isOpen) return
     showConfirmAlert.value = false
     pendingValues.value = null
-    resetForm({ values: initialTeachingAssignmentFormValues(data) })
+    const initial = initialTeachingAssignmentFormValues(data)
+    if (!data && props.semesterId) initial.semesterId = props.semesterId
+    resetForm({ values: initial })
   },
   { immediate: true },
 )

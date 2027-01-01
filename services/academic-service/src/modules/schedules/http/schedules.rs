@@ -6,7 +6,7 @@ use service_kit::pagination::PaginationParams;
 use service_kit::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use super::dto::ListSchedulesQuery;
+use super::dto::{ClassroomSchedulesQuery, ListSchedulesQuery};
 use crate::modules::schedules::domain::schedule_dto::{MySchedulesDto, ScheduleDto};
 use crate::modules::schedules::domain::schedule_inputs::ScheduleListFilter;
 use crate::modules::schedules::use_cases::schedule_reads;
@@ -69,7 +69,7 @@ pub(crate) async fn handle_get_my_schedules(
     get,
     path = "/schedules/by-classroom/{classroomId}",
     tag = "Schedules",
-    params(("classroomId" = Uuid, Path)),
+    params(("classroomId" = Uuid, Path), ClassroomSchedulesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ScheduleDto>>),
         (status = 503)
@@ -79,10 +79,11 @@ pub(crate) async fn handle_list_classroom_schedules(
     user: AuthenticatedUser,
     State(state): State<AcademicState>,
     Path(classroom_id): Path<Uuid>,
+    Query(query): Query<ClassroomSchedulesQuery>,
 ) -> Result<ApiResponse<Vec<ScheduleDto>>, AppError> {
     assert_permissions(&user, &["schedules.read"])?;
     Ok(ApiResponse::ok(
-        schedule_reads::list_by_classroom(&state, classroom_id).await?,
+        schedule_reads::list_by_classroom(&state, classroom_id, query.semester_id).await?,
     ))
 }
 

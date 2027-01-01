@@ -1,5 +1,4 @@
 use service_kit::error::AppError;
-use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::context_map::{map_structure, map_subject, map_supervisor};
@@ -42,17 +41,6 @@ fn collect_student_ids(structure: Option<&ContextStructureRow>) -> Vec<Uuid> {
     .collect()
 }
 
-async fn load_active_supervisors(
-    pool: &PgPool,
-    classroom_id: Uuid,
-    active_semester: Option<Uuid>,
-) -> Result<Vec<SupervisorRow>, AppError> {
-    let Some(semester_id) = active_semester else {
-        return Ok(Vec::new());
-    };
-    queries::list_supervisors_for_classrooms(pool, &[classroom_id], semester_id).await
-}
-
 pub(crate) async fn get_classroom_context(
     state: &AcademicState,
     id: Uuid,
@@ -62,12 +50,15 @@ pub(crate) async fn get_classroom_context(
     let Some(mut classroom) = queries::find_by_id_optional(&state.pool, id).await? else {
         return Ok(None);
     };
-    let active_semester = resolve_active_semester_id(&state.pool).await?;
-    let resolved_semester = semester_id.or(active_semester);
+    let resolved_semester = match semester_id {
+        Some(id) => Some(id),
+        None => resolve_active_semester_id(&state.pool).await?,
+    };
+    let classroom_ids = [id];
     let limit = clamp_subject_limit(subject_limit);
 
     let (inline_sups, structure_row, supervisor_row, subject_rows) = tokio::try_join!(
-        load_active_supervisors(&state.pool, id, active_semester),
+        queries::list_supervisors_for_classrooms(&state.pool, &classroom_ids),
         context_queries::find_context_structure(&state.pool, id, resolved_semester),
         context_queries::find_context_supervisor(&state.pool, id, resolved_semester),
         context_queries::list_context_subjects(&state.pool, id, resolved_semester, limit),

@@ -1,4 +1,5 @@
 use service_kit::error::AppError;
+use service_kit::time::today_jakarta;
 use uuid::Uuid;
 
 use super::resolve_teacher_conflict_error;
@@ -15,7 +16,14 @@ pub(crate) async fn batch_upsert(
     input: BatchUpsertScheduleInput,
 ) -> Result<BatchScheduleResultDto, AppError> {
     let validated = input.validate()?;
-    match batch_repo::upsert_day_tx(&state.pool, classroom_id, &validated).await? {
+    match batch_repo::upsert_day_tx(
+        &state.pool,
+        classroom_id,
+        &validated,
+        today_jakarta(&state.tz),
+    )
+    .await?
+    {
         BatchOutcome::Committed(created) => Ok(BatchScheduleResultDto {
             created,
             day: validated.day,

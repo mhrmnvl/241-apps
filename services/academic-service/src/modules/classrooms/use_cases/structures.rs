@@ -91,18 +91,13 @@ pub(crate) async fn create(
     input: CreateClassroomStructureInput,
 ) -> Result<ClassroomContextStructureDto, AppError> {
     OfficerIds::from_create(&input).validate_distinct()?;
-    if !queries::live_classroom_exists(&state.pool, input.classroom_id).await? {
-        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
-    }
-    if !queries::live_semester_exists(&state.pool, input.semester_id).await? {
-        return Err(AppError::not_found("SEMESTER_NOT_FOUND"));
-    }
-    if structures_repo::has_duplicate(&state.pool, input.classroom_id, input.semester_id, None)
-        .await?
-    {
+    let mut tx = state.pool.begin().await?;
+    queries::check_role_period(&mut tx, input.classroom_id, input.semester_id).await?;
+    if structures_repo::has_duplicate(&mut tx, input.classroom_id, input.semester_id, None).await? {
         return Err(AppError::conflict("DUPLICATE_CLASSROOM_STRUCTURE"));
     }
-    let row = structures_repo::insert(&state.pool, &input).await?;
+    let row = structures_repo::insert(&mut tx, &input).await?;
+    tx.commit().await?;
     enrich_one(state, row).await
 }
 
@@ -111,7 +106,8 @@ pub(crate) async fn update(
     id: Uuid,
     input: UpdateClassroomStructureInput,
 ) -> Result<ClassroomContextStructureDto, AppError> {
-    let current = structures_repo::find_by_id(&state.pool, id)
+    let mut tx = state.pool.begin().await?;
+    let current = structures_repo::find_by_id(&mut *tx, id, true)
         .await?
         .ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))?;
     let current_officers = OfficerIds {
@@ -121,39 +117,30 @@ pub(crate) async fn update(
         treasurer_id: current.treasurer_id,
     };
     let merged_officers = current_officers.merge_patch(&input).validate_distinct()?;
-    if let Some(classroom_id) = input.classroom_id
-        && classroom_id != current.classroom_id
-        && !queries::live_classroom_exists(&state.pool, classroom_id).await?
-    {
-        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
-    }
-    if let Some(semester_id) = input.semester_id
-        && semester_id != current.semester_id
-        && !queries::live_semester_exists(&state.pool, semester_id).await?
-    {
-        return Err(AppError::not_found("SEMESTER_NOT_FOUND"));
-    }
     let effective_classroom = input.classroom_id.unwrap_or(current.classroom_id);
     let effective_semester = input.semester_id.unwrap_or(current.semester_id);
-    if (effective_classroom != current.classroom_id || effective_semester != current.semester_id)
-        && structures_repo::has_duplicate(
-            &state.pool,
+    if effective_classroom != current.classroom_id || effective_semester != current.semester_id {
+        queries::check_role_period(&mut tx, effective_classroom, effective_semester).await?;
+        if structures_repo::has_duplicate(
+            &mut tx,
             effective_classroom,
             effective_semester,
             Some(id),
         )
         .await?
-    {
-        return Err(AppError::conflict("DUPLICATE_CLASSROOM_STRUCTURE"));
+        {
+            return Err(AppError::conflict("DUPLICATE_CLASSROOM_STRUCTURE"));
+        }
     }
     let row = structures_repo::update(
-        &state.pool,
+        &mut tx,
         id,
         effective_classroom,
         effective_semester,
         merged_officers,
     )
     .await?;
+    tx.commit().await?;
     enrich_one(state, row).await
 }
 

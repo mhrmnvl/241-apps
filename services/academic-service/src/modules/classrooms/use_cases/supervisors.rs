@@ -73,7 +73,7 @@ pub(crate) async fn get_by_id(
     state: &AcademicState,
     id: Uuid,
 ) -> Result<ClassroomContextSupervisorDto, AppError> {
-    let row = supervisors_repo::find_by_id(&state.pool, id)
+    let row = supervisors_repo::find_by_id(&state.pool, id, false)
         .await?
         .ok_or_else(|| AppError::not_found("HOMEROOM_TEACHER_NOT_FOUND"))?;
     enrich_one(state, row).await
@@ -83,19 +83,15 @@ pub(crate) async fn create(
     state: &AcademicState,
     input: CreateClassroomSupervisorInput,
 ) -> Result<ClassroomContextSupervisorDto, AppError> {
-    if !queries::live_classroom_exists(&state.pool, input.classroom_id).await? {
-        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
-    }
-    if !queries::live_semester_exists(&state.pool, input.semester_id).await? {
-        return Err(AppError::not_found("SEMESTER_NOT_FOUND"));
-    }
     ensure_employee_exists(state, input.employee_id).await?;
-    if supervisors_repo::has_duplicate(&state.pool, input.classroom_id, input.semester_id, None)
-        .await?
+    let mut tx = state.pool.begin().await?;
+    queries::check_role_period(&mut tx, input.classroom_id, input.semester_id).await?;
+    if supervisors_repo::has_duplicate(&mut tx, input.classroom_id, input.semester_id, None).await?
     {
         return Err(AppError::conflict("CLASSROOM_HAS_HOMEROOM_TEACHER"));
     }
-    let row = supervisors_repo::insert(&state.pool, &input).await?;
+    let row = supervisors_repo::insert(&mut tx, &input).await?;
+    tx.commit().await?;
     enrich_one(state, row).await
 }
 
@@ -104,38 +100,30 @@ pub(crate) async fn update(
     id: Uuid,
     input: UpdateClassroomSupervisorInput,
 ) -> Result<ClassroomContextSupervisorDto, AppError> {
-    let current = supervisors_repo::find_by_id(&state.pool, id)
-        .await?
-        .ok_or_else(|| AppError::not_found("HOMEROOM_TEACHER_NOT_FOUND"))?;
-    if let Some(classroom_id) = input.classroom_id
-        && classroom_id != current.classroom_id
-        && !queries::live_classroom_exists(&state.pool, classroom_id).await?
-    {
-        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
-    }
-    if let Some(semester_id) = input.semester_id
-        && semester_id != current.semester_id
-        && !queries::live_semester_exists(&state.pool, semester_id).await?
-    {
-        return Err(AppError::not_found("SEMESTER_NOT_FOUND"));
-    }
     if let Some(employee_id) = input.employee_id {
         ensure_employee_exists(state, employee_id).await?;
     }
+    let mut tx = state.pool.begin().await?;
+    let current = supervisors_repo::find_by_id(&mut *tx, id, true)
+        .await?
+        .ok_or_else(|| AppError::not_found("HOMEROOM_TEACHER_NOT_FOUND"))?;
     let effective_classroom = input.classroom_id.unwrap_or(current.classroom_id);
     let effective_semester = input.semester_id.unwrap_or(current.semester_id);
-    if (effective_classroom != current.classroom_id || effective_semester != current.semester_id)
-        && supervisors_repo::has_duplicate(
-            &state.pool,
+    if effective_classroom != current.classroom_id || effective_semester != current.semester_id {
+        queries::check_role_period(&mut tx, effective_classroom, effective_semester).await?;
+        if supervisors_repo::has_duplicate(
+            &mut tx,
             effective_classroom,
             effective_semester,
             Some(id),
         )
         .await?
-    {
-        return Err(AppError::conflict("CLASSROOM_HAS_HOMEROOM_TEACHER"));
+        {
+            return Err(AppError::conflict("CLASSROOM_HAS_HOMEROOM_TEACHER"));
+        }
     }
-    let row = supervisors_repo::update(&state.pool, id, &input).await?;
+    let row = supervisors_repo::update(&mut tx, id, &input).await?;
+    tx.commit().await?;
     enrich_one(state, row).await
 }
 

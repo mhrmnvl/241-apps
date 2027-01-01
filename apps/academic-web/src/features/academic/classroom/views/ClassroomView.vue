@@ -44,7 +44,6 @@ const {
   classrooms,
   academicYears,
   grades,
-  activeSemesterId,
   isLoading,
   isError,
   isFetching,
@@ -72,7 +71,6 @@ const academicYearOptions = computed(() =>
 
 const tableColumns = computed(() =>
   createClassroomColumns({
-    activeSemesterId: activeSemesterId.value,
     showActions: true,
     canDelete: can('classrooms.delete'),
     onManage: (item) => {

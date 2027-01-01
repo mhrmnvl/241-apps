@@ -175,7 +175,7 @@ function toggleClassroom(
             v-if="classroomOptions.length === 0"
             class="col-span-2 text-xs text-muted-foreground"
           >
-            Belum ada kelas pada tahun ajaran aktif.
+            Belum ada kelas pada tahun ajaran ini.
           </p>
         </div>
       </FormControl>

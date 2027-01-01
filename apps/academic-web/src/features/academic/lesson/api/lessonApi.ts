@@ -11,10 +11,13 @@ export const lessonApi = {
   getMySchedules: (): Promise<MySchedules> =>
     unwrap<MySchedules>(academicClient.GET('/schedules/me')),
 
-  listByClassroom: (classroomId: string): Promise<ScheduleItem[]> =>
+  listByClassroom: (
+    classroomId: string,
+    semesterId?: string,
+  ): Promise<ScheduleItem[]> =>
     unwrap<ScheduleItem[]>(
       academicClient.GET('/schedules/by-classroom/{classroomId}', {
-        params: { path: { classroomId } },
+        params: { path: { classroomId }, query: { semesterId } },
       }),
     ),
 
@@ -22,11 +25,12 @@ export const lessonApi = {
     classroomId: string,
     day: Day,
     lessons: BatchScheduleLesson[],
+    semesterId?: string,
   ): Promise<BatchScheduleResult> =>
     unwrap<BatchScheduleResult>(
       academicClient.PUT('/schedules/by-classroom/{classroomId}/batch', {
         params: { path: { classroomId } },
-        body: { day, lessons },
+        body: { day, lessons, semesterId },
       }),
     ),
 }

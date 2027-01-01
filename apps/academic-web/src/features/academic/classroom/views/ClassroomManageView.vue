@@ -24,6 +24,24 @@ const classroomId = computed(() =>
 )
 
 const state = useClassroomManage(classroomId)
+const otherYear = computed(
+  () => state.currentClassroom.value?.academicYear.isActive === false,
+)
+const list = computed(() =>
+  otherYear.value
+    ? '/academic/classroom?academicYearId=' +
+      state.currentClassroom.value?.academicYearId
+    : '/academic/classroom',
+)
+const canManage = computed(
+  () =>
+    state.rolesReady.value &&
+    (can('classrooms.create') || can('classrooms.update')),
+)
+const canAdd = computed(() => state.canPlace.value && can('enrollments.create'))
+const canTransfer = computed(
+  () => state.canPlace.value && can('enrollments.update'),
+)
 
 const isAddStudentOpen = ref(false)
 const isTransferOpen = ref(false)
@@ -41,7 +59,7 @@ const remainingCapacity = computed(
 
 useBreadcrumbs(() => [
   { title: 'Akademik', href: '#' },
-  { title: 'Kelas', href: '/academic/classroom' },
+  { title: 'Kelas', href: list.value },
   { title: state.currentClassroom.value?.displayName ?? 'Kelola' },
 ])
 
@@ -99,7 +117,7 @@ watch(isEditInfoOpen, (open) => {
   <PageCard
     :title="`Kelola Kelas ${state.currentClassroom.value?.displayName ?? ''}`"
     back-label="Kembali ke daftar kelas"
-    @back="void router.push('/academic/classroom')"
+    @back="void router.push(list)"
   >
     <ServiceUnavailable
       v-if="state.classroomQuery.isError.value"
@@ -109,11 +127,17 @@ watch(isEditInfoOpen, (open) => {
       :is-retrying="state.classroomQuery.isFetching.value"
     />
 
+    <ServiceUnavailable
+      v-else-if="state.semestersQuery.isError.value"
+      subject="Semester"
+      message="Daftar semester belum bisa dimuat."
+      :retry="() => void state.semestersQuery.refetch()"
+    />
     <template v-else>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ClassroomInfoCard
           :current-classroom="state.currentClassroom.value"
-          :active-semester="state.activeSemester.value"
+          :semester="state.semester.value"
           :can-edit="can('classrooms.update')"
           @manage="isEditInfoOpen = true"
         />
@@ -121,20 +145,39 @@ watch(isEditInfoOpen, (open) => {
         <ClassroomStructureCard
           :classroom-supervisor-label="state.classroomSupervisorLabel.value"
           :classroom-structure="state.classroomStructure.value"
-          :can-manage="can('classrooms.create') || can('classrooms.update')"
+          :can-manage="canManage"
           @manage="isStructureOpen = true"
         />
       </div>
 
+      <p
+        v-if="state.missingSemester.value"
+        role="status"
+      >
+        Semester tahun ajaran ini belum dibuat.
+      </p>
+      <p
+        v-if="otherYear"
+        role="status"
+      >
+        Siswa tahun ajaran ini ditempatkan lewat
+        <RouterLink
+          v-if="can('semesters.create')"
+          class="underline"
+          to="/academic/semester/promotion"
+          >Kenaikan Kelas</RouterLink
+        ><span v-else>Kenaikan Kelas</span>.
+      </p>
       <ClassroomStudentsCard
+        :key="state.semester.value?.id"
         ref="studentsCardRef"
         :classroom-enrollments="state.classroomEnrollments.value"
         :capacity="state.currentClassroom.value?.capacity ?? 0"
         :manage-loading="state.loadingEnrollments.value"
         :can-read="state.canReadEnrollments.value"
-        :can-create="can('enrollments.create')"
-        :can-update="can('enrollments.update')"
-        :can-delete="can('enrollments.delete')"
+        :can-create="canAdd"
+        :can-update="canTransfer"
+        :can-delete="state.canPlace.value && can('enrollments.delete')"
         @add-student="void openAddStudentDialog()"
         @transfer-students="handleTransferStudents"
         @unenroll-students="void handleUnenrollStudents($event)"
@@ -143,7 +186,7 @@ watch(isEditInfoOpen, (open) => {
 
     <template #dialogs>
       <AddStudentDialog
-        v-if="can('enrollments.create')"
+        v-if="canAdd"
         v-model:open="isAddStudentOpen"
         :class-name="state.currentClassroom.value?.displayName ?? ''"
         :students="state.availableStudents.value"
@@ -155,7 +198,7 @@ watch(isEditInfoOpen, (open) => {
       />
 
       <TransferStudentDialog
-        v-if="can('enrollments.update')"
+        v-if="canTransfer"
         v-model:open="isTransferOpen"
         :enrollments="transferEnrollments"
         :current-classroom-id="classroomId"
@@ -165,7 +208,7 @@ watch(isEditInfoOpen, (open) => {
       />
 
       <ClassroomStructureDialog
-        v-if="can('classrooms.create') || can('classrooms.update')"
+        v-if="canManage"
         v-model:open="isStructureOpen"
         :employees="state.employees.value"
         :can-read-employees="state.canReadEmployees.value"

@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/academic/classroom'
-import { semesterApi } from '@/features/academic/semester'
+import { useAcademicPeriod } from '@/features/academic/shared/useAcademicPeriod'
 import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import { teachingAssignmentApi } from '../api/teachingAssignmentApi'
 import { isEveryClassroom } from '../constants/filters'
@@ -36,7 +36,7 @@ export function useTeachingAssignments(options: {
   const canReadAny = computed(() => canReadAll.value || canReadOwn.value)
   const canReadClassrooms = computed(() => can('classrooms.read'))
   const canReadEmployees = computed(() => can('employees.read'))
-  const canReadSemesters = computed(() => can('semesters.read'))
+  const period = useAcademicPeriod()
 
   const listQuery = useQuery({
     queryKey: computed(() => [
@@ -44,6 +44,7 @@ export function useTeachingAssignments(options: {
       options.page.value,
       options.pageSize.value,
       options.selectedClassroomId.value,
+      period.semesterId.value,
       options.search.value,
       canReadAll.value,
       canReadOwn.value,
@@ -53,6 +54,7 @@ export function useTeachingAssignments(options: {
       const params = {
         page: options.page.value,
         limit: options.pageSize.value,
+        semesterId: period.semesterId.value,
         ...(isEveryClassroom(options.selectedClassroomId.value)
           ? {}
           : { classroomId: options.selectedClassroomId.value }),
@@ -61,13 +63,13 @@ export function useTeachingAssignments(options: {
         return teachingAssignmentApi.listPage({ ...params, search })
       return teachingAssignmentApi.listMinePage(params)
     },
-    enabled: canReadAny,
+    enabled: computed(() => canReadAny.value && period.ready.value),
   })
 
   const classroomsQuery = useQuery({
-    queryKey: queryKeys.classroomsAll,
-    queryFn: () => classroomApi.list(),
-    enabled: canReadClassrooms,
+    queryKey: computed(() => [...queryKeys.classroomsAll, period.yearId.value]),
+    queryFn: () => classroomApi.list({ academicYearId: period.yearId.value }),
+    enabled: computed(() => canReadClassrooms.value && period.ready.value),
   })
 
   const employeesQuery = useQuery({
@@ -76,15 +78,9 @@ export function useTeachingAssignments(options: {
     enabled: canReadEmployees,
   })
 
-  const semestersQuery = useQuery({
-    queryKey: queryKeys.semesters,
-    queryFn: () => semesterApi.list(),
-    enabled: canReadSemesters,
-  })
-
   const semesterLabels = computed<Record<string, string>>(() => {
     const map: Record<string, string> = {}
-    for (const sem of semestersQuery.data.value ?? []) {
+    for (const sem of period.semesters.value) {
       map[sem.id] = `${sem.type.name} ${sem.academicYear.name}`
     }
     return map
@@ -162,15 +158,20 @@ export function useTeachingAssignments(options: {
     totalItems: computed(() => listQuery.data.value?.meta.total ?? 0),
     classrooms: computed(() => classroomsQuery.data.value ?? []),
     employees: computed(() => employeesQuery.data.value ?? []),
-    semesters: computed(() => semestersQuery.data.value ?? []),
+    period,
     semesterLabels,
     canReadAll,
     canReadEmployees,
     isLoading: computed(() => listQuery.isPending.value && canReadAny.value),
-    isError: computed(() => listQuery.isError.value),
-    isFetching: computed(() => listQuery.isFetching.value),
+    isError: computed(
+      () => listQuery.isError.value || period.query.isError.value,
+    ),
+    isFetching: computed(
+      () => listQuery.isFetching.value || period.query.isFetching.value,
+    ),
     isSaving: computed(() => saveMutation.isPending.value),
-    refetch: () => listQuery.refetch(),
+    refetch: () =>
+      period.query.isError.value ? period.query.refetch() : listQuery.refetch(),
     saveTeachingAssignment,
     deleteTeachingAssignment,
   }

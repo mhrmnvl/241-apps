@@ -41,13 +41,9 @@ export function createClassroomColumns(
       id: 'supervisor',
       header: 'Wali Kelas',
       meta: { align: 'center' },
-      accessorFn: (row) =>
-        resolveClassroomSupervisorName(row, actions.activeSemesterId) ?? '-',
+      accessorFn: (row) => resolveClassroomSupervisorName(row) ?? '-',
       cell: ({ row }) => {
-        const name = resolveClassroomSupervisorName(
-          row.original,
-          actions.activeSemesterId,
-        )
+        const name = resolveClassroomSupervisorName(row.original)
         return name ? formatEntityName(name) : '-'
       },
     },

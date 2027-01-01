@@ -15,15 +15,9 @@ export function filterAvailableStudents(
 
 export function resolveClassroomSupervisorName(
   classroom: Classroom,
-  activeSemesterId?: string,
 ): string | null {
-  const supervisors = classroom.classroomSupervisors
-  const matched =
-    (activeSemesterId
-      ? supervisors.find((sup) => sup.semesterId === activeSemesterId)
-      : undefined) ?? supervisors[0]
-  if (!matched) return null
-  return matched.employee?.user?.profile?.name ?? matched.employee?.nip ?? null
+  const employee = classroom.classroomSupervisors[0]?.employee
+  return employee?.user?.profile?.name ?? employee?.nip ?? null
 }
 
 export function resolveMyClassroomSupervisorName(

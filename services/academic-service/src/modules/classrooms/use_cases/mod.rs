@@ -13,23 +13,18 @@ use uuid::Uuid;
 
 use crate::modules::classrooms::domain::{ClassroomDto, ClassroomSupervisorInlineDto};
 use crate::modules::classrooms::repo::queries;
-use crate::shared::active_period::resolve_active_semester_id;
 use crate::shared::person_refs::resolve_employee_refs;
 use crate::state::AcademicState;
 
-pub(crate) async fn attach_active_supervisors(
+pub(crate) async fn attach_supervisors(
     state: &AcademicState,
     classrooms: &mut [ClassroomDto],
 ) -> Result<(), AppError> {
     if classrooms.is_empty() {
         return Ok(());
     }
-    let Some(semester_id) = resolve_active_semester_id(&state.pool).await? else {
-        return Ok(());
-    };
     let classroom_ids: Vec<Uuid> = classrooms.iter().map(|c| c.id).collect();
-    let rows =
-        queries::list_supervisors_for_classrooms(&state.pool, &classroom_ids, semester_id).await?;
+    let rows = queries::list_supervisors_for_classrooms(&state.pool, &classroom_ids).await?;
     if rows.is_empty() {
         return Ok(());
     }

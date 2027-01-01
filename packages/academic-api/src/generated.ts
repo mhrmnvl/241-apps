@@ -4296,6 +4296,8 @@ export interface components {
         BatchUpsertScheduleInput: {
             day: components["schemas"]["Day"];
             lessons: components["schemas"]["BatchScheduleLessonInput"][];
+            /** Format: uuid */
+            semesterId?: string | null;
         };
         BulkCreateCurriculumSubjectsInput: {
             items: components["schemas"]["CreateCurriculumSubjectInput"][];
@@ -10684,7 +10686,9 @@ export interface operations {
     };
     handle_list_classroom_schedules: {
         parameters: {
-            query?: never;
+            query?: {
+                semesterId?: string | null;
+            };
             header?: never;
             path: {
                 classroomId: string;
