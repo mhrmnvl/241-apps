@@ -104,7 +104,9 @@ describe('academic year setup', () => {
     expect(wrapper.text()).toContain(
       'Tahun ajaran sesudah 2026/2027 belum dibuat. Buat di Tahun Ajaran.',
     )
-    expect(wrapper.get('p a').attributes('href')).toBe('/academic/academic-year')
+    expect(wrapper.get('p a').attributes('href')).toBe(
+      '/academic/academic-year',
+    )
   })
 
   it('shows all steps with the previous year and no unauthorized actions', async () => {
