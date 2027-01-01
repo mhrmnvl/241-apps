@@ -94,7 +94,7 @@ function handleSubmit() {
   <FormDialog
     :open="open"
     title="Kelola Struktur Kelas"
-    description="Atur wali kelas dan pengurus kelas pada semester aktif."
+    description="Atur wali kelas dan pengurus kelas pada semester ini."
     submit-label="Simpan"
     submitting-label="Menyimpan..."
     :submitting="isSaving"

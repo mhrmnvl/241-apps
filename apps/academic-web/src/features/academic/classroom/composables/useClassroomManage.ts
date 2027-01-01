@@ -1,4 +1,4 @@
-import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
+import { semesterOfYear } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
@@ -7,7 +7,7 @@ import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useAcademicYears } from '@/features/academic/academic-year'
 import { useGrades } from '@/features/academic/grade'
-import { semesterApi } from '@/features/academic/semester'
+import { usePeriodSemesters } from '@/features/academic/shared/useAcademicPeriod'
 import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import { classroomApi } from '../api/classroomApi'
 import { toClassroomUpdatePayload } from '../schemas/classroomSchemas'
@@ -24,17 +24,13 @@ export function useClassroomManage(classroomId: Ref<string>) {
   const { grades } = useGrades()
 
   const canReadClassrooms = computed(() => can('classrooms.read'))
-  const canReadSemesters = computed(() => can('semesters.read'))
   const canReadEmployees = computed(() => can('employees.read'))
 
-  const semestersQuery = useQuery({
-    queryKey: queryKeys.semesters,
-    queryFn: () => semesterApi.list(),
-    enabled: canReadSemesters,
-  })
-
-  const activeSemester = computed(() => findActive(semestersQuery.data.value))
-  const activeSemesterId = computed(() => activeSemester.value?.id ?? '')
+  const {
+    semesters,
+    query: semestersQuery,
+    canRead: canReadSemesters,
+  } = usePeriodSemesters()
 
   const classroomQuery = useQuery({
     queryKey: computed(() => [
@@ -48,43 +44,41 @@ export function useClassroomManage(classroomId: Ref<string>) {
     ),
   })
 
+  const classroom = computed(() => classroomQuery.data.value ?? null)
+  const semester = computed(() =>
+    semesterOfYear(semesters.value, classroom.value?.academicYearId ?? ''),
+  )
+  const semesterId = computed(() => semester.value?.id ?? '')
+  const period = computed(() => ({
+    classroomId: classroomId.value,
+    semesterId: semesterId.value,
+  }))
+  const hasPeriod = computed(
+    () => canReadClassrooms.value && !!classroomId.value && !!semesterId.value,
+  )
+  const canPlace = computed(
+    () => hasPeriod.value && classroom.value?.academicYear.isActive === true,
+  )
   const classroomsQuery = useQuery({
-    queryKey: [...CLASSROOMS_QUERY_KEY, 'all'],
+    queryKey: queryKeys.classroomsAll,
     queryFn: () => classroomApi.list(),
-    enabled: canReadClassrooms,
+    enabled: computed(() => canPlace.value && can('enrollments.update')),
   })
-
   const supervisorsQuery = useQuery({
     queryKey: computed(() => [
-      'academic',
-      'classroom-supervisors',
-      classroomId.value,
+      ...queryKeys.classroomSupervisors(classroomId.value),
+      semesterId.value,
     ]),
-    queryFn: () =>
-      classroomApi.listSupervisors({ classroomId: classroomId.value }),
-    enabled: computed(
-      () => canReadClassrooms.value && Boolean(classroomId.value),
-    ),
+    queryFn: () => classroomApi.listSupervisors(period.value),
+    enabled: hasPeriod,
   })
-
   const structuresQuery = useQuery({
     queryKey: computed(() => [
-      'academic',
-      'classroom-structures',
-      classroomId.value,
-      activeSemesterId.value,
+      ...queryKeys.classroomStructures(classroomId.value),
+      semesterId.value,
     ]),
-    queryFn: () =>
-      classroomApi.listStructures({
-        classroomId: classroomId.value,
-        semesterId: activeSemesterId.value,
-      }),
-    enabled: computed(
-      () =>
-        canReadClassrooms.value &&
-        Boolean(classroomId.value) &&
-        Boolean(activeSemesterId.value),
-    ),
+    queryFn: () => classroomApi.listStructures(period.value),
+    enabled: hasPeriod,
   })
 
   const employeesQuery = useQuery({
@@ -95,20 +89,12 @@ export function useClassroomManage(classroomId: Ref<string>) {
 
   const enrollmentsState = useClassroomEnrollments(
     classroomId,
-    activeSemesterId,
+    semesterId,
+    canPlace,
   )
-
-  const currentAssignment = computed(() => {
-    const id = classroomId.value
-    const semId = activeSemesterId.value
-    if (!id || !semId) return null
-    return (
-      supervisorsQuery.data.value?.find(
-        (item) => item.classroomId === id && item.semesterId === semId,
-      ) ?? null
-    )
-  })
-
+  const currentAssignment = computed(
+    () => supervisorsQuery.data.value?.[0] ?? null,
+  )
   const classroomStructure = computed(
     () => structuresQuery.data.value?.[0] ?? null,
   )
@@ -129,14 +115,15 @@ export function useClassroomManage(classroomId: Ref<string>) {
   const isSavingInfo = ref(false)
 
   async function saveStructure(values: StructureFormValues): Promise<boolean> {
-    if (!classroomId.value || !activeSemesterId.value) return false
+    if (!hasPeriod.value || isSavingStructure.value) return false
+    const scope = period.value
+    const structure = classroomStructure.value
     isSavingStructure.value = true
     try {
       if (values.supervisorId && canReadEmployees.value) {
         const supPayload = {
-          classroomId: classroomId.value,
+          ...scope,
           employeeId: values.supervisorId,
-          semesterId: activeSemesterId.value,
         }
         if (currentAssignment.value) {
           await classroomApi.updateSupervisor(
@@ -149,36 +136,33 @@ export function useClassroomManage(classroomId: Ref<string>) {
       }
 
       const structPayload = {
-        classroomId: classroomId.value,
-        semesterId: activeSemesterId.value,
+        ...scope,
         presidentId: values.presidentId || null,
         vicePresidentId: values.vicePresidentId || null,
         secretaryId: values.secretaryId || null,
         treasurerId: values.treasurerId || null,
       }
-      if (classroomStructure.value) {
-        await classroomApi.updateStructure(
-          classroomStructure.value.id,
-          structPayload,
-        )
+      if (structure) {
+        await classroomApi.updateStructure(structure.id, structPayload)
       } else {
         await classroomApi.createStructure(structPayload)
       }
 
       toast.success('Struktur kelas berhasil disimpan.')
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.classroomSupervisors(classroomId.value),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.classroomStructures(classroomId.value),
-        }),
-      ])
       return true
     } catch (error: unknown) {
       toast.error(readServiceError(error, 'Gagal menyimpan struktur kelas.'))
       return false
     } finally {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.classroomSupervisors(scope.classroomId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.classroomStructures(scope.classroomId),
+        }),
+        queryClient.invalidateQueries({ queryKey: CLASSROOMS_QUERY_KEY }),
+      ])
       isSavingStructure.value = false
     }
   }
@@ -201,9 +185,23 @@ export function useClassroomManage(classroomId: Ref<string>) {
     classroomQuery,
     academicYears,
     grades,
-    activeSemester,
-    activeSemesterId,
-    currentClassroom: computed(() => classroomQuery.data.value ?? null),
+    semester,
+    canPlace,
+    semestersQuery,
+    missingSemester: computed(
+      () =>
+        canReadSemesters.value &&
+        semestersQuery.isSuccess.value &&
+        !!classroom.value &&
+        !semester.value,
+    ),
+    rolesReady: computed(
+      () =>
+        hasPeriod.value &&
+        supervisorsQuery.isSuccess.value &&
+        structuresQuery.isSuccess.value,
+    ),
+    currentClassroom: classroom,
     classrooms: computed(() => classroomsQuery.data.value ?? []),
     employees: computed(() => employeesQuery.data.value ?? []),
     canReadEmployees,

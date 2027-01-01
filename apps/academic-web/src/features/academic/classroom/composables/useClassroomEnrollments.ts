@@ -12,7 +12,8 @@ import { queryKeys } from '@/shared/queryKeys'
 
 export function useClassroomEnrollments(
   classroomId: Ref<string>,
-  activeSemesterId: Ref<string>,
+  semesterId: Ref<string>,
+  canPlace: Ref<boolean>,
 ) {
   const queryClient = useQueryClient()
   const { can } = useRoleGuard()
@@ -25,18 +26,18 @@ export function useClassroomEnrollments(
       'academic',
       'classroom-enrollments',
       classroomId.value,
-      activeSemesterId.value,
+      semesterId.value,
     ]),
     queryFn: () =>
       studentEnrollmentApi.list({
         classroomId: classroomId.value,
-        semesterId: activeSemesterId.value,
+        semesterId: semesterId.value,
       }),
     enabled: computed(
       () =>
         canReadEnrollments.value &&
         Boolean(classroomId.value) &&
-        Boolean(activeSemesterId.value),
+        Boolean(semesterId.value),
     ),
   })
 
@@ -62,7 +63,8 @@ export function useClassroomEnrollments(
 
   async function loadAvailableStudents() {
     if (
-      !activeSemesterId.value ||
+      !canPlace.value ||
+      !semesterId.value ||
       !canReadStudents.value ||
       !canReadEnrollments.value
     ) {
@@ -73,7 +75,7 @@ export function useClassroomEnrollments(
     try {
       const [activeStudents, semesterEnrollments] = await Promise.all([
         studentRosterApi.list({ isActive: true }),
-        studentEnrollmentApi.list({ semesterId: activeSemesterId.value }),
+        studentEnrollmentApi.list({ semesterId: semesterId.value }),
       ])
       availableStudents.value = filterAvailableStudents(
         activeStudents,
@@ -87,14 +89,15 @@ export function useClassroomEnrollments(
   }
 
   async function bulkEnroll(studentIds: string[]): Promise<boolean> {
-    if (!activeSemesterId.value || studentIds.length === 0) return false
+    if (!canPlace.value || !semesterId.value || studentIds.length === 0)
+      return false
     enrolling.value = true
     try {
       const result = await studentEnrollmentApi.bulkCreate({
         enrollments: studentIds.map((studentId) => ({
           studentId,
           classroomId: classroomId.value,
-          semesterId: activeSemesterId.value,
+          semesterId: semesterId.value,
         })),
       })
       if (result.created > 0) {
@@ -116,7 +119,7 @@ export function useClassroomEnrollments(
   }
 
   async function unenroll(enrollmentIds: string[]): Promise<boolean> {
-    if (enrollmentIds.length === 0) return false
+    if (!canPlace.value || enrollmentIds.length === 0) return false
     try {
       await studentEnrollmentApi.removeBulk(enrollmentIds)
       toast.success('Siswa berhasil dikeluarkan dari kelas.')
@@ -134,7 +137,7 @@ export function useClassroomEnrollments(
     targetClassroomId: string,
     note?: string,
   ): Promise<boolean> {
-    if (enrollmentIds.length === 0) return false
+    if (!canPlace.value || enrollmentIds.length === 0) return false
     transferring.value = true
     try {
       if (enrollmentIds.length === 1 && enrollmentIds[0]) {

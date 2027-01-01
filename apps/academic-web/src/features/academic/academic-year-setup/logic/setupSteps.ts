@@ -28,6 +28,7 @@ export function setupSteps(
   state: Setup,
   active: boolean,
   target: string,
+  semesterId?: string,
 ): Step[] {
   const {
     semesters,
@@ -46,6 +47,7 @@ export function setupSteps(
     needsClasses ||
     (!teachingAssignments.target ? 'Salin penugasan mengajar dulu.' : '')
   const classes = '/academic/classroom?academicYearId=' + target
+  const period = semesterId ? '?semesterId=' + semesterId : ''
   return [
     {
       title: 'Semester',
@@ -90,7 +92,7 @@ export function setupSteps(
     {
       title: 'Penugasan mengajar',
       ...progress(teachingAssignments, 'penugasan mengajar'),
-      href: '/learning/teaching-assignment',
+      href: '/learning/teaching-assignment' + period,
       part: 'TEACHING_ASSIGNMENTS',
       blocker:
         needsClasses ||
@@ -101,7 +103,7 @@ export function setupSteps(
     {
       title: 'Jadwal pelajaran',
       ...progress(schedules, 'jadwal'),
-      href: '/learning/lesson',
+      href: '/learning/lesson' + period,
       part: 'SCHEDULES',
       blocker:
         needsAssignments ||

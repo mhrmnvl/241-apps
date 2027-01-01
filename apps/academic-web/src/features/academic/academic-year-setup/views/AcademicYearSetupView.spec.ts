@@ -8,6 +8,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { academicYearApi } from '@/features/academic/academic-year'
+import { semesterApi } from '@/features/academic/semester'
 import { academicYearSetupApi } from '../api/academicYearSetupApi'
 import { academicYearSetupRoutes } from '../routes'
 
@@ -128,6 +129,38 @@ describe('academic year setup', () => {
     expect(wrapper.text()).toContain('Aktifkan tahun ajaran')
     expect(button('Salin dari 2026/2027')).toBeUndefined()
   })
+
+  it.each([true, false])(
+    'links to the first target semester when present: %s',
+    async (present) => {
+      const academicYear = years[1]
+      const first = {
+        id: 'first',
+        academicYear,
+        academicYearId: academicYear.id,
+        type: { id: 'odd', name: 'Ganjil', sequence: 1, code: 'ODD' as const },
+        typeId: 'odd',
+        isActive: false,
+      }
+      const last = {
+        ...first,
+        id: 'last',
+        type: { ...first.type, sequence: 2 },
+      }
+      vi.spyOn(semesterApi, 'list').mockResolvedValue(
+        present ? [last, first] : [],
+      )
+      const { wrapper } = await open(['semesters.read'])
+      const links = wrapper
+        .findAll('ol a')
+        .map((link) => link.attributes('href'))
+      for (const page of ['lesson', 'teaching-assignment']) {
+        expect(links).toContain(
+          `/learning/${page}${present ? '?semesterId=first' : ''}`,
+        )
+      }
+    },
+  )
 
   it('explains why assignments cannot be copied without classes', async () => {
     const { wrapper } = await open(['teaching-assignments.create'], empty)

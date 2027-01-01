@@ -11,7 +11,11 @@ function openClassroom() {
   const captured: { state?: ReturnType<typeof useClassroomEnrollments> } = {}
   const Host = defineComponent({
     setup() {
-      captured.state = useClassroomEnrollments(ref('7a'), ref('ganjil'))
+      captured.state = useClassroomEnrollments(
+        ref('7a'),
+        ref('ganjil'),
+        ref(true),
+      )
       return () => h('div')
     },
   })

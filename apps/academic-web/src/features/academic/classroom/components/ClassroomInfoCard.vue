@@ -15,7 +15,7 @@ import type { Classroom } from '../types'
 
 defineProps<{
   currentClassroom: Classroom | null
-  activeSemester: Semester | null
+  semester: Semester | null
   canEdit: boolean
 }>()
 
@@ -71,7 +71,7 @@ const emit = defineEmits<{
         <div>
           <dt class="text-muted-foreground">Semester</dt>
           <dd class="font-medium">
-            {{ activeSemester?.type.name ?? '-' }}
+            {{ semester?.type.name ?? '-' }}
           </dd>
         </div>
         <div>

@@ -45,7 +45,6 @@ export interface StructureFormValues {
 }
 
 export interface ClassroomColumnActions {
-  activeSemesterId?: string
   showActions?: boolean
   canDelete?: boolean
   onManage?: (classroom: Classroom) => void
