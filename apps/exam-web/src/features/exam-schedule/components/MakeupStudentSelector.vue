@@ -115,7 +115,7 @@ const emit = defineEmits<{
             :model-value="notes[row.studentId] ?? ''"
             class="w-40"
             maxlength="200"
-            placeholder="Catatan (opsional)"
+            placeholder="Catatan"
             @update:model-value="
               emit('setNote', row.studentId, String($event ?? ''))
             "

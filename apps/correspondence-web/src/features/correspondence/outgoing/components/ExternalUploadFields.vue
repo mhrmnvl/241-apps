@@ -106,7 +106,7 @@ function handleCategoryChange(value: AcceptableValue): void {
   <FloatingField
     v-slot="{ componentField }"
     name="recipientSummary"
-    label="Ringkasan Tujuan (Opsional)"
+    label="Ringkasan Tujuan"
   >
     <FormControl>
       <Input
@@ -133,7 +133,7 @@ function handleCategoryChange(value: AcceptableValue): void {
   <FloatingField
     v-slot="{ componentField }"
     name="notes"
-    label="Catatan (Opsional)"
+    label="Catatan"
     always-float
     class="sm:col-span-2"
   >
@@ -164,7 +164,7 @@ function handleCategoryChange(value: AcceptableValue): void {
   </div>
 
   <div class="space-y-2 sm:col-span-2">
-    <Label>Berkas Scan PDF / Gambar (Opsional)</Label>
+    <Label>Berkas Scan PDF / Gambar</Label>
     <FileDropzone
       accept=".pdf,.png,.jpg,.jpeg,.webp"
       aria-label="Unggah berkas arsip surat eksternal"

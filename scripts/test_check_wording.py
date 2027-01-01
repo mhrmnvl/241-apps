@@ -14,7 +14,11 @@ class WordingTest(unittest.TestCase):
         text = "label: 'Santri'\nlabel: 'Siswa'\n'SANTRI dan santriwati'"
         self.assertEqual(
             check.problems_in(text),
-            [(1, "Santri", "siswa"), (3, "SANTRI", "siswa"), (3, "santriwati", "siswa")],
+            [
+                (1, "Santri", "siswa"),
+                (3, "SANTRI", "siswa"),
+                (3, "santriwati", "siswa"),
+            ],
         )
 
     def test_the_admission_has_one_name(self):
@@ -39,14 +43,36 @@ class WordingTest(unittest.TestCase):
             ],
         )
 
+    def test_optional_marker_is_rejected_in_shown_text(self):
+        self.assertEqual(
+            check.web_problems_in("<Label>Catatan (Opsional)</Label>"),
+            [(1, "(Opsional)", "remove optional marker")],
+        )
+
+    def test_optional_marker_in_code_is_not_shown_text(self):
+        self.assertEqual(
+            check.web_problems_in("const optional = schema.optional()"),
+            [],
+        )
+
+    def test_optional_marker_variants_are_rejected(self):
+        text = "label: 'Catatan (boleh kosong)'\nplaceholder: 'Ringkasan (tidak wajib)'"
+        self.assertEqual(
+            check.web_problems_in(text),
+            [
+                (1, "(boleh kosong)", "remove optional marker"),
+                (2, "(tidak wajib)", "remove optional marker"),
+            ],
+        )
+
     def test_code_is_not_shown_text(self):
         text = "\n".join(
             (
                 "import Edit from './Edit.vue'",
                 "const password = form.password",
-                "type=\"password\" autocomplete=\"new-password\"",
+                'type="password" autocomplete="new-password"',
                 "router.push({ name: 'reset-password' })",
-                "<ResetPasswordForm @reset=\"reset()\" />",
+                '<ResetPasswordForm @reset="reset()" />',
                 "return api.post('/auth/password/reset', body)",
             )
         )

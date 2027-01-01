@@ -87,7 +87,7 @@ const submit = handleSubmit(async ({ name, quitPassword }) => {
       <FloatingField
         v-slot="{ componentField }"
         name="quitPassword"
-        label="Sandi keluar (opsional)"
+        label="Sandi keluar"
       >
         <FormControl>
           <Input

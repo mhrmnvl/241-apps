@@ -106,7 +106,7 @@ const activeSwitchId = useId()
   <FloatingField
     v-slot="{ componentField }"
     name="numberPattern"
-    label="Override Pola Nomor (Opsional)"
+    label="Override Pola Nomor"
   >
     <FormControl>
       <Input
@@ -137,7 +137,7 @@ const activeSwitchId = useId()
   <FloatingField
     v-slot="{ componentField }"
     name="description"
-    label="Keterangan (Opsional)"
+    label="Keterangan"
     always-float
     class="sm:col-span-2"
   >

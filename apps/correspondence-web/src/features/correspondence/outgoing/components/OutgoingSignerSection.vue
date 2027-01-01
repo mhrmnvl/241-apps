@@ -108,7 +108,7 @@ function onSignerChange(value: AcceptableValue): void {
     </div>
 
     <FloatingLabelField
-      label="Catatan Internal (Opsional)"
+      label="Catatan Internal"
       floating
     >
       <Textarea

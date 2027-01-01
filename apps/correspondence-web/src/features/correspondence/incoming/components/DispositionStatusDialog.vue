@@ -150,7 +150,7 @@ const STATUS_OPTIONS = Object.entries(DISPOSITION_STATUS_LABELS) as [
     <FloatingField
       v-slot="{ componentField }"
       name="completionNote"
-      label="Catatan Tindak Lanjut (Opsional)"
+      label="Catatan Tindak Lanjut"
       always-float
     >
       <FormControl>

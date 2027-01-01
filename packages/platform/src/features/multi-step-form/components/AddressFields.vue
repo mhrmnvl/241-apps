@@ -26,8 +26,7 @@ function setRegionNames(names: RegionNames) {
 <template>
   <div class="space-y-4">
     <p class="text-xs text-muted-foreground">
-      Opsional. Jika diisi, lengkapi jalan, RT, RW, wilayah administratif, dan
-      kode pos.
+      Jika diisi, lengkapi jalan, RT, RW, wilayah administratif, dan kode pos.
     </p>
     <div class="grid items-start gap-4 md:grid-cols-2">
       <div class="md:col-span-2">

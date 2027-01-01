@@ -171,7 +171,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       </FloatingLabelField>
 
       <FloatingLabelField
-        label="Penghasilan (opsional)"
+        label="Penghasilan"
         :for="`parent-inc-${index}`"
         floating
       >
@@ -200,7 +200,7 @@ function toIncome(val: AcceptableValue): IncomeRange | '' {
       </FloatingLabelField>
 
       <FloatingLabelField
-        label="No. HP (opsional)"
+        label="No. HP"
         :for="`parent-phone-${index}`"
         :floating="Boolean(parent.phone)"
       >

@@ -130,7 +130,7 @@ function confirmImport(): void {
             />
           </div>
           <div class="space-y-1.5">
-            <Label for="csv-pack-subject">Mata Pelajaran (opsional)</Label>
+            <Label for="csv-pack-subject">Mata Pelajaran</Label>
             <Input
               id="csv-pack-subject"
               v-model="subject"

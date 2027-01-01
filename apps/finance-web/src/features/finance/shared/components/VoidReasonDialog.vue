@@ -85,7 +85,7 @@ const onSubmit = handleSubmit((form) => {
     <FloatingField
       v-slot="{ value, handleChange }"
       name="reversalDate"
-      label="Tanggal Pembalikan (Opsional)"
+      label="Tanggal Pembalikan"
       always-float
     >
       <FormControl>

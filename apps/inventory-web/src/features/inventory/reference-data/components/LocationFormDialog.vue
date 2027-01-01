@@ -141,7 +141,7 @@ const onSubmit = handleSubmit((values) => {
     <FloatingField
       v-slot="{ componentField }"
       name="rack"
-      label="Rak (Opsional)"
+      label="Rak"
     >
       <FormControl>
         <Input

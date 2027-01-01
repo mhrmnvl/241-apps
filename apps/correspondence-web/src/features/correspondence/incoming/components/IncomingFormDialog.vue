@@ -127,7 +127,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Surat Masuk' : 'Catat Surat Masuk'"
-    description="Catat identitas surat masuk dan berkas scan opsional tanpa wajib mengisi disposisi terlebih dahulu."
+    description="Catat identitas surat masuk dan berkas scan tanpa wajib mengisi disposisi terlebih dahulu."
     size="xl"
     two-columns
     data-testid="incoming-form-dialog"

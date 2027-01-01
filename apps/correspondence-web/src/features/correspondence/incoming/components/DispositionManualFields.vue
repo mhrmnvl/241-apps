@@ -41,7 +41,7 @@ defineProps<{
     <FloatingField
       v-slot="{ componentField }"
       name="assigneePosition"
-      label="Jabatan Penerima (Opsional)"
+      label="Jabatan Penerima"
     >
       <FormControl>
         <Input

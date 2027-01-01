@@ -95,7 +95,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Disposisi' : 'Tambah Disposisi'"
-    description="Tetapkan penerima disposisi, instruksi tindak lanjut, dan tenggat waktu opsional."
+    description="Tetapkan penerima disposisi, instruksi tindak lanjut, dan tenggat waktu."
     data-testid="disposition-form-dialog"
     submit-label="Simpan"
     submitting-label="Menyimpan..."
@@ -151,7 +151,7 @@ const onSubmit = handleSubmit((form) => {
 
     <div class="space-y-1">
       <FloatingLabelField
-        label="Tenggat Waktu (Opsional)"
+        label="Tenggat Waktu"
         floating
       >
         <DatePicker

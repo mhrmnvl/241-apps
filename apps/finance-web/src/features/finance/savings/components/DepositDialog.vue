@@ -150,7 +150,7 @@ const {
     <FloatingField
       v-slot="{ componentField }"
       name="note"
-      label="Catatan (Opsional)"
+      label="Catatan"
     >
       <FormControl>
         <Textarea

@@ -6,11 +6,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDERS = ("apps", "packages", "services", "crates")
-SKIPPED = re.compile(r"/migrations/|/data/|/tests/|\.spec\.ts$|^packages/[a-z]+-api/|CHANGELOG")
+SKIPPED = re.compile(
+    r"/migrations/|/data/|/tests/|\.spec\.ts$|^packages/[a-z]+-api/|CHANGELOG"
+)
 TEXT = re.compile(r"\.(vue|ts|html|json|rs)$")
 WORDS = (
     (re.compile(r"\bsantri(wati)?\b", re.IGNORECASE), "siswa"),
     (re.compile(r"\bPSB\b(?!-)"), "PPDB"),
+)
+OPTIONAL_MARKER = re.compile(
+    r"\(\s*(?:opsional|boleh kosong|tidak wajib|jika ada|bila ada|optional)\s*\)",
+    re.IGNORECASE,
 )
 ACTION_WORDS = (
     (re.compile(r"\b(di|meng)?-?edit\b", re.IGNORECASE), "ubah"),
@@ -48,7 +54,11 @@ def web_problems_in(text: str) -> list[tuple[int, str, str]]:
             continue
         for shown in SHOWN.finditer(line):
             words = next(group for group in shown.groups() if group is not None).strip()
-            if not SENTENCE.search(words) or CODE_VALUE.search(words):
+            if not SENTENCE.search(words):
+                continue
+            for match in OPTIONAL_MARKER.finditer(words):
+                found.append((number, match.group(0), "remove optional marker"))
+            if CODE_VALUE.search(words):
                 continue
             for pattern, wanted in ACTION_WORDS:
                 for match in pattern.finditer(words):
@@ -72,7 +82,9 @@ def main() -> int:
     failed = False
     for name in source_files(ROOT):
         text = (ROOT / name).read_text(encoding="utf-8")
-        problems = problems_in(text) + (web_problems_in(text) if WEB_TEXT.search(name) else [])
+        problems = problems_in(text) + (
+            web_problems_in(text) if WEB_TEXT.search(name) else []
+        )
         for number, word, wanted in problems:
             failed = True
             print(f'{name}:{number}: write "{wanted}" instead of "{word}"')

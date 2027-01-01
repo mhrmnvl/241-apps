@@ -66,7 +66,7 @@ const emit = defineEmits<{ clearClassroom: [] }>()
       >
         <FormControl>
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Pilih tingkat (opsional)" />
+            <SelectValue placeholder="Pilih tingkat" />
           </SelectTrigger>
         </FormControl>
         <SelectContent>
@@ -93,7 +93,7 @@ const emit = defineEmits<{ clearClassroom: [] }>()
       >
         <FormControl>
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Pilih kelas (opsional)" />
+            <SelectValue placeholder="Pilih kelas" />
           </SelectTrigger>
         </FormControl>
         <SelectContent>

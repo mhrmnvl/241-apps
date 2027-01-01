@@ -103,7 +103,7 @@ const {
     <FloatingField
       v-slot="{ componentField }"
       name="note"
-      label="Catatan (Opsional)"
+      label="Catatan"
       class="sm:col-span-2"
     >
       <FormControl>

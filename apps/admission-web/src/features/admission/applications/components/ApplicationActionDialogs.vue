@@ -114,7 +114,7 @@ const onSubmit = handleSubmit((parsed) => {
       <AdmissionField
         v-slot="{ componentField }"
         name="nis"
-        label="NIS (Opsional)"
+        label="NIS"
       >
         <FormControl>
           <Input
@@ -127,7 +127,7 @@ const onSubmit = handleSubmit((parsed) => {
       <AdmissionField
         v-slot="{ componentField }"
         name="nisn"
-        label="NISN (Opsional)"
+        label="NISN"
       >
         <FormControl>
           <Input
@@ -144,7 +144,7 @@ const onSubmit = handleSubmit((parsed) => {
       v-else
       v-slot="{ componentField }"
       name="note"
-      :label="noteRequired ? 'Catatan / Alasan' : 'Catatan (Opsional)'"
+      :label="noteRequired ? 'Catatan / Alasan' : 'Catatan'"
       :required="noteRequired"
     >
       <FormControl>

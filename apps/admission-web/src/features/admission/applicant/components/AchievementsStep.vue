@@ -107,7 +107,7 @@ defineExpose({ validate })
         standard
         class="flex flex-row items-center justify-between gap-2"
       >
-        <CardTitle size="md">Prestasi (Opsional)</CardTitle>
+        <CardTitle size="md">Prestasi</CardTitle>
         <Button
           v-if="editable"
           type="button"
@@ -138,7 +138,7 @@ defineExpose({ validate })
         standard
         class="flex flex-row items-center justify-between gap-2"
       >
-        <CardTitle size="md">Beasiswa / Bantuan (Opsional)</CardTitle>
+        <CardTitle size="md">Beasiswa / Bantuan</CardTitle>
         <Button
           v-if="editable"
           type="button"

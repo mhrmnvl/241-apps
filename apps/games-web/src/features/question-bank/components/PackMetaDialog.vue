@@ -71,7 +71,7 @@ const onSubmit = handleSubmit((values) => {
     <FloatingField
       v-slot="{ componentField }"
       name="subject"
-      label="Mata Pelajaran (opsional)"
+      label="Mata Pelajaran"
     >
       <FormControl>
         <Input v-bind="componentField" />
@@ -81,7 +81,7 @@ const onSubmit = handleSubmit((values) => {
     <FloatingField
       v-slot="{ componentField }"
       name="description"
-      label="Deskripsi Singkat (opsional)"
+      label="Deskripsi Singkat"
     >
       <FormControl>
         <Textarea

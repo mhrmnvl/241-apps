@@ -88,7 +88,7 @@ const {
     <FloatingField
       v-slot="{ componentField }"
       name="counterparty"
-      label="Pihak Terkait (Opsional)"
+      label="Pihak Terkait"
       class="sm:col-span-2"
     >
       <FormControl>

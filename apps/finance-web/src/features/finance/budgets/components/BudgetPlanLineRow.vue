@@ -131,7 +131,7 @@ const emit = defineEmits<{
 
     <div class="sm:col-span-4">
       <FloatingLabelField
-        label="Catatan Baris (Opsional)"
+        label="Catatan Baris"
         :for="`budget-line-note-${index}`"
         :floating="Boolean(line.note)"
       >

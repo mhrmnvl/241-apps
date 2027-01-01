@@ -30,7 +30,7 @@ function handleSignatureSelect(event: Event): void {
 
 <template>
   <div class="space-y-2">
-    <Label>Gambar Tanda Tangan (Opsional)</Label>
+    <Label>Gambar Tanda Tangan</Label>
     <div
       class="flex h-24 items-center justify-center rounded-md border bg-muted/30 p-2"
     >

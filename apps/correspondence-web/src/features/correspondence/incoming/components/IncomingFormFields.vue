@@ -150,7 +150,7 @@ function handleUrgencyChange(value: AcceptableValue): void {
   <FloatingField
     v-slot="{ componentField }"
     name="summary"
-    label="Ringkasan (Opsional)"
+    label="Ringkasan"
     always-float
     class="sm:col-span-2"
   >
@@ -167,7 +167,7 @@ function handleUrgencyChange(value: AcceptableValue): void {
     v-if="canUploadFile"
     class="space-y-2 sm:col-span-2"
   >
-    <Label>Berkas Scan PDF / Gambar (Opsional)</Label>
+    <Label>Berkas Scan PDF / Gambar</Label>
     <p
       v-if="existingFileName && !selectedFileName"
       class="text-control text-muted-foreground"

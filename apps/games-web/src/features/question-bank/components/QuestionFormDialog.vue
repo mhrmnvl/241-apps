@@ -54,7 +54,7 @@ function onSubmit(): void {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Soal' : 'Tambah Soal Baru'"
-    description="Pilih tipe Pilihan Ganda atau Tanya-Jawab Singkat. Gambar bersifat opsional."
+    description="Pilih tipe Pilihan Ganda atau Tanya-Jawab Singkat."
     size="xl"
     submit-label="Simpan Soal"
     :submit-disabled="processingImage"
@@ -113,7 +113,7 @@ function onSubmit(): void {
     />
 
     <div class="space-y-1.5">
-      <Label for="q-points">Poin Khusus (opsional)</Label>
+      <Label for="q-points">Poin Khusus</Label>
       <Input
         id="q-points"
         v-model="draft.pointsText"
